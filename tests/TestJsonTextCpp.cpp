@@ -21,22 +21,22 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json = MakeJson(con, OTEXT("{\"name\":\"test\",\"value\":42}"));
+        Json json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"value\":42}"));
         String text = json.ToString();
-        ASSERT_NE(String::npos, text.find(OTEXT("name")));
-        ASSERT_NE(String::npos, text.find(OTEXT("test")));
-        ASSERT_NE(String::npos, text.find(OTEXT("value")));
-        ASSERT_NE(String::npos, text.find(OTEXT("42")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("name")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("test")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("value")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("42")));
 
         ASSERT_EQ(json.ToString(), json.ToString());
 
         Json json2(con);
-        json2.LoadText(OTEXT("{\"pointer\":true}"), 0);
-        ASSERT_NE(String::npos, json2.ToString().find(OTEXT("pointer")));
+        json2.LoadText(OCI_TEXT("{\"pointer\":true}"), 0);
+        ASSERT_NE(String::npos, json2.ToString().find(OCI_TEXT("pointer")));
 
         Json json3(con);
-        json3.LoadText(OTEXT("[1,2,3]"));
-        ASSERT_NE(String::npos, json3.ToString().find(OTEXT("1")));
+        json3.LoadText(OCI_TEXT("[1,2,3]"));
+        ASSERT_NE(String::npos, json3.ToString().find(OCI_TEXT("1")));
     }
     TEST(TestJsonTextCpp, SaveAndLoadBinary_RoundTripsJson)
     {
@@ -44,7 +44,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json src = MakeJson(con, OTEXT("[1,2,3]"));
+        Json src = MakeJson(con, OCI_TEXT("[1,2,3]"));
         Raw bin = src.ToBinary();
         ASSERT_FALSE(bin.empty());
 
@@ -58,7 +58,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json src = MakeJson(con, OTEXT("{\"clone\":true}"));
+        Json src = MakeJson(con, OCI_TEXT("{\"clone\":true}"));
         Json dest(con);
         ASSERT_TRUE(src.Clone(dest));
     }

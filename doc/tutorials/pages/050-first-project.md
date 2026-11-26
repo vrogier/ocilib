@@ -10,7 +10,7 @@ level: beginner
 
 - lay out a minimal C and C++ OCILIB application
 - compile and link it with gcc, MSVC or CMake
-- use `otext`/`OTEXT()` so your source works on MBCS *and* wide builds
+- use `OCI_Char`/`OCI_TEXT()` so your source works on MBCS *and* wide builds
 
 ## The skeleton
 
@@ -103,22 +103,22 @@ target_link_libraries(app PRIVATE ${OCILIB_LIB})
 ```
 :::
 
-## Strings the OCILIB way: `otext` and `OTEXT()`
+## Strings the OCILIB way: `OCI_Char` and `OCI_TEXT()`
 
 Because the same code must compile against MBCS (`char`) and wide (`wchar_t`)
 builds, OCILIB never uses plain string literals for API calls:
 
-- **`otext`** — the character type of the build (`char` or `unsigned short`)
-- **`OTEXT("…")`** — a literal of the right kind, everywhere the API takes a string
+- **`OCI_Char`** — the character type of the build (`char` or `unsigned short`)
+- **`OCI_TEXT("…")`** — a literal of the right kind, everywhere the API takes a string
 - **`ocilib::String`** — C++ string type (`std::string` or `std::wstring`)
 
 ```c
-OCI_StatementExecute(st, OTEXT("select ename from employees"));   /* portable */
+OCI_StatementExecute(st, OCI_TEXT("select ename from employees"));   /* portable */
 OCI_StatementExecute(st, "select ename from employees");          /* MBCS build only */
 ```
 
 Plain `const char*` literals happen to compile on MBCS builds, and C++ samples accept
-`const char*` too — but get in the `OTEXT()` habit early; it is free and portable.
+`const char*` too — but get in the `OCI_TEXT()` habit early; it is free and portable.
 
 ## Try it yourself
 
@@ -140,6 +140,6 @@ Plain `const char*` literals happen to compile on MBCS builds, and C++ samples a
 
 - One include, one env object, try/catch (C++) or NULL check (C).
 - `pkg-config --cflags --libs ocilib` on Linux; `ocilib.lib`/`ocilibw.lib` on Windows.
-- `otext`/`OTEXT()`/`ocilib::String` keep your code charset-agnostic.
+- `OCI_Char`/`OCI_TEXT()`/`ocilib::String` keep your code charset-agnostic.
 
 **Next:** make the environment actually *do* something — error handlers and env flags.

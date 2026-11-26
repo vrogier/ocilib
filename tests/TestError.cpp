@@ -38,7 +38,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_FALSE(OCI_StatementExecute(stmt, OTEXT("select * from nonexistent_table_xyz")));
+        ASSERT_FALSE(OCI_StatementExecute(stmt, OCI_TEXT("select * from nonexistent_table_xyz")));
 
         auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
@@ -55,8 +55,8 @@ namespace TestCApi
 
     TEST(TestError, InsertTooLongValue_ReportsOraError)
     {
-        ExecDML(OTEXT("drop table TestErrorData"));
-        ExecDML(OTEXT("create table TestErrorData (value varchar2(5))"));
+        ExecDML(OCI_TEXT("drop table TestErrorData"));
+        ExecDML(OCI_TEXT("create table TestErrorData (value varchar2(5))"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -67,7 +67,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_FALSE(OCI_StatementExecute(stmt, OTEXT("insert into TestErrorData values ('too long')")));
+        ASSERT_FALSE(OCI_StatementExecute(stmt, OCI_TEXT("insert into TestErrorData values ('too long')")));
 
         auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
@@ -81,7 +81,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("drop table TestErrorData"));
+        ExecDML(OCI_TEXT("drop table TestErrorData"));
     }
 
     TEST(TestError, PoolCreateWithBadCredentials_ReportsError)
@@ -150,16 +150,16 @@ namespace TestCApi
         ASSERT_NE(nullptr, ts);
         ASSERT_NE(nullptr, iv);
 
-        otext buf[64];
+        OCI_Char buf[64];
 
-        ASSERT_FALSE(OCI_DateToText(date, OTEXT("BAD_FMT"), 64, buf));
+        ASSERT_FALSE(OCI_DateToText(date, OCI_TEXT("BAD_FMT"), 64, buf));
         auto err = OCI_GetLastError();
         if (err != nullptr)
         {
             ASSERT_EQ(nullptr, OCI_ErrorGetConnection(err));
         }
 
-        ASSERT_FALSE(OCI_TimestampToText(ts, OTEXT("BAD_FMT"), 64, buf, 3));
+        ASSERT_FALSE(OCI_TimestampToText(ts, OCI_TEXT("BAD_FMT"), 64, buf, 3));
         err = OCI_GetLastError();
         if (err != nullptr)
         {
@@ -191,7 +191,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select 1 from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select 1 from dual")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -215,10 +215,10 @@ namespace TestCApi
         ASSERT_NE(nullptr, con);
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select :i from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select :i from dual")));
         OCI_Int32 i = 1;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OTEXT(":i"), &i));
-        const auto bnd = OCI_StatementGetBindByName(stmt, OTEXT(":i"));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &i));
+        const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":i"));
         ASSERT_NE(nullptr, bnd);
 
         ASSERT_EQ(0u, OCI_BindGetDataSizeAtPos(bnd, 2));
@@ -239,7 +239,7 @@ namespace TestCApi
         const auto num = OCI_NumberCreate(GetEnvironment(nullptr));
         ASSERT_NE(nullptr, num);
 
-        ASSERT_FALSE(OCI_NumberFromText(num, OTEXT("abc"), OTEXT("FM999")));
+        ASSERT_FALSE(OCI_NumberFromText(num, OCI_TEXT("abc"), OCI_TEXT("FM999")));
 
         auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
@@ -274,7 +274,7 @@ namespace TestCApi
     extern "C" OCI_SYM_LOCAL OCI_Boolean OcilibLogCleanup(void);
     extern "C" OCI_SYM_LOCAL void OcilibLogWrite(OCI_LogCategory category, OCI_LogLevel level,
                                                const char* step, const char* function,
-                                               const otext* format, ...);
+                                               const OCI_Char* format, ...);
 
     /* drains OcilibLogger.ref_count — clamped at 0 internally, so over-calling
        is safe; afterwards OcilibLogInitialize() fully re-reads the env vars */
@@ -307,9 +307,9 @@ namespace TestCApi
 
         ASSERT_TRUE(OcilibLogInitialize());
 
-        OcilibLogWrite(OCI_LOG_CAT_OCI, OCI_LOG_DEBUG, nullptr, __func__, OTEXT("probe"));
-        OcilibLogWrite(OCI_LOG_CAT_LIB, OCI_LOG_ERROR, "STP", __func__, OTEXT("probe %d"), 42);
-        OcilibLogWrite(OCI_LOG_CAT_MEM, OCI_LOG_INFO, "", __func__, OTEXT("probe"));
+        OcilibLogWrite(OCI_LOG_CAT_OCI, OCI_LOG_DEBUG, nullptr, __func__, OCI_TEXT("probe"));
+        OcilibLogWrite(OCI_LOG_CAT_LIB, OCI_LOG_ERROR, "STP", __func__, OCI_TEXT("probe %d"), 42);
+        OcilibLogWrite(OCI_LOG_CAT_MEM, OCI_LOG_INFO, "", __func__, OCI_TEXT("probe"));
 
         OcilibLogCleanup();   /* ref_count 0 + initialized → fclose + reset */
 
@@ -342,13 +342,13 @@ namespace TestCApi
     {
         /* covers the OCI_IPC_ELEMENT arm of OcilibErrorGetConnection() */
 
-        ExecDML(OTEXT("create or replace type TestErrDateColl as table of date"));
+        ExecDML(OCI_TEXT("create or replace type TestErrDateColl as table of date"));
 
         const auto env = GetEnvironment(nullptr);
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestErrDateColl"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestErrDateColl"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
         const auto coll = OCI_CollectionCreate(typinf);
         const auto elem = OCI_ElementCreate(typinf);
@@ -375,7 +375,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_CollectionFree(coll));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("drop type TestErrDateColl"));
+        ExecDML(OCI_TEXT("drop type TestErrDateColl"));
     }
 
     TEST(TestError, LongError_CarriesConnection)
@@ -419,7 +419,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         handler_calls = 0;
 
-        OCI_StatementExecute(stmt, OTEXT("select * from table_that_does_not_exist_xyz"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select * from table_that_does_not_exist_xyz"));
 
         ASSERT_GT(handler_calls, 0);
 

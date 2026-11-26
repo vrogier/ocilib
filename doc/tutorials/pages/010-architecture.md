@@ -162,8 +162,8 @@ model:
 
 | Flavor | Compile define | Meaning |
 |--------|----------------|---------|
-| MBCS | `OCI_CHARSET_MBCS` | `otext` = `char`, strings are bytes |
-| Wide | `OCI_CHARSET_WIDE` | `otext` = `wchar_t` (UTF-16) |
+| MBCS | `OCI_CHARSET_MBCS` | `OCI_Char` = `char`, strings are bytes |
+| Wide | `OCI_CHARSET_WIDE` | `OCI_Char` = `wchar_t` (UTF-16) |
 
 | Import | Compile define | Meaning |
 |--------|----------------|---------|
@@ -171,7 +171,7 @@ model:
 | Runtime | `OCI_IMPORT_RUNTIME` | OCILIB `dlopen`s the Oracle client itself — no Oracle SDK needed to build |
 
 Both pairs are chosen when **OCILIB** is built; your application code stays identical
-thanks to the `otext`/`OTEXT()` abstraction you will see in every sample.
+thanks to the `OCI_Char`/`OCI_TEXT()` abstraction you will see in every sample.
 
 ## Try it yourself
 

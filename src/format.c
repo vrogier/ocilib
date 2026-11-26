@@ -37,8 +37,8 @@
 OCI_Int32 OcilibFormatParseSql
 (
     OCI_Statement *stmt,
-    otext         *buf,
-    const otext   *format,
+    OCI_Char         *buf,
+    const OCI_Char   *format,
     va_list       *pargs
 )
 {
@@ -51,15 +51,15 @@ OCI_Int32 OcilibFormatParseSql
     OCI_Int32    size  = 0;
     OCI_Int32    len   = 0;
     OCI_Boolean  quote = FALSE;
-    otext       *pb    = buf;
-    const otext *pf    = format;
+    OCI_Char       *pb    = buf;
+    const OCI_Char *pf    = format;
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
     CHECK_PTR(OCI_IPC_STRING,    format);
 
     for (; *pf; pf++)
     {
-        if (*pf != OTEXT('%'))
+        if (*pf != OCI_TEXT('%'))
         {
             if (buf)
             {
@@ -74,7 +74,7 @@ OCI_Int32 OcilibFormatParseSql
             quote = TRUE;
             len   = 0;
 
-            if (OTEXT('%') == *(++pf))
+            if (OCI_TEXT('%') == *(++pf))
             {
                 if (buf)
                 {
@@ -88,28 +88,28 @@ OCI_Int32 OcilibFormatParseSql
 
         switch (*pf)
         {
-            case OTEXT('%'):
+            case OCI_TEXT('%'):
             {
                 /* escaped percent: the literal '%' was already emitted above */
 
                 break;
             }
-            case OTEXT('s'):
-            case OTEXT('m'):
+            case OCI_TEXT('s'):
+            case OCI_TEXT('m'):
             {
-                const otext *str = (const otext *) va_arg(*pargs, const otext *);
+                const OCI_Char *str = (const OCI_Char *) va_arg(*pargs, const OCI_Char *);
 
                 if (IS_STRING_VALID(str))
                 {
                     len = (OCI_Int32) ostrlen(str);
 
-                    if (quote && (*pf != OTEXT('m')))
+                    if (quote && (*pf != OCI_TEXT('m')))
                     {
                         if (buf)
                         {
-                            *pb =  OTEXT('\'');
+                            *pb =  OCI_TEXT('\'');
                             ostrcpy(pb + (OCI_Size) 1, str);
-                            *(pb + (OCI_Size) (len + 1)) = OTEXT('\'');
+                            *(pb + (OCI_Size) (len + 1)) = OCI_TEXT('\'');
                         }
 
                         len += 2;
@@ -121,7 +121,7 @@ OCI_Int32 OcilibFormatParseSql
                 }
                 else
                 {
-                    if (*pf != OTEXT('m'))
+                    if (*pf != OCI_TEXT('m'))
                     {
                         len = OCI_SIZE_NULL;
 
@@ -133,7 +133,7 @@ OCI_Int32 OcilibFormatParseSql
                 }
                 break;
             }
-            case OTEXT('t'):
+            case OCI_TEXT('t'):
             {
                 OCI_Date *date = (OCI_Date *) va_arg(*pargs, OCI_Date *);
 
@@ -144,8 +144,8 @@ OCI_Int32 OcilibFormatParseSql
                         len = OcilibStringFormat
                               (
                                   pb, OCI_SIZE_DATE,
-                                  OTEXT("to_date('%02i%02i%04i%02i%02i%02i',")
-                                  OTEXT("'DDMMYYYYHH24MISS')"),
+                                  OCI_TEXT("to_date('%02i%02i%04i%02i%02i%02i',")
+                                  OCI_TEXT("'DDMMYYYYHH24MISS')"),
                                   date->handle->OCIDateDD,
                                   date->handle->OCIDateMM,
                                   date->handle->OCIDateYYYY,
@@ -167,7 +167,7 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('p'):
+            case OCI_TEXT('p'):
             {
                 OCI_Timestamp *tmsp = (OCI_Timestamp *) va_arg(*pargs, OCI_Timestamp *);
 
@@ -175,18 +175,18 @@ OCI_Int32 OcilibFormatParseSql
                 {
                     if (tmsp)
                     {
-                        otext     str_ff[12];
+                        OCI_Char     str_ff[12];
                         OCI_Int32 yy = 0, mm = 0, dd = 0, hh = 0, mi = 0, ss = 0, ff = 0;
 
                         CHECK(OcilibTimestampGetDateTime(tmsp, &yy, &mm, &dd,  &hh, &mi, &ss, &ff));
 
                         if (ff > 0)
                         {
-                            OcilibStringFormat(str_ff, (OCI_Int32) osizeof(str_ff)- 1, OTEXT("%i"), ff);
+                            OcilibStringFormat(str_ff, (OCI_Int32) osizeof(str_ff)- 1, OCI_TEXT("%i"), ff);
                         }
                         else
                         {
-                            ostrcpy(str_ff, OTEXT("00"));
+                            ostrcpy(str_ff, OCI_TEXT("00"));
                         }
 
                         str_ff[2] = 0;
@@ -195,7 +195,7 @@ OCI_Int32 OcilibFormatParseSql
                               (
                                   pb,
                                   OCI_SIZE_TIMESTAMP,
-                                  OTEXT("to_timestamp('%02i%02i%04i%02i%02i%02i%s', 'DDMMYYYYHH24MISSFF')"),
+                                  OCI_TEXT("to_timestamp('%02i%02i%04i%02i%02i%02i%s', 'DDMMYYYYHH24MISSFF')"),
                                   dd, mm, yy, hh, mi, ss, str_ff
                               );
                     }
@@ -212,9 +212,9 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('v'):
+            case OCI_TEXT('v'):
             {
-                otext temp[128];
+                OCI_Char temp[128];
 
                 OCI_Interval *itv = (OCI_Interval *) va_arg(*pargs, OCI_Interval *);
 
@@ -243,14 +243,14 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('i'):
+            case OCI_TEXT('i'):
             {
-                otext temp[64];
+                OCI_Char temp[64];
 
                 temp[0] = 0;
 
                 len = (OCI_Int32)OcilibStringFormat(temp, (OCI_Int32) osizeof(temp) - 1,
-                                                    OTEXT("%i"), va_arg(*pargs, OCI_Int32));
+                                                    OCI_TEXT("%i"), va_arg(*pargs, OCI_Int32));
 
                 if (buf && (len > 0))
                 {
@@ -259,14 +259,14 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('u'):
+            case OCI_TEXT('u'):
             {
-                otext temp[64];
+                OCI_Char temp[64];
 
                 temp[0] = 0;
 
                 len = (OCI_Int32)OcilibStringFormat(temp, (OCI_Int32)  osizeof(temp) - 1,
-                                                    OTEXT("%u"), va_arg(*pargs, OCI_UInt32));
+                                                    OCI_TEXT("%u"), va_arg(*pargs, OCI_UInt32));
 
                 if (buf && (len > 0))
                 {
@@ -275,23 +275,23 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('l'):
+            case OCI_TEXT('l'):
             {
-                otext temp[64];
+                OCI_Char temp[64];
 
                 temp[0] = 0;
 
                 pf++;
 
-                if (OTEXT('i') == *pf)
+                if (OCI_TEXT('i') == *pf)
                 {
                     len = (OCI_Int32)OcilibStringFormat(temp, (OCI_Int32) osizeof(temp) - 1,
-                                                        OTEXT("%lld"), va_arg(*pargs, OCI_Int64));
+                                                        OCI_TEXT("%lld"), va_arg(*pargs, OCI_Int64));
                 }
-                else if (OTEXT('u') == *pf)
+                else if (OCI_TEXT('u') == *pf)
                 {
                     len = (OCI_Int32)OcilibStringFormat(temp, (OCI_Int32) osizeof(temp) - 1,
-                                                        OTEXT("%llu"), va_arg(*pargs, OCI_UInt64));
+                                                        OCI_TEXT("%llu"), va_arg(*pargs, OCI_UInt64));
                 }
                 else
                 {
@@ -305,9 +305,9 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('h'):
+            case OCI_TEXT('h'):
             {
-                otext temp[128];
+                OCI_Char temp[128];
 
                 temp[0] = 0;
 
@@ -315,15 +315,15 @@ OCI_Int32 OcilibFormatParseSql
 
                 /* OCI_Int16 OCI_Int32 must be passed as OCI_Int32 to va_args */
 
-                if (OTEXT('i') == *pf)
+                if (OCI_TEXT('i') == *pf)
                 {
                     len = (OCI_Int32)OcilibStringFormat(temp, (OCI_Int32) osizeof(temp) - 1,
-                                                        OTEXT("%hd"), va_arg(*pargs, OCI_Int32));
+                                                        OCI_TEXT("%hd"), va_arg(*pargs, OCI_Int32));
                 }
-                else if (OTEXT('u') == *pf)
+                else if (OCI_TEXT('u') == *pf)
                 {
                     len = (OCI_Int32)OcilibStringFormat(temp, (OCI_Int32) osizeof(temp) - 1,
-                                                        OTEXT("%hu"), va_arg(*pargs, OCI_UInt32));
+                                                        OCI_TEXT("%hu"), va_arg(*pargs, OCI_UInt32));
                 }
                 else
                 {
@@ -337,14 +337,14 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('g'):
+            case OCI_TEXT('g'):
             {
-                otext temp[128];
+                OCI_Char temp[128];
 
                 temp[0] = 0;
 
                 len = (OCI_Int32)OcilibStringFormat(temp, (OCI_Int32) osizeof(temp) - 1,
-                                                    OTEXT("%lf"), va_arg(*pargs, OCI_Double));
+                                                    OCI_TEXT("%lf"), va_arg(*pargs, OCI_Double));
 
                 if (buf && (len > 0))
                 {
@@ -353,9 +353,9 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('n'):
+            case OCI_TEXT('n'):
             {
-                otext temp[128];
+                OCI_Char temp[128];
 
                 temp[0] = 0;
 
@@ -369,9 +369,9 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('r'):
+            case OCI_TEXT('r'):
             {
-                otext temp[128];
+                OCI_Char temp[128];
 
                 OCI_Reference *ref = (OCI_Reference *) va_arg(*pargs, OCI_Reference *);
 
@@ -400,7 +400,7 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('j'):
+            case OCI_TEXT('j'):
             {
                 OCI_Json *json = (OCI_Json *) va_arg(*pargs, OCI_Json *);
 
@@ -418,11 +418,11 @@ OCI_Int32 OcilibFormatParseSql
                     {
                         OCI_UInt32 out_size = json_size;
 
-                        pb[0] = OTEXT('\'');
+                        pb[0] = OCI_TEXT('\'');
 
                         CHECK(OcilibJsonToText(json, pb + 1, &out_size, 0));
 
-                        pb[out_size + 1] = OTEXT('\'');
+                        pb[out_size + 1] = OCI_TEXT('\'');
 
                         len = (OCI_Int32) out_size + 2;
                     }
@@ -439,7 +439,7 @@ OCI_Int32 OcilibFormatParseSql
 
                 break;
             }
-            case OTEXT('V'):
+            case OCI_TEXT('V'):
             {
                 OCI_Vector *vect = (OCI_Vector *) va_arg(*pargs, OCI_Vector *);
 
@@ -457,11 +457,11 @@ OCI_Int32 OcilibFormatParseSql
                     {
                         OCI_UInt32 out_size = vect_size;
 
-                        pb[0] = OTEXT('\'');
+                        pb[0] = OCI_TEXT('\'');
 
                         CHECK(OcilibVectorToString(vect, &out_size, pb + 1));
 
-                        pb[out_size + 1] = OTEXT('\'');
+                        pb[out_size + 1] = OCI_TEXT('\'');
 
                         len = (OCI_Int32) out_size + 2;
                     }

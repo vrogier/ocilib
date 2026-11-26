@@ -100,14 +100,14 @@ OCI_EventOperation OcilibEventGetOperation
  * OcilibEventGetDatabase
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibEventGetDatabase
+const OCI_Char * OcilibEventGetDatabase
 (
     OCI_Event *event
 )
 {
     GET_PROP
     (
-        /* result */ const otext *, NULL,
+        /* result */ const OCI_Char *, NULL,
         /* handle */ OCI_IPC_EVENT, event,
         /* member */ dbname
     );
@@ -117,14 +117,14 @@ const otext * OcilibEventGetDatabase
  * OcilibEventGetObject
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibEventGetObject
+const OCI_Char * OcilibEventGetObject
 (
     OCI_Event *event
 )
 {
     GET_PROP
     (
-        /* result */ const otext *, NULL,
+        /* result */ const OCI_Char *, NULL,
         /* handle */ OCI_IPC_EVENT, event,
         /* member */ objname
     );
@@ -134,14 +134,14 @@ const otext * OcilibEventGetObject
  * OcilibEventGetRowid
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibEventGetRowid
+const OCI_Char * OcilibEventGetRowid
 (
     OCI_Event *event
 )
 {
     GET_PROP
     (
-        /* result */ const otext *, NULL,
+        /* result */ const OCI_Char *, NULL,
         /* handle */ OCI_IPC_EVENT, event,
         /* member */ rowid
     );

@@ -154,7 +154,7 @@ namespace ocilib
         OCI_Environment* env = connection.GetEnvironment();
 
         core::Check(OCI_DequeueSubscribe(connection, handles.data(), static_cast<UInt32>(size), timeout,
-                                         static_cast<POCI_NOTIFY_AQ>(handler != nullptr ? Environment::NotifyHandlerAQ : nullptr)));
+                                         static_cast<OCI_AQNotifyHandler>(handler != nullptr ? Environment::NotifyHandlerAQ : nullptr)));
 
         Environment* cpp_env = Environment::GetInstance(env);
         if (cpp_env)

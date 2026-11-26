@@ -25,12 +25,12 @@ int main(void)
     OCI_NumberSetValue(num, OCI_NUM_INT32, &(int){42});
 
     OCI_ShardingKeyAddNumber(skey, num);
-    OCI_ShardingKeyAddString(skey, OTEXT("GOLD"));
+    OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD"));
 
     /* build a super sharding key (shard group) */
 
     OCI_ShardingKey *sskey = OCI_ShardingKeyCreate(env);
-    OCI_ShardingKeyAddString(sskey, OTEXT("EUROPE"));
+    OCI_ShardingKeyAddString(sskey, OCI_TEXT("EUROPE"));
 
     printf("sharding key (base64)       : %s\n", OCI_ShardingKeyToText(skey));
     printf("super sharding key (base64) : %s\n", OCI_ShardingKeyToText(sskey));
@@ -44,7 +44,7 @@ int main(void)
     if (cn)
     {
         OCI_Statement *st = OCI_StatementCreate(cn);
-        OCI_StatementExecute(st, OTEXT("select cust_id, name, region from customers where rownum <= 5"));
+        OCI_StatementExecute(st, OCI_TEXT("select cust_id, name, region from customers where rownum <= 5"));
 
         OCI_Resultset *rs = OCI_StatementGetResultset(st);
         while (OCI_ResultsetFetchNext(rs))

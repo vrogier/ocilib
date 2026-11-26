@@ -16,9 +16,9 @@ namespace TestCppApi
 
         SKIP_IF_FEATURE_UNAVAILABLE(env, nullptr, OCI_FEATURE_SHARDING);
         ShardingKey skey(env);
-        skey.AddColumn(String(OTEXT("GOLD")));
+        skey.AddColumn(String(OCI_TEXT("GOLD")));
         skey.Reset();
-        skey.AddColumn(String(OTEXT("SILVER")));
+        skey.AddColumn(String(OCI_TEXT("SILVER")));
 
         ASSERT_FALSE(skey.ToString().empty());
     }
@@ -40,7 +40,7 @@ namespace TestCppApi
         skey.AddColumn(num);
         skey.AddColumn(date);
         skey.AddColumn(tmsp);
-        skey.AddColumn(String(OTEXT("GOLD")));
+        skey.AddColumn(String(OCI_TEXT("GOLD")));
         skey.AddColumn(std::vector<unsigned char>{ 0x01, 0x02 });
 
         ASSERT_FALSE(skey.ToString().empty());
@@ -55,10 +55,10 @@ namespace TestCppApi
 
         SKIP_IF_FEATURE_UNAVAILABLE(env, nullptr, OCI_FEATURE_SHARDING);
         ShardingKey skey(env);
-        skey.AddColumn(String(OTEXT("GOLD")));
+        skey.AddColumn(String(OCI_TEXT("GOLD")));
 
         ShardingKey sskey(env);
-        sskey.AddColumn(String(OTEXT("EUROPE")));
+        sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
         Connection con(env, DBS, USR, PWD, Environment::SessionDefault, skey, sskey);
         ASSERT_TRUE(con.IsServerAlive());
@@ -76,11 +76,11 @@ namespace TestCppApi
         Pool pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 4, 1);
 
         ShardingKey skey(env);
-        skey.AddColumn(String(OTEXT("GOLD")));
+        skey.AddColumn(String(OCI_TEXT("GOLD")));
         ShardingKey sskey(env);
-        sskey.AddColumn(String(OTEXT("EUROPE")));
+        sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
-        Connection con = pool.GetConnection(OTEXT(""), skey, sskey);
+        Connection con = pool.GetConnection(OCI_TEXT(""), skey, sskey);
         ASSERT_TRUE(con.IsServerAlive());
     }
 

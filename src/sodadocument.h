@@ -30,23 +30,23 @@ OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaDocumentInitialize
     OCISodaDoc        *handle,
     const void        *content,
     OCI_UInt32         contentSize,
-    const otext       *key,
+    const OCI_Char       *key,
     ub4                docFlags
 );
 
 OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaDocumentCreateFromText
 (
     OCI_SodaDatabase *sdb,
-    const otext      *content,
+    const OCI_Char      *content,
     OCI_UInt32        contentSize,
-    const otext      *key
+    const OCI_Char      *key
 );
 
 OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaDocumentCreateFromJson
 (
     OCI_SodaDatabase *sdb,
     OCI_Json         *json,
-    const otext      *key
+    const OCI_Char      *key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaDocumentRefreshMetadata
@@ -60,22 +60,22 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaDocumentFree
     OCI_SodaDocument *doc
 );
 
-OCI_SYM_LOCAL const otext * OcilibSodaDocumentGetKey
+OCI_SYM_LOCAL const OCI_Char * OcilibSodaDocumentGetKey
 (
     OCI_SodaDocument *doc
 );
 
-OCI_SYM_LOCAL const otext * OcilibSodaDocumentGetVersion
+OCI_SYM_LOCAL const OCI_Char * OcilibSodaDocumentGetVersion
 (
     OCI_SodaDocument *doc
 );
 
-OCI_SYM_LOCAL const otext * OcilibSodaDocumentGetCreatedOn
+OCI_SYM_LOCAL const OCI_Char * OcilibSodaDocumentGetCreatedOn
 (
     OCI_SodaDocument *doc
 );
 
-OCI_SYM_LOCAL const otext * OcilibSodaDocumentGetLastModified
+OCI_SYM_LOCAL const OCI_Char * OcilibSodaDocumentGetLastModified
 (
     OCI_SodaDocument *doc
 );
@@ -85,12 +85,12 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaDocumentGetIsJson
     OCI_SodaDocument *doc
 );
 
-OCI_SYM_LOCAL const otext * OcilibSodaDocumentGetMediaType
+OCI_SYM_LOCAL const OCI_Char * OcilibSodaDocumentGetMediaType
 (
     OCI_SodaDocument *doc
 );
 
-OCI_SYM_LOCAL const otext * OcilibSodaDocumentGetText
+OCI_SYM_LOCAL const OCI_Char * OcilibSodaDocumentGetText
 (
     OCI_SodaDocument *doc
 );

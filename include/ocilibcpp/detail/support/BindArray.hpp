@@ -103,9 +103,9 @@ namespace ocilib
         {
             const Size count = static_cast<Size>(_elemSize * _elemCount);
 
-            _data = core::OnAllocate(new otext[count], count);
+            _data = core::OnAllocate(new OCI_Char[count], count);
 
-            memset(_data, 0, count * sizeof(otext));
+            memset(_data, 0, count * sizeof(OCI_Char));
         }
 
         template<>
@@ -150,7 +150,7 @@ namespace ocilib
             {
                 const String& value = *it;
 
-                memcpy(_data + (_elemSize * index), value.c_str(), (value.size() + 1) * sizeof(otext));
+                memcpy(_data + (_elemSize * index), value.c_str(), (value.size() + 1) * sizeof(OCI_Char));
             }
         }
 
@@ -201,7 +201,7 @@ namespace ocilib
 
             for (it = _vector.begin(), it_end = _vector.end(); it != it_end && index < _elemCount && index < currElemCount; ++it, ++index)
             {
-                otext* currData = _data + (_elemSize * index);
+                OCI_Char* currData = _data + (_elemSize * index);
 
                 (*it).assign(currData, currData + core::Check(OCI_BindGetDataSizeAtPos(pBind, index)));
             }

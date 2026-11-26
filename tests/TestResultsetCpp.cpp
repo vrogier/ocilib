@@ -10,12 +10,12 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         Statement stmt(con);
 
-        stmt.Execute(OTEXT("SELECT 1 FROM dual"));
+        stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
         Resultset rs = stmt.GetResultset();
         ASSERT_TRUE(rs.Next());
         ASSERT_EQ(1, rs.Get<OCI_Int32>(0));
 
-        stmt.Execute(OTEXT("SELECT 2 FROM dual"));
+        stmt.Execute(OCI_TEXT("SELECT 2 FROM dual"));
         ASSERT_TRUE(rs.IsNull());
     }
 
@@ -25,12 +25,12 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         Statement stmt(con);
 
-        stmt.Execute(OTEXT("SELECT 1 FROM dual"));
+        stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
         {
             Resultset rs = stmt.GetResultset();
             ASSERT_TRUE(rs.Next());
         }
 
-        stmt.Execute(OTEXT("SELECT 2 FROM dual"));
+        stmt.Execute(OCI_TEXT("SELECT 2 FROM dual"));
     }
 }

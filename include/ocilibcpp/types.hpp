@@ -490,7 +490,7 @@ namespace ocilib
         Exception() noexcept;
         Exception(OCI_Error* err) noexcept;
 
-        void SetWhat(const otext* value) noexcept;
+        void SetWhat(const OCI_Char* value) noexcept;
         void CopyWhat(const char* value) noexcept;
 
         char* _what;
@@ -586,7 +586,7 @@ namespace ocilib
          * - If the parameter 'lib_path' is NULL, the Oracle library is loaded from system environment variables
          *
          */
-        Environment(EnvironmentFlags mode = Environment::Default, const String& libpath = OTEXT(""));
+        Environment(EnvironmentFlags mode = Environment::Default, const String& libpath = OCI_TEXT(""));
 
         /**
         * @brief
@@ -1152,7 +1152,7 @@ namespace ocilib
          *
          */
         void StartDatabase(const String& db, const String& user, const String& pwd,Environment::StartFlags startFlags,Environment::StartMode startMode,
-                           Environment::SessionFlags sessionFlags = SessionSysDba,const String& spfile = OTEXT(""));
+                           Environment::SessionFlags sessionFlags = SessionSysDba,const String& spfile = OCI_TEXT(""));
 
         /**
          * @brief
@@ -1433,7 +1433,7 @@ namespace ocilib
          *   session with the same attributes"
          *
          */
-        [[nodiscard]] Connection GetConnection(const String& sessionTag = OTEXT(""));
+        [[nodiscard]] Connection GetConnection(const String& sessionTag = OCI_TEXT(""));
 
         /**
          * @brief
@@ -2551,7 +2551,7 @@ namespace ocilib
         * Default connection Number format is computed from Environment::GetFormat()
         *
         */
-        Number(const Environment& env, const otext* str, const otext* format = OTEXT(""));
+        Number(const Environment& env, const OCI_Char* str, const OCI_Char* format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -2568,7 +2568,7 @@ namespace ocilib
         * Default connection Number format is computed from Environment::GetFormat()
         *
         */
-        Number(const Environment& env, const String& str, const String& format = OTEXT(""));
+        Number(const Environment& env, const String& str, const String& format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -2584,7 +2584,7 @@ namespace ocilib
         * Default connection number format is computed from Environment::GetFormat()
         *
         */
-        void FromString(const String& str, const String& format = OTEXT("")) const;
+        void FromString(const String& str, const String& format = OCI_TEXT("")) const;
 
         /**
         * @brief
@@ -2763,7 +2763,7 @@ namespace ocilib
         * Default connection date format is computed from Environment::GetFormat()
         *
         */
-        Date(const Environment& env, const otext* str, const otext* format = OTEXT(""));
+        Date(const Environment& env, const OCI_Char* str, const OCI_Char* format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -2781,7 +2781,7 @@ namespace ocilib
         *
         */
 
-        Date(const Environment& env, const String& str, const String& format = OTEXT(""));
+        Date(const Environment& env, const String& str, const String& format = OCI_TEXT(""));
 
         /**
          * @brief
@@ -3013,7 +3013,7 @@ namespace ocilib
         * Default connection date format is computed from Environment::GetFormat()
         *
         */
-        void FromString(const String& str, const String& format = OTEXT(""));
+        void FromString(const String& str, const String& format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -3695,7 +3695,7 @@ namespace ocilib
         * For date time formats, refer to the Oracle SQL documentation
         *
         */
-        Timestamp(const Environment& env, TimestampType type, const String& data, const String& format = OTEXT(""));
+        Timestamp(const Environment& env, TimestampType type, const String& data, const String& format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -3893,7 +3893,7 @@ namespace ocilib
         * @param timeZone   - name of a time zone to use [optional]
         *
         */
-        void SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone = OTEXT(""));
+        void SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone = OCI_TEXT(""));
 
         /**
         * @brief
@@ -5508,7 +5508,7 @@ namespace ocilib
         * @param encoding   - Text encoding option
         *
         */
-        void LoadText(const otext* text, UInt32 length, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
+        void LoadText(const OCI_Char* text, UInt32 length, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
 
         /**
         * @brief
@@ -9430,7 +9430,7 @@ namespace ocilib
         * the Agent object must not be accessed anymore once the parent connection object gets out of scope
         *
         */
-        Agent(const Connection& connection, const String& name = OTEXT(""), const String& address = OTEXT(""));
+        Agent(const Connection& connection, const String& name = OCI_TEXT(""), const String& address = OCI_TEXT(""));
 
         /**
         * @brief
@@ -10420,7 +10420,7 @@ namespace ocilib
          *
          */
         static void Create(const Connection& connection, const String& queue, const String& table, QueueType type = NormalQueue,UInt32 maxRetries = 0,
-                           UInt32 retryDelay = 0, UInt32 retentionTime = 0,bool dependencyTracking = false, const String& comment = OTEXT(""));
+                           UInt32 retryDelay = 0, UInt32 retentionTime = 0,bool dependencyTracking = false, const String& comment = OCI_TEXT(""));
 
         /**
          * @brief
@@ -10443,7 +10443,7 @@ namespace ocilib
          *
          */
         static void Alter(const Connection& connection, const String& queue,UInt32 maxRetries = 0, UInt32 retryDelay = 0,UInt32 retentionTime = 0,
-                          const String& comment = OTEXT(""));
+                          const String& comment = OCI_TEXT(""));
 
         /**
          * @brief
@@ -10596,8 +10596,8 @@ namespace ocilib
          *
          */
         static void Create(const Connection& connection, const String& table, const String& payloadType, bool multipleConsumers,
-                           const String& storageClause = OTEXT(""), const String& sortList = OTEXT(""),GroupingMode groupingMode = None,
-                           const String& comment = OTEXT(""),UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0,const String& compatible = OTEXT(""));
+                           const String& storageClause = OCI_TEXT(""), const String& sortList = OCI_TEXT(""),GroupingMode groupingMode = None,
+                           const String& comment = OCI_TEXT(""),UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0,const String& compatible = OCI_TEXT(""));
 
         /**
         * @brief
@@ -10664,7 +10664,7 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Purge(const Connection& connection, const String& table, PurgeMode mode, const String& condition = OTEXT(""), bool block = true);
+        static void Purge(const Connection& connection, const String& table, PurgeMode mode, const String& condition = OCI_TEXT(""), bool block = true);
 
         /**
          * @brief
@@ -10683,7 +10683,7 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Migrate(const Connection& connection, const String& table, const String& compatible = OTEXT(""));
+        static void Migrate(const Connection& connection, const String& table, const String& compatible = OCI_TEXT(""));
     };
 
     /**
@@ -10768,7 +10768,7 @@ namespace ocilib
          * of rows used for the given direct path operation.
          *
          */
-        DirectPath(const TypeInfo& typeInfo, UInt32 nbCols, UInt32 nbRows, const String& partition = OTEXT(""));
+        DirectPath(const TypeInfo& typeInfo, UInt32 nbCols, UInt32 nbRows, const String& partition = OCI_TEXT(""));
 
         /**
          * @brief
@@ -10786,7 +10786,7 @@ namespace ocilib
          * - the index is out of bounds (= 0 or >= number of columns)
          *
          */
-        void SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize, const String& format = OTEXT(""));
+        void SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize, const String& format = OCI_TEXT(""));
 
         /**
          * @brief
@@ -11206,7 +11206,7 @@ namespace ocilib
 
         /**
          * @brief
-         * Document content as an otext string
+         * Document content as an OCI_Char string
          *
          */
         [[nodiscard]] String GetText() const;
@@ -11374,7 +11374,7 @@ namespace ocilib
          * Return a cursor over the SODA collections in the current schema
          *
          */
-        [[nodiscard]] SodaCollectionCursor GetCollections(const String& startName = OTEXT(""));
+        [[nodiscard]] SodaCollectionCursor GetCollections(const String& startName = OCI_TEXT(""));
 
         /**
          * @brief
@@ -11389,7 +11389,7 @@ namespace ocilib
          * Create a SODA document from raw text
          *
          */
-        SodaDocument CreateDocumentFromText(const String& content, const String& key = OTEXT(""));
+        SodaDocument CreateDocumentFromText(const String& content, const String& key = OCI_TEXT(""));
 
         /**
          * @brief
@@ -11399,7 +11399,7 @@ namespace ocilib
          * Requires an Oracle client 23.4 or higher.
          *
          */
-        SodaDocument CreateDocumentFromJson(const Json& json, const String& key = OTEXT(""));
+        SodaDocument CreateDocumentFromJson(const Json& json, const String& key = OCI_TEXT(""));
     };
 
     /**

@@ -593,14 +593,14 @@ OCI_Float OcilibElementGetFloat
  * OcilibElementGetString
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibElementGetString
+const OCI_Char * OcilibElementGetString
 (
     OCI_Element *elem
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_ELEMENT, elem
     );
 
@@ -1033,7 +1033,7 @@ OCI_Boolean OcilibElementSetFloat
 OCI_Boolean OcilibElementSetString
 (
     OCI_Element *elem,
-    const otext *value
+    const OCI_Char *value
 )
 {
     ENTER_FUNC

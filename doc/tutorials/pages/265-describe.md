@@ -20,7 +20,7 @@ of its result — columns, types, sizes — without executing a single row:
 
 :::sample
 ```c
-OCI_StatementDescribe(st, OTEXT("select empno, ename, sal from employees where deptno = :d"));
+OCI_StatementDescribe(st, OCI_TEXT("select empno, ename, sal from employees where deptno = :d"));
 
 OCI_Resultset *rs = OCI_StatementGetResultset(st);     /* metadata-only resultset */
 for (OCI_UInt32 i = 0; i < OCI_ResultsetGetColumnCount(rs); ++i)

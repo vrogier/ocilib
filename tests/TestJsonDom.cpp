@@ -8,7 +8,7 @@ using namespace ocilib;
 
 namespace
 {
-    OCI_Json* JsonFromText(OCI_Connection* conn, const otext* text)
+    OCI_Json* JsonFromText(OCI_Connection* conn, const OCI_Char* text)
     {
         OCI_Json* json = OCI_JsonCreate(conn);
         if (!json) return nullptr;
@@ -36,7 +36,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
         ASSERT_TRUE(OCI_JsonIsMutable(json));
 
-        ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
 
         OCI_JsonNode* oldRoot = OCI_JsonGetRoot(json);
         ASSERT_NE(nullptr, oldRoot);
@@ -47,9 +47,9 @@ namespace TestCApi
         OCI_JsonNode* root = OCI_JsonNodeCreateObject(json);
         ASSERT_NE(nullptr, root);
 
-        OCI_JsonNode* name = OCI_JsonNodeCreateString(json, OTEXT("test"), 0);
+        OCI_JsonNode* name = OCI_JsonNodeCreateString(json, OCI_TEXT("test"), 0);
         ASSERT_NE(nullptr, name);
-        ASSERT_TRUE(OCI_JsonNodeSetField(root, OTEXT("name"), name));
+        ASSERT_TRUE(OCI_JsonNodeSetField(root, OCI_TEXT("name"), name));
 
         ASSERT_TRUE(OCI_JsonSetRoot(json, root));
 
@@ -61,10 +61,10 @@ namespace TestCApi
         ASSERT_EQ(OCI_JNT_OBJECT, OCI_JsonNodeGetType(verify));
         ASSERT_EQ(1u, OCI_JsonNodeGetFieldCount(verify));
 
-        OCI_JsonNode* nameField = OCI_JsonNodeGetFieldByName(verify, OTEXT("name"));
+        OCI_JsonNode* nameField = OCI_JsonNodeGetFieldByName(verify, OCI_TEXT("name"));
         ASSERT_NE(nullptr, nameField);
         ASSERT_EQ(OCI_JNT_STRING, OCI_JsonNodeGetType(nameField));
-        ASSERT_EQ(String(OTEXT("test")), String(OCI_JsonNodeGetString(nameField, nullptr)));
+        ASSERT_EQ(String(OCI_TEXT("test")), String(OCI_JsonNodeGetString(nameField, nullptr)));
 
         OCI_JsonNodeFree(nameField);
         OCI_JsonNodeFree(verify);
@@ -79,7 +79,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto json = JsonFromText(conn, OTEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
+        const auto json = JsonFromText(conn, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
         ASSERT_NE(nullptr, json);
 
         ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
@@ -89,14 +89,14 @@ namespace TestCApi
         ASSERT_EQ(OCI_JNT_OBJECT, OCI_JsonNodeGetType(root));
         ASSERT_EQ(2u, OCI_JsonNodeGetFieldCount(root));
 
-        const otext* fieldName = OCI_JsonNodeGetFieldName(root, 1);
+        const OCI_Char* fieldName = OCI_JsonNodeGetFieldName(root, 1);
         ASSERT_NE(nullptr, fieldName);
         ASSERT_FALSE(String(fieldName).empty());
 
-        OCI_JsonNode* name = OCI_JsonNodeGetFieldByName(root, OTEXT("name"));
+        OCI_JsonNode* name = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("name"));
         ASSERT_NE(nullptr, name);
         ASSERT_EQ(OCI_JNT_STRING, OCI_JsonNodeGetType(name));
-        ASSERT_EQ(String(OTEXT("test")), String(OCI_JsonNodeGetString(name, nullptr)));
+        ASSERT_EQ(String(OCI_TEXT("test")), String(OCI_JsonNodeGetString(name, nullptr)));
 
         OCI_JsonNode* items = OCI_JsonNodeGetFieldByIndex(root, 1);
         ASSERT_NE(nullptr, items);
@@ -136,11 +136,11 @@ namespace TestCApi
 
     static void NodeString(OCI_Environment*, OCI_Json* json, OCI_JsonNode* root)
     {
-        OCI_JsonNode* n = OCI_JsonNodeCreateString(json, OTEXT("old"), 0);
+        OCI_JsonNode* n = OCI_JsonNodeCreateString(json, OCI_TEXT("old"), 0);
         ASSERT_NE(nullptr, n);
-        ASSERT_TRUE(OCI_JsonNodeSetString(n, OTEXT("new"), 0));
-        EXPECT_EQ(String(OTEXT("new")), String(OCI_JsonNodeGetString(n, nullptr)));
-        OCI_JsonNodeSetField(root, OTEXT("str"), n);
+        ASSERT_TRUE(OCI_JsonNodeSetString(n, OCI_TEXT("new"), 0));
+        EXPECT_EQ(String(OCI_TEXT("new")), String(OCI_JsonNodeGetString(n, nullptr)));
+        OCI_JsonNodeSetField(root, OCI_TEXT("str"), n);
         OCI_JsonNodeFree(n);
     }
     static void NodeNumber(OCI_Environment* env, OCI_Json* json, OCI_JsonNode* root)
@@ -168,7 +168,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_NumberGetValue(out, OCI_NUM_DOUBLE, &vOut));
         EXPECT_DOUBLE_EQ(2.718, vOut);
         ASSERT_TRUE(OCI_NumberFree(out));
-        OCI_JsonNodeSetField(root, OTEXT("num"), n);
+        OCI_JsonNodeSetField(root, OCI_TEXT("num"), n);
         OCI_JsonNodeFree(n);
     }
     static void NodeBoolean(OCI_Environment*, OCI_Json* json, OCI_JsonNode* root)
@@ -178,7 +178,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeGetBoolean(n));
         ASSERT_TRUE(OCI_JsonNodeSetBoolean(n, FALSE));
         EXPECT_FALSE(OCI_JsonNodeGetBoolean(n));
-        OCI_JsonNodeSetField(root, OTEXT("bool"), n);
+        OCI_JsonNodeSetField(root, OCI_TEXT("bool"), n);
         OCI_JsonNodeFree(n);
     }
     static void NodeNull(OCI_Environment*, OCI_Json* json, OCI_JsonNode* root)
@@ -188,7 +188,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeIsNull(n));
         ASSERT_TRUE(OCI_JsonNodeSetNull(n));
         EXPECT_TRUE(OCI_JsonNodeIsNull(n));
-        OCI_JsonNodeSetField(root, OTEXT("nil"), n);
+        OCI_JsonNodeSetField(root, OCI_TEXT("nil"), n);
         OCI_JsonNodeFree(n);
     }
     static void NodeBinary(OCI_Environment*, OCI_Json* json, OCI_JsonNode* root)
@@ -205,7 +205,7 @@ namespace TestCApi
         val = OCI_JsonNodeGetBinary(n, &len);
         EXPECT_EQ(2u, len);
         EXPECT_EQ(0, memcmp(val, d2, 2));
-        OCI_JsonNodeSetField(root, OTEXT("bin"), n);
+        OCI_JsonNodeSetField(root, OCI_TEXT("bin"), n);
         OCI_JsonNodeFree(n);
     }
     static void NodeDate(OCI_Environment* env, OCI_Json* json, OCI_JsonNode* root)
@@ -231,7 +231,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateGetDate(out, &y, &m, &d));
         EXPECT_EQ(2025, y); EXPECT_EQ(6, m); EXPECT_EQ(20, d);
         ASSERT_TRUE(OCI_DateFree(out));
-        OCI_JsonNodeSetField(root, OTEXT("date"), n);
+        OCI_JsonNodeSetField(root, OCI_TEXT("date"), n);
         OCI_JsonNodeFree(n);
     }
     static void NodeTimestamp(OCI_Environment* env, OCI_Json* json, OCI_JsonNode* root)
@@ -257,7 +257,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TimestampGetDateTime(out, &y, &m, &d, &h, &mn, &s, &f));
         EXPECT_EQ(2025, y); EXPECT_EQ(6, m); EXPECT_EQ(20, d); EXPECT_EQ(14, h); EXPECT_EQ(45, mn);
         ASSERT_TRUE(OCI_TimestampFree(out));
-        OCI_JsonNodeSetField(root, OTEXT("ts"), n);
+        OCI_JsonNodeSetField(root, OCI_TEXT("ts"), n);
         OCI_JsonNodeFree(n);
     }
     static void NodeInterval(OCI_Environment* env, OCI_Json* json, OCI_JsonNode* root)
@@ -283,7 +283,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_IntervalGetYearMonth(out, &y, &m));
         EXPECT_EQ(2, y); EXPECT_EQ(3, m);
         ASSERT_TRUE(OCI_IntervalFree(out));
-        OCI_JsonNodeSetField(root, OTEXT("iv"), n);
+        OCI_JsonNodeSetField(root, OCI_TEXT("iv"), n);
         OCI_JsonNodeFree(n);
     }
 
@@ -305,7 +305,7 @@ namespace TestCApi
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
             ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
-            ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+            ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
             root = OCI_JsonNodeCreateObject(json);
             ASSERT_NE(nullptr, root);
         }
@@ -355,7 +355,7 @@ namespace TestCApi
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
             ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
-            ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+            ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
             root = OCI_JsonNodeCreateObject(json);
             ASSERT_NE(nullptr, root);
         }
@@ -374,9 +374,9 @@ namespace TestCApi
         OCI_JsonNode* generic = OCI_JsonNodeCreate(json, OCI_JNT_STRING);
         ASSERT_NE(nullptr, generic);
         EXPECT_EQ(OCI_JNT_STRING, OCI_JsonNodeGetType(generic));
-        ASSERT_TRUE(OCI_JsonNodeSetString(generic, OTEXT("generic"), 0));
-        EXPECT_EQ(String(OTEXT("generic")), String(OCI_JsonNodeGetString(generic, nullptr)));
-        OCI_JsonNodeSetField(root, OTEXT("generic"), generic);
+        ASSERT_TRUE(OCI_JsonNodeSetString(generic, OCI_TEXT("generic"), 0));
+        EXPECT_EQ(String(OCI_TEXT("generic")), String(OCI_JsonNodeGetString(generic, nullptr)));
+        OCI_JsonNodeSetField(root, OCI_TEXT("generic"), generic);
         OCI_JsonNodeFree(generic);
     }
 
@@ -397,7 +397,7 @@ namespace TestCApi
         OCI_JsonNode* item2 = OCI_JsonNodeCreateNumber(json, nB);
         ASSERT_TRUE(OCI_NumberFree(nA));
         ASSERT_TRUE(OCI_NumberFree(nB));
-        OCI_JsonNode* item3 = OCI_JsonNodeCreateString(json, OTEXT("three"), 0);
+        OCI_JsonNode* item3 = OCI_JsonNodeCreateString(json, OCI_TEXT("three"), 0);
 
         ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, item1));
         ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, item2));
@@ -407,13 +407,13 @@ namespace TestCApi
         OCI_JsonNode* chk = OCI_JsonNodeGetItem(arr, 1);
         ASSERT_NE(nullptr, chk);
         EXPECT_EQ(OCI_JNT_STRING, OCI_JsonNodeGetType(chk));
-        EXPECT_EQ(String(OTEXT("three")), String(OCI_JsonNodeGetString(chk, nullptr)));
+        EXPECT_EQ(String(OCI_TEXT("three")), String(OCI_JsonNodeGetString(chk, nullptr)));
 
         OCI_JsonNodeFree(chk);
         OCI_JsonNodeFree(item1);
         OCI_JsonNodeFree(item2);
         OCI_JsonNodeFree(item3);
-        OCI_JsonNodeSetField(root, OTEXT("arr"), arr);
+        OCI_JsonNodeSetField(root, OCI_TEXT("arr"), arr);
         OCI_JsonNodeFree(arr);
     }
 
@@ -449,7 +449,7 @@ namespace TestCApi
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
             ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
-            ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("{\"name\":\"test\",\"arr\":[\"one\",\"two\"],\"num\":123}"),
+            ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"name\":\"test\",\"arr\":[\"one\",\"two\"],\"num\":123}"),
                                          0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
             obj = OCI_JsonGetRoot(json);
             ASSERT_NE(nullptr, obj);
@@ -464,19 +464,19 @@ namespace TestCApi
 
         OCI_JsonNode* GetArr()
         {
-            return OCI_JsonNodeGetFieldByName(obj, OTEXT("arr"));
+            return OCI_JsonNodeGetFieldByName(obj, OCI_TEXT("arr"));
         }
     };
 
     TEST_F(TestJsonDomOps, GetFieldByNameOnExistingField_ReturnsFieldValue)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        ASSERT_TRUE(OCI_JsonNodeHasField(obj, OTEXT("name")));
+        ASSERT_TRUE(OCI_JsonNodeHasField(obj, OCI_TEXT("name")));
 
-        OCI_JsonNode* name = OCI_JsonNodeGetFieldByName(obj, OTEXT("name"));
+        OCI_JsonNode* name = OCI_JsonNodeGetFieldByName(obj, OCI_TEXT("name"));
 
         ASSERT_NE(nullptr, name);
-        EXPECT_EQ(String(OTEXT("test")), String(OCI_JsonNodeGetString(name, nullptr)));
+        EXPECT_EQ(String(OCI_TEXT("test")), String(OCI_JsonNodeGetString(name, nullptr)));
 
         OCI_JsonNodeFree(name);
     }
@@ -484,24 +484,24 @@ namespace TestCApi
     TEST_F(TestJsonDomOps, HasFieldOnUnknownField_ReturnsFalse)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        EXPECT_FALSE(OCI_JsonNodeHasField(obj, OTEXT("missing")));
+        EXPECT_FALSE(OCI_JsonNodeHasField(obj, OCI_TEXT("missing")));
     }
 
     TEST_F(TestJsonDomOps, RemoveFieldOnExistingField_RemovesIt)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        ASSERT_TRUE(OCI_JsonNodeRemoveField(obj, OTEXT("name")));
+        ASSERT_TRUE(OCI_JsonNodeRemoveField(obj, OCI_TEXT("name")));
 
-        EXPECT_FALSE(OCI_JsonNodeHasField(obj, OTEXT("name")));
+        EXPECT_FALSE(OCI_JsonNodeHasField(obj, OCI_TEXT("name")));
     }
 
     TEST_F(TestJsonDomOps, GetByPathOnArrayItem_ReturnsItem)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        OCI_JsonNode* node = OCI_JsonNodeGetByPath(obj, OTEXT("$.arr[0]"));
+        OCI_JsonNode* node = OCI_JsonNodeGetByPath(obj, OCI_TEXT("$.arr[0]"));
 
         ASSERT_NE(nullptr, node);
-        EXPECT_EQ(String(OTEXT("one")), String(OCI_JsonNodeGetString(node, nullptr)));
+        EXPECT_EQ(String(OCI_TEXT("one")), String(OCI_JsonNodeGetString(node, nullptr)));
 
         OCI_JsonNodeFree(node);
     }
@@ -509,23 +509,23 @@ namespace TestCApi
     TEST_F(TestJsonDomOps, GetByPathOnOutOfRangeIndex_ReturnsNull)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        EXPECT_EQ(nullptr, OCI_JsonNodeGetByPath(obj, OTEXT("$.arr[5]")));
+        EXPECT_EQ(nullptr, OCI_JsonNodeGetByPath(obj, OCI_TEXT("$.arr[5]")));
         EXPECT_EQ(nullptr, OCI_GetLastError());
     }
 
     TEST_F(TestJsonDomOps, SetStringOnAttachedField_UpdatesDocument)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        OCI_JsonNode* name = OCI_JsonNodeGetFieldByName(obj, OTEXT("name"));
+        OCI_JsonNode* name = OCI_JsonNodeGetFieldByName(obj, OCI_TEXT("name"));
 
         ASSERT_NE(nullptr, name);
-        ASSERT_TRUE(OCI_JsonNodeSetString(name, OTEXT("changed"), 0));
+        ASSERT_TRUE(OCI_JsonNodeSetString(name, OCI_TEXT("changed"), 0));
 
-        otext      buffer[512];
+        OCI_Char      buffer[512];
         OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
 
         ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
-        EXPECT_NE(String::npos, String(buffer).find(OTEXT("\"name\":\"changed\"")));
+        EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"name\":\"changed\"")));
 
         OCI_JsonNodeFree(name);
     }
@@ -538,13 +538,13 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, arr);
         ASSERT_NE(nullptr, item);
-        ASSERT_TRUE(OCI_JsonNodeSetString(item, OTEXT("REPL"), 0));
+        ASSERT_TRUE(OCI_JsonNodeSetString(item, OCI_TEXT("REPL"), 0));
 
-        otext      buffer[512];
+        OCI_Char      buffer[512];
         OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
 
         ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
-        EXPECT_NE(String::npos, String(buffer).find(OTEXT("\"arr\":[\"REPL\",\"two\"]")));
+        EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"arr\":[\"REPL\",\"two\"]")));
 
         OCI_JsonNodeFree(item);
         OCI_JsonNodeFree(arr);
@@ -553,17 +553,17 @@ namespace TestCApi
     TEST_F(TestJsonDomOps, SetStringOnDetachedNode_StillWorks)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        OCI_JsonNode* node = OCI_JsonNodeCreateString(json, OTEXT("before"), 0);
+        OCI_JsonNode* node = OCI_JsonNodeCreateString(json, OCI_TEXT("before"), 0);
 
         ASSERT_NE(nullptr, node);
-        ASSERT_TRUE(OCI_JsonNodeSetString(node, OTEXT("after"), 0));
+        ASSERT_TRUE(OCI_JsonNodeSetString(node, OCI_TEXT("after"), 0));
 
         OCI_UInt32   length = 0;
-        const otext *str   = OCI_JsonNodeGetString(node, &length);
+        const OCI_Char *str   = OCI_JsonNodeGetString(node, &length);
 
         ASSERT_NE(nullptr, str);
         EXPECT_EQ(5u, length);
-        EXPECT_EQ(0, memcmp(str, OTEXT("after"), 5 * sizeof(otext)));
+        EXPECT_EQ(0, memcmp(str, OCI_TEXT("after"), 5 * sizeof(OCI_Char)));
 
         OCI_JsonNodeFree(node);
     }
@@ -571,7 +571,7 @@ namespace TestCApi
     TEST_F(TestJsonDomOps, GetByPathOnUnknownField_ReturnsNull)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        EXPECT_EQ(nullptr, OCI_JsonNodeGetByPath(obj, OTEXT("$.missing")));
+        EXPECT_EQ(nullptr, OCI_JsonNodeGetByPath(obj, OCI_TEXT("$.missing")));
         EXPECT_EQ(nullptr, OCI_GetLastError());
     }
 
@@ -581,7 +581,7 @@ namespace TestCApi
         OCI_JsonNode* arr = GetArr();
         ASSERT_NE(nullptr, arr);
         ASSERT_EQ(2u, OCI_JsonNodeGetItemCount(arr));
-        OCI_JsonNode* s3 = OCI_JsonNodeCreateString(json, OTEXT("three"), 0);
+        OCI_JsonNode* s3 = OCI_JsonNodeCreateString(json, OCI_TEXT("three"), 0);
         ASSERT_NE(nullptr, s3);
 
         ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, s3));
@@ -597,7 +597,7 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         OCI_JsonNode* arr = GetArr();
         ASSERT_NE(nullptr, arr);
-        OCI_JsonNode* s2 = OCI_JsonNodeCreateString(json, OTEXT("inserted"), 0);
+        OCI_JsonNode* s2 = OCI_JsonNodeCreateString(json, OCI_TEXT("inserted"), 0);
         ASSERT_NE(nullptr, s2);
 
         ASSERT_TRUE(OCI_JsonNodeInsertItem(arr, 1, s2));
@@ -605,7 +605,7 @@ namespace TestCApi
         EXPECT_EQ(3u, OCI_JsonNodeGetItemCount(arr));
         OCI_JsonNode* chk = OCI_JsonNodeGetItem(arr, 1);
         ASSERT_NE(nullptr, chk);
-        EXPECT_EQ(String(OTEXT("inserted")), String(OCI_JsonNodeGetString(chk, nullptr)));
+        EXPECT_EQ(String(OCI_TEXT("inserted")), String(OCI_JsonNodeGetString(chk, nullptr)));
 
         OCI_JsonNodeFree(chk);
         OCI_JsonNodeFree(s2);
@@ -653,12 +653,12 @@ namespace TestCApi
     TEST_F(TestJsonDomOps, SetFieldOnObject_AddsNewField)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        OCI_JsonNode* s = OCI_JsonNodeCreateString(json, OTEXT("v"), 0);
+        OCI_JsonNode* s = OCI_JsonNodeCreateString(json, OCI_TEXT("v"), 0);
         ASSERT_NE(nullptr, s);
 
-        ASSERT_TRUE(OCI_JsonNodeSetField(obj, OTEXT("s"), s));
+        ASSERT_TRUE(OCI_JsonNodeSetField(obj, OCI_TEXT("s"), s));
 
-        EXPECT_TRUE(OCI_JsonNodeHasField(obj, OTEXT("s")));
+        EXPECT_TRUE(OCI_JsonNodeHasField(obj, OCI_TEXT("s")));
 
         OCI_JsonNodeFree(s);
     }
@@ -771,10 +771,10 @@ namespace TestCApi
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
             ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
-            ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("{\"num\":123}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+            ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"num\":123}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
             OCI_JsonNode* root = OCI_JsonGetRoot(json);
             ASSERT_NE(nullptr, root);
-            node = OCI_JsonNodeGetFieldByName(root, OTEXT("num"));
+            node = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("num"));
             ASSERT_NE(nullptr, node);
             OCI_JsonNodeFree(root);
         }
@@ -818,10 +818,10 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
 
-        auto schema = JsonFromText(conn, OTEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
+        auto schema = JsonFromText(conn, OCI_TEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
         ASSERT_TRUE(NULL != schema);
 
-        auto ok = JsonFromText(conn, OTEXT("{\"a\":1}"));
+        auto ok = JsonFromText(conn, OCI_TEXT("{\"a\":1}"));
         ASSERT_TRUE(NULL != ok);
 
         OCI_Json* errors = NULL;
@@ -832,7 +832,7 @@ namespace TestCApi
         OCI_JsonFree(errors);
         errors = NULL;
 
-        auto bad = JsonFromText(conn, OTEXT("{\"a\":\"notanum\"}"));
+        auto bad = JsonFromText(conn, OCI_TEXT("{\"a\":\"notanum\"}"));
         ASSERT_TRUE(NULL != bad);
 
         EXPECT_FALSE(OCI_JsonValidate(bad, schema, NULL));
@@ -855,7 +855,7 @@ namespace TestCApi
         errors = NULL;
 
         /* invalid schema — parses as JSON but isn't a valid JSON Schema */
-        auto badschema = JsonFromText(conn, OTEXT("{\"type\":\"bogus\"}"));
+        auto badschema = JsonFromText(conn, OCI_TEXT("{\"type\":\"bogus\"}"));
         ASSERT_TRUE(NULL != badschema);
 
         EXPECT_FALSE(OCI_JsonValidate(ok, badschema, &errors));
@@ -876,7 +876,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
 
-        auto json = JsonFromText(conn, OTEXT("{\"a\":1,\"b\":2,\"arr\":[10,20,30,40]}"));
+        auto json = JsonFromText(conn, OCI_TEXT("{\"a\":1,\"b\":2,\"arr\":[10,20,30,40]}"));
         ASSERT_TRUE(NULL != json);
         ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
 
@@ -884,16 +884,16 @@ namespace TestCApi
         ASSERT_TRUE(NULL != root);
         ASSERT_EQ(OCI_JsonNodeGetJson(root), json);
 
-        ASSERT_TRUE(OCI_JsonNodeRenameField(root, OTEXT("a"), OTEXT("c")));
-        ASSERT_TRUE(OCI_JsonNodeHasField(root, OTEXT("c")));
-        ASSERT_FALSE(OCI_JsonNodeHasField(root, OTEXT("a")));
+        ASSERT_TRUE(OCI_JsonNodeRenameField(root, OCI_TEXT("a"), OCI_TEXT("c")));
+        ASSERT_TRUE(OCI_JsonNodeHasField(root, OCI_TEXT("c")));
+        ASSERT_FALSE(OCI_JsonNodeHasField(root, OCI_TEXT("a")));
 
         OCI_JsonNode* copy = OCI_JsonNodeCreate(json, OCI_JNT_OBJECT);
         ASSERT_TRUE(NULL != copy);
         ASSERT_TRUE(OCI_JsonNodeAssign(copy, root));
         ASSERT_TRUE(OCI_JsonNodeEquals(copy, root));
 
-        OCI_JsonNode* arr = OCI_JsonNodeGetFieldByName(root, OTEXT("arr"));
+        OCI_JsonNode* arr = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("arr"));
         ASSERT_TRUE(NULL != arr);
         ASSERT_EQ(4u, OCI_JsonNodeGetItemCount(arr));
         ASSERT_EQ(2u, OCI_JsonNodeRemoveItems(arr, 2, 2));
@@ -912,7 +912,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
 
-        auto json = JsonFromText(conn, OTEXT("[10,20,30]"));
+        auto json = JsonFromText(conn, OCI_TEXT("[10,20,30]"));
         ASSERT_TRUE(NULL != json);
         ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
 
@@ -951,7 +951,7 @@ namespace TestCApi
         {
             const auto json = OCI_JsonCreate(conn);
             EXPECT_NE(nullptr, json);
-            EXPECT_TRUE(OCI_JsonLoadText(json, OTEXT("{\"a\":1}"), 7, OCI_JTV_ALLOW_NONE, OCI_JTE_DETECT));
+            EXPECT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"a\":1}"), 7, OCI_JTV_ALLOW_NONE, OCI_JTE_DETECT));
             const auto root = OCI_JsonGetRoot(json);
             EXPECT_NE(nullptr, root);
             OCI_JsonNodeFree(root);
@@ -1004,21 +1004,21 @@ namespace TestCApi
         const auto json = OCI_JsonCreate(conn);
         ASSERT_NE(nullptr, json);
 
-        ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("{\"a\":1}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"a\":1}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
         const auto root = OCI_JsonGetRoot(json);
         ASSERT_NE(nullptr, root);
         ASSERT_EQ(OCI_JNT_OBJECT, OCI_JsonNodeGetType(root));
 
         /* legit miss: NULL, no error, and the doc's stale JZN error is drained
            so the next mutating call is not poisoned */
-        ASSERT_EQ(nullptr, OCI_JsonNodeGetFieldByName(root, OTEXT("no_such_field_xyz")));
+        ASSERT_EQ(nullptr, OCI_JsonNodeGetFieldByName(root, OCI_TEXT("no_such_field_xyz")));
         ASSERT_EQ(nullptr, OCI_GetLastError());
 
         /* mutating the loaded (immutable) DOM fails at JZN level ->
            CHECK_JSON -> OcilibExceptionJson -> real JZN error */
         const auto val = OCI_JsonNodeCreateNull(json);
         ASSERT_NE(nullptr, val);
-        ASSERT_FALSE(OCI_JsonNodeSetField(root, OTEXT("b"), val));
+        ASSERT_FALSE(OCI_JsonNodeSetField(root, OCI_TEXT("b"), val));
         const auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
         ASSERT_EQ(OCI_ERR_CAT_JZN, OCI_ErrorGetCategory(err));
@@ -1041,7 +1041,7 @@ namespace TestCApi
         {
             { "JsonNodeClear", [] { return !OCI_JsonNodeClear(nullptr); } },
             { "JsonNodeFree", [] { return !OCI_JsonNodeFree(nullptr); } },
-            { "JsonNodeGetByPath", [] { return nullptr == OCI_JsonNodeGetByPath(nullptr, OTEXT("x")); } },
+            { "JsonNodeGetByPath", [] { return nullptr == OCI_JsonNodeGetByPath(nullptr, OCI_TEXT("x")); } },
             { "JsonNodeGetParent", [] { return nullptr == OCI_JsonNodeGetParent(nullptr); } },
             { "JsonNodeGetType", [] { return OCI_JNT_NULL == OCI_JsonNodeGetType(nullptr); } },
             { "JsonNodeIsNull", [] { return !OCI_JsonNodeIsNull(nullptr); } },

@@ -304,7 +304,7 @@ static OCI_DirPathResult OcilibDirectPathLoadStream
 OCI_DirectPath * OcilibDirectPathCreate
 (
     OCI_TypeInfo *typinf,
-    const otext  *partition,
+    const OCI_Char  *partition,
     OCI_UInt32    nb_cols,
     OCI_UInt32    nb_rows
 )
@@ -475,9 +475,9 @@ OCI_Boolean OcilibDirectPathSetColumn
 (
     OCI_DirectPath *dp,
     OCI_UInt32      index,
-    const otext    *name,
+    const OCI_Char    *name,
     OCI_UInt32      maxsize,
-    const otext    *format
+    const OCI_Char    *format
 )
 {
     ENTER_FUNC
@@ -533,8 +533,8 @@ OCI_Boolean OcilibDirectPathSetColumn
     {
         case OCI_CDT_TEXT:
         {
-            dpcol->maxsize *= sizeof(otext);
-            dpcol->bufsize *= sizeof(otext);
+            dpcol->maxsize *= sizeof(OCI_Char);
+            dpcol->bufsize *= sizeof(OCI_Char);
 
             if (IS_UTF8_ENV())
             {
@@ -570,7 +570,7 @@ OCI_Boolean OcilibDirectPathSetColumn
                 dpcol->format      = OcilibStringDuplicate(dp->con->env, format);
                 dpcol->format_size = (ub4) ostrlen(format);
                 dpcol->maxsize     = (ub4) max(dpcol->format_size, maxsize);
-                dpcol->bufsize    *= sizeof(otext);
+                dpcol->bufsize    *= sizeof(OCI_Char);
             }
             break;
         }
@@ -889,7 +889,7 @@ OCI_Boolean OcilibDirectPathSetEntry
 
         if (SQLT_CHR == dpcol->sqlcode)
         {
-            size *= (OCI_UInt32) sizeof(otext);
+            size *= (OCI_UInt32) sizeof(OCI_Char);
         }
 
         /* get internal data cell */
@@ -912,7 +912,7 @@ OCI_Boolean OcilibDirectPathSetEntry
             OCINumber *num = (OCINumber *) data;
 
             CHECK(OcilibNumberFromStringInternal(dp->con->env, num, OCI_NUM_NUMBER,
-                                                 (otext *)value, dpcol->format));
+                                                 (OCI_Char *)value, dpcol->format));
 
             size = (OCI_UInt32) num->OCINumberPart[0];
         }
@@ -1317,7 +1317,7 @@ OCI_UInt32 OcilibDirectPathGetMaxRows
 OCI_Boolean OcilibDirectPathSetDateFormat
 (
     OCI_DirectPath *dp,
-    const otext    *format
+    const OCI_Char    *format
 )
 {
     ENTER_FUNC
@@ -1508,7 +1508,7 @@ OCI_Boolean OcilibDirectPathSetConvertMode
 
     CHECK_PTR(OCI_IPC_DIRPATH, dp);
     CHECK_DIRPATH_STATUS(dp, OCI_DPS_NOT_PREPARED);
-    CHECK_ENUM_VALUE(mode, ConversionModeValues, OTEXT("Conversion mode"));
+    CHECK_ENUM_VALUE(mode, ConversionModeValues, OCI_TEXT("Conversion mode"));
 
     dp->cvt_mode = (ub2)mode;
 

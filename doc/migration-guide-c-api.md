@@ -48,6 +48,8 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 15 | New typed typedefs replace bare `unsigned int` parameters | None (source-compatible) |
 | 16 | Charset build flag `OCI_CHARSET_ANSI` → `OCI_CHARSET_MBCS` (binaries `ociliba`/`ocilibm` → `ocilib` for MBCS, `ocilibw` for wide; configs `Release - ANSI` → `Release - MBCS`) | Trivial (old names still work) |
 | 17 | `OCI_CHARSET_WIDE` is now **Windows-only** — it is a compile-time error on Unix/macOS, and `configure --with-oracle-charset` is removed (Unix builds are always MBCS) | High if you built OCILIB wide on Unix (switch to MBCS + `NLS_LANG=…AL32UTF8`) |
+| 18 | `otext` → `OCI_Char`; `OTEXT(x)` → `OCI_TEXT(x)` | Trivial (mechanical; old names still work via `compat.h`) |
+| 19 | Callback typedefs renamed: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` | Trivial (mechanical; old names still work via `compat.h`) |
 
 **Overall estimate:** a typical application (connect → statement → fetch) migrates in
 **under an hour** — mostly mechanical edits caught by the compiler. Applications that
@@ -86,7 +88,7 @@ OCI_EnvironmentFree(env);
 
 | v4 | v5 |
 |----|----|
-| `OCI_Initialize(POCI_ERROR, const otext*, unsigned int mode)` | `OCI_Environment* OCI_EnvironmentCreate(POCI_ERROR, const otext*, OCI_EnvMode mode)` — **returns a handle**, not a boolean. Check `env != NULL` instead of `== TRUE`. |
+| `OCI_Initialize(POCI_ERROR, const OCI_Char*, unsigned int mode)` | `OCI_Environment* OCI_EnvironmentCreate(OCI_ErrorHandler, const OCI_Char*, OCI_EnvMode mode)` — **returns a handle**, not a boolean. Check `env != NULL` instead of `== TRUE`. |
 | `OCI_Cleanup(void)` | `OCI_Boolean OCI_EnvironmentFree(OCI_Environment *env)` — takes the handle. |
 | `OCI_ENV_CONTEXT` flag | **Removed** — thread-local error storage is always on. Just delete the flag. |
 
@@ -96,7 +98,7 @@ OCI_EnvironmentFree(env);
 >   (connections, pools, statements, type info, standalone datatype objects).
 > - A failed create returns `NULL`. A failed free returns `FALSE` — typically because
 >   objects are still alive or it was called twice.
-> - Error-handler signature: `POCI_ERROR` is unchanged — `void (*)(OCI_Error *err)`.
+> - Error-handler signature shape is unchanged — `void (*)(OCI_Error *err)`; the typedef is now named `OCI_ErrorHandler` (`POCI_ERROR` is aliased in `compat.h`).
 
 ---
 
@@ -120,13 +122,13 @@ OCI_ImportMode OCI_GetImportMode(OCI_Environment *env);
 OCI_Charset    OCI_GetCharset(OCI_Environment *env);
 OCI_UInt64     OCI_GetStats(OCI_Environment *env, OCI_Stat stat); /* see §15 */
 OCI_Boolean    OCI_EnableWarnings(OCI_Environment *env, OCI_Boolean value);
-OCI_Boolean    OCI_SetErrorHandler(OCI_Environment *env, POCI_ERROR handler);
-OCI_Boolean    OCI_SetHAHandler(OCI_Environment *env, POCI_HA_HANDLER handler);
-const otext*   OCI_GetLocaleString(OCI_Environment *env, OCI_LocaleCode code);
-OCI_Boolean    OCI_SetFormat(OCI_Environment *env, OCI_FormatType type, const otext *format);
-const otext*   OCI_GetFormat(OCI_Environment *env, OCI_FormatType type);
-OCI_Boolean    OCI_SetUserPassword(OCI_Environment *env, const otext *db,
-                                   const otext *user, const otext *pwd, const otext *new_pwd);
+OCI_Boolean    OCI_SetErrorHandler(OCI_Environment *env, OCI_ErrorHandler handler);
+OCI_Boolean    OCI_SetHAHandler(OCI_Environment *env, OCI_HAHandler handler);
+const OCI_Char*   OCI_GetLocaleString(OCI_Environment *env, OCI_LocaleCode code);
+OCI_Boolean    OCI_SetFormat(OCI_Environment *env, OCI_FormatType type, const OCI_Char *format);
+const OCI_Char*   OCI_GetFormat(OCI_Environment *env, OCI_FormatType type);
+OCI_Boolean    OCI_SetUserPassword(OCI_Environment *env, const OCI_Char *db,
+                                   const OCI_Char *user, const OCI_Char *pwd, const OCI_Char *new_pwd);
 ```
 
 New functions that also take `env` (no v4 equivalent — see §10):
@@ -139,19 +141,19 @@ OCI_UInt32  OCI_GetSubscriptionPort(OCI_Environment *env);
 **Connections and pools:**
 
 ```c
-/* v4 */ OCI_ConnectionCreate(const otext *db, const otext *user, const otext *pwd, unsigned int mode);
-/* v5 */ OCI_ConnectionCreate(OCI_Environment *env, const otext *db, const otext *user,
-                              const otext *pwd, OCI_SessionMode mode);
+/* v4 */ OCI_ConnectionCreate(const OCI_Char *db, const OCI_Char *user, const OCI_Char *pwd, unsigned int mode);
+/* v5 */ OCI_ConnectionCreate(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
+                              const OCI_Char *pwd, OCI_SessionMode mode);
 
-/* v4 */ OCI_PoolCreate(const otext *db, const otext *user, const otext *pwd,
+/* v4 */ OCI_PoolCreate(const OCI_Char *db, const OCI_Char *user, const OCI_Char *pwd,
                         unsigned int type, unsigned int mode,
                         unsigned int min_con, unsigned int max_con, unsigned int incr_con);
-/* v5 */ OCI_PoolCreate(OCI_Environment *env, const otext *db, const otext *user,
-                        const otext *pwd, OCI_PoolType type, OCI_SessionMode mode,
+/* v5 */ OCI_PoolCreate(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
+                        const OCI_Char *pwd, OCI_PoolType type, OCI_SessionMode mode,
                         OCI_UInt32 min_con, OCI_UInt32 max_con, OCI_UInt32 incr_con);
 
-/* v4 */ OCI_PoolGetConnection(OCI_Pool *pool, const otext *tag);
-/* v5 */ OCI_PoolGetConnection(OCI_Environment *env, OCI_Pool *pool, const otext *tag);
+/* v4 */ OCI_PoolGetConnection(OCI_Pool *pool, const OCI_Char *tag);
+/* v5 */ OCI_PoolGetConnection(OCI_Environment *env, OCI_Pool *pool, const OCI_Char *tag);
 
 /* v4 */ OCI_PoolFree(OCI_Pool *pool);
 /* v5 */ OCI_PoolFree(OCI_Environment *env, OCI_Pool *pool);
@@ -181,13 +183,13 @@ OCI_Interval**   OCI_IntervalArrayCreate(OCI_Environment *env, OCI_IntervalType 
 ```c
 OCI_HashTable* OCI_HashCreate(OCI_Environment *env, OCI_UInt32 size, OCI_HashType type);
 
-OCI_Boolean OCI_DatabaseStartup(OCI_Environment *env, const otext *db, const otext *user,
-                                const otext *pwd, OCI_SessionMode sess_mode,
+OCI_Boolean OCI_DatabaseStartup(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
+                                const OCI_Char *pwd, OCI_SessionMode sess_mode,
                                 OCI_DatabaseStartMode start_mode,
-                                OCI_DatabaseStartFlag start_flag, const otext *spfile);
+                                OCI_DatabaseStartFlag start_flag, const OCI_Char *spfile);
 
-OCI_Boolean OCI_DatabaseShutdown(OCI_Environment *env, const otext *db, const otext *user,
-                                 const otext *pwd, OCI_SessionMode sess_mode,
+OCI_Boolean OCI_DatabaseShutdown(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
+                                 const OCI_Char *pwd, OCI_SessionMode sess_mode,
                                  OCI_DatabaseShutdownMode shut_mode,
                                  OCI_DatabaseShutdownFlag shut_flag);
 ```
@@ -204,9 +206,9 @@ OCI_LongCreate                            (OCI_Statement *stmt, OCI_LongType);
 OCI_CollCreate                            (OCI_TypeInfo *typinf);
 OCI_VectorCreate / OCI_VectorArrayCreate  (OCI_Connection *con, ...);
 OCI_MsgCreate / OCI_EnqueueCreate / OCI_DequeueCreate  (OCI_TypeInfo *typinf);
-OCI_AgentCreate                           (OCI_Connection *con, const otext *name, const otext *address);
+OCI_AgentCreate                           (OCI_Connection *con, const OCI_Char *name, const OCI_Char *address);
 OCI_DirPathCreate                         (OCI_TypeInfo *typinf, ...);
-OCI_TypeInfoGet                           (OCI_Connection *con, const otext *name, OCI_TypeInfoType);
+OCI_TypeInfoGet                           (OCI_Connection *con, const OCI_Char *name, OCI_TypeInfoType);
 OCI_TransactionCreate                     (OCI_Connection *con, OCI_UInt32 timeout, OCI_UInt32 flags);
 ```
 
@@ -434,6 +436,30 @@ Notes:
   types, used for float and double parameters and return values.
 - `char` and `unsigned char` remain `char`/`unsigned char` — they denote
   characters and raw bytes, not integer quantities.
+
+### 7.3 `otext` → `OCI_Char`, `OTEXT(x)` → `OCI_TEXT(x)`
+
+The portable character type `otext` is renamed `OCI_Char`, and the string/char
+literal macro `OTEXT(x)` is renamed `OCI_TEXT(x)`:
+
+```c
+/* v4 */
+otext buffer[128];
+otext *p = OTEXT("some text");
+
+/* v5 */
+OCI_Char buffer[128];
+OCI_Char *p = OCI_TEXT("some text");
+```
+
+Nothing else changes: `OCI_Char` still maps to `char` in `OCI_CHARSET_MBCS`
+builds and to `wchar_t` in `OCI_CHARSET_WIDE` builds, and `OCI_TEXT(x)` still
+expands to `x` / `L ## x` respectively. Both old names are aliased in
+`include/ocilibc/compat.h` (`#define otext OCI_Char` and
+`#define OTEXT(x) OCI_TEXT(x)`), so existing code keeps compiling unchanged;
+define `OCI_NO_COMPAT` to disable the aliases and let the compiler flag every
+remaining occurrence. Unlike the `boolean` removal, this rename is therefore
+**non-breaking** — but prefer the new names in new code.
 
 ---
 
@@ -666,8 +692,8 @@ The **v3-era** backward-compatibility macros that the old file contained are gon
 | `OCI_CHAR_UNICODE` | `OCI_CHAR_WIDE` |
 | `OCI_CSF_CHARSET` | `OCI_CSF_DEFAULT` |
 | `OCI_SIZE_TRACE_INF0` (with a zero) | `OCI_SIZE_TRACE_INFO` |
-| `MT(x)`, `DT(x)` | `OTEXT(x)` |
-| `mtext`, `dtext` | `otext` |
+| `MT(x)`, `DT(x)` | `OCI_TEXT(x)` |
+| `mtext`, `dtext` | `OCI_Char` |
 | `mts*`/`dts*` string functions (`mtsdup`, `mtscpy`, `mtsncpy`, `mtscat`, `mtsncat`, `mtslen`, `mtscmp`, `mtscasecmp`, `mtsprintf`, `mtstol`, `mtsscanf`, and `dts*` equivalents) | `o*` equivalents (`ostrdup`, `ostrcpy`, `ostrncpy`, `ostrcat`, `ostrncat`, `ostrlen`, `ostrcmp`, `ostrcasecmp`, `osprintf`, `ostrtol`, `osscanf`) |
 | `OCI_STRING_FORMAT_NUM_BIN` | `OCI_STRING_FORMAT_NUM_BDOUBLE` |
 
@@ -717,7 +743,7 @@ The OCI-client-side figure is no longer exposed.
   `OCI_ErrorType`, `OCI_ErrorCategory`, `OCI_ErrorCode`, `OCI_Stat`, etc.
   All are `OCI_UInt32` (or `OCI_Int32`) aliases — **source-compatible**; passing
   literals or `unsigned int` still compiles. Exception: **callback typedefs must
-  match exactly** — update your `POCI_TAF_HANDLER` / `POCI_HA_HANDLER`
+  match exactly** — update your `OCI_TAFHandler` / `OCI_HAHandler`
   implementations to the typed signatures:
 
   ```c
@@ -729,7 +755,7 @@ The OCI-client-side figure is no longer exposed.
 
   ```c
   OCI_Resultset *OCI_ExecuteAndGetResultset(OCI_Statement *stmt);
-  OCI_Resultset *OCI_ExecuteStmtAndGetResultset(OCI_Statement *stmt, const otext *sql);
+  OCI_Resultset *OCI_ExecuteStmtAndGetResultset(OCI_Statement *stmt, const OCI_Char *sql);
   ```
 
   `OCI_Execute` + `OCI_GetResultset` and `OCI_ExecuteStmt` + `OCI_GetResultset` in
@@ -739,7 +765,7 @@ The OCI-client-side figure is no longer exposed.
 - **`OCI_ARG_OF(ptr)`** — compile-time-checked placeholder for `OCI_Immediate*` /
   `OCI_ImmediateFmt` output arguments. Expands to `tag, ptr` via C11 `_Generic`,
   so `OCI_Immediate(con, sql, OCI_ARG_OF(&count))` replaces `OCI_ARG_INT, &count`
-  and a tag/pointer mismatch becomes a compile error. `otext*` maps to
+  and a tag/pointer mismatch becomes a compile error. `OCI_Char*` maps to
   `OCI_ARG_TEXT`, `void*`/`unsigned char*` to `OCI_ARG_RAW`; `OCI_ARG_TEXT_N`
   stays explicit (it needs the buffer capacity argument). Only defined when
   compiling as C11 or later — pre-C11 C callers keep explicit `OCI_ARG_*` tags,
@@ -776,8 +802,8 @@ The OCI-client-side figure is no longer exposed.
 
   ```c
   OCI_Boolean OCI_ResultsetGetBoolean(OCI_Resultset *rs, OCI_UInt32 index);
-  OCI_Boolean OCI_ResultsetGetBooleanByName(OCI_Resultset *rs, const otext *name);
-  OCI_Boolean OCI_StatementRegisterBoolean(OCI_Statement *stmt, const otext *name);
+  OCI_Boolean OCI_ResultsetGetBooleanByName(OCI_Resultset *rs, const OCI_Char *name);
+  OCI_Boolean OCI_StatementRegisterBoolean(OCI_Statement *stmt, const OCI_Char *name);
   ```
 
   `OCI_StatementBindBoolean`, `OCI_ElementGet/SetBoolean` and
@@ -789,11 +815,11 @@ The OCI-client-side figure is no longer exposed.
 
   ```c
   OCI_CollKeyType  OCI_CollectionGetKeyType(OCI_Collection *coll);
-  OCI_Boolean      OCI_CollectionKeyExists(OCI_Collection *coll, const otext *key);
-  OCI_Element    * OCI_CollectionGetElementByKey(OCI_Collection *coll, const otext *key);
-  OCI_Boolean      OCI_CollectionSetElementByKey(OCI_Collection *coll, const otext *key, OCI_Element *elem);
-  OCI_Boolean      OCI_CollectionDeleteElementByKey(OCI_Collection *coll, const otext *key);
-  const otext   * OCI_IteratorGetCurrentKey(OCI_Iterator *it);
+  OCI_Boolean      OCI_CollectionKeyExists(OCI_Collection *coll, const OCI_Char *key);
+  OCI_Element    * OCI_CollectionGetElementByKey(OCI_Collection *coll, const OCI_Char *key);
+  OCI_Boolean      OCI_CollectionSetElementByKey(OCI_Collection *coll, const OCI_Char *key, OCI_Element *elem);
+  OCI_Boolean      OCI_CollectionDeleteElementByKey(OCI_Collection *coll, const OCI_Char *key);
+  const OCI_Char   * OCI_IteratorGetCurrentKey(OCI_Iterator *it);
   ```
 
   `OCI_CollectionGetKeyType` itself works on **any** client version: it returns
@@ -851,7 +877,7 @@ The OCI-client-side figure is no longer exposed.
         with the modern names — see §14.
 18. [ ] OCI_GetAllocatedBytes(mem_type) → OCI_GetStats(env, OCI_UST_BYTES);
         use OCI_UST_* for other counters.
-19. [ ] Update POCI_TAF_HANDLER / POCI_HA_HANDLER signatures to typed params.
+19. [ ] Update TAF/HA handler signatures to typed params (typedefs are now `OCI_TAFHandler` / `OCI_HAHandler`).
 20. [ ] Recompile; fix remaining errors (all remaining breaks are compile-time).
 ```
 
@@ -944,6 +970,23 @@ grouped by the family the function belongs to.
 | `OCI_SodaDb` | `OCI_SodaDatabase` |
 | `OCI_SodaDoc` | `OCI_SodaDocument` |
 | `OCI_SodaDocCursor` | `OCI_SodaDocumentCursor` |
+
+### Portable character type and literal macro
+
+| v4 name | v5 name |
+|---------|---------|
+| `otext` | `OCI_Char` |
+| `OTEXT(x)` | `OCI_TEXT(x)` |
+
+### Callback typedefs
+
+| v4 name | v5 name |
+|---------|---------|
+| `POCI_ERROR` | `OCI_ErrorHandler` |
+| `POCI_NOTIFY` | `OCI_NotifyHandler` |
+| `POCI_NOTIFY_AQ` | `OCI_AQNotifyHandler` |
+| `POCI_TAF_HANDLER` | `OCI_TAFHandler` |
+| `POCI_HA_HANDLER` | `OCI_HAHandler` |
 
 ### Integer-type constants
 

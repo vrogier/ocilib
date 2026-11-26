@@ -63,7 +63,7 @@ from a *different* thread:
 static int run_sleep(void *arg)
 {
     OCI_Statement *st = arg;                       /* blocked ~10 s unless broken */
-    OCI_StatementExecute(st, OTEXT("begin dbms_lock.sleep(10); end;"));
+    OCI_StatementExecute(st, OCI_TEXT("begin dbms_lock.sleep(10); end;"));
     return 0;
 }
 

@@ -9,8 +9,8 @@ namespace TestCppApi
 
     TEST(TestQueueCpp, EnqueueThenDequeueSingleRawMessage_RoundTripsPayload)
     {
-        const String queueTableName = OTEXT("TestQueueCppRawTable");
-        const String queueName = OTEXT("TestQueueCppRaw");
+        const String queueTableName = OCI_TEXT("TestQueueCppRawTable");
+        const String queueName = OCI_TEXT("TestQueueCppRaw");
 
         try
         {
@@ -28,13 +28,13 @@ namespace TestCppApi
             {
             }
 
-            QueueTable::Create(conn, queueTableName, OTEXT("RAW"), false);
+            QueueTable::Create(conn, queueTableName, OCI_TEXT("RAW"), false);
             Queue::Create(conn, queueName, queueTableName);
             Queue::Start(conn, queueName);
 
-            Queue::Alter(conn, queueName, 0, 0, 0, OTEXT("test comment"));
+            Queue::Alter(conn, queueName, 0, 0, 0, OCI_TEXT("test comment"));
 
-            TypeInfo rawType(conn, OTEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
+            TypeInfo rawType(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
             Message msg(rawType);
             Raw payload{ 'a', 'b', 'c' };
@@ -42,7 +42,7 @@ namespace TestCppApi
             msg.SetPriority(5);
             msg.SetEnqueueDelay(0);
             msg.SetExpiration(60);
-            msg.SetCorrelation(OTEXT("cpp_corr"));
+            msg.SetCorrelation(OCI_TEXT("cpp_corr"));
 
             Enqueue enq(rawType, queueName);
             enq.SetVisibility(Enqueue::EnqueueVisibility(Enqueue::Immediate));
@@ -60,13 +60,13 @@ namespace TestCppApi
             deq.SetVisibility(Dequeue::DequeueVisibility(Dequeue::Immediate));
             deq.SetNavigation(Dequeue::NavigationMode(Dequeue::FirstMessage));
             deq.SetWaitTime(5);
-            deq.SetConsumer(OTEXT(""));
+            deq.SetConsumer(OCI_TEXT(""));
 
             Message out = deq.Get();
             ASSERT_TRUE(out);
             ASSERT_EQ(payload, out.GetPayload<Raw>());
             ASSERT_EQ(5, out.GetPriority());
-            ASSERT_EQ(String(OTEXT("cpp_corr")), out.GetCorrelation());
+            ASSERT_EQ(String(OCI_TEXT("cpp_corr")), out.GetCorrelation());
             ASSERT_TRUE(out.GetState() == Message::Ready);
 
             ASSERT_EQ(Enqueue::OnTop, enq.GetMode());
@@ -77,7 +77,7 @@ namespace TestCppApi
             ASSERT_EQ(Dequeue::FirstMessage, deq.GetNavigation());
             ASSERT_EQ(5, deq.GetWaitTime());
 
-            QueueTable::Purge(conn, queueTableName, QueueTable::PurgeMode(QueueTable::All), OTEXT(""), false);
+            QueueTable::Purge(conn, queueTableName, QueueTable::PurgeMode(QueueTable::All), OCI_TEXT(""), false);
 
             Queue::Stop(conn, queueName, true, true, false);
             Queue::Drop(conn, queueName);

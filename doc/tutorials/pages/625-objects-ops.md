@@ -61,7 +61,7 @@ The chain is inspectable through the TypeInfo:
 
 :::sample
 ```c
-OCI_TypeInfo *ti  = OCI_TypeInfoGet(cn, OTEXT("t_employee"), OCI_TIF_TYPE);
+OCI_TypeInfo *ti  = OCI_TypeInfoGet(cn, OCI_TEXT("t_employee"), OCI_TIF_TYPE);
 OCI_TypeInfo *sup = OCI_TypeInfoGetSuperType(ti);            /* → t_person   */
 OCI_Boolean final = OCI_TypeInfoIsFinalType(ti);             /* FALSE here   */
 ```
@@ -83,7 +83,7 @@ learning this API:
 
 :::sample
 ```c
-otext buf[4096];
+OCI_Char buf[4096];
 OCI_ObjectToText(obj, sizeof(buf), buf);    /* "t_sale(1, 'x', t_vendor(134,…))" */
 printf("%s\n", buf);
 ```

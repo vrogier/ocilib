@@ -4,14 +4,14 @@ using namespace ocilib;
 
 static void IniTestRef()
 {
-    ExecDML(OTEXT("create type vendor_t as object(code  number, name  varchar2(30))"));
-    ExecDML(OTEXT("create table vendors of vendor_t"));
-    ExecDML(OTEXT("insert into vendors values (vendor_t(1, 'John Doe'))"));
+    ExecDML(OCI_TEXT("create type vendor_t as object(code  number, name  varchar2(30))"));
+    ExecDML(OCI_TEXT("create table vendors of vendor_t"));
+    ExecDML(OCI_TEXT("insert into vendors values (vendor_t(1, 'John Doe'))"));
 }
 
 static void CleanupTestRef()
 {
-    ExecDML(OTEXT("drop table vendors"));
+    ExecDML(OCI_TEXT("drop table vendors"));
 }
 namespace TestCppApi
 {
@@ -24,7 +24,7 @@ namespace TestCppApi
         Connection conn(env, DBS, USR, PWD);
         Statement stmt(conn);
 
-        stmt.Execute(OTEXT("select ref(v) from vendors v"));
+        stmt.Execute(OCI_TEXT("select ref(v) from vendors v"));
         auto rst = stmt.GetResultset();
 
         while (rst.Next())
@@ -45,10 +45,10 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
-        TypeInfo tif(conn, OTEXT("vendor_t"), TypeInfo::Type);
+        TypeInfo tif(conn, OCI_TEXT("vendor_t"), TypeInfo::Type);
 
         Reference ref(tif);
-        ASSERT_EQ(String(OTEXT("")), ref.ToString());
+        ASSERT_EQ(String(OCI_TEXT("")), ref.ToString());
 
         CleanupTestRef();
     }
@@ -56,6 +56,6 @@ namespace TestCppApi
     TEST(TestRefCpp, ToStringOnNullRef_ReturnsEmptyString)
     {
         Reference ref;
-        ASSERT_EQ(String(OTEXT("NULL")), ref.ToString());
+        ASSERT_EQ(String(OCI_TEXT("NULL")), ref.ToString());
     }
 }

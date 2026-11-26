@@ -40,9 +40,9 @@ OCI_Environment *env = OCI_EnvironmentCreate(err, NULL, OCI_ENV_EVENTS);
 OCI_EnvironmentSetSubscriptionPort(env, 5468);
 
 OCI_Subscription *sub = OCI_SubscriptionCreate(
-    con, OTEXT("sub-00"), OCI_CNT_ALL, event_handler, OCI_SRM_DEFAULT, 0);
+    con, OCI_TEXT("sub-00"), OCI_CNT_ALL, event_handler, OCI_SRM_DEFAULT, 0);
 
-OCI_StatementPrepare(st, OTEXT("select * from employees"));
+OCI_StatementPrepare(st, OCI_TEXT("select * from employees"));
 OCI_SubscriptionAddStatement(sub, st);       /* watch objects this stmt touches */
 
 /* … when done … */

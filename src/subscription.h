@@ -31,9 +31,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSubscriptionDispose
 OCI_SYM_LOCAL OCI_Subscription * OcilibSubscriptionCreate
 (
     OCI_Connection      *con,
-    const otext         *name,
+    const OCI_Char         *name,
     OCI_SubscriptionType type,
-    POCI_NOTIFY          handler,
+    OCI_NotifyHandler          handler,
     OCI_SubscriptionMode mode,
     OCI_UInt32           timeout
 );
@@ -49,7 +49,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSubscriptionAddStatement
     OCI_Statement    *stmt
 );
 
-OCI_SYM_LOCAL const otext * OcilibSubscriptionGetName
+OCI_SYM_LOCAL const OCI_Char * OcilibSubscriptionGetName
 (
     OCI_Subscription *sub
 );

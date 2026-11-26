@@ -147,7 +147,7 @@ namespace ocilib
 
             result.resize(static_cast<Size>(size));
 
-            core::Check(OCI_VectorToText(*this, &size, const_cast<otext*>(result.data())));
+            core::Check(OCI_VectorToText(*this, &size, const_cast<OCI_Char*>(result.data())));
 
             result.resize(static_cast<Size>(size));
 

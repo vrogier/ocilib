@@ -25,27 +25,27 @@ namespace TestCppApi
         json.SetMutable(true);
         ASSERT_TRUE(json.IsMutable());
 
-        json.LoadText(OTEXT("null"));
+        json.LoadText(OCI_TEXT("null"));
         JsonNode oldRoot = json.GetRoot();
         ASSERT_EQ(Json::NodeNull, oldRoot.GetType());
         ASSERT_TRUE(oldRoot.IsNull());
 
         JsonNode root = json.CreateObject();
-        JsonNode name = json.CreateString(OTEXT("test"));
-        root.SetField(OTEXT("name"), name);
+        JsonNode name = json.CreateString(OCI_TEXT("test"));
+        root.SetField(OCI_TEXT("name"), name);
         json.SetRoot(root);
 
         JsonNode verify = json.GetRoot();
         ASSERT_EQ(Json::NodeObject, verify.GetType());
         ASSERT_EQ(1u, verify.GetFieldCount());
-        ASSERT_EQ(String(OTEXT("name")), verify.GetFieldName(0));
+        ASSERT_EQ(String(OCI_TEXT("name")), verify.GetFieldName(0));
 
-        JsonNode nameField = verify.GetFieldByName(OTEXT("name"));
+        JsonNode nameField = verify.GetFieldByName(OCI_TEXT("name"));
         ASSERT_EQ(Json::NodeString, nameField.GetType());
-        ASSERT_EQ(String(OTEXT("test")), nameField.GetString());
+        ASSERT_EQ(String(OCI_TEXT("test")), nameField.GetString());
 
-        JsonNode nameField2 = verify.GetField(OTEXT("name"));
-        ASSERT_EQ(String(OTEXT("test")), nameField2.GetString());
+        JsonNode nameField2 = verify.GetField(OCI_TEXT("name"));
+        ASSERT_EQ(String(OCI_TEXT("test")), nameField2.GetString());
     }
     TEST(TestJsonDomCpp, NavigateDomNodes_ReachesExpectedNodes)
     {
@@ -53,7 +53,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json = MakeJson(con, OTEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
+        Json json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
         json.SetMutable(true);
 
         JsonNode root = json.GetRoot();
@@ -63,15 +63,15 @@ namespace TestCppApi
         String fieldName = root.GetFieldName(0);
         ASSERT_FALSE(fieldName.empty());
 
-        JsonNode name = root.GetFieldByName(OTEXT("name"));
+        JsonNode name = root.GetFieldByName(OCI_TEXT("name"));
         ASSERT_EQ(Json::NodeString, name.GetType());
-        ASSERT_EQ(String(OTEXT("test")), name.GetString());
+        ASSERT_EQ(String(OCI_TEXT("test")), name.GetString());
 
-        JsonNode name2 = root.GetField(OTEXT("name"));
-        ASSERT_EQ(String(OTEXT("test")), name2.GetString());
+        JsonNode name2 = root.GetField(OCI_TEXT("name"));
+        ASSERT_EQ(String(OCI_TEXT("test")), name2.GetString());
 
-        JsonNode name3 = root[OTEXT("name")];
-        ASSERT_EQ(String(OTEXT("test")), name3.GetString());
+        JsonNode name3 = root[OCI_TEXT("name")];
+        ASSERT_EQ(String(OCI_TEXT("test")), name3.GetString());
 
         JsonNode items = root.GetFieldByIndex(1);
         ASSERT_EQ(Json::NodeArray, items.GetType());
@@ -90,7 +90,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json = MakeJson(con, OTEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
+        Json json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
         json.SetMutable(true);
 
         JsonNode root = json.GetRoot();
@@ -104,12 +104,12 @@ namespace TestCppApi
             fieldNames.push_back(root.GetFieldName(index++));
         }
         ASSERT_EQ(2u, fieldNames.size());
-        ASSERT_EQ(String(OTEXT("name")), fieldNames[0]);
-        ASSERT_EQ(String(OTEXT("items")), fieldNames[1]);
+        ASSERT_EQ(String(OCI_TEXT("name")), fieldNames[0]);
+        ASSERT_EQ(String(OCI_TEXT("items")), fieldNames[1]);
 
         /* iterating an array node yields its items in order */
 
-        JsonNode items = root.GetFieldByName(OTEXT("items"));
+        JsonNode items = root.GetFieldByName(OCI_TEXT("items"));
         std::vector<Json::JsonType> itemTypes;
         for (const JsonNode& item : items)
         {
@@ -121,8 +121,8 @@ namespace TestCppApi
 
         /* scalar and null nodes produce an empty range */
 
-        ASSERT_EQ(0u, std::distance(root.GetFieldByName(OTEXT("name")).begin(),
-                                    root.GetFieldByName(OTEXT("name")).end()));
+        ASSERT_EQ(0u, std::distance(root.GetFieldByName(OCI_TEXT("name")).begin(),
+                                    root.GetFieldByName(OCI_TEXT("name")).end()));
     }
     /* -------------------------------------------------------------------------
        Parameterized: typed node create + set/get round-trip per node type
@@ -138,10 +138,10 @@ namespace TestCppApi
 
     static void CppNodeString(Environment&, Json& json, JsonNode& root)
     {
-        JsonNode n = json.CreateString(OTEXT("old"));
-        n.SetString(OTEXT("new"));
-        EXPECT_EQ(String(OTEXT("new")), n.GetString());
-        root.SetField(OTEXT("str"), n);
+        JsonNode n = json.CreateString(OCI_TEXT("old"));
+        n.SetString(OCI_TEXT("new"));
+        EXPECT_EQ(String(OCI_TEXT("new")), n.GetString());
+        root.SetField(OCI_TEXT("str"), n);
     }
     static void CppNodeNumber(Environment& env, Json& json, JsonNode& root)
     {
@@ -152,7 +152,7 @@ namespace TestCppApi
         num = 2.718;
         n.SetNumeric(num);
         EXPECT_DOUBLE_EQ(2.718, static_cast<OCI_Double>(n.GetNumeric<Number>()));
-        root.SetField(OTEXT("num"), n);
+        root.SetField(OCI_TEXT("num"), n);
     }
     static void CppNodeBoolean(Environment&, Json& json, JsonNode& root)
     {
@@ -160,7 +160,7 @@ namespace TestCppApi
         ASSERT_TRUE(n.GetBoolean());
         n.SetBoolean(false);
         EXPECT_FALSE(n.GetBoolean());
-        root.SetField(OTEXT("bool"), n);
+        root.SetField(OCI_TEXT("bool"), n);
     }
     static void CppNodeNull(Environment&, Json& json, JsonNode& root)
     {
@@ -168,7 +168,7 @@ namespace TestCppApi
         ASSERT_TRUE(n.IsNull());
         n.SetNull();
         EXPECT_TRUE(n.IsNull());
-        root.SetField(OTEXT("nil"), n);
+        root.SetField(OCI_TEXT("nil"), n);
     }
     static void CppNodeBinary(Environment&, Json& json, JsonNode& root)
     {
@@ -182,7 +182,7 @@ namespace TestCppApi
         binVal = n.GetBinary();
         ASSERT_EQ(binData2.size(), binVal.size());
         for (OCI_Size i = 0; i < binData2.size(); ++i) { EXPECT_EQ(binData2[i], binVal[i]); }
-        root.SetField(OTEXT("bin"), n);
+        root.SetField(OCI_TEXT("bin"), n);
     }
     static void CppNodeDate(Environment& env, Json& json, JsonNode& root)
     {
@@ -200,7 +200,7 @@ namespace TestCppApi
         d2 = n.GetDate();
         d2.GetDate(y, m, d);
         EXPECT_EQ(2025, y); EXPECT_EQ(6, m); EXPECT_EQ(20, d);
-        root.SetField(OTEXT("date"), n);
+        root.SetField(OCI_TEXT("date"), n);
     }
     static void CppNodeTimestamp(Environment& env, Json& json, JsonNode& root)
     {
@@ -218,7 +218,7 @@ namespace TestCppApi
         ts2 = n.GetTimestamp();
         ts2.GetDateTime(y, m, d, h, mn, s, f);
         EXPECT_EQ(2025, y); EXPECT_EQ(6, m); EXPECT_EQ(20, d); EXPECT_EQ(14, h); EXPECT_EQ(45, mn);
-        root.SetField(OTEXT("ts"), n);
+        root.SetField(OCI_TEXT("ts"), n);
     }
     static void CppNodeInterval(Environment& env, Json& json, JsonNode& root)
     {
@@ -236,7 +236,7 @@ namespace TestCppApi
         iv2 = n.GetInterval();
         iv2.GetYearMonth(y, m);
         EXPECT_EQ(2, y); EXPECT_EQ(3, m);
-        root.SetField(OTEXT("iv"), n);
+        root.SetField(OCI_TEXT("iv"), n);
     }
 
     class TestJsonDomCppCreate : public ::testing::TestWithParam<JsonCppTypeCase>
@@ -252,7 +252,7 @@ namespace TestCppApi
             con = Connection(GetEnvironmentCpp(), DBS, USR, PWD);
             json = Json(con);
             json.SetMutable(true);
-            json.LoadText(OTEXT("null"));
+            json.LoadText(OCI_TEXT("null"));
             root = json.CreateObject();
         }
     };
@@ -282,10 +282,10 @@ namespace TestCppApi
         JsonNode generic = json.CreateNode(Json::NodeString);
 
         EXPECT_EQ(Json::NodeString, generic.GetType());
-        generic.SetString(OTEXT("generic"));
-        EXPECT_EQ(String(OTEXT("generic")), generic.GetString());
+        generic.SetString(OCI_TEXT("generic"));
+        EXPECT_EQ(String(OCI_TEXT("generic")), generic.GetString());
 
-        root.SetField(OTEXT("generic"), generic);
+        root.SetField(OCI_TEXT("generic"), generic);
     }
 
     TEST_F(TestJsonDomCppCreate, ArrayOpsOnCreatedArray_ManageItems)
@@ -297,7 +297,7 @@ namespace TestCppApi
         Number n2(GetEnvironmentCpp(), 2.0);
         JsonNode item1 = json.CreateNumber(n1);
         JsonNode item2 = json.CreateNumber(n2);
-        JsonNode item3 = json.CreateString(OTEXT("three"));
+        JsonNode item3 = json.CreateString(OCI_TEXT("three"));
 
         arr.AppendItem(item1);
         arr.AppendItem(item2);
@@ -306,9 +306,9 @@ namespace TestCppApi
         EXPECT_EQ(3u, arr.GetItemCount());
         JsonNode chk = arr.GetItem(1);
         EXPECT_EQ(Json::NodeString, chk.GetType());
-        EXPECT_EQ(String(OTEXT("three")), chk.GetString());
+        EXPECT_EQ(String(OCI_TEXT("three")), chk.GetString());
 
-        root.SetField(OTEXT("arr"), arr);
+        root.SetField(OCI_TEXT("arr"), arr);
     }
 
     TEST_F(TestJsonDomCppCreate, SetRootThenGetRoot_ReturnsAttachedDoc)
@@ -335,7 +335,7 @@ namespace TestCppApi
             con = Connection(GetEnvironmentCpp(), DBS, USR, PWD);
             json = Json(con);
             json.SetMutable(true);
-            json.LoadText(OTEXT("{}"));
+            json.LoadText(OCI_TEXT("{}"));
         }
     };
 
@@ -343,21 +343,21 @@ namespace TestCppApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         JsonNode obj = json.CreateObject();
-        JsonNode name = json.CreateString(OTEXT("test"));
+        JsonNode name = json.CreateString(OCI_TEXT("test"));
 
-        obj.SetField(OTEXT("name"), name);
+        obj.SetField(OCI_TEXT("name"), name);
 
         EXPECT_EQ(1u, obj.GetFieldCount());
-        EXPECT_EQ(String(OTEXT("test")), obj.GetField(OTEXT("name")).GetString());
+        EXPECT_EQ(String(OCI_TEXT("test")), obj.GetField(OCI_TEXT("name")).GetString());
     }
 
     TEST_F(TestJsonDomCppOps, RemoveFieldOnObject_RemovesField)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         JsonNode obj = json.CreateObject();
-        obj.SetField(OTEXT("name"), json.CreateString(OTEXT("test")));
+        obj.SetField(OCI_TEXT("name"), json.CreateString(OCI_TEXT("test")));
 
-        obj.RemoveField(OTEXT("name"));
+        obj.RemoveField(OCI_TEXT("name"));
 
         EXPECT_EQ(0u, obj.GetFieldCount());
     }
@@ -366,9 +366,9 @@ namespace TestCppApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         JsonNode arr = json.CreateArray();
-        arr.AppendItem(json.CreateString(OTEXT("one")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("one")));
 
-        arr.AppendItem(json.CreateString(OTEXT("three")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("three")));
 
         EXPECT_EQ(2u, arr.GetItemCount());
     }
@@ -377,27 +377,27 @@ namespace TestCppApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         JsonNode arr = json.CreateArray();
-        arr.AppendItem(json.CreateString(OTEXT("one")));
-        arr.AppendItem(json.CreateString(OTEXT("three")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("one")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("three")));
 
-        arr.InsertItem(1, json.CreateString(OTEXT("two")));
+        arr.InsertItem(1, json.CreateString(OCI_TEXT("two")));
 
         EXPECT_EQ(3u, arr.GetItemCount());
-        EXPECT_EQ(String(OTEXT("two")), arr.GetItem(1).GetString());
+        EXPECT_EQ(String(OCI_TEXT("two")), arr.GetItem(1).GetString());
     }
 
     TEST_F(TestJsonDomCppOps, RemoveItemOnArray_RemovesItemAtIndex)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         JsonNode arr = json.CreateArray();
-        arr.AppendItem(json.CreateString(OTEXT("one")));
-        arr.AppendItem(json.CreateString(OTEXT("two")));
-        arr.AppendItem(json.CreateString(OTEXT("three")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("one")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("two")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("three")));
 
         arr.RemoveItem(0);
 
         EXPECT_EQ(2u, arr.GetItemCount());
-        EXPECT_EQ(String(OTEXT("two")), arr.GetItem(0).GetString());
+        EXPECT_EQ(String(OCI_TEXT("two")), arr.GetItem(0).GetString());
     }
 
     TEST_F(TestJsonDomCppOps, SetNumericIntOnNumberNode_RoundTripsValue)
@@ -424,7 +424,7 @@ namespace TestCppApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         JsonNode arr = json.CreateArray();
-        arr.AppendItem(json.CreateString(OTEXT("one")));
+        arr.AppendItem(json.CreateString(OCI_TEXT("one")));
 
         arr.Clear();
 
@@ -435,7 +435,7 @@ namespace TestCppApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         JsonNode obj = json.CreateObject();
-        obj.SetField(OTEXT("name"), json.CreateString(OTEXT("test")));
+        obj.SetField(OCI_TEXT("name"), json.CreateString(OCI_TEXT("test")));
 
         obj.Clear();
 
@@ -455,10 +455,10 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         Json schema(con);
-        schema.LoadText(OTEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
+        schema.LoadText(OCI_TEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
 
         Json ok(con);
-        ok.LoadText(OTEXT("{\"a\":1}"));
+        ok.LoadText(OCI_TEXT("{\"a\":1}"));
 
         ASSERT_TRUE(ok.Validate(schema));
 
@@ -466,7 +466,7 @@ namespace TestCppApi
         ASSERT_TRUE(ok.Validate(schema, errors));
 
         Json bad(con);
-        bad.LoadText(OTEXT("{\"a\":\"notanum\"}"));
+        bad.LoadText(OCI_TEXT("{\"a\":\"notanum\"}"));
 
         ASSERT_FALSE(bad.Validate(schema));
         ASSERT_FALSE(bad.Validate(schema, errors));

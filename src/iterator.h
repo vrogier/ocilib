@@ -48,7 +48,7 @@ OCI_SYM_LOCAL OCI_Element* OcilibIteratorGetCurrent
     OCI_Iterator *iter
 );
 
-OCI_SYM_LOCAL const otext* OcilibIteratorGetCurrentKey
+OCI_SYM_LOCAL const OCI_Char* OcilibIteratorGetCurrentKey
 (
     OCI_Iterator *iter
 );

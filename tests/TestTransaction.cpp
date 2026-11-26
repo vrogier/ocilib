@@ -107,8 +107,8 @@ namespace TestCApi
 
     TEST(TestTransaction, GlobalTransactionWithStatementWork_Commits)
     {
-        ExecDML(OTEXT("drop table TestXaWork"));
-        ExecDML(OTEXT("create table TestXaWork(code int)"));
+        ExecDML(OCI_TEXT("drop table TestXaWork"));
+        ExecDML(OCI_TEXT("create table TestXaWork(code int)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -126,11 +126,11 @@ namespace TestCApi
            re-attaches, then prepare + forget resolve the branch */
 
         ASSERT_TRUE(OCI_TransactionStart(trans));
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("insert into TestXaWork values (1)")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("insert into TestXaWork values (1)")));
         ASSERT_TRUE(OCI_TransactionStop(trans));
 
         ASSERT_TRUE(OCI_TransactionResume(trans));
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("insert into TestXaWork values (2)")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("insert into TestXaWork values (2)")));
         ASSERT_TRUE(OCI_TransactionPrepare(trans));
 
         /* roll back the prepared branch to resolve it (a two-phase commit
@@ -144,7 +144,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TransactionFree(trans));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("drop table TestXaWork"));
+        ExecDML(OCI_TEXT("drop table TestXaWork"));
     }
 
     /* --- public-API error paths: NULL transaction handles hit the CHECK_PTR

@@ -744,7 +744,7 @@ OCI_SYM_LOCAL sb4 OcilibCallbackDynamicDefine
         lg->size += (**alenpp);
     }
 
-    ub4 char_fact     = (OCI_CLONG == lg->type) ? max(1, sizeof(otext) / sizeof(dbtext)) : 1;
+    ub4 char_fact     = (OCI_CLONG == lg->type) ? max(1, sizeof(OCI_Char) / sizeof(dbtext)) : 1;
     ub4 trailing_size = (OCI_CLONG == lg->type) ? sizeof(dbtext) * char_fact : 0;
 
     /* check buffer */

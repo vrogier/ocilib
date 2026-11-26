@@ -26,8 +26,8 @@
 OCI_SYM_LOCAL OCI_Int32 OcilibFormatParseSql
 (
     OCI_Statement* stmt,
-    otext        * buffer,
-    const otext  * format,
+    OCI_Char        * buffer,
+    const OCI_Char  * format,
     va_list      * pargs
 );
 

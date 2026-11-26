@@ -67,7 +67,7 @@ namespace ocilib
     template<>
     inline String Long<String, LongCharacter>::GetContent() const
     {
-        return core::MakeString(static_cast<const otext *>(core::Check(OCI_LongGetBuffer(*this))));
+        return core::MakeString(static_cast<const OCI_Char *>(core::Check(OCI_LongGetBuffer(*this))));
     }
 
     template<>

@@ -5,7 +5,7 @@ namespace TestCApi
 {
     TEST(TestIterator, IterateForwardAndBackward_VisitsAllItems)
     {
-        ExecDML(OTEXT("create or replace type TestIterator_VarArr as varray(10) of number"));
+        ExecDML(OCI_TEXT("create or replace type TestIterator_VarArr as varray(10) of number"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -17,7 +17,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select TestIterator_VarArr(10, 20, 30) from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select TestIterator_VarArr(10, 20, 30) from dual")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -53,7 +53,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("drop type TestIterator_VarArr"));
+        ExecDML(OCI_TEXT("drop type TestIterator_VarArr"));
     }
 
     class TestIteratorNullArgs : public ::testing::TestWithParam<NullArgCase> {};

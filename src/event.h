@@ -38,17 +38,17 @@ OCI_SYM_LOCAL OCI_EventOperation OcilibEventGetOperation
     OCI_Event * event
 );
 
-OCI_SYM_LOCAL const otext * OcilibEventGetDatabase
+OCI_SYM_LOCAL const OCI_Char * OcilibEventGetDatabase
 (
     OCI_Event * event
 );
 
-OCI_SYM_LOCAL const otext * OcilibEventGetObject
+OCI_SYM_LOCAL const OCI_Char * OcilibEventGetObject
 (
     OCI_Event * event
 );
 
-OCI_SYM_LOCAL const otext * OcilibEventGetRowid
+OCI_SYM_LOCAL const OCI_Char * OcilibEventGetRowid
 (
     OCI_Event * event
 );

@@ -17,10 +17,10 @@ namespace TestCApi
         ASSERT_EQ(OCI_BFILE, OCI_FileGetType(file));
         ASSERT_EQ(conn, OCI_FileGetConnection(file));
 
-        ASSERT_TRUE(OCI_FileSetName(file, OTEXT("TEST_DIR"), OTEXT("test.txt")));
+        ASSERT_TRUE(OCI_FileSetName(file, OCI_TEXT("TEST_DIR"), OCI_TEXT("test.txt")));
 
-        ASSERT_EQ(String(OTEXT("TEST_DIR")), String(OCI_FileGetDirectory(file)));
-        ASSERT_EQ(String(OTEXT("test.txt")), String(OCI_FileGetName(file)));
+        ASSERT_EQ(String(OCI_TEXT("TEST_DIR")), String(OCI_FileGetDirectory(file)));
+        ASSERT_EQ(String(OCI_TEXT("test.txt")), String(OCI_FileGetName(file)));
 
         ASSERT_EQ(0u, OCI_FileGetOffset(file));
 
@@ -67,13 +67,13 @@ namespace TestCApi
         const auto file3 = OCI_FileCreate(conn, OCI_BFILE);
         ASSERT_NE(nullptr, file3);
 
-        ASSERT_TRUE(OCI_FileSetName(file1, OTEXT("TEST_DIR"), OTEXT("test.txt")));
-        ASSERT_TRUE(OCI_FileSetName(file2, OTEXT("TEST_DIR"), OTEXT("test.txt")));
+        ASSERT_TRUE(OCI_FileSetName(file1, OCI_TEXT("TEST_DIR"), OCI_TEXT("test.txt")));
+        ASSERT_TRUE(OCI_FileSetName(file2, OCI_TEXT("TEST_DIR"), OCI_TEXT("test.txt")));
 
         ASSERT_TRUE(OCI_FileIsEqual(file1, file2));
 
         ASSERT_TRUE(OCI_FileAssign(file3, file1));
-        ASSERT_EQ(String(OTEXT("test.txt")), String(OCI_FileGetName(file3)));
+        ASSERT_EQ(String(OCI_TEXT("test.txt")), String(OCI_FileGetName(file3)));
         ASSERT_TRUE(OCI_FileIsEqual(file1, file3));
 
         ASSERT_TRUE(OCI_FileFree(file1));
@@ -100,22 +100,22 @@ namespace TestCApi
             const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
             ASSERT_NE(nullptr, conn);
 
-            otext dir[OCI_SIZE_BUFFER] = OTEXT("");
+            OCI_Char dir[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
             ASSERT_TRUE(OCI_ConnectionImmediate
             (
                 conn,
-                OTEXT("select directory_path from all_directories where directory_name = 'DATA_PUMP_DIR'"),
+                OCI_TEXT("select directory_path from all_directories where directory_name = 'DATA_PUMP_DIR'"),
                 OCI_ARG_TEXT_N, dir, (OCI_UInt32) OCI_SIZE_BUFFER
             ));
 
             ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-            otext ddl[1024];
+            OCI_Char ddl[1024];
 
-            osprintf(ddl, OTEXT("create or replace directory TEST_FILE_DIR as '%s'"), dir);
+            osprintf(ddl, OCI_TEXT("create or replace directory TEST_FILE_DIR as '%s'"), dir);
             ExecDML(ddl);
-            ExecDML(OTEXT("declare f utl_file.file_type; begin "
+            ExecDML(OCI_TEXT("declare f utl_file.file_type; begin "
                           "f := utl_file.fopen('TEST_FILE_DIR', 'oci.dll', 'w'); "
                           "for i in 1..128 loop "
                           "utl_file.put_line(f, '0123456789012345678901234567890123456789'); "
@@ -126,9 +126,9 @@ namespace TestCApi
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("begin utl_file.fremove('TEST_FILE_DIR', 'oci.dll'); "
+            ExecDML(OCI_TEXT("begin utl_file.fremove('TEST_FILE_DIR', 'oci.dll'); "
                           "exception when others then null; end;"));
-            ExecDML(OTEXT("drop directory TEST_FILE_DIR"));
+            ExecDML(OCI_TEXT("drop directory TEST_FILE_DIR"));
         }
 
         void SetUp() override
@@ -142,7 +142,7 @@ namespace TestCApi
             file = OCI_FileCreate(conn, OCI_BFILE);
             ASSERT_NE(nullptr, file);
 
-            ASSERT_TRUE(OCI_FileSetName(file, OTEXT("TEST_FILE_DIR"), OTEXT("oci.dll")));
+            ASSERT_TRUE(OCI_FileSetName(file, OCI_TEXT("TEST_FILE_DIR"), OCI_TEXT("oci.dll")));
         }
 
         void TearDown() override
@@ -293,7 +293,7 @@ namespace TestCApi
             { "FileOpen", [] { return !OCI_FileOpen(nullptr); } },
             { "FileRead", [] { return 0 == OCI_FileRead(nullptr, NullArgBuffer(), 1); } },
             { "FileSeek", [] { return !OCI_FileSeek(nullptr, 1, 1); } },
-            { "FileSetName", [] { return !OCI_FileSetName(nullptr, OTEXT("x"), OTEXT("x")); } },
+            { "FileSetName", [] { return !OCI_FileSetName(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
         }));
 
 }

@@ -4,8 +4,8 @@ namespace TestCApi
 {
     TEST(TestArray, InsertWithExternalDataArray_InsertsRows)
     {
-        ExecDML(OTEXT("create table TestExternalArrayInsertArray(code int, name varchar2(50))"));
-        ExecDML(OTEXT("truncate table TestExternalArrayInsertArray"));
+        ExecDML(OCI_TEXT("create table TestExternalArrayInsertArray(code int, name varchar2(50))"));
+        ExecDML(OCI_TEXT("truncate table TestExternalArrayInsertArray"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -18,17 +18,17 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         OCI_Int32 tab_int[ARRAY_SIZE];
-        otext tab_str[ARRAY_SIZE][STRING_SIZE + 1];
+        OCI_Char tab_str[ARRAY_SIZE][STRING_SIZE + 1];
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestExternalArrayInsertArray values(:i, :s)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestExternalArrayInsertArray values(:i, :s)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, ARRAY_SIZE));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OTEXT(":s"), reinterpret_cast<otext*>(tab_str), STRING_SIZE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), reinterpret_cast<OCI_Char*>(tab_str), STRING_SIZE, 0));
 
         for (OCI_Int32 i = 0; i < ARRAY_SIZE; i++)
         {
             tab_int[i] = i + 1;
-            osprintf(tab_str[i], OTEXT("Name %d"), i + 1);
+            osprintf(tab_str[i], OCI_TEXT("Name %d"), i + 1);
         }
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
@@ -38,13 +38,13 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestExternalArrayInsertArray"));
+        ExecDML(OCI_TEXT("drop table TestExternalArrayInsertArray"));
     }
 
     TEST(TestArray, InsertWithExternalDataArrayError_ReportsError)
     {
-        ExecDML(OTEXT("create table TestExternalArrayInsertArrayError(code int NOT NULL, name varchar2(50))"));
-        ExecDML(OTEXT("truncate table TestExternalArrayInsertArrayError"));
+        ExecDML(OCI_TEXT("create table TestExternalArrayInsertArrayError(code int NOT NULL, name varchar2(50))"));
+        ExecDML(OCI_TEXT("truncate table TestExternalArrayInsertArrayError"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -57,17 +57,17 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         OCI_Int32 tab_int[ARRAY_SIZE];
-        otext tab_str[ARRAY_SIZE][STRING_SIZE + 1];
+        OCI_Char tab_str[ARRAY_SIZE][STRING_SIZE + 1];
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestExternalArrayInsertArrayError values(:i, :s)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestExternalArrayInsertArrayError values(:i, :s)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, ARRAY_SIZE));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OTEXT(":s"), reinterpret_cast<otext*>(tab_str), STRING_SIZE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), reinterpret_cast<OCI_Char*>(tab_str), STRING_SIZE, 0));
 
         for (OCI_Int32 i = 0; i < ARRAY_SIZE; i++)
         {
             tab_int[i] = i + 1;
-            osprintf(tab_str[i], OTEXT("Name %d"), i + 1);
+            osprintf(tab_str[i], OCI_TEXT("Name %d"), i + 1);
         }
 
         const auto bnd = OCI_StatementGetBind(stmt, 0);
@@ -90,7 +90,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestExternalArrayInsertArrayError"));
+        ExecDML(OCI_TEXT("drop table TestExternalArrayInsertArrayError"));
     }
 
     /* -------------------------------------------------------------------------
@@ -107,13 +107,13 @@ namespace TestCApi
     public:
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create table TestInternalArrayInsertArray(code int, name varchar2(50), creation date)"));
-            ExecDML(OTEXT("truncate table TestInternalArrayInsertArray"));
+            ExecDML(OCI_TEXT("create table TestInternalArrayInsertArray(code int, name varchar2(50), creation date)"));
+            ExecDML(OCI_TEXT("truncate table TestInternalArrayInsertArray"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestInternalArrayInsertArray"));
+            ExecDML(OCI_TEXT("drop table TestInternalArrayInsertArray"));
         }
 
     protected:
@@ -126,7 +126,7 @@ namespace TestCApi
             sysdate = OCI_DateCreate(GetEnvironment(nullptr));
             ASSERT_NE(nullptr, sysdate);
             ASSERT_TRUE(OCI_StatementSetBindAllocation(stmt, OCI_BAM_INTERNAL));
-            ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestInternalArrayInsertArray values(:i, :s, :d)")));
+            ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestInternalArrayInsertArray values(:i, :s, :d)")));
             ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, ARRAY_SIZE));
         }
 
@@ -135,18 +135,18 @@ namespace TestCApi
             if (sysdate) OCI_DateFree(sysdate);
             if (stmt) OCI_StatementFree(stmt);
             if (conn) OCI_ConnectionFree(conn);
-            ExecDML(OTEXT("truncate table TestInternalArrayInsertArray"));
+            ExecDML(OCI_TEXT("truncate table TestInternalArrayInsertArray"));
         }
 
         void FillArrays()
         {
             auto tab_int = static_cast<OCI_Int32*>(OCI_BindGetData(OCI_StatementGetBind(stmt, 0)));
-            auto tab_str = static_cast<otext*>(OCI_BindGetData(OCI_StatementGetBind(stmt, 1)));
+            auto tab_str = static_cast<OCI_Char*>(OCI_BindGetData(OCI_StatementGetBind(stmt, 1)));
             auto tab_date = static_cast<OCI_Date**>(OCI_BindGetData(OCI_StatementGetBind(stmt, 2)));
             for (OCI_Int32 i = 0; i < ARRAY_SIZE; i++)
             {
                 tab_int[i] = i + 1;
-                osprintf(tab_str + (i * (STRING_SIZE + 1)), OTEXT("Name %d"), i + 1);
+                osprintf(tab_str + (i * (STRING_SIZE + 1)), OCI_TEXT("Name %d"), i + 1);
                 ASSERT_TRUE(OCI_DateAssign(tab_date[i], sysdate));
             }
         }
@@ -154,9 +154,9 @@ namespace TestCApi
 
     TEST_F(TestArrayInt, BindGetDataOnInternalBinds_ReturnsWritableBuffers)
     {
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":i"), NULL, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OTEXT(":s"), NULL, STRING_SIZE, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OTEXT(":d"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0));
 
         EXPECT_NE(nullptr, OCI_BindGetData(OCI_StatementGetBind(stmt, 0)));
         EXPECT_NE(nullptr, OCI_BindGetData(OCI_StatementGetBind(stmt, 1)));
@@ -165,9 +165,9 @@ namespace TestCApi
 
     TEST_F(TestArrayInt, ExecuteInsertWithInternalArrays_InsertsAllRows)
     {
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":i"), NULL, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OTEXT(":s"), NULL, STRING_SIZE, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OTEXT(":d"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0));
         FillArrays();
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
@@ -177,13 +177,13 @@ namespace TestCApi
 
     TEST_F(TestArrayInt, InsertedRows_FetchBackMatchingValues)
     {
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":i"), NULL, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OTEXT(":s"), NULL, STRING_SIZE, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OTEXT(":d"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0));
         FillArrays();
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select * from TestInternalArrayInsertArray")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select * from TestInternalArrayInsertArray")));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rslt);
@@ -191,7 +191,7 @@ namespace TestCApi
         while (OCI_ResultsetFetchNext(rslt))
         {
             count++;
-            String str = OTEXT("Name ") + TO_STRING(count);
+            String str = OCI_TEXT("Name ") + TO_STRING(count);
             EXPECT_EQ(count, OCI_ResultsetGetInt32(rslt, 0));
             EXPECT_EQ(str, OCI_ResultsetGetString(rslt, 1));
             EXPECT_EQ(0, OCI_DateCompare(sysdate, OCI_ResultsetGetDate(rslt, 2)));

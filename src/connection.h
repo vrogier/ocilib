@@ -27,11 +27,11 @@ OCI_SYM_LOCAL OCI_Connection * OcilibConnectionCreateInternal
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_SessionMode  mode,
-    const otext     *tag,
+    const OCI_Char     *tag,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
 );
@@ -40,9 +40,9 @@ OCI_SYM_LOCAL OCI_Connection* OcilibConnectionAllocate
 (
     OCI_Environment* env,
     OCI_Pool       * pool,
-    const otext    * db,
-    const otext    * user,
-    const otext    * pwd,
+    const OCI_Char    * db,
+    const OCI_Char    * user,
+    const OCI_Char    * pwd,
     OCI_ShardingKey* skey,
     OCI_ShardingKey* sskey,
     OCI_SessionMode  mode
@@ -56,8 +56,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionAttach
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionLogon
 (
     OCI_Connection * con,
-    const otext    * new_pwd,
-    const otext    * tag,
+    const OCI_Char    * new_pwd,
+    const OCI_Char    * tag,
     OCI_ShardingKey* skey,
     OCI_ShardingKey* sskey
 );
@@ -81,18 +81,18 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionIsVersionSupported
 OCI_SYM_LOCAL OCI_Connection* OcilibConnectionCreate
 (
     OCI_Environment* env,
-    const otext    * db,
-    const otext    * user,
-    const otext    * pwd,
+    const OCI_Char    * db,
+    const OCI_Char    * user,
+    const OCI_Char    * pwd,
     OCI_SessionMode  mode
 );
 
 OCI_SYM_LOCAL OCI_Connection* OcilibConnectionCreateSharded
 (
     OCI_Environment* env,
-    const otext    * db,
-    const otext    * user,
-    const otext    * pwd,
+    const OCI_Char    * db,
+    const OCI_Char    * user,
+    const OCI_Char    * pwd,
     OCI_SessionMode  mode,
     OCI_ShardingKey* skey,
     OCI_ShardingKey* sskey
@@ -132,25 +132,25 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionIsAlive
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetSessionTag
 (
     OCI_Connection* con,
-    const otext   * tag
+    const OCI_Char   * tag
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetSessionTag
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetSessionTag
 (
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetConnectionString
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetConnectionString
 (
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetUserName
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetUserName
 (
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetPassword
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetPassword
 (
     OCI_Connection* con
 );
@@ -158,7 +158,7 @@ OCI_SYM_LOCAL const otext* OcilibConnectionGetPassword
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetPassword
 (
     OCI_Connection* con,
-    const otext   * password
+    const OCI_Char   * password
 );
 
 OCI_SYM_LOCAL OCI_SessionMode OcilibConnectionGetSessionMode
@@ -166,7 +166,7 @@ OCI_SYM_LOCAL OCI_SessionMode OcilibConnectionGetSessionMode
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetServerVersionString
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetServerVersionString
 (
     OCI_Connection* con
 );
@@ -220,7 +220,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionDisableServerOutput
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetServerOutput
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetServerOutput
 (
     OCI_Connection* con
 );
@@ -229,10 +229,10 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetTrace
 (
     OCI_Connection* con,
     OCI_TraceType   trace,
-    const otext   * value
+    const OCI_Char   * value
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetTrace
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetTrace
 (
     OCI_Connection* con,
     OCI_TraceType   trace
@@ -256,27 +256,27 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibConnectionGetTimeout
     OCI_TimeoutType type
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetDatabaseName
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetDatabaseName
 (
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetInstanceName
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetInstanceName
 (
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetServiceName
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetServiceName
 (
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetServerName
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetServerName
 (
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const otext* OcilibConnectionGetDomainName
+OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetDomainName
 (
     OCI_Connection* con
 );
@@ -294,7 +294,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionIsTAFCapable
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetTAFHandler
 (
     OCI_Connection * con,
-    POCI_TAF_HANDLER handler
+    OCI_TAFHandler handler
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibConnectionGetStatementCacheSize
@@ -327,14 +327,14 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibConnectionGetMaxCursors
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionImmediate
 (
     OCI_Connection* con,
-    const otext   * sql,
+    const OCI_Char   * sql,
     va_list         args
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionImmediateFormat
 (
     OCI_Connection* con,
-    const otext   * sql,
+    const OCI_Char   * sql,
     va_list         args
 );
 

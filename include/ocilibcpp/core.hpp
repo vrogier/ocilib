@@ -54,7 +54,7 @@ namespace ocilib
          * @brief Internal usage.
          * Constructs a C++ string object from the given OCILIB string pointer
          */
-        String MakeString(const otext* result, Int32 size = -1);
+        String MakeString(const OCI_Char* result, Int32 size = -1);
 
         /**
         * @brief Internal usage.

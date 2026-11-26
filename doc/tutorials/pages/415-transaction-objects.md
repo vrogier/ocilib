@@ -74,7 +74,7 @@ OCI_Transaction *tx = OCI_TransactionCreate(cn, 0, OCI_TRS_NEW, NULL);
 OCI_ConnectionSetTransaction(cn, tx);
 OCI_TransactionStart(tx);
 
-OCI_StatementExecute(st, OTEXT("update employees set sal = sal * 1.1 where deptno = 20"));
+OCI_StatementExecute(st, OCI_TEXT("update employees set sal = sal * 1.1 where deptno = 20"));
 
 OCI_TransactionStop(tx);      /* commit through the transaction */
 OCI_TransactionFree(tx);

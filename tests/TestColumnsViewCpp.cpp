@@ -9,7 +9,7 @@ namespace TestCppApi
     static Resultset GetColsResultset(Statement& st)
     {
         return st.ExecuteAndGetResultset(
-            OTEXT("select 1 as id, 'name' as ename, 1000 as sal, sysdate as hired from dual"));
+            OCI_TEXT("select 1 as id, 'name' as ename, 1000 as sal, sysdate as hired from dual"));
     }
 
     /* ---------------------------------------------------- */
@@ -34,9 +34,9 @@ namespace TestCppApi
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
-        ASSERT_EQ(String(OTEXT("ID")),    cols[0].GetName());
-        ASSERT_EQ(String(OTEXT("ENAME")), cols[1].GetName());
-        ASSERT_EQ(String(OTEXT("HIRED")), cols[3].GetName());
+        ASSERT_EQ(String(OCI_TEXT("ID")),    cols[0].GetName());
+        ASSERT_EQ(String(OCI_TEXT("ENAME")), cols[1].GetName());
+        ASSERT_EQ(String(OCI_TEXT("HIRED")), cols[3].GetName());
 
         /* [0] maps to the 1-based GetColumn(0) */
         ASSERT_EQ(cols[0].GetName(), rs.GetColumn(0).GetName());
@@ -50,8 +50,8 @@ namespace TestCppApi
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
-        ASSERT_EQ(String(OTEXT("ENAME")), cols[OTEXT("ENAME")].GetName());
-        ASSERT_EQ(String(OTEXT("SAL")),   cols[OTEXT("SAL")].GetName());
+        ASSERT_EQ(String(OCI_TEXT("ENAME")), cols[OCI_TEXT("ENAME")].GetName());
+        ASSERT_EQ(String(OCI_TEXT("SAL")),   cols[OCI_TEXT("SAL")].GetName());
     }
 
     TEST(TestColumnsView, AtWithOutOfBoundsIndex_Throws)
@@ -62,7 +62,7 @@ namespace TestCppApi
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
-        ASSERT_EQ(String(OTEXT("ID")), cols.At(0).GetName());
+        ASSERT_EQ(String(OCI_TEXT("ID")), cols.At(0).GetName());
         ASSERT_THROW((void)cols.At(cols.Size()), Exception);
     }
 
@@ -74,9 +74,9 @@ namespace TestCppApi
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
-        ASSERT_TRUE(cols.Contains(OTEXT("ENAME")));
-        ASSERT_TRUE(cols.Contains(OTEXT("ID")));
-        ASSERT_FALSE(cols.Contains(OTEXT("NOSUCHCOL")));
+        ASSERT_TRUE(cols.Contains(OCI_TEXT("ENAME")));
+        ASSERT_TRUE(cols.Contains(OCI_TEXT("ID")));
+        ASSERT_FALSE(cols.Contains(OCI_TEXT("NOSUCHCOL")));
     }
 
     TEST(TestColumnsView, IndexOfWithKnownAndUnknownNames_ReturnsExpectedIndexes)
@@ -87,10 +87,10 @@ namespace TestCppApi
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
-        ASSERT_EQ(0, cols.IndexOf(OTEXT("ID")));
-        ASSERT_EQ(1, cols.IndexOf(OTEXT("ENAME")));
-        ASSERT_EQ(3, cols.IndexOf(OTEXT("HIRED")));
-        ASSERT_EQ(-1, cols.IndexOf(OTEXT("NOSUCHCOL")));
+        ASSERT_EQ(0, cols.IndexOf(OCI_TEXT("ID")));
+        ASSERT_EQ(1, cols.IndexOf(OCI_TEXT("ENAME")));
+        ASSERT_EQ(3, cols.IndexOf(OCI_TEXT("HIRED")));
+        ASSERT_EQ(-1, cols.IndexOf(OCI_TEXT("NOSUCHCOL")));
     }
 
     TEST(TestColumnsView, IterateAllColumns_VisitsEveryColumn)
@@ -101,7 +101,7 @@ namespace TestCppApi
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
-        static const otext* names[] = { OTEXT("ID"), OTEXT("ENAME"), OTEXT("SAL"), OTEXT("HIRED") };
+        static const OCI_Char* names[] = { OCI_TEXT("ID"), OCI_TEXT("ENAME"), OCI_TEXT("SAL"), OCI_TEXT("HIRED") };
 
         UInt32 i = 0;
         for (auto&& col : cols)
@@ -122,11 +122,11 @@ namespace TestCppApi
         auto cols = rs.Columns();
 
         auto it = cols.begin();
-        ASSERT_EQ(String(OTEXT("ID")), (*it).GetName());
+        ASSERT_EQ(String(OCI_TEXT("ID")), (*it).GetName());
 
         /* operator+ / operator- between iterators */
         auto it2 = it + 2;
-        ASSERT_EQ(String(OTEXT("SAL")), (*it2).GetName());
+        ASSERT_EQ(String(OCI_TEXT("SAL")), (*it2).GetName());
         ASSERT_EQ(2, static_cast<int>(it2 - it));
 
         /* compound assignment and -- */
@@ -140,7 +140,7 @@ namespace TestCppApi
         ASSERT_TRUE(it2 == it);
 
         /* operator[] offset (0-based) */
-        ASSERT_EQ(String(OTEXT("HIRED")), it[3].GetName());
+        ASSERT_EQ(String(OCI_TEXT("HIRED")), it[3].GetName());
 
         /* end() sentinel */
         auto end = cols.end();
@@ -158,7 +158,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
         auto rs = st.ExecuteAndGetResultset(
-            OTEXT("select rownum from (select 1 from dual connect by level <= 5)"));
+            OCI_TEXT("select rownum from (select 1 from dual connect by level <= 5)"));
 
         UInt32 count = 0;
         for (auto&& row : rs.Rows())
@@ -175,7 +175,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
         auto rs = st.ExecuteAndGetResultset(
-            OTEXT("select rownum from (select 1 from dual connect by level <= 3)"));
+            OCI_TEXT("select rownum from (select 1 from dual connect by level <= 3)"));
         auto rows = rs.Rows();
 
         ASSERT_EQ(0u, rows.Size());
@@ -192,7 +192,7 @@ namespace TestCppApi
         Statement st(con);
         st.SetFetchMode(Statement::FetchScrollable);
         auto rs = st.ExecuteAndGetResultset(
-            OTEXT("select rownum from (select 1 from dual connect by level <= 5)"));
+            OCI_TEXT("select rownum from (select 1 from dual connect by level <= 5)"));
         auto rows = rs.Rows();
 
         /* 0-based: rows[2] is the 3rd row */
@@ -206,7 +206,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
         auto rs = st.ExecuteAndGetResultset(
-            OTEXT("select rownum from (select 1 from dual connect by level <= 3)"));
+            OCI_TEXT("select rownum from (select 1 from dual connect by level <= 3)"));
 
         ASSERT_THROW((void)rs.Rows()[0], Exception);
     }
@@ -216,7 +216,7 @@ namespace TestCppApi
         auto& env = GetEnvironmentCpp();
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
-        auto rs = st.ExecuteAndGetResultset(OTEXT("select rownum from dual where 1 = 0"));
+        auto rs = st.ExecuteAndGetResultset(OCI_TEXT("select rownum from dual where 1 = 0"));
 
         ASSERT_TRUE(rs.Rows().begin() == rs.Rows().end());
     }
@@ -229,19 +229,19 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
         Connection con(env, DBS, USR, PWD);
-        TypeInfo ti(con, OTEXT("DUAL"), TypeInfo::Table);
+        TypeInfo ti(con, OCI_TEXT("DUAL"), TypeInfo::Table);
         auto cols = ti.Columns();
 
         ASSERT_EQ(1u, cols.Size());
-        ASSERT_EQ(String(OTEXT("DUMMY")), cols[0].GetName());
-        ASSERT_TRUE(cols.Contains(OTEXT("DUMMY")));
-        ASSERT_EQ(0, cols.IndexOf(OTEXT("DUMMY")));
+        ASSERT_EQ(String(OCI_TEXT("DUMMY")), cols[0].GetName());
+        ASSERT_TRUE(cols.Contains(OCI_TEXT("DUMMY")));
+        ASSERT_EQ(0, cols.IndexOf(OCI_TEXT("DUMMY")));
 
         UInt32 count = 0;
         for (auto&& col : cols)
         {
             ++count;
-            ASSERT_EQ(String(OTEXT("DUMMY")), col.GetName());
+            ASSERT_EQ(String(OCI_TEXT("DUMMY")), col.GetName());
         }
         ASSERT_EQ(1u, count);
     }
@@ -250,11 +250,11 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
         Connection con(env, DBS, USR, PWD);
-        TypeInfo ti(con, OTEXT("DUAL"), TypeInfo::Table);
+        TypeInfo ti(con, OCI_TEXT("DUAL"), TypeInfo::Table);
         auto cols = ti.Columns();
 
-        ASSERT_EQ(-1, cols.IndexOf(OTEXT("NOSUCHCOL")));
-        ASSERT_FALSE(cols.Contains(OTEXT("NOSUCHCOL")));
+        ASSERT_EQ(-1, cols.IndexOf(OCI_TEXT("NOSUCHCOL")));
+        ASSERT_FALSE(cols.Contains(OCI_TEXT("NOSUCHCOL")));
     }
 
     /* ---------------------------------------------------- */
@@ -267,14 +267,14 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
         auto rs = st.ExecuteAndGetResultset(
-            OTEXT("select sys.odcivarchar2list('a','b','c') from dual"));
+            OCI_TEXT("select sys.odcivarchar2list('a','b','c') from dual"));
         rs.Next();
 
         Collection<String> coll = rs.Get<Collection<String>>(0);
         ASSERT_EQ(3u, coll.GetSize());
         /* 0-based: coll[0] is the first element */
-        ASSERT_EQ(String(OTEXT("a")), static_cast<String>(coll[0]));
-        ASSERT_EQ(String(OTEXT("c")), static_cast<String>(coll[2]));
+        ASSERT_EQ(String(OCI_TEXT("a")), static_cast<String>(coll[0]));
+        ASSERT_EQ(String(OCI_TEXT("c")), static_cast<String>(coll[2]));
     }
 
     TEST(TestZeroBased, JsonNodeSubscriptAtZero_ReturnsFirstItem)
@@ -285,7 +285,7 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         Json doc(con);
-        doc.LoadText(OTEXT("[10, 20, 30]"));
+        doc.LoadText(OCI_TEXT("[10, 20, 30]"));
         JsonNode root = doc.GetRoot();
 
         /* 0-based: node[0] is the first item */

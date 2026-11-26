@@ -162,7 +162,7 @@ serializable), or suspend/resume across calls.</p>
 <span class="n">OCI_ConnectionSetTransaction</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">tx</span><span class="p">);</span>
 <span class="n">OCI_TransactionStart</span><span class="p">(</span><span class="n">tx</span><span class="p">);</span>
 
-<span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"update employees set sal = sal * 1.1 where deptno = 20"</span><span class="p">));</span>
+<span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"update employees set sal = sal * 1.1 where deptno = 20"</span><span class="p">));</span>
 
 <span class="n">OCI_TransactionStop</span><span class="p">(</span><span class="n">tx</span><span class="p">);</span><span class="w">      </span><span class="cm">/* commit through the transaction */</span>
 <span class="n">OCI_TransactionFree</span><span class="p">(</span><span class="n">tx</span><span class="p">);</span>

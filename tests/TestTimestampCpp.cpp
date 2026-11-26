@@ -12,6 +12,6 @@ namespace TestCppApi
     TEST(TestTimestampCpp, ToStringOnNullTimestamp_ReturnsEmptyString)
     {
         Timestamp tmsp;
-        ASSERT_EQ(String(OTEXT("NULL")), tmsp.ToString());
+        ASSERT_EQ(String(OCI_TEXT("NULL")), tmsp.ToString());
     }
 }

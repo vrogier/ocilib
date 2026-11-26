@@ -405,8 +405,8 @@ OCI_Int32 OcilibDateDaysBetween
 OCI_Boolean OcilibDateFromString
 (
     OCI_Date    *date,
-    const otext *str,
-    const otext *fmt
+    const OCI_Char *str,
+    const OCI_Char *fmt
 )
 {
     ENTER_FUNC
@@ -571,7 +571,7 @@ OCI_Boolean OcilibDateLastDay
 OCI_Boolean OcilibDateNextDay
 (
     OCI_Date    *date,
-    const otext *day
+    const OCI_Char *day
 )
 {
     ENTER_FUNC
@@ -705,9 +705,9 @@ OCI_Boolean OcilibDateSysDate
 OCI_Boolean OcilibDateToString
 (
     OCI_Date    *date,
-    const otext *fmt,
+    const OCI_Char *fmt,
     OCI_Int32    size,
-    otext       *str
+    OCI_Char       *str
 )
 {
     ENTER_FUNC
@@ -717,7 +717,7 @@ OCI_Boolean OcilibDateToString
     );
 
     dbtext   *dbstr1  = NULL;
-    OCI_Int32 dbsize1 = size * (OCI_Int32) sizeof(otext);
+    OCI_Int32 dbsize1 = size * (OCI_Int32) sizeof(OCI_Char);
 
     CHECK_PTR(OCI_IPC_DATE,   date);
     CHECK_PTR(OCI_IPC_STRING, str);
@@ -759,8 +759,8 @@ OCI_Boolean OcilibDateToString
 OCI_Boolean OcilibDateZoneToZone
 (
     OCI_Date    *date,
-    const otext *zone1,
-    const otext *zone2
+    const OCI_Char *zone1,
+    const OCI_Char *zone2
 )
 {
     ENTER_FUNC

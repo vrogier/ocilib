@@ -38,17 +38,17 @@ static const OCI_UInt32 HashTypeValues[] =
 static OCI_UInt32 OcilibHashTableCompute
 (
     OCI_HashTable *table,
-    const otext   *str
+    const OCI_Char   *str
 )
 {
     OCI_UInt32 h;
 
-    otext *p;
+    OCI_Char *p;
 
     if (NULL == table) return (0);
     if (NULL == str) return (0);
 
-    for(h = 0, p = (otext *) str; (*p) != 0; p++)
+    for(h = 0, p = (OCI_Char *) str; (*p) != 0; p++)
     {
         h = 31 * h + (OCI_UInt32) otoupper(*p);
     }
@@ -63,7 +63,7 @@ static OCI_UInt32 OcilibHashTableCompute
 static OCI_Boolean OcilibHashTableAdd
 (
     OCI_HashTable *table,
-    const otext   *key,
+    const OCI_Char   *key,
     OCI_Variant    value,
     OCI_HashType   type
 )
@@ -151,7 +151,7 @@ OCI_HashTable * OcilibHashTableCreate
     OCI_HashTable* table = NULL;
 
     CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
-    CHECK_ENUM_VALUE(type, HashTypeValues, OTEXT("Hash type"));
+    CHECK_ENUM_VALUE(type, HashTypeValues, OCI_TEXT("Hash type"));
 
     /* allocate table structure */
 
@@ -305,7 +305,7 @@ OCI_HashType OcilibHashTableGetType
 OCI_HashValue * OcilibHashTableGetValue
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 )
 {
     ENTER_FUNC
@@ -353,15 +353,15 @@ OCI_HashEntry * OcilibHashTableGetEntry
  * OcilibHashTableGetString
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibHashTableGetString
+const OCI_Char * OcilibHashTableGetString
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
     );
 
@@ -383,7 +383,7 @@ const otext * OcilibHashTableGetString
 OCI_Int32 OcilibHashTableGetInt32
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 )
 {
     ENTER_FUNC
@@ -410,7 +410,7 @@ OCI_Int32 OcilibHashTableGetInt32
 void * OcilibHashTableGetPointer
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 )
 {
     ENTER_FUNC
@@ -437,8 +437,8 @@ void * OcilibHashTableGetPointer
 OCI_Boolean OcilibHashTableAddString
 (
     OCI_HashTable *table,
-    const otext   *key,
-    const otext   *value
+    const OCI_Char   *key,
+    const OCI_Char   *value
 )
 {
     ENTER_FUNC
@@ -452,7 +452,7 @@ OCI_Boolean OcilibHashTableAddString
     CHECK_PTR(OCI_IPC_HASHTABLE, table);
     CHECK_COMPAT(table->type == OCI_HASH_STRING);
 
-    v.p_text = (otext *) value;
+    v.p_text = (OCI_Char *) value;
 
     CHECK(OcilibHashTableAdd(table, key, v, OCI_HASH_STRING));
 
@@ -468,7 +468,7 @@ OCI_Boolean OcilibHashTableAddString
 OCI_Boolean OcilibHashTableAddInt32
 (
     OCI_HashTable *table,
-    const otext   *key,
+    const OCI_Char   *key,
     OCI_Int32      value
 )
 {
@@ -499,7 +499,7 @@ OCI_Boolean OcilibHashTableAddInt32
 OCI_Boolean OcilibHashTableAddPointer
 (
     OCI_HashTable *table,
-    const otext   *key,
+    const OCI_Char   *key,
     void          *value
 )
 {
@@ -530,7 +530,7 @@ OCI_Boolean OcilibHashTableAddPointer
 OCI_HashEntry * OcilibHashTableLookup
 (
     OCI_HashTable *table,
-    const otext   *key,
+    const OCI_Char   *key,
     OCI_Boolean    create
 )
 {

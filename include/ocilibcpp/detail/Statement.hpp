@@ -450,7 +450,7 @@ namespace ocilib
 
             support::BindObjectAdaptor<String>* bnd = core::OnAllocate(new support::BindObjectAdaptor<String>(*this, name, mode, value, maxSize + 1));
 
-            OCI_Bind* res = OCI_StatementBindString(*this, name.c_str(), static_cast<otext*>(*bnd), maxSize);
+            OCI_Bind* res = OCI_StatementBindString(*this, name.c_str(), static_cast<OCI_Char*>(*bnd), maxSize);
 
             if (res)
             {
@@ -906,7 +906,7 @@ namespace ocilib
     inline std::vector<String> Statement::GetParseBindNames() const
     {
         UInt32        count = 0;
-        const otext** names = nullptr;
+        const OCI_Char** names = nullptr;
 
         core::Check(OCI_StatementGetParseBindNames(*this, &count, &names));
 

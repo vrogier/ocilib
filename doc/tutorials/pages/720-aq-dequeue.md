@@ -22,12 +22,12 @@ Pulls are transactional: consuming a message marks it removed *inside your trans
 
 :::sample
 ```c
-OCI_Dequeue *deq = OCI_DequeueCreate(inf, OTEXT("message_queue"));
+OCI_Dequeue *deq = OCI_DequeueCreate(inf, OCI_TEXT("message_queue"));
 OCI_Message *msg = OCI_DequeueGet(deq);               /* blocks per wait settings */
 if (msg)
 {
     OCI_Object *obj = OCI_MessageGetObject(msg);      /* payload as object */
-    printf("%s\n", OCI_ObjectGetString(obj, OTEXT("TITLE")));
+    printf("%s\n", OCI_ObjectGetString(obj, OCI_TEXT("TITLE")));
     OCI_MessageFree(msg);
 }
 OCI_ConnectionCommit(con);                                  /* dequeue is transactional too */

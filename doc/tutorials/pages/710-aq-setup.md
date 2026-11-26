@@ -34,11 +34,11 @@ queue over it, then start it:
 
 :::sample
 ```c
-OCI_QueueTableCreate(con, OTEXT("message_queue_table"), OTEXT("message_t"),
+OCI_QueueTableCreate(con, OCI_TEXT("message_queue_table"), OCI_TEXT("message_t"),
                      NULL, NULL, FALSE, OCI_AGM_NONE, NULL, 0, 0, NULL);
-OCI_QueueCreate(con, OTEXT("message_queue"), OTEXT("message_queue_table"),
+OCI_QueueCreate(con, OCI_TEXT("message_queue"), OCI_TEXT("message_queue_table"),
                 OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL);
-OCI_QueueStart(con, OTEXT("message_queue"), TRUE, TRUE);   /* enqueue+dequeue */
+OCI_QueueStart(con, OCI_TEXT("message_queue"), TRUE, TRUE);   /* enqueue+dequeue */
 ```
 
 ```cpp

@@ -132,7 +132,7 @@ OCI_Timestamp * OcilibTimestampCreate
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
 
-    CHECK_ENUM_VALUE(type, TimestampTypeValues, OTEXT("Timestamp type"));
+    CHECK_ENUM_VALUE(type, TimestampTypeValues, OCI_TEXT("Timestamp type"));
 
     SET_RETVAL(OcilibTimestampInitialize(env, NULL, NULL, NULL, type));
 
@@ -216,7 +216,7 @@ OCI_Timestamp ** OcilibTimestampCreateArray
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
 
-    CHECK_ENUM_VALUE(type, TimestampTypeValues, OTEXT("Timestamp type"));
+    CHECK_ENUM_VALUE(type, TimestampTypeValues, OCI_TEXT("Timestamp type"));
 
     arr = OcilibArrayCreate(env, NULL, nbelem, OCI_CDT_TIMESTAMP, type,
                             sizeof(OCIDateTime*), sizeof(OCI_Timestamp),
@@ -447,7 +447,7 @@ OCI_Boolean OcilibTimestampConstruct
     OCI_Int32      min,
     OCI_Int32      sec,
     OCI_Int32      fsec,
-    const otext   *time_zone
+    const OCI_Char   *time_zone
 )
 {
     ENTER_FUNC
@@ -535,8 +535,8 @@ OCI_Boolean OcilibTimestampConvert
 OCI_Boolean OcilibTimestampFromString
 (
     OCI_Timestamp *tmsp,
-    const otext   *str,
-    const otext   *fmt
+    const OCI_Char   *str,
+    const OCI_Char   *fmt
 )
 {
     ENTER_FUNC
@@ -599,9 +599,9 @@ OCI_Boolean OcilibTimestampFromString
 OCI_Boolean OcilibTimestampToString
 (
     OCI_Timestamp *tmsp,
-    const otext   *fmt,
+    const OCI_Char   *fmt,
     OCI_Int32      size,
-    otext         *str,
+    OCI_Char         *str,
     OCI_Int32      precision
 )
 {
@@ -613,7 +613,7 @@ OCI_Boolean OcilibTimestampToString
 
     dbtext   *dbstr1  = NULL;
     dbtext   *dbstr2  = NULL;
-    OCI_Int32 dbsize1 = size * (OCI_Int32) sizeof(otext);
+    OCI_Int32 dbsize1 = size * (OCI_Int32) sizeof(OCI_Char);
     OCI_Int32 dbsize2 = -1;
 
     CHECK_PTR(OCI_IPC_TIMESTAMP, tmsp);
@@ -821,7 +821,7 @@ OCI_Boolean OcilibTimestampGetTimeZoneName
 (
     OCI_Timestamp *tmsp,
     OCI_Int32      size,
-    otext         *str
+    OCI_Char         *str
 )
 {
     ENTER_FUNC
@@ -831,7 +831,7 @@ OCI_Boolean OcilibTimestampGetTimeZoneName
     );
 
     dbtext   *dbstr  = NULL;
-    OCI_Int32 dbsize = size * (OCI_Int32) sizeof(otext);
+    OCI_Int32 dbsize = size * (OCI_Int32) sizeof(OCI_Char);
 
     CHECK_PTR(OCI_IPC_TIMESTAMP, tmsp);
     CHECK_PTR(OCI_IPC_STRING,    str);
@@ -1247,7 +1247,7 @@ OCI_Boolean OcilibTimestampFromCTime
 
     CHECK(OcilibTimestampConstruct(tmsp, ptm->tm_year + 1900,  ptm->tm_mon  + 1,
                                    ptm->tm_mday,  ptm->tm_hour,  ptm->tm_min,
-                                   ptm->tm_sec, (OCI_Int32) 0, (const otext *) NULL));
+                                   ptm->tm_sec, (OCI_Int32) 0, (const OCI_Char *) NULL));
 
     SET_SUCCESS();
 

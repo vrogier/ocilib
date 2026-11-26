@@ -108,7 +108,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFreeArray
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
 (
     OCI_Vector      *vect,
-    const otext    * str,
+    const OCI_Char    * str,
     OCI_UInt32       size,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions
@@ -118,7 +118,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
 (
     OCI_Vector *vect,
     OCI_UInt32 *size,
-    otext      *str
+    OCI_Char      *str
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorAssign

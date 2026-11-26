@@ -56,8 +56,8 @@ The surface is deliberately small:
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("select id, xmldoc from orders where dept = :d"));
-OCI_StatementBindInt32(st, OTEXT(":d"), &deptno);
+OCI_StatementExecute(st, OCI_TEXT("select id, xmldoc from orders where dept = :d"));
+OCI_StatementBindInt32(st, OCI_TEXT(":d"), &deptno);
 
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 while (OCI_ResultsetFetchNext(rs))
@@ -67,7 +67,7 @@ while (OCI_ResultsetFetchNext(rs))
     printf("order %d: %u bytes of XML\n",
            OCI_ResultsetGetInt32(rs, 0),
            OCI_XmlTypeGetContentSize(x));
-    printf("%.*s\n", 200, OCI_XmlTypeGetContent(x));    /* otext* XML */
+    printf("%.*s\n", 200, OCI_XmlTypeGetContent(x));    /* OCI_Char* XML */
 }
 ```
 
@@ -95,9 +95,9 @@ An `XmlType` column can be NULL — check before you read:
 ```c
 OCI_ResultsetFetchNext(rs);
 
-if (!OCI_ResultsetIsColumnNullByName(rs, OTEXT("xmldoc")))
+if (!OCI_ResultsetIsColumnNullByName(rs, OCI_TEXT("xmldoc")))
 {
-    OCI_XmlType *x = OCI_ResultsetGetXmlTypeByName(rs, OTEXT("xmldoc"));
+    OCI_XmlType *x = OCI_ResultsetGetXmlTypeByName(rs, OCI_TEXT("xmldoc"));
     /* … */
 }
 ```
@@ -121,12 +121,12 @@ for bigger docs):
 
 :::sample
 ```c
-const otext *xml = OTEXT("<order id=\"42\"><item>USB-C cable</item></order>");
+const OCI_Char *xml = OCI_TEXT("<order id=\"42\"><item>USB-C cable</item></order>");
 
 OCI_StatementPrepare(st,
-    OTEXT("insert into orders(id, xmldoc) values(:i, xmltype(:x))"));
-OCI_StatementBindInt32 (st, OTEXT(":i"), &order_id);
-OCI_StatementBindString(st, OTEXT(":x"), (otext*) xml, (OCI_UInt32) 0);
+    OCI_TEXT("insert into orders(id, xmldoc) values(:i, xmltype(:x))"));
+OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &order_id);
+OCI_StatementBindString(st, OCI_TEXT(":x"), (OCI_Char*) xml, (OCI_UInt32) 0);
 OCI_StatementExecutePrepared(st);
 ```
 
@@ -150,9 +150,9 @@ OCI_UInt32 nch = xml_len, nby = xml_len;
 OCI_LobWrite(c, big_xml, &nch, &nby);
 
 OCI_StatementPrepare(st,
-    OTEXT("update orders set xmldoc = xmltype(:x) where id = :i"));
-OCI_StatementBindLob  (st, OTEXT(":x"), c);
-OCI_StatementBindInt32(st, OTEXT(":i"), &order_id);
+    OCI_TEXT("update orders set xmldoc = xmltype(:x) where id = :i"));
+OCI_StatementBindLob  (st, OCI_TEXT(":x"), c);
+OCI_StatementBindInt32(st, OCI_TEXT(":i"), &order_id);
 OCI_StatementExecutePrepared(st);
 OCI_LobFree(c);
 ```
@@ -175,7 +175,7 @@ columns with `XMLTABLE`:
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT(
+OCI_StatementExecute(st, OCI_TEXT(
     "select x.id, x.item"
     "  from orders o,"
     "       xmltable('/order/item' passing o.xmldoc"

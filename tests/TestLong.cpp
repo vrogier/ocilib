@@ -12,7 +12,7 @@ namespace TestCppApi
         OCI_UInt32 pieceSize
     )
     {
-        ExecDML(OTEXT("create table TestLongFetchCustom (code int, content long raw)"));
+        ExecDML(OCI_TEXT("create table TestLongFetchCustom (code int, content long raw)"));
 
         Environment& env = GetEnvironmentCpp();
         env.EnableWarnings(true);
@@ -31,8 +31,8 @@ namespace TestCppApi
 
         st.SetPieceSize(pieceSize);
 
-        st.Prepare(OTEXT("insert into TestLongFetchCustom(code, content) values (1, :data)"));
-        st.Bind<Blong>(OTEXT(":data"), lng, longSize, BindInfo::In);
+        st.Prepare(OCI_TEXT("insert into TestLongFetchCustom(code, content) values (1, :data)"));
+        st.Bind<Blong>(OCI_TEXT(":data"), lng, longSize, BindInfo::In);
         st.ExecutePrepared();
 
         auto written = 0u;
@@ -46,7 +46,7 @@ namespace TestCppApi
 
         con.Commit();
 
-        st.Execute(OTEXT("select * from TestLongFetchCustom"));
+        st.Execute(OCI_TEXT("select * from TestLongFetchCustom"));
         auto rs = st.GetResultset();
         rs.Next();
 
@@ -60,7 +60,7 @@ namespace TestCppApi
         ASSERT_EQ(OCI_BLONG, OCI_LongGetType(lng));
         ASSERT_GT(OCI_LongRead(lng, readBuf, 4), 0u);
 
-        ExecDML(OTEXT("drop table TestLongFetchCustom"));
+        ExecDML(OCI_TEXT("drop table TestLongFetchCustom"));
     }
 
     TEST(TestLongCpp, InsertThenFetchSmallBinaryWithBigLongSize_ReturnsData)
@@ -94,13 +94,13 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("drop table TestClongData"));
-            ExecDML(OTEXT("create table TestClongData (code int, content long)"));
+            ExecDML(OCI_TEXT("drop table TestClongData"));
+            ExecDML(OCI_TEXT("create table TestClongData (code int, content long)"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestClongData"));
+            ExecDML(OCI_TEXT("drop table TestClongData"));
         }
 
         void SetUp() override
@@ -151,11 +151,11 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementSetLongMode(stmt, OCI_LONG_EXPLICIT));
         ASSERT_TRUE(OCI_StatementSetPieceSize(stmt, 8));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestClongData(code, content) values (1, :data)")));
-        ASSERT_NE(nullptr, OCI_StatementBindLong(stmt, OTEXT(":data"), lg, 40));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestClongData(code, content) values (1, :data)")));
+        ASSERT_NE(nullptr, OCI_StatementBindLong(stmt, OCI_TEXT(":data"), lg, 40));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
-        otext content[40] = OTEXT("0123456789abcdefghij");
+        OCI_Char content[40] = OCI_TEXT("0123456789abcdefghij");
 
         ASSERT_EQ(8u, OCI_LongWrite(lg, content, 8));
         ASSERT_EQ(4u, OCI_LongWrite(lg, content + 8, 4));
@@ -169,10 +169,10 @@ namespace TestCApi
     {
         /* fetch a character LONG and read it back with clamped reads */
 
-        ExecDML(OTEXT("delete from TestClongData"));
-        ExecDML(OTEXT("insert into TestClongData values (2, '0123456789ab')"));
+        ExecDML(OCI_TEXT("delete from TestClongData"));
+        ExecDML(OCI_TEXT("insert into TestClongData values (2, '0123456789ab')"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select content from TestClongData")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select content from TestClongData")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -184,7 +184,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, OCI_LongGetBuffer(lg));
         ASSERT_EQ(12u, OCI_LongGetSize(lg));
 
-        otext buf[64] = {};
+        OCI_Char buf[64] = {};
 
         OCI_UInt32 total = 0;
         OCI_UInt32 n     = 0;
@@ -195,8 +195,8 @@ namespace TestCApi
         }
 
         ASSERT_EQ(12u, total);
-        ASSERT_EQ(String(OTEXT("0123456789ab")),
-                  String(static_cast<const otext*>(OCI_LongGetBuffer(lg)), 12));
+        ASSERT_EQ(String(OCI_TEXT("0123456789ab")),
+                  String(static_cast<const OCI_Char*>(OCI_LongGetBuffer(lg)), 12));
     }
 
     class TestLongNullArgs : public ::testing::TestWithParam<NullArgCase> {};

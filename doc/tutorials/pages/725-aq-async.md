@@ -26,7 +26,7 @@ void on_message(OCI_Dequeue *deq)
 {
     OCI_Message *msg = OCI_DequeueGet(deq);        /* the message that woke us */
     OCI_Object *obj = OCI_MessageGetObject(msg);
-    printf("got: %s\n", OCI_ObjectGetString(obj, OTEXT("TITLE")));
+    printf("got: %s\n", OCI_ObjectGetString(obj, OCI_TEXT("TITLE")));
     OCI_MessageFree(msg);
     OCI_ConnectionCommit(cn);                          /* dequeue is transactional — commit it */
 }
@@ -42,8 +42,8 @@ void on_message(OCI_Dequeue *deq)
 OCI_Environment *env = OCI_EnvironmentCreate(err, NULL, OCI_ENV_EVENTS);
 /* … queue table/queue started, dequeues created … */
 
-OCI_Agent *c1 = OCI_AgentCreate(con, OTEXT("C1"), NULL);
-OCI_DequeueSetConsumer(deq1, OTEXT("C1"));
+OCI_Agent *c1 = OCI_AgentCreate(con, OCI_TEXT("C1"), NULL);
+OCI_DequeueSetConsumer(deq1, OCI_TEXT("C1"));
 OCI_DequeueSetNavigation(deq1, OCI_ADN_FIRST_MSG);
 
 OCI_Dequeue *deqs[2] = { deq1, deq2 };

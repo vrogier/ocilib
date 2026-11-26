@@ -110,14 +110,14 @@ OCI_Boolean OcilibXmlTypeFree
  * OcilibXmlTypeGetContent
  * --------------------------------------------------------------------------------------------- */
 
-OCI_SYM_LOCAL const otext * OcilibXmlTypeGetContent
+OCI_SYM_LOCAL const OCI_Char * OcilibXmlTypeGetContent
 (
     OCI_XmlType *xmlType
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext *, NULL,
+        /* returns */ const OCI_Char *, NULL,
         /* context */ OCI_IPC_XMLTYPE, xmlType
     );
 
@@ -125,7 +125,7 @@ OCI_SYM_LOCAL const otext * OcilibXmlTypeGetContent
 
     if (NULL != xmlType->handle)
     {
-        SET_RETVAL((otext*)xmlType->handle->buffer);
+        SET_RETVAL((OCI_Char*)xmlType->handle->buffer);
     }
 
     EXIT_FUNC();
@@ -150,7 +150,7 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibXmlTypeGetContentSize
 
     if (NULL != xmlType->handle)
     {
-        SET_RETVAL(xmlType->handle->size / sizeof(otext));
+        SET_RETVAL(xmlType->handle->size / sizeof(OCI_Char));
     }
 
     EXIT_FUNC();

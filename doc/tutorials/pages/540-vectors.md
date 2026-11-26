@@ -78,7 +78,7 @@ OCI_Vector *v = OCI_VectorCreate(cn);
 OCI_VectorSetValues(v, OCI_VEC_FLOAT32, 3, emb);
 
 /* or from text: */
-OCI_VectorFromText(v, OTEXT("[0.1, 0.2, 0.3]"), 12, OCI_VEC_FLOAT32, 3);
+OCI_VectorFromText(v, OCI_TEXT("[0.1, 0.2, 0.3]"), 12, OCI_VEC_FLOAT32, 3);
 ```
 
 ```cpp
@@ -100,11 +100,11 @@ v.FromString("[0.1, 0.2, 0.3]", Vector::Float32, 3);
 
 :::sample
 ```c
-OCI_StatementPrepare(st, OTEXT("insert into docs(id, embedding) values(1, :v)"));
-OCI_StatementBindVector(st, OTEXT(":v"), v);
+OCI_StatementPrepare(st, OCI_TEXT("insert into docs(id, embedding) values(1, :v)"));
+OCI_StatementBindVector(st, OCI_TEXT(":v"), v);
 OCI_StatementExecutePrepared(st);
 
-OCI_StatementExecute(st, OTEXT("select embedding from docs where id = 1"));
+OCI_StatementExecute(st, OCI_TEXT("select embedding from docs where id = 1"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 OCI_ResultsetFetchNext(rs);
 OCI_Vector *got = OCI_ResultsetGetVector(rs, 0);            /* borrowed */
@@ -144,10 +144,10 @@ by distance:
 OCI_Vector *q = OCI_VectorCreate(cn);
 OCI_VectorSetValues(q, OCI_VEC_FLOAT32, 384, query_embedding);
 
-OCI_StatementPrepare(st, OTEXT(
+OCI_StatementPrepare(st, OCI_TEXT(
     "select id, title, vector_distance(embedding, :q, COSINE) as dist"
     "  from docs order by dist fetch first 10 rows only"));
-OCI_StatementBindVector(st, OTEXT(":q"), q);
+OCI_StatementBindVector(st, OCI_TEXT(":q"), q);
 OCI_StatementExecutePrepared(st);
 
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
@@ -252,8 +252,8 @@ switch (v.GetFormat())
 
 :::sample
 ```c
-otext buf[4096];
-OCI_UInt32 n = sizeof(buf) / sizeof(otext);
+OCI_Char buf[4096];
+OCI_UInt32 n = sizeof(buf) / sizeof(OCI_Char);
 OCI_VectorToText(v, &n, buf);            /* "[0.12,-0.44,0.87]"       */
 
 OCI_Vector *v2 = OCI_VectorCreate(cn);

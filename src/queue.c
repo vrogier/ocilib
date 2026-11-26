@@ -50,14 +50,14 @@ static OCI_UInt32 QueueTypeValues[] =
 OCI_Boolean OcilibQueueCreate
 (
     OCI_Connection *con,
-    const otext    *queue_name,
-    const otext    *queue_table,
+    const OCI_Char    *queue_name,
+    const OCI_Char    *queue_table,
     OCI_QueueType   queue_type,
     OCI_UInt32      max_retries,
     OCI_UInt32      retry_delay,
     OCI_UInt32      retention_time,
     OCI_Boolean     dependency_tracking,
-    const otext    *comment
+    const OCI_Char    *comment
 )
 {
     ENTER_FUNC
@@ -71,7 +71,7 @@ OCI_Boolean OcilibQueueCreate
     CHECK_PTR(OCI_IPC_CONNECTION, con);
     CHECK_PTR(OCI_IPC_STRING,     queue_name);
     CHECK_PTR(OCI_IPC_STRING,     queue_table);
-    CHECK_ENUM_VALUE(queue_type, QueueTypeValues, OTEXT("Queue type"));
+    CHECK_ENUM_VALUE(queue_type, QueueTypeValues, OCI_TEXT("Queue type"));
 
     st = OcilibStatementCreate(con);
     CHECK_NULL(st);
@@ -81,35 +81,35 @@ OCI_Boolean OcilibQueueCreate
         OcilibStatementPrepare
         (
             st,
-            OTEXT("DECLARE ")
-            OTEXT("    v_dependency_tracking BOOLEAN  := FALSE; ")
-            OTEXT("BEGIN ")
-            OTEXT("    IF (:dependency_tracking = 1) then ")
-            OTEXT("        v_dependency_tracking := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    DBMS_AQADM.CREATE_QUEUE ")
-            OTEXT("    (")
-            OTEXT("        queue_name           => :queue_name, ")
-            OTEXT("        queue_table          => :queue_table, ")
-            OTEXT("        queue_type           => :queue_type, ")
-            OTEXT("        max_retries          => :max_retries, ")
-            OTEXT("        retry_delay          => :retry_delay, ")
-            OTEXT("        retention_time       => :retention_time, ")
-            OTEXT("        dependency_tracking  => v_dependency_tracking, ")
-            OTEXT("        comment              => :comment ")
-            OTEXT("    ); ")
-            OTEXT("END; ")
+            OCI_TEXT("DECLARE ")
+            OCI_TEXT("    v_dependency_tracking BOOLEAN  := FALSE; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    IF (:dependency_tracking = 1) then ")
+            OCI_TEXT("        v_dependency_tracking := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    DBMS_AQADM.CREATE_QUEUE ")
+            OCI_TEXT("    (")
+            OCI_TEXT("        queue_name           => :queue_name, ")
+            OCI_TEXT("        queue_table          => :queue_table, ")
+            OCI_TEXT("        queue_type           => :queue_type, ")
+            OCI_TEXT("        max_retries          => :max_retries, ")
+            OCI_TEXT("        retry_delay          => :retry_delay, ")
+            OCI_TEXT("        retention_time       => :retention_time, ")
+            OCI_TEXT("        dependency_tracking  => v_dependency_tracking, ")
+            OCI_TEXT("        comment              => :comment ")
+            OCI_TEXT("    ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_name"), (otext *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_table"), (otext *)  queue_table, 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":queue_type"),  &queue_type));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":max_retries"),  &max_retries));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":retry_delay"),  &retry_delay));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":retention_time"),  &retention_time));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":dependency_tracking"),  &dependency_tracking));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":comment"), (otext *) (comment ? comment : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"), (OCI_Char *) queue_name, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)  queue_table, 0));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":queue_type"),  &queue_type));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":max_retries"),  &max_retries));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retry_delay"),  &retry_delay));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retention_time"),  &retention_time));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dependency_tracking"),  &dependency_tracking));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *) (comment ? comment : OCI_STRING_EMPTY), 0));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -131,11 +131,11 @@ OCI_Boolean OcilibQueueCreate
 OCI_Boolean OcilibQueueAlter
 (
     OCI_Connection *con,
-    const otext    *queue_name,
+    const OCI_Char    *queue_name,
     OCI_UInt32      max_retries,
     OCI_UInt32      retry_delay,
     OCI_UInt32      retention_time,
-    const otext    *comment
+    const OCI_Char    *comment
 )
 {
     ENTER_FUNC
@@ -157,24 +157,24 @@ OCI_Boolean OcilibQueueAlter
         OcilibStatementPrepare
         (
             st,
-            OTEXT("BEGIN ")
-            OTEXT("    DBMS_AQADM.ALTER_QUEUE ")
-            OTEXT("    (")
-            OTEXT("        queue_name           => :queue_name, ")
-            OTEXT("        max_retries          => :max_retries, ")
-            OTEXT("        retry_delay          => :retry_delay, ")
-            OTEXT("        retention_time       => :retention_time, ")
-            OTEXT("        comment              => :comment ")
-            OTEXT("    ); ")
-            OTEXT("END; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    DBMS_AQADM.ALTER_QUEUE ")
+            OCI_TEXT("    (")
+            OCI_TEXT("        queue_name           => :queue_name, ")
+            OCI_TEXT("        max_retries          => :max_retries, ")
+            OCI_TEXT("        retry_delay          => :retry_delay, ")
+            OCI_TEXT("        retention_time       => :retention_time, ")
+            OCI_TEXT("        comment              => :comment ")
+            OCI_TEXT("    ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_name"),  (otext *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":max_retries"),  &max_retries));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":retry_delay"),  &retry_delay));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":retention_time"),  &retention_time));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":comment"), (otext *) (comment ? comment : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":max_retries"),  &max_retries));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retry_delay"),  &retry_delay));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retention_time"),  &retention_time));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *) (comment ? comment : OCI_STRING_EMPTY), 0));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -196,7 +196,7 @@ OCI_Boolean OcilibQueueAlter
 OCI_Boolean OcilibQueueDrop
 (
     OCI_Connection *con,
-    const otext    *queue_name
+    const OCI_Char    *queue_name
 )
 {
     ENTER_FUNC
@@ -218,16 +218,16 @@ OCI_Boolean OcilibQueueDrop
         OcilibStatementPrepare
         (
             st,
-            OTEXT("BEGIN ")
-            OTEXT("    DBMS_AQADM.DROP_QUEUE ")
-            OTEXT("    (")
-            OTEXT("        queue_name  => :queue_name ")
-            OTEXT("    ); ")
-            OTEXT("END; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    DBMS_AQADM.DROP_QUEUE ")
+            OCI_TEXT("    (")
+            OCI_TEXT("        queue_name  => :queue_name ")
+            OCI_TEXT("    ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_name"),  (otext *) queue_name, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -249,7 +249,7 @@ OCI_Boolean OcilibQueueDrop
 OCI_Boolean OcilibQueueStart
 (
     OCI_Connection *con,
-    const otext    *queue_name,
+    const OCI_Char    *queue_name,
     OCI_Boolean     enqueue,
     OCI_Boolean     dequeue
 )
@@ -273,29 +273,29 @@ OCI_Boolean OcilibQueueStart
         OcilibStatementPrepare
         (
             st,
-            OTEXT("DECLARE ")
-            OTEXT("    v_enqueue BOOLEAN  := FALSE; ")
-            OTEXT("    v_dequeue BOOLEAN  := FALSE; ")
-            OTEXT("BEGIN ")
-            OTEXT("    IF (:enqueue = 1) then ")
-            OTEXT("        v_enqueue := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    IF (:dequeue = 1) then ")
-            OTEXT("        v_dequeue := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    DBMS_AQADM.START_QUEUE ")
-            OTEXT("   (")
-            OTEXT("       queue_name => :queue_name, ")
-            OTEXT("       enqueue    => v_enqueue, ")
-            OTEXT("       dequeue    => v_dequeue ")
-            OTEXT("   ); ")
-            OTEXT("END; ")
+            OCI_TEXT("DECLARE ")
+            OCI_TEXT("    v_enqueue BOOLEAN  := FALSE; ")
+            OCI_TEXT("    v_dequeue BOOLEAN  := FALSE; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    IF (:enqueue = 1) then ")
+            OCI_TEXT("        v_enqueue := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    IF (:dequeue = 1) then ")
+            OCI_TEXT("        v_dequeue := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    DBMS_AQADM.START_QUEUE ")
+            OCI_TEXT("   (")
+            OCI_TEXT("       queue_name => :queue_name, ")
+            OCI_TEXT("       enqueue    => v_enqueue, ")
+            OCI_TEXT("       dequeue    => v_dequeue ")
+            OCI_TEXT("   ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_name"),  (otext *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":enqueue"),  &enqueue));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":dequeue"),  &dequeue));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":enqueue"),  &enqueue));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dequeue"),  &dequeue));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -317,7 +317,7 @@ OCI_Boolean OcilibQueueStart
 OCI_Boolean OcilibQueueStop
 (
     OCI_Connection *con,
-    const otext    *queue_name,
+    const OCI_Char    *queue_name,
     OCI_Boolean     enqueue,
     OCI_Boolean     dequeue,
     OCI_Boolean     wait
@@ -342,35 +342,35 @@ OCI_Boolean OcilibQueueStop
         OcilibStatementPrepare
         (
             st,
-            OTEXT("DECLARE ")
-            OTEXT("    v_enqueue BOOLEAN  := FALSE; ")
-            OTEXT("    v_dequeue BOOLEAN  := FALSE; ")
-            OTEXT("    v_wait    BOOLEAN  := FALSE; ")
-            OTEXT("BEGIN ")
-            OTEXT("    IF (:enqueue = 1) then ")
-            OTEXT("        v_enqueue := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    IF (:dequeue = 1) then ")
-            OTEXT("        v_dequeue := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    IF (:wait = 1) then ")
-            OTEXT("        v_wait := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    DBMS_AQADM.STOP_QUEUE ")
-            OTEXT("   (")
-            OTEXT("       queue_name => :queue_name, ")
-            OTEXT("       enqueue    => v_enqueue, ")
-            OTEXT("       dequeue    => v_dequeue, ")
-            OTEXT("       wait       => v_wait ")
-            OTEXT("   ); ")
-            OTEXT("END; ")
+            OCI_TEXT("DECLARE ")
+            OCI_TEXT("    v_enqueue BOOLEAN  := FALSE; ")
+            OCI_TEXT("    v_dequeue BOOLEAN  := FALSE; ")
+            OCI_TEXT("    v_wait    BOOLEAN  := FALSE; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    IF (:enqueue = 1) then ")
+            OCI_TEXT("        v_enqueue := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    IF (:dequeue = 1) then ")
+            OCI_TEXT("        v_dequeue := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    IF (:wait = 1) then ")
+            OCI_TEXT("        v_wait := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    DBMS_AQADM.STOP_QUEUE ")
+            OCI_TEXT("   (")
+            OCI_TEXT("       queue_name => :queue_name, ")
+            OCI_TEXT("       enqueue    => v_enqueue, ")
+            OCI_TEXT("       dequeue    => v_dequeue, ")
+            OCI_TEXT("       wait       => v_wait ")
+            OCI_TEXT("   ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_name"),  (otext *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":enqueue"),  &enqueue));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":dequeue"),  &dequeue));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":wait"),  &wait));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":enqueue"),  &enqueue));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dequeue"),  &dequeue));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":wait"),  &wait));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -392,16 +392,16 @@ OCI_Boolean OcilibQueueStop
 OCI_Boolean OcilibQueueTableCreate
 (
     OCI_Connection   *con,
-    const otext      *queue_table,
-    const otext      *queue_payload_type,
-    const otext      *storage_clause,
-    const otext      *sort_list,
+    const OCI_Char      *queue_table,
+    const OCI_Char      *queue_payload_type,
+    const OCI_Char      *storage_clause,
+    const OCI_Char      *sort_list,
     OCI_Boolean       multiple_consumers,
     OCI_QueueGrouping message_grouping,
-    const otext      *comment,
+    const OCI_Char      *comment,
     OCI_UInt32        primary_instance,
     OCI_UInt32        secondary_instance,
-    const otext      *compatible
+    const OCI_Char      *compatible
 )
 {
     ENTER_FUNC
@@ -415,7 +415,7 @@ OCI_Boolean OcilibQueueTableCreate
     CHECK_PTR(OCI_IPC_CONNECTION, con);
     CHECK_PTR(OCI_IPC_STRING,     queue_table);
     CHECK_PTR(OCI_IPC_STRING,     queue_payload_type);
-    CHECK_ENUM_VALUE(message_grouping, GroupingModeValues, OTEXT("Grouping mode"));
+    CHECK_ENUM_VALUE(message_grouping, GroupingModeValues, OCI_TEXT("Grouping mode"));
 
     st = OcilibStatementCreate(con);
     CHECK_NULL(st);
@@ -425,39 +425,39 @@ OCI_Boolean OcilibQueueTableCreate
         OcilibStatementPrepare
         (
             st,
-            OTEXT("DECLARE ")
-            OTEXT("    v_multiple_consumers BOOLEAN  := FALSE; ")
-            OTEXT("BEGIN ")
-            OTEXT("    IF (:multiple_consumers = 1) then ")
-            OTEXT("        v_multiple_consumers := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    DBMS_AQADM.CREATE_QUEUE_TABLE ")
-            OTEXT("   (")
-            OTEXT("       queue_table        => :queue_table, ")
-            OTEXT("       queue_payload_type => :queue_payload_type, ")
-            OTEXT("       storage_clause     => :storage_clause, ")
-            OTEXT("       sort_list          => :sort_list, ")
-            OTEXT("       multiple_consumers => v_multiple_consumers, ")
-            OTEXT("       message_grouping   => :message_grouping, ")
-            OTEXT("       comment            => :comment, ")
-            OTEXT("       primary_instance   => :primary_instance, ")
-            OTEXT("       secondary_instance => :secondary_instance, ")
-            OTEXT("       compatible         => :compatible")
-            OTEXT("   ); ")
-            OTEXT("END; ")
+            OCI_TEXT("DECLARE ")
+            OCI_TEXT("    v_multiple_consumers BOOLEAN  := FALSE; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    IF (:multiple_consumers = 1) then ")
+            OCI_TEXT("        v_multiple_consumers := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    DBMS_AQADM.CREATE_QUEUE_TABLE ")
+            OCI_TEXT("   (")
+            OCI_TEXT("       queue_table        => :queue_table, ")
+            OCI_TEXT("       queue_payload_type => :queue_payload_type, ")
+            OCI_TEXT("       storage_clause     => :storage_clause, ")
+            OCI_TEXT("       sort_list          => :sort_list, ")
+            OCI_TEXT("       multiple_consumers => v_multiple_consumers, ")
+            OCI_TEXT("       message_grouping   => :message_grouping, ")
+            OCI_TEXT("       comment            => :comment, ")
+            OCI_TEXT("       primary_instance   => :primary_instance, ")
+            OCI_TEXT("       secondary_instance => :secondary_instance, ")
+            OCI_TEXT("       compatible         => :compatible")
+            OCI_TEXT("   ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_table"), (otext *) queue_table, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_payload_type"), (otext *) queue_payload_type, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":storage_clause"), (otext *) (storage_clause ? storage_clause : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":sort_list"), (otext *) (sort_list ? sort_list : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":multiple_consumers"),  &multiple_consumers));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":message_grouping"),  &message_grouping));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":comment"), (otext *)( comment ? comment : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":primary_instance"),  &primary_instance));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":secondary_instance"),  &secondary_instance));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":compatible"), (otext *) (compatible ? compatible : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *) queue_table, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_payload_type"), (OCI_Char *) queue_payload_type, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":storage_clause"), (OCI_Char *) (storage_clause ? storage_clause : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":sort_list"), (OCI_Char *) (sort_list ? sort_list : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":multiple_consumers"),  &multiple_consumers));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":message_grouping"),  &message_grouping));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *)( comment ? comment : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":primary_instance"),  &primary_instance));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":secondary_instance"),  &secondary_instance));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":compatible"), (OCI_Char *) (compatible ? compatible : OCI_STRING_EMPTY), 0));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -479,8 +479,8 @@ OCI_Boolean OcilibQueueTableCreate
 OCI_Boolean OcilibQueueTableAlter
 (
     OCI_Connection *con,
-    const otext    *queue_table,
-    const otext    *comment,
+    const OCI_Char    *queue_table,
+    const OCI_Char    *comment,
     OCI_UInt32      primary_instance,
     OCI_UInt32      secondary_instance
 )
@@ -504,22 +504,22 @@ OCI_Boolean OcilibQueueTableAlter
         OcilibStatementPrepare
         (
             st,
-            OTEXT("BEGIN ")
-            OTEXT("    DBMS_AQADM.ALTER_QUEUE_TABLE ")
-            OTEXT("   (")
-            OTEXT("       queue_table        => :queue_table, ")
-            OTEXT("       comment            => :comment, ")
-            OTEXT("       primary_instance   => :primary_instance, ")
-            OTEXT("       secondary_instance => :secondary_instance ")
-            OTEXT("   ); ")
-            OTEXT("END; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    DBMS_AQADM.ALTER_QUEUE_TABLE ")
+            OCI_TEXT("   (")
+            OCI_TEXT("       queue_table        => :queue_table, ")
+            OCI_TEXT("       comment            => :comment, ")
+            OCI_TEXT("       primary_instance   => :primary_instance, ")
+            OCI_TEXT("       secondary_instance => :secondary_instance ")
+            OCI_TEXT("   ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_table"), (otext *)  queue_table, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":comment"),  (otext *) (comment ?  comment : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":primary_instance"),  &primary_instance));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":secondary_instance"),  &secondary_instance));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)  queue_table, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"),  (OCI_Char *) (comment ?  comment : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":primary_instance"),  &primary_instance));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":secondary_instance"),  &secondary_instance));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -541,7 +541,7 @@ OCI_Boolean OcilibQueueTableAlter
 OCI_Boolean OcilibQueueTableDrop
 (
     OCI_Connection *con,
-    const otext    *queue_table,
+    const OCI_Char    *queue_table,
     OCI_Boolean     force
 )
 {
@@ -564,23 +564,23 @@ OCI_Boolean OcilibQueueTableDrop
         OcilibStatementPrepare
         (
             st,
-            OTEXT("DECLARE ")
-            OTEXT("    v_force       BOOLEAN  := FALSE; ")
-            OTEXT("BEGIN ")
-            OTEXT("    IF (:force = 1) then ")
-            OTEXT("        v_force := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    DBMS_AQADM.DROP_QUEUE_TABLE ")
-            OTEXT("   (")
-            OTEXT("       queue_table  => :queue_table, ")
-            OTEXT("       force        => v_force ")
-            OTEXT("   ); ")
-            OTEXT("END; ")
+            OCI_TEXT("DECLARE ")
+            OCI_TEXT("    v_force       BOOLEAN  := FALSE; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    IF (:force = 1) then ")
+            OCI_TEXT("        v_force := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    DBMS_AQADM.DROP_QUEUE_TABLE ")
+            OCI_TEXT("   (")
+            OCI_TEXT("       queue_table  => :queue_table, ")
+            OCI_TEXT("       force        => v_force ")
+            OCI_TEXT("   ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_table"), (otext *)queue_table, 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":force"), &force));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":force"), &force));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -602,8 +602,8 @@ OCI_Boolean OcilibQueueTableDrop
 OCI_Boolean OcilibQueueTablePurge
 (
     OCI_Connection    *con,
-    const otext       *queue_table,
-    const otext       *purge_condition,
+    const OCI_Char       *queue_table,
+    const OCI_Char       *purge_condition,
     OCI_Boolean        block,
     OCI_QueuePurgeMode delivery_mode
 )
@@ -618,7 +618,7 @@ OCI_Boolean OcilibQueueTablePurge
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
     CHECK_PTR(OCI_IPC_STRING,     queue_table);
-    CHECK_ENUM_VALUE(delivery_mode, DeliveryModeValues, OTEXT("Delivery mode"));
+    CHECK_ENUM_VALUE(delivery_mode, DeliveryModeValues, OCI_TEXT("Delivery mode"));
     CHECK(con->ver_num >= OCI_10_1);
 
     st = OcilibStatementCreate(con);
@@ -629,30 +629,30 @@ OCI_Boolean OcilibQueueTablePurge
         OcilibStatementPrepare
         (
             st,
-            OTEXT("DECLARE ")
-            OTEXT("    v_purge_options DBMS_AQADM.AQ$_PURGE_OPTIONS_T; ")
-            OTEXT("    v_block         BOOLEAN := FALSE; ")
-            OTEXT("BEGIN ")
-            OTEXT("    v_purge_options.block         := FALSE; ")
-            OTEXT("    v_purge_options.delivery_mode := :delivery_mode; ")
-            OTEXT("    IF (:block = 1) then ")
-            OTEXT("        v_purge_options.block := TRUE; ")
-            OTEXT("    END IF; ")
-            OTEXT("    DBMS_AQADM.PURGE_QUEUE_TABLE ")
-            OTEXT("    (")
-            OTEXT("        queue_table      => :queue_table, ")
-            OTEXT("        purge_condition  => :purge_condition, ")
-            OTEXT("        purge_options    => v_purge_options ")
-            OTEXT("   ); ")
-            OTEXT("END; ")
+            OCI_TEXT("DECLARE ")
+            OCI_TEXT("    v_purge_options DBMS_AQADM.AQ$_PURGE_OPTIONS_T; ")
+            OCI_TEXT("    v_block         BOOLEAN := FALSE; ")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("    v_purge_options.block         := FALSE; ")
+            OCI_TEXT("    v_purge_options.delivery_mode := :delivery_mode; ")
+            OCI_TEXT("    IF (:block = 1) then ")
+            OCI_TEXT("        v_purge_options.block := TRUE; ")
+            OCI_TEXT("    END IF; ")
+            OCI_TEXT("    DBMS_AQADM.PURGE_QUEUE_TABLE ")
+            OCI_TEXT("    (")
+            OCI_TEXT("        queue_table      => :queue_table, ")
+            OCI_TEXT("        purge_condition  => :purge_condition, ")
+            OCI_TEXT("        purge_options    => v_purge_options ")
+            OCI_TEXT("   ); ")
+            OCI_TEXT("END; ")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_table"), (otext *)queue_table, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":purge_condition"), (otext *) (purge_condition ? purge_condition : OCI_STRING_EMPTY),
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":purge_condition"), (OCI_Char *) (purge_condition ? purge_condition : OCI_STRING_EMPTY),
                                          0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OTEXT(":block"), &block));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OTEXT(":delivery_mode"), &delivery_mode));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":block"), &block));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":delivery_mode"), &delivery_mode));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -674,8 +674,8 @@ OCI_Boolean OcilibQueueTablePurge
 OCI_Boolean OcilibQueueTableMigrate
 (
     OCI_Connection *con,
-    const otext    *queue_table,
-    const otext    *compatible
+    const OCI_Char    *queue_table,
+    const OCI_Char    *compatible
 )
 {
     ENTER_FUNC
@@ -698,18 +698,18 @@ OCI_Boolean OcilibQueueTableMigrate
         OcilibStatementPrepare
         (
             st,
-            OTEXT("BEGIN ")
-            OTEXT("   DBMS_AQADM.MIGRATE_QUEUE_TABLE")
-            OTEXT("   (")
-            OTEXT("       queue_table => :queue_table, ")
-            OTEXT("       compatible  => :compatible ")
-            OTEXT("   );")
-            OTEXT("END;")
+            OCI_TEXT("BEGIN ")
+            OCI_TEXT("   DBMS_AQADM.MIGRATE_QUEUE_TABLE")
+            OCI_TEXT("   (")
+            OCI_TEXT("       queue_table => :queue_table, ")
+            OCI_TEXT("       compatible  => :compatible ")
+            OCI_TEXT("   );")
+            OCI_TEXT("END;")
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":queue_table"), (otext *)queue_table, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OTEXT(":compatible"), (otext *)compatible, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":compatible"), (OCI_Char *)compatible, 0));
 
     CHECK(OcilibStatementExecutePrepared(st));
 

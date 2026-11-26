@@ -24,13 +24,13 @@ That's the classic "insert 10k rows in one round-trip" trick:
 ```c
 #define N 1000
 OCI_Int32  ids[N];
-otext      names[N][31];
+OCI_Char      names[N][31];
 OCI_Double sals[N];
 
-OCI_StatementPrepare(st, OTEXT("insert into employees(empno, ename, sal) values(:i, :e, :s)"));
-OCI_StatementBindInt32Array   (st, OTEXT(":i"), ids,   N);
-OCI_StatementBindStringArray(st, OTEXT(":e"), (otext*)names, 30, N);
-OCI_StatementBindDoubleArray(st, OTEXT(":s"), sals,  N);
+OCI_StatementPrepare(st, OCI_TEXT("insert into employees(empno, ename, sal) values(:i, :e, :s)"));
+OCI_StatementBindInt32Array   (st, OCI_TEXT(":i"), ids,   N);
+OCI_StatementBindStringArray(st, OCI_TEXT(":e"), (OCI_Char*)names, 30, N);
+OCI_StatementBindDoubleArray(st, OCI_TEXT(":s"), sals,  N);
 OCI_StatementBindArraySetSize(st, N);
 
 OCI_StatementExecutePrepared(st);                       /* N inserts, one call */

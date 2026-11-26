@@ -132,7 +132,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibMessageSetOriginalID
     OCI_UInt32    len
 );
 
-OCI_SYM_LOCAL const otext * OcilibMessageGetCorrelation
+OCI_SYM_LOCAL const OCI_Char * OcilibMessageGetCorrelation
 (
     OCI_Message* msg
 );
@@ -140,10 +140,10 @@ OCI_SYM_LOCAL const otext * OcilibMessageGetCorrelation
 OCI_SYM_LOCAL OCI_Boolean OcilibMessageSetCorrelation
 (
     OCI_Message * msg,
-    const otext * correlation
+    const OCI_Char * correlation
 );
 
-OCI_SYM_LOCAL const otext * OcilibMessageGetExceptionQueue
+OCI_SYM_LOCAL const OCI_Char * OcilibMessageGetExceptionQueue
 (
     OCI_Message* msg
 );
@@ -151,7 +151,7 @@ OCI_SYM_LOCAL const otext * OcilibMessageGetExceptionQueue
 OCI_SYM_LOCAL OCI_Boolean OcilibMessageSetExceptionQueue
 (
     OCI_Message * msg,
-    const otext * queue
+    const OCI_Char * queue
 );
 
 OCI_SYM_LOCAL OCI_Agent * OcilibMessageGetSender

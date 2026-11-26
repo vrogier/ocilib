@@ -62,7 +62,7 @@ namespace ocilib
             return result;
         }
 
-        inline String MakeString(const otext* result, Int32 size)
+        inline String MakeString(const OCI_Char* result, Int32 size)
         {
             return result ? (size >= 0 ? String(result, result + size) : String(result)) : String();
         }

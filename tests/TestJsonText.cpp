@@ -8,7 +8,7 @@ using namespace ocilib;
 
 namespace
 {
-    OCI_Json* JsonFromText(OCI_Connection* conn, const otext* text)
+    OCI_Json* JsonFromText(OCI_Connection* conn, const OCI_Char* text)
     {
         OCI_Json* json = OCI_JsonCreate(conn);
         if (!json) return nullptr;
@@ -29,7 +29,7 @@ namespace
             return String();
         }
 
-        otext* buffer = new otext[len + 1];
+        OCI_Char* buffer = new OCI_Char[len + 1];
         OCI_UInt32 len2 = len + 1;
         if (!OCI_JsonToText(json, buffer, &len2, 0))
         {
@@ -54,14 +54,14 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto json = JsonFromText(conn, OTEXT("{\"name\":\"test\",\"value\":42}"));
+        const auto json = JsonFromText(conn, OCI_TEXT("{\"name\":\"test\",\"value\":42}"));
         ASSERT_NE(nullptr, json);
 
         String text = GetJsonText(json);
-        ASSERT_NE(String::npos, text.find(OTEXT("name")));
-        ASSERT_NE(String::npos, text.find(OTEXT("test")));
-        ASSERT_NE(String::npos, text.find(OTEXT("value")));
-        ASSERT_NE(String::npos, text.find(OTEXT("42")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("name")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("test")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("value")));
+        ASSERT_NE(String::npos, text.find(OCI_TEXT("42")));
 
         OCI_UInt32 prettyLen = 0;
         ASSERT_TRUE(OCI_JsonToText(json, nullptr, &prettyLen, OCI_JTP_PRETTY));
@@ -77,7 +77,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto json1 = JsonFromText(conn, OTEXT("[1,2,3]"));
+        const auto json1 = JsonFromText(conn, OCI_TEXT("[1,2,3]"));
         ASSERT_NE(nullptr, json1);
 
         OCI_UInt32 binLen = 0;
@@ -108,7 +108,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto src = JsonFromText(conn, OTEXT("{\"clone\":true}"));
+        const auto src = JsonFromText(conn, OCI_TEXT("{\"clone\":true}"));
         ASSERT_NE(nullptr, src);
 
         const auto dest = OCI_JsonCreate(conn);
@@ -135,7 +135,7 @@ namespace TestCApi
         const auto json = OCI_JsonCreate(conn);
         ASSERT_NE(nullptr, json);
 
-        ASSERT_FALSE(OCI_JsonLoadText(json, OTEXT("{unclosed"), 9, OCI_JTV_ALLOW_NONE, OCI_JTE_DETECT));
+        ASSERT_FALSE(OCI_JsonLoadText(json, OCI_TEXT("{unclosed"), 9, OCI_JTV_ALLOW_NONE, OCI_JTE_DETECT));
         ASSERT_NE(nullptr, OCI_GetLastError());
 
         OCI_JsonFree(json);
@@ -153,7 +153,7 @@ namespace TestCApi
         ::testing::ValuesIn(NullArgCases
         {
             { "JsonLoadBinary", [] { return !OCI_JsonLoadBinary(nullptr, NullArgBuffer(), 1); } },
-            { "JsonLoadText", [] { return !OCI_JsonLoadText(nullptr, OTEXT("x"), 1, 1, 1); } },
+            { "JsonLoadText", [] { return !OCI_JsonLoadText(nullptr, OCI_TEXT("x"), 1, 1, 1); } },
             { "JsonToBinary", [] { return !OCI_JsonToBinary(nullptr, NullArgBuffer(), NullArgOut<OCI_UInt32>()); } },
             { "JsonToText", [] { return !OCI_JsonToText(nullptr, NullArgText(), NullArgOut<OCI_UInt32>(), 1); } },
             { "JsonValidate", [] { return !OCI_JsonValidate(nullptr, nullptr, nullptr); } },

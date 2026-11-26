@@ -223,7 +223,7 @@ namespace ocilib
         else if constexpr (std::is_same_v<T, Blong>)      { return Blong(core::Check(OCI_ResultsetGetLong(*this, index)), GetHandle()); }
         else if constexpr (std::is_same_v<T, StringView>)
         {
-            const otext* value = core::Check(OCI_ResultsetGetString(*this, index));
+            const OCI_Char* value = core::Check(OCI_ResultsetGetString(*this, index));
 
             return value ? StringView(value) : StringView();
         }
@@ -277,7 +277,7 @@ namespace ocilib
         else if constexpr (std::is_same_v<T, Blong>)      { return Blong(core::Check(OCI_ResultsetGetLongByName(*this, name.c_str())), GetHandle()); }
         else if constexpr (std::is_same_v<T, StringView>)
         {
-            const otext* value = core::Check(OCI_ResultsetGetStringByName(*this, name.c_str()));
+            const OCI_Char* value = core::Check(OCI_ResultsetGetStringByName(*this, name.c_str()));
 
             return value ? StringView(value) : StringView();
         }

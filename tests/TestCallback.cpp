@@ -32,7 +32,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         ASSERT_TRUE(OCI_EnvironmentSetErrorHandler(env, ErrorHandler));
-        ASSERT_FALSE(OCI_StatementExecute(stmt, OTEXT("select * from TestCallback_NoSuchTable")));
+        ASSERT_FALSE(OCI_StatementExecute(stmt, OCI_TEXT("select * from TestCallback_NoSuchTable")));
         ASSERT_TRUE(s_errorHandlerCalled);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));

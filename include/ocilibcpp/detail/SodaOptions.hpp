@@ -41,7 +41,7 @@ namespace ocilib
 
     inline void SodaOptions::SetKeys(const std::vector<String>& keys)
     {
-        std::vector<const otext*> ptrs(keys.size());
+        std::vector<const OCI_Char*> ptrs(keys.size());
 
         for (Size i = 0; i < keys.size(); ++i)
         {

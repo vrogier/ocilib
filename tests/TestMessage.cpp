@@ -13,7 +13,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto inf = OCI_TypeInfoGet(conn, OTEXT("SYS.RAW"), OCI_TIF_TYPE);
+        const auto inf = OCI_TypeInfoGet(conn, OCI_TEXT("SYS.RAW"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, inf);
 
         const auto msg = OCI_MessageCreate(inf);
@@ -33,7 +33,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto inf = OCI_TypeInfoGet(conn, OTEXT("SYS.RAW"), OCI_TIF_TYPE);
+        const auto inf = OCI_TypeInfoGet(conn, OCI_TEXT("SYS.RAW"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, inf);
 
         const auto msg = OCI_MessageCreate(inf);
@@ -62,7 +62,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto inf = OCI_TypeInfoGet(conn, OTEXT("SYS.RAW"), OCI_TIF_TYPE);
+        const auto inf = OCI_TypeInfoGet(conn, OCI_TEXT("SYS.RAW"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, inf);
 
         const auto msg = OCI_MessageCreate(inf);
@@ -77,11 +77,11 @@ namespace TestCApi
         ASSERT_TRUE(OCI_MessageSetExpiration(msg, 60));
         ASSERT_EQ(60, OCI_MessageGetExpiration(msg));
 
-        ASSERT_TRUE(OCI_MessageSetCorrelation(msg, OTEXT("TestCorrelation")));
-        ASSERT_EQ(String(OTEXT("TestCorrelation")), String(OCI_MessageGetCorrelation(msg)));
+        ASSERT_TRUE(OCI_MessageSetCorrelation(msg, OCI_TEXT("TestCorrelation")));
+        ASSERT_EQ(String(OCI_TEXT("TestCorrelation")), String(OCI_MessageGetCorrelation(msg)));
 
-        ASSERT_TRUE(OCI_MessageSetExceptionQueue(msg, OTEXT("TestExceptionQueue")));
-        ASSERT_EQ(String(OTEXT("TestExceptionQueue")), String(OCI_MessageGetExceptionQueue(msg)));
+        ASSERT_TRUE(OCI_MessageSetExceptionQueue(msg, OCI_TEXT("TestExceptionQueue")));
+        ASSERT_EQ(String(OCI_TEXT("TestExceptionQueue")), String(OCI_MessageGetExceptionQueue(msg)));
 
         ASSERT_TRUE(OCI_MessageReset(msg));
         ASSERT_TRUE(OCI_MessageFree(msg));
@@ -98,7 +98,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto inf = OCI_TypeInfoGet(conn, OTEXT("SYS.RAW"), OCI_TIF_TYPE);
+        const auto inf = OCI_TypeInfoGet(conn, OCI_TEXT("SYS.RAW"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, inf);
 
         const auto msg = OCI_MessageCreate(inf);
@@ -107,7 +107,7 @@ namespace TestCApi
         const char payload[] = "payload";
         ASSERT_TRUE(OCI_MessageSetRaw(msg, static_cast<const void*>(payload), static_cast<OCI_UInt32>(sizeof(payload) - 1)));
         ASSERT_TRUE(OCI_MessageSetPriority(msg, 5));
-        ASSERT_TRUE(OCI_MessageSetCorrelation(msg, OTEXT("correlation")));
+        ASSERT_TRUE(OCI_MessageSetCorrelation(msg, OCI_TEXT("correlation")));
 
         ASSERT_TRUE(OCI_MessageReset(msg));
 
@@ -132,7 +132,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto inf = OCI_TypeInfoGet(conn, OTEXT("SYS.RAW"), OCI_TIF_TYPE);
+        const auto inf = OCI_TypeInfoGet(conn, OCI_TEXT("SYS.RAW"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, inf);
 
         const auto msg = OCI_MessageCreate(inf);
@@ -161,17 +161,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto inf = OCI_TypeInfoGet(conn, OTEXT("SYS.RAW"), OCI_TIF_TYPE);
+        const auto inf = OCI_TypeInfoGet(conn, OCI_TEXT("SYS.RAW"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, inf);
 
         const auto msg = OCI_MessageCreate(inf);
         ASSERT_NE(nullptr, msg);
 
-        const auto sender = OCI_AgentCreate(conn, OTEXT("TestSender"), nullptr);
+        const auto sender = OCI_AgentCreate(conn, OCI_TEXT("TestSender"), nullptr);
         ASSERT_NE(nullptr, sender);
 
         ASSERT_TRUE(OCI_MessageSetSender(msg, sender));
-        ASSERT_EQ(String(OTEXT("TestSender")), String(OCI_AgentGetName(OCI_MessageGetSender(msg))));
+        ASSERT_EQ(String(OCI_TEXT("TestSender")), String(OCI_AgentGetName(OCI_MessageGetSender(msg))));
 
         ASSERT_TRUE(OCI_AgentFree(sender));
         ASSERT_TRUE(OCI_MessageFree(msg));
@@ -207,9 +207,9 @@ namespace TestCApi
             { "MsgGetState", [] { return OCI_UNKNOWN == OCI_MessageGetState(nullptr); } },
             { "MsgReset", [] { return !OCI_MessageReset(nullptr); } },
             { "MsgSetConsumers", [] { return !OCI_MessageSetConsumers(nullptr, nullptr, 1); } },
-            { "MsgSetCorrelation", [] { return !OCI_MessageSetCorrelation(nullptr, OTEXT("x")); } },
+            { "MsgSetCorrelation", [] { return !OCI_MessageSetCorrelation(nullptr, OCI_TEXT("x")); } },
             { "MsgSetEnqueueDelay", [] { return !OCI_MessageSetEnqueueDelay(nullptr, 1); } },
-            { "MsgSetExceptionQueue", [] { return !OCI_MessageSetExceptionQueue(nullptr, OTEXT("x")); } },
+            { "MsgSetExceptionQueue", [] { return !OCI_MessageSetExceptionQueue(nullptr, OCI_TEXT("x")); } },
             { "MsgSetExpiration", [] { return !OCI_MessageSetExpiration(nullptr, 1); } },
             { "MsgSetObject", [] { return !OCI_MessageSetObject(nullptr, nullptr); } },
             { "MsgSetOriginalID", [] { return !OCI_MessageSetOriginalID(nullptr, NullArgBuffer(), 1); } },

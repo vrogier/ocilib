@@ -36,7 +36,7 @@ The units trip people too: `CLOB`/`NCLOB` count in *characters*, `BLOB` in
 *bytes*, and every length/offset/counter in the API follows the locator's unit.
 `OCI_LobWrite`/`OCI_LobRead` therefore take *two* in/out counters — char count
 and byte count — because on a wide build a CLOB's char count and byte count
-differ by the `otext` width; pass the buffer sized for the *byte* count.
+differ by the `OCI_Char` width; pass the buffer sized for the *byte* count.
 
 ## Concepts
 
@@ -62,17 +62,17 @@ Operations are chunked I/O over it:
 ```c
 OCI_Lob *clob = OCI_LobCreate(cn, OCI_CLOB);
 OCI_UInt32 nch = len, nby = len;
-OCI_LobWrite(clob, text, &nch, &nby); /* otext data for CLOB */
+OCI_LobWrite(clob, text, &nch, &nby); /* OCI_Char data for CLOB */
 
-OCI_StatementPrepare(st, OTEXT("insert into articles(id, body) values(:i, :b)"));
-OCI_StatementBindLob(st, OTEXT(":b"), clob);
+OCI_StatementPrepare(st, OCI_TEXT("insert into articles(id, body) values(:i, :b)"));
+OCI_StatementBindLob(st, OCI_TEXT(":b"), clob);
 OCI_StatementExecutePrepared(st);
 OCI_LobFree(clob);
 ```
 
 ```cpp
 Lob clob(con, Lob::Clob);
-clob.Write(text, len);                  /* otext data for CLOB */
+clob.Write(text, len);                  /* OCI_Char data for CLOB */
 
 st.Prepare("insert into articles(id, body) values(:i, :b)");
 st.Bind(":b", clob);
@@ -84,12 +84,12 @@ st.ExecutePrepared();
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("select body from articles where id = :i"));
+OCI_StatementExecute(st, OCI_TEXT("select body from articles where id = :i"));
 /* bind :i, execute, fetch */
 OCI_Lob *clob = OCI_ResultsetGetLob(rs, 0);      /* borrowed locator */
 
-otext buf[4096];
-OCI_UInt32 nch = sizeof(buf) / sizeof(otext);
+OCI_Char buf[4096];
+OCI_UInt32 nch = sizeof(buf) / sizeof(OCI_Char);
 OCI_UInt32 nby = sizeof(buf);
 while (OCI_LobRead(clob, buf, &nch, &nby))      /* n = chars/bytes actually read */
 {
@@ -117,7 +117,7 @@ for (; off < clob.GetLength(); off += 4096)
 
 !!! note "Char vs byte semantics"
     `CLOB`/`NCLOB` counts are in **characters**; `BLOB` in **bytes**. On wide builds
-    CLOB buffers are UTF-16 `otext`.
+    CLOB buffers are UTF-16 `OCI_Char`.
 
 ## Temporary LOBs
 
@@ -173,7 +173,7 @@ means end-of-content:
 OCI_Lob *body = OCI_ResultsetGetLob(rs, 0);        /* borrowed           */
 
 OCI_UInt64 total = 0;
-otext      buf[8192];
+OCI_Char      buf[8192];
 OCI_UInt32 nch = 8192, nby = sizeof(buf);
 while (OCI_LobRead(body, buf, &nch, &nby) && nch > 0)
 {
@@ -221,7 +221,7 @@ LOB code always reduces to the same loop — learn it once:
 
 Hints: `EMPTY_CLOB()`/`EMPTY_BLOB()` columns are *not* NULL and *not* data —
 check `GetLength`, not just null-ness; on wide builds a CLOB's byte count and
-char count differ by `sizeof(otext)`, which is exactly why the API hands you
+char count differ by `sizeof(OCI_Char)`, which is exactly why the API hands you
 both counters; and when writes get chatty, the next page's buffering family is
 the answer.
 

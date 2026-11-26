@@ -4,7 +4,7 @@ namespace TestCApi
 {
     TEST(ReportedIssues, Issue216_BindDateArrayInBatches_InsertsAllRows)
     {
-        ExecDML(OTEXT("CREATE TABLE ISSUE_216(ID NUMBER, DATEVALUE DATE)"));
+        ExecDML(OCI_TEXT("CREATE TABLE ISSUE_216(ID NUMBER, DATEVALUE DATE)"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -25,10 +25,10 @@ namespace TestCApi
         auto ints = static_cast<OCI_Int32*>(calloc(actualRowCount, sizeof(OCI_Int32)));
         auto dates = static_cast<OCI_Date**>(calloc(actualRowCount, sizeof(OCI_Date*)));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("INSERT INTO ISSUE_216(ID, DATEVALUE) VALUES(:i, :d)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO ISSUE_216(ID, DATEVALUE) VALUES(:i, :d)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, bufferSize));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":i"), ints, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OTEXT(":d"), dates, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), ints, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), dates, 0));
 
         while (offset < totalRowCount)
         {
@@ -68,7 +68,7 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE ISSUE_216"));
+        ExecDML(OCI_TEXT("DROP TABLE ISSUE_216"));
     }
 
     TEST(ReportedIssues, Issue222_PoolGetConnectionWithSysdba_ReturnsConnection)
@@ -103,7 +103,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt,
-            OTEXT(
+            OCI_TEXT(
                 "declare "
                 "type val_tab is table of number index by binary_integer;"
                 "procedure Test( v IN OUT val_tab ) is "
@@ -127,7 +127,7 @@ namespace TestCApi
             ASSERT_TRUE(OCI_NumberFromText(numbers[i], TO_STRING(i + 1).data(), nullptr));
         }
 
-        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OTEXT(":v"), numbers.data(), static_cast<OCI_UInt32>(numbers.size())));
+        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OCI_TEXT(":v"), numbers.data(), static_cast<OCI_UInt32>(numbers.size())));
         ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
@@ -135,15 +135,15 @@ namespace TestCApi
 
         for (OCI_Size i = 0; i < numbers.size(); i++)
         {
-            otext buffer[100];
-            osprintf(buffer, OTEXT("v(%d) = %d"), static_cast<OCI_Int32>(i) + 1, static_cast<OCI_Int32>(i) + 1 + 10);
+            OCI_Char buffer[100];
+            osprintf(buffer, OCI_TEXT("v(%d) = %d"), static_cast<OCI_Int32>(i) + 1, static_cast<OCI_Int32>(i) + 1 + 10);
             ASSERT_EQ(String(buffer), String(OCI_ConnectionGetServerOutput(conn)));
         }
 
         for (OCI_Size i = 0; i < numbers.size(); i++)
         {
             String expected = TO_STRING(i + 1 + 10);
-            otext buffer[100];
+            OCI_Char buffer[100];
             ASSERT_NE(0, OCI_NumberToText(numbers[i], NULL, 100, buffer));
             ASSERT_EQ(expected, String(buffer));
             ASSERT_TRUE(OCI_NumberFree(numbers[i]));
@@ -160,7 +160,7 @@ namespace TestCApi
 
     TEST(ReportedIssues, Issue238_FetchClobAsStringWithUtf8NlsLang_ReturnsContent)
     {
-        ExecDML(OTEXT("create table FetchLobAsString(value clob)"));
+        ExecDML(OCI_TEXT("create table FetchLobAsString(value clob)"));
 
         const char* nsl_lang = getenv("NLS_LANG");
         putenv((char*)"NLS_LANG=American_America.UTF8");
@@ -175,8 +175,8 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("declare c clob;  begin  c := c||rpad('a', 32767, 'a'); insert into FetchLobAsString values (c); end;")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select value from FetchLobAsString")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("declare c clob;  begin  c := c||rpad('a', 32767, 'a'); insert into FetchLobAsString values (c); end;")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select value from FetchLobAsString")));
 
         auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rslt);
@@ -199,7 +199,7 @@ namespace TestCApi
         }
         putenv((char*)new_nls_lang.data());
 
-        ExecDML(OTEXT("drop table FetchLobAsString;"));
+        ExecDML(OCI_TEXT("drop table FetchLobAsString;"));
     }
 
 #endif
@@ -229,8 +229,8 @@ namespace TestCApi
 
     TEST(ReportedIssues, Issue262_FetchUrowidFromIndexOrganizedTable_ReturnsRowid)
     {
-        ExecDML(OTEXT("CREATE TABLE test_urowid(name VARCHAR2(256 CHAR) NOT NULL, CONSTRAINT test_urowid PRIMARY KEY (name) ) ORGANIZATION INDEX"));
-        ExecDML(OTEXT("INSERT INTO test_urowid VALUES (LPAD('a', 200, 'a'))"));
+        ExecDML(OCI_TEXT("CREATE TABLE test_urowid(name VARCHAR2(256 CHAR) NOT NULL, CONSTRAINT test_urowid PRIMARY KEY (name) ) ORGANIZATION INDEX"));
+        ExecDML(OCI_TEXT("INSERT INTO test_urowid VALUES (LPAD('a', 200, 'a'))"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -242,7 +242,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT NAME, LENGTH(ROWID), ROWID FROM test_urowid")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT NAME, LENGTH(ROWID), ROWID FROM test_urowid")));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rslt);
@@ -261,14 +261,14 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE test_urowid"));
+        ExecDML(OCI_TEXT("DROP TABLE test_urowid"));
     }
 
     TEST(ReportedIssues, Issue288_FetchLargeRawRows_ReturnsAllRows)
     {
-        ExecDML(OTEXT("drop table TestIssue288"));
-        ExecDML(OTEXT("create table TestIssue288 (id number, val raw(2000))"));
-        ExecDML(OTEXT("insert into TestIssue288 "
+        ExecDML(OCI_TEXT("drop table TestIssue288"));
+        ExecDML(OCI_TEXT("create table TestIssue288 (id number, val raw(2000))"));
+        ExecDML(OCI_TEXT("insert into TestIssue288 "
             "select lvl - 1, hextoraw(val) from "
             "( "
             "    with l as(select level as lvl from dual connect by level < 102) "
@@ -288,7 +288,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select id, val, length(val) from TestIssue288 order by id")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select id, val, length(val) from TestIssue288 order by id")));
 
         auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rslt);
@@ -315,36 +315,36 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestIssue288"));
+        ExecDML(OCI_TEXT("drop table TestIssue288"));
     }
 
 
     TEST(ReportedIssues, Issue308_CallPackageFuncWithOutRecord_ReturnsValues)
     {
-        ExecDML(OTEXT("create table TestTableIssue308(num number, id number)"));
+        ExecDML(OCI_TEXT("create table TestTableIssue308(num number, id number)"));
 
         ExecDML
         (
-            OTEXT("CREATE OR REPLACE PACKAGE TestPackageIssue308 ")
-            OTEXT("IS")
-            OTEXT("    TYPE ItemType is record(num number, id number);")
-            OTEXT("    FUNCTION Func(num number, item OUT ItemType) return number;")
-            OTEXT("END;")
+            OCI_TEXT("CREATE OR REPLACE PACKAGE TestPackageIssue308 ")
+            OCI_TEXT("IS")
+            OCI_TEXT("    TYPE ItemType is record(num number, id number);")
+            OCI_TEXT("    FUNCTION Func(num number, item OUT ItemType) return number;")
+            OCI_TEXT("END;")
         );
 
         ExecDML
         (
-            OTEXT("CREATE OR REPLACE PACKAGE BODY TestPackageIssue308 ")
-            OTEXT("IS")
-            OTEXT("    FUNCTION Func(num number, item OUT ItemType) return number")
-            OTEXT("    IS")
-            OTEXT("         row TestTableIssue308%rowtype;")
-            OTEXT("    BEGIN")
-            OTEXT("        item.num := row.num;")
-            OTEXT("        item.id  := row.id;")
-            OTEXT("        return item.num;")
-            OTEXT("    END;")
-            OTEXT("END;")
+            OCI_TEXT("CREATE OR REPLACE PACKAGE BODY TestPackageIssue308 ")
+            OCI_TEXT("IS")
+            OCI_TEXT("    FUNCTION Func(num number, item OUT ItemType) return number")
+            OCI_TEXT("    IS")
+            OCI_TEXT("         row TestTableIssue308%rowtype;")
+            OCI_TEXT("    BEGIN")
+            OCI_TEXT("        item.num := row.num;")
+            OCI_TEXT("        item.id  := row.id;")
+            OCI_TEXT("        return item.num;")
+            OCI_TEXT("    END;")
+            OCI_TEXT("END;")
         );
 
         auto env = GetEnvironment(nullptr);
@@ -362,18 +362,18 @@ namespace TestCApi
         OCI_Int64 id = 0;
         OCI_Int64 ret = 0;
 
-        const otext* sql =
-            OTEXT("declare")
-            OTEXT("  item TestPackageIssue308.ItemType;")
-            OTEXT("begin")
-            OTEXT("  :ret := TestPackageIssue308.Func(:num, item);")
-            OTEXT("  :id  := item.id;")
-            OTEXT("end; ");
+        const OCI_Char* sql =
+            OCI_TEXT("declare")
+            OCI_TEXT("  item TestPackageIssue308.ItemType;")
+            OCI_TEXT("begin")
+            OCI_TEXT("  :ret := TestPackageIssue308.Func(:num, item);")
+            OCI_TEXT("  :id  := item.id;")
+            OCI_TEXT("end; ");
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, sql));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OTEXT(":num"), &num));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OTEXT(":id"), &id));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OTEXT(":ret"), &ret));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":num"), &num));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":id"), &id));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":ret"), &ret));
 
         ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN));
         ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 1), OCI_BDM_OUT));
@@ -384,18 +384,18 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop package TestPackageIssue308"));
-        ExecDML(OTEXT("drop table TestTableIssue308"));
+        ExecDML(OCI_TEXT("drop package TestPackageIssue308"));
+        ExecDML(OCI_TEXT("drop table TestTableIssue308"));
     }
 
 
     TEST(ReportedIssues, Issue313_FetchNullAndEmptyClobs_DistinguishesStates)
     {
-        ExecDML(OTEXT("drop table TestIssue313"));
-        ExecDML(OTEXT("create table TestIssue313(test int, value clob)"));
-        ExecDML(OTEXT("insert into TestIssue313 values(1, null)"));
-        ExecDML(OTEXT("insert into TestIssue313 values(2, '')"));
-        ExecDML(OTEXT("insert into TestIssue313 values(3, empty_clob())"));
+        ExecDML(OCI_TEXT("drop table TestIssue313"));
+        ExecDML(OCI_TEXT("create table TestIssue313(test int, value clob)"));
+        ExecDML(OCI_TEXT("insert into TestIssue313 values(1, null)"));
+        ExecDML(OCI_TEXT("insert into TestIssue313 values(2, '')"));
+        ExecDML(OCI_TEXT("insert into TestIssue313 values(3, empty_clob())"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -407,7 +407,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select test, value from TestIssue313")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select test, value from TestIssue313")));
 
         auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rslt);
@@ -443,15 +443,15 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestIssue313"));
+        ExecDML(OCI_TEXT("drop table TestIssue313"));
     }
 
-    const auto MessageQueueTableIssue316 = OTEXT("MessageQueueTableIssue316");
-    const auto MessageQueueIssue316 = OTEXT("MessageQueueIssue316");
-    const auto JmsBytesMessageType = OTEXT("SYS.AQ$_JMS_BYTES_MESSAGE");
-    const auto JmsHeaderType = OTEXT("SYS.AQ$_JMS_HEADER");
-    const auto JmsPropArrayType = OTEXT("SYS.AQ$_JMS_USERPROPARRAY");
-    const auto JmsPropertyType = OTEXT("SYS.AQ$_JMS_USERPROPERTY");
+    const auto MessageQueueTableIssue316 = OCI_TEXT("MessageQueueTableIssue316");
+    const auto MessageQueueIssue316 = OCI_TEXT("MessageQueueIssue316");
+    const auto JmsBytesMessageType = OCI_TEXT("SYS.AQ$_JMS_BYTES_MESSAGE");
+    const auto JmsHeaderType = OCI_TEXT("SYS.AQ$_JMS_HEADER");
+    const auto JmsPropArrayType = OCI_TEXT("SYS.AQ$_JMS_USERPROPARRAY");
+    const auto JmsPropertyType = OCI_TEXT("SYS.AQ$_JMS_USERPROPERTY");
 
     bool Issue316_ReadMessages(OCI_Connection* conn, OCI_Dequeue* dequeue)
     {
@@ -485,20 +485,20 @@ namespace TestCApi
             const auto jmsBytesMessage = OCI_MessageGetObject(msg);
             if (jmsBytesMessage == nullptr) return false;
 
-            const auto bytesLen = OCI_ObjectGetUInt32(jmsBytesMessage, OTEXT("BYTES_LEN"));
+            const auto bytesLen = OCI_ObjectGetUInt32(jmsBytesMessage, OCI_TEXT("BYTES_LEN"));
             if (bytesLen != info.Size) return false;
 
             if (info.Type == ExpectedPayloadType::Raw)
             {
                 char buffer[bufferSize];
 
-                const OCI_Int32 rawDataSize = OCI_ObjectGetRaw(jmsBytesMessage, OTEXT("BYTES_RAW"), buffer, bufferSize);
+                const OCI_Int32 rawDataSize = OCI_ObjectGetRaw(jmsBytesMessage, OCI_TEXT("BYTES_RAW"), buffer, bufferSize);
                 if ((OCI_UInt32)rawDataSize != info.Size) return false;
             }
 
             if (info.Type == ExpectedPayloadType::Blob)
             {
-                const auto lob = OCI_ObjectGetLob(jmsBytesMessage, OTEXT("BYTES_LOB"));
+                const auto lob = OCI_ObjectGetLob(jmsBytesMessage, OCI_TEXT("BYTES_LOB"));
                 if (lob == nullptr) return false;
 
                 const auto lobDataSize = static_cast<OCI_Int32>(OCI_LobGetLength(lob));
@@ -538,16 +538,16 @@ namespace TestCApi
         const auto elem = OCI_ElementCreate(typeJmsPropArray);
         if (elem == nullptr) return nullptr;
 
-        auto res = OCI_ObjectSetInt32(jmsProp, OTEXT("TYPE"), 100);
+        auto res = OCI_ObjectSetInt32(jmsProp, OCI_TEXT("TYPE"), 100);
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetInt32(jmsProp, OTEXT("JAVA_TYPE"), 27);
+        res = OCI_ObjectSetInt32(jmsProp, OCI_TEXT("JAVA_TYPE"), 27);
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetString(jmsProp, OTEXT("STR_VALUE"), OTEXT("prop"));
+        res = OCI_ObjectSetString(jmsProp, OCI_TEXT("STR_VALUE"), OCI_TEXT("prop"));
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetString(jmsProp, OTEXT("NAME"), OTEXT("value"));
+        res = OCI_ObjectSetString(jmsProp, OCI_TEXT("NAME"), OCI_TEXT("value"));
         if (res == false) return nullptr;
 
         res = OCI_ElementSetObject(elem, jmsProp);
@@ -556,10 +556,10 @@ namespace TestCApi
         res = OCI_CollectionAppend(jmsPropArray, elem);
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetColl(jmsHeader, OTEXT("PROPERTIES"), jmsPropArray);
+        res = OCI_ObjectSetColl(jmsHeader, OCI_TEXT("PROPERTIES"), jmsPropArray);
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetObject(jmsBytesMessage, OTEXT("HEADER"), jmsHeader);
+        res = OCI_ObjectSetObject(jmsBytesMessage, OCI_TEXT("HEADER"), jmsHeader);
         if (res == false) return nullptr;
 
         res = OCI_ObjectFree(jmsHeader);
@@ -590,12 +590,12 @@ namespace TestCApi
         const auto objectRaw = Issue316_CreateJmsBytesMessage(conn);
         if (objectRaw == nullptr) return nullptr;
 
-        const auto rawBuffer = OTEXT("123456");
+        const auto rawBuffer = OCI_TEXT("123456");
 
-        res = OCI_ObjectSetRaw(objectRaw, OTEXT("BYTES_RAW"), (void*)rawBuffer, 6);
+        res = OCI_ObjectSetRaw(objectRaw, OCI_TEXT("BYTES_RAW"), (void*)rawBuffer, 6);
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetDouble(objectRaw, OTEXT("BYTES_LEN"), 6);
+        res = OCI_ObjectSetDouble(objectRaw, OCI_TEXT("BYTES_LEN"), 6);
         if (res == false) return nullptr;
 
         res = OCI_MessageSetObject(msgRaw, objectRaw);
@@ -623,16 +623,16 @@ namespace TestCApi
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         if (lob == nullptr) return nullptr;
 
-        const auto lobBuffer = OTEXT("123456789");
+        const auto lobBuffer = OCI_TEXT("123456789");
         OCI_UInt32 lob_cc = 9;
         OCI_UInt32 lob_bc = 0;
         res = OCI_LobWrite(lob, (void*)lobBuffer, &lob_cc, &lob_bc) == TRUE;
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetLob(objectBlob, OTEXT("BYTES_LOB"), lob);
+        res = OCI_ObjectSetLob(objectBlob, OCI_TEXT("BYTES_LOB"), lob);
         if (res == false) return nullptr;
 
-        res = OCI_ObjectSetDouble(objectBlob, OTEXT("BYTES_LEN"), 9);
+        res = OCI_ObjectSetDouble(objectBlob, OCI_TEXT("BYTES_LEN"), 9);
         if (res == false) return nullptr;
 
         res = OCI_MessageSetObject(msgBlob, objectBlob);

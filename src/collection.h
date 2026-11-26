@@ -122,26 +122,26 @@ OCI_SYM_LOCAL OCI_CollKeyType OcilibCollectionGetKeyType
 OCI_SYM_LOCAL OCI_Boolean OcilibCollectionKeyExists
 (
     OCI_Collection * coll,
-    const otext    * key
+    const OCI_Char    * key
 );
 
 OCI_SYM_LOCAL OCI_Element* OcilibCollectionGetElementByKey
 (
     OCI_Collection * coll,
-    const otext    * key
+    const OCI_Char    * key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibCollectionSetElementByKey
 (
     OCI_Collection * coll,
-    const otext    * key,
+    const OCI_Char    * key,
     OCI_Element    * elem
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibCollectionDeleteElementByKey
 (
     OCI_Collection * coll,
-    const otext    * key
+    const OCI_Char    * key
 );
 
 OCI_SYM_LOCAL OCI_TypeInfo* OcilibCollectionGetTypeInfo
@@ -153,7 +153,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibCollectionToText
 (
     OCI_Collection * coll,
     OCI_UInt32     * size,
-    otext          * str
+    OCI_Char          * str
 );
 
 #endif /* OCILIB_COLLECTION_H_INCLUDED */

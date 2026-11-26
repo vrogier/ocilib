@@ -276,7 +276,7 @@ OCI_Connection * OcilibJsonGetConnection
 OCI_Boolean OcilibJsonLoadText
 (
     OCI_Json          *json,
-    const otext       *json_text,
+    const OCI_Char       *json_text,
     OCI_UInt32         length,
     OCI_JsonValidation validation,
     OCI_JsonEncoding   encoding
@@ -288,7 +288,7 @@ OCI_Boolean OcilibJsonLoadText
         /* context */ OCI_IPC_JSON, json
     );
 
-    OCI_Int32 dbsize = (length == 0 ? -1 : (OCI_Int32)(length * sizeof(otext)));
+    OCI_Int32 dbsize = (length == 0 ? -1 : (OCI_Int32)(length * sizeof(OCI_Char)));
     char     *mbstr  = NULL;
 
     CHECK_PTR(OCI_IPC_JSON, json);
@@ -300,7 +300,7 @@ OCI_Boolean OcilibJsonLoadText
 
     /* JZN text exchange is byte-oriented UTF-8 whatever the environment
        charset: the helper borrows the buffer on MBCS builds and transcodes
-       otext to UTF-8 on wide builds (same convention as OcilibJsonNode
+       OCI_Char to UTF-8 on wide builds (same convention as OcilibJsonNode
        setters). Feeding raw UTF-16 relies on JZN_INPUT_DETECT sniffing a
        BOM-less UTF-16 buffer — older clients (e.g. instant client 21.15)
        silently parse it to an empty document. */
@@ -403,7 +403,7 @@ OCI_Boolean OcilibJsonLoadBinary
 OCI_Boolean OcilibJsonToText
 (
     OCI_Json     *json,
-    otext        *buffer,
+    OCI_Char        *buffer,
     OCI_UInt32   *length,
     OCI_JsonPrint print
 )
@@ -937,7 +937,7 @@ OCI_Boolean OcilibJsonValidate
     );
 
     OCI_JsonNode *root  = OcilibJsonGetRoot(errdoc);
-    OCI_JsonNode *vflag = (NULL == root)  ? NULL : OcilibJsonNodeGetFieldByName(root, OTEXT("valid"));
+    OCI_JsonNode *vflag = (NULL == root)  ? NULL : OcilibJsonNodeGetFieldByName(root, OCI_TEXT("valid"));
 
     if (NULL != vflag)
     {

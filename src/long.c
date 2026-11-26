@@ -94,7 +94,7 @@ OCI_Long * OcilibLongCreate
     );
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
-    CHECK_ENUM_VALUE(type, LongTypeValues, OTEXT("Long Type"));
+    CHECK_ENUM_VALUE(type, LongTypeValues, OCI_TEXT("Long Type"));
 
     SET_RETVAL(OcilibLongInitialize(stmt, NULL, NULL, type));
 
@@ -167,7 +167,7 @@ OCI_UInt32 OcilibLongRead
     CHECK_PTR(OCI_IPC_VOID, buffer);
 
     /* lg->size and lg offset are still expressed in db text units even
-       if the buffer had already been expanded to otext *
+       if the buffer had already been expanded to OCI_Char *
     */
 
     if (OCI_CLONG == lg->type)
@@ -190,9 +190,9 @@ OCI_UInt32 OcilibLongRead
 
     if (OCI_CLONG == lg->type)
     {
-        ((otext *)buffer)[len] = 0;
+        ((OCI_Char *)buffer)[len] = 0;
 
-        len /= (OCI_UInt32) sizeof(otext);
+        len /= (OCI_UInt32) sizeof(OCI_Char);
     }
 
     SET_RETVAL(len);
@@ -232,7 +232,7 @@ OCI_UInt32 OcilibLongWrite
 
     if (OCI_CLONG == lg->type)
     {
-        len *= (OCI_UInt32) sizeof(otext);
+        len *= (OCI_UInt32) sizeof(OCI_Char);
         obuf = (dbtext *) buffer;
     }
     else

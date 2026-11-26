@@ -54,7 +54,7 @@ are freed.
 :::sample
 ```c
 OCI_StatementSetLongMode(st, OCI_LONG_EXPLICIT);            /* ask for OCI_Long handles */
-OCI_StatementExecute(st, OTEXT("select big_text from articles"));
+OCI_StatementExecute(st, OCI_TEXT("select big_text from articles"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 
 while (OCI_ResultsetFetchNext(rs))
@@ -98,8 +98,8 @@ OCI_Long *lg = OCI_LongCreate(st, OCI_CLONG);
 OCI_LongWrite(lg, chunk1, len1);
 OCI_LongWrite(lg, chunk2, len2);                    /* append more pieces */
 
-OCI_StatementPrepare(st, OTEXT("insert into articles(id, big_text) values(:i, :t)"));
-OCI_StatementBindLong(st, OTEXT(":t"), lg, OCI_LongGetSize(lg));
+OCI_StatementPrepare(st, OCI_TEXT("insert into articles(id, big_text) values(:i, :t)"));
+OCI_StatementBindLong(st, OCI_TEXT(":t"), lg, OCI_LongGetSize(lg));
 OCI_StatementExecutePrepared(st);
 OCI_LongFree(lg);
 ```

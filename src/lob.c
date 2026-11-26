@@ -159,7 +159,7 @@ OCI_Lob * OcilibLobCreate
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
 
-    CHECK_ENUM_VALUE(type, LobTypeValues, OTEXT("Lob type"));
+    CHECK_ENUM_VALUE(type, LobTypeValues, OCI_TEXT("Lob type"));
 
     SET_RETVAL(OcilibLobInitialize(con, NULL, NULL, type));
 
@@ -232,7 +232,7 @@ OCI_Lob ** OcilibLobCreateArray
     OCI_Array *arr = NULL;
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_ENUM_VALUE(type, LobTypeValues, OTEXT("Lob type"));
+    CHECK_ENUM_VALUE(type, LobTypeValues, OCI_TEXT("Lob type"));
 
     arr = OcilibArrayCreate(con->env,con, nbelem, OCI_CDT_LOB, type,
                             sizeof(OCILobLocator*), sizeof(OCI_Lob),
@@ -302,7 +302,7 @@ OCI_Boolean OcilibLobSeek
     );
 
     CHECK_PTR(OCI_IPC_LOB, lob);
-    CHECK_ENUM_VALUE(mode, SeekModeValues, OTEXT("Seek Mode"));
+    CHECK_ENUM_VALUE(mode, SeekModeValues, OCI_TEXT("Seek Mode"));
 
     const OCI_UInt64 size = OcilibLobGetLength(lob);
 
@@ -536,7 +536,7 @@ OCI_Boolean OcilibLobWrite
             }
             else
             {
-                (*byte_count) = (*char_count) * (ub4) sizeof(otext);
+                (*byte_count) = (*char_count) * (ub4) sizeof(OCI_Char);
             }
         }
 
@@ -554,7 +554,7 @@ OCI_Boolean OcilibLobWrite
             }
             else
             {
-                (*char_count) = (*byte_count) / (ub4) sizeof(otext);
+                (*char_count) = (*byte_count) / (ub4) sizeof(OCI_Char);
             }
         }
 
@@ -620,7 +620,7 @@ OCI_Boolean OcilibLobWrite
 
         if ((OCI_CLOB == lob->type) && !IS_UTF8_ENV())
         {
-            (*byte_count) *= (ub4) sizeof(otext);
+            (*byte_count) *= (ub4) sizeof(OCI_Char);
         }
     }
 
@@ -1016,7 +1016,7 @@ OCI_Boolean OcilibLobAppend
             }
             else
             {
-                (*byte_count) = (*char_count) * (ub4) sizeof(otext);
+                (*byte_count) = (*char_count) * (ub4) sizeof(OCI_Char);
             }
         }
 
@@ -1034,7 +1034,7 @@ OCI_Boolean OcilibLobAppend
             }
             else
             {
-                (*char_count) = (*byte_count) / (ub4) sizeof(otext);
+                (*char_count) = (*byte_count) / (ub4) sizeof(OCI_Char);
             }
         }
 
@@ -1101,7 +1101,7 @@ OCI_Boolean OcilibLobAppend
 
         if ((OCI_BLOB != lob->type) && !IS_UTF8_ENV())
         {
-            (*byte_count) *= (ub4) sizeof(otext);
+            (*byte_count) *= (ub4) sizeof(OCI_Char);
         }
     }
 
@@ -1207,7 +1207,7 @@ OCI_Boolean OcilibLobOpen
     );
 
     CHECK_PTR(OCI_IPC_LOB, lob);
-    CHECK_ENUM_VALUE(mode, OpenModeValues, OTEXT("Open mode"));
+    CHECK_ENUM_VALUE(mode, OpenModeValues, OCI_TEXT("Open mode"));
 
     CHECK_OCI
     (

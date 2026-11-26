@@ -48,12 +48,12 @@ Plus utilities: `OCI_ObjectGetStruct` (whole object → C struct, same rules as
 ```c
 OCI_Object *sale = OCI_ResultsetGetObject(rs, 0);
 
-OCI_Object *vendor = OCI_ObjectGetObject(sale, OTEXT("VENDOR"));   /* borrowed */
-printf("vendor: %s\n", OCI_ObjectGetString(vendor, OTEXT("NAME")));
+OCI_Object *vendor = OCI_ObjectGetObject(sale, OCI_TEXT("VENDOR"));   /* borrowed */
+printf("vendor: %s\n", OCI_ObjectGetString(vendor, OCI_TEXT("NAME")));
 OCI_ObjectFree(vendor);            /* Get* handles on objects are owned → free */
 
-OCI_Collection *tags = OCI_ObjectGetColl(sale, OTEXT("TAGS"));           /* → page 630 */
-OCI_Reference  *r    = OCI_ObjectGetReference (sale, OTEXT("MANAGER_REF"));    /* → page 640 */
+OCI_Collection *tags = OCI_ObjectGetColl(sale, OCI_TEXT("TAGS"));           /* → page 630 */
+OCI_Reference  *r    = OCI_ObjectGetReference (sale, OCI_TEXT("MANAGER_REF"));    /* → page 640 */
 ```
 
 ```cpp
@@ -80,9 +80,9 @@ OCI_TypeInfo *ti = OCI_ObjectGetTypeInfo(obj);
 for (OCI_UInt32 i = 0; i < OCI_TypeInfoGetColumnCount(ti); ++i)
 {
     OCI_Column *a = OCI_TypeInfoGetColumn(ti, i);
-    const otext *n = OCI_ColumnGetName(a);
+    const OCI_Char *n = OCI_ColumnGetName(a);
     printf("%-12s %-15s %s\n", n, OCI_ColumnGetSqlType(a),
-           OCI_ObjectIsNull(obj, n) ? OTEXT("(null)") : OTEXT("…"));
+           OCI_ObjectIsNull(obj, n) ? OCI_TEXT("(null)") : OCI_TEXT("…"));
 }
 ```
 

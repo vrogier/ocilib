@@ -53,19 +53,19 @@ namespace TestCppApi
         String str = n1.ToString();
         ASSERT_FALSE(str.empty());
 
-        String str2 = n1.ToString(OTEXT("999"));
-        ASSERT_EQ(String(OTEXT(" 123")), str2);
+        String str2 = n1.ToString(OCI_TEXT("999"));
+        ASSERT_EQ(String(OCI_TEXT(" 123")), str2);
 
-        Number n10(env, String(OTEXT("789")), String(OTEXT("999")));
+        Number n10(env, String(OCI_TEXT("789")), String(OCI_TEXT("999")));
         ASSERT_EQ(789, static_cast<OCI_Int32>(n10));
 
-        Number n11(env, OTEXT("-42"), OTEXT("S999"));
+        Number n11(env, OCI_TEXT("-42"), OCI_TEXT("S999"));
         ASSERT_EQ(-42, static_cast<OCI_Int32>(n11));
     }
 
     TEST(TestNumberCpp, ToStringOnNullNumber_ReturnsEmptyString)
     {
         Number n;
-        ASSERT_EQ(String(OTEXT("NULL")), n.ToString());
+        ASSERT_EQ(String(OCI_TEXT("NULL")), n.ToString());
     }
 }

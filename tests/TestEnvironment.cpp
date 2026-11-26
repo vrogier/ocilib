@@ -37,7 +37,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const otext*  str = OCI_EnvironmentGetLocaleString(env, OCI_LSI_DAYNAME1);
+        const OCI_Char*  str = OCI_EnvironmentGetLocaleString(env, OCI_LSI_DAYNAME1);
         ASSERT_NE(nullptr, str);
 
     }
@@ -48,7 +48,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const otext*  str = OCI_EnvironmentGetLocaleString(env, 998);
+        const OCI_Char*  str = OCI_EnvironmentGetLocaleString(env, 998);
         ASSERT_EQ(nullptr, str);
 
     }
@@ -63,10 +63,10 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestEnvironmentNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "ConnectionCreate", [] { return nullptr == OCI_ConnectionCreate(nullptr, OTEXT("x"), OTEXT("x"), OTEXT("x"), 1); } },
-            { "ConnectionCreateSharded", [] { return nullptr == OCI_ConnectionCreateSharded(nullptr, OTEXT("x"), OTEXT("x"), OTEXT("x"), 1, nullptr, nullptr); } },
-            { "DatabaseShutdown", [] { return !OCI_DatabaseShutdown(nullptr, OTEXT("x"), OTEXT("x"), OTEXT("x"), 1, 1, 1); } },
-            { "DatabaseStartup", [] { return !OCI_DatabaseStartup(nullptr, OTEXT("x"), OTEXT("x"), OTEXT("x"), 1, 1, 1, OTEXT("x")); } },
+            { "ConnectionCreate", [] { return nullptr == OCI_ConnectionCreate(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1); } },
+            { "ConnectionCreateSharded", [] { return nullptr == OCI_ConnectionCreateSharded(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, nullptr, nullptr); } },
+            { "DatabaseShutdown", [] { return !OCI_DatabaseShutdown(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, 1, 1); } },
+            { "DatabaseStartup", [] { return !OCI_DatabaseStartup(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, 1, 1, OCI_TEXT("x")); } },
             { "EnableWarnings", [] { return !OCI_EnvironmentEnableWarnings(nullptr, FALSE); } },
             { "EnvironmentFree", [] { return !OCI_EnvironmentFree(nullptr); } },
             { "GetCharset", [] { return OCI_UNKNOWN == OCI_EnvironmentGetCharset(nullptr); } },
@@ -78,10 +78,10 @@ namespace TestCApi
             { "GetStats", [] { return 0 == OCI_EnvironmentGetStats(nullptr, 1); }, NoNullPointerError }, // manual
             { "GetSubscriptionPort", [] { return 0 == OCI_EnvironmentGetSubscriptionPort(nullptr); } },
             { "SetErrorHandler", [] { return !OCI_EnvironmentSetErrorHandler(nullptr, nullptr); } },
-            { "SetFormat", [] { return !OCI_EnvironmentSetFormat(nullptr, 1, OTEXT("x")); } },
+            { "SetFormat", [] { return !OCI_EnvironmentSetFormat(nullptr, 1, OCI_TEXT("x")); } },
             { "SetHAHandler", [] { return !OCI_EnvironmentSetHAHandler(nullptr, nullptr); } },
             { "SetSubscriptionPort", [] { return !OCI_EnvironmentSetSubscriptionPort(nullptr, 1); } },
-            { "SetUserPassword", [] { return !OCI_EnvironmentSetUserPassword(nullptr, OTEXT("x"), OTEXT("x"), OTEXT("x"), OTEXT("x")); } },
+            { "SetUserPassword", [] { return !OCI_EnvironmentSetUserPassword(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x")); } },
         }));
 
 }
@@ -163,8 +163,8 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        ASSERT_TRUE(env.SetFormat(FormatTypeValues::FormatDate, OTEXT("YYYY-MM-DD")));
-        ASSERT_EQ(String(OTEXT("YYYY-MM-DD")), env.GetFormat(FormatTypeValues::FormatDate));
+        ASSERT_TRUE(env.SetFormat(FormatTypeValues::FormatDate, OCI_TEXT("YYYY-MM-DD")));
+        ASSERT_EQ(String(OCI_TEXT("YYYY-MM-DD")), env.GetFormat(FormatTypeValues::FormatDate));
     }
 
     TEST(TestEnvironment, SetThenGetSubscriptionPort_RoundTripsPort)
@@ -284,8 +284,8 @@ namespace TestCApi
         const auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OTEXT("YYYY/MM/DD")));
-        ASSERT_EQ(String(OTEXT("YYYY/MM/DD")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_DATE)));
+        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OCI_TEXT("YYYY/MM/DD")));
+        ASSERT_EQ(String(OCI_TEXT("YYYY/MM/DD")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_DATE)));
     }
 
     TEST(TestEnvironment, SetFormatWithNullFormat_RestoresDefault)
@@ -302,7 +302,7 @@ namespace TestCApi
         const auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        ASSERT_FALSE(OCI_EnvironmentSetFormat(env, static_cast<OCI_FormatType>(99), OTEXT("X")));
+        ASSERT_FALSE(OCI_EnvironmentSetFormat(env, static_cast<OCI_FormatType>(99), OCI_TEXT("X")));
     }
 
     TEST(TestEnvironment, GetFormatWithInvalidType_ReturnsNull)
@@ -328,7 +328,7 @@ namespace TestCApi
         /* an invalid runtime library path fails with LoadingSharedLib,
            but lib_path is ignored entirely in OCI_IMPORT_LINKAGE builds */
 
-        const auto env = OCI_EnvironmentCreate(nullptr, OTEXT("Z:\\no_such_dir_42"), OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, OCI_TEXT("Z:\\no_such_dir_42"), OCI_ENV_DEFAULT);
 
         if (env)
         {
@@ -354,10 +354,10 @@ namespace TestCApi
         ASSERT_NE(nullptr, sep);
         *sep = 0;
 
-        otext libdir[MAX_PATH];
+        OCI_Char libdir[MAX_PATH];
         for (OCI_Size i = 0; i < strlen(modpath) + 1; i++)
         {
-            libdir[i] = (otext) modpath[i];
+            libdir[i] = (OCI_Char) modpath[i];
         }
 
         const auto env = OCI_EnvironmentCreate(nullptr, libdir, OCI_ENV_DEFAULT);
@@ -372,14 +372,14 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create type TestEnvironment_ObjType as object (x number)"));
-            ExecDML(OTEXT("create table TestEnvironment_LeakTbl (v int)"));
+            ExecDML(OCI_TEXT("create type TestEnvironment_ObjType as object (x number)"));
+            ExecDML(OCI_TEXT("create table TestEnvironment_LeakTbl (v int)"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestEnvironment_LeakTbl"));
-            ExecDML(OTEXT("drop type TestEnvironment_ObjType"));
+            ExecDML(OCI_TEXT("drop table TestEnvironment_LeakTbl"));
+            ExecDML(OCI_TEXT("drop type TestEnvironment_ObjType"));
         }
 
         static OCI_Connection* CreateLeakConnection(OCI_Environment** env)
@@ -407,7 +407,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
         ASSERT_NE(nullptr, conn);
 
-        const auto tbl_typinf = OCI_TypeInfoGet(conn, OTEXT("TestEnvironment_LeakTbl"), OCI_TIF_TABLE);
+        const auto tbl_typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestEnvironment_LeakTbl"), OCI_TIF_TABLE);
         ASSERT_NE(nullptr, tbl_typinf);
 
         const auto dp = OCI_DirectPathCreate(tbl_typinf, nullptr, 1, 1);
@@ -440,7 +440,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestEnvironment_ObjType"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestEnvironment_ObjType"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto obj = OCI_ObjectCreate(typinf);
@@ -466,8 +466,8 @@ namespace TestCApi
         ASSERT_EQ(nullptr, OCI_EnvironmentGetFormat(env, static_cast<OCI_FormatType>(0)));
 
         /* SetFormat roundtrip through OcilibEnvironmentSetFormat */
-        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OTEXT("YYYY/MM/DD")));
-        ASSERT_EQ(String(OTEXT("YYYY/MM/DD")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_DATE)));
+        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OCI_TEXT("YYYY/MM/DD")));
+        ASSERT_EQ(String(OCI_TEXT("YYYY/MM/DD")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_DATE)));
         ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, nullptr));
     }
 
@@ -509,7 +509,7 @@ namespace TestCApi
        covers OcilibEnvironmentClearSymbolsAbove (version < OCI_8_1 arms) and
        the OCIInitialize/OCIEnvInit legacy init branch */
 
-    extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(POCI_ERROR, const otext*, OCI_EnvMode, OCI_UInt32);
+    extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(OCI_ErrorHandler, const OCI_Char*, OCI_EnvMode, OCI_UInt32);
 
     TEST(TestEnvironment, Emulated8_0Client_ThreadedRejected)
     {

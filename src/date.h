@@ -91,16 +91,16 @@ OCI_SYM_LOCAL OCI_Int32 OcilibDateDaysBetween
 OCI_SYM_LOCAL OCI_Boolean OcilibDateFromString
 (
     OCI_Date   * date,
-    const otext* str,
-    const otext* fmt
+    const OCI_Char* str,
+    const OCI_Char* fmt
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDateToString
 (
     OCI_Date   * date,
-    const otext* fmt,
+    const OCI_Char* fmt,
     OCI_Int32    size,
-    otext      * str
+    OCI_Char      * str
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDateGetDate
@@ -138,7 +138,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDateLastDay
 OCI_SYM_LOCAL OCI_Boolean OcilibDateNextDay
 (
     OCI_Date   * date,
-    const otext* day
+    const OCI_Char* day
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDateSetDate
@@ -176,8 +176,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDateSysDate
 OCI_SYM_LOCAL OCI_Boolean OcilibDateZoneToZone
 (
     OCI_Date   * date,
-    const otext* zone1,
-    const otext* zone2
+    const OCI_Char* zone1,
+    const OCI_Char* zone2
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDateToCTime

@@ -54,9 +54,9 @@ getter (`OCI_CDT_BOOLEAN` values are `OCI_Boolean` in the row buffer).
 ```c
 OCI_Boolean ok = FALSE;
 
-OCI_StatementPrepare(st, OTEXT("begin :b := check_employee(:e); end;"));
-OCI_StatementBindBoolean(st, OTEXT(":b"), &ok);
-OCI_StatementBindInt32  (st, OTEXT(":e"), &empno);
+OCI_StatementPrepare(st, OCI_TEXT("begin :b := check_employee(:e); end;"));
+OCI_StatementBindBoolean(st, OCI_TEXT(":b"), &ok);
+OCI_StatementBindInt32  (st, OCI_TEXT(":e"), &empno);
 OCI_StatementExecutePrepared(st);          /* ok now holds the result */
 ```
 
@@ -86,14 +86,14 @@ create the object, fill its attributes by name, bind it.
 
 :::sample
 ```c
-OCI_TypeInfo *ti  = OCI_TypeInfoGet(con, OTEXT("hr.emp_pkg.t_emp_rec"), OCI_TIF_TYPE);
+OCI_TypeInfo *ti  = OCI_TypeInfoGet(con, OCI_TEXT("hr.emp_pkg.t_emp_rec"), OCI_TIF_TYPE);
 OCI_Object   *rec = OCI_ObjectCreate(ti);
 
-OCI_ObjectSetInt32 (rec, OTEXT("EMPNO"), 7788);
-OCI_ObjectSetString(rec, OTEXT("ENAME"), OTEXT("SCOTT"));
+OCI_ObjectSetInt32 (rec, OCI_TEXT("EMPNO"), 7788);
+OCI_ObjectSetString(rec, OCI_TEXT("ENAME"), OCI_TEXT("SCOTT"));
 
-OCI_StatementPrepare(st, OTEXT("begin emp_pkg.promote(:r, :pct); end;"));
-OCI_StatementBindObject(st, OTEXT(":r"), rec);
+OCI_StatementPrepare(st, OCI_TEXT("begin emp_pkg.promote(:r, :pct); end;"));
+OCI_StatementBindObject(st, OCI_TEXT(":r"), rec);
 OCI_StatementExecutePrepared(st);
 
 OCI_ObjectFree(rec);   /* caller-created — you free it */

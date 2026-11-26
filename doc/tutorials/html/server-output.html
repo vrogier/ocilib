@@ -73,13 +73,13 @@ executing PL/SQL — Oracle's <code>printf</code> debugging. The connection expo
 </table>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_ConnectionEnableServerOutput</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="mi">32000</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">);</span><span class="w">   </span><span class="cm">/* buf 32k, 5 lines/batch, ≤255 chars */</span>
 
-<span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span>
+<span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span>
 <span class="w">    </span><span class="s">"begin "</span>
 <span class="w">    </span><span class="s">"  dbms_output.put_line('First  line'); "</span>
 <span class="w">    </span><span class="s">"  dbms_output.put_line('Second line'); "</span>
 <span class="w">    </span><span class="s">"end;"</span><span class="p">));</span>
 
-<span class="k">const</span><span class="w"> </span><span class="n">otext</span><span class="w"> </span><span class="o">*</span><span class="n">line</span><span class="p">;</span>
+<span class="k">const</span><span class="w"> </span><span class="n">OCI_Char</span><span class="w"> </span><span class="o">*</span><span class="n">line</span><span class="p">;</span>
 <span class="k">while</span><span class="w"> </span><span class="p">((</span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionGetServerOutput</span><span class="p">(</span><span class="n">cn</span><span class="p">)))</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">);</span>
@@ -122,7 +122,7 @@ executing PL/SQL — Oracle's <code>printf</code> debugging. The connection expo
    allocates the server-side buffer for the session.</li>
 <li><strong>Run the PL/SQL</strong> — any <code>DBMS_OUTPUT.PUT_LINE</code> inside lands in the buffer.</li>
 <li><strong>Drain it</strong> — <code>OCI_ServerGetOutput</code> returns the buffered text as one
-   <code>otext*</code> (or empty when there's nothing).</li>
+   <code>OCI_Char*</code> (or empty when there's nothing).</li>
 <li><strong>Disable</strong> — <code>OCI_ServerDisableOutput</code> frees the buffer.</li>
 </ol>
 <p>Hints: enable <em>before</em> execute — output buffered while disabled is lost

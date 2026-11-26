@@ -11,7 +11,7 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
 
-        TypeInfo rawType(conn, OTEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
+        TypeInfo rawType(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
         Message msg(rawType);
 
@@ -28,11 +28,11 @@ namespace TestCppApi
         msg.SetExpiration(60);
         ASSERT_EQ(60, msg.GetExpiration());
 
-        msg.SetCorrelation(OTEXT("corr"));
-        ASSERT_EQ(String(OTEXT("corr")), msg.GetCorrelation());
+        msg.SetCorrelation(OCI_TEXT("corr"));
+        ASSERT_EQ(String(OCI_TEXT("corr")), msg.GetCorrelation());
 
-        msg.SetExceptionQueue(OTEXT("exception_queue"));
-        ASSERT_EQ(String(OTEXT("exception_queue")), msg.GetExceptionQueue());
+        msg.SetExceptionQueue(OCI_TEXT("exception_queue"));
+        ASSERT_EQ(String(OCI_TEXT("exception_queue")), msg.GetExceptionQueue());
 
         Raw originalID{ 0xAA, 0xBB };
         msg.SetOriginalID(originalID);
@@ -52,13 +52,13 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
 
-        TypeInfo rawType(conn, OTEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
+        TypeInfo rawType(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
         Message msg(rawType);
 
         msg.SetPayload<Raw>(Raw{ 0x01, 0x02 });
         msg.SetPriority(5);
-        msg.SetCorrelation(OTEXT("to reset"));
+        msg.SetCorrelation(OCI_TEXT("to reset"));
         msg.SetOriginalID(Raw{ 0xCC });
 
         msg.Reset();

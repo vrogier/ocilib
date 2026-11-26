@@ -30,22 +30,22 @@
   * OcilibSodaDocumentGetStringAttribute
   * --------------------------------------------------------------------------------------------- */
 
-static otext* OcilibSodaDocumentGetStringAttribute
+static OCI_Char* OcilibSodaDocumentGetStringAttribute
 (
     OCI_SodaDocument* doc,
     OCI_Int32         attr,
-    otext          ** str
+    OCI_Char          ** str
 )
 {
     ENTER_FUNC
     (
-        /* returns */ otext*, NULL,
+        /* returns */ OCI_Char*, NULL,
         /* context */ OCI_IPC_SODA_DOC, doc
     );
 
     dbtext* dbval  = NULL;
     ub4     dbsize = 0;
-    otext * value  = NULL;
+    OCI_Char * value  = NULL;
 
     CHECK_PTR(OCI_IPC_SODA_DOC, doc);
 
@@ -144,7 +144,7 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
     OCISodaDoc       * handle,
     const void       * content,
     OCI_UInt32         contentSize,
-    const otext      * key,
+    const OCI_Char      * key,
     ub4                docFlags
 )
 {
@@ -178,7 +178,7 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
 
     if (NULL != newContent && 0 == newContentSize)
     {
-        newContentSize = (OCI_UInt32) ostrlen((const otext *) newContent);
+        newContentSize = (OCI_UInt32) ostrlen((const OCI_Char *) newContent);
     }
 
     if (NULL == newHandle)
@@ -236,7 +236,7 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
     FREE(doc->last_modified);
     FREE(doc->media_type);
 
-    if (NULL != doc->content_text && doc->content_text != (otext*)doc->content)
+    if (NULL != doc->content_text && doc->content_text != (OCI_Char*)doc->content)
     {
         FREE(doc->content_text);
     }
@@ -295,9 +295,9 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
 OCI_SodaDocument* OcilibSodaDocumentCreateFromText
 (
     OCI_SodaDatabase * sdb,
-    const otext      * content,
+    const OCI_Char      * content,
     OCI_UInt32         contentSize,
-    const otext      * key
+    const OCI_Char      * key
 )
 {
     ENTER_FUNC
@@ -323,7 +323,7 @@ OCI_SodaDocument* OcilibSodaDocumentCreateFromJson
 (
     OCI_SodaDatabase * sdb,
     OCI_Json         * json,
-    const otext      * key
+    const OCI_Char      * key
 )
 {
     ENTER_FUNC
@@ -371,7 +371,7 @@ OCI_Boolean OcilibSodaDocumentFree
 
     OcilibErrorResetSource(NULL, doc);
 
-    if (NULL != doc->content_text && doc->content_text != (otext*)doc->content)
+    if (NULL != doc->content_text && doc->content_text != (OCI_Char*)doc->content)
     {
         FREE(doc->content_text);
     }
@@ -394,7 +394,7 @@ OCI_Boolean OcilibSodaDocumentFree
  * OcilibSodaDocumentGetKey
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibSodaDocumentGetKey
+const OCI_Char* OcilibSodaDocumentGetKey
 (
     OCI_SodaDocument* doc
 )
@@ -406,7 +406,7 @@ const otext* OcilibSodaDocumentGetKey
  * OcilibSodaDocumentGetVersion
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibSodaDocumentGetVersion
+const OCI_Char* OcilibSodaDocumentGetVersion
 (
     OCI_SodaDocument* doc
 )
@@ -418,7 +418,7 @@ const otext* OcilibSodaDocumentGetVersion
  * OcilibSodaDocumentGetCreatedOn
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibSodaDocumentGetCreatedOn
+const OCI_Char* OcilibSodaDocumentGetCreatedOn
 (
     OCI_SodaDocument* doc
 )
@@ -430,7 +430,7 @@ const otext* OcilibSodaDocumentGetCreatedOn
  * OcilibSodaDocumentGetLastModified
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibSodaDocumentGetLastModified
+const OCI_Char* OcilibSodaDocumentGetLastModified
 (
     OCI_SodaDocument* doc
 )
@@ -442,7 +442,7 @@ const otext* OcilibSodaDocumentGetLastModified
  * OcilibSodaDocumentGetMediaType
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibSodaDocumentGetMediaType
+const OCI_Char* OcilibSodaDocumentGetMediaType
 (
     OCI_SodaDocument* doc
 )
@@ -501,14 +501,14 @@ OCI_Boolean OcilibSodaDocumentRefreshMetadata
  * OcilibSodaDocumentGetText
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibSodaDocumentGetText
+const OCI_Char* OcilibSodaDocumentGetText
 (
     OCI_SodaDocument* doc
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_SODA_DOC, doc
     );
 
@@ -560,8 +560,8 @@ const otext* OcilibSodaDocumentGetText
 
             if (NULL == doc->content || 0 == content_len)
             {
-                doc->content_text = (otext*)OcilibMemoryAlloc(doc->sdb->env, OCI_IPC_STRING,
-                                                              sizeof(otext), 1, TRUE);
+                doc->content_text = (OCI_Char*)OcilibMemoryAlloc(doc->sdb->env, OCI_IPC_STRING,
+                                                              sizeof(OCI_Char), 1, TRUE);
                 CHECK(NULL != doc->content_text);
                 doc->content_text_size = 0;
             }
@@ -643,7 +643,7 @@ OCI_Boolean OcilibSodaDocumentGetIsJson
         /* context */ OCI_IPC_SODA_DOC, doc
     );
 
-    const otext *media_type = NULL;
+    const OCI_Char *media_type = NULL;
 
     CHECK_PTR(OCI_IPC_SODA_DOC, doc);
 
@@ -651,7 +651,7 @@ OCI_Boolean OcilibSodaDocumentGetIsJson
 
     /* documents with no explicit media type are JSON by default in SODA */
 
-    if (NULL == media_type || 0 == ostrcmp(media_type, OTEXT("application/json")))
+    if (NULL == media_type || 0 == ostrcmp(media_type, OCI_TEXT("application/json")))
     {
         SET_SUCCESS();
     }

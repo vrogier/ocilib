@@ -76,19 +76,19 @@ Validation flags (`OCI_JTV_*`) control lenient parsing (`ALLOW_SINGLE_QUOTES`,
 ```c
 OCI_Json *doc = OCI_JsonCreate(cn);
 OCI_JsonSetMutable(doc, TRUE);
-const otext *txt = OTEXT("{\"name\":\"SMITH\",\"skills\":[\"SQL\",\"C\"]}");
+const OCI_Char *txt = OCI_TEXT("{\"name\":\"SMITH\",\"skills\":[\"SQL\",\"C\"]}");
 OCI_JsonLoadText(doc, txt, 0, OCI_JTV_ALLOW_NONE, OCI_JTE_UTF8);   /* 0 = NUL-terminated */
 
-OCI_StatementPrepare(st, OTEXT("insert into emp_profile(empno, profile) values(:i, :j)"));
-OCI_StatementBindJson(st, OTEXT(":j"), doc);
+OCI_StatementPrepare(st, OCI_TEXT("insert into emp_profile(empno, profile) values(:i, :j)"));
+OCI_StatementBindJson(st, OCI_TEXT(":j"), doc);
 OCI_StatementExecutePrepared(st);
 
-OCI_StatementExecute(st, OTEXT("select profile from emp_profile where empno = 7369"));
+OCI_StatementExecute(st, OCI_TEXT("select profile from emp_profile where empno = 7369"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 OCI_ResultsetFetchNext(rs);
 OCI_Json *got = OCI_ResultsetGetJson(rs, 0);                /* borrowed */
 
-otext buf[2048];
+OCI_Char buf[2048];
 OCI_UInt32 n = sizeof(buf);
 OCI_JsonToText(got, buf, &n, OCI_JTP_PRETTY);
 ```

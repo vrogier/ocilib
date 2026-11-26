@@ -54,18 +54,18 @@
 </code></pre></div>
 
 <h2 id="create-fill">Create &amp; fill</h2>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_TypeInfo</span><span class="w"> </span><span class="o">*</span><span class="n">ti</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TypeInfoGet</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"product_varray_t"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TIF_TYPE</span><span class="p">);</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_TypeInfo</span><span class="w"> </span><span class="o">*</span><span class="n">ti</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TypeInfoGet</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"product_varray_t"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TIF_TYPE</span><span class="p">);</span>
 <span class="n">OCI_Collection</span><span class="w"> </span><span class="o">*</span><span class="n">coll</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_CollectionCreate</span><span class="p">(</span><span class="n">ti</span><span class="p">);</span><span class="w">          </span><span class="cm">/* element type from the TypeInfo */</span>
 
 <span class="n">OCI_Element</span><span class="w"> </span><span class="o">*</span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ElementCreate</span><span class="p">(</span><span class="n">ti</span><span class="p">);</span><span class="w">             </span><span class="cm">/* a product_t element slot      */</span>
 <span class="n">OCI_Object</span><span class="w"> </span><span class="o">*</span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ElementGetObject</span><span class="p">(</span><span class="n">e</span><span class="p">);</span><span class="w">         </span><span class="cm">/* object element → set attrs    */</span>
-<span class="n">OCI_ObjectSetInt32</span><span class="w">   </span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"CODE"</span><span class="p">),</span><span class="w"> </span><span class="mi">123</span><span class="p">);</span>
-<span class="n">OCI_ObjectSetString</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"NAME"</span><span class="p">),</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"usb key"</span><span class="p">));</span>
+<span class="n">OCI_ObjectSetInt32</span><span class="w">   </span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"CODE"</span><span class="p">),</span><span class="w"> </span><span class="mi">123</span><span class="p">);</span>
+<span class="n">OCI_ObjectSetString</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"NAME"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"usb key"</span><span class="p">));</span>
 <span class="n">OCI_CollectionAppend</span><span class="p">(</span><span class="n">coll</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">);</span>
 <span class="n">OCI_ElementFree</span><span class="p">(</span><span class="n">e</span><span class="p">);</span>
 
-<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"insert into vendors values(1, :c)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindCollection</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":c"</span><span class="p">),</span><span class="w"> </span><span class="n">coll</span><span class="p">);</span>
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into vendors values(1, :c)"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindCollection</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":c"</span><span class="p">),</span><span class="w"> </span><span class="n">coll</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">TypeInfo</span><span class="w"> </span><span class="n">ti</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"product_varray_t"</span><span class="p">,</span><span class="w"> </span><span class="n">TypeInfo</span><span class="o">::</span><span class="n">Type</span><span class="p">);</span>
@@ -83,7 +83,7 @@
 </pre></div>
 </div></div>
 <p>Scalar collections (<code>table of varchar2</code>) are simpler — set the element's scalar:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_ElementSetString</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"hello"</span><span class="p">));</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_ElementSetString</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"hello"</span><span class="p">));</span>
 <span class="n">OCI_CollectionAppend</span><span class="p">(</span><span class="n">coll</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">e</span><span class="p">.</span><span class="n">Set</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"hello"</span><span class="p">);</span>
@@ -126,12 +126,12 @@
 <td>describing TypeInfo</td>
 </tr>
 <tr>
-<td><code>OCI_CollectionGetElement</code></td>
+<td><code>OCI_CollectionGetElementByIndex</code></td>
 <td><code>Get&lt;Elem&gt;(i)</code> / typed <code>Get(i)</code></td>
 <td>element at index <code>i</code> (0-based)</td>
 </tr>
 <tr>
-<td><code>OCI_CollectionSetElement</code></td>
+<td><code>OCI_CollectionSetElementByIndex</code></td>
 <td><code>Set</code></td>
 <td>replace element <code>i</code></td>
 </tr>
@@ -146,7 +146,7 @@
 <td>drop trailing elements</td>
 </tr>
 <tr>
-<td><code>OCI_CollectionDeleteElement</code></td>
+<td><code>OCI_CollectionDeleteElementByIndex</code></td>
 <td><code>DeleteElem(i)</code></td>
 <td>remove element <code>i</code></td>
 </tr>
@@ -166,7 +166,7 @@
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Collection</span><span class="w"> </span><span class="o">*</span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetColl</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">                 </span><span class="cm">/* borrowed */</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">OCI_CollectionGetSize</span><span class="p">(</span><span class="n">c</span><span class="p">);</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">OCI_Element</span><span class="w"> </span><span class="o">*</span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_CollectionGetElement</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_Element</span><span class="w"> </span><span class="o">*</span><span class="n">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_CollectionGetElementByIndex</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
 <span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ElementGetString</span><span class="p">(</span><span class="n">e</span><span class="p">));</span>
 <span class="w">    </span><span class="n">OCI_ElementFree</span><span class="p">(</span><span class="n">e</span><span class="p">);</span>
 <span class="p">}</span>

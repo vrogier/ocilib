@@ -41,12 +41,12 @@ void bind_coll(OCI_Connection *cn)
     OCI_StatementFree(st);
 }
 
-void fetch_coll(OCI_Connection *cn, otext * table_name)
+void fetch_coll(OCI_Connection *cn, OCI_Char * table_name)
 {
     OCI_Statement *st = OCI_StatementCreate(cn);
     OCI_Resultset *rs = NULL;
 
-    otext sql[64];
+    OCI_Char sql[64];
     snprintf(sql, sizeof(sql), "SELECT * from %s", table_name);
     OCI_StatementExecute(st, sql);
 

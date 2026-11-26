@@ -279,11 +279,11 @@ namespace ocilib
         {
             const Size size = OCI_SIZE_BUFFER;
 
-            std::vector<otext> buffer(static_cast<Size>(size + 1));
+            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
 
             core::Check(OCI_IntervalToText(*this, leadingPrecision, fractionPrecision, static_cast<Int32>(size), buffer.data()));
 
-            return core::MakeString(static_cast<const otext*>(buffer.data()));
+            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
         }
 
         return OCI_STRING_NULL;

@@ -54,16 +54,16 @@ into statements.
 
 :::sample
 ```c
-OCI_TypeInfo *ti = OCI_TypeInfoGet(con, OTEXT("VENDOR"), OCI_TIF_TYPE);
+OCI_TypeInfo *ti = OCI_TypeInfoGet(con, OCI_TEXT("VENDOR"), OCI_TIF_TYPE);
 OCI_Object   *v  = OCI_ObjectCreate(ti);
 
-OCI_ObjectSetInt32 (v, OTEXT("CODE"), 42);
-OCI_ObjectSetString(v, OTEXT("NAME"), OTEXT("ACME"));
+OCI_ObjectSetInt32 (v, OCI_TEXT("CODE"), 42);
+OCI_ObjectSetString(v, OCI_TEXT("NAME"), OCI_TEXT("ACME"));
 
 OCI_StatementPrepare(st,
-    OTEXT("insert into vendors(id, vendor) values(:i, :v)"));
-OCI_StatementBindInt32 (st, OTEXT(":i"), &id);
-OCI_StatementBindObject(st, OTEXT(":v"), v);
+    OCI_TEXT("insert into vendors(id, vendor) values(:i, :v)"));
+OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &id);
+OCI_StatementBindObject(st, OCI_TEXT(":v"), v);
 OCI_StatementExecutePrepared(st);
 
 OCI_ObjectFree(v);
@@ -92,8 +92,8 @@ while (OCI_ResultsetFetchNext(rs))
 {
     OCI_Object *v = OCI_ResultsetGetObject(rs, 1);   /* borrowed! */
     printf("%d %s\n",
-           OCI_ObjectGetInt32 (v, OTEXT("CODE")),
-           OCI_ObjectGetString(v, OTEXT("NAME")));
+           OCI_ObjectGetInt32 (v, OCI_TEXT("CODE")),
+           OCI_ObjectGetString(v, OCI_TEXT("NAME")));
 }
 ```
 

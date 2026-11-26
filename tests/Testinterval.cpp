@@ -168,7 +168,7 @@ namespace TestCApi
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         OCI_Int32 day = 0, hour = 0, min = 0, sec = 0, msec = 0;
 
-        ASSERT_TRUE(OCI_IntervalFromText(itv, OTEXT("+001 02:03:04.000000567")));
+        ASSERT_TRUE(OCI_IntervalFromText(itv, OCI_TEXT("+001 02:03:04.000000567")));
         ASSERT_TRUE(OCI_IntervalGetDaySecond(itv, &day, &hour, &min, &sec, &msec));
 
         ASSERT_EQ(1, day);
@@ -190,7 +190,7 @@ namespace TestCApi
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_YM);
         OCI_Int32 year = 0, month = 0;
 
-        ASSERT_TRUE(OCI_IntervalFromText(itv, OTEXT("+101-09")));
+        ASSERT_TRUE(OCI_IntervalFromText(itv, OCI_TEXT("+101-09")));
         ASSERT_TRUE(OCI_IntervalGetYearMonth(itv, &year, &month));
 
         ASSERT_EQ(101, year);
@@ -202,7 +202,7 @@ namespace TestCApi
 
     TEST(TestInterval, ToTextOnDaySecondInterval_FormatsLiteral)
     {
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
         auto env = GetEnvironment(AddError);
 
@@ -213,7 +213,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_IntervalSetDaySecond(itv, 1, 2, 3, 4, 567));
         ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("+001 02:03:04.000000567")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("+001 02:03:04.000000567")), String(buffer));
 
         ASSERT_TRUE(OCI_IntervalFree(itv));
 
@@ -221,7 +221,7 @@ namespace TestCApi
 
     TEST(TestInterval, ToTextOnYearMonthInterval_FormatsLiteral)
     {
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
         auto env = GetEnvironment(AddError);
 
@@ -232,7 +232,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_IntervalSetYearMonth(itv, 101, 9));
         ASSERT_TRUE(OCI_IntervalToText(itv, 3, 3, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("+101-09")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("+101-09")), String(buffer));
 
         ASSERT_TRUE(OCI_IntervalFree(itv));
 
@@ -354,17 +354,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select to_dsinterval('1 02:03:04') from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select to_dsinterval('1 02:03:04') from dual")));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rslt));
 
         const auto itv = OCI_ResultsetGetInterval(rslt, 0);
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("+001 02:03:04.000000000")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("+001 02:03:04.000000000")), String(buffer));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -381,17 +381,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        ASSERT_TRUE(OCI_IntervalFromText(itv, OTEXT("+001 02:03:04.000000004")));
+        ASSERT_TRUE(OCI_IntervalFromText(itv, OCI_TEXT("+001 02:03:04.000000004")));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("begin :itv := :itv * 2; end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OTEXT(":itv"), itv));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :itv := :itv * 2; end;")));
+        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OCI_TEXT(":itv"), itv));
         ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("+002 04:06:08.000000008")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("+002 04:06:08.000000008")), String(buffer));
 
         ASSERT_TRUE(OCI_IntervalFree(itv));
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -408,11 +408,11 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_interval_register"));
-        OCI_StatementExecute(stmt, OTEXT("create table test_interval_register (value interval day to second)"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_interval_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("create table test_interval_register (value interval day to second)"));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into test_interval_register values(to_dsinterval('1 02:03:04')) returning value into :1")));
-        ASSERT_TRUE(OCI_StatementRegisterInterval(stmt, OTEXT(":1"), OCI_INTERVAL_DS));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into test_interval_register values(to_dsinterval('1 02:03:04')) returning value into :1")));
+        ASSERT_TRUE(OCI_StatementRegisterInterval(stmt, OCI_TEXT(":1"), OCI_INTERVAL_DS));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
@@ -420,12 +420,12 @@ namespace TestCApi
 
         const auto itv = OCI_ResultsetGetInterval(rslt, 0);
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("+001 02:03:04.000000000")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("+001 02:03:04.000000000")), String(buffer));
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_interval_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_interval_register"));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -455,7 +455,7 @@ namespace TestCApi
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         ASSERT_NE(nullptr, itv);
 
-        ASSERT_TRUE(OCI_IntervalFromTimeZone(itv, OTEXT("-05:00")));
+        ASSERT_TRUE(OCI_IntervalFromTimeZone(itv, OCI_TEXT("-05:00")));
 
         OCI_Int32 day = 0, hour = 0, minute = 0, second = 0, fsecond = 0;
         ASSERT_TRUE(OCI_IntervalGetDaySecond(itv, &day, &hour, &minute, &second, &fsecond));
@@ -498,8 +498,8 @@ namespace TestCApi
             { "IntervalCompare", [] { return 0 == OCI_IntervalCompare(nullptr, nullptr); } },
             { "IntervalCreate", [] { return nullptr == OCI_IntervalCreate(nullptr, 1); } },
             { "IntervalFree", [] { return !OCI_IntervalFree(nullptr); } },
-            { "IntervalFromText", [] { return !OCI_IntervalFromText(nullptr, OTEXT("x")); } },
-            { "IntervalFromTimeZone", [] { return !OCI_IntervalFromTimeZone(nullptr, OTEXT("x")); } },
+            { "IntervalFromText", [] { return !OCI_IntervalFromText(nullptr, OCI_TEXT("x")); } },
+            { "IntervalFromTimeZone", [] { return !OCI_IntervalFromTimeZone(nullptr, OCI_TEXT("x")); } },
             { "IntervalGetDaySecond", [] { return !OCI_IntervalGetDaySecond(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },
             { "IntervalGetType", [] { return OCI_UNKNOWN == OCI_IntervalGetType(nullptr); } },
             { "IntervalGetYearMonth", [] { return !OCI_IntervalGetYearMonth(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },

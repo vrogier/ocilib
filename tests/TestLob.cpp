@@ -10,18 +10,18 @@ namespace TestCApi
 
     void* GetBufferData()
     {
-        static otext* buf = (otext*)OTEXT("123456");
+        static OCI_Char* buf = (OCI_Char*)OCI_TEXT("123456");
 
         return  static_cast<void*>(buf);
     }
 
     OCI_UInt32 GetBufferSize(OCI_UInt32 type)
     {
-        OCI_UInt32 size = static_cast<OCI_UInt32>(ostrlen(static_cast<otext*>(GetBufferData())));
+        OCI_UInt32 size = static_cast<OCI_UInt32>(ostrlen(static_cast<OCI_Char*>(GetBufferData())));
 
         if (type == OCI_BLOB)
         {
-            size *= sizeof(otext);
+            size *= sizeof(OCI_Char);
         }
 
         return size;
@@ -31,7 +31,7 @@ namespace TestCApi
     {
         if (type == OCI_BLOB)
         {
-            size *= sizeof(otext);
+            size *= sizeof(OCI_Char);
         }
 
         return size;
@@ -194,7 +194,7 @@ namespace TestCApi
         ASSERT_EQ(size, (type == OCI_BLOB) ? byte_count : char_count);
         ASSERT_EQ(newSize, OCI_LobGetLength(lob));
 
-        otext newBuffer[1204] = OTEXT("");
+        OCI_Char newBuffer[1204] = OCI_TEXT("");
         ASSERT_TRUE(OCI_LobSeek(lob, 0, OCI_SEEK_SET));
         char_count = (type == OCI_BLOB) ? 0 : newSize;
         byte_count = (type == OCI_BLOB) ? newSize : 0;
@@ -378,12 +378,12 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_LobSeek(lob, 0, OCI_SEEK_SET));
 
-        otext out[1024] = {};
+        OCI_Char out[1024] = {};
         char_count = (type == OCI_BLOB) ? 0 : size;
         byte_count = (type == OCI_BLOB) ? size : 0;
         ASSERT_TRUE(OCI_LobRead(lob, out, &char_count, &byte_count));
 
-        OCI_UInt32 compareBytes = (type == OCI_BLOB) ? size : size * static_cast<OCI_UInt32>(sizeof(otext));
+        OCI_UInt32 compareBytes = (type == OCI_BLOB) ? size : size * static_cast<OCI_UInt32>(sizeof(OCI_Char));
         ASSERT_EQ(0, memcmp(buffer, out, compareBytes));
 
         ASSERT_TRUE(OCI_LobClose(lob));
@@ -403,7 +403,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, lob);
         ASSERT_EQ((OCI_UInt32) OCI_NCLOB, OCI_LobGetType(lob));
 
-        otext text[64] = OTEXT("national characters");
+        OCI_Char text[64] = OCI_TEXT("national characters");
         OCI_UInt32 len = static_cast<OCI_UInt32>(ostrlen(text));
         OCI_UInt32 char_count = len;
         OCI_UInt32 byte_count = 0;
@@ -412,7 +412,7 @@ namespace TestCApi
         ASSERT_EQ(len, OCI_LobGetLength(lob));
         ASSERT_GT(OCI_LobGetChunkSize(lob), 0u);
 
-        otext read[64] = {};
+        OCI_Char read[64] = {};
         ASSERT_TRUE(OCI_LobSeek(lob, 0, OCI_SEEK_SET));
         char_count = len;
         byte_count = 0;
@@ -425,9 +425,9 @@ namespace TestCApi
 
     }
 
-    void BuildExpectedText(void* buffer, OCI_UInt32 size, OCI_Int32 repeats, otext* out, OCI_UInt32 type)
+    void BuildExpectedText(void* buffer, OCI_UInt32 size, OCI_Int32 repeats, OCI_Char* out, OCI_UInt32 type)
     {
-        otext* src = static_cast<otext*>(buffer);
+        OCI_Char* src = static_cast<OCI_Char*>(buffer);
         for (OCI_Int32 i = 0; i < repeats; i++)
         {
             for (OCI_UInt32 j = 0; j < size; j++)
@@ -459,7 +459,7 @@ namespace TestCApi
 
         void* buffer = GetBufferData();
         OCI_UInt32 size = GetBufferSize(type);
-        otext out[128] = {};
+        OCI_Char out[128] = {};
 
         // Act - write using char_count and verify
         OCI_UInt32 char_count = (type == OCI_BLOB) ? 0 : size;
@@ -472,7 +472,7 @@ namespace TestCApi
         // Act - overwrite using byte_count to exercise the alternate branch
         ASSERT_TRUE(OCI_LobSeek(lob, 0, OCI_SEEK_SET));
         char_count = 0;
-        byte_count = (type == OCI_BLOB) ? size : static_cast<OCI_UInt32>(size * sizeof(otext));
+        byte_count = (type == OCI_BLOB) ? size : static_cast<OCI_UInt32>(size * sizeof(OCI_Char));
         ASSERT_TRUE(OCI_LobWrite(lob, buffer, &char_count, &byte_count));
 
         // Want
@@ -485,7 +485,7 @@ namespace TestCApi
 
         if (type != OCI_BLOB)
         {
-            ASSERT_EQ(String(static_cast<otext*>(buffer)), String(out));
+            ASSERT_EQ(String(static_cast<OCI_Char*>(buffer)), String(out));
         }
         else
         {
@@ -510,7 +510,7 @@ namespace TestCApi
 
         void* buffer = GetBufferData();
         OCI_UInt32 size = GetBufferSize(type);
-        otext out[192] = {};
+        OCI_Char out[192] = {};
 
         // Act - seed the LOB
         OCI_UInt32 char_count = (type == OCI_BLOB) ? 0 : size;
@@ -524,7 +524,7 @@ namespace TestCApi
 
         // Act - append using byte_count
         char_count = 0;
-        byte_count = (type == OCI_BLOB) ? size : static_cast<OCI_UInt32>(size * sizeof(otext));
+        byte_count = (type == OCI_BLOB) ? size : static_cast<OCI_UInt32>(size * sizeof(OCI_Char));
         ASSERT_TRUE(OCI_LobAppend(lob, buffer, &char_count, &byte_count));
 
         // Want
@@ -537,7 +537,7 @@ namespace TestCApi
 
         if (type != OCI_BLOB)
         {
-            otext expected[64] = {};
+            OCI_Char expected[64] = {};
             BuildExpectedText(buffer, size, 3, expected, type);
             ASSERT_EQ(String(expected), String(out));
         }
@@ -568,7 +568,7 @@ namespace TestCApi
 
         void* buffer = GetBufferData();
         OCI_UInt32 size = GetBufferSize(type);
-        otext out[128] = {};
+        OCI_Char out[128] = {};
 
         // Act
         OCI_UInt32 char_count = (type == OCI_BLOB) ? 0 : size;
@@ -592,7 +592,7 @@ namespace TestCApi
 
         if (type != OCI_BLOB)
         {
-            otext expected[64] = {};
+            OCI_Char expected[64] = {};
             BuildExpectedText(buffer, size, 2, expected, type);
             ASSERT_EQ(String(expected), String(out));
         }
@@ -658,7 +658,7 @@ namespace TestCApi
         // Act
         const auto file = OCI_FileCreate(conn, OCI_BFILE);
         ASSERT_NE(nullptr, file);
-        ASSERT_TRUE(OCI_FileSetName(file, OTEXT("FAKE_DIR"), OTEXT("fake.txt")));
+        ASSERT_TRUE(OCI_FileSetName(file, OCI_TEXT("FAKE_DIR"), OCI_TEXT("fake.txt")));
         (void) OCI_LobCopyFromFile(lob, file, 0, 0, 0);
 
         // Want - no crash and the LOB remains usable
@@ -670,8 +670,8 @@ namespace TestCApi
 
     TEST(TestLob, AssignFetchedLobToCreatedLob_Succeeds)
     {
-        ExecDML(OTEXT("create table TestLob_Fetch (id int, c clob)"));
-        ExecDML(OTEXT("insert into TestLob_Fetch values (1, EMPTY_CLOB())"));
+        ExecDML(OCI_TEXT("create table TestLob_Fetch (id int, c clob)"));
+        ExecDML(OCI_TEXT("insert into TestLob_Fetch values (1, EMPTY_CLOB())"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -682,7 +682,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT c FROM TestLob_Fetch WHERE id = 1")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT c FROM TestLob_Fetch WHERE id = 1")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -700,7 +700,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestLob_Fetch"));
+        ExecDML(OCI_TEXT("drop table TestLob_Fetch"));
     }
 
     /* Exercise the ub4 (pre-LOB2) OCI calls used when the client does not
@@ -731,7 +731,7 @@ namespace TestCApi
     {
         // Successful OCI_LobCopyFromFile() requires a DIRECTORY object that
         // exists on the DB server host and a real file inside it.
-        ExecDML(OTEXT("create or replace directory TEST_LOB_DIR as 'C:\\Users\\vince\\source\\repos\\ocilib\\tests'"));
+        ExecDML(OCI_TEXT("create or replace directory TEST_LOB_DIR as 'C:\\Users\\vince\\source\\repos\\ocilib\\tests'"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -744,7 +744,7 @@ namespace TestCApi
 
         const auto file = OCI_FileCreate(conn, OCI_BFILE);
         ASSERT_NE(nullptr, file);
-        ASSERT_TRUE(OCI_FileSetName(file, OTEXT("TEST_LOB_DIR"), OTEXT("ocilib_tests.h")));
+        ASSERT_TRUE(OCI_FileSetName(file, OCI_TEXT("TEST_LOB_DIR"), OCI_TEXT("ocilib_tests.h")));
 
         const auto copied = OCI_LobCopyFromFile(lob, file, 0, 0, 2000);
         if (copied)
@@ -756,7 +756,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_LobFree(lob));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop directory TEST_LOB_DIR"));
+        ExecDML(OCI_TEXT("drop directory TEST_LOB_DIR"));
     }
 
     INSTANTIATE_TEST_CASE_P(TestLob, TestLob, ::testing::ValuesIn(LobTypes));
@@ -776,7 +776,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
-        const auto text = OTEXT("abc");
+        const auto text = OCI_TEXT("abc");
 
         ASSERT_EQ(OCI_9_2, OCI_ConnectionGetVersion(conn));
 
@@ -803,11 +803,11 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
-        const auto text = OTEXT("abc");
+        const auto text = OCI_TEXT("abc");
 
         OCI_UInt32 cc = 3, bc = 0;
         ASSERT_TRUE(OCI_LobWrite(lob, (void*)text, &cc, &bc));
-        EXPECT_EQ(3u * static_cast<OCI_UInt32>(sizeof(otext)), bc);
+        EXPECT_EQ(3u * static_cast<OCI_UInt32>(sizeof(OCI_Char)), bc);
         ASSERT_EQ((OCI_UInt64)3, OCI_LobGetLength(lob));
 
         ASSERT_TRUE(OCI_LobFree(lob));
@@ -822,9 +822,9 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
-        const auto text = OTEXT("abc");
+        const auto text = OCI_TEXT("abc");
 
-        OCI_UInt32 cc = 0, bc = 3u * static_cast<OCI_UInt32>(sizeof(otext));
+        OCI_UInt32 cc = 0, bc = 3u * static_cast<OCI_UInt32>(sizeof(OCI_Char));
         ASSERT_TRUE(OCI_LobWrite(lob, (void*)text, &cc, &bc));
         EXPECT_EQ(3u, cc);
         ASSERT_EQ((OCI_UInt64)3, OCI_LobGetLength(lob));
@@ -845,7 +845,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
-        const auto text = OTEXT("abc");
+        const auto text = OCI_TEXT("abc");
 
         ASSERT_EQ(OCI_9_2, OCI_ConnectionGetVersion(conn));
 
@@ -866,7 +866,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
-        const auto text = OTEXT("abcd");
+        const auto text = OCI_TEXT("abcd");
 
         OCI_UInt32 cc = 4, bc = 0;
         ASSERT_TRUE(OCI_LobWrite(lob, (void*)text, &cc, &bc));
@@ -911,7 +911,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
-        const auto text = OTEXT("abcd");
+        const auto text = OCI_TEXT("abcd");
 
         OCI_UInt32 cc = 4, bc = 0;
         ASSERT_TRUE(OCI_LobWrite(lob, (void*)text, &cc, &bc));

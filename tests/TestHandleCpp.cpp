@@ -39,7 +39,7 @@ namespace TestCppApi
 
         {
             Statement stmt(con);
-            stmt.Execute(OTEXT("SELECT 1 FROM dual"));
+            stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
             rs = stmt.GetResultset();
             ASSERT_FALSE(rs.IsNull());
         }
@@ -56,7 +56,7 @@ namespace TestCppApi
         {
             Connection con(env, DBS, USR, PWD);
             stmt = Statement(con);
-            stmt.Execute(OTEXT("SELECT 1 FROM dual"));
+            stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
             rs = stmt.GetResultset();
             ASSERT_FALSE(stmt.IsNull());
             ASSERT_FALSE(rs.IsNull());
@@ -76,7 +76,7 @@ namespace TestCppApi
             Environment env(Environment::Default | Environment::Threaded);
             con = Connection(env, DBS, USR, PWD);
             stmt = Statement(con);
-            stmt.Execute(OTEXT("SELECT 1 FROM dual"));
+            stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
             rs = stmt.GetResultset();
             ASSERT_FALSE(rs.IsNull());
         }
@@ -173,8 +173,8 @@ namespace TestCppApi
         Object obj;
 
         {
-            ExecDML(OTEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
-            TypeInfo ti(con, OTEXT("TestHandleTypeCpp"), TypeInfo::Type);
+            ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
+            TypeInfo ti(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
             ASSERT_FALSE(obj.IsNull());
         }
@@ -182,7 +182,7 @@ namespace TestCppApi
         /* objects are owned by the connection, not by the type info */
         ASSERT_FALSE(obj.IsNull());
 
-        ExecDML(OTEXT("drop type TestHandleTypeCpp force"));
+        ExecDML(OCI_TEXT("drop type TestHandleTypeCpp force"));
     }
 
     TEST(TestHandle, ConnectionDestroyed_FreesObject)
@@ -192,14 +192,14 @@ namespace TestCppApi
 
         {
             Connection con(env, DBS, USR, PWD);
-            ExecDML(OTEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
-            TypeInfo ti(con, OTEXT("TestHandleTypeCpp"), TypeInfo::Type);
+            ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
+            TypeInfo ti(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
             ASSERT_FALSE(obj.IsNull());
         }
 
         ASSERT_TRUE(obj.IsNull());
-        ExecDML(OTEXT("drop type TestHandleTypeCpp force"));
+        ExecDML(OCI_TEXT("drop type TestHandleTypeCpp force"));
     }
 
     TEST(TestHandle, ConnectionDestroyed_FreesCollection)
@@ -209,7 +209,7 @@ namespace TestCppApi
 
         {
             Connection con(env, DBS, USR, PWD);
-            TypeInfo ti(con, OTEXT("SYS.ODCIVARCHAR2LIST"), TypeInfo::Type);
+            TypeInfo ti(con, OCI_TEXT("SYS.ODCIVARCHAR2LIST"), TypeInfo::Type);
             coll = Collection<String>(ti);
             ASSERT_FALSE(coll.IsNull());
         }
@@ -225,8 +225,8 @@ namespace TestCppApi
 
         {
             Connection con(env, DBS, USR, PWD);
-            ExecDML(OTEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
-            ti = TypeInfo(con, OTEXT("TestHandleTypeCpp"), TypeInfo::Type);
+            ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
+            ti = TypeInfo(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
             ASSERT_FALSE(ti.IsNull());
             ASSERT_FALSE(obj.IsNull());
@@ -234,7 +234,7 @@ namespace TestCppApi
 
         ASSERT_TRUE(ti.IsNull());
         ASSERT_TRUE(obj.IsNull());
-        ExecDML(OTEXT("drop type TestHandleTypeCpp force"));
+        ExecDML(OCI_TEXT("drop type TestHandleTypeCpp force"));
     }
 
     /* C2/C3-class coverage: user-data round-trip on the C++ layer and

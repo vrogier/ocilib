@@ -14,7 +14,7 @@ direct path, and administer the instance.
 
 A CSV importer for `employees` with two engines:
 
-1. `--mode=array` — parse CSV into `OCI_Int32`/otext/`OCI_Double` arrays,
+1. `--mode=array` — parse CSV into `OCI_Int32`/OCI_Char/`OCI_Double` arrays,
    `OCI_StatementBind*Array`, `BindArraySetSize`, one `Execute`, one `Commit`.
 2. `--mode=dirpath` — `TypeInfoGet(employees)` → `DirPathCreate` → `SetColumn` per
    column → `Prepare` → `SetEntry` loop → `Convert`/`Load` → `Finish`.

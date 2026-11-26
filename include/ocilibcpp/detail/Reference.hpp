@@ -99,7 +99,7 @@ namespace ocilib
 
             result.resize(static_cast<Size>(size));
 
-            core::Check(OCI_ReferenceToText(*this, size, const_cast<otext*>(result.data())));
+            core::Check(OCI_ReferenceToText(*this, size, const_cast<OCI_Char*>(result.data())));
 
             return result;
         }

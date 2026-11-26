@@ -52,14 +52,14 @@ namespace ocilib
  * @typedef ocilib::String
  *
  * @brief
- * string class wrapping the OCILIB otext * type and OTEXT() macros ( see @ref OcilibCApiSupportedCharsets )
+ * string class wrapping the OCILIB OCI_Char * type and OCI_TEXT() macros ( see @ref OcilibCApiSupportedCharsets )
  *
  * @note
  * - for MBCS builds, String is equivalent to std::string
  * - for wide builds, String is equivalent to std::wstring
  *
  */
-    typedef std::basic_string<otext, std::char_traits<otext>, std::allocator<otext> > String;
+    typedef std::basic_string<OCI_Char, std::char_traits<OCI_Char>, std::allocator<OCI_Char> > String;
 
 /**
  * @typedef ocilib::ostring
@@ -72,11 +72,11 @@ namespace ocilib
 /**
  * @typedef ocilib::StringView
  * @brief
- * A non-owning reference to a sequence of otext characters (std::basic_string_view<otext>)
- * Accepts String, const otext*, string literals and spans without allocation
+ * A non-owning reference to a sequence of OCI_Char characters (std::basic_string_view<OCI_Char>)
+ * Accepts String, const OCI_Char*, string literals and spans without allocation
  *
  */
-    typedef std::basic_string_view<otext> StringView;
+    typedef std::basic_string_view<OCI_Char> StringView;
 
 /**
  * @typedef ocilib::AnyPointer

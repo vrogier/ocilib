@@ -43,8 +43,8 @@ while (OCI_ResultsetFetchNext(rs))
     printf("%6d %-12s %8.2f\n",
            OCI_ResultsetGetInt32(rs, 0),                          /* by index    */
            OCI_ResultsetGetString(rs, 1),
-           OCI_ResultsetGetDouble(rs, OCI_ResultsetGetColumnIndex(rs, OTEXT("sal"))));
-    /* or directly: OCI_ResultsetGetDoubleByName(rs, OTEXT("sal")) */
+           OCI_ResultsetGetDouble(rs, OCI_ResultsetGetColumnIndex(rs, OCI_TEXT("sal"))));
+    /* or directly: OCI_ResultsetGetDoubleByName(rs, OCI_TEXT("sal")) */
 }
 ```
 
@@ -104,7 +104,7 @@ The fetch loop is muscle memory in OCILIB — it never changes shape:
     `GetString` works on *any* column — it converts — so when you're unsure
     of the SQL type, text is the safe read; by-name getters are slower than
     by-index but self-documenting; and the biggest beginner bug is storing
-    the `otext*` past the next fetch — the row buffer is reused, copy if you
+    the `OCI_Char*` past the next fetch — the row buffer is reused, copy if you
     need it.
 
 ## Try it yourself

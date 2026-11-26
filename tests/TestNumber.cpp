@@ -201,7 +201,7 @@ namespace TestCApi
         const auto number = OCI_NumberCreate(env);
         OCI_Int32 value_test = 123456789, value_out = 0;
 
-        ASSERT_TRUE(OCI_NumberFromText(number, OTEXT("123456789"), OCI_STRING_FORMAT_NUM));
+        ASSERT_TRUE(OCI_NumberFromText(number, OCI_TEXT("123456789"), OCI_STRING_FORMAT_NUM));
         ASSERT_TRUE(OCI_NumberGetValue(number, OCI_NUM_INT32, &value_out));
 
         ASSERT_EQ(value_test, value_out);
@@ -212,7 +212,7 @@ namespace TestCApi
 
     TEST(TestNumber, ToTextWithDefaultFormat_FormatsInteger)
     {
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         OCI_Int32 value_test = 123456789;
 
         auto env = GetEnvironment(nullptr);
@@ -224,7 +224,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_NumberSetValue(number, OCI_NUM_INT32, &value_test));
         ASSERT_TRUE(OCI_NumberToText(number, OCI_STRING_FORMAT_NUM, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("123456789")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("123456789")), String(buffer));
 
         ASSERT_TRUE(OCI_NumberFree(number));
 
@@ -232,7 +232,7 @@ namespace TestCApi
 
     TEST(TestNumber, ToTextWithNullFormat_UsesDefaultFormat)
     {
-        otext buffer[OCI_SIZE_BUFFER] = {};
+        OCI_Char buffer[OCI_SIZE_BUFFER] = {};
         OCI_Int32 value_test = 123456789;
 
         auto env = GetEnvironment(nullptr);
@@ -244,7 +244,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_NumberSetValue(number, OCI_NUM_INT32, &value_test));
         ASSERT_TRUE(OCI_NumberToText(number, nullptr, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("123456789")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("123456789")), String(buffer));
 
         ASSERT_TRUE(OCI_NumberFree(number));
 
@@ -258,7 +258,7 @@ namespace TestCApi
 
         const auto number = OCI_NumberCreate(env);
 
-        ASSERT_TRUE(OCI_NumberFromText(number, OTEXT("123456789"), nullptr));
+        ASSERT_TRUE(OCI_NumberFromText(number, OCI_TEXT("123456789"), nullptr));
 
         OCI_Int32 value_out = 0;
         ASSERT_TRUE(OCI_NumberGetValue(number, OCI_NUM_INT32, &value_out));
@@ -515,7 +515,7 @@ namespace TestCApi
 
     TEST(TestNumber, FromTextWithPositiveInfinity_RoundTripsText)
     {
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
         auto env = GetEnvironment(nullptr);
 
@@ -523,10 +523,10 @@ namespace TestCApi
 
         const auto number = OCI_NumberCreate(env);
 
-        ASSERT_TRUE(OCI_NumberFromText(number, OTEXT("~"), OCI_STRING_FORMAT_NUM));
+        ASSERT_TRUE(OCI_NumberFromText(number, OCI_TEXT("~"), OCI_STRING_FORMAT_NUM));
         ASSERT_TRUE(OCI_NumberToText(number, OCI_STRING_FORMAT_NUM, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("~")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("~")), String(buffer));
 
         ASSERT_TRUE(OCI_NumberFree(number));
 
@@ -534,7 +534,7 @@ namespace TestCApi
 
     TEST(TestNumber, FromTextWithNegativeInfinity_RoundTripsText)
     {
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
         auto env = GetEnvironment(nullptr);
 
@@ -542,10 +542,10 @@ namespace TestCApi
 
         const auto number = OCI_NumberCreate(env);
 
-        ASSERT_TRUE(OCI_NumberFromText(number, OTEXT("-~"), OCI_STRING_FORMAT_NUM));
+        ASSERT_TRUE(OCI_NumberFromText(number, OCI_TEXT("-~"), OCI_STRING_FORMAT_NUM));
         ASSERT_TRUE(OCI_NumberToText(number, OCI_STRING_FORMAT_NUM, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("-~")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("-~")), String(buffer));
 
         ASSERT_TRUE(OCI_NumberFree(number));
 
@@ -559,10 +559,10 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_NUMERIC, OTEXT("999999")));
-        const otext* fmt = OCI_EnvironmentGetFormat(env, OCI_FMT_NUMERIC);
+        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_NUMERIC, OCI_TEXT("999999")));
+        const OCI_Char* fmt = OCI_EnvironmentGetFormat(env, OCI_FMT_NUMERIC);
         ASSERT_NE(nullptr, fmt);
-        ASSERT_EQ(String(OTEXT("999999")), String(fmt));
+        ASSERT_EQ(String(OCI_TEXT("999999")), String(fmt));
 
         auto num = OCI_NumberCreate(env);
         ASSERT_NE(nullptr, num);
@@ -570,17 +570,17 @@ namespace TestCApi
         OCI_Int32 value = 12345;
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &value));
 
-        otext buffer[64];
-        ASSERT_TRUE(OCI_NumberToText(num, OTEXT("999999"), 64, buffer));
-        const otext* trimmed = buffer;
-        while (*trimmed == OTEXT(' ')) ++trimmed;
-        ASSERT_EQ(String(OTEXT("12345")), String(trimmed));
+        OCI_Char buffer[64];
+        ASSERT_TRUE(OCI_NumberToText(num, OCI_TEXT("999999"), 64, buffer));
+        const OCI_Char* trimmed = buffer;
+        while (*trimmed == OCI_TEXT(' ')) ++trimmed;
+        ASSERT_EQ(String(OCI_TEXT("12345")), String(trimmed));
 
-        ASSERT_TRUE(OCI_NumberFromText(num, OTEXT("42"), OTEXT("99")));
-        ASSERT_TRUE(OCI_NumberToText(num, OTEXT("999"), 64, buffer));
+        ASSERT_TRUE(OCI_NumberFromText(num, OCI_TEXT("42"), OCI_TEXT("99")));
+        ASSERT_TRUE(OCI_NumberToText(num, OCI_TEXT("999"), 64, buffer));
         trimmed = buffer;
-        while (*trimmed == OTEXT(' ')) ++trimmed;
-        ASSERT_EQ(String(OTEXT("42")), String(trimmed));
+        while (*trimmed == OCI_TEXT(' ')) ++trimmed;
+        ASSERT_EQ(String(OCI_TEXT("42")), String(trimmed));
 
         ASSERT_TRUE(OCI_NumberFree(num));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -595,13 +595,13 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create table testnumcvt (n number, bf binary_float, bd binary_double, t varchar2(30))"));
-            ExecDML(OTEXT("insert into testnumcvt values (42, 2.5, 7.25, '17')"));
+            ExecDML(OCI_TEXT("create table testnumcvt (n number, bf binary_float, bd binary_double, t varchar2(30))"));
+            ExecDML(OCI_TEXT("insert into testnumcvt values (42, 2.5, 7.25, '17')"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table testnumcvt"));
+            ExecDML(OCI_TEXT("drop table testnumcvt"));
         }
 
         void SetUp() override
@@ -615,7 +615,7 @@ namespace TestCApi
             stmt = OCI_StatementCreate(conn);
             ASSERT_NE(nullptr, stmt);
 
-            ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select n, bf, bd, t from testnumcvt")));
+            ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select n, bf, bd, t from testnumcvt")));
 
             rs = OCI_StatementGetResultset(stmt);
             ASSERT_NE(nullptr, rs);
@@ -723,13 +723,13 @@ namespace TestCApi
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &val));
 
         /* OcilibNumberToText / OcilibNumberGetContent via public text roundtrip */
-        otext buf[64] = { 0 };
-        ASSERT_TRUE(OCI_NumberToText(num, OTEXT("999"), (OCI_Int32)(sizeof(buf) / sizeof(otext)), buf));
+        OCI_Char buf[64] = { 0 };
+        ASSERT_TRUE(OCI_NumberToText(num, OCI_TEXT("999"), (OCI_Int32)(sizeof(buf) / sizeof(OCI_Char)), buf));
         ASSERT_NE(0u, (OCI_UInt32)ostrlen(buf));
 
         const auto num2 = OCI_NumberCreate(env);
         ASSERT_NE(nullptr, num2);
-        ASSERT_TRUE(OCI_NumberFromText(num2, OTEXT("42"), nullptr));
+        ASSERT_TRUE(OCI_NumberFromText(num2, OCI_TEXT("42"), nullptr));
         ASSERT_NE(nullptr, OCI_NumberGetContent(num2));
 
         int32_t val2 = 0;
@@ -798,14 +798,14 @@ namespace TestCApi
             { "NumberCreate", [] { return nullptr == OCI_NumberCreate(nullptr); } },
             { "NumberDivide", [] { return !OCI_NumberDivide(nullptr, 1, NullArgBuffer()); } },
             { "NumberFree", [] { return !OCI_NumberFree(nullptr); } },
-            { "NumberFromText", [] { return !OCI_NumberFromText(nullptr, OTEXT("x"), OTEXT("x")); } },
+            { "NumberFromText", [] { return !OCI_NumberFromText(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
             { "NumberGetContent", [] { return nullptr == OCI_NumberGetContent(nullptr); } },
             { "NumberGetValue", [] { return !OCI_NumberGetValue(nullptr, 1, NullArgBuffer()); } },
             { "NumberMultiply", [] { return !OCI_NumberMultiply(nullptr, 1, NullArgBuffer()); } },
             { "NumberSetContent", [] { return !OCI_NumberSetContent(nullptr, NullArgRaw()); } },
             { "NumberSetValue", [] { return !OCI_NumberSetValue(nullptr, 1, NullArgBuffer()); } },
             { "NumberSub", [] { return !OCI_NumberSub(nullptr, 1, NullArgBuffer()); } },
-            { "NumberToText", [] { return !OCI_NumberToText(nullptr, OTEXT("x"), 1, NullArgText()); } },
+            { "NumberToText", [] { return !OCI_NumberToText(nullptr, OCI_TEXT("x"), 1, NullArgText()); } },
         }));
 
 }

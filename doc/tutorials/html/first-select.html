@@ -181,7 +181,7 @@ reading nullable columns, or you'll dereference borrowed NULL; and always
 check <code>FetchNext</code> — an empty resultset exits the loop silently.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
-<li>Replace index <code>2</code> by the column name: <code>OCI_ResultsetGetString(rs, OTEXT("ename"))</code> —
+<li>Replace index <code>2</code> by the column name: <code>OCI_ResultsetGetString(rs, OCI_TEXT("ename"))</code> —
    getters accept names too (<code>rs.Get&lt;String&gt;("ename")</code> in C++).</li>
 <li>Add <code>dname</code> via <code>join departments d using (deptno)</code> and print it.</li>
 <li>Print <code>OCI_ResultsetGetColumnCount(rs)</code> and loop columns generically by index.</li>

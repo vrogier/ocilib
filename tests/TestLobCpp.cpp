@@ -59,7 +59,7 @@ namespace TestCppApi
         ASSERT_TRUE(lob.IsTemporary());
         ASSERT_FALSE(lob.IsRemote());
 
-        String content = OTEXT("abc");
+        String content = OCI_TEXT("abc");
         ASSERT_EQ(static_cast<OCI_UInt32>(content.size()), lob.Write(content));
         ASSERT_EQ(content.size(), lob.GetLength());
         ASSERT_GT(lob.GetMaxSize(), 0u);

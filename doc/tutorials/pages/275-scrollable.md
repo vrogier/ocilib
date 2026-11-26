@@ -22,7 +22,7 @@ server to keep the whole result addressable:
 :::sample
 ```c
 OCI_StatementSetFetchMode(st, OCI_SFM_SCROLLABLE);
-OCI_StatementExecute(st, OTEXT("select empno, ename from employees order by empno"));
+OCI_StatementExecute(st, OCI_TEXT("select empno, ename from employees order by empno"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 ```
 

@@ -117,7 +117,7 @@ extern "C" {
 /* Meta string version of Oracle shared lib */
 
 #define OCI_DL_GET(s) OCI_DL_CVT(s)
-#define OCI_DL_CVT(s) OTEXT(# s)
+#define OCI_DL_CVT(s) OCI_TEXT(# s)
 #define OCI_DL_NAME   OCI_DL_GET(OCI_DL)
 
 /* symbol list */

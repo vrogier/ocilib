@@ -30,10 +30,10 @@ query modifiers:
 ```c
 OCI_SodaDatabase *sdb = OCI_SodaDatabaseCreate(cn);                    /* SODA session    */
 OCI_SodaCollection *coll = OCI_SodaDatabaseCreateCollection(sdb,
-                       OTEXT("soda_employees"), NULL);     /* metadata = NULL */
+                       OCI_TEXT("soda_employees"), NULL);     /* metadata = NULL */
 
 OCI_SodaDocument *doc = OCI_SodaDocumentCreateFromText(
-    sdb, OTEXT("{\"name\":\"Fred\",\"age\":42}"), 0, NULL);/* content, len, key */
+    sdb, OCI_TEXT("{\"name\":\"Fred\",\"age\":42}"), 0, NULL);/* content, len, key */
 OCI_SodaCollectionInsertDocument(coll, doc);
 
 printf("key=%s version=%s created=%s\n",
@@ -90,7 +90,7 @@ for (auto &&doc : coll.Find())              /* cursor → range-for, RAII   */
 :::sample
 ```c
 OCI_SodaOptions *opt = OCI_SodaOptionsCreate(sdb);
-OCI_SodaOptionsSetFilter(opt, OTEXT("{\"name\":\"Jane\"}"));     /* QBE filter */
+OCI_SodaOptionsSetFilter(opt, OCI_TEXT("{\"name\":\"Jane\"}"));     /* QBE filter */
 OCI_SodaDocument *jane = OCI_SodaCollectionFindOne(coll, opt);
 OCI_UInt64 n = OCI_SodaCollectionDocumentCount(coll, opt);
 OCI_SodaOptionsFree(opt);

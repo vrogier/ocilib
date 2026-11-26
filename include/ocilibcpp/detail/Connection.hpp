@@ -189,7 +189,7 @@ namespace ocilib
 
     inline bool Connection::GetServerOutput(String &line) const
     {
-        const otext * str = core::Check(OCI_ConnectionGetServerOutput(*this));
+        const OCI_Char * str = core::Check(OCI_ConnectionGetServerOutput(*this));
 
         line = core::MakeString(str);
 
@@ -198,7 +198,7 @@ namespace ocilib
 
     inline void Connection::GetServerOutput(std::vector<String> &lines) const
     {
-        const otext * str = core::Check(OCI_ConnectionGetServerOutput(*this));
+        const OCI_Char * str = core::Check(OCI_ConnectionGetServerOutput(*this));
 
         while (str)
         {
@@ -279,7 +279,7 @@ namespace ocilib
 
     inline void Connection::SetTAFHandler(TAFHandlerProc handler)
     {
-        core::Check(OCI_ConnectionSetTAFHandler(*this, static_cast<POCI_TAF_HANDLER>(handler != nullptr ? Environment::TAFHandler : nullptr)));
+        core::Check(OCI_ConnectionSetTAFHandler(*this, static_cast<OCI_TAFHandler>(handler != nullptr ? Environment::TAFHandler : nullptr)));
 
         Environment* env = Environment::GetInstance(GetEnvironment());
         if (env)

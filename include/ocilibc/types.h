@@ -573,7 +573,7 @@ typedef struct OCI_Dequeue OCI_Dequeue;
 typedef struct OCI_Enqueue OCI_Enqueue;
 
 /**
- * @var POCI_ERROR
+ * @var OCI_ErrorHandler
  *
  * @brief
  * Error procedure prototype
@@ -582,13 +582,13 @@ typedef struct OCI_Enqueue OCI_Enqueue;
  *
  */
 
-typedef void (*POCI_ERROR)
+typedef void (*OCI_ErrorHandler)
 (
     OCI_Error *err
 );
 
 /**
- * @var POCI_NOTIFY
+ * @var OCI_NotifyHandler
  *
  * @brief
  * Database Change Notification User callback prototype.
@@ -597,13 +597,13 @@ typedef void (*POCI_ERROR)
  *
  */
 
-typedef void (*POCI_NOTIFY)
+typedef void (*OCI_NotifyHandler)
 (
     OCI_Event *event
 );
 
 /**
- * @var POCI_NOTIFY_AQ
+ * @var OCI_AQNotifyHandler
  *
  * @brief
  * AQ notification callback prototype.
@@ -612,7 +612,7 @@ typedef void (*POCI_NOTIFY)
  *
  */
 
-typedef void (*POCI_NOTIFY_AQ)
+typedef void (*OCI_AQNotifyHandler)
 (
     OCI_Dequeue *dequeue
 );
@@ -724,7 +724,7 @@ typedef OCI_UInt32 OCI_ErrorCode;             /* error code in the category's na
                                                * (OCI/OCILIB/JZN) */
 
 /**
- * @var POCI_TAF_HANDLER
+ * @var OCI_TAFHandler
  *
  * @brief
  * Failover Notification User callback prototype.
@@ -754,7 +754,7 @@ typedef OCI_UInt32 OCI_ErrorCode;             /* error code in the category's na
  *
  */
 
-typedef OCI_FailoverCode (*POCI_TAF_HANDLER)
+typedef OCI_FailoverCode (*OCI_TAFHandler)
 (
     OCI_Connection   *con,
     OCI_FailoverType  type,
@@ -762,7 +762,7 @@ typedef OCI_FailoverCode (*POCI_TAF_HANDLER)
 );
 
 /**
- * @var POCI_HA_HANDLER
+ * @var OCI_HAHandler
  *
  * @brief
  * HA (High Availability) events Notification User callback prototype.
@@ -792,7 +792,7 @@ typedef OCI_FailoverCode (*POCI_TAF_HANDLER)
  *
  */
 
-typedef void (*POCI_HA_HANDLER)
+typedef void (*OCI_HAHandler)
 (
     OCI_Connection   *con,
     OCI_HAEventSource source,
@@ -842,7 +842,7 @@ typedef union OCI_Variant
     OCI_Int32 * p_int;
     OCI_Float * p_float;
     OCI_Double *p_double;
-    otext     * p_text;
+    OCI_Char     * p_text;
 
     /* ocilib object types */
     OCI_Date       * p_date;
@@ -885,7 +885,7 @@ typedef struct OCI_HashValue
 
 typedef struct OCI_HashEntry
 {
-    otext               * key;
+    OCI_Char               * key;
     struct OCI_HashValue *values;
     struct OCI_HashEntry *next;
 } OCI_HashEntry;

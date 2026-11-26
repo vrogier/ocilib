@@ -26,36 +26,36 @@
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueCreate
 (
     OCI_Connection *con,
-    const otext    *queue_name,
-    const otext    *queue_table,
+    const OCI_Char    *queue_name,
+    const OCI_Char    *queue_table,
     OCI_QueueType   queue_type,
     OCI_UInt32      max_retries,
     OCI_UInt32      retry_delay,
     OCI_UInt32      retention_time,
     OCI_Boolean     dependency_tracking,
-    const otext    *comment
+    const OCI_Char    *comment
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueAlter
 (
     OCI_Connection *con,
-    const otext    *queue_name,
+    const OCI_Char    *queue_name,
     OCI_UInt32      max_retries,
     OCI_UInt32      retry_delay,
     OCI_UInt32      retention_time,
-    const otext    *comment
+    const OCI_Char    *comment
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueDrop
 (
     OCI_Connection *con,
-    const otext    *queue_name
+    const OCI_Char    *queue_name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueStart
 (
     OCI_Connection *con,
-    const otext    *queue_name,
+    const OCI_Char    *queue_name,
     OCI_Boolean     enqueue,
     OCI_Boolean     dequeue
 );
@@ -63,7 +63,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibQueueStart
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueStop
 (
     OCI_Connection *con,
-    const otext    *queue_name,
+    const OCI_Char    *queue_name,
     OCI_Boolean     enqueue,
     OCI_Boolean     dequeue,
     OCI_Boolean     wait
@@ -72,23 +72,23 @@ OCI_SYM_LOCAL OCI_Boolean OcilibQueueStop
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueTableCreate
 (
     OCI_Connection   *con,
-    const otext      *queue_table,
-    const otext      *queue_payload_type,
-    const otext      *storage_clause,
-    const otext      *sort_list,
+    const OCI_Char      *queue_table,
+    const OCI_Char      *queue_payload_type,
+    const OCI_Char      *storage_clause,
+    const OCI_Char      *sort_list,
     OCI_Boolean       multiple_consumers,
     OCI_QueueGrouping message_grouping,
-    const otext      *comment,
+    const OCI_Char      *comment,
     OCI_UInt32        primary_instance,
     OCI_UInt32        secondary_instance,
-    const otext      *compatible
+    const OCI_Char      *compatible
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueTableAlter
 (
     OCI_Connection *con,
-    const otext    *queue_table,
-    const otext    *comment,
+    const OCI_Char    *queue_table,
+    const OCI_Char    *comment,
     OCI_UInt32      primary_instance,
     OCI_UInt32      secondary_instance
 );
@@ -96,15 +96,15 @@ OCI_SYM_LOCAL OCI_Boolean OcilibQueueTableAlter
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueTableDrop
 (
     OCI_Connection *con,
-    const otext    *queue_table,
+    const OCI_Char    *queue_table,
     OCI_Boolean     force
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueTablePurge
 (
     OCI_Connection    *con,
-    const otext       *queue_table,
-    const otext       *purge_condition,
+    const OCI_Char       *queue_table,
+    const OCI_Char       *purge_condition,
     OCI_Boolean        block,
     OCI_QueuePurgeMode delivery_mode
 );
@@ -112,8 +112,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibQueueTablePurge
 OCI_SYM_LOCAL OCI_Boolean OcilibQueueTableMigrate
 (
     OCI_Connection *con,
-    const otext    *queue_table,
-    const otext    *compatible
+    const OCI_Char    *queue_table,
+    const OCI_Char    *compatible
 );
 
 #endif /* OCILIB_QUEUE_H_INCLUDED */

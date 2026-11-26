@@ -36,12 +36,12 @@ namespace TestCApi
     public:
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create type TestEnqOpsPayloadType as object(title varchar2(50), content varchar2(100))"));
+            ExecDML(OCI_TEXT("create type TestEnqOpsPayloadType as object(title varchar2(50), content varchar2(100))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop type TestEnqOpsPayloadType"));
+            ExecDML(OCI_TEXT("drop type TestEnqOpsPayloadType"));
         }
 
     protected:
@@ -50,18 +50,18 @@ namespace TestCApi
             conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
             ASSERT_NE(nullptr, conn);
 
-            OCI_QueueStop(conn, OTEXT("TestEnqOpsQueue"), TRUE, TRUE, FALSE);
-            OCI_QueueDrop(conn, OTEXT("TestEnqOpsQueue"));
-            OCI_QueueTableDrop(conn, OTEXT("TestEnqOpsTable"), TRUE);
+            OCI_QueueStop(conn, OCI_TEXT("TestEnqOpsQueue"), TRUE, TRUE, FALSE);
+            OCI_QueueDrop(conn, OCI_TEXT("TestEnqOpsQueue"));
+            OCI_QueueTableDrop(conn, OCI_TEXT("TestEnqOpsTable"), TRUE);
 
-            ASSERT_TRUE(OCI_QueueTableCreate(conn, OTEXT("TestEnqOpsTable"), OTEXT("TestEnqOpsPayloadType"),
+            ASSERT_TRUE(OCI_QueueTableCreate(conn, OCI_TEXT("TestEnqOpsTable"), OCI_TEXT("TestEnqOpsPayloadType"),
                                              NULL, NULL, FALSE, OCI_AGM_NONE, NULL, 0, 0, NULL));
-            ASSERT_TRUE(OCI_QueueCreate(conn, OTEXT("TestEnqOpsQueue"), OTEXT("TestEnqOpsTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
-            ASSERT_TRUE(OCI_QueueStart(conn, OTEXT("TestEnqOpsQueue"), TRUE, TRUE));
+            ASSERT_TRUE(OCI_QueueCreate(conn, OCI_TEXT("TestEnqOpsQueue"), OCI_TEXT("TestEnqOpsTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
+            ASSERT_TRUE(OCI_QueueStart(conn, OCI_TEXT("TestEnqOpsQueue"), TRUE, TRUE));
 
-            inf = OCI_TypeInfoGet(conn, OTEXT("TestEnqOpsPayloadType"), OCI_TIF_TYPE);
+            inf = OCI_TypeInfoGet(conn, OCI_TEXT("TestEnqOpsPayloadType"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, inf);
-            enq = OCI_EnqueueCreate(inf, OTEXT("TestEnqOpsQueue"));
+            enq = OCI_EnqueueCreate(inf, OCI_TEXT("TestEnqOpsQueue"));
             ASSERT_NE(nullptr, enq);
         }
 
@@ -70,9 +70,9 @@ namespace TestCApi
             if (enq) OCI_EnqueueFree(enq);
             if (conn)
             {
-                OCI_QueueStop(conn, OTEXT("TestEnqOpsQueue"), TRUE, TRUE, FALSE);
-                OCI_QueueDrop(conn, OTEXT("TestEnqOpsQueue"));
-                OCI_QueueTableDrop(conn, OTEXT("TestEnqOpsTable"), TRUE);
+                OCI_QueueStop(conn, OCI_TEXT("TestEnqOpsQueue"), TRUE, TRUE, FALSE);
+                OCI_QueueDrop(conn, OCI_TEXT("TestEnqOpsQueue"));
+                OCI_QueueTableDrop(conn, OCI_TEXT("TestEnqOpsTable"), TRUE);
                 OCI_ConnectionFree(conn);
             }
         }
@@ -107,8 +107,8 @@ namespace TestCApi
         ASSERT_NE(nullptr, msg);
         const auto obj = OCI_ObjectCreate(inf);
         ASSERT_NE(nullptr, obj);
-        ASSERT_TRUE(OCI_ObjectSetString(obj, OTEXT("title"), OTEXT("Enqueue test")));
-        ASSERT_TRUE(OCI_ObjectSetString(obj, OTEXT("content"), OTEXT("hello")));
+        ASSERT_TRUE(OCI_ObjectSetString(obj, OCI_TEXT("title"), OCI_TEXT("Enqueue test")));
+        ASSERT_TRUE(OCI_ObjectSetString(obj, OCI_TEXT("content"), OCI_TEXT("hello")));
         ASSERT_TRUE(OCI_MessageSetObject(msg, obj));
 
         ASSERT_TRUE(OCI_EnqueuePut(enq, msg));
@@ -127,12 +127,12 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create type TestEnqRelPayloadType as object(title varchar2(50))"));
+            ExecDML(OCI_TEXT("create type TestEnqRelPayloadType as object(title varchar2(50))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop type TestEnqRelPayloadType"));
+            ExecDML(OCI_TEXT("drop type TestEnqRelPayloadType"));
         }
 
         void SetUp() override
@@ -144,29 +144,29 @@ namespace TestCApi
             ASSERT_NE(nullptr, conn);
 
             // no check - for cleanup
-            OCI_QueueStop(conn, OTEXT("TestEnqRelQueue"), TRUE, TRUE, FALSE);
-            OCI_QueueDrop(conn, OTEXT("TestEnqRelQueue"));
-            OCI_QueueTableDrop(conn, OTEXT("TestEnqRelTable"), TRUE);
+            OCI_QueueStop(conn, OCI_TEXT("TestEnqRelQueue"), TRUE, TRUE, FALSE);
+            OCI_QueueDrop(conn, OCI_TEXT("TestEnqRelQueue"));
+            OCI_QueueTableDrop(conn, OCI_TEXT("TestEnqRelTable"), TRUE);
             // end no check
 
-            ASSERT_TRUE(OCI_QueueTableCreate(conn, OTEXT("TestEnqRelTable"), OTEXT("TestEnqRelPayloadType"),
+            ASSERT_TRUE(OCI_QueueTableCreate(conn, OCI_TEXT("TestEnqRelTable"), OCI_TEXT("TestEnqRelPayloadType"),
                                              NULL, NULL, FALSE, OCI_AGM_NONE, NULL, 0, 0, NULL));
-            ASSERT_TRUE(OCI_QueueCreate(conn, OTEXT("TestEnqRelQueue"), OTEXT("TestEnqRelTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
-            ASSERT_TRUE(OCI_QueueStart(conn, OTEXT("TestEnqRelQueue"), TRUE, TRUE));
+            ASSERT_TRUE(OCI_QueueCreate(conn, OCI_TEXT("TestEnqRelQueue"), OCI_TEXT("TestEnqRelTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
+            ASSERT_TRUE(OCI_QueueStart(conn, OCI_TEXT("TestEnqRelQueue"), TRUE, TRUE));
 
-            inf = OCI_TypeInfoGet(conn, OTEXT("TestEnqRelPayloadType"), OCI_TIF_TYPE);
+            inf = OCI_TypeInfoGet(conn, OCI_TEXT("TestEnqRelPayloadType"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, inf);
 
-            enq = OCI_EnqueueCreate(inf, OTEXT("TestEnqRelQueue"));
+            enq = OCI_EnqueueCreate(inf, OCI_TEXT("TestEnqRelQueue"));
             ASSERT_NE(nullptr, enq);
         }
 
         void TearDown() override
         {
             OCI_EnqueueFree(enq);
-            OCI_QueueStop(conn, OTEXT("TestEnqRelQueue"), TRUE, TRUE, FALSE);
-            OCI_QueueDrop(conn, OTEXT("TestEnqRelQueue"));
-            OCI_QueueTableDrop(conn, OTEXT("TestEnqRelTable"), TRUE);
+            OCI_QueueStop(conn, OCI_TEXT("TestEnqRelQueue"), TRUE, TRUE, FALSE);
+            OCI_QueueDrop(conn, OCI_TEXT("TestEnqRelQueue"));
+            OCI_QueueTableDrop(conn, OCI_TEXT("TestEnqRelTable"), TRUE);
             OCI_ConnectionFree(conn);
         }
 
@@ -177,7 +177,7 @@ namespace TestCApi
 
             const auto obj = OCI_ObjectCreate(inf);
             EXPECT_NE(nullptr, obj);
-            EXPECT_TRUE(OCI_ObjectSetString(obj, OTEXT("title"), OTEXT("rel id")));
+            EXPECT_TRUE(OCI_ObjectSetString(obj, OCI_TEXT("title"), OCI_TEXT("rel id")));
             EXPECT_TRUE(OCI_MessageSetObject(msg, obj));
             EXPECT_TRUE(OCI_ObjectFree(obj));
 
@@ -213,7 +213,7 @@ namespace TestCApi
         /* enqueue to a queue that does not exist -> OCI error thrown
            (also exercises the UTF16->ANSI queue name retry on wide builds) */
 
-        const auto bad = OCI_EnqueueCreate(inf, OTEXT("TestEnqNoSuchQueue"));
+        const auto bad = OCI_EnqueueCreate(inf, OCI_TEXT("TestEnqNoSuchQueue"));
         ASSERT_NE(nullptr, bad);
 
         const auto msg = OCI_MessageCreate(inf);
@@ -238,7 +238,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
 
         /* NULL typeinfo -> OCI_EnqueueCreate / OCI_MessageCreate fail */
-        ASSERT_EQ(nullptr, OCI_EnqueueCreate(nullptr, OTEXT("TestEnqNullQ")));
+        ASSERT_EQ(nullptr, OCI_EnqueueCreate(nullptr, OCI_TEXT("TestEnqNullQ")));
         ASSERT_EQ(nullptr, OCI_MessageCreate(nullptr));
         ASSERT_FALSE(OCI_MessageFree(nullptr));
 
@@ -255,7 +255,7 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestEnqueueNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "EnqueueCreate", [] { return nullptr == OCI_EnqueueCreate(nullptr, OTEXT("x")); } },
+            { "EnqueueCreate", [] { return nullptr == OCI_EnqueueCreate(nullptr, OCI_TEXT("x")); } },
             { "EnqueueFree", [] { return !OCI_EnqueueFree(nullptr); } },
             { "EnqueueGetRelativeMsgID", [] { return !OCI_EnqueueGetRelativeMsgID(nullptr, NullArgBuffer(), NullArgOut<OCI_UInt32>()); } },
             { "EnqueueGetSequenceDeviation", [] { return OCI_UNKNOWN == OCI_EnqueueGetSequenceDeviation(nullptr); } },

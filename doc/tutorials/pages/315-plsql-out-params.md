@@ -43,12 +43,12 @@ writes back. Find the bind by name and flip its direction to `OUT`:
 OCI_Int32  empno = 7566;
 OCI_Double pct = 10, new_sal = 0;
 
-OCI_StatementPrepare(st, OTEXT("begin raise_sal(:empno, :pct, :new_sal); end;"));
-OCI_StatementBindInt32   (st, OTEXT(":empno"),   &empno);
-OCI_StatementBindDouble(st, OTEXT(":pct"),     &pct);
-OCI_StatementBindDouble(st, OTEXT(":new_sal"), &new_sal);
+OCI_StatementPrepare(st, OCI_TEXT("begin raise_sal(:empno, :pct, :new_sal); end;"));
+OCI_StatementBindInt32   (st, OCI_TEXT(":empno"),   &empno);
+OCI_StatementBindDouble(st, OCI_TEXT(":pct"),     &pct);
+OCI_StatementBindDouble(st, OCI_TEXT(":new_sal"), &new_sal);
 
-OCI_BindSetDirection(OCI_StatementGetBindByName(st, OTEXT(":new_sal")), OCI_BDM_OUT);
+OCI_BindSetDirection(OCI_StatementGetBindByName(st, OCI_TEXT(":new_sal")), OCI_BDM_OUT);
 
 OCI_StatementExecutePrepared(st);
 printf("new salary: %.2f\n", new_sal);
@@ -76,10 +76,10 @@ A function's return value is just one more placeholder, conventionally `:f` or
 :::sample
 ```c
 OCI_Int32 n = 0;
-OCI_StatementPrepare(st, OTEXT("begin :n := dept_headcount(:d); end;"));
-OCI_StatementBindInt32(st, OTEXT(":n"), &n);
-OCI_StatementBindInt32(st, OTEXT(":d"), &deptno);
-OCI_BindSetDirection(OCI_StatementGetBindByName(st, OTEXT(":n")), OCI_BDM_OUT);
+OCI_StatementPrepare(st, OCI_TEXT("begin :n := dept_headcount(:d); end;"));
+OCI_StatementBindInt32(st, OCI_TEXT(":n"), &n);
+OCI_StatementBindInt32(st, OCI_TEXT(":d"), &deptno);
+OCI_BindSetDirection(OCI_StatementGetBindByName(st, OCI_TEXT(":n")), OCI_BDM_OUT);
 OCI_StatementExecutePrepared(st);
 ```
 

@@ -30,9 +30,9 @@ namespace TestCApi
         OCI_ShardingKey* skey = OCI_ShardingKeyCreate(env);
         ASSERT_NE(nullptr, skey);
 
-        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OTEXT("GOLD")));
+        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD")));
         ASSERT_TRUE(OCI_ShardingKeyReset(skey));
-        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OTEXT("SILVER")));
+        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OCI_TEXT("SILVER")));
 
         ASSERT_TRUE(OCI_ShardingKeyFree(skey));
     }
@@ -48,7 +48,7 @@ namespace TestCApi
         OCI_ShardingKey* skey = OCI_ShardingKeyCreate(env);
         ASSERT_NE(nullptr, skey);
 
-        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OTEXT("GOLD")));
+        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD")));
 
         OCI_Number* num = OCI_NumberCreate(env);
         ASSERT_NE(nullptr, num);
@@ -86,9 +86,9 @@ namespace TestCApi
         OCI_ShardingKey* skey = OCI_ShardingKeyCreate(env);
         ASSERT_NE(nullptr, skey);
 
-        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OTEXT("GOLD")));
+        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD")));
 
-        const otext* text = OCI_ShardingKeyToText(skey);
+        const OCI_Char* text = OCI_ShardingKeyToText(skey);
         ASSERT_NE(nullptr, text);
         ASSERT_TRUE(ostrlen(text) > 0);
 
@@ -117,7 +117,7 @@ namespace TestCApi
 
         OCI_ShardingKey* skey = OCI_ShardingKeyCreate(env);
         ASSERT_NE(nullptr, skey);
-        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OTEXT("GOLD")));
+        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD")));
 
         /* on a non-sharded database, sharding attributes are accepted
            and a regular connection is established */
@@ -143,7 +143,7 @@ namespace TestCApi
 
         OCI_ShardingKey* skey = OCI_ShardingKeyCreate(env);
         ASSERT_NE(nullptr, skey);
-        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OTEXT("GOLD")));
+        ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD")));
 
         OCI_Connection* con = OCI_PoolGetConnectionSharded(env, pool, NULL, skey, NULL);
         ASSERT_NE(nullptr, con);
@@ -161,7 +161,7 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SHARDING);
         ASSERT_FALSE(OCI_ShardingKeyFree(NULL));
         ASSERT_FALSE(OCI_ShardingKeyReset(NULL));
-        ASSERT_FALSE(OCI_ShardingKeyAddString(NULL, OTEXT("x")));
+        ASSERT_FALSE(OCI_ShardingKeyAddString(NULL, OCI_TEXT("x")));
 
         auto env = GetEnvironment(nullptr);
         OCI_ShardingKey* skey = OCI_ShardingKeyCreate(env);
@@ -202,7 +202,7 @@ namespace TestCApi
             { "ShardingKeyAddDate", [] { return !OCI_ShardingKeyAddDate(nullptr, nullptr); } },
             { "ShardingKeyAddNumber", [] { return !OCI_ShardingKeyAddNumber(nullptr, nullptr); } },
             { "ShardingKeyAddRaw", [] { return !OCI_ShardingKeyAddRaw(nullptr, NullArgBuffer(), 1); } },
-            { "ShardingKeyAddString", [] { return !OCI_ShardingKeyAddString(nullptr, OTEXT("x")); } },
+            { "ShardingKeyAddString", [] { return !OCI_ShardingKeyAddString(nullptr, OCI_TEXT("x")); } },
             { "ShardingKeyAddTimestamp", [] { return !OCI_ShardingKeyAddTimestamp(nullptr, nullptr); } },
             { "ShardingKeyCreate", [] { return nullptr == OCI_ShardingKeyCreate(nullptr); } },
             { "ShardingKeyFree", [] { return !OCI_ShardingKeyFree(nullptr); } },

@@ -10,6 +10,8 @@
   - The library now requires C11 to build (consumers keep plain C headers and ABI — no C-standard restriction; `OCI_ARG_OF` is only defined under C11+)
   - Better scalar type naming: `OCI_Boolean`, `OCI_Int16`/`OCI_UInt16`, `OCI_Int32`/`OCI_UInt32`, `OCI_Int64`/`OCI_UInt64`, `OCI_Float`, `OCI_Double`, and `OCI_Size`
   - Added typedefs for each enum type used by the public API: `OCI_SessionMode`, `OCI_PoolType`, `OCI_LobType`, `OCI_TimestampType`, `OCI_IntervalType`, `OCI_TypeInfoType`, `OCI_EnvMode`, `OCI_ImportMode`, `OCI_Charset`, `OCI_ErrorCode`, etc.
+  - Renamed the portable character type `otext` to `OCI_Char` and the string literal macro `OTEXT(x)` to `OCI_TEXT(x)`; both old names are aliased in `include/ocilibc/compat.h` (`#define otext OCI_Char`, `#define OTEXT(x) OCI_TEXT(x)`) unless `OCI_NO_COMPAT` is defined
+  - Renamed the callback typedefs to match the public naming model: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`; old names are aliased in `include/ocilibc/compat.h` unless `OCI_NO_COMPAT` is defined
 
 - `OCI_Environment` is now a public, first-class handle
   - Added `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`, replacing `OCI_Initialize()` and `OCI_Cleanup()`
@@ -112,7 +114,7 @@
   - Added `std::optional` support: `Resultset::GetOptional<T>(index|name)`, `Object::GetOptional<T>(name)` and `Row::GetOptional<T>(index|name)` return `std::nullopt` on SQL NULL
   - Added `[[nodiscard]]` to all value-returning getters and factories
   - `ocilib::core::HandleHolder` now has `noexcept` move constructor and move-assignment — handle types are movable (refcount-free returns, container moves)
-  - Renamed `ocilib::ostring` typedef to `ocilib::String` (an `ostring` alias is kept for compatibility); added `ocilib::StringView` (`std::basic_string_view<otext>`)
+  - Renamed `ocilib::ostring` typedef to `ocilib::String` (an `ostring` alias is kept for compatibility); added `ocilib::StringView` (`std::basic_string_view<OCI_Char>`)
   - `Resultset::Get<T>`/`Object::Get<T>`/`Collection::Get<T>` now `static_assert` on unsupported types instead of silently treating them as collections
   - RAW getters (`Resultset`/`Object`/`Collection`) fill the returned `Raw` buffer directly, removing a temporary vector and copy
   - Removed redundant `ocilib::` namespace qualification throughout the headers

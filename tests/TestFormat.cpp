@@ -13,7 +13,7 @@ namespace TestCApi
     struct FormatSetGetCase
     {
         OCI_FormatType type;
-        const otext*   format;
+        const OCI_Char*   format;
     };
 
     class TestFormatSetGet : public ::testing::TestWithParam<FormatSetGetCase> {};
@@ -29,9 +29,9 @@ namespace TestCApi
 
     INSTANTIATE_TEST_CASE_P(FormatTypes, TestFormatSetGet,
         ::testing::Values(
-            FormatSetGetCase{ OCI_FMT_NUMERIC,   OTEXT("999,999.99") },
-            FormatSetGetCase{ OCI_FMT_DATE,      OTEXT("YYYY-MM-DD") },
-            FormatSetGetCase{ OCI_FMT_TIMESTAMP, OTEXT("YYYY-MM-DD HH24:MI:SS.FF") }));
+            FormatSetGetCase{ OCI_FMT_NUMERIC,   OCI_TEXT("999,999.99") },
+            FormatSetGetCase{ OCI_FMT_DATE,      OCI_TEXT("YYYY-MM-DD") },
+            FormatSetGetCase{ OCI_FMT_TIMESTAMP, OCI_TEXT("YYYY-MM-DD HH24:MI:SS.FF") }));
 
     /* --- shared statement fixture for token tests --- */
 
@@ -63,7 +63,7 @@ namespace TestCApi
 
     TEST(TestFormat, ExecuteSqlWithFormatArgs_ExecutesStatement)
     {
-        ExecDML(OTEXT("create table TestFormatTable (id int, name varchar2(50), d date, val number)"));
+        ExecDML(OCI_TEXT("create table TestFormatTable (id int, name varchar2(50), d date, val number)"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -86,13 +86,13 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateSetDateTime(date, 2020, 5, 12, 10, 20, 30));
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &n));
 
-        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_NUMERIC, OTEXT("FM9999999999")));
+        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_NUMERIC, OCI_TEXT("FM9999999999")));
 
         ASSERT_TRUE(OCI_StatementExecuteFormat(stmt,
-            OTEXT("insert into TestFormatTable values (%i, %s, %t, %n)"),
-            1, OTEXT("hello"), date, num));
+            OCI_TEXT("insert into TestFormatTable values (%i, %s, %t, %n)"),
+            1, OCI_TEXT("hello"), date, num));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select count(*) from TestFormatTable")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select count(*) from TestFormatTable")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -104,14 +104,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("drop table TestFormatTable"));
+        ExecDML(OCI_TEXT("drop table TestFormatTable"));
     }
 
     /* --- numeric tokens --- */
 
     TEST_F(TestFormatTokens, FormatSignedIntTokens_ProduceSignedValues)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %i, %hi from dual"), -5, -7));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %i, %hi from dual"), -5, -7));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -122,7 +122,7 @@ namespace TestCApi
 
     TEST_F(TestFormatTokens, FormatUnsignedIntTokens_ProduceUnsignedValues)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %u, %hu from dual"), 42u, 8u));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %u, %hu from dual"), 42u, 8u));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -133,7 +133,7 @@ namespace TestCApi
 
     TEST_F(TestFormatTokens, FormatBigIntTokens_ProduceBigIntValues)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %li, %lu from dual"),
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %li, %lu from dual"),
             static_cast<OCI_Int64>(-1234567890123), static_cast<OCI_UInt64>(1234567890123)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
@@ -145,7 +145,7 @@ namespace TestCApi
 
     TEST_F(TestFormatTokens, FormatDoubleToken_ProducesDoubleValue)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %g from dual"), 1.5));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %g from dual"), 1.5));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -157,19 +157,19 @@ namespace TestCApi
 
     TEST_F(TestFormatTokens, FormatStringToken_ProducesQuotedString)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %s from dual"), OTEXT("hello")));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %s from dual"), OCI_TEXT("hello")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
-        ASSERT_EQ(String(OTEXT("hello")), String(OCI_ResultsetGetString(rs, 0)));
+        ASSERT_EQ(String(OCI_TEXT("hello")), String(OCI_ResultsetGetString(rs, 0)));
     }
 
     TEST_F(TestFormatTokens, FormatRawModeToken_InsertsTextVerbatim)
     {
         /* %m stays raw */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %m from dual"), OTEXT("1+1")));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %m from dual"), OCI_TEXT("1+1")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -181,7 +181,7 @@ namespace TestCApi
     {
         /* NULL %s writes NULL */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %s from dual"), static_cast<const otext*>(NULL)));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %s from dual"), static_cast<const OCI_Char*>(NULL)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -193,12 +193,12 @@ namespace TestCApi
     {
         /* %% emits a literal percent */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select 'x%%y' from dual")));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select 'x%%y' from dual")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
-        ASSERT_EQ(String(OTEXT("x%y")), String(OCI_ResultsetGetString(rs, 0)));
+        ASSERT_EQ(String(OCI_TEXT("x%y")), String(OCI_ResultsetGetString(rs, 0)));
     }
 
     /* --- handle tokens --- */
@@ -209,16 +209,16 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create or replace type TestFormatRefType as object(id number)"));
-            ExecDML(OTEXT("drop table TestFormatRefTab"));
-            ExecDML(OTEXT("create table TestFormatRefTab of TestFormatRefType"));
-            ExecDML(OTEXT("insert into TestFormatRefTab values (TestFormatRefType(1))"));
+            ExecDML(OCI_TEXT("create or replace type TestFormatRefType as object(id number)"));
+            ExecDML(OCI_TEXT("drop table TestFormatRefTab"));
+            ExecDML(OCI_TEXT("create table TestFormatRefTab of TestFormatRefType"));
+            ExecDML(OCI_TEXT("insert into TestFormatRefTab values (TestFormatRefType(1))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestFormatRefTab"));
-            ExecDML(OTEXT("drop type TestFormatRefType"));
+            ExecDML(OCI_TEXT("drop table TestFormatRefTab"));
+            ExecDML(OCI_TEXT("drop type TestFormatRefType"));
         }
 
         void SetUp() override
@@ -263,7 +263,7 @@ namespace TestCApi
     {
         /* %t -> to_date() */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %t from dual"), date));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %t from dual"), date));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -275,7 +275,7 @@ namespace TestCApi
     {
         /* %p -> to_timestamp() */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %p from dual"), tmsp));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %p from dual"), tmsp));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -287,7 +287,7 @@ namespace TestCApi
     {
         /* %v -> interval text */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select to_dsinterval('%v') from dual"), itv));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select to_dsinterval('%v') from dual"), itv));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -299,7 +299,7 @@ namespace TestCApi
     {
         /* %r -> hex refid; fetch a real REF first */
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select ref(t) from TestFormatRefTab t")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select ref(t) from TestFormatRefTab t")));
         const auto refrs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, refrs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(refrs));
@@ -307,7 +307,7 @@ namespace TestCApi
         const auto ref = OCI_ResultsetGetReference(refrs, 0);
         ASSERT_NE(nullptr, ref);
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select '%r' from dual"), ref));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select '%r' from dual"), ref));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -319,7 +319,7 @@ namespace TestCApi
     {
         /* %n -> number text */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %n from dual"), num));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %n from dual"), num));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -331,7 +331,7 @@ namespace TestCApi
     {
         /* NULL handle arm: %t writes NULL */
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %t from dual"), static_cast<OCI_Date*>(NULL)));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %t from dual"), static_cast<OCI_Date*>(NULL)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -341,7 +341,7 @@ namespace TestCApi
 
     TEST_F(TestFormatHandles, FormatNullTimestampToken_ProducesNull)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %p from dual"), static_cast<OCI_Timestamp*>(NULL)));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %p from dual"), static_cast<OCI_Timestamp*>(NULL)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -351,7 +351,7 @@ namespace TestCApi
 
     TEST_F(TestFormatHandles, FormatNullIntervalToken_ProducesNull)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %v from dual"), static_cast<OCI_Interval*>(NULL)));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %v from dual"), static_cast<OCI_Interval*>(NULL)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -361,7 +361,7 @@ namespace TestCApi
 
     TEST_F(TestFormatHandles, FormatNullRefToken_ProducesNull)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %r from dual"), static_cast<OCI_Reference*>(NULL)));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %r from dual"), static_cast<OCI_Reference*>(NULL)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -378,9 +378,9 @@ namespace TestCApi
         const auto json = OCI_JsonCreate(con);
         ASSERT_NE(nullptr, json);
 
-        ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("{\"a\":1}"), 0, OCI_JTV_ALLOW_NONE, OCI_JTE_DETECT));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"a\":1}"), 0, OCI_JTV_ALLOW_NONE, OCI_JTE_DETECT));
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %j from dual"), json));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %j from dual"), json));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -412,7 +412,7 @@ namespace TestCApi
         char values[4] = { 1, 2, 3, 4 };
         ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_INT8, 4, values));
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select to_vector(%V) from dual"), vect));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select to_vector(%V) from dual"), vect));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -424,7 +424,7 @@ namespace TestCApi
 
     TEST_F(TestFormatHandles, FormatNullJsonToken_ProducesNull)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %j from dual"), static_cast<OCI_Json*>(NULL)));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %j from dual"), static_cast<OCI_Json*>(NULL)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -434,7 +434,7 @@ namespace TestCApi
 
     TEST_F(TestFormatHandles, FormatNullVectorToken_ProducesNull)
     {
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %V from dual"), static_cast<OCI_Vector*>(NULL)));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %V from dual"), static_cast<OCI_Vector*>(NULL)));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -446,7 +446,7 @@ namespace TestCApi
 
     TEST_F(TestFormatTokens, UnknownFormatToken_FailsExecute)
     {
-        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OTEXT("select %z from dual"), 0));
+        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OCI_TEXT("select %z from dual"), 0));
         ASSERT_NE(nullptr, OCI_GetLastError());
     }
 
@@ -454,17 +454,17 @@ namespace TestCApi
     {
         /* documented but unimplemented token hits the same arm */
 
-        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OTEXT("select %o from dual"), NULL));
+        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OCI_TEXT("select %o from dual"), NULL));
     }
 
     TEST_F(TestFormatTokens, CollFormatToken_FailsExecute)
     {
-        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OTEXT("select %c from dual"), NULL));
+        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OCI_TEXT("select %c from dual"), NULL));
     }
 
     TEST_F(TestFormatTokens, TrailingPercentInFormat_FailsExecute)
     {
-        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OTEXT("select 1 from dual where x = %")));
+        ASSERT_FALSE(OCI_StatementPrepareFormat(stmt, OCI_TEXT("select 1 from dual where x = %")));
     }
 
     TEST_F(TestFormatTokens, UnknownLengthSuffix_ProducesEmptyExpansion)
@@ -472,7 +472,7 @@ namespace TestCApi
         /* %l / %h with unknown suffix expand to nothing (no parse error),
            leaving invalid SQL that fails when actually parsed */
 
-        ASSERT_FALSE(OCI_StatementParseFormat(stmt, OTEXT("select 1 from dual where dummy = %lx and 1 = 1")));
-        ASSERT_FALSE(OCI_StatementParseFormat(stmt, OTEXT("select 1 from dual where dummy = %hx and 1 = 1")));
+        ASSERT_FALSE(OCI_StatementParseFormat(stmt, OCI_TEXT("select 1 from dual where dummy = %lx and 1 = 1")));
+        ASSERT_FALSE(OCI_StatementParseFormat(stmt, OCI_TEXT("select 1 from dual where dummy = %hx and 1 = 1")));
     }
 }

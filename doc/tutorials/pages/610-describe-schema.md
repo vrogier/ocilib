@@ -22,7 +22,7 @@ It does double duty: pure introspection, and as the *type descriptor* every obje
 
 :::sample
 ```c
-OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OTEXT("employees"), OCI_TIF_TABLE);
+OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OCI_TEXT("employees"), OCI_TIF_TABLE);
 /* … use it … */
 OCI_TypeInfoFree(ti);
 ```
@@ -56,7 +56,7 @@ TypeInfo ti(con, "employees", TypeInfo::Table);
 
 :::sample
 ```c
-OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OTEXT("employees"), OCI_TIF_TABLE);
+OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OCI_TEXT("employees"), OCI_TIF_TABLE);
 printf("%s has %u columns\n",
        OCI_TypeInfoGetName(ti), OCI_TypeInfoGetColumnCount(ti));
 
@@ -84,7 +84,7 @@ for (UInt32 i = 0; i < ti.GetColumnCount(); ++i)
 
 :::sample
 ```c
-OCI_TypeInfo *tt = OCI_TypeInfoGet(cn, OTEXT("t_vendor"), OCI_TIF_TYPE);
+OCI_TypeInfo *tt = OCI_TypeInfoGet(cn, OCI_TEXT("t_vendor"), OCI_TIF_TYPE);
 OCI_Object *obj = OCI_ObjectCreate(tt);      /* new t_vendor instance */
 OCI_TypeInfoFree(tt);                        /* obj keeps what it needs */
 ```

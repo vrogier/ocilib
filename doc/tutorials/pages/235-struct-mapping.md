@@ -22,7 +22,7 @@ the work:
 1. **Row struct** — one member per result-set column; **member names must match the
    column names** (as Oracle returns them — usually upper case… keep reading for the
    practical trick). Member types:
-   - character columns → `otext*` (a borrowed pointer — copy if you keep it)
+   - character columns → `OCI_Char*` (a borrowed pointer — copy if you keep it)
    - numeric columns → the C type you declare via `OCI_ResultsetSetStructNumericType`
    - DATE/TIMESTAMP/LOB/OBJECT… → the matching `OCI_*` handle pointer
 2. **Indicator struct** — one `OCI_Boolean` member per column, same order;
@@ -34,7 +34,7 @@ the work:
 typedef struct
 {
     OCI_Int32  empno;
-    otext     *ename;          /* char* on MBCS builds — a borrowed pointer */
+    OCI_Char     *ename;          /* char* on MBCS builds — a borrowed pointer */
     OCI_Float  sal;
     OCI_Float  comm;
 } employee_t;
@@ -50,14 +50,14 @@ typedef struct
 
 ```c
 OCI_StatementExecute(st,
-    OTEXT("select empno, ename, sal, comm from employees order by empno"));
+    OCI_TEXT("select empno, ename, sal, comm from employees order by empno"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 
 /* tell OCILIB how NUMBER maps to the C members */
 OCI_ResultsetSetStructNumericType(rs, 1, OCI_NUM_INT32);
 OCI_ResultsetSetStructNumericType(rs, 3, OCI_NUM_FLOAT);
 OCI_ResultsetSetStructNumericType(rs, 4, OCI_NUM_FLOAT);
-/* …or by name: OCI_ResultsetSetStructNumericTypeByName(rs, OTEXT("SAL"), OCI_NUM_FLOAT); */
+/* …or by name: OCI_ResultsetSetStructNumericTypeByName(rs, OCI_TEXT("SAL"), OCI_NUM_FLOAT); */
 
 employee_t     e;
 employee_ind_t ind;
@@ -114,7 +114,7 @@ indicator variables matter most when the schema has nullable columns —
 
 ## Try it yourself
 
-1. Add `hiredate` (`OCI_Date*`) and `job` (`otext*`) to the struct and re-run.
+1. Add `hiredate` (`OCI_Date*`) and `job` (`OCI_Char*`) to the struct and re-run.
 2. Drop the `OCI_ResultsetSetStructNumericType` call for `sal` and watch the mismatch error —
    that's the API telling you it needs the hint.
 

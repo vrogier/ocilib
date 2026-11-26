@@ -36,8 +36,8 @@ namespace TestCApi
         auto constexpr ColSize2 = 30u;
         auto constexpr ColSize3 = 8u;
 
-        ExecDML(OTEXT("create table TestDirectPathTable1 (val_int int, val_str varchar2(50), val_date date)"));
-        ExecDML(OTEXT("truncate table TestDirectPathTable1"));
+        ExecDML(OCI_TEXT("create table TestDirectPathTable1 (val_int int, val_str varchar2(50), val_date date)"));
+        ExecDML(OCI_TEXT("truncate table TestDirectPathTable1"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -46,14 +46,14 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        otext val1[ColSize1 + 1];
-        otext val2[ColSize2 + 1];
-        otext val3[ColSize3 + 1];
+        OCI_Char val1[ColSize1 + 1];
+        OCI_Char val2[ColSize2 + 1];
+        OCI_Char val3[ColSize3 + 1];
 
         OCI_UInt32 i = 0, j = 0, nb_rows = ArraySize;
         OCI_Boolean res = TRUE;
 
-        const auto table = OCI_TypeInfoGet(conn, OTEXT("TestDirectPathTable1"), OCI_TIF_TABLE);
+        const auto table = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirectPathTable1"), OCI_TIF_TABLE);
         ASSERT_NE(nullptr, table);
 
         const auto dp = OCI_DirectPathCreate(table, NULL, ColCount, nb_rows);
@@ -67,9 +67,9 @@ namespace TestCApi
 
         /* describe the target table */
 
-        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 0, OTEXT("val_int"), ColSize1, nullptr));
-        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 1, OTEXT("val_str"), ColSize2, nullptr));
-        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 2, OTEXT("val_date"), ColSize3, OTEXT("YYYYMMDD")));
+        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 0, OCI_TEXT("val_int"), ColSize1, nullptr));
+        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 1, OCI_TEXT("val_str"), ColSize2, nullptr));
+        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 2, OCI_TEXT("val_date"), ColSize3, OCI_TEXT("YYYYMMDD")));
 
         /* prepare the load */
 
@@ -86,9 +86,9 @@ namespace TestCApi
             {
                 /* fill test values */
 
-                osprintf(val1, OTEXT("%04d"), i + (i * 100));
-                osprintf(val2, OTEXT("value %05d"), j + (i * 100));
-                osprintf(val3, OTEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
+                osprintf(val1, OCI_TEXT("%04d"), i + (i * 100));
+                osprintf(val2, OCI_TEXT("value %05d"), j + (i * 100));
+                osprintf(val3, OCI_TEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
 
                 ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 0, val1, (OCI_UInt32)ostrlen(val1), TRUE));
                 ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 1, val2, (OCI_UInt32)ostrlen(val2), TRUE));
@@ -123,7 +123,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DirectPathFree(dp));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestDirectPathTable1"));
+        ExecDML(OCI_TEXT("drop table TestDirectPathTable1"));
     }
 
     void CheckAllErrorWorkflows(OCI_Connection* con, OCI_DirectPath* dp, OCI_Int32 expected, OCI_Int32 result, const char* str)
@@ -140,10 +140,10 @@ namespace TestCApi
 
         OCI_Int32 nb_rows = 0;
 
-        OCI_ConnectionImmediate(con, OTEXT("select count(*) from TestDirectPathTable2"), OCI_ARG_INT32, &nb_rows);
+        OCI_ConnectionImmediate(con, OCI_TEXT("select count(*) from TestDirectPathTable2"), OCI_ARG_INT32, &nb_rows);
         CheckAllErrorWorkflows(con, dp, ((gen_conv_error && force) || gen_load_error) ? (TotalCount - ErrCount) : TotalCount, nb_rows, "total rows in database");
 
-        OCI_ConnectionImmediateFormat(con, OTEXT("select count(distinct val_int) from TestDirectPathTable2"), OCI_ARG_INT32, &nb_rows);
+        OCI_ConnectionImmediateFormat(con, OCI_TEXT("select count(distinct val_int) from TestDirectPathTable2"), OCI_ARG_INT32, &nb_rows);
         CheckAllErrorWorkflows(con, dp, ((gen_conv_error && force) || gen_load_error) ? (TotalCount - ErrCount) : TotalCount, nb_rows, "distinct rows in database");
     }
 
@@ -160,8 +160,8 @@ namespace TestCApi
 
         auto mode = GetParam();
 
-        ExecDML(OTEXT("create table TestDirectPathTable2(val_int int not null, val_str varchar2(30), val_date date) partition by range(val_int) ( partition test_dp_1 values less than (501),  partition test_dp_2 values less than (1001))"));
-        ExecDML(OTEXT("truncate table TestDirectPathTable2"));
+        ExecDML(OCI_TEXT("create table TestDirectPathTable2(val_int int not null, val_str varchar2(30), val_date date) partition by range(val_int) ( partition test_dp_1 values less than (501),  partition test_dp_2 values less than (1001))"));
+        ExecDML(OCI_TEXT("truncate table TestDirectPathTable2"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -170,13 +170,13 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        otext val1[ColSize1 + 1];
-        otext val2[ColSize2 + 1];
-        otext val3[ColSize3 + 1];
+        OCI_Char val1[ColSize1 + 1];
+        OCI_Char val2[ColSize2 + 1];
+        OCI_Char val3[ColSize3 + 1];
 
         OCI_UInt32 i = 0, j = 0, nb_rows = ArraySize;
 
-        const auto table = OCI_TypeInfoGet(conn, OTEXT("TestDirectPathTable2"), OCI_TIF_TABLE);
+        const auto table = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirectPathTable2"), OCI_TIF_TABLE);
         ASSERT_NE(nullptr, table);
 
         const auto dp = OCI_DirectPathCreate(table, NULL, ColCount, nb_rows);
@@ -194,9 +194,9 @@ namespace TestCApi
 
         /* describe the target table */
 
-        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 0, OTEXT("val_int"), ColSize1, nullptr));
-        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 1, OTEXT("val_str"), ColSize2, nullptr));
-        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 2, OTEXT("val_date"), ColSize3, OTEXT("YYYYMMDD")));
+        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 0, OCI_TEXT("val_int"), ColSize1, nullptr));
+        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 1, OCI_TEXT("val_str"), ColSize2, nullptr));
+        ASSERT_TRUE(OCI_DirectPathSetColumn(dp, 2, OCI_TEXT("val_date"), ColSize3, OCI_TEXT("YYYYMMDD")));
 
         /* prepare the load */
 
@@ -223,9 +223,9 @@ namespace TestCApi
                 else if (i == 0 && (j == 5 || j == 8) && gen_load_error)
                 {
                     /* generate a load error - if partitioning available, insert value out of declared partitions ranges */
-                    osprintf(val1, OTEXT("%04d"), 2500);
-                    osprintf(val2, OTEXT("value %05d"), j + (i * ArraySize));
-                    osprintf(val3, OTEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
+                    osprintf(val1, OCI_TEXT("%04d"), 2500);
+                    osprintf(val2, OCI_TEXT("value %05d"), j + (i * ArraySize));
+                    osprintf(val3, OCI_TEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
 
                     ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 0, val1, (OCI_UInt32)ostrlen(val1), TRUE));
                     ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 1, val2, (OCI_UInt32)ostrlen(val2), TRUE));
@@ -234,9 +234,9 @@ namespace TestCApi
                 else
                 {
                     /* default loading */
-                    osprintf(val1, OTEXT("%04d"), j + (i * ArraySize));
-                    osprintf(val2, OTEXT("value %05d"), j + (i * ArraySize));
-                    osprintf(val3, OTEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
+                    osprintf(val1, OCI_TEXT("%04d"), j + (i * ArraySize));
+                    osprintf(val2, OCI_TEXT("value %05d"), j + (i * ArraySize));
+                    osprintf(val3, OCI_TEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
 
                     ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 0, val1, (OCI_UInt32)ostrlen(val1), TRUE));
                     ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 1, val2, (OCI_UInt32)ostrlen(val2), TRUE));
@@ -264,9 +264,9 @@ namespace TestCApi
                         /* on conversion error in default mode, correct values for next conversion */
                         OCI_Int32 row = OCI_DirectPathGetErrorRow(dp);
 
-                        osprintf(val1, OTEXT("%04d"), row);
-                        osprintf(val2, OTEXT("value %05d"), row);
-                        osprintf(val3, OTEXT("%04d%02d%02d"), (row % 23) + 1 + 2000, (row % 11) + 1, (row % 23) + 1);
+                        osprintf(val1, OCI_TEXT("%04d"), row);
+                        osprintf(val2, OCI_TEXT("value %05d"), row);
+                        osprintf(val3, OCI_TEXT("%04d%02d%02d"), (row % 23) + 1 + 2000, (row % 11) + 1, (row % 23) + 1);
 
                         ASSERT_TRUE(OCI_DirectPathSetEntry(dp, row, 0, val1, (OCI_UInt32)ostrlen(val1), TRUE));
                         ASSERT_TRUE(OCI_DirectPathSetEntry(dp, row, 1, val2, (OCI_UInt32)ostrlen(val2), TRUE));
@@ -309,9 +309,9 @@ namespace TestCApi
                     {
                         for (j = 0; j < nb_rows - nb_conv; j++)
                         {
-                            osprintf(val1, OTEXT("%04d"), (j + nb_conv) + (i * ArraySize));
-                            osprintf(val2, OTEXT("value %05d"), (j + nb_conv) + (i * ArraySize));
-                            osprintf(val3, OTEXT("%04d%02d%02d"), ((j + nb_conv) % 23) + 1 + 2000, ((j + nb_conv) % 11) + 1, ((j + nb_conv) % 23) + 1);
+                            osprintf(val1, OCI_TEXT("%04d"), (j + nb_conv) + (i * ArraySize));
+                            osprintf(val2, OCI_TEXT("value %05d"), (j + nb_conv) + (i * ArraySize));
+                            osprintf(val3, OCI_TEXT("%04d%02d%02d"), ((j + nb_conv) % 23) + 1 + 2000, ((j + nb_conv) % 11) + 1, ((j + nb_conv) % 23) + 1);
 
                             ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 0, val1, (OCI_UInt32)ostrlen(val1), TRUE));
                             ASSERT_TRUE(OCI_DirectPathSetEntry(dp, j, 1, val2, (OCI_UInt32)ostrlen(val2), TRUE));
@@ -378,7 +378,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DirectPathFree(dp));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestDirectPathTable2"));
+        ExecDML(OCI_TEXT("drop table TestDirectPathTable2"));
     }
 
     INSTANTIATE_TEST_CASE_P(TestDirectPathErrorModes, TestDirectPathErrorModes, ::testing::ValuesIn(DirectPathErrorTestModes));

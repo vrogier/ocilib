@@ -32,8 +32,8 @@ OCI_Agent * OcilibAgentInitialize
     OCI_Connection *con,
     OCI_Agent      *agent,
     OCIAQAgent     *handle,
-    const otext    *name,
-    const otext    *address
+    const OCI_Char    *name,
+    const OCI_Char    *address
 )
 {
     ENTER_FUNC
@@ -99,8 +99,8 @@ OCI_Agent * OcilibAgentInitialize
 OCI_Agent * OcilibAgentCreate
 (
     OCI_Connection *con,
-    const otext    *name,
-    const otext    *address
+    const OCI_Char    *name,
+    const OCI_Char    *address
 )
 {
     ENTER_FUNC
@@ -153,14 +153,14 @@ OCI_Boolean OcilibAgentFree
  * OcilibAgentGetName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibAgentGetName
+const OCI_Char * OcilibAgentGetName
 (
     OCI_Agent *agent
 )
 {
     ENTER_FUNC
     (
-        /* returns */ otext*, NULL,
+        /* returns */ OCI_Char*, NULL,
         /* context */ OCI_IPC_AGENT, agent
     );
 
@@ -190,7 +190,7 @@ const otext * OcilibAgentGetName
 OCI_Boolean OcilibAgentSetName
 (
     OCI_Agent   *agent,
-    const otext *name
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -217,14 +217,14 @@ OCI_Boolean OcilibAgentSetName
  * OcilibAgentGetAddress
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibAgentGetAddress
+const OCI_Char * OcilibAgentGetAddress
 (
     OCI_Agent *agent
 )
 {
     ENTER_FUNC
     (
-        /* returns */ otext*, NULL,
+        /* returns */ OCI_Char*, NULL,
         /* context */ OCI_IPC_AGENT, agent
     );
 
@@ -254,7 +254,7 @@ const otext * OcilibAgentGetAddress
 OCI_Boolean OcilibAgentSetAddress
 (
     OCI_Agent   *agent,
-    const otext *address
+    const OCI_Char *address
 )
 {
     ENTER_FUNC

@@ -32,7 +32,7 @@ namespace TestCApi
         {
             nbRows++;
 
-            String category = OTEXT("category ") + TO_STRING(nbRows);
+            String category = OCI_TEXT("category ") + TO_STRING(nbRows);
             ASSERT_EQ(category, String(OCI_ResultsetGetString(rset, 0)));
 
             const auto coll = OCI_ResultsetGetColl(rset, 1);
@@ -54,10 +54,10 @@ namespace TestCApi
                 const auto obj = OCI_ElementGetObject(elem);
                 ASSERT_NE(nullptr, obj);
 
-                String itemName = OTEXT("name ") + TO_STRING(itemIndex);
+                String itemName = OCI_TEXT("name ") + TO_STRING(itemIndex);
 
-                ASSERT_EQ(itemIndex, OCI_ObjectGetInt32(obj, OTEXT("code")));
-                ASSERT_EQ(itemName, OCI_ObjectGetString(obj, OTEXT("name")));
+                ASSERT_EQ(itemIndex, OCI_ObjectGetInt32(obj, OCI_TEXT("code")));
+                ASSERT_EQ(itemName, OCI_ObjectGetString(obj, OCI_TEXT("name")));
                 elem = OCI_IteratorGetNext(iter);
             }
             
@@ -87,7 +87,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, coll);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, sql.data()));
-        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OTEXT(":coll"), coll));
+        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":coll"), coll));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const OCI_Int32 expectedItems = 3;
@@ -110,10 +110,10 @@ namespace TestCApi
             const auto obj = OCI_ElementGetObject(elem);
             ASSERT_NE(nullptr, obj);
 
-            String itemName = OTEXT("name ") + TO_STRING(itemIndex);
+            String itemName = OCI_TEXT("name ") + TO_STRING(itemIndex);
 
-            ASSERT_EQ(itemIndex, OCI_ObjectGetInt32(obj, OTEXT("code")));
-            ASSERT_EQ(itemName, OCI_ObjectGetString(obj, OTEXT("name")));
+            ASSERT_EQ(itemIndex, OCI_ObjectGetInt32(obj, OCI_TEXT("code")));
+            ASSERT_EQ(itemName, OCI_ObjectGetString(obj, OCI_TEXT("name")));
             elem = OCI_IteratorGetNext(iter);
         }
 
@@ -128,83 +128,83 @@ namespace TestCApi
 
     TEST(TestCollection, SelectVarrayColumn_ReturnsCollection)
     {
-        ExecDML(OTEXT("create type SelectVarray_Type as object(code int, name varchar2(50))"));
-        ExecDML(OTEXT("create type SelectVarray_Coll as varray(2) of SelectVarray_Type"));
-        ExecDML(OTEXT("create table SelectVarray_Table(category varchar2(50), products SelectVarray_Coll)"));
-        ExecDML(OTEXT("truncate table SelectVarray_Table"));
-        ExecDML(OTEXT("insert into SelectVarray_Table values('category 1', SelectVarray_Coll(SelectVarray_Type(1, 'name 1'), SelectVarray_Type(2, 'name 2')))"));
-        ExecDML(OTEXT("insert into SelectVarray_Table values('category 2', SelectVarray_Coll(SelectVarray_Type(3, 'name 3'), SelectVarray_Type(4, 'name 4')))"));
+        ExecDML(OCI_TEXT("create type SelectVarray_Type as object(code int, name varchar2(50))"));
+        ExecDML(OCI_TEXT("create type SelectVarray_Coll as varray(2) of SelectVarray_Type"));
+        ExecDML(OCI_TEXT("create table SelectVarray_Table(category varchar2(50), products SelectVarray_Coll)"));
+        ExecDML(OCI_TEXT("truncate table SelectVarray_Table"));
+        ExecDML(OCI_TEXT("insert into SelectVarray_Table values('category 1', SelectVarray_Coll(SelectVarray_Type(1, 'name 1'), SelectVarray_Type(2, 'name 2')))"));
+        ExecDML(OCI_TEXT("insert into SelectVarray_Table values('category 2', SelectVarray_Coll(SelectVarray_Type(3, 'name 3'), SelectVarray_Type(4, 'name 4')))"));
 
-        SelectCollection(OTEXT("SELECT * from SelectVarray_Table order by category"));
+        SelectCollection(OCI_TEXT("SELECT * from SelectVarray_Table order by category"));
 
-        ExecDML(OTEXT("drop table SelectVarray_Table"));
-        ExecDML(OTEXT("drop type SelectVarray_Coll"));
-        ExecDML(OTEXT("drop type SelectVarray_Type"));
+        ExecDML(OCI_TEXT("drop table SelectVarray_Table"));
+        ExecDML(OCI_TEXT("drop type SelectVarray_Coll"));
+        ExecDML(OCI_TEXT("drop type SelectVarray_Type"));
     }
 
     TEST(TestCollection, SelectNestedTableColumn_ReturnsCollection)
     {
-        ExecDML(OTEXT("create type SelectNestedTable_Type as object(code int, name varchar2(50))"));
-        ExecDML(OTEXT("create type SelectNestedTable_Coll as table of SelectNestedTable_Type"));
-        ExecDML(OTEXT("create table SelectNestedTable_Table(category varchar2(50), products SelectNestedTable_Coll) nested table products store as SelectNestedTable_Storage"));
-        ExecDML(OTEXT("truncate table SelectNestedTable_Table"));
-        ExecDML(OTEXT("insert into SelectNestedTable_Table values('category 1', SelectNestedTable_Coll(SelectNestedTable_Type(1, 'name 1'), SelectNestedTable_Type(2, 'name 2')))"));
-        ExecDML(OTEXT("insert into SelectNestedTable_Table values('category 2', SelectNestedTable_Coll(SelectNestedTable_Type(3, 'name 3'), SelectNestedTable_Type(4, 'name 4')))"));
+        ExecDML(OCI_TEXT("create type SelectNestedTable_Type as object(code int, name varchar2(50))"));
+        ExecDML(OCI_TEXT("create type SelectNestedTable_Coll as table of SelectNestedTable_Type"));
+        ExecDML(OCI_TEXT("create table SelectNestedTable_Table(category varchar2(50), products SelectNestedTable_Coll) nested table products store as SelectNestedTable_Storage"));
+        ExecDML(OCI_TEXT("truncate table SelectNestedTable_Table"));
+        ExecDML(OCI_TEXT("insert into SelectNestedTable_Table values('category 1', SelectNestedTable_Coll(SelectNestedTable_Type(1, 'name 1'), SelectNestedTable_Type(2, 'name 2')))"));
+        ExecDML(OCI_TEXT("insert into SelectNestedTable_Table values('category 2', SelectNestedTable_Coll(SelectNestedTable_Type(3, 'name 3'), SelectNestedTable_Type(4, 'name 4')))"));
 
-        SelectCollection(OTEXT("SELECT * from SelectNestedTable_Table order by category"));
+        SelectCollection(OCI_TEXT("SELECT * from SelectNestedTable_Table order by category"));
 
-        ExecDML(OTEXT("drop table SelectNestedTable_Table"));
-        ExecDML(OTEXT("drop type SelectNestedTable_Coll"));
-        ExecDML(OTEXT("drop type SelectNestedTable_Type"));
+        ExecDML(OCI_TEXT("drop table SelectNestedTable_Table"));
+        ExecDML(OCI_TEXT("drop type SelectNestedTable_Coll"));
+        ExecDML(OCI_TEXT("drop type SelectNestedTable_Type"));
     }
 
     TEST(TestCollection, BindVarrayOutParam_ReturnsCollection)
     {
-        ExecDML(OTEXT("create type BindOutVarray_Type as object(code int, name varchar2(50))"));
-        ExecDML(OTEXT("create type BindOutVarray_Coll as varray(3) of BindOutVarray_Type"));
+        ExecDML(OCI_TEXT("create type BindOutVarray_Type as object(code int, name varchar2(50))"));
+        ExecDML(OCI_TEXT("create type BindOutVarray_Coll as varray(3) of BindOutVarray_Type"));
 
         BindOutCollection
         (
-            OTEXT("BindOutVarray_Coll"),
-            OTEXT("begin                                            ")
-            OTEXT("  :coll := BindOutVarray_Coll                        ")
-            OTEXT("            (                                        ")
-            OTEXT("                 BindOutVarray_Type(1, 'name 1'),    ")
-            OTEXT("                 BindOutVarray_Type(2, 'name 2'),    ")
-            OTEXT("                 BindOutVarray_Type(3, 'name 3')     ")
-            OTEXT("            );                                       ")
-            OTEXT("end;                                                 ")
+            OCI_TEXT("BindOutVarray_Coll"),
+            OCI_TEXT("begin                                            ")
+            OCI_TEXT("  :coll := BindOutVarray_Coll                        ")
+            OCI_TEXT("            (                                        ")
+            OCI_TEXT("                 BindOutVarray_Type(1, 'name 1'),    ")
+            OCI_TEXT("                 BindOutVarray_Type(2, 'name 2'),    ")
+            OCI_TEXT("                 BindOutVarray_Type(3, 'name 3')     ")
+            OCI_TEXT("            );                                       ")
+            OCI_TEXT("end;                                                 ")
         );
 
-        ExecDML(OTEXT("drop type BindOutVarray_Coll"));
-        ExecDML(OTEXT("drop type BindOutVarray_Type"));
+        ExecDML(OCI_TEXT("drop type BindOutVarray_Coll"));
+        ExecDML(OCI_TEXT("drop type BindOutVarray_Type"));
     }
     TEST(TestCollection, BindNestedTableOutParam_ReturnsCollection)
     {
-        ExecDML(OTEXT("create type BindOutNestedTable_Type as object(code int, name varchar2(50))"));
-        ExecDML(OTEXT("create type BindOutNestedTable_Coll as table of BindOutNestedTable_Type"));
+        ExecDML(OCI_TEXT("create type BindOutNestedTable_Type as object(code int, name varchar2(50))"));
+        ExecDML(OCI_TEXT("create type BindOutNestedTable_Coll as table of BindOutNestedTable_Type"));
 
 
         BindOutCollection
         (
-            OTEXT("BindOutNestedTable_Coll"),
-            OTEXT("begin                                                ")
-            OTEXT("  :coll := BindOutNestedTable_Coll                       ")
-            OTEXT("            (                                            ")
-            OTEXT("                 BindOutNestedTable_Type(1, 'name 1'),   ")
-            OTEXT("                 BindOutNestedTable_Type(2, 'name 2'),   ")
-            OTEXT("                 BindOutNestedTable_Type(3, 'name 3')    ")
-            OTEXT("            );                                           ")
-            OTEXT("end;                                                     ")
+            OCI_TEXT("BindOutNestedTable_Coll"),
+            OCI_TEXT("begin                                                ")
+            OCI_TEXT("  :coll := BindOutNestedTable_Coll                       ")
+            OCI_TEXT("            (                                            ")
+            OCI_TEXT("                 BindOutNestedTable_Type(1, 'name 1'),   ")
+            OCI_TEXT("                 BindOutNestedTable_Type(2, 'name 2'),   ")
+            OCI_TEXT("                 BindOutNestedTable_Type(3, 'name 3')    ")
+            OCI_TEXT("            );                                           ")
+            OCI_TEXT("end;                                                     ")
         );
 
-        ExecDML(OTEXT("drop type BindOutNestedTable_Coll"));
-        ExecDML(OTEXT("drop type BindOutNestedTable_Type"));
+        ExecDML(OCI_TEXT("drop type BindOutNestedTable_Coll"));
+        ExecDML(OCI_TEXT("drop type BindOutNestedTable_Type"));
     }
 
     TEST(TestCollection, ElementAccessOnNumberVarray_ReturnsValues)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCApiCovVarray AS VARRAY(10) OF NUMBER"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCApiCovVarray AS VARRAY(10) OF NUMBER"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -215,7 +215,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCApiCovVarray(1, 2, 3) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCApiCovVarray(1, 2, 3) FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -243,7 +243,7 @@ namespace TestCApi
         ASSERT_EQ(2, OCI_ElementGetInt32(direct));
         ASSERT_FALSE(OCI_ElementIsNull(direct));
 
-        otext collText[512];
+        OCI_Char collText[512];
         OCI_UInt32 collTextSize = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &collTextSize, collText));
         ASSERT_GT(collTextSize, 0u);
@@ -251,12 +251,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCApiCovVarray"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCApiCovVarray"));
     }
 
     TEST(TestCollection, ElementAccessOnStringVarray_ReturnsValues)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCApiCovStrVarray AS VARRAY(10) OF VARCHAR2(50)"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCApiCovStrVarray AS VARRAY(10) OF VARCHAR2(50)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -267,7 +267,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCApiCovStrVarray('first', 'second') FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCApiCovStrVarray('first', 'second') FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -276,23 +276,23 @@ namespace TestCApi
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         ASSERT_NE(nullptr, coll);
 
-        otext collText[512];
+        OCI_Char collText[512];
         OCI_UInt32 collTextSize = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &collTextSize, collText));
         ASSERT_GT(collTextSize, 0u);
 
         auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         ASSERT_NE(nullptr, elem);
-        const otext* str = OCI_ElementGetString(elem);
+        const OCI_Char* str = OCI_ElementGetString(elem);
         ASSERT_NE(nullptr, str);
-        ASSERT_EQ(String(OTEXT("first")), String(str));
+        ASSERT_EQ(String(OCI_TEXT("first")), String(str));
 
-        auto typinf = OCI_TypeInfoGet(con, OTEXT("TestCApiCovStrVarray"), OCI_TIF_TYPE);
+        auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestCApiCovStrVarray"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
         auto local = OCI_ElementCreate(typinf);
         ASSERT_NE(nullptr, local);
-        ASSERT_TRUE(OCI_ElementSetString(local, OTEXT("local value")));
-        ASSERT_EQ(String(OTEXT("local value")), String(OCI_ElementGetString(local)));
+        ASSERT_TRUE(OCI_ElementSetString(local, OCI_TEXT("local value")));
+        ASSERT_EQ(String(OCI_TEXT("local value")), String(OCI_ElementGetString(local)));
         ASSERT_TRUE(OCI_ElementSetNull(local));
         ASSERT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
@@ -301,7 +301,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCApiCovStrVarray"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCApiCovStrVarray"));
     }
 
     /* -------------------------------------------------------------------------
@@ -318,11 +318,11 @@ namespace TestCApi
 
         void SetUp() override
         {
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollCrud AS VARRAY(10) OF NUMBER"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollCrud AS VARRAY(10) OF NUMBER"));
 
             con = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
             ASSERT_NE(nullptr, con);
-            typinf = OCI_TypeInfoGet(con, OTEXT("TestCollCrud"), OCI_TIF_TYPE);
+            typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestCollCrud"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, typinf);
             coll = OCI_CollectionCreate(typinf);
             ASSERT_NE(nullptr, coll);
@@ -337,7 +337,7 @@ namespace TestCApi
             if (typinf) OCI_TypeInfoFree(typinf);
             if (con) OCI_ConnectionFree(con);
 
-            ExecDML(OTEXT("DROP TYPE TestCollCrud"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollCrud"));
         }
 
         void AppendInt(OCI_Int32 v)
@@ -413,7 +413,7 @@ namespace TestCApi
     {
         AppendInt(10);
         AppendInt(20);
-        otext text[512];
+        OCI_Char text[512];
         OCI_UInt32 size = 512;
 
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
@@ -476,11 +476,11 @@ namespace TestCApi
 
         void SetUp() override
         {
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollNested AS TABLE OF NUMBER"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollNested AS TABLE OF NUMBER"));
 
             con = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
             ASSERT_NE(nullptr, con);
-            typinf = OCI_TypeInfoGet(con, OTEXT("TestCollNested"), OCI_TIF_TYPE);
+            typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestCollNested"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, typinf);
             coll = OCI_CollectionCreate(typinf);
             ASSERT_NE(nullptr, coll);
@@ -495,7 +495,7 @@ namespace TestCApi
             if (typinf) OCI_TypeInfoFree(typinf);
             if (con) OCI_ConnectionFree(con);
 
-            ExecDML(OTEXT("DROP TYPE TestCollNested"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollNested"));
         }
 
         void AppendInt(OCI_Int32 v)
@@ -554,7 +554,7 @@ namespace TestCApi
 
     TEST(TestCollection, ToTextOnCollWithNullElement_RendersNull)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollNull AS VARRAY(2) OF NUMBER"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollNull AS VARRAY(2) OF NUMBER"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -565,7 +565,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCollNull(NULL, 42) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCollNull(NULL, 42) FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -574,21 +574,21 @@ namespace TestCApi
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         ASSERT_NE(nullptr, coll);
 
-        otext text[512];
+        OCI_Char text[512];
         OCI_UInt32 size = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
         ASSERT_GT(size, 0u);
-        ASSERT_NE(String::npos, String(text).find(OTEXT("NULL")));
+        ASSERT_NE(String::npos, String(text).find(OCI_TEXT("NULL")));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCollNull"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCollNull"));
     }
 
     TEST(TestCollection, ToTextOnCollWithNullString_RendersNull)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollNullStr AS VARRAY(2) OF VARCHAR2(50)"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollNullStr AS VARRAY(2) OF VARCHAR2(50)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -599,7 +599,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCollNullStr('first', NULL) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCollNullStr('first', NULL) FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -608,21 +608,21 @@ namespace TestCApi
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         ASSERT_NE(nullptr, coll);
 
-        otext text[512];
+        OCI_Char text[512];
         OCI_UInt32 size = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
         ASSERT_GT(size, 0u);
-        ASSERT_NE(String::npos, String(text).find(OTEXT("NULL")));
+        ASSERT_NE(String::npos, String(text).find(OCI_TEXT("NULL")));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCollNullStr"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCollNullStr"));
     }
 
     TEST(TestCollection, ToTextOnRawColl_RendersRawValue)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollRaw AS VARRAY(2) OF RAW(10)"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollRaw AS VARRAY(2) OF RAW(10)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -633,7 +633,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCollRaw(HEXTORAW('AABBCC'), HEXTORAW('DDEEFF')) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCollRaw(HEXTORAW('AABBCC'), HEXTORAW('DDEEFF')) FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -642,7 +642,7 @@ namespace TestCApi
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         ASSERT_NE(nullptr, coll);
 
-        otext text[512];
+        OCI_Char text[512];
         OCI_UInt32 size = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
         ASSERT_GT(size, 0u);
@@ -650,12 +650,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCollRaw"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCollRaw"));
     }
 
     TEST(TestCollection, ToTextOnDateColl_RendersDateValue)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollDate AS VARRAY(2) OF DATE"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollDate AS VARRAY(2) OF DATE"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -666,7 +666,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCollDate(TO_DATE('2023-01-01','YYYY-MM-DD'), TO_DATE('2023-12-31','YYYY-MM-DD')) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCollDate(TO_DATE('2023-01-01','YYYY-MM-DD'), TO_DATE('2023-12-31','YYYY-MM-DD')) FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -675,7 +675,7 @@ namespace TestCApi
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         ASSERT_NE(nullptr, coll);
 
-        otext text[512];
+        OCI_Char text[512];
         OCI_UInt32 size = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
         ASSERT_GT(size, 0u);
@@ -683,12 +683,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCollDate"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCollDate"));
     }
 
     TEST(TestCollection, ToTextOnTimestampColl_RendersTimestampValue)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollTs AS VARRAY(2) OF TIMESTAMP"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollTs AS VARRAY(2) OF TIMESTAMP"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -699,7 +699,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCollTs(TO_TIMESTAMP('2023-01-01 12:34:56','YYYY-MM-DD HH24:MI:SS'), TO_TIMESTAMP('2023-12-31 23:59:59','YYYY-MM-DD HH24:MI:SS')) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCollTs(TO_TIMESTAMP('2023-01-01 12:34:56','YYYY-MM-DD HH24:MI:SS'), TO_TIMESTAMP('2023-12-31 23:59:59','YYYY-MM-DD HH24:MI:SS')) FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -708,7 +708,7 @@ namespace TestCApi
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         ASSERT_NE(nullptr, coll);
 
-        otext text[512];
+        OCI_Char text[512];
         OCI_UInt32 size = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
         ASSERT_GT(size, 0u);
@@ -716,12 +716,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCollTs"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCollTs"));
     }
 
     TEST(TestCollection, ToTextOnIntervalColl_RendersIntervalValue)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollItv AS VARRAY(2) OF INTERVAL DAY TO SECOND"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollItv AS VARRAY(2) OF INTERVAL DAY TO SECOND"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -732,7 +732,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestCollItv(INTERVAL '1 12:30:00' DAY TO SECOND, INTERVAL '2 00:00:00' DAY TO SECOND) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestCollItv(INTERVAL '1 12:30:00' DAY TO SECOND, INTERVAL '2 00:00:00' DAY TO SECOND) FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -741,7 +741,7 @@ namespace TestCApi
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         ASSERT_NE(nullptr, coll);
 
-        otext text[512];
+        OCI_Char text[512];
         OCI_UInt32 size = 512;
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
         ASSERT_GT(size, 0u);
@@ -749,12 +749,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TYPE TestCollItv"));
+        ExecDML(OCI_TEXT("DROP TYPE TestCollItv"));
     }
 
     struct CollToTextCase
     {
-        const otext* sql;
+        const OCI_Char* sql;
     };
 
     class TestCollectionToText : public ::testing::TestWithParam<CollToTextCase>
@@ -765,28 +765,28 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollObj AS OBJECT(code int)"));
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollInner AS TABLE OF NUMBER"));
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollLobC AS VARRAY(2) OF CLOB"));
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollFileC AS VARRAY(2) OF BFILE"));
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollRefC AS VARRAY(2) OF REF TestCollObj"));
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollNestC AS VARRAY(2) OF TestCollInner"));
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollBoolC AS VARRAY(2) OF BOOLEAN"));
-            ExecDML(OTEXT("CREATE TABLE TestCollObjTab OF TestCollObj"));
-            ExecDML(OTEXT("INSERT INTO TestCollObjTab VALUES (1)"));
-            ExecDML(OTEXT("COMMIT"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollObj AS OBJECT(code int)"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollInner AS TABLE OF NUMBER"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollLobC AS VARRAY(2) OF CLOB"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollFileC AS VARRAY(2) OF BFILE"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollRefC AS VARRAY(2) OF REF TestCollObj"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollNestC AS VARRAY(2) OF TestCollInner"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollBoolC AS VARRAY(2) OF BOOLEAN"));
+            ExecDML(OCI_TEXT("CREATE TABLE TestCollObjTab OF TestCollObj"));
+            ExecDML(OCI_TEXT("INSERT INTO TestCollObjTab VALUES (1)"));
+            ExecDML(OCI_TEXT("COMMIT"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("DROP TABLE TestCollObjTab"));
-            ExecDML(OTEXT("DROP TYPE TestCollBoolC"));
-            ExecDML(OTEXT("DROP TYPE TestCollNestC"));
-            ExecDML(OTEXT("DROP TYPE TestCollRefC"));
-            ExecDML(OTEXT("DROP TYPE TestCollFileC"));
-            ExecDML(OTEXT("DROP TYPE TestCollLobC"));
-            ExecDML(OTEXT("DROP TYPE TestCollInner"));
-            ExecDML(OTEXT("DROP TYPE TestCollObj FORCE"));
+            ExecDML(OCI_TEXT("DROP TABLE TestCollObjTab"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollBoolC"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollNestC"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollRefC"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollFileC"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollLobC"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollInner"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollObj FORCE"));
         }
     };
 
@@ -810,8 +810,8 @@ namespace TestCApi
             const auto coll = OCI_ResultsetGetColl(rs, 0);
             ASSERT_NE(nullptr, coll);
 
-            otext text[1024];
-            OCI_UInt32 size = sizeof(text) / sizeof(otext);
+            OCI_Char text[1024];
+            OCI_UInt32 size = sizeof(text) / sizeof(OCI_Char);
             ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
             ASSERT_GT(size, 0u);
         }
@@ -822,12 +822,12 @@ namespace TestCApi
 
     INSTANTIATE_TEST_CASE_P(ElementTypes, TestCollectionToText,
         ::testing::Values(
-            CollToTextCase{ OTEXT("SELECT TestCollLobC(TO_CLOB('x'), EMPTY_CLOB()) FROM DUAL") },
-            CollToTextCase{ OTEXT("SELECT TestCollFileC(BFILENAME('FAKE_DIR', 'a.txt'), NULL) FROM DUAL") },
-            CollToTextCase{ OTEXT("SELECT TestCollRefC(REF(o), NULL) FROM TestCollObjTab o") },
-            CollToTextCase{ OTEXT("SELECT TestCollNestC(TestCollInner(1, 2), NULL) FROM DUAL") },
-            CollToTextCase{ OTEXT("SELECT TestCollBoolC(TRUE, FALSE) FROM DUAL") },
-            CollToTextCase{ OTEXT("SELECT TestCollInner(NULL) FROM DUAL") }));
+            CollToTextCase{ OCI_TEXT("SELECT TestCollLobC(TO_CLOB('x'), EMPTY_CLOB()) FROM DUAL") },
+            CollToTextCase{ OCI_TEXT("SELECT TestCollFileC(BFILENAME('FAKE_DIR', 'a.txt'), NULL) FROM DUAL") },
+            CollToTextCase{ OCI_TEXT("SELECT TestCollRefC(REF(o), NULL) FROM TestCollObjTab o") },
+            CollToTextCase{ OCI_TEXT("SELECT TestCollNestC(TestCollInner(1, 2), NULL) FROM DUAL") },
+            CollToTextCase{ OCI_TEXT("SELECT TestCollBoolC(TRUE, FALSE) FROM DUAL") },
+            CollToTextCase{ OCI_TEXT("SELECT TestCollInner(NULL) FROM DUAL") }));
 
     /* element flagged not null but without data goes through the
        null literal arm of the element value rendering */
@@ -840,7 +840,7 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestCollInner"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestCollInner"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
@@ -852,10 +852,10 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ElementSetNull(elem));
         ASSERT_TRUE(OCI_CollectionAppend(coll, elem));
 
-        otext text[512];
-        OCI_UInt32 size = sizeof(text) / sizeof(otext);
+        OCI_Char text[512];
+        OCI_UInt32 size = sizeof(text) / sizeof(OCI_Char);
         ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
-        ASSERT_NE(String(text).find(OTEXT("NULL")), String::npos);
+        ASSERT_NE(String(text).find(OCI_TEXT("NULL")), String::npos);
 
         ASSERT_TRUE(OCI_ElementFree(elem));
         ASSERT_TRUE(OCI_CollectionFree(coll));
@@ -871,11 +871,11 @@ namespace TestCApi
 
     TEST(TestCollection, GetElem_OutOfRangeIndex_ReturnsNull)
     {
-        ExecDML(OTEXT("create or replace type TestCollErr_VC as table of varchar2(30)"));
+        ExecDML(OCI_TEXT("create or replace type TestCollErr_VC as table of varchar2(30)"));
 
         const auto env = GetEnvironment(nullptr);
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto ti = OCI_TypeInfoGet(conn, OTEXT("TestCollErr_VC"), OCI_TIF_TYPE);
+        const auto ti = OCI_TypeInfoGet(conn, OCI_TEXT("TestCollErr_VC"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, ti);
         const auto coll = OCI_CollectionCreate(ti);
         ASSERT_NE(nullptr, coll);
@@ -884,7 +884,7 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_CollectionFree(coll));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
-        ExecDML(OTEXT("drop type TestCollErr_VC"));
+        ExecDML(OCI_TEXT("drop type TestCollErr_VC"));
     }
 
     class TestCollectionNullArgs : public ::testing::TestWithParam<NullArgCase> {};

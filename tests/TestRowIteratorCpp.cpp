@@ -7,8 +7,8 @@ namespace TestCppApi
 
     static Resultset GetRowsResultset(Statement& st, UInt32 count)
     {
-        return st.ExecuteAndGetResultset(OTEXT("select rownum, 'Row ' || rownum from (select 1 from dual connect by level <= ") +
-                                         TO_STRING(count) + OTEXT(")"));
+        return st.ExecuteAndGetResultset(OCI_TEXT("select rownum, 'Row ' || rownum from (select 1 from dual connect by level <= ") +
+                                         TO_STRING(count) + OCI_TEXT(")"));
     }
 
     TEST(TestRowIterator, IterateAllRowsByIndex_VisitsEveryRow)
@@ -35,15 +35,15 @@ namespace TestCppApi
 
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
-        st.Execute(OTEXT("select rownum as num, 'Row ' || rownum as name from (select 1 from dual connect by level <= 3)"));
+        st.Execute(OCI_TEXT("select rownum as num, 'Row ' || rownum as name from (select 1 from dual connect by level <= 3)"));
         auto rs = st.GetResultset();
 
         UInt32 count = 0;
         for (auto&& row : rs.Rows())
         {
             ++count;
-            ASSERT_EQ(String(OTEXT("Row ")) + TO_STRING(count), row.Get<String>(OTEXT("name")));
-            ASSERT_EQ(static_cast<int>(count), row.Get<int>(OTEXT("num")));
+            ASSERT_EQ(String(OCI_TEXT("Row ")) + TO_STRING(count), row.Get<String>(OCI_TEXT("name")));
+            ASSERT_EQ(static_cast<int>(count), row.Get<int>(OCI_TEXT("num")));
         }
 
         ASSERT_EQ(3u, count);
@@ -55,7 +55,7 @@ namespace TestCppApi
 
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
-        st.Execute(OTEXT("select rownum from dual where 1 = 0"));
+        st.Execute(OCI_TEXT("select rownum from dual where 1 = 0"));
         auto rs = st.GetResultset();
 
         UInt32 count = 0;
@@ -198,7 +198,7 @@ namespace TestCppApi
         {
             ++count;
             auto sv = row.Get<StringView>(1);
-            ASSERT_EQ(ostring(OTEXT("Row ")) + TO_STRING(count), ostring(sv));
+            ASSERT_EQ(ostring(OCI_TEXT("Row ")) + TO_STRING(count), ostring(sv));
         }
     }
 
@@ -208,12 +208,12 @@ namespace TestCppApi
 
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
-        st.Execute(OTEXT("select 'abc' as name from dual"));
+        st.Execute(OCI_TEXT("select 'abc' as name from dual"));
         auto rs = st.GetResultset();
 
         auto it = rs.Rows().begin();
         ASSERT_TRUE(it != rs.Rows().end());
-        ASSERT_EQ(OTEXT("abc"), (*it).Get<StringView>(OTEXT("name")));
+        ASSERT_EQ(OCI_TEXT("abc"), (*it).Get<StringView>(OCI_TEXT("name")));
     }
 
     TEST(TestRowIterator, GetStringViewOnNullColumn_ReturnsEmpty)
@@ -222,12 +222,12 @@ namespace TestCppApi
 
         Connection con(env, DBS, USR, PWD);
         Statement st(con);
-        st.Execute(OTEXT("select null as name from dual"));
+        st.Execute(OCI_TEXT("select null as name from dual"));
         auto rs = st.GetResultset();
 
         auto it = rs.Rows().begin();
         ASSERT_TRUE(it != rs.Rows().end());
-        ASSERT_TRUE((*it).Get<StringView>(OTEXT("name")).empty());
+        ASSERT_TRUE((*it).Get<StringView>(OCI_TEXT("name")).empty());
     }
 
 }

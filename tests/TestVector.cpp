@@ -23,7 +23,7 @@ static void CheckColumnFullType
     ASSERT_EQ(subtype, OCI_ColumnGetSubType(col));
     ASSERT_EQ(dimension, OCI_ColumnGetDimension(col));
 
-    otext buffer[256] = OTEXT("");
+    OCI_Char buffer[256] = OCI_TEXT("");
 
     OCI_ColumnGetFullSqlType(col, buffer, 256);
 
@@ -35,19 +35,19 @@ namespace TestCApi
     TEST(TestVector, DescribeTableVectorColumn_ReturnsVectorInfo)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
-        ExecDML(OTEXT("DROP TABLE TestDescribeVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
         ExecDML
         (
-            OTEXT("CREATE TABLE TestDescribeVector")
-            OTEXT("(")
-            OTEXT("    v1 VECTOR,")
-            OTEXT("    v2 VECTOR(64, *),")
-            OTEXT("    v3 VECTOR(*, INT8),")
-            OTEXT("    v4 VECTOR(128, INT8),")
-            OTEXT("    v5 VECTOR(256, FLOAT32),")
-            OTEXT("    v6 VECTOR(256, FLOAT64),")
-            OTEXT("    v7 VECTOR(512, BINARY)")
-            OTEXT(")")
+            OCI_TEXT("CREATE TABLE TestDescribeVector")
+            OCI_TEXT("(")
+            OCI_TEXT("    v1 VECTOR,")
+            OCI_TEXT("    v2 VECTOR(64, *),")
+            OCI_TEXT("    v3 VECTOR(*, INT8),")
+            OCI_TEXT("    v4 VECTOR(128, INT8),")
+            OCI_TEXT("    v5 VECTOR(256, FLOAT32),")
+            OCI_TEXT("    v6 VECTOR(256, FLOAT64),")
+            OCI_TEXT("    v7 VECTOR(512, BINARY)")
+            OCI_TEXT(")")
         );
      
         auto env = GetEnvironment(nullptr);
@@ -57,21 +57,21 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestDescribeVector"), OCI_TIF_TABLE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDescribeVector"), OCI_TIF_TABLE);
         ASSERT_NE(nullptr, typinf);
 
-        CheckColumnFullType(0, typinf, OTEXT("V1"), OTEXT("VECTOR(*, *)"), OCI_CDT_VECTOR, OCI_VEC_FLEX, 0);
-        CheckColumnFullType(1, typinf, OTEXT("V2"), OTEXT("VECTOR(64, *)"), OCI_CDT_VECTOR, OCI_VEC_FLEX, 64);
-        CheckColumnFullType(2, typinf, OTEXT("V3"), OTEXT("VECTOR(*, INT8)"), OCI_CDT_VECTOR, OCI_VEC_INT8, 0);
-        CheckColumnFullType(3, typinf, OTEXT("V4"), OTEXT("VECTOR(128, INT8)"), OCI_CDT_VECTOR, OCI_VEC_INT8, 128);
-        CheckColumnFullType(4, typinf, OTEXT("V5"), OTEXT("VECTOR(256, FLOAT32)"), OCI_CDT_VECTOR, OCI_VEC_FLOAT32, 256);
-        CheckColumnFullType(5, typinf, OTEXT("V6"), OTEXT("VECTOR(256, FLOAT64)"), OCI_CDT_VECTOR, OCI_VEC_FLOAT64, 256);
-        CheckColumnFullType(6, typinf, OTEXT("V7"), OTEXT("VECTOR(512, BINARY)"), OCI_CDT_VECTOR, OCI_VEC_BINARY, 512);
+        CheckColumnFullType(0, typinf, OCI_TEXT("V1"), OCI_TEXT("VECTOR(*, *)"), OCI_CDT_VECTOR, OCI_VEC_FLEX, 0);
+        CheckColumnFullType(1, typinf, OCI_TEXT("V2"), OCI_TEXT("VECTOR(64, *)"), OCI_CDT_VECTOR, OCI_VEC_FLEX, 64);
+        CheckColumnFullType(2, typinf, OCI_TEXT("V3"), OCI_TEXT("VECTOR(*, INT8)"), OCI_CDT_VECTOR, OCI_VEC_INT8, 0);
+        CheckColumnFullType(3, typinf, OCI_TEXT("V4"), OCI_TEXT("VECTOR(128, INT8)"), OCI_CDT_VECTOR, OCI_VEC_INT8, 128);
+        CheckColumnFullType(4, typinf, OCI_TEXT("V5"), OCI_TEXT("VECTOR(256, FLOAT32)"), OCI_CDT_VECTOR, OCI_VEC_FLOAT32, 256);
+        CheckColumnFullType(5, typinf, OCI_TEXT("V6"), OCI_TEXT("VECTOR(256, FLOAT64)"), OCI_CDT_VECTOR, OCI_VEC_FLOAT64, 256);
+        CheckColumnFullType(6, typinf, OCI_TEXT("V7"), OCI_TEXT("VECTOR(512, BINARY)"), OCI_CDT_VECTOR, OCI_VEC_BINARY, 512);
 
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE TestDescribeVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
     }
 
     TEST(TestVector, CreateVector_ReturnsTypedVector)
@@ -175,10 +175,10 @@ namespace TestCApi
         OCI_UInt32 size = 0;
         ASSERT_TRUE(OCI_VectorToText(vect, &size, NULL));
 
-        auto buffer = new otext[size+1];
+        auto buffer = new OCI_Char[size+1];
         ASSERT_TRUE(OCI_VectorToText(vect, &size, buffer));
 
-        ASSERT_EQ(ExpectedVectorText(env, OTEXT("[1,3,2,4]")), String(buffer));
+        ASSERT_EQ(ExpectedVectorText(env, OCI_TEXT("[1,3,2,4]")), String(buffer));
 
         delete[] buffer;
     
@@ -211,7 +211,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_VectorToText(vect, &size, NULL));
         ASSERT_GT(size, 0u);
 
-        std::vector<otext> buffer(size + 1);
+        std::vector<OCI_Char> buffer(size + 1);
         ASSERT_TRUE(OCI_VectorToText(vect, &size, buffer.data()));
 
         const String text(buffer.data());
@@ -251,7 +251,7 @@ namespace TestCApi
         const auto vect = OCI_VectorCreate(conn);
         ASSERT_NE(nullptr, vect);
 
-        ASSERT_TRUE(OCI_VectorFromText(vect, OTEXT("[1.1,2.2,3.3,4.4]"), 0,  OCI_VEC_FLOAT32,  4));
+        ASSERT_TRUE(OCI_VectorFromText(vect, OCI_TEXT("[1.1,2.2,3.3,4.4]"), 0,  OCI_VEC_FLOAT32,  4));
         
         OCI_UInt32 dimensions = 0;
         OCI_UInt32 format = OCI_VEC_FLEX;
@@ -278,7 +278,7 @@ namespace TestCApi
     TEST(TestVector, BindVectorOnInsert_BindsValues)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
-        ExecDML(OTEXT("CREATE TABLE TestBindVector (value VECTOR(*, FLOAT32))"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestBindVector (value VECTOR(*, FLOAT32))"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -297,13 +297,13 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("INSERT INTO TestBindVector values(:v)")));
-        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OTEXT(":v"), vect));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestBindVector values(:v)")));
+        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OCI_TEXT(":v"), vect));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
     
         ASSERT_TRUE(OCI_VectorFree(vect));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select value from TestBindVector")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select value from TestBindVector")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -332,14 +332,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE  TestBindVector"));
+        ExecDML(OCI_TEXT("DROP TABLE  TestBindVector"));
     }
 
     TEST(TestVector, FetchVectorColumn_ReturnsVector)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
-        ExecDML(OTEXT("CREATE TABLE TestFetchVector (value VECTOR(*, FLOAT32))"));
-        ExecDML(OTEXT("INSERT INTO TestFetchVector values('[1.1, 2.2, 3.3, 4.4]')"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestFetchVector (value VECTOR(*, FLOAT32))"));
+        ExecDML(OCI_TEXT("INSERT INTO TestFetchVector values('[1.1, 2.2, 3.3, 4.4]')"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -351,7 +351,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select value from TestFetchVector")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select value from TestFetchVector")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -380,14 +380,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE  TestFetchVector"));
+        ExecDML(OCI_TEXT("DROP TABLE  TestFetchVector"));
     }
 
     TEST(TestVector, FetchVectorAsString_ReturnsText)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
-        ExecDML(OTEXT("CREATE TABLE TestFetchVectorAsString (value VECTOR(*, INT8))"));
-        ExecDML(OTEXT("INSERT INTO TestFetchVectorAsString values('[1, 2, 3, 4]')"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestFetchVectorAsString (value VECTOR(*, INT8))"));
+        ExecDML(OCI_TEXT("INSERT INTO TestFetchVectorAsString values('[1, 2, 3, 4]')"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -399,7 +399,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select value from TestFetchVectorAsString")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select value from TestFetchVectorAsString")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -408,20 +408,20 @@ namespace TestCApi
 
         auto str = OCI_ResultsetGetString(rs, 0);
 
-        ASSERT_EQ(ExpectedVectorText(env, OTEXT("[1,2,3,4]")), String(str));
+        ASSERT_EQ(ExpectedVectorText(env, OCI_TEXT("[1,2,3,4]")), String(str));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE  TestFetchVectorAsString"));
+        ExecDML(OCI_TEXT("DROP TABLE  TestFetchVectorAsString"));
     }
 
     TEST(TestVector, RegisterVectorOnReturningInto_ReturnsVector)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
-         ExecDML(OTEXT("CREATE TABLE TestRegisterVector (code int, value VECTOR(*, INT8))"));
-        ExecDML(OTEXT("TRUNCATE TABLE TestRegisterVector"));
-        ExecDML(OTEXT("INSERT INTO TestRegisterVector values(1, '[1, 2, 3, 4]')"));
+         ExecDML(OCI_TEXT("CREATE TABLE TestRegisterVector (code int, value VECTOR(*, INT8))"));
+        ExecDML(OCI_TEXT("TRUNCATE TABLE TestRegisterVector"));
+        ExecDML(OCI_TEXT("INSERT INTO TestRegisterVector values(1, '[1, 2, 3, 4]')"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -433,8 +433,8 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("update TestRegisterVector set code = 2 returning value into :value")));
-        ASSERT_TRUE(OCI_StatementRegisterVector(stmt, OTEXT(":value")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("update TestRegisterVector set code = 2 returning value into :value")));
+        ASSERT_TRUE(OCI_StatementRegisterVector(stmt, OCI_TEXT(":value")));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         auto rslt = OCI_StatementGetResultset(stmt);
@@ -444,12 +444,12 @@ namespace TestCApi
 
         auto str = OCI_ResultsetGetString(rslt, 0);
 
-        ASSERT_EQ(ExpectedVectorText(env, OTEXT("[1,2,3,4]")), str);
+        ASSERT_EQ(ExpectedVectorText(env, OCI_TEXT("[1,2,3,4]")), str);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE TestRegisterVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestRegisterVector"));
     }
 
     TEST(TestVector, Create_PreClient23_4_Fails)
@@ -680,12 +680,12 @@ namespace TestCApi
             return; /* sparse vectors require Oracle 23.7+ */
         }
 
-        ExecDML(OTEXT("CREATE TABLE TestDescribeSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestDescribeSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestDescribeSparseVector"), OCI_TIF_TABLE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDescribeSparseVector"), OCI_TIF_TABLE);
         ASSERT_NE(nullptr, typinf);
 
-        CheckColumnFullType(0, typinf, OTEXT("VALUE"), OTEXT("VECTOR(8, FLOAT32, SPARSE)"),
+        CheckColumnFullType(0, typinf, OCI_TEXT("VALUE"), OCI_TEXT("VECTOR(8, FLOAT32, SPARSE)"),
                             OCI_CDT_VECTOR, OCI_VEC_FLOAT32, 8);
 
         const auto col = OCI_TypeInfoGetColumn(typinf, 0);
@@ -696,7 +696,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE TestDescribeSparseVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestDescribeSparseVector"));
     }
 
     TEST(TestVector, BindSparseVectorOnInsert_PreservesSparseStorage)
@@ -715,7 +715,7 @@ namespace TestCApi
             return; /* sparse vectors require Oracle 23.7+ */
         }
 
-        ExecDML(OTEXT("CREATE TABLE TestBindSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestBindSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
 
         auto vect = OCI_VectorCreate(conn);
         ASSERT_NE(nullptr, vect);
@@ -728,13 +728,13 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("INSERT INTO TestBindSparseVector values(:v)")));
-        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OTEXT(":v"), vect));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestBindSparseVector values(:v)")));
+        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OCI_TEXT(":v"), vect));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         ASSERT_TRUE(OCI_VectorFree(vect));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select value from TestBindSparseVector")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select value from TestBindSparseVector")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -749,7 +749,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE TestBindSparseVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestBindSparseVector"));
     }
 
     TEST(TestVector, ImmediateWithSparseVectorArg_PreservesSparsity)
@@ -768,8 +768,8 @@ namespace TestCApi
             return; /* sparse vectors require Oracle 23.7+ */
         }
 
-        ExecDML(OTEXT("CREATE TABLE TestAssignSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
-        ExecDML(OTEXT("INSERT INTO TestAssignSparseVector values('[8,[2,5],[1.5,2.5]]')"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestAssignSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
+        ExecDML(OCI_TEXT("INSERT INTO TestAssignSparseVector values('[8,[2,5],[1.5,2.5]]')"));
 
         const auto vect = OCI_VectorCreate(conn);
         ASSERT_NE(nullptr, vect);
@@ -777,7 +777,7 @@ namespace TestCApi
         /* OCI_ARG_VECTOR fetch goes through OcilibVectorAssign */
 
         ASSERT_TRUE(OCI_ConnectionImmediate(conn,
-            OTEXT("select value from TestAssignSparseVector"),
+            OCI_TEXT("select value from TestAssignSparseVector"),
             OCI_ARG_VECTOR, vect));
 
         EXPECT_TRUE(OCI_VectorIsSparse(vect));
@@ -785,7 +785,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_VectorFree(vect));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TABLE TestAssignSparseVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestAssignSparseVector"));
     }
 
     TEST(TestVector, SetSparseValues_PreClient23_7_Fails)
@@ -866,7 +866,7 @@ namespace TestCApi
             { "VectorArrayFree", [] { return !OCI_VectorArrayFree(nullptr); } },
             { "VectorCreate", [] { return nullptr == OCI_VectorCreate(nullptr); } },
             { "VectorFree", [] { return !OCI_VectorFree(nullptr); } },
-            { "VectorFromText", [] { return !OCI_VectorFromText(nullptr, OTEXT("x"), 1, 1, 1); } },
+            { "VectorFromText", [] { return !OCI_VectorFromText(nullptr, OCI_TEXT("x"), 1, 1, 1); } },
             { "VectorGetInfo", [] { return !OCI_VectorGetInfo(nullptr, nullptr /* OCI_VectorFormat * */, NullArgOut<OCI_UInt32>()); } },
             { "VectorGetSparseValues", [] { return !OCI_VectorGetSparseValues(nullptr, NullArgOut<OCI_UInt32>(), NullArgBuffer(), NullArgOut<OCI_UInt32>()); } },
             { "VectorGetValues", [] { return !OCI_VectorGetValues(nullptr, NullArgBuffer()); } },

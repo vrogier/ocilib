@@ -6,19 +6,19 @@ namespace TestCppApi
 
     TEST(TestColumnCpp, ColumnGettersOnSelectedColumn_ReturnMetadata)
     {
-        ExecDML(OTEXT("CREATE TABLE TestCppApiCovColInfo(id NUMBER, name VARCHAR2(50), dt DATE)"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestCppApiCovColInfo(id NUMBER, name VARCHAR2(50), dt DATE)"));
 
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
 
         Statement st(conn);
-        st.Execute(OTEXT("SELECT * FROM TestCppApiCovColInfo"));
+        st.Execute(OCI_TEXT("SELECT * FROM TestCppApiCovColInfo"));
         Resultset rs = st.GetResultset();
 
         ASSERT_EQ(3u, rs.GetColumnCount());
 
         Column col = rs.GetColumn(0);
-        ASSERT_EQ(String(OTEXT("ID")), col.GetName());
+        ASSERT_EQ(String(OCI_TEXT("ID")), col.GetName());
         ASSERT_TRUE(col.GetType() == TypeNumeric);
         ASSERT_FALSE(col.GetSQLType().empty());
         ASSERT_FALSE(col.GetFullSQLType().empty());
@@ -29,17 +29,17 @@ namespace TestCppApi
         ASSERT_FALSE(col.IsCharSemanticUsed());
 
         col = rs.GetColumn(1);
-        ASSERT_EQ(String(OTEXT("NAME")), col.GetName());
+        ASSERT_EQ(String(OCI_TEXT("NAME")), col.GetName());
         ASSERT_TRUE(col.GetType() == TypeString);
         ASSERT_GE(col.GetSize(), 0u);
         ASSERT_TRUE(col.IsNullable());
 
         col = rs.GetColumn(2);
-        ASSERT_EQ(String(OTEXT("DT")), col.GetName());
+        ASSERT_EQ(String(OCI_TEXT("DT")), col.GetName());
         ASSERT_TRUE(col.GetType() == TypeDate);
 
         ASSERT_TRUE(col.GetPropertyFlags() == Column::NoFlags);
 
-        ExecDML(OTEXT("DROP TABLE TestCppApiCovColInfo"));
+        ExecDML(OCI_TEXT("DROP TABLE TestCppApiCovColInfo"));
     }
 }

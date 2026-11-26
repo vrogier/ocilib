@@ -58,7 +58,7 @@ struct OCI_Logger
     OCI_Boolean     initialized;                        /* TRUE once the sink and lock are ready */
     OCI_Int32       ref_count;                            /* number of environments using the logger
                                                           */
-    otext output_path[OCI_SIZE_BUFFER + 1];            /* cached path as otext */
+    OCI_Char output_path[OCI_SIZE_BUFFER + 1];            /* cached path as OCI_Char */
 
     /* The logger lock is a file-static mtx_t in log.c rather than a member:
        it must outlive every OCI_Environment and is created once via
@@ -211,11 +211,11 @@ typedef struct OCI_ServerOutput OCI_ServerOutput;
 
 struct OCI_TraceInfo
 {
-    otext identifier[OCI_SIZE_TRACE_ID+1];
-    otext module[OCI_SIZE_TRACE_MODULE+1];
-    otext action[OCI_SIZE_TRACE_ACTION+1];
-    otext info[OCI_SIZE_TRACE_INFO+1];
-    otext operation[OCI_SIZE_TRACE_OPERATION + 1];
+    OCI_Char identifier[OCI_SIZE_TRACE_ID+1];
+    OCI_Char module[OCI_SIZE_TRACE_MODULE+1];
+    OCI_Char action[OCI_SIZE_TRACE_ACTION+1];
+    OCI_Char info[OCI_SIZE_TRACE_INFO+1];
+    OCI_Char operation[OCI_SIZE_TRACE_OPERATION + 1];
 
 };
 
@@ -231,7 +231,7 @@ typedef struct OCI_TraceInfo OCI_TraceInfo;
 struct OCI_LocaleInfo
 {
     OCI_UInt32 code;  /* local string code */
-    otext     *str;     /* local string content */
+    OCI_Char     *str;     /* local string content */
 };
 
 typedef struct OCI_LocaleInfo OCI_LocaleInfo;
@@ -244,8 +244,8 @@ struct OCI_Error
 {
     OCI_HANDLE(void);
     void             *source_ptr;   /* pointer to source ptr */
-    otext            *location;     /* location (method) */
-    otext            *message;      /* error message */
+    OCI_Char            *location;     /* location (method) */
+    OCI_Char            *message;      /* error message */
     OCI_ErrorType     type;         /* OCI_ERR_TYPE_ERROR / OCI_ERR_TYPE_WARNING */
     OCI_ErrorCategory category;     /* OCI_ERR_CAT_LIB / OCI_ERR_CAT_OCI / OCI_ERR_CAT_JZN */
     OCI_PointerType   source_type;  /* source type */
@@ -278,10 +278,10 @@ struct OCI_Environment
     OCI_HashTable * sql_funcs;                    /* hash table handle for sql function names */
     mtx_t           mutex;                        /* per-environment recursive mutex (memory
                                                    * counters, locale cache) */
-    otext          *formats[OCI_FMT_COUNT];       /* string conversion default formats */
+    OCI_Char          *formats[OCI_FMT_COUNT];       /* string conversion default formats */
     OCI_LocaleInfo  locale_strings[OCI_LSI_COUNT]; /* per-environment locale string cache */
-    POCI_ERROR      error_handler;                /* user defined error handler */
-    POCI_HA_HANDLER ha_handler;                   /* HA event callback*/
+    OCI_ErrorHandler      error_handler;                /* user defined error handler */
+    OCI_HAHandler ha_handler;                   /* HA event callback*/
 #ifdef OCI_IMPORT_RUNTIME
     LIB_HANDLE lib_handle;                        /* handle of runtime shared library */
 #endif
@@ -310,10 +310,10 @@ struct OCI_Pool
     OCI_HANDLE(void);
     void           *authp;      /* OCI authentication handle */
     OCIError       *err;        /* OCI context handle */
-    otext          *name;       /* pool name */
-    otext          *db;         /* database */
-    otext          *user;       /* user */
-    otext          *pwd;        /* password */
+    OCI_Char          *name;       /* pool name */
+    OCI_Char          *db;         /* database */
+    OCI_Char          *user;       /* user */
+    OCI_Char          *pwd;        /* password */
     OCI_SessionMode mode;       /* session mode */
     ub4             min;        /* minimum of objects */
     ub4             max;        /* maximum of objects */
@@ -340,18 +340,18 @@ struct OCI_Connection
     OCI_Pool         *pool;                     /* pointer to parent pool object */
     OCI_ServerOutput *svopt;                    /* Pointer to server output object */
     OCI_TraceInfo    *trace;                    /* trace information */
-    otext            *db;                       /* database */
-    otext            *user;                     /* user */
-    otext            *pwd;                      /* password */
-    otext            *ver_str;                  /* string  server version*/
-    otext            *sess_tag;                 /* session tag */
-    otext            *db_name;                  /* session tag */
-    otext            *inst_name;                /* instance name */
-    otext            *service_name;             /* server service name */
-    otext            *server_name;              /* server name (hostname) */
-    otext            *domain_name;              /* server domain name */
+    OCI_Char            *db;                       /* database */
+    OCI_Char            *user;                     /* user */
+    OCI_Char            *pwd;                      /* password */
+    OCI_Char            *ver_str;                  /* string  server version*/
+    OCI_Char            *sess_tag;                 /* session tag */
+    OCI_Char            *db_name;                  /* session tag */
+    OCI_Char            *inst_name;                /* instance name */
+    OCI_Char            *service_name;             /* server service name */
+    OCI_Char            *server_name;              /* server name (hostname) */
+    OCI_Char            *domain_name;              /* server domain name */
     OCI_Timestamp    *inst_startup;             /* instance startup timestamp */
-    POCI_TAF_HANDLER  taf_handler;              /* failover call back */
+    OCI_TAFHandler  taf_handler;              /* failover call back */
     OCI_Boolean       autocom;                  /* auto commit mode */
     OCI_Boolean       alloc_handles;            /* do new need to allocate OCI handles ? */
     OCI_UInt32        nb_files;                 /* number of OCI_File opened by the connection */
@@ -388,7 +388,7 @@ struct OCI_Column
     OCI_TypeInfo   *typinf;           /* user type descriptor */
     OCI_Connection *con;              /* owning connection */
     /* Oracle infos */
-    otext              *name;         /* column name */
+    OCI_Char              *name;         /* column name */
     ub4                 bufsize;      /* element size */
     OCI_SubType         subtype;      /* Ocilib sub type */
     OCI_NumericType     struct_subtype; /* Ocilib numeric sub type */
@@ -422,7 +422,7 @@ struct OCI_Buffer
     void      *handle;             /* OCI handle (bind or define) */
     void     **data;               /* data / array of data */
     void      *lens;               /* array of lengths */
-    otext     *tmpbuf;             /* temporary buffer */
+    OCI_Char     *tmpbuf;             /* temporary buffer */
     OCIInd    *inds;               /* indicators */
     void     **obj_inds;           /* object indicators */
     ub4        count;              /* number of elements in the buffer */
@@ -442,7 +442,7 @@ struct OCI_Bind
     OCI_HANDLE(void);
     OCI_Statement         *stmt;        /* pointer to statement object */
     void                 **input;       /* input values */
-    otext                 *name;        /* name of the bind */
+    OCI_Char                 *name;        /* name of the bind */
     OCI_TypeInfo         * typinf;      /* for object, collection and ref */
     ub2                   *plrcds;      /* PL/SQL tables return codes */
     OCI_Buffer             buffer;      /* place holder */
@@ -519,7 +519,7 @@ typedef struct OCI_BatchErrors OCI_BatchErrors;
 struct OCI_ParseBinds
 {
     OCI_UInt32 count;
-    otext    **names;
+    OCI_Char    **names;
 };
 
 typedef struct OCI_ParseBinds OCI_ParseBinds;
@@ -536,8 +536,8 @@ struct OCI_Statement
     OCI_Resultset        **rsts;            /* pointer to resultset list */
     OCI_Statement        **stmts;           /* pointer to implicit statement resultset list */
     OCI_Connection        *con;             /* pointer to connection object */
-    otext                 *sql;             /* SQL statement */
-    otext                 *sql_id;          /* server statement sql id */
+    OCI_Char                 *sql;             /* SQL statement */
+    OCI_Char                 *sql_id;          /* server statement sql id */
     OCI_Bind             **ubinds;          /* array of user bind objects */
     OCI_Bind             **rbinds;          /* array of register bind objects */
     OCI_HashTable         *map;             /* hash table handle for mapping bind name/index */
@@ -590,8 +590,8 @@ struct OCI_File
     OCI_DATATYPE(OCILobLocator);
     OCI_FileType    type;       /* type of file */
     OCI_Connection *con;        /* pointer to connection object */
-    otext          *dir;        /* directory name */
-    otext          *name;       /* file name */
+    OCI_Char          *dir;        /* directory name */
+    OCI_Char          *name;       /* file name */
     OCI_UInt64      offset;     /* current offset for read */
 };
 
@@ -698,7 +698,7 @@ struct OCI_JsonNode
     OCI_DATATYPE(OCI_JSN_HANDLE);
     OCI_Json    *json;       /* parent document; keeps the DOM alive */
     OCI_JsonType type;        /* cached node type */
-    otext       *str;         /* cached otext conversion of DOM string/field name */
+    OCI_Char       *str;         /* cached OCI_Char conversion of DOM string/field name */
     void        *domparent;   /* DOM parent (object/array) when attached, else NULL */
     oratext     *domkey;      /* MBCS field name when parent is an object, else NULL */
     ub2          domkeylen;   /* length of domkey (without terminator) */
@@ -717,7 +717,7 @@ struct OCI_Object
     OCI_Connection   *con;            /* pointer to connection object */
     OCI_TypeInfo     *typinf;         /* pointer to type info object */
     void            **objs;           /* array of OCILIB sub objects */
-    otext           **tmpbufs;        /* temporary buffer  per column */
+    OCI_Char           **tmpbufs;        /* temporary buffer  per column */
     OCI_UInt32       *tmpsizes;       /* temporary buffer size per column */
     sb2              *tab_ind;        /* indicators for root instance */
     ub2               idx_ind;        /* instance indicator offset / indicator table */
@@ -733,7 +733,7 @@ struct OCI_Element
     OCI_DATATYPE(void);
     OCI_UInt32    tmpsize;       /* temporary buffer size */
     void         *obj;           /* OCILIB sub object */
-    otext        *tmpbuf;        /* temporary buffer */
+    OCI_Char        *tmpbuf;        /* temporary buffer */
     OCI_TypeInfo *typinf;        /* object type information */
     OCIInd       *pind;          /* indicator  pointer */
     uword         alloc;         /* is handle locally allocated */
@@ -770,7 +770,7 @@ struct OCI_Iterator
     OCI_Boolean     eoc;             /* end of collection */
     OCI_Boolean     boc;             /* beginning of collection */
     OCI_Boolean     dirty;           /* indicate if elem is dirty, e.g. not fetched yet */
-    otext          *keybuf;          /* reusable buffer for associative array keys */
+    OCI_Char          *keybuf;          /* reusable buffer for associative array keys */
     OCI_UInt32      keysize;         /* size in bytes of keybuf */
 };
 
@@ -799,8 +799,8 @@ struct OCI_TypeInfo
     OCI_Connection  *con;        /* pointer to connection object */
     OCI_Column      *cols;       /* array of column datatype info */
     OCI_TypeInfo    *parent_type;/* parent super type for derived type */
-    otext           *name;       /* name of the type info object */
-    otext           *schema;     /* owner of the type info object */
+    OCI_Char           *name;       /* name of the type info object */
+    OCI_Char           *schema;     /* owner of the type info object */
     OCI_Int32       *offsets;    /* cached offsets */
     OCI_Size         struct_size;/* cached structure size */
     OCI_Size         align;      /* cached structure alignment */
@@ -818,7 +818,7 @@ struct OCI_TypeInfo
 
 struct OCI_DirPathColumn
 {
-    otext *format;                /* date or numeric format */
+    OCI_Char *format;                /* date or numeric format */
     ub1   *data;                  /* array of data */
     ub1   *flags;                 /* array of row flags */
     ub4   *lens;                  /* array of lengths */
@@ -872,9 +872,9 @@ struct OCI_DirectPath
 struct OCI_Event
 {
     OCI_Subscription *sub;             /* OCILIB subscription handle */
-    otext            *objname;         /* altered object name */
-    otext            *rowid;           /* altered row id */
-    otext            *dbname;          /* database name */
+    OCI_Char            *objname;         /* altered object name */
+    OCI_Char            *rowid;           /* altered row id */
+    OCI_Char            *dbname;          /* database name */
     ub4               op;              /* event object operation */
     OCI_EventType     type;            /* event type */
     OCI_UInt32        objname_size;    /* altered object name size */
@@ -892,11 +892,11 @@ struct OCI_Subscription
     OCI_HANDLE(OCISubscription);
     OCI_Connection      *con;        /* OCILIB connection handle */
     OCIError            *err;        /* OCI error handle  */
-    otext               *name;       /* notification name */
-    otext               *saved_db;   /* database for reconnection if needed */
-    otext               *saved_user; /* user for reconnection if needed */
-    otext               *saved_pwd;  /* password for reconnection if needed */
-    POCI_NOTIFY          handler;    /* user callback */
+    OCI_Char               *name;       /* notification name */
+    OCI_Char               *saved_db;   /* database for reconnection if needed */
+    OCI_Char               *saved_user; /* user for reconnection if needed */
+    OCI_Char               *saved_pwd;  /* password for reconnection if needed */
+    OCI_NotifyHandler          handler;    /* user callback */
     OCI_Event            event;      /* event object for user callback */
     OCI_SubscriptionType type;       /* notification type */
     OCI_SubscriptionMode mode;       /* registration mode (OCI_SRM_*) */
@@ -915,8 +915,8 @@ struct OCI_Agent
     /* padding here in 64bits - cannot avoid it as this struct can be reinterpretated as
      * OCI_Datatype */
     OCI_Connection *con;           /* OCILIB connection handle */
-    otext          *address;       /* agent address */
-    otext          *name;          /* agent name */
+    OCI_Char          *address;       /* agent address */
+    OCI_Char          *name;          /* agent name */
 };
 
 /*
@@ -931,8 +931,8 @@ struct OCI_Message
     void         *payload;             /* message payload (object handle or raw handle) */
     OCIRaw       *id;                  /* message identifier */
     OCI_Date     *date;                /* enqueue date */
-    otext        *correlation;         /* correlation string */
-    otext        *except_queue;        /* exception queue name */
+    OCI_Char        *correlation;         /* correlation string */
+    OCI_Char        *except_queue;        /* exception queue name */
     OCI_Agent    *sender;              /* sender */
     OCI_Object   *obj;                 /* OCILIB object handle for object payloads */
     OCIInd        ind;                 /* message payload indicator pointer */
@@ -947,7 +947,7 @@ struct OCI_Enqueue
 {
     OCI_HANDLE(OCIAQEnqOptions);
     OCI_TypeInfo *typinf;            /* pointer to type info object */
-    otext        *name;              /* queue name */
+    OCI_Char        *name;              /* queue name */
 };
 
 /*
@@ -959,14 +959,14 @@ struct OCI_Dequeue
 {
     OCI_HANDLE(OCIAQDeqOptions);
     OCI_TypeInfo    *typinf;             /* pointer to type info object */
-    otext           *name;               /* queue name */
-    otext           *pattern;            /* queue name */
-    otext           *consumer;           /* consumer name */
+    OCI_Char           *name;               /* queue name */
+    OCI_Char           *pattern;            /* queue name */
+    OCI_Char           *consumer;           /* consumer name */
     OCI_Message     *msg;                /* message retrieved from queue */
     OCIAQAgent     **agent_list;         /* array of agents objects */
     OCI_Agent       *agent;              /* pointer to agent object for listen call */
     OCISubscription *subhp;              /* AQ subscription for async dequeueing */
-    POCI_NOTIFY_AQ   callback;           /* user callback */
+    OCI_AQNotifyHandler   callback;           /* user callback */
     ub4              agent_count;        /* number of agents objects */
 };
 
@@ -995,8 +995,8 @@ struct OCI_SodaCollection
     ub1               content_sql_type; /* OCI_ATTR_SODA_CTNT_SQL_TYPE */
     ub1               content_format;   /* OCI_ATTR_SODA_CTNT_FORMAT */
     OCI_Boolean       binary_content;   /* TRUE when content is binary */
-    otext            *name;             /* collection name */
-    otext            *descriptor;       /* collection metadata descriptor */
+    OCI_Char            *name;             /* collection name */
+    OCI_Char            *descriptor;       /* collection metadata descriptor */
 };
 
 /*
@@ -1009,12 +1009,12 @@ struct OCI_SodaDocument
     OCI_HANDLE(OCISodaDoc);
     OCI_SodaDatabase *sdb;              /* parent SODA database (not owned) */
     void             *content;          /* cached document content */
-    otext            *content_text;     /* cached content converted to otext */
-    otext            *key;              /* document key */
-    otext            *version;          /* document version */
-    otext            *created_on;       /* creation timestamp */
-    otext            *last_modified;    /* last modification timestamp */
-    otext            *media_type;       /* document media type */
+    OCI_Char            *content_text;     /* cached content converted to OCI_Char */
+    OCI_Char            *key;              /* document key */
+    OCI_Char            *version;          /* document version */
+    OCI_Char            *created_on;       /* creation timestamp */
+    OCI_Char            *last_modified;    /* last modification timestamp */
+    OCI_Char            *media_type;       /* document media type */
     ub4               content_len;      /* cached document content byte length */
     ub4               content_text_size;/* size of content_text buffer */
     OCI_Boolean       content_is_json;  /* TRUE when content is an OCIJson descriptor */
@@ -1030,7 +1030,7 @@ struct OCI_SodaOptions
 {
     OCI_HANDLE(OCISodaOperationOptions);
     OCI_SodaDatabase *sdb;                  /* parent SODA database (not owned) */
-    otext           **keys;                 /* cached keys for multi-key operations */
+    OCI_Char           **keys;                 /* cached keys for multi-key operations */
     OCI_UInt32        key_count;            /* number of cached keys */
 };
 
@@ -1067,7 +1067,7 @@ struct OCI_SodaDocumentCursor
 struct OCI_ShardingKey
 {
     OCI_HANDLE(OCI_SK_HANDLE);
-    otext *str;                 /* cached base64 text of the key */
+    OCI_Char *str;                 /* cached base64 text of the key */
 };
 
 /*
@@ -1114,7 +1114,7 @@ struct OCI_HashTable
 struct OCI_SQLCmdInfo
 {
     OCI_SQLCommand code;    /* SQL command code */
-    const otext   *verb;    /* SQL command verb */
+    const OCI_Char   *verb;    /* SQL command verb */
 };
 
 typedef struct OCI_SQLCmdInfo OCI_SQLCmdInfo;

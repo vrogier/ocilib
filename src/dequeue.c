@@ -56,7 +56,7 @@ static const OCI_UInt32 OcilibDequeueModeValues[]=
 OCI_Dequeue * OcilibDequeueCreate
 (
     OCI_TypeInfo *typinf,
-    const otext  *name
+    const OCI_Char  *name
 )
 {
     ENTER_FUNC
@@ -365,14 +365,14 @@ OCI_Message * OcilibDequeueGetMessage
  * OcilibDequeueGetConsumerName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibDequeueGetConsumer
+const OCI_Char * OcilibDequeueGetConsumer
 (
     OCI_Dequeue *dequeue
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_DEQUEUE, dequeue
     );
 
@@ -400,7 +400,7 @@ const otext * OcilibDequeueGetConsumer
 OCI_Boolean OcilibDequeueSetConsumer
 (
     OCI_Dequeue *dequeue,
-    const otext *consumer
+    const OCI_Char *consumer
 )
 {
     ENTER_FUNC
@@ -425,14 +425,14 @@ OCI_Boolean OcilibDequeueSetConsumer
  * OcilibDequeueGetCorrelation
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibDequeueGetCorrelation
+const OCI_Char * OcilibDequeueGetCorrelation
 (
     OCI_Dequeue *dequeue
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_DEQUEUE, dequeue
     );
 
@@ -460,7 +460,7 @@ const otext * OcilibDequeueGetCorrelation
 OCI_Boolean OcilibDequeueSetCorrelation
 (
     OCI_Dequeue *dequeue,
-    const otext *pattern
+    const OCI_Char *pattern
 )
 {
     ENTER_FUNC
@@ -631,7 +631,7 @@ OCI_Boolean OcilibDequeueSetVisibility
     ub4 value = (ub4) visibility;
 
     CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
-    CHECK_ENUM_VALUE(visibility, VisibilityModeValues, OTEXT("Visibility Mode"));
+    CHECK_ENUM_VALUE(visibility, VisibilityModeValues, OCI_TEXT("Visibility Mode"));
 
     CHECK_ATTRIB_SET
     (
@@ -695,7 +695,7 @@ OCI_Boolean OcilibDequeueSetMode
     ub4 value = (ub4) mode;
 
     CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
-    CHECK_ENUM_VALUE(mode, OcilibDequeueModeValues, OTEXT("Dequeue Mode"));
+    CHECK_ENUM_VALUE(mode, OcilibDequeueModeValues, OCI_TEXT("Dequeue Mode"));
 
     CHECK_ATTRIB_SET
     (
@@ -759,7 +759,7 @@ OCI_Boolean OcilibDequeueSetNavigation
     ub4 value = (ub4) position;
 
     CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
-    CHECK_ENUM_VALUE(position, NavigationModeValues, OTEXT("Navigation Mode"));
+    CHECK_ENUM_VALUE(position, NavigationModeValues, OCI_TEXT("Navigation Mode"));
 
     CHECK_ATTRIB_SET
     (
@@ -884,7 +884,7 @@ OCI_Boolean OcilibDequeueSubscribe
     OCI_Dequeue  ** dequeues,
     OCI_UInt32      count,
     OCI_UInt32      timeout,
-    POCI_NOTIFY_AQ  callback
+    OCI_AQNotifyHandler  callback
 )
 {
     OCISubscription** subs   = NULL;
@@ -975,18 +975,18 @@ OCI_Boolean OcilibDequeueSubscribe
         {
             /* for AQ subscription, the name should be "[schema.]queue[:consumer]" */
 
-            otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+            OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
-            otext *str = NULL;
+            OCI_Char *str = NULL;
 
-            OCI_Size max_chars = sizeof(buffer) / sizeof(otext) - 1;
+            OCI_Size max_chars = sizeof(buffer) / sizeof(OCI_Char) - 1;
 
             ostrncat(buffer, dequeue->name, max_chars);
 
             if (dequeue->consumer)
             {
                 max_chars -= ostrlen(dequeue->name);
-                ostrncat(buffer, OTEXT(":"),        max_chars);
+                ostrncat(buffer, OCI_TEXT(":"),        max_chars);
                 max_chars -= (OCI_Size)1;
 
                 ostrncat(buffer, dequeue->consumer, max_chars);
@@ -996,7 +996,7 @@ OCI_Boolean OcilibDequeueSubscribe
 
             for (str = buffer; *str != 0; str++)
             {
-                *str = (otext) otoupper(*str);
+                *str = (OCI_Char) otoupper(*str);
             }
 
             dbstr  = (dbtext *) (buffer);

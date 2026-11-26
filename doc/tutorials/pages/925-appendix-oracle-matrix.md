@@ -34,7 +34,7 @@ Gate version-dependent features with `OCI_VER_MAJ(OCI_EnvironmentGetOCIRuntimeVe
 ```c
 OCI_UInt32 rt  = OCI_EnvironmentGetOCIRuntimeVersion(env);        /* client MMmmRR    */
 OCI_UInt32 cv  = OCI_ConnectionGetVersion(cn);      /* negotiated       */
-const otext *sv = OCI_ConnectionGetServerVersionString(cn);         /* "23.5.0.0"       */
+const OCI_Char *sv = OCI_ConnectionGetServerVersionString(cn);         /* "23.5.0.0"       */
 
 if (OCI_VER_MAJ(rt) >= 23 && OCI_VER_MAJ(cv) >= 23) { /* VECTOR ok */ }
 ```

@@ -102,8 +102,8 @@ static int cmd_get(int empno)
     if (OCI_ResultsetFetchNext(rs))
     {
         OCI_Date *d = OCI_ResultsetGetDate(rs, 3);
-        otext buf[64];
-        OCI_DateToText(d, OTEXT("YYYY-MM-DD"), 63, buf);
+        OCI_Char buf[64];
+        OCI_DateToText(d, OCI_TEXT("YYYY-MM-DD"), 63, buf);
         printf("%s  %s  %.2f  %s\n",
                OCI_ResultsetGetString(rs, 0), OCI_ResultsetGetString(rs, 1),
                OCI_ResultsetGetDouble(rs, 2), buf);
@@ -120,7 +120,7 @@ static int cmd_get(int empno)
 
 /* -------------------------------------------------------------------- add */
 
-static int cmd_add(int empno, const otext *name, const otext *job,
+static int cmd_add(int empno, const OCI_Char *name, const OCI_Char *job,
                    double sal, int deptno)
 {
     OCI_Connection *cn = checkout();
@@ -129,8 +129,8 @@ static int cmd_add(int empno, const otext *name, const otext *job,
     OCI_StatementPrepare(st, "insert into employees (empno, ename, job, sal, deptno) "
                     "values (:e, :n, :j, :s, :d)");
     OCI_StatementBindInt32(st, ":e", &empno);
-    OCI_StatementBindString(st, ":n", (otext *) name, 30);
-    OCI_StatementBindString(st, ":j", (otext *) job, 20);
+    OCI_StatementBindString(st, ":n", (OCI_Char *) name, 30);
+    OCI_StatementBindString(st, ":j", (OCI_Char *) job, 20);
     OCI_StatementBindDouble(st, ":s", &sal);
     OCI_StatementBindInt32(st, ":d", &deptno);
     OCI_StatementExecutePrepared(st);
@@ -184,13 +184,13 @@ static int cmd_import(const char *csv)
 
     const int BATCH = 64;
     int      empno[64];
-    otext    ename[64][31];
+    OCI_Char    ename[64][31];
     double   sal[64];
     int      count = 0;
 
     OCI_StatementBindArraySetSize(st, BATCH);
     OCI_StatementBindInt32Array(st, ":e", empno, 0);
-    OCI_StatementBindStringArray(st, ":n", (otext *) ename, 30, 0);
+    OCI_StatementBindStringArray(st, ":n", (OCI_Char *) ename, 30, 0);
     OCI_StatementBindDoubleArray(st, ":s", sal, 0);
 
     char line[256];
@@ -233,7 +233,7 @@ static int cmd_watch(void)
     OCI_Connection *cn = checkout();
     OCI_Statement  *st = OCI_StatementCreate(cn);
     OCI_Subscription *sub = OCI_SubscriptionCreate(
-        cn, OTEXT("empdir-watch"), OCI_CNT_ALL, on_change, OCI_SRM_DEFAULT, 0);
+        cn, OCI_TEXT("empdir-watch"), OCI_CNT_ALL, on_change, OCI_SRM_DEFAULT, 0);
 
     OCI_StatementPrepare(st, "select empno from employees");
     OCI_SubscriptionAddStatement(sub, st);     /* watch objects this stmt touches */
@@ -250,16 +250,16 @@ static int cmd_watch(void)
 
 /* ------------------------------------------------------------------- jobs */
 
-static int cmd_jobs_submit(const otext *title, const otext *content)
+static int cmd_jobs_submit(const OCI_Char *title, const OCI_Char *content)
 {
     OCI_Connection *cn = checkout();
-    OCI_TypeInfo *inf = OCI_TypeInfoGet(cn, OTEXT("job_t"), OCI_TIF_TYPE);
-    OCI_Enqueue  *enq = OCI_EnqueueCreate(inf, OTEXT("job_queue"));
+    OCI_TypeInfo *inf = OCI_TypeInfoGet(cn, OCI_TEXT("job_t"), OCI_TIF_TYPE);
+    OCI_Enqueue  *enq = OCI_EnqueueCreate(inf, OCI_TEXT("job_queue"));
     OCI_Message      *msg = OCI_MessageCreate(inf);
     OCI_Object   *job = OCI_ObjectCreate(inf);
 
-    OCI_ObjectSetString(job, OTEXT("title"),   (otext *) title);
-    OCI_ObjectSetString(job, OTEXT("content"), (otext *) content);
+    OCI_ObjectSetString(job, OCI_TEXT("title"),   (OCI_Char *) title);
+    OCI_ObjectSetString(job, OCI_TEXT("content"), (OCI_Char *) content);
     OCI_MessageSetObject(msg, job);
     OCI_EnqueuePut(enq, msg);
     OCI_ConnectionCommit(cn);
@@ -275,16 +275,16 @@ static int cmd_jobs_submit(const otext *title, const otext *content)
 static int cmd_jobs_work(void)
 {
     OCI_Connection *cn = checkout();
-    OCI_TypeInfo *inf = OCI_TypeInfoGet(cn, OTEXT("job_t"), OCI_TIF_TYPE);
-    OCI_Dequeue  *deq = OCI_DequeueCreate(inf, OTEXT("job_queue"));
+    OCI_TypeInfo *inf = OCI_TypeInfoGet(cn, OCI_TEXT("job_t"), OCI_TIF_TYPE);
+    OCI_Dequeue  *deq = OCI_DequeueCreate(inf, OCI_TEXT("job_queue"));
     OCI_Message      *msg;
 
     while ((msg = OCI_DequeueGet(deq)) != NULL)
     {
         OCI_Object *job = OCI_MessageGetObject(msg);
         printf("job: %s — %s\n",
-               OCI_ObjectGetString(job, OTEXT("title")),
-               OCI_ObjectGetString(job, OTEXT("content")));
+               OCI_ObjectGetString(job, OCI_TEXT("title")),
+               OCI_ObjectGetString(job, OCI_TEXT("content")));
     }
     OCI_ConnectionCommit(cn);
 
@@ -311,8 +311,8 @@ static int cmd_profile(int empno)
         OCI_Json *doc = OCI_ResultsetGetJson(rs, 0);
         OCI_JsonNode *root = OCI_JsonGetRoot(doc);
 
-        const otext *skill = OTEXT("<none>");
-        OCI_JsonNode *skills = OCI_JsonNodeGetFieldByName(root, OTEXT("skills"));
+        const OCI_Char *skill = OCI_TEXT("<none>");
+        OCI_JsonNode *skills = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("skills"));
         if (skills && OCI_JsonNodeGetItemCount(skills))
         {
             skill = OCI_JsonNodeGetString(OCI_JsonNodeGetItem(skills, 0), NULL);
@@ -351,7 +351,7 @@ int main(int argc, char **argv)
     else if (!strcmp(cmd, "get") && argc > 2)
         rc = cmd_get(atoi(argv[2]));
     else if (!strcmp(cmd, "add") && argc > 6)
-        /* MBCS build: argv strings are already otext */
+        /* MBCS build: argv strings are already OCI_Char */
         rc = cmd_add(atoi(argv[2]), argv[3], argv[4],
                      atof(argv[5]), atoi(argv[6]));
     else if (!strcmp(cmd, "raise") && argc > 3)

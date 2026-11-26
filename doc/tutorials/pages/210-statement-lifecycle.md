@@ -50,7 +50,7 @@ There are three ways to run SQL — plus a scalar shortcut:
 :::sample
 ```c
 OCI_UInt32 n = 0;
-OCI_ConnectionImmediate(cn, OTEXT("select count(*) from employees"), OCI_ARG_UINT32, &n);
+OCI_ConnectionImmediate(cn, OCI_TEXT("select count(*) from employees"), OCI_ARG_UINT32, &n);
 ```
 
 ```cpp
@@ -67,7 +67,7 @@ if (st.GetResultset().Next())
 !!! tip "`*Fmt` variants — printf-style SQL"
     `OCI_StatementPrepareFormat`, `OCI_StatementExecuteFormat`, `OCI_ConnectionImmediateFormat`, `OCI_StatementParseFormat` and
     `OCI_StatementDescribeFormat` accept `printf`-style SQL:
-    `OCI_StatementExecuteFormat(st, OTEXT("insert into t values(%d, '%s')"), 1, "x")`.
+    `OCI_StatementExecuteFormat(st, OCI_TEXT("insert into t values(%d, '%s')"), 1, "x")`.
     Convenient — but prefer **bind variables** for anything user-supplied (page 245).
 
 ## Reading what happened
@@ -87,7 +87,7 @@ After execution, the statement reports what the server did with it:
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("update employees set sal = sal * 1.05 where deptno = 20"));
+OCI_StatementExecute(st, OCI_TEXT("update employees set sal = sal * 1.05 where deptno = 20"));
 printf("%s -> %u row(s)\n", OCI_StatementGetSqlVerb(st), OCI_StatementGetAffectedRows(st));
 ```
 

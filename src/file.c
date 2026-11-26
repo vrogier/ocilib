@@ -144,10 +144,10 @@ OCI_Boolean OcilibFileGetInfo
 
     /* retrieve name */
 
-    dbsize1 = (OCI_Int32) OCI_SIZE_DIRECTORY  * (OCI_Int32) sizeof(otext);
+    dbsize1 = (OCI_Int32) OCI_SIZE_DIRECTORY  * (OCI_Int32) sizeof(OCI_Char);
     dbstr1  = (dbtext *) (file->dir);
 
-    dbsize2 = (OCI_Int32) OCI_SIZE_FILENAME  * (OCI_Int32) sizeof(otext);
+    dbsize2 = (OCI_Int32) OCI_SIZE_FILENAME  * (OCI_Int32) sizeof(OCI_Char);
     dbstr2  = (dbtext *) (file->name);
 
     usize1 = (ub2) dbsize1;
@@ -187,7 +187,7 @@ OCI_File * OcilibFileCreate
     );
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_ENUM_VALUE(type, FileTypeValues, OTEXT("File Type"));
+    CHECK_ENUM_VALUE(type, FileTypeValues, OCI_TEXT("File Type"));
 
     SET_RETVAL(OcilibFileInitialize(con, NULL, NULL, type));
 
@@ -252,7 +252,7 @@ OCI_File ** OcilibFileCreateArray
     OCI_Array* arr = NULL;
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_ENUM_VALUE(type, FileTypeValues, OTEXT("File Type"));
+    CHECK_ENUM_VALUE(type, FileTypeValues, OCI_TEXT("File Type"));
 
     arr = OcilibArrayCreate(con->env,con, nbelem, OCI_CDT_FILE, type,
                             sizeof(OCILobLocator*), sizeof(OCI_File),
@@ -309,7 +309,7 @@ OCI_Boolean OcilibFileSeek
     OCI_Boolean success = FALSE;
 
     CHECK_PTR(OCI_IPC_FILE, file);
-    CHECK_ENUM_VALUE(mode, SeekModeValues, OTEXT("Seek Mode"));
+    CHECK_ENUM_VALUE(mode, SeekModeValues, OCI_TEXT("Seek Mode"));
 
     size = OcilibFileGetSize(file);
 
@@ -556,8 +556,8 @@ OCI_Boolean OcilibFileExists
 OCI_Boolean OcilibFileSetName
 (
     OCI_File    *file,
-    const otext *dir,
-    const otext *name
+    const OCI_Char *dir,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -590,14 +590,14 @@ OCI_Boolean OcilibFileSetName
  * OcilibFileGetDirectory
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibFileGetDirectory
+const OCI_Char * OcilibFileGetDirectory
 (
     OCI_File *file
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_FILE, file
     );
 
@@ -617,14 +617,14 @@ const otext * OcilibFileGetDirectory
  * OcilibFileGetName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibFileGetName
+const OCI_Char * OcilibFileGetName
 (
     OCI_File *file
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext *, NULL,
+        /* returns */ const OCI_Char *, NULL,
         /* context */ OCI_IPC_FILE, file
     );
 

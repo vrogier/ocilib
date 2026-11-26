@@ -12,13 +12,13 @@
 
 static String g_dbs, g_usr, g_pwd, g_sys_usr, g_sys_pwd, g_home, g_subscr_addr;
 
-const otext* DBS         = nullptr;
-const otext* USR         = nullptr;
-const otext* PWD         = nullptr;
-const otext* SYS_USR     = nullptr;
-const otext* SYS_PWD     = nullptr;
-const otext* HOME        = nullptr;
-const otext* SUBSCR_ADDR = nullptr;
+const OCI_Char* DBS         = nullptr;
+const OCI_Char* USR         = nullptr;
+const OCI_Char* PWD         = nullptr;
+const OCI_Char* SYS_USR     = nullptr;
+const OCI_Char* SYS_PWD     = nullptr;
+const OCI_Char* HOME        = nullptr;
+const OCI_Char* SUBSCR_ADDR = nullptr;
 
 /* the manager owns the shared environments; it must be constructed lazily,
    after LoadTestConfig() has populated HOME */
@@ -31,7 +31,7 @@ static EnvironmentManager& GetEnvironmentManager()
 /* internal test hook (src/environment.h) — version != 0 makes the env
    emulate an older client so backward-compat paths can be exercised on
    the current client */
-extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(POCI_ERROR, const otext*, OCI_EnvMode, OCI_UInt32);
+extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(OCI_ErrorHandler, const OCI_Char*, OCI_EnvMode, OCI_UInt32);
 
 static String ToOtext(const char* str)
 {
@@ -70,7 +70,7 @@ static bool LoadTestConfig()
     {
         const char* envName;
         String*     storage;
-        const otext** target;
+        const OCI_Char** target;
         bool        allowEmpty;
     };
 
@@ -108,7 +108,7 @@ static bool LoadTestConfig()
     return ok;
 }
 
-OCI_Environment* GetEnvironment(POCI_ERROR err_handler)
+OCI_Environment* GetEnvironment(OCI_ErrorHandler err_handler)
 {
     auto env = GetEnvironmentManager().GetEnvironmentCApi();
     OCI_EnvironmentSetErrorHandler(env, err_handler);
@@ -120,7 +120,7 @@ ocilib::Environment& GetEnvironmentCpp()
     return GetEnvironmentManager().GetEnvironmentCppApi();
 }
 
-OCI_Environment* GetSpecificEnvironment(POCI_ERROR err_handler, OCI_UInt32 version, OCI_EnvMode mode)
+OCI_Environment* GetSpecificEnvironment(OCI_ErrorHandler err_handler, OCI_UInt32 version, OCI_EnvMode mode)
 {
     return OcilibEnvironmentCreate(err_handler, HOME, mode, version);
 }
@@ -274,7 +274,7 @@ static bool ProbeTestCaps()
 
     OCI_Int32 n = 0;
     g_caps.ctxsys = OCI_ConnectionImmediate(con,
-        OTEXT("select count(*) from all_indextypes where owner='CTXSYS' and indextype_name='CONTEXT'"),
+        OCI_TEXT("select count(*) from all_indextypes where owner='CTXSYS' and indextype_name='CONTEXT'"),
         OCI_ARG_INT32, &n) && n > 0;
 
     std::printf("[ CAPS ] client=%u.%u.%u server=%u.%u.%u ctxsys=%d shardingkey_ops=%d\n",
@@ -298,7 +298,7 @@ void ExecDML(String dml)
 
 String ToUpper(String str)
 {
-    std::for_each(std::begin(str), std::end(str), [](otext& c) { c = static_cast<otext>(::towupper(c)); });
+    std::for_each(std::begin(str), std::end(str), [](OCI_Char& c) { c = static_cast<OCI_Char>(::towupper(c)); });
 
     return str;
 }

@@ -21,7 +21,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
 
         OCI_Int32 anwser = 0;
-        OCI_ConnectionImmediate(conn, OTEXT("select 42 from dual"), OCI_ARG_INT32, &anwser);
+        OCI_ConnectionImmediate(conn, OCI_TEXT("select 42 from dual"), OCI_ARG_INT32, &anwser);
         ASSERT_EQ(42, anwser);
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -147,16 +147,16 @@ namespace TestCApi
         const auto pool = OCI_PoolCreate(env, DBS, USR, PWD, OCI_POOL_SESSION, OCI_SESSION_DEFAULT, 1, 3, 1);
         ASSERT_NE(nullptr, pool);
 
-        const auto conn = OCI_PoolGetConnection(env, pool, OTEXT("mytag"));
+        const auto conn = OCI_PoolGetConnection(env, pool, OCI_TEXT("mytag"));
         ASSERT_NE(nullptr, conn);
-        ASSERT_TRUE(OCI_ConnectionSetSessionTag(conn, OTEXT("mytag")));
-        ASSERT_EQ(String(OTEXT("mytag")), String(OCI_ConnectionGetSessionTag(conn)));
+        ASSERT_TRUE(OCI_ConnectionSetSessionTag(conn, OCI_TEXT("mytag")));
+        ASSERT_EQ(String(OCI_TEXT("mytag")), String(OCI_ConnectionGetSessionTag(conn)));
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        const auto conn2 = OCI_PoolGetConnection(env, pool, OTEXT("mytag"));
+        const auto conn2 = OCI_PoolGetConnection(env, pool, OCI_TEXT("mytag"));
         ASSERT_NE(nullptr, conn2);
-        ASSERT_EQ(String(OTEXT("mytag")), String(OCI_ConnectionGetSessionTag(conn2)));
+        ASSERT_EQ(String(OCI_TEXT("mytag")), String(OCI_ConnectionGetSessionTag(conn2)));
         ASSERT_TRUE(OCI_ConnectionFree(conn2));
 
         ASSERT_TRUE(OCI_PoolFree(env, pool));
@@ -243,7 +243,7 @@ namespace TestCApi
         ASSERT_GE(OCI_PoolGetBusyCount(pool), 0u);
 
         OCI_Int32 answer = 0;
-        OCI_ConnectionImmediate(conn, OTEXT("select 1 from dual"), OCI_ARG_INT32, &answer);
+        OCI_ConnectionImmediate(conn, OCI_TEXT("select 1 from dual"), OCI_ARG_INT32, &answer);
         ASSERT_EQ(1, answer);
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -283,11 +283,11 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestPoolNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "PoolCreate", [] { return nullptr == OCI_PoolCreate(nullptr, OTEXT("x"), OTEXT("x"), OTEXT("x"), 1, 1, 1, 1, 1); } },
+            { "PoolCreate", [] { return nullptr == OCI_PoolCreate(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, 1, 1, 1, 1); } },
             { "PoolFree", [] { return !OCI_PoolFree(nullptr, nullptr); } },
             { "PoolGetBusyCount", [] { return 0 == OCI_PoolGetBusyCount(nullptr); } },
-            { "PoolGetConnection", [] { return nullptr == OCI_PoolGetConnection(nullptr, nullptr, OTEXT("x")); } },
-            { "PoolGetConnectionSharded", [] { return nullptr == OCI_PoolGetConnectionSharded(nullptr, nullptr, OTEXT("x"), nullptr, nullptr); } },
+            { "PoolGetConnection", [] { return nullptr == OCI_PoolGetConnection(nullptr, nullptr, OCI_TEXT("x")); } },
+            { "PoolGetConnectionSharded", [] { return nullptr == OCI_PoolGetConnectionSharded(nullptr, nullptr, OCI_TEXT("x"), nullptr, nullptr); } },
             { "PoolGetIncrement", [] { return 0 == OCI_PoolGetIncrement(nullptr); } },
             { "PoolGetMax", [] { return 0 == OCI_PoolGetMax(nullptr); } },
             { "PoolGetMin", [] { return 0 == OCI_PoolGetMin(nullptr); } },

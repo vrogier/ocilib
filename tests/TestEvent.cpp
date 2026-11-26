@@ -18,7 +18,7 @@ namespace TestCApi
 
         EXPECT_NE(nullptr, OCI_EventGetDatabase(event));
 
-        const String expectedObject = String(USR) + OTEXT(".TestEventTable");
+        const String expectedObject = String(USR) + OCI_TEXT(".TestEventTable");
         EXPECT_NE(nullptr, OCI_EventGetObject(event));
         EXPECT_EQ(ToUpper(expectedObject), ToUpper(OCI_EventGetObject(event)));
 
@@ -31,8 +31,8 @@ namespace TestCApi
     {
         TestEventCount = 0;
 
-        ExecDML(OTEXT("drop table TestEventTable"));
-        ExecDML(OTEXT("create table TestEventTable(code number)"));
+        ExecDML(OCI_TEXT("drop table TestEventTable"));
+        ExecDML(OCI_TEXT("create table TestEventTable(code number)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -40,7 +40,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OTEXT("TestEventSub"), OCI_CNT_ROWS, TestEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("TestEventSub"), OCI_CNT_ROWS, TestEventHandler, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         TestEventSub = sub;
@@ -48,10 +48,10 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestEventTable")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestEventTable")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("insert into TestEventTable(code) values (42)")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("insert into TestEventTable(code) values (42)")));
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
 
         Sleep(1000);
@@ -62,7 +62,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestEventTable"));
+        ExecDML(OCI_TEXT("drop table TestEventTable"));
     }
 
     class TestEventNullArgs : public ::testing::TestWithParam<NullArgCase> {};

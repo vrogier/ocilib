@@ -45,7 +45,7 @@ alter table sales add (vend_ref ref t_vendor scope is vendors);
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("select vend_ref from sales"));
+OCI_StatementExecute(st, OCI_TEXT("select vend_ref from sales"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 while (OCI_ResultsetFetchNext(rs))
 {
@@ -54,8 +54,8 @@ while (OCI_ResultsetFetchNext(rs))
     {
         OCI_Object *v = OCI_ReferenceGetObject(r);     /* follow the pointer */
         printf("vendor %d: %s\n",
-               OCI_ObjectGetInt32(v, OTEXT("CODE")),
-               OCI_ObjectGetString(v, OTEXT("NAME")));
+               OCI_ObjectGetInt32(v, OCI_TEXT("CODE")),
+               OCI_ObjectGetString(v, OCI_TEXT("NAME")));
         OCI_ObjectFree(v);
     }
 }
@@ -86,7 +86,7 @@ for (auto &&row : st.GetResultset().Rows())
 ```c
 OCI_Reference *r = OCI_ReferenceCreate(OCI_ObjectGetTypeInfo(vendor_obj));
 OCI_ObjectGetSelfReference(vendor_obj, r);
-OCI_ObjectSetReference(sale_obj, OTEXT("VEND_REF"), r);
+OCI_ObjectSetReference(sale_obj, OCI_TEXT("VEND_REF"), r);
 OCI_ReferenceFree(r);
 ```
 

@@ -7,6 +7,6 @@ namespace TestCppApi
     TEST(TestIntervalCpp, ToStringOnNullInterval_ReturnsEmptyString)
     {
         Interval iv;
-        ASSERT_EQ(String(OTEXT("NULL")), iv.ToString());
+        ASSERT_EQ(String(OCI_TEXT("NULL")), iv.ToString());
     }
 }

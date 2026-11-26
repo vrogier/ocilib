@@ -56,7 +56,7 @@ connection.
 /* worker */
 OCI_Connection *cn = OCI_PoolGetConnection(env, pool, NULL);   /* my own session */
 OCI_Statement  *st = OCI_StatementCreate(cn);
-OCI_StatementExecute(st, OTEXT("update …"));
+OCI_StatementExecute(st, OCI_TEXT("update …"));
 OCI_StatementFree(st);
 OCI_ConnectionFree(cn);                                    /* back to pool */
 ```

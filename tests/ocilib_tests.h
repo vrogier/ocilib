@@ -45,14 +45,14 @@
      OCILIB_TEST_SUBSCR_ADDR  notification callback IP address ('' = let OCI
                           pick; set it when the DB server cannot reach the
                           auto-detected address, e.g. server in a container) */
-extern const otext* DBS;
-extern const otext* USR;
-extern const otext* PWD;
-extern const otext* SYS_USR;
-extern const otext* SYS_PWD;
-extern const otext* HOME;
-extern const otext* SUBSCR_ADDR;
-#define PWD_WRONG OTEXT("pwd_wrong")
+extern const OCI_Char* DBS;
+extern const OCI_Char* USR;
+extern const OCI_Char* PWD;
+extern const OCI_Char* SYS_USR;
+extern const OCI_Char* SYS_PWD;
+extern const OCI_Char* HOME;
+extern const OCI_Char* SUBSCR_ADDR;
+#define PWD_WRONG OCI_TEXT("pwd_wrong")
 #define ARRAY_SIZE 10
 #define STRING_SIZE 20
 
@@ -84,8 +84,8 @@ struct Context
 void ExecDML(String dml);
 String ToUpper(String str);
 
-OCI_Environment * GetEnvironment(POCI_ERROR err_handler);
-OCI_Environment * GetSpecificEnvironment(POCI_ERROR err_handler, OCI_UInt32 version, OCI_EnvMode mode = OCI_ENV_DEFAULT);
+OCI_Environment * GetEnvironment(OCI_ErrorHandler err_handler);
+OCI_Environment * GetSpecificEnvironment(OCI_ErrorHandler err_handler, OCI_UInt32 version, OCI_EnvMode mode = OCI_ENV_DEFAULT);
 ocilib::Environment& GetEnvironmentCpp();
 
 /* Known Oracle client issue: in UTF-16 (OCI_CHARSET_WIDE) environments,

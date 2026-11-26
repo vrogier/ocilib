@@ -28,13 +28,13 @@
 typedef struct MagicNumber
 {
     unsigned char number[3];
-    const otext  *name;
+    const OCI_Char  *name;
 } MagicNumber;
 
 static const MagicNumber MagicNumbers[] =
 {
-    { { 2, 255, 101    }, OTEXT("~")  },
-    { { 1, 0,   0      }, OTEXT("-~") }
+    { { 2, 255, 101    }, OCI_TEXT("~")  },
+    { { 1, 0,   0      }, OCI_TEXT("-~") }
 };
 
 #define MAGIC_NUMBER_COUNT 2
@@ -283,8 +283,8 @@ OCI_Boolean OcilibNumberFromStringInternal
     OCI_Environment *env,
     void            *out_value,
     uword            type,
-    const otext     *in_value,
-    const otext    * fmt
+    const OCI_Char     *in_value,
+    const OCI_Char    * fmt
 )
 {
     ENTER_FUNC
@@ -319,7 +319,7 @@ OCI_Boolean OcilibNumberFromStringInternal
 
         if (!done && env && env->version_runtime >= OCI_10_1)
         {
-            const otext *tmp_fmt = fmt;
+            const OCI_Char *tmp_fmt = fmt;
 
             if (NULL == tmp_fmt)
             {
@@ -407,9 +407,9 @@ OCI_Boolean OcilibNumberToStringInternal
     OCI_Environment *env,
     void            *number,
     OCI_NumericType  type,
-    otext           *out_value,
+    OCI_Char           *out_value,
     OCI_Int32        out_value_size,
-    const otext    * fmt
+    const OCI_Char    * fmt
 )
 {
     ENTER_FUNC
@@ -419,7 +419,7 @@ OCI_Boolean OcilibNumberToStringInternal
     );
 
     dbtext  * dbstr1  = NULL;
-    OCI_Int32 dbsize1 = out_value_size * (OCI_Int32)sizeof(otext);
+    OCI_Int32 dbsize1 = out_value_size * (OCI_Int32)sizeof(OCI_Char);
 
     OCIError* err = env ? env->err : NULL;
 
@@ -455,7 +455,7 @@ OCI_Boolean OcilibNumberToStringInternal
 
         if (!done && env && (env->version_runtime >= OCI_10_1))
         {
-            const otext *tmp_fmt = fmt;
+            const OCI_Char *tmp_fmt = fmt;
 
             if (NULL == tmp_fmt)
             {
@@ -480,7 +480,7 @@ OCI_Boolean OcilibNumberToStringInternal
             {
                 if ((out_value_size) > 0)
                 {
-                    while (out_value[out_value_size - 1] == OTEXT('0'))
+                    while (out_value[out_value_size - 1] == OCI_TEXT('0'))
                     {
                         out_value[out_value_size - 1] = 0;
                     }
@@ -537,8 +537,8 @@ OCI_Boolean OcilibNumberToStringInternal
 
     if ((--out_value_size) >= 0)
     {
-        if ((out_value[out_value_size] == OTEXT('.')) ||
-            (out_value[out_value_size] == OTEXT(',')))
+        if ((out_value[out_value_size] == OCI_TEXT('.')) ||
+            (out_value[out_value_size] == OCI_TEXT(',')))
         {
             out_value[out_value_size] = 0;
         }
@@ -750,9 +750,9 @@ OCI_Boolean OcilibNumberAssign
 OCI_Boolean OcilibNumberToString
 (
     OCI_Number  *number,
-    const otext *fmt,
+    const OCI_Char *fmt,
     OCI_Int32    size,
-    otext       *str
+    OCI_Char       *str
 )
 {
     ENTER_FUNC
@@ -776,8 +776,8 @@ OCI_Boolean OcilibNumberToString
 OCI_Boolean OcilibNumberFromString
 (
     OCI_Number  *number,
-    const otext *str,
-    const otext *fmt
+    const OCI_Char *str,
+    const OCI_Char *fmt
 )
 {
     ENTER_FUNC

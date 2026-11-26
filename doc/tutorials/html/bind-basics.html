@@ -67,11 +67,11 @@
 <li>Execute — repeat 3-4 as values change; re-executing re-reads the variable.</li>
 </ol>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w">       </span><span class="n">empno</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7566</span><span class="p">;</span>
-<span class="n">otext</span><span class="w">     </span><span class="n">ename</span><span class="p">[</span><span class="mi">31</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+<span class="n">OCI_Char</span><span class="w">     </span><span class="n">ename</span><span class="p">[</span><span class="mi">31</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
 <span class="n">OCI_Float</span><span class="w"> </span><span class="n">sal</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mf">0.f</span><span class="p">;</span>
 
-<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"select ename, sal from employees where empno = :empno"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":empno"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">);</span>
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"select ename, sal from employees where empno = :empno"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":empno"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">);</span>
 
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span><span class="w">                              </span><span class="cm">/* reads &amp;empno at execute time */</span>
 <span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
@@ -153,7 +153,7 @@ them all — the direction argument defaults to input:</p>
 </tr>
 <tr>
 <td><code>OCI_StatementBindString</code></td>
-<td><code>otext*</code> buffer + size</td>
+<td><code>OCI_Char*</code> buffer + size</td>
 <td><code>Bind(":n", str)</code></td>
 </tr>
 <tr>
@@ -204,7 +204,7 @@ one <em>after</em> — the same call handles both.</p>
 <ul>
 <li><strong>Stack variables dying</strong> — binding a local, then executing after the function
   returns → garbage/or crash. Keep bound buffers alive.</li>
-<li><strong>Missing colon in the bind name</strong> — <code>OCI_StatementBindInt32(st, OTEXT("empno"), …)</code> still
+<li><strong>Missing colon in the bind name</strong> — <code>OCI_StatementBindInt32(st, OCI_TEXT("empno"), …)</code> still
   resolves in practice, but use the <code>":name"</code> form for clarity.</li>
 <li><strong>Rebinding needlessly</strong> — re-binding between Executes of the same prepare works,
   but wastes a call; just change the value.</li>

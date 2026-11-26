@@ -57,7 +57,7 @@ OCI_SYM_LOCAL void OcilibErrorSet
     void             *source_ptr,
     OCI_PointerType   source_type,
     const char       *location,
-    otext            *message,
+    OCI_Char            *message,
     OCI_UInt32        row
 );
 
@@ -79,7 +79,7 @@ OCI_SYM_LOCAL OCI_Error * OcilibErrorGetLastError
     void
 );
 
-OCI_SYM_LOCAL const otext* OcilibErrorGetString
+OCI_SYM_LOCAL const OCI_Char* OcilibErrorGetString
 (
     OCI_Error* err
 );
@@ -109,7 +109,7 @@ OCI_SYM_LOCAL OCI_PointerType OcilibErrorGetSourceType
     OCI_Error* err
 );
 
-OCI_SYM_LOCAL const otext* OcilibErrorGetLocation
+OCI_SYM_LOCAL const OCI_Char* OcilibErrorGetLocation
 (
     OCI_Error* err
 );

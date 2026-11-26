@@ -462,12 +462,12 @@ model:</p>
 <tr>
 <td>MBCS</td>
 <td><code>OCI_CHARSET_MBCS</code></td>
-<td><code>otext</code> = <code>char</code>, strings are bytes</td>
+<td><code>OCI_Char</code> = <code>char</code>, strings are bytes</td>
 </tr>
 <tr>
 <td>Wide</td>
 <td><code>OCI_CHARSET_WIDE</code></td>
-<td><code>otext</code> = <code>wchar_t</code> (UTF-16)</td>
+<td><code>OCI_Char</code> = <code>wchar_t</code> (UTF-16)</td>
 </tr>
 </tbody>
 </table>
@@ -493,7 +493,7 @@ model:</p>
 </tbody>
 </table>
 <p>Both pairs are chosen when <strong>OCILIB</strong> is built; your application code stays identical
-thanks to the <code>otext</code>/<code>OTEXT()</code> abstraction you will see in every sample.</p>
+thanks to the <code>OCI_Char</code>/<code>OCI_TEXT()</code> abstraction you will see in every sample.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li>Open <code>include/ocilibc/api.h</code> and pick any type (e.g. <code>OCI_Date</code>). Count how many

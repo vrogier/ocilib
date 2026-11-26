@@ -64,7 +64,7 @@ OCI_Define * OcilibDefineGet
 OCI_Int32 OcilibDefineGetIndex
 (
     OCI_Resultset *rs,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     ENTER_FUNC
@@ -256,7 +256,7 @@ OCI_Boolean OcilibDefineGetNumber
             case OCI_CDT_TEXT:
             {
                 CHECK(OcilibNumberFromStringInternal(rs->stmt->con->env, value, type,
-                                                     (const otext*)data, NULL));
+                                                     (const OCI_Char*)data, NULL));
                 break;
             }
         }

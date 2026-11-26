@@ -36,8 +36,8 @@ static OCI_UInt32 TypeInfoTypeValues[] =
 typedef struct TypeInfoFindParams
 {
     OCI_TypeInfoType type;
-    otext          * schema;
-    otext          * name;
+    OCI_Char          * schema;
+    OCI_Char          * name;
 } TypeInfoFindParams;
 
 /* --------------------------------------------------------------------------------------------- *
@@ -127,7 +127,7 @@ OCI_Boolean OcilibTypeInfoDispose
 OCI_TypeInfo * OcilibTypeInfoGet
 (
     OCI_Connection  *con,
-    const otext     *name,
+    const OCI_Char     *name,
     OCI_TypeInfoType type
 )
 {
@@ -146,48 +146,48 @@ OCI_TypeInfo * OcilibTypeInfoGet
     OCIParam     *param_type = NULL;
     OCIParam     *param_cols = NULL;
     OCIParam     *param_list = NULL;
-    otext        *str        = NULL;
+    OCI_Char        *str        = NULL;
     OCI_Int32     ptype      = 0;
     ub1           desc_type  = 0;
     ub4           attr_type  = 0;
     ub4           num_type   = 0;
 
-    otext* syn_schema_name = NULL;
-    otext* syn_object_name = NULL;
-    otext* syn_link_name   = NULL;
+    OCI_Char* syn_schema_name = NULL;
+    OCI_Char* syn_object_name = NULL;
+    OCI_Char* syn_link_name   = NULL;
 
     OCI_UInt32 size_schema = 0;
     OCI_UInt32 size_object = 0;
     OCI_UInt32 size_link   = 0;
 
-    otext* sp_schema_name = NULL;
-    otext* sp_object_name = NULL;
+    OCI_Char* sp_schema_name = NULL;
+    OCI_Char* sp_object_name = NULL;
 
     OCI_UInt32 sp_size_schema = 0;
     OCI_UInt32 sp_size_object = 0;
 
-    otext buffer[(OCI_SIZE_OBJ_NAME * 2) + 2] = OTEXT("");
+    OCI_Char buffer[(OCI_SIZE_OBJ_NAME * 2) + 2] = OCI_TEXT("");
 
-    OCI_Size max_chars = sizeof(buffer) / sizeof(otext) - 1;
+    OCI_Size max_chars = sizeof(buffer) / sizeof(OCI_Char) - 1;
     sb4      pbsp      = 1;
 
-    otext obj_schema[OCI_SIZE_OBJ_NAME + 1];
-    otext obj_name[OCI_SIZE_OBJ_NAME + 1];
+    OCI_Char obj_schema[OCI_SIZE_OBJ_NAME + 1];
+    OCI_Char obj_name[OCI_SIZE_OBJ_NAME + 1];
 
     OCI_Boolean is_created = FALSE;
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
     CHECK_PTR(OCI_IPC_STRING,     name);
-    CHECK_ENUM_VALUE(type, TypeInfoTypeValues, OTEXT("Type"));
+    CHECK_ENUM_VALUE(type, TypeInfoTypeValues, OCI_TEXT("Type"));
 
     obj_schema[0] = 0;
     obj_name[0]   = 0;
 
     /* is the schema provided in the object name ? */
 
-    for (str = (otext *) name; *str; str++)
+    for (str = (OCI_Char *) name; *str; str++)
     {
-        if (*str == OTEXT('.'))
+        if (*str == OCI_TEXT('.'))
         {
             ostrncat(obj_schema, name,  (OCI_Size)(str - name));
             ostrncat(obj_name,   ++str, (OCI_Size) OCI_SIZE_OBJ_NAME);
@@ -204,21 +204,21 @@ OCI_TypeInfo * OcilibTypeInfoGet
 
     /* type name must be uppercase if not quoted */
 
-    if (obj_name[0] != OTEXT('"'))
+    if (obj_name[0] != OCI_TEXT('"'))
     {
         for (str = obj_name; *str; str++)
         {
-            *str = (otext)otoupper(*str);
+            *str = (OCI_Char)otoupper(*str);
         }
     }
 
     /* schema name must be uppercase if not quoted */
 
-    if (obj_schema[0] != OTEXT('"'))
+    if (obj_schema[0] != OCI_TEXT('"'))
     {
         for (str = obj_schema; *str; str++)
         {
-            *str = (otext)otoupper(*str);
+            *str = (OCI_Char)otoupper(*str);
         }
     }
 
@@ -257,7 +257,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
             str        = ostrncat(buffer, typinf->schema, max_chars);
             max_chars -= ostrlen(typinf->schema);
 
-            str        = ostrncat(str, OTEXT("."), max_chars);
+            str        = ostrncat(str, OCI_TEXT("."), max_chars);
             max_chars -= (OCI_Size)1;
         }
 
@@ -428,7 +428,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
 
                 if (ist)
                 {
-                    otext sp_fullname[(OCI_SIZE_OBJ_NAME * 2) + 2] = OTEXT("");
+                    OCI_Char sp_fullname[(OCI_SIZE_OBJ_NAME * 2) + 2] = OCI_TEXT("");
 
                     /* get super type schema and name */
 
@@ -444,7 +444,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
 
                     OcilibStringGetFullTypeName(sp_schema_name, NULL, sp_object_name,
                                                 NULL, sp_fullname,
-                                                (sizeof(sp_fullname) / sizeof(otext)) - 1);
+                                                (sizeof(sp_fullname) / sizeof(OCI_Char)) - 1);
 
                     /* retrieve the type info of the real object */
 
@@ -520,7 +520,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
             }
             case OCI_PTYPE_SYN:
             {
-                otext syn_fullname[(OCI_SIZE_OBJ_NAME * 3) + 3] = OTEXT("");
+                OCI_Char syn_fullname[(OCI_SIZE_OBJ_NAME * 3) + 3] = OCI_TEXT("");
 
                 /* get link schema, object and database link names */
 
@@ -547,7 +547,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
                 OcilibStringGetFullTypeName(syn_schema_name, NULL,
                                             syn_object_name, syn_link_name,
                                             syn_fullname,
-                                            (sizeof(syn_fullname) / sizeof(otext)) - 1);
+                                            (sizeof(syn_fullname) / sizeof(OCI_Char)) - 1);
 
                 /* retrieve the type info of the real object */
 
@@ -745,14 +745,14 @@ OCI_Column * OcilibTypeInfoGetColumn
  * OcilibTypeInfoGetName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibTypeInfoGetName
+const OCI_Char * OcilibTypeInfoGetName
 (
     OCI_TypeInfo *typinf
 )
 {
     GET_PROP
     (
-        const otext*, NULL,
+        const OCI_Char*, NULL,
         OCI_IPC_TYPE_INFO, typinf,
         name
     );

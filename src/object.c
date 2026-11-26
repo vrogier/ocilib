@@ -159,8 +159,8 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
     OCIDescribe * descr  = NULL;
     OCI_TypeInfo* parent = NULL;
 
-    otext* schema_name = NULL;
-    otext* object_name = NULL;
+    OCI_Char* schema_name = NULL;
+    OCI_Char* object_name = NULL;
 
     CHECK_PTR(OCI_IPC_TYPE_INFO, typinf);
 
@@ -216,7 +216,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
     OCI_UInt32 size_schema = 0;
     OCI_UInt32 size_object = 0;
 
-    otext fullname[(OCI_SIZE_OBJ_NAME * 2) + 2] = OTEXT("");
+    OCI_Char fullname[(OCI_SIZE_OBJ_NAME * 2) + 2] = OCI_TEXT("");
 
     CHECK(OcilibMemoryAllocHandle(typinf->con->env, typinf->con->env->handle, (void**) &descr, OCI_HTYPE_DESCRIBE));
 
@@ -245,7 +245,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
     /* compute link full name */
 
     OcilibStringGetFullTypeName(schema_name, NULL, object_name, NULL,
-                                fullname, (sizeof(fullname) / sizeof(otext)) - 1);
+                                fullname, (sizeof(fullname) / sizeof(OCI_Char)) - 1);
 
     /* retrieve the type info of the real object */
     parent = OcilibTypeInfoGet(typinf->con, fullname, OCI_TIF_TYPE);
@@ -707,7 +707,7 @@ OCI_Object * OcilibObjectInitialize
 static OCI_Int32 OcilibObjectGetAttributeIndex
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Int32    type,
     OCI_Boolean  check
 )
@@ -794,7 +794,7 @@ static void * OcilibObjectGetAttr
 static OCI_Boolean OcilibObjectSetNumberInternal
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     void        *value,
     uword        flag
 )
@@ -837,7 +837,7 @@ static OCI_Boolean OcilibObjectSetNumberInternal
 static OCI_Boolean OcilibObjectGetNumberInternal
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     void        *value,
     uword        flag
 )
@@ -1055,7 +1055,7 @@ OCI_Boolean OcilibObjectAssign
 OCI_Boolean OcilibObjectGetBoolean
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     ENTER_FUNC
@@ -1099,7 +1099,7 @@ OCI_Boolean OcilibObjectGetBoolean
 OCI_Number * OcilibObjectGetNumber
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_VALUE
@@ -1121,7 +1121,7 @@ OCI_Number * OcilibObjectGetNumber
 OCI_Int16 OcilibObjectGetInt16
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_INT16, OCI_Int16, 0);
@@ -1134,7 +1134,7 @@ OCI_Int16 OcilibObjectGetInt16
 OCI_UInt16 OcilibObjectGetUInt16
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_UINT16, OCI_UInt16, 0);
@@ -1147,7 +1147,7 @@ OCI_UInt16 OcilibObjectGetUInt16
 OCI_Int32 OcilibObjectGetInt32
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_INT32, OCI_Int32, 0);
@@ -1160,7 +1160,7 @@ OCI_Int32 OcilibObjectGetInt32
 OCI_UInt32 OcilibObjectGetUInt32
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_UINT32, OCI_UInt32, 0);
@@ -1173,7 +1173,7 @@ OCI_UInt32 OcilibObjectGetUInt32
 OCI_Int64 OcilibObjectGetInt64
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_INT64, OCI_Int64, 0);
@@ -1186,7 +1186,7 @@ OCI_Int64 OcilibObjectGetInt64
 OCI_UInt64 OcilibObjectGetUInt64
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_UINT64, OCI_UInt64, 0);
@@ -1199,7 +1199,7 @@ OCI_UInt64 OcilibObjectGetUInt64
 OCI_Double OcilibObjectGetDouble
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_DOUBLE, OCI_Double, 0.0);
@@ -1212,7 +1212,7 @@ OCI_Double OcilibObjectGetDouble
 OCI_Float OcilibObjectGetFloat
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_NUMBER(OCI_NUM_FLOAT, OCI_Float, 0.0f);
@@ -1222,21 +1222,21 @@ OCI_Float OcilibObjectGetFloat
  * OcilibObjectGetString
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibObjectGetString
+const OCI_Char * OcilibObjectGetString
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext *, NULL,
+        /* returns */ const OCI_Char *, NULL,
         /* context */ OCI_IPC_OBJECT, obj
     );
 
     OCI_Int32 index = -1;
 
-    const otext* str = NULL;
+    const OCI_Char* str = NULL;
 
     CHECK_PTR(OCI_IPC_OBJECT, obj);
     CHECK_PTR(OCI_IPC_STRING, attr);
@@ -1255,7 +1255,7 @@ const otext * OcilibObjectGetString
             oratext *ocistr;
 
             OCI_CALL(ocistr, OCIStringPtr, obj->con->env->handle, *value);
-            str = (otext *) ocistr;
+            str = (OCI_Char *) ocistr;
         }
     }
     else
@@ -1331,7 +1331,7 @@ const otext * OcilibObjectGetString
 OCI_Int32 OcilibObjectGetRaw
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     void        *buffer,
     OCI_UInt32   len
 )
@@ -1394,7 +1394,7 @@ OCI_Int32 OcilibObjectGetRaw
 OCI_UInt32 OcilibObjectGetRawSize
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     ENTER_FUNC
@@ -1438,7 +1438,7 @@ OCI_UInt32 OcilibObjectGetRawSize
 OCI_Date * OcilibObjectGetDate
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_VALUE
@@ -1462,7 +1462,7 @@ OCI_Date * OcilibObjectGetDate
 OCI_Timestamp * OcilibObjectGetTimestamp
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
 #if OCI_VERSION_COMPILE >= OCI_9_0
@@ -1501,7 +1501,7 @@ OCI_Timestamp * OcilibObjectGetTimestamp
 OCI_Interval * OcilibObjectGetInterval
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
 #if OCI_VERSION_COMPILE >= OCI_9_0
@@ -1540,7 +1540,7 @@ OCI_Interval * OcilibObjectGetInterval
 OCI_Collection * OcilibObjectGetColl
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_VALUE
@@ -1563,7 +1563,7 @@ OCI_Collection * OcilibObjectGetColl
 OCI_Object * OcilibObjectGetObject
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_VALUE
@@ -1587,7 +1587,7 @@ OCI_Object * OcilibObjectGetObject
 OCI_Lob * OcilibObjectGetLob
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_VALUE
@@ -1610,7 +1610,7 @@ OCI_Lob * OcilibObjectGetLob
 OCI_File * OcilibObjectGetFile
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_VALUE
@@ -1633,7 +1633,7 @@ OCI_File * OcilibObjectGetFile
 OCI_Reference * OcilibObjectGetReference
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     OBJECT_GET_VALUE
@@ -1656,7 +1656,7 @@ OCI_Reference * OcilibObjectGetReference
 OCI_Boolean OcilibObjectSetBoolean
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Boolean  value
 )
 {
@@ -1697,7 +1697,7 @@ OCI_Boolean OcilibObjectSetBoolean
 OCI_Boolean OcilibObjectSetNumber
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Number  *value
 )
 {
@@ -1719,7 +1719,7 @@ OCI_Boolean OcilibObjectSetNumber
 OCI_Boolean OcilibObjectSetInt16
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Int16    value
 )
 {
@@ -1733,7 +1733,7 @@ OCI_Boolean OcilibObjectSetInt16
 OCI_Boolean OcilibObjectSetUInt16
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_UInt16   value
 )
 {
@@ -1747,7 +1747,7 @@ OCI_Boolean OcilibObjectSetUInt16
 OCI_Boolean OcilibObjectSetInt32
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Int32    value
 )
 {
@@ -1761,7 +1761,7 @@ OCI_Boolean OcilibObjectSetInt32
 OCI_Boolean OcilibObjectSetUInt32
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_UInt32   value
 )
 {
@@ -1775,7 +1775,7 @@ OCI_Boolean OcilibObjectSetUInt32
 OCI_Boolean OcilibObjectSetInt64
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Int64    value
 )
 {
@@ -1789,7 +1789,7 @@ OCI_Boolean OcilibObjectSetInt64
 OCI_Boolean OcilibObjectSetUInt64
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_UInt64   value
 )
 {
@@ -1803,7 +1803,7 @@ OCI_Boolean OcilibObjectSetUInt64
 OCI_Boolean OcilibObjectSetDouble
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Double   value
 )
 {
@@ -1817,7 +1817,7 @@ OCI_Boolean OcilibObjectSetDouble
 OCI_Boolean OcilibObjectSetFloat
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Float    value
 )
 {
@@ -1831,8 +1831,8 @@ OCI_Boolean OcilibObjectSetFloat
 OCI_Boolean OcilibObjectSetString
 (
     OCI_Object  *obj,
-    const otext *attr,
-    const otext *value
+    const OCI_Char *attr,
+    const OCI_Char *value
 )
 {
     ENTER_FUNC
@@ -1876,7 +1876,7 @@ OCI_Boolean OcilibObjectSetString
 OCI_Boolean OcilibObjectSetRaw
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     void       * value,
     OCI_UInt32   len
 )
@@ -1901,7 +1901,7 @@ OCI_Boolean OcilibObjectSetRaw
 OCI_Boolean OcilibObjectSetDate
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Date    *value
 )
 {
@@ -1923,7 +1923,7 @@ OCI_Boolean OcilibObjectSetDate
 OCI_Boolean OcilibObjectSetTimestamp
 (
     OCI_Object    *obj,
-    const otext   *attr,
+    const OCI_Char   *attr,
     OCI_Timestamp *value
 )
 {
@@ -1961,7 +1961,7 @@ OCI_Boolean OcilibObjectSetTimestamp
 OCI_Boolean OcilibObjectSetInterval
 (
     OCI_Object   *obj,
-    const otext  *attr,
+    const OCI_Char  *attr,
     OCI_Interval *value
 )
 {
@@ -2000,7 +2000,7 @@ OCI_Boolean OcilibObjectSetInterval
 OCI_Boolean OcilibObjectSetColl
 (
     OCI_Object     *obj,
-    const otext    *attr,
+    const OCI_Char    *attr,
     OCI_Collection *value
 )
 {
@@ -2023,7 +2023,7 @@ OCI_Boolean OcilibObjectSetColl
 OCI_Boolean OcilibObjectSetObject
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Object  *value
 )
 {
@@ -2052,7 +2052,7 @@ OCI_Boolean OcilibObjectSetObject
 OCI_Boolean OcilibObjectSetLob
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Lob     *value
 )
 {
@@ -2075,7 +2075,7 @@ OCI_Boolean OcilibObjectSetLob
 OCI_Boolean OcilibObjectSetFile
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_File    *value
 )
 {
@@ -2098,7 +2098,7 @@ OCI_Boolean OcilibObjectSetFile
 OCI_Boolean OcilibObjectSetReference
 (
     OCI_Object    *obj,
-    const otext   *attr,
+    const OCI_Char   *attr,
     OCI_Reference *value
 )
 {
@@ -2121,7 +2121,7 @@ OCI_Boolean OcilibObjectSetReference
 OCI_Boolean OcilibObjectSetNull
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     ENTER_FUNC
@@ -2155,7 +2155,7 @@ OCI_Boolean OcilibObjectSetNull
 OCI_Boolean OcilibObjectIsNull
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     ENTER_FUNC
@@ -2297,7 +2297,7 @@ OCI_Boolean OcilibObjectToString
 (
     OCI_Object *obj,
     OCI_UInt32 *size,
-    otext      *str
+    OCI_Char      *str
 )
 {
     ENTER_FUNC
@@ -2307,7 +2307,7 @@ OCI_Boolean OcilibObjectToString
     );
 
     OCI_Error  *err   = NULL;
-    otext      *attr  = NULL;
+    OCI_Char      *attr  = NULL;
     OCI_Boolean quote = TRUE;
     OCI_UInt32  len   = 0;
 
@@ -2322,7 +2322,7 @@ OCI_Boolean OcilibObjectToString
     }
 
     len += OcilibStringAddToBuffer(str, len, obj->typinf->name, (OCI_UInt32) ostrlen(obj->typinf->name), FALSE);
-    len += OcilibStringAddToBuffer(str, len, OTEXT("("), 1, FALSE);
+    len += OcilibStringAddToBuffer(str, len, OCI_TEXT("("), 1, FALSE);
 
     for (OCI_Int32 i = 0; i < obj->typinf->nb_cols; i++)
     {
@@ -2433,7 +2433,7 @@ OCI_Boolean OcilibObjectToString
             CHECK(NULL != data || OCI_CDT_TEXT == data_type);
             CHECK_ERROR(err);
 
-            otext *tmpbuf = str;
+            OCI_Char *tmpbuf = str;
 
             if (tmpbuf)
             {
@@ -2455,11 +2455,11 @@ OCI_Boolean OcilibObjectToString
 
         if (i < (obj->typinf->nb_cols-1))
         {
-            len += OcilibStringAddToBuffer(str, len, OTEXT(", "), 2, quote);
+            len += OcilibStringAddToBuffer(str, len, OCI_TEXT(", "), 2, quote);
         }
     }
 
-    len += OcilibStringAddToBuffer(str, len, OTEXT(")"), 1, FALSE);
+    len += OcilibStringAddToBuffer(str, len, OCI_TEXT(")"), 1, FALSE);
 
     *size = len;
 

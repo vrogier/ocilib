@@ -657,7 +657,7 @@ OCI_CollKeyType OcilibCollectionGetKeyType
 OCI_Boolean OcilibCollectionKeyExists
 (
     OCI_Collection *coll,
-    const otext    *key
+    const OCI_Char    *key
 )
 {
     ENTER_FUNC
@@ -697,7 +697,7 @@ OCI_Boolean OcilibCollectionKeyExists
 OCI_Element * OcilibCollectionGetElementByKey
 (
     OCI_Collection *coll,
-    const otext    *key
+    const OCI_Char    *key
 )
 {
     ENTER_FUNC
@@ -753,7 +753,7 @@ OCI_Element * OcilibCollectionGetElementByKey
 OCI_Boolean OcilibCollectionSetElementByKey
 (
     OCI_Collection *coll,
-    const otext    *key,
+    const OCI_Char    *key,
     OCI_Element    *elem
 )
 {
@@ -794,7 +794,7 @@ OCI_Boolean OcilibCollectionSetElementByKey
 OCI_Boolean OcilibCollectionDeleteElementByKey
 (
     OCI_Collection *coll,
-    const otext    *key
+    const OCI_Char    *key
 )
 {
     ENTER_FUNC
@@ -885,7 +885,7 @@ OCI_Boolean OcilibCollectionToText
 (
     OCI_Collection *coll,
     OCI_UInt32     *size,
-    otext          *str
+    OCI_Char          *str
 )
 {
     ENTER_FUNC
@@ -913,7 +913,7 @@ OCI_Boolean OcilibCollectionToText
     len += OcilibStringAddToBuffer(str, len, coll->typinf->name,
                                    (OCI_UInt32)ostrlen(coll->typinf->name), FALSE);
 
-    len += OcilibStringAddToBuffer(str, len, OTEXT("("), 1, FALSE);
+    len += OcilibStringAddToBuffer(str, len, OCI_TEXT("("), 1, FALSE);
 
     count = OcilibCollectionGetSize(coll);
 
@@ -933,7 +933,7 @@ OCI_Boolean OcilibCollectionToText
             OCI_UInt32       data_size = 0;
             const OCI_UInt32 data_type = coll->typinf->cols[0].datatype;
 
-            otext* tmpbuf = NULL;
+            OCI_Char* tmpbuf = NULL;
 
             switch (data_type)
             {
@@ -1039,11 +1039,11 @@ OCI_Boolean OcilibCollectionToText
 
         if (i + 1 < count)
         {
-            len += OcilibStringAddToBuffer(str, len, OTEXT(", "), 2, FALSE);
+            len += OcilibStringAddToBuffer(str, len, OCI_TEXT(", "), 2, FALSE);
         }
     }
 
-    len += OcilibStringAddToBuffer(str, len, OTEXT(")"), 1, FALSE);
+    len += OcilibStringAddToBuffer(str, len, OCI_TEXT(")"), 1, FALSE);
 
     *size = len;
 

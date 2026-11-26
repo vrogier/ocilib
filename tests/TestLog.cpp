@@ -108,11 +108,11 @@ namespace TestCApi
 
         /* OCI_Trace -> OcilibLogWrite / OcilibLogLevelName /
            OcilibLogCategoryName / OcilibLogNativeToUTF8 arms */
-        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_IDENTITY, OTEXT("TestLogIdentity")));
-        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_MODULE, OTEXT("TestLogModule")));
-        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_ACTION, OTEXT("TestLogAction")));
-        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_DETAIL, OTEXT("TestLogDetail")));
-        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_OPERATION, OTEXT("TestLogOp")));
+        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_IDENTITY, OCI_TEXT("TestLogIdentity")));
+        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_MODULE, OCI_TEXT("TestLogModule")));
+        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_ACTION, OCI_TEXT("TestLogAction")));
+        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_DETAIL, OCI_TEXT("TestLogDetail")));
+        ASSERT_TRUE(OCI_ConnectionSetTrace(conn, OCI_TRC_OPERATION, OCI_TEXT("TestLogOp")));
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
         ShutdownLogger();

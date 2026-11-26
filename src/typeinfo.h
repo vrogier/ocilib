@@ -31,7 +31,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTypeInfoDispose
 OCI_SYM_LOCAL OCI_TypeInfo * OcilibTypeInfoGet
 (
     OCI_Connection  *con,
-    const otext     *name,
+    const OCI_Char     *name,
     OCI_TypeInfoType type
 );
 
@@ -61,7 +61,7 @@ OCI_SYM_LOCAL OCI_Column * OcilibTypeInfoGetColumn
     OCI_UInt32    index
 );
 
-OCI_SYM_LOCAL const otext * OcilibTypeInfoGetName
+OCI_SYM_LOCAL const OCI_Char * OcilibTypeInfoGetName
 (
     OCI_TypeInfo *typinf
 );

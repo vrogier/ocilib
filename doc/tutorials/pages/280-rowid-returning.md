@@ -20,13 +20,13 @@ string and binding it back is the fastest possible "find this exact row again":
 
 :::sample
 ```c
-otext rid[64];
+OCI_Char rid[64];
 
-OCI_ConnectionImmediate(cn, OTEXT("select rowid from employees where empno = 7839"),
+OCI_ConnectionImmediate(cn, OCI_TEXT("select rowid from employees where empno = 7839"),
               OCI_ARG_TEXT, rid);            /* fetched as plain text */
 
-OCI_StatementPrepare(st, OTEXT("update employees set sal = sal + 100 where rowid = :rid"));
-OCI_StatementBindString(st, OTEXT(":rid"), rid, sizeof(rid) - 1);
+OCI_StatementPrepare(st, OCI_TEXT("update employees set sal = sal + 100 where rowid = :rid"));
+OCI_StatementBindString(st, OCI_TEXT(":rid"), rid, sizeof(rid) - 1);
 OCI_StatementExecutePrepared(st);
 ```
 
@@ -51,11 +51,11 @@ The targets are declared as **registered output placeholders** — and the value
 
 :::sample
 ```c
-OCI_StatementPrepare(st, OTEXT("update employees set sal = sal * 1.1 "
+OCI_StatementPrepare(st, OCI_TEXT("update employees set sal = sal * 1.1 "
                       "returning empno, sal into :id, :new_sal"));
 
-OCI_StatementRegisterInt32(st, OTEXT(":id"));
-OCI_StatementRegisterDouble(st, OTEXT(":new_sal"));
+OCI_StatementRegisterInt32(st, OCI_TEXT(":id"));
+OCI_StatementRegisterDouble(st, OCI_TEXT(":new_sal"));
 
 OCI_StatementExecutePrepared(st);
 

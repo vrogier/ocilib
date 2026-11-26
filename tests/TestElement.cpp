@@ -6,7 +6,7 @@ namespace TestCApi
 {
     TEST(TestElement, GetThenSetOnElement_RoundTripsValue)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_StrVarray AS VARRAY(10) OF VARCHAR2(50)"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_StrVarray AS VARRAY(10) OF VARCHAR2(50)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -17,7 +17,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_StrVarray('alpha', 'beta') FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_StrVarray('alpha', 'beta') FROM DUAL")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -28,19 +28,19 @@ namespace TestCApi
 
         const auto elem1 = OCI_CollectionGetElementByIndex(coll, 0);
         ASSERT_NE(nullptr, elem1);
-        const otext* str = OCI_ElementGetString(elem1);
+        const OCI_Char* str = OCI_ElementGetString(elem1);
         ASSERT_NE(nullptr, str);
-        ASSERT_EQ(String(OTEXT("alpha")), String(str));
+        ASSERT_EQ(String(OCI_TEXT("alpha")), String(str));
         ASSERT_FALSE(OCI_ElementIsNull(elem1));
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_StrVarray"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_StrVarray"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_NE(nullptr, local);
 
-        ASSERT_TRUE(OCI_ElementSetString(local, OTEXT("local value")));
-        ASSERT_EQ(String(OTEXT("local value")), String(OCI_ElementGetString(local)));
+        ASSERT_TRUE(OCI_ElementSetString(local, OCI_TEXT("local value")));
+        ASSERT_EQ(String(OCI_TEXT("local value")), String(OCI_ElementGetString(local)));
 
         ASSERT_TRUE(OCI_ElementSetNull(local));
         ASSERT_TRUE(OCI_ElementIsNull(local));
@@ -50,7 +50,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TYPE TestElement_StrVarray"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_StrVarray"));
     }
 
     /* -------------------------------------------------------------------------
@@ -67,9 +67,9 @@ namespace TestCApi
 
     static void ElemNumVarray(OCI_Environment* env, OCI_Connection*, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllNumVarray as varray(3) of number"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllNumVarray as varray(3) of number"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllNumVarray(3.14, 2.71) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllNumVarray(3.14, 2.71) FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -107,37 +107,37 @@ namespace TestCApi
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllNumVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllNumVarray"));
     }
 
     static void ElemStrVarray(OCI_Environment*, OCI_Connection*, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllStrVarray as varray(3) of varchar2(50)"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllStrVarray as varray(3) of varchar2(50)"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllStrVarray('alpha', 'beta') FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllStrVarray('alpha', 'beta') FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
         const auto coll = OCI_ResultsetGetColl(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
-        EXPECT_EQ(String(OTEXT("alpha")), String(OCI_ElementGetString(elem)));
+        EXPECT_EQ(String(OCI_TEXT("alpha")), String(OCI_ElementGetString(elem)));
 
         const auto local = OCI_ElementCreate(OCI_CollectionGetTypeInfo(coll));
-        ASSERT_TRUE(OCI_ElementSetString(local, OTEXT("local value")));
-        EXPECT_EQ(String(OTEXT("local value")), String(OCI_ElementGetString(local)));
+        ASSERT_TRUE(OCI_ElementSetString(local, OCI_TEXT("local value")));
+        EXPECT_EQ(String(OCI_TEXT("local value")), String(OCI_ElementGetString(local)));
         ASSERT_TRUE(OCI_ElementSetString(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllStrVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllStrVarray"));
     }
 
     static void ElemDateVarray(OCI_Environment* env, OCI_Connection*, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllDateVarray as varray(2) of date"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllDateVarray as varray(2) of date"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllDateVarray(DATE '2023-06-15') FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllDateVarray(DATE '2023-06-15') FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -162,14 +162,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateFree(d2));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllDateVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllDateVarray"));
     }
 
     static void ElemTsVarray(OCI_Environment* env, OCI_Connection*, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllTsVarray as varray(2) of timestamp"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllTsVarray as varray(2) of timestamp"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllTsVarray(TIMESTAMP '2023-06-15 12:30:00') FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllTsVarray(TIMESTAMP '2023-06-15 12:30:00') FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -189,14 +189,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TimestampFree(ts2));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllTsVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllTsVarray"));
     }
 
     static void ElemItvVarray(OCI_Environment* env, OCI_Connection*, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllItvVarray as varray(2) of interval day to second"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllItvVarray as varray(2) of interval day to second"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllItvVarray(INTERVAL '1 02:03:04' DAY TO SECOND) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllItvVarray(INTERVAL '1 02:03:04' DAY TO SECOND) FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -220,14 +220,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_IntervalFree(itv2));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllItvVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllItvVarray"));
     }
 
     static void ElemRawVarray(OCI_Environment*, OCI_Connection*, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllRawVarray as varray(2) of raw(20)"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllRawVarray as varray(2) of raw(20)"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllRawVarray(HEXTORAW('00010203'), HEXTORAW('0405')) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllRawVarray(HEXTORAW('00010203'), HEXTORAW('0405')) FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -248,15 +248,15 @@ namespace TestCApi
         EXPECT_EQ(0, memcmp(data, out2, 3));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllRawVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllRawVarray"));
     }
 
     static void ElemObjVarray(OCI_Environment*, OCI_Connection* conn, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllObjT as object(code int, name varchar2(20))"));
-        ExecDML(OTEXT("create or replace type TestElement_AllObjVarray as varray(2) of TestElement_AllObjT"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllObjT as object(code int, name varchar2(20))"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllObjVarray as varray(2) of TestElement_AllObjT"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllObjVarray(TestElement_AllObjT(1,'a'), TestElement_AllObjT(2,'b')) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllObjVarray(TestElement_AllObjT(1,'a'), TestElement_AllObjT(2,'b')) FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -265,31 +265,31 @@ namespace TestCApi
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         const auto obj = OCI_ElementGetObject(elem);
         ASSERT_NE(nullptr, obj);
-        EXPECT_EQ(1, OCI_ObjectGetInt32(obj, OTEXT("CODE")));
+        EXPECT_EQ(1, OCI_ObjectGetInt32(obj, OCI_TEXT("CODE")));
 
         const auto local = OCI_ElementCreate(OCI_CollectionGetTypeInfo(coll));
-        const auto objType = OCI_TypeInfoGet(conn, OTEXT("TestElement_AllObjT"), OCI_TIF_TYPE);
+        const auto objType = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_AllObjT"), OCI_TIF_TYPE);
         const auto obj2 = OCI_ObjectCreate(objType);
-        ASSERT_TRUE(OCI_ObjectSetInt32(obj2, OTEXT("CODE"), 9));
-        ASSERT_TRUE(OCI_ObjectSetString(obj2, OTEXT("NAME"), OTEXT("local")));
+        ASSERT_TRUE(OCI_ObjectSetInt32(obj2, OCI_TEXT("CODE"), 9));
+        ASSERT_TRUE(OCI_ObjectSetString(obj2, OCI_TEXT("NAME"), OCI_TEXT("local")));
         ASSERT_TRUE(OCI_ElementSetObject(local, obj2));
         const auto obj3 = OCI_ElementGetObject(local);
         ASSERT_NE(nullptr, obj3);
-        EXPECT_EQ(9, OCI_ObjectGetInt32(obj3, OTEXT("CODE")));
+        EXPECT_EQ(9, OCI_ObjectGetInt32(obj3, OCI_TEXT("CODE")));
         ASSERT_TRUE(OCI_ObjectFree(obj2));
         ASSERT_TRUE(OCI_TypeInfoFree(objType));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllObjVarray"));
-        ExecDML(OTEXT("drop type TestElement_AllObjT"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllObjVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllObjT"));
     }
 
     static void ElemCollVarray(OCI_Environment*, OCI_Connection* conn, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("create or replace type TestElement_AllNumVarray as varray(3) of number"));
-        ExecDML(OTEXT("create or replace type TestElement_AllCollVarray as varray(2) of TestElement_AllNumVarray"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllNumVarray as varray(3) of number"));
+        ExecDML(OCI_TEXT("create or replace type TestElement_AllCollVarray as varray(2) of TestElement_AllNumVarray"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_AllCollVarray(TestElement_AllNumVarray(1,2), TestElement_AllNumVarray(3,4)) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_AllCollVarray(TestElement_AllNumVarray(1,2), TestElement_AllNumVarray(3,4)) FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -301,7 +301,7 @@ namespace TestCApi
         EXPECT_EQ(2u, OCI_CollectionGetCount(inner));
 
         const auto local = OCI_ElementCreate(OCI_CollectionGetTypeInfo(coll));
-        const auto innerType = OCI_TypeInfoGet(conn, OTEXT("TestElement_AllNumVarray"), OCI_TIF_TYPE);
+        const auto innerType = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_AllNumVarray"), OCI_TIF_TYPE);
         const auto innerColl = OCI_CollectionCreate(innerType);
         const auto e = OCI_ElementCreate(innerType);
         ASSERT_TRUE(OCI_ElementSetInt32(e, 5));
@@ -315,16 +315,16 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TypeInfoFree(innerType));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("drop type TestElement_AllCollVarray"));
-        ExecDML(OTEXT("drop type TestElement_AllNumVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllCollVarray"));
+        ExecDML(OCI_TEXT("drop type TestElement_AllNumVarray"));
     }
 
 
     static void ElemLobColl(OCI_Environment*, OCI_Connection* conn, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_LobColl AS VARRAY(2) OF CLOB"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_LobColl AS VARRAY(2) OF CLOB"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_LobColl(TO_CLOB('hello'), TO_CLOB('world')) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_LobColl(TO_CLOB('hello'), TO_CLOB('world')) FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -342,7 +342,7 @@ namespace TestCApi
         const auto lob2 = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob2);
         OCI_UInt32 lob_cc = 5, lob_bc = 0;
-        ASSERT_TRUE(OCI_LobWrite(lob2, (void*) OTEXT("tests"), &lob_cc, &lob_bc));
+        ASSERT_TRUE(OCI_LobWrite(lob2, (void*) OCI_TEXT("tests"), &lob_cc, &lob_bc));
         ASSERT_TRUE(OCI_ElementSetLob(local, lob2));
         const auto lob3 = OCI_ElementGetLob(local);
         ASSERT_NE(nullptr, lob3);
@@ -353,14 +353,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_LobFree(lob2));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("DROP TYPE TestElement_LobColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_LobColl"));
     }
 
     static void ElemFileColl(OCI_Environment*, OCI_Connection* conn, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_FileColl AS VARRAY(1) OF BFILE"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_FileColl AS VARRAY(1) OF BFILE"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_FileColl(BFILENAME('FAKE_DIR', 'a.txt')) FROM DUAL")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_FileColl(BFILENAME('FAKE_DIR', 'a.txt')) FROM DUAL")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -371,35 +371,35 @@ namespace TestCApi
         ASSERT_NE(nullptr, elem);
         const auto file = OCI_ElementGetFile(elem);
         ASSERT_NE(nullptr, file);
-        EXPECT_EQ(String(OTEXT("FAKE_DIR")), String(OCI_FileGetDirectory(file)));
-        EXPECT_EQ(String(OTEXT("a.txt")), String(OCI_FileGetName(file)));
+        EXPECT_EQ(String(OCI_TEXT("FAKE_DIR")), String(OCI_FileGetDirectory(file)));
+        EXPECT_EQ(String(OCI_TEXT("a.txt")), String(OCI_FileGetName(file)));
 
         const auto local = OCI_ElementCreate(OCI_CollectionGetTypeInfo(coll));
         ASSERT_NE(nullptr, local);
         const auto file2 = OCI_FileCreate(conn, OCI_BFILE);
         ASSERT_NE(nullptr, file2);
-        ASSERT_TRUE(OCI_FileSetName(file2, OTEXT("FAKE_DIR"), OTEXT("b.txt")));
+        ASSERT_TRUE(OCI_FileSetName(file2, OCI_TEXT("FAKE_DIR"), OCI_TEXT("b.txt")));
         ASSERT_TRUE(OCI_ElementSetFile(local, file2));
         const auto file3 = OCI_ElementGetFile(local);
         ASSERT_NE(nullptr, file3);
-        EXPECT_EQ(String(OTEXT("b.txt")), String(OCI_FileGetName(file3)));
+        EXPECT_EQ(String(OCI_TEXT("b.txt")), String(OCI_FileGetName(file3)));
         ASSERT_TRUE(OCI_ElementSetFile(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
 
         ASSERT_TRUE(OCI_FileFree(file2));
         ASSERT_TRUE(OCI_ElementFree(local));
 
-        ExecDML(OTEXT("DROP TYPE TestElement_FileColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_FileColl"));
     }
 
     static void ElemRefColl(OCI_Environment*, OCI_Connection* conn, OCI_Statement* stmt)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_RefT AS OBJECT(code int)"));
-        ExecDML(OTEXT("CREATE TABLE TestElement_RefTable OF TestElement_RefT"));
-        ExecDML(OTEXT("INSERT INTO TestElement_RefTable VALUES (1)"));
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_RefColl AS VARRAY(1) OF REF TestElement_RefT"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_RefT AS OBJECT(code int)"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestElement_RefTable OF TestElement_RefT"));
+        ExecDML(OCI_TEXT("INSERT INTO TestElement_RefTable VALUES (1)"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_RefColl AS VARRAY(1) OF REF TestElement_RefT"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_RefColl(REF(t)) FROM TestElement_RefTable t")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_RefColl(REF(t)) FROM TestElement_RefTable t")));
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -414,7 +414,7 @@ namespace TestCApi
 
         const auto local = OCI_ElementCreate(OCI_CollectionGetTypeInfo(coll));
         ASSERT_NE(nullptr, local);
-        const auto objType = OCI_TypeInfoGet(conn, OTEXT("TestElement_RefT"), OCI_TIF_TYPE);
+        const auto objType = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_RefT"), OCI_TIF_TYPE);
         const auto ref2 = OCI_ReferenceCreate(objType);
         ASSERT_NE(nullptr, ref2);
         ASSERT_TRUE(OCI_ReferenceAssign(ref2, ref));
@@ -429,9 +429,9 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(objType));
 
-        ExecDML(OTEXT("DROP TYPE TestElement_RefColl"));
-        ExecDML(OTEXT("DROP TABLE TestElement_RefTable"));
-        ExecDML(OTEXT("DROP TYPE TestElement_RefT"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_RefColl"));
+        ExecDML(OCI_TEXT("DROP TABLE TestElement_RefTable"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_RefT"));
     }
     class TestElemGetSet : public ::testing::TestWithParam<ElemCase>
     {
@@ -539,13 +539,13 @@ namespace TestCApi
 
         void SetUp() override
         {
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NumVar2 AS VARRAY(2) OF NUMBER"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NumVar2 AS VARRAY(2) OF NUMBER"));
 
             conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
             ASSERT_NE(nullptr, conn);
             stmt = OCI_StatementCreate(conn);
             ASSERT_NE(nullptr, stmt);
-            ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_NumVar2(3.14, -2) FROM DUAL")));
+            ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_NumVar2(3.14, -2) FROM DUAL")));
             const auto rs = OCI_StatementGetResultset(stmt);
             ASSERT_NE(nullptr, rs);
             ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -561,7 +561,7 @@ namespace TestCApi
             if (stmt) OCI_StatementFree(stmt);
             if (conn) OCI_ConnectionFree(conn);
 
-            ExecDML(OTEXT("DROP TYPE TestElement_NumVar2"));
+            ExecDML(OCI_TEXT("DROP TYPE TestElement_NumVar2"));
         }
     };
 
@@ -613,95 +613,95 @@ namespace TestCApi
 
     static void ElemNullSetObject(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullObjT AS OBJECT(code int, name varchar2(20))"));
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullObjColl AS VARRAY(1) OF TestElement_NullObjT"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullObjColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullObjT AS OBJECT(code int, name varchar2(20))"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullObjColl AS VARRAY(1) OF TestElement_NullObjT"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullObjColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetObject(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullObjColl"));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullObjT"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullObjColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullObjT"));
     }
     static void ElemNullSetColl(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullNumColl AS VARRAY(1) OF NUMBER"));
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullCollColl AS VARRAY(1) OF TestElement_NullNumColl"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullCollColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullNumColl AS VARRAY(1) OF NUMBER"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullCollColl AS VARRAY(1) OF TestElement_NullNumColl"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullCollColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetCollection(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullCollColl"));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullNumColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullCollColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullNumColl"));
     }
     static void ElemNullSetString(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullStrColl AS VARRAY(1) OF VARCHAR2(20)"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullStrColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullStrColl AS VARRAY(1) OF VARCHAR2(20)"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullStrColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetString(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullStrColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullStrColl"));
     }
     static void ElemNullSetRaw(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullRawColl AS VARRAY(1) OF RAW(10)"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullRawColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullRawColl AS VARRAY(1) OF RAW(10)"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullRawColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetRaw(local, nullptr, 0));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullRawColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullRawColl"));
     }
     static void ElemNullSetNumber(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullNumColl AS VARRAY(1) OF NUMBER"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullNumColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullNumColl AS VARRAY(1) OF NUMBER"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullNumColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetNumber(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullNumColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullNumColl"));
     }
     static void ElemNullSetDate(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullDateColl AS VARRAY(1) OF DATE"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullDateColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullDateColl AS VARRAY(1) OF DATE"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullDateColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetDate(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullDateColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullDateColl"));
     }
     static void ElemNullSetTimestamp(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullTsColl AS VARRAY(1) OF TIMESTAMP"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullTsColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullTsColl AS VARRAY(1) OF TIMESTAMP"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullTsColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetTimestamp(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullTsColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullTsColl"));
     }
     static void ElemNullSetInterval(OCI_Connection* conn)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_NullItvColl AS VARRAY(1) OF INTERVAL DAY TO SECOND"));
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_NullItvColl"), OCI_TIF_TYPE);
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_NullItvColl AS VARRAY(1) OF INTERVAL DAY TO SECOND"));
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_NullItvColl"), OCI_TIF_TYPE);
         const auto local = OCI_ElementCreate(typinf);
         ASSERT_TRUE(OCI_ElementSetInterval(local, nullptr));
         EXPECT_TRUE(OCI_ElementIsNull(local));
         ASSERT_TRUE(OCI_ElementFree(local));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
-        ExecDML(OTEXT("DROP TYPE TestElement_NullItvColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_NullItvColl"));
     }
 
     class TestElemNull : public ::testing::TestWithParam<ElemNullCase>
@@ -739,8 +739,8 @@ namespace TestCApi
 
     TEST(TestElement, GetElem2OnNullObject_ReturnsFalse)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_ObjForNullT AS OBJECT(code int)"));
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_ObjForNullColl AS VARRAY(1) OF TestElement_ObjForNullT"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_ObjForNullT AS OBJECT(code int)"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_ObjForNullColl AS VARRAY(1) OF TestElement_ObjForNullT"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -748,7 +748,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_ObjForNullColl"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_ObjForNullColl"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
@@ -760,8 +760,8 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TYPE TestElement_ObjForNullColl"));
-        ExecDML(OTEXT("DROP TYPE TestElement_ObjForNullT"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_ObjForNullColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_ObjForNullT"));
     }
 
     class TestElementBool : public ::testing::Test
@@ -770,12 +770,12 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_BoolColl AS VARRAY(2) OF BOOLEAN"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_BoolColl AS VARRAY(2) OF BOOLEAN"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("DROP TYPE TestElement_BoolColl"));
+            ExecDML(OCI_TEXT("DROP TYPE TestElement_BoolColl"));
         }
     };
 
@@ -794,7 +794,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        if (OCI_StatementExecute(stmt, OTEXT("SELECT TestElement_BoolColl(TRUE, FALSE) FROM DUAL")))
+        if (OCI_StatementExecute(stmt, OCI_TEXT("SELECT TestElement_BoolColl(TRUE, FALSE) FROM DUAL")))
         {
             const auto rs = OCI_StatementGetResultset(stmt);
             ASSERT_NE(nullptr, rs);
@@ -824,7 +824,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_BoolColl"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_BoolColl"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto local = OCI_ElementCreate(typinf);
@@ -842,7 +842,7 @@ namespace TestCApi
     {
         /* text element read as a number goes through the string conversion arm */
 
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_TextColl AS VARRAY(2) OF VARCHAR2(30)"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_TextColl AS VARRAY(2) OF VARCHAR2(30)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -850,27 +850,27 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_TextColl"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_TextColl"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto elem = OCI_ElementCreate(typinf);
         ASSERT_NE(nullptr, elem);
 
-        ASSERT_TRUE(OCI_ElementSetString(elem, OTEXT("123")));
+        ASSERT_TRUE(OCI_ElementSetString(elem, OCI_TEXT("123")));
         ASSERT_EQ(123, OCI_ElementGetInt32(elem));
 
         ASSERT_TRUE(OCI_ElementFree(elem));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TYPE TestElement_TextColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_TextColl"));
     }
 
     TEST(TestElement, GetIntOnIncompatibleElement_ReturnsDefault)
     {
         /* a non numeric / non text element read as a number throws TypeNotCompatible */
 
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestElement_DateColl AS VARRAY(2) OF DATE"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestElement_DateColl AS VARRAY(2) OF DATE"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -878,7 +878,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestElement_DateColl"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestElement_DateColl"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto elem = OCI_ElementCreate(typinf);
@@ -897,7 +897,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("DROP TYPE TestElement_DateColl"));
+        ExecDML(OCI_TEXT("DROP TYPE TestElement_DateColl"));
     }
 
     class TestElementNullArgs : public ::testing::TestWithParam<NullArgCase> {};
@@ -950,7 +950,7 @@ namespace TestCApi
             { "ElemSetRaw", [] { return !OCI_ElementSetRaw(nullptr, NullArgBuffer(), 1); } },
             { "ElemSetRef", [] { return !OCI_ElementSetReference(nullptr, nullptr); } },
             { "ElemSetShort", [] { return !OCI_ElementSetInt16(nullptr, 1); } },
-            { "ElemSetString", [] { return !OCI_ElementSetString(nullptr, OTEXT("x")); } },
+            { "ElemSetString", [] { return !OCI_ElementSetString(nullptr, OCI_TEXT("x")); } },
             { "ElemSetTimestamp", [] { return !OCI_ElementSetTimestamp(nullptr, nullptr); } },
             { "ElemSetUnsignedBigInt", [] { return !OCI_ElementSetUInt64(nullptr, 1); } },
             { "ElemSetUnsignedInt", [] { return !OCI_ElementSetUInt32(nullptr, 1); } },

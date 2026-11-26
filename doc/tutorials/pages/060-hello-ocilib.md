@@ -43,8 +43,8 @@ Oracle client, and a set of flags:
 ```c
 OCI_Environment *OCI_EnvironmentCreate
 (
-    POCI_ERROR       handler,   /* your error callback (may be NULL) */
-    const otext      *libpath,   /* Oracle client path (may be NULL) */
+    OCI_ErrorHandler       handler,   /* your error callback (may be NULL) */
+    const OCI_Char      *libpath,   /* Oracle client path (may be NULL) */
     unsigned int      mode       /* environment flags */
 );
 ```

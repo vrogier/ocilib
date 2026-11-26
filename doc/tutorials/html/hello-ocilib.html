@@ -66,8 +66,8 @@ worth it.</p>
 Oracle client, and a set of flags:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">OCI_EnvironmentCreate</span>
 <span class="p">(</span>
-<span class="w">    </span><span class="n">POCI_ERROR</span><span class="w">       </span><span class="n">handler</span><span class="p">,</span><span class="w">   </span><span class="cm">/* your error callback (may be NULL) */</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">otext</span><span class="w">      </span><span class="o">*</span><span class="n">libpath</span><span class="p">,</span><span class="w">   </span><span class="cm">/* Oracle client path (may be NULL) */</span>
+<span class="w">    </span><span class="n">OCI_ErrorHandler</span><span class="w">       </span><span class="n">handler</span><span class="p">,</span><span class="w">   </span><span class="cm">/* your error callback (may be NULL) */</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">OCI_Char</span><span class="w">      </span><span class="o">*</span><span class="n">libpath</span><span class="p">,</span><span class="w">   </span><span class="cm">/* Oracle client path (may be NULL) */</span>
 <span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w">      </span><span class="n">mode</span><span class="w">       </span><span class="cm">/* environment flags */</span>
 <span class="p">);</span>
 </pre></div>

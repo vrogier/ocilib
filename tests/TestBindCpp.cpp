@@ -6,7 +6,7 @@ namespace TestCppApi
 
     TEST(TestBindCpp, ArrayBindIntegers_InsertsRows)
     {
-        ExecDML(OTEXT("create table TestBindCpp_Array (id int)"));
+        ExecDML(OCI_TEXT("create table TestBindCpp_Array (id int)"));
 
         Environment& env = GetEnvironmentCpp();
         Connection con(env, DBS, USR, PWD);
@@ -14,48 +14,48 @@ namespace TestCppApi
 
         static std::vector<OCI_Int32> ids = { 10, 20, 30 };
 
-        stmt.Prepare(OTEXT("insert into TestBindCpp_Array values (:id)"));
+        stmt.Prepare(OCI_TEXT("insert into TestBindCpp_Array values (:id)"));
         stmt.SetBindArraySize(static_cast<OCI_UInt32>(ids.size()));
-        stmt.Bind(OTEXT(":id"), ids, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":id"), ids, BindInfo::In);
         stmt.AllowRebinding(true);
-        stmt.Bind(OTEXT(":id"), ids, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":id"), ids, BindInfo::In);
         stmt.ExecutePrepared();
 
         Statement verify(con);
-        verify.Execute(OTEXT("select count(*) from TestBindCpp_Array where id in (10, 20, 30)"));
+        verify.Execute(OCI_TEXT("select count(*) from TestBindCpp_Array where id in (10, 20, 30)"));
         Resultset rs = verify.GetResultset();
         ASSERT_TRUE(rs.Next());
         ASSERT_EQ(3, rs.Get<OCI_Int32>(0));
 
-        ExecDML(OTEXT("drop table TestBindCpp_Array"));
+        ExecDML(OCI_TEXT("drop table TestBindCpp_Array"));
     }
 
     TEST(TestBindCpp, ArrayBindStrings_InsertsRows)
     {
-        ExecDML(OTEXT("create table TestBindCpp_ArrayString (id int, name varchar2(50))"));
+        ExecDML(OCI_TEXT("create table TestBindCpp_ArrayString (id int, name varchar2(50))"));
 
         Environment& env = GetEnvironmentCpp();
         Connection con(env, DBS, USR, PWD);
         Statement stmt(con);
 
         static std::vector<OCI_Int32> ids = { 1, 2, 3 };
-        static std::vector<String> names = { String(OTEXT("alice")), String(OTEXT("bob")), String(OTEXT("charlie")) };
+        static std::vector<String> names = { String(OCI_TEXT("alice")), String(OCI_TEXT("bob")), String(OCI_TEXT("charlie")) };
 
-        stmt.Prepare(OTEXT("insert into TestBindCpp_ArrayString values (:id, :name)"));
+        stmt.Prepare(OCI_TEXT("insert into TestBindCpp_ArrayString values (:id, :name)"));
         stmt.SetBindArraySize(static_cast<OCI_UInt32>(ids.size()));
-        stmt.Bind(OTEXT(":id"), ids, BindInfo::In);
-        stmt.Bind(OTEXT(":name"), names, 50u, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":id"), ids, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":name"), names, 50u, BindInfo::In);
         stmt.AllowRebinding(true);
-        stmt.Bind(OTEXT(":name"), names, 50u, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":name"), names, 50u, BindInfo::In);
         stmt.ExecutePrepared();
 
         Statement verify(con);
-        verify.Execute(OTEXT("select count(*) from TestBindCpp_ArrayString where name in ('alice','bob','charlie')"));
+        verify.Execute(OCI_TEXT("select count(*) from TestBindCpp_ArrayString where name in ('alice','bob','charlie')"));
         Resultset rs = verify.GetResultset();
         ASSERT_TRUE(rs.Next());
         ASSERT_EQ(3, rs.Get<OCI_Int32>(0));
 
-        ExecDML(OTEXT("drop table TestBindCpp_ArrayString"));
+        ExecDML(OCI_TEXT("drop table TestBindCpp_ArrayString"));
     }
 
     TEST(TestBindCpp, ScalarOutBind_ReturnsValue)
@@ -67,10 +67,10 @@ namespace TestCppApi
         OCI_Int32 value1 = 0;
         OCI_Int32 value2 = 0;
 
-        stmt.Prepare(OTEXT("BEGIN :value := 123; END;"));
-        stmt.Bind(OTEXT(":value"), value1, BindInfo::Out);
+        stmt.Prepare(OCI_TEXT("BEGIN :value := 123; END;"));
+        stmt.Bind(OCI_TEXT(":value"), value1, BindInfo::Out);
         stmt.AllowRebinding(true);
-        stmt.Bind(OTEXT(":value"), value2, BindInfo::Out);
+        stmt.Bind(OCI_TEXT(":value"), value2, BindInfo::Out);
         stmt.ExecutePrepared();
 
         ASSERT_EQ(123, value2);
@@ -84,8 +84,8 @@ namespace TestCppApi
 
         static std::vector<OCI_Int32> out(3);
 
-        stmt.Prepare(OTEXT("DECLARE TYPE num_tab IS TABLE OF INTEGER INDEX BY BINARY_INTEGER; v num_tab; BEGIN v(1) := 10; v(2) := 20; v(3) := 30; :ids := v; END;"));
-        stmt.Bind(OTEXT(":ids"), out, BindInfo::Out, BindInfo::AsPlSqlTable);
+        stmt.Prepare(OCI_TEXT("DECLARE TYPE num_tab IS TABLE OF INTEGER INDEX BY BINARY_INTEGER; v num_tab; BEGIN v(1) := 10; v(2) := 20; v(3) := 30; :ids := v; END;"));
+        stmt.Bind(OCI_TEXT(":ids"), out, BindInfo::Out, BindInfo::AsPlSqlTable);
         stmt.ExecutePrepared();
 
         ASSERT_EQ(10, out[0]);
@@ -101,12 +101,12 @@ namespace TestCppApi
 
         static std::vector<String> out(2);
 
-        stmt.Prepare(OTEXT("DECLARE TYPE str_tab IS TABLE OF VARCHAR2(50) INDEX BY BINARY_INTEGER; v str_tab; BEGIN v(1) := 'alice'; v(2) := 'bob'; :names := v; END;"));
-        stmt.Bind(OTEXT(":names"), out, 50u, BindInfo::Out, BindInfo::AsPlSqlTable);
+        stmt.Prepare(OCI_TEXT("DECLARE TYPE str_tab IS TABLE OF VARCHAR2(50) INDEX BY BINARY_INTEGER; v str_tab; BEGIN v(1) := 'alice'; v(2) := 'bob'; :names := v; END;"));
+        stmt.Bind(OCI_TEXT(":names"), out, 50u, BindInfo::Out, BindInfo::AsPlSqlTable);
         stmt.ExecutePrepared();
 
-        ASSERT_EQ(String(OTEXT("alice")), out[0]);
-        ASSERT_EQ(String(OTEXT("bob")), out[1]);
+        ASSERT_EQ(String(OCI_TEXT("alice")), out[0]);
+        ASSERT_EQ(String(OCI_TEXT("bob")), out[1]);
     }
 
     TEST(TestBindCpp, BindWithBindInfo_AppliesDirection)
@@ -116,11 +116,11 @@ namespace TestCppApi
         Statement stmt(con);
 
         OCI_Int32 value = 0;
-        stmt.Prepare(OTEXT("BEGIN :value := 456; END;"));
-        stmt.Bind(OTEXT(":value"), value, BindInfo::Out);
+        stmt.Prepare(OCI_TEXT("BEGIN :value := 456; END;"));
+        stmt.Bind(OCI_TEXT(":value"), value, BindInfo::Out);
 
-        BindInfo bind = stmt.GetBind(OTEXT(":value"));
-        ASSERT_EQ(String(OTEXT(":value")), bind.GetName());
+        BindInfo bind = stmt.GetBind(OCI_TEXT(":value"));
+        ASSERT_EQ(String(OCI_TEXT(":value")), bind.GetName());
 
         stmt.ExecutePrepared();
         ASSERT_EQ(456, value);
@@ -128,7 +128,7 @@ namespace TestCppApi
 
     TEST(TestBindCpp, BindDuplicateVectorName_Throws)
     {
-        ExecDML(OTEXT("create table TestBind_Dup (id int)"));
+        ExecDML(OCI_TEXT("create table TestBind_Dup (id int)"));
 
         Environment& env = GetEnvironmentCpp();
         Connection con(env, DBS, USR, PWD);
@@ -136,31 +136,31 @@ namespace TestCppApi
 
         static std::vector<OCI_Int32> ids = { 1, 2, 3 };
 
-        stmt.Prepare(OTEXT("insert into TestBind_Dup values (:id)"));
+        stmt.Prepare(OCI_TEXT("insert into TestBind_Dup values (:id)"));
         stmt.SetBindArraySize(static_cast<OCI_UInt32>(ids.size()));
-        stmt.Bind(OTEXT(":id"), ids, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":id"), ids, BindInfo::In);
 
-        ASSERT_THROW((void)(stmt.Bind(OTEXT(":id"), ids, BindInfo::In)), Exception);
+        ASSERT_THROW((void)(stmt.Bind(OCI_TEXT(":id"), ids, BindInfo::In)), Exception);
 
-        ExecDML(OTEXT("drop table TestBind_Dup"));
+        ExecDML(OCI_TEXT("drop table TestBind_Dup"));
     }
 
     TEST(TestBindCpp, BindDuplicateStringVectorName_Throws)
     {
-        ExecDML(OTEXT("create table TestBind_DupStr (name varchar2(50))"));
+        ExecDML(OCI_TEXT("create table TestBind_DupStr (name varchar2(50))"));
 
         Environment& env = GetEnvironmentCpp();
         Connection con(env, DBS, USR, PWD);
         Statement stmt(con);
 
-        static std::vector<String> names(1, OTEXT("a"));
+        static std::vector<String> names(1, OCI_TEXT("a"));
 
-        stmt.Prepare(OTEXT("insert into TestBind_DupStr values (:name)"));
+        stmt.Prepare(OCI_TEXT("insert into TestBind_DupStr values (:name)"));
         stmt.SetBindArraySize(static_cast<OCI_UInt32>(names.size()));
-        stmt.Bind(OTEXT(":name"), names, 50u, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":name"), names, 50u, BindInfo::In);
 
-        ASSERT_THROW((void)(stmt.Bind(OTEXT(":name"), names, 50u, BindInfo::In)), Exception);
+        ASSERT_THROW((void)(stmt.Bind(OCI_TEXT(":name"), names, 50u, BindInfo::In)), Exception);
 
-        ExecDML(OTEXT("drop table TestBind_DupStr"));
+        ExecDML(OCI_TEXT("drop table TestBind_DupStr"));
     }
 }

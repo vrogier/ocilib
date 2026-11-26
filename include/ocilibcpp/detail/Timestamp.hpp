@@ -285,11 +285,11 @@ namespace ocilib
         {
             const Size size = OCI_SIZE_BUFFER;
 
-            std::vector<otext> buffer(static_cast<Size>(size + 1));
+            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
 
             core::Check(OCI_TimestampGetTimeZoneName(*this, static_cast<Int32>(size), buffer.data()) == TRUE);
 
-            return core::MakeString(static_cast<const otext*>(buffer.data()));
+            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
         }
 
         return String();
@@ -327,11 +327,11 @@ namespace ocilib
         {
             const Size size = OCI_SIZE_BUFFER;
 
-            std::vector<otext> buffer(static_cast<Size>(size + 1));
+            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
 
             core::Check(OCI_TimestampToText(*this, format.c_str(), static_cast<Int32>(size), buffer.data(), precision));
 
-            return core::MakeString(static_cast<const otext*>(buffer.data()));
+            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
         }
 
         return OCI_STRING_NULL;

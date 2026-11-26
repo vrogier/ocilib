@@ -22,7 +22,7 @@ static void CheckColumnFullType
     ASSERT_EQ(subtype, OCI_ColumnGetSubType(col));
     ASSERT_EQ(dimension, OCI_ColumnGetDimension(col));
 
-    otext buffer[256] = OTEXT("");
+    OCI_Char buffer[256] = OCI_TEXT("");
 
     OCI_ColumnGetFullSqlType(col, buffer, 256);
 
@@ -33,38 +33,38 @@ namespace TestCppApi
 {
     TEST(TestVectorCpp, DescribeTableVectorColumn_ReturnsVectorInfo)
     {
-        ExecDML(OTEXT("DROP TABLE TestDescribeVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
         ExecDML
         (
-            OTEXT("CREATE TABLE TestDescribeVector")
-            OTEXT("(")
-            OTEXT("    v1 VECTOR,")
-            OTEXT("    v2 VECTOR(64, *),")
-            OTEXT("    v3 VECTOR(*, INT8),")
-            OTEXT("    v4 VECTOR(128, INT8),")
-            OTEXT("    v5 VECTOR(256, FLOAT32),")
-            OTEXT("    v6 VECTOR(256, FLOAT64),")
-            OTEXT("    v7 VECTOR(512, BINARY)")
-            OTEXT(")")
+            OCI_TEXT("CREATE TABLE TestDescribeVector")
+            OCI_TEXT("(")
+            OCI_TEXT("    v1 VECTOR,")
+            OCI_TEXT("    v2 VECTOR(64, *),")
+            OCI_TEXT("    v3 VECTOR(*, INT8),")
+            OCI_TEXT("    v4 VECTOR(128, INT8),")
+            OCI_TEXT("    v5 VECTOR(256, FLOAT32),")
+            OCI_TEXT("    v6 VECTOR(256, FLOAT64),")
+            OCI_TEXT("    v7 VECTOR(512, BINARY)")
+            OCI_TEXT(")")
            );
      
         Environment& env = GetEnvironmentCpp();
 
         Connection con(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        TypeInfo tif(con,  OTEXT("TestDescribeVector"), TypeInfo::Table);
+        TypeInfo tif(con,  OCI_TEXT("TestDescribeVector"), TypeInfo::Table);
 
-        CheckColumnFullType(0, tif, OTEXT("V1"), OTEXT("VECTOR(*, *)"), TypeVector, Vector::Flex, 0);
-        CheckColumnFullType(1, tif, OTEXT("V2"), OTEXT("VECTOR(64, *)"), TypeVector, Vector::Flex,64);
-        CheckColumnFullType(2, tif, OTEXT("V3"), OTEXT("VECTOR(*, INT8)"), TypeVector, Vector::Int8, 0);
-        CheckColumnFullType(3, tif, OTEXT("V4"), OTEXT("VECTOR(128, INT8)"), TypeVector, Vector::Int8, 128);
-        CheckColumnFullType(4, tif, OTEXT("V5"), OTEXT("VECTOR(256, FLOAT32)"), TypeVector, Vector::Float32, 256);
-        CheckColumnFullType(5, tif, OTEXT("V6"), OTEXT("VECTOR(256, FLOAT64)"), TypeVector, Vector::Float64, 256);
-        CheckColumnFullType(6, tif, OTEXT("V7"), OTEXT("VECTOR(512, BINARY)"), TypeVector, Vector::Binary, 512);
+        CheckColumnFullType(0, tif, OCI_TEXT("V1"), OCI_TEXT("VECTOR(*, *)"), TypeVector, Vector::Flex, 0);
+        CheckColumnFullType(1, tif, OCI_TEXT("V2"), OCI_TEXT("VECTOR(64, *)"), TypeVector, Vector::Flex,64);
+        CheckColumnFullType(2, tif, OCI_TEXT("V3"), OCI_TEXT("VECTOR(*, INT8)"), TypeVector, Vector::Int8, 0);
+        CheckColumnFullType(3, tif, OCI_TEXT("V4"), OCI_TEXT("VECTOR(128, INT8)"), TypeVector, Vector::Int8, 128);
+        CheckColumnFullType(4, tif, OCI_TEXT("V5"), OCI_TEXT("VECTOR(256, FLOAT32)"), TypeVector, Vector::Float32, 256);
+        CheckColumnFullType(5, tif, OCI_TEXT("V6"), OCI_TEXT("VECTOR(256, FLOAT64)"), TypeVector, Vector::Float64, 256);
+        CheckColumnFullType(6, tif, OCI_TEXT("V7"), OCI_TEXT("VECTOR(512, BINARY)"), TypeVector, Vector::Binary, 512);
 
         
 
-        ExecDML(OTEXT("DROP TABLE TestDescribeVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
     }
 
     TEST(TestVectorCpp, CreateVector_ReturnsTypedVector)
@@ -144,7 +144,7 @@ namespace TestCppApi
     
         vect.Set(values1);
 
-        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OTEXT("[1,3,2,4]")), vect.ToString());
+        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OCI_TEXT("[1,3,2,4]")), vect.ToString());
     
         
     }
@@ -157,7 +157,7 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
-        vect.FromString(OTEXT("[1.1,2.2,3.3,4.4]"), Vector::Float32, 4);
+        vect.FromString(OCI_TEXT("[1.1,2.2,3.3,4.4]"), Vector::Float32, 4);
 
         ASSERT_EQ(4, vect.GetDimensionCount());
         ASSERT_EQ(Vector::Float32, vect.GetFormat());
@@ -172,7 +172,7 @@ namespace TestCppApi
 
     TEST(TestVectorCpp, BindVectorOnInsert_BindsValues)
     {
-        ExecDML(OTEXT("CREATE TABLE TestBindVector (value VECTOR(*, FLOAT32))"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestBindVector (value VECTOR(*, FLOAT32))"));
 
         Environment& env = GetEnvironmentCpp();
 
@@ -184,11 +184,11 @@ namespace TestCppApi
         vect.Set(values1);
 
         Statement stmt(con);
-        stmt.Prepare(OTEXT("INSERT INTO TestBindVector values(:v)"));
-        stmt.Bind( OTEXT(":v"), vect, BindInfo::In);
+        stmt.Prepare(OCI_TEXT("INSERT INTO TestBindVector values(:v)"));
+        stmt.Bind( OCI_TEXT(":v"), vect, BindInfo::In);
         stmt.ExecutePrepared();
     
-        stmt.Execute(OTEXT("select value from TestBindVector"));
+        stmt.Execute(OCI_TEXT("select value from TestBindVector"));
 
         auto rs = stmt.GetResultset();
         rs.Next();
@@ -205,15 +205,15 @@ namespace TestCppApi
         ASSERT_FLOAT_EQ(values1[2], values2[2]);
         ASSERT_FLOAT_EQ(values1[3], values2[3]);  
 
-        ExecDML(OTEXT("DROP TABLE  TestBindVector"));
+        ExecDML(OCI_TEXT("DROP TABLE  TestBindVector"));
     }
 
     TEST(TestVectorCpp, FetchVectorColumn_ReturnsVector)
     {
-        ExecDML(OTEXT("CREATE TABLE TestFetchVector (value VECTOR(*, FLOAT32))"));
-        ExecDML(OTEXT("INSERT INTO TestFetchVector values('[1.1, 2.2, 3.3, 4.4]')"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestFetchVector (value VECTOR(*, FLOAT32))"));
+        ExecDML(OCI_TEXT("INSERT INTO TestFetchVector values('[1.1, 2.2, 3.3, 4.4]')"));
 
-        ExecDML(OTEXT("CREATE TABLE TestBindVector (value VECTOR(*, FLOAT32))"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestBindVector (value VECTOR(*, FLOAT32))"));
 
         Environment& env = GetEnvironmentCpp();
 
@@ -221,7 +221,7 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Statement stmt(con);
 
-        stmt.Execute(OTEXT("select value from TestFetchVector"));
+        stmt.Execute(OCI_TEXT("select value from TestFetchVector"));
 
         auto rs = stmt.GetResultset();
         rs.Next();
@@ -238,13 +238,13 @@ namespace TestCppApi
         ASSERT_FLOAT_EQ(3.3f, values[2]);
         ASSERT_FLOAT_EQ(4.4f, values[3]);
 
-        ExecDML(OTEXT("DROP TABLE  TestFetchVector"));
+        ExecDML(OCI_TEXT("DROP TABLE  TestFetchVector"));
     }
 
     TEST(TestVectorCpp, FetchVectorAsString_ReturnsText)
     {
-        ExecDML(OTEXT("CREATE TABLE TestFetchVectorAsString (value VECTOR(*, INT8))"));
-        ExecDML(OTEXT("INSERT INTO TestFetchVectorAsString values('[1, 2, 3, 4]')"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestFetchVectorAsString (value VECTOR(*, INT8))"));
+        ExecDML(OCI_TEXT("INSERT INTO TestFetchVectorAsString values('[1, 2, 3, 4]')"));
 
         Environment& env = GetEnvironmentCpp();
 
@@ -252,43 +252,43 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Statement stmt(con);
 
-        stmt.Execute(OTEXT("select value from TestFetchVectorAsString"));
+        stmt.Execute(OCI_TEXT("select value from TestFetchVectorAsString"));
 
         auto rs = stmt.GetResultset();
         rs.Next();
 
-        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OTEXT("[1,2,3,4]")), rs.Get<String>(0));
+        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OCI_TEXT("[1,2,3,4]")), rs.Get<String>(0));
 
-        ExecDML(OTEXT("DROP TABLE  TestFetchVectorAsString"));
+        ExecDML(OCI_TEXT("DROP TABLE  TestFetchVectorAsString"));
     }
 
     TEST(TestVectorCpp, RegisterVectorOnReturningInto_ReturnsVector)
     {
-        ExecDML(OTEXT("CREATE TABLE TestRegisterVector (code int, value VECTOR(*, INT8))"));
-        ExecDML(OTEXT("TRUNCATE TABLE TestRegisterVector"));
-        ExecDML(OTEXT("INSERT INTO TestRegisterVector values(1, '[1, 2, 3, 4]')"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestRegisterVector (code int, value VECTOR(*, INT8))"));
+        ExecDML(OCI_TEXT("TRUNCATE TABLE TestRegisterVector"));
+        ExecDML(OCI_TEXT("INSERT INTO TestRegisterVector values(1, '[1, 2, 3, 4]')"));
 
         Environment& env = GetEnvironmentCpp();
 
         Connection con(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Statement stmt(con);
-        stmt.Prepare(OTEXT("update TestRegisterVector set code = 2 returning value into :value"));
-        stmt.Register<Vector>(OTEXT(":value"));
+        stmt.Prepare(OCI_TEXT("update TestRegisterVector set code = 2 returning value into :value"));
+        stmt.Register<Vector>(OCI_TEXT(":value"));
         stmt.ExecutePrepared();
 
         auto rs = stmt.GetResultset();
         rs.Next();
 
-        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OTEXT("[1,2,3,4]")),  rs.Get<String>(0));
+        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OCI_TEXT("[1,2,3,4]")),  rs.Get<String>(0));
 
-        ExecDML(OTEXT("DROP TABLE TestRegisterVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestRegisterVector"));
     }
 
     TEST(TestVectorCpp, ToStringOnNullVector_ReturnsEmptyString)
     {
         Vector v;
-        ASSERT_EQ(String(OTEXT("NULL")), v.ToString());
+        ASSERT_EQ(String(OCI_TEXT("NULL")), v.ToString());
     }
 
     /* sparse vectors require both client and server >= Oracle 23.7 */
@@ -381,18 +381,18 @@ namespace TestCppApi
             return; /* sparse vectors require Oracle 23.7+ */
         }
 
-        ExecDML(OTEXT("CREATE TABLE TestDescribeSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestDescribeSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
 
-        TypeInfo tif(con, OTEXT("TestDescribeSparseVector"), TypeInfo::Table);
+        TypeInfo tif(con, OCI_TEXT("TestDescribeSparseVector"), TypeInfo::Table);
 
-        CheckColumnFullType(0, tif, OTEXT("VALUE"), OTEXT("VECTOR(8, FLOAT32, SPARSE)"),
+        CheckColumnFullType(0, tif, OCI_TEXT("VALUE"), OCI_TEXT("VECTOR(8, FLOAT32, SPARSE)"),
                             TypeVector, Vector::Float32, 8);
 
         const auto col = tif.GetColumn(0);
 
         EXPECT_TRUE(col.IsVectorSparse());
 
-        ExecDML(OTEXT("DROP TABLE TestDescribeSparseVector"));
+        ExecDML(OCI_TEXT("DROP TABLE TestDescribeSparseVector"));
     }
 
     /* VECTOR requires client and server >= 23.4 — verify the exception

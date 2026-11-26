@@ -32,13 +32,13 @@ namespace TestCppApi
 
     TEST(TestDirectPathCpp, CreateThenConvertThenLoad_InsertsRows)
     {
-        ExecDML(OTEXT("create table TestDirectPathTableCpp (val_int int, val_str varchar2(50), val_date date)"));
-        ExecDML(OTEXT("truncate table TestDirectPathTableCpp"));
+        ExecDML(OCI_TEXT("create table TestDirectPathTableCpp (val_int int, val_str varchar2(50), val_date date)"));
+        ExecDML(OCI_TEXT("truncate table TestDirectPathTableCpp"));
 
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
 
-        TypeInfo typeInfo(conn, OTEXT("TestDirectPathTableCpp"), TypeInfo::Table);
+        TypeInfo typeInfo(conn, OCI_TEXT("TestDirectPathTableCpp"), TypeInfo::Table);
 
         constexpr auto ArraySize = 10u;
         constexpr auto ColCount = 3u;
@@ -52,17 +52,17 @@ namespace TestCppApi
         dp.SetNoLog(true);
         dp.SetParallel(true);
 
-        dp.SetColumn(0, OTEXT("val_int"), ColSize1);
-        dp.SetColumn(1, OTEXT("val_str"), ColSize2);
-        dp.SetColumn(2, OTEXT("val_date"), ColSize3, OTEXT("YYYYMMDD"));
+        dp.SetColumn(0, OCI_TEXT("val_int"), ColSize1);
+        dp.SetColumn(1, OCI_TEXT("val_str"), ColSize2);
+        dp.SetColumn(2, OCI_TEXT("val_date"), ColSize3, OCI_TEXT("YYYYMMDD"));
 
         dp.Prepare();
 
         ASSERT_NE(0u, dp.GetMaxRows());
 
-        otext val1[ColSize1 + 1];
-        otext val2[ColSize2 + 1];
-        otext val3[ColSize3 + 1];
+        OCI_Char val1[ColSize1 + 1];
+        OCI_Char val2[ColSize2 + 1];
+        OCI_Char val3[ColSize3 + 1];
 
         for (OCI_UInt32 i = 0; i < ArraySize; i++)
         {
@@ -70,9 +70,9 @@ namespace TestCppApi
 
             for (OCI_UInt32 j = 0; j < dp.GetMaxRows(); j++)
             {
-                osprintf(val1, OTEXT("%04d"), i + (i * 100));
-                osprintf(val2, OTEXT("value %05d"), j + (i * 100));
-                osprintf(val3, OTEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
+                osprintf(val1, OCI_TEXT("%04d"), i + (i * 100));
+                osprintf(val2, OCI_TEXT("value %05d"), j + (i * 100));
+                osprintf(val3, OCI_TEXT("%04d%02d%02d"), (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
 
                 dp.SetEntry(j, 0, String(val1));
                 dp.SetEntry(j, 1, String(val2));
@@ -93,6 +93,6 @@ namespace TestCppApi
 
         ASSERT_EQ(ArraySize * ArraySize, dp.GetRowCount());
 
-        ExecDML(OTEXT("drop table TestDirectPathTableCpp"));
+        ExecDML(OCI_TEXT("drop table TestDirectPathTableCpp"));
     }
 }

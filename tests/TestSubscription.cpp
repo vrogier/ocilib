@@ -14,8 +14,8 @@ namespace TestCApi
     TEST(TestSubscription, RegisterSubscriptionInSecureMode_Subscribes)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SECURE_NOTIFICATION);
-        ExecDML(OTEXT("drop table TestRegisterSecureMode"));
-        ExecDML(OTEXT("create table TestRegisterSecureMode(id number)"));
+        ExecDML(OCI_TEXT("drop table TestRegisterSecureMode"));
+        ExecDML(OCI_TEXT("create table TestRegisterSecureMode(id number)"));
 
         /* dedicated env: OCI_SECURE_NOTIFICATION registrations reject the
            callback address/port attrs that the shared env sets from
@@ -29,14 +29,14 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OTEXT("TestRegisterSecureModeId"), OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 120);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("TestRegisterSecureModeId"), OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 120);
         ASSERT_NE(nullptr, sub);
     
-        ASSERT_EQ(String(OTEXT("TestRegisterSecureModeId")), String(OCI_SubscriptionGetName(sub)));
+        ASSERT_EQ(String(OCI_TEXT("TestRegisterSecureModeId")), String(OCI_SubscriptionGetName(sub)));
         ASSERT_EQ(conn, OCI_SubscriptionGetConnection(sub));
         ASSERT_EQ(120u, OCI_SubscriptionGetTimeout(sub));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestRegisterSecureMode")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestRegisterSecureMode")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
         ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
@@ -44,7 +44,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ConnectionFree(conn));
         ASSERT_TRUE(OCI_EnvironmentFree(env));
 
-        ExecDML(OTEXT("drop table TestRegisterSecureMode"));
+        ExecDML(OCI_TEXT("drop table TestRegisterSecureMode"));
     }
 
 #endif
@@ -63,7 +63,7 @@ namespace TestCApi
             { "SubscriptionGetConnection", [] { return nullptr == OCI_SubscriptionGetConnection(nullptr); } },
             { "SubscriptionGetName", [] { return nullptr == OCI_SubscriptionGetName(nullptr); } },
             { "SubscriptionGetTimeout", [] { return 0 == OCI_SubscriptionGetTimeout(nullptr); } },
-            { "SubscriptionRegister", [] { return nullptr == OCI_SubscriptionCreate(nullptr, OTEXT("x"), 1, nullptr, 1, 1); } },
+            { "SubscriptionRegister", [] { return nullptr == OCI_SubscriptionCreate(nullptr, OCI_TEXT("x"), 1, nullptr, 1, 1); } },
             { "SubscriptionUnregister", [] { return !OCI_SubscriptionUnregister(nullptr); } },
         }));
 
@@ -79,7 +79,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OTEXT("TestSecureSubNotAvail"),
+        ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OCI_TEXT("TestSecureSubNotAvail"),
             OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 0));
 
         const auto err = OCI_GetLastError();
@@ -100,7 +100,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OTEXT("TestSecureSubNotAvail"),
+        ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OCI_TEXT("TestSecureSubNotAvail"),
             OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 0));
 
         const auto err = OCI_GetLastError();
@@ -125,30 +125,30 @@ namespace TestCppApi
     TEST(TestSubscription, RegisterWithSecureNotification_Subscribes)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SECURE_NOTIFICATION);
-        ExecDML(OTEXT("drop table TestSubscriptionData"));
-        ExecDML(OTEXT("create table TestSubscriptionData (id number)"));
+        ExecDML(OCI_TEXT("drop table TestSubscriptionData"));
+        ExecDML(OCI_TEXT("create table TestSubscriptionData (id number)"));
 
         /* dedicated env: OCI_SECURE_NOTIFICATION registrations reject the
            callback address/port attrs that the shared env sets from
            OCILIB_TEST_SUBSCR_ADDR (ORA-24912) */
-        ocilib::Environment env(ocilib::Environment::Default | ocilib::Environment::Threaded | ocilib::Environment::Events, HOME ? HOME : OTEXT(""));
+        ocilib::Environment env(ocilib::Environment::Default | ocilib::Environment::Threaded | ocilib::Environment::Events, HOME ? HOME : OCI_TEXT(""));
         ocilib::Connection con(env, DBS, USR, PWD);
         ocilib::Statement stmt(con);
 
         ocilib::Subscription sub;
 
-        sub.Register(con, OTEXT("TestSubscriptionSecureSubCpp"), ocilib::Subscription::AllChanges,
+        sub.Register(con, OCI_TEXT("TestSubscriptionSecureSubCpp"), ocilib::Subscription::AllChanges,
             OnSubscriptionEventCpp, ocilib::Subscription::ModeSecureNotification);
 
         ASSERT_FALSE(sub.IsNull());
-        ASSERT_TRUE(sub.GetName() == String(OTEXT("TestSubscriptionSecureSubCpp")));
+        ASSERT_TRUE(sub.GetName() == String(OCI_TEXT("TestSubscriptionSecureSubCpp")));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestSubscriptionData")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestSubscriptionData")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
         sub.Unregister();
 
-        ExecDML(OTEXT("drop table TestSubscriptionData"));
+        ExecDML(OCI_TEXT("drop table TestSubscriptionData"));
     }
 
 #endif
@@ -160,7 +160,7 @@ namespace TestCppApi
     TEST(TestSubscription, RegisterSecureMode_NotAvailable)
     {
         ocilib::Environment env(ocilib::Environment::Default | ocilib::Environment::Threaded | ocilib::Environment::Events,
-                                HOME ? HOME : OTEXT(""));
+                                HOME ? HOME : OCI_TEXT(""));
         ocilib::Connection con(env, DBS, USR, PWD);
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_SECURE_NOTIFICATION);
@@ -169,7 +169,7 @@ namespace TestCppApi
 
         try
         {
-            sub.Register(con, OTEXT("TestSecureSubNotAvail"), ocilib::Subscription::AllChanges,
+            sub.Register(con, OCI_TEXT("TestSecureSubNotAvail"), ocilib::Subscription::AllChanges,
                          OnSubscriptionEventCpp, ocilib::Subscription::ModeSecureNotification);
             FAIL() << "expected ocilib::Exception";
         }

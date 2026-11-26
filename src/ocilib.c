@@ -79,28 +79,28 @@ static void OcilibCheckContext
 
 #define CALL_IMPL(impl, ...)                                                                     \
         do {                                                                                     \
-            OCILIB_LOG_WITH_ENV(NULL, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OTEXT("ENTER")); \
+            OCILIB_LOG_WITH_ENV(NULL, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                \
             return impl(__VA_ARGS__);                                                            \
         } while(0);
 
 #define CALL_IMPL_NO_ARGS(impl)                                                                  \
         do {                                                                                     \
-            OCILIB_LOG_WITH_ENV(NULL, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OTEXT("ENTER")); \
+            OCILIB_LOG_WITH_ENV(NULL, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                \
             return impl();                                                                       \
         } while(0);
 
 #define CALL_IMPL_E(impl, env, ...)                                                               \
         do {                                                                                      \
-            OCILIB_LOG_WITH_ENV((env), OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OTEXT("ENTER")); \
+            OCILIB_LOG_WITH_ENV((env), OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                 \
             return impl(env, __VA_ARGS__);                                                        \
         } while(0);
 
 #define CALL_IMPL_NO_ARGS_E(impl, env)                                                            \
         do {                                                                                      \
-            OCILIB_LOG_WITH_ENV((env), OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OTEXT("ENTER")); \
+            OCILIB_LOG_WITH_ENV((env), OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                 \
             return impl(env);                                                                     \
         } while(0);
@@ -112,8 +112,8 @@ static void OcilibCheckContext
 OCI_Agent* OCI_API OCI_AgentCreate
 (
     OCI_Connection* con,
-    const otext   * name,
-    const otext   * address
+    const OCI_Char   * name,
+    const OCI_Char   * address
 )
 {
     CALL_IMPL(OcilibAgentCreate, con, name, address);
@@ -127,7 +127,7 @@ OCI_Boolean OCI_API OCI_AgentFree
     CALL_IMPL(OcilibAgentFree, agent);
 }
 
-const otext* OCI_API OCI_AgentGetName
+const OCI_Char* OCI_API OCI_AgentGetName
 (
     OCI_Agent* agent
 )
@@ -138,13 +138,13 @@ const otext* OCI_API OCI_AgentGetName
 OCI_Boolean OCI_API OCI_AgentSetName
 (
     OCI_Agent  * agent,
-    const otext* name
+    const OCI_Char* name
 )
 {
     CALL_IMPL(OcilibAgentSetName, agent, name);
 }
 
-const otext* OCI_API OCI_AgentGetAddress
+const OCI_Char* OCI_API OCI_AgentGetAddress
 (
     OCI_Agent* agent
 )
@@ -155,7 +155,7 @@ const otext* OCI_API OCI_AgentGetAddress
 OCI_Boolean OCI_API OCI_AgentSetAddress
 (
     OCI_Agent  * agent,
-    const otext* address
+    const OCI_Char* address
 )
 {
     CALL_IMPL(OcilibAgentSetAddress, agent, address);
@@ -165,7 +165,7 @@ OCI_Boolean OCI_API OCI_AgentSetAddress
   * bind
   * --------------------------------------------------------------------------------------------- */
 
-const otext* OCI_API OCI_BindGetName
+const OCI_Char* OCI_API OCI_BindGetName
 (
     OCI_Bind* bnd
 )
@@ -477,7 +477,7 @@ OCI_CollKeyType OCI_API OCI_CollectionGetKeyType
 OCI_Boolean OCI_API OCI_CollectionKeyExists
 (
     OCI_Collection* coll,
-    const otext   * key
+    const OCI_Char   * key
 )
 {
     CALL_IMPL(OcilibCollectionKeyExists, coll, key);
@@ -486,7 +486,7 @@ OCI_Boolean OCI_API OCI_CollectionKeyExists
 OCI_Element* OCI_API OCI_CollectionGetElementByKey
 (
     OCI_Collection* coll,
-    const otext   * key
+    const OCI_Char   * key
 )
 {
     CALL_IMPL(OcilibCollectionGetElementByKey, coll, key);
@@ -495,7 +495,7 @@ OCI_Element* OCI_API OCI_CollectionGetElementByKey
 OCI_Boolean OCI_API OCI_CollectionSetElementByKey
 (
     OCI_Collection* coll,
-    const otext   * key,
+    const OCI_Char   * key,
     OCI_Element   * elem
 )
 {
@@ -505,7 +505,7 @@ OCI_Boolean OCI_API OCI_CollectionSetElementByKey
 OCI_Boolean OCI_API OCI_CollectionDeleteElementByKey
 (
     OCI_Collection* coll,
-    const otext   * key
+    const OCI_Char   * key
 )
 {
     CALL_IMPL(OcilibCollectionDeleteElementByKey, coll, key);
@@ -524,7 +524,7 @@ OCI_Boolean OCI_API OCI_CollectionToText
 (
     OCI_Collection *coll,
     OCI_UInt32     *size,
-    otext          *str
+    OCI_Char          *str
 )
 {
     CALL_IMPL(OcilibCollectionToText, coll, size, str);
@@ -534,7 +534,7 @@ OCI_Boolean OCI_API OCI_CollectionToText
  * column
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OCI_API OCI_ColumnGetName
+const OCI_Char* OCI_API OCI_ColumnGetName
 (
     OCI_Column* col
 )
@@ -638,7 +638,7 @@ OCI_UInt32 OCI_API OCI_ColumnGetDimension
     CALL_IMPL(OcilibColumnGetDimension, col);
 }
 
-const otext* OCI_API OCI_ColumnGetSqlType
+const OCI_Char* OCI_API OCI_ColumnGetSqlType
 (
     OCI_Column* col
 )
@@ -649,7 +649,7 @@ const otext* OCI_API OCI_ColumnGetSqlType
 OCI_UInt32 OCI_API OCI_ColumnGetFullSqlType
 (
     OCI_Column * col,
-    otext      * buffer,
+    OCI_Char      * buffer,
     OCI_UInt32   len
 )
 {
@@ -719,7 +719,7 @@ OCI_Boolean OCI_API OCI_ShardingKeyReset
 OCI_Boolean OCI_API OCI_ShardingKeyAddString
 (
     OCI_ShardingKey* skey,
-    const otext    * value
+    const OCI_Char    * value
 )
 {
     CALL_IMPL(OcilibShardingKeyAddString, skey, value);
@@ -762,7 +762,7 @@ OCI_Boolean OCI_API OCI_ShardingKeyAddRaw
     CALL_IMPL(OcilibShardingKeyAddRaw, skey, value, size);
 }
 
-const otext* OCI_API OCI_ShardingKeyToText
+const OCI_Char* OCI_API OCI_ShardingKeyToText
 (
     OCI_ShardingKey* skey
 )
@@ -777,9 +777,9 @@ const otext* OCI_API OCI_ShardingKeyToText
 OCI_Connection * OCI_API OCI_ConnectionCreate
 (
     OCI_Environment *env,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_SessionMode  mode
 )
 {
@@ -789,9 +789,9 @@ OCI_Connection * OCI_API OCI_ConnectionCreate
 OCI_Connection * OCI_API OCI_ConnectionCreateSharded
 (
     OCI_Environment *env,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_SessionMode  mode,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
@@ -869,13 +869,13 @@ OCI_Boolean OCI_API OCI_HandleSetUserData
 OCI_Boolean OCI_API OCI_ConnectionSetSessionTag
 (
     OCI_Connection *con,
-    const otext    *tag
+    const OCI_Char    *tag
 )
 {
     CALL_IMPL(OcilibConnectionSetSessionTag, con, tag);
 }
 
-const otext * OCI_API OCI_ConnectionGetSessionTag
+const OCI_Char * OCI_API OCI_ConnectionGetSessionTag
 (
     OCI_Connection *con
 )
@@ -883,7 +883,7 @@ const otext * OCI_API OCI_ConnectionGetSessionTag
     CALL_IMPL(OcilibConnectionGetSessionTag, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetConnectionString
+const OCI_Char * OCI_API OCI_ConnectionGetConnectionString
 (
     OCI_Connection *con
 )
@@ -891,7 +891,7 @@ const otext * OCI_API OCI_ConnectionGetConnectionString
     CALL_IMPL(OcilibConnectionGetConnectionString, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetUserName
+const OCI_Char * OCI_API OCI_ConnectionGetUserName
 (
     OCI_Connection *con
 )
@@ -899,7 +899,7 @@ const otext * OCI_API OCI_ConnectionGetUserName
     CALL_IMPL(OcilibConnectionGetUserName, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetPassword
+const OCI_Char * OCI_API OCI_ConnectionGetPassword
 (
     OCI_Connection *con
 )
@@ -910,7 +910,7 @@ const otext * OCI_API OCI_ConnectionGetPassword
 OCI_Boolean OCI_API OCI_ConnectionSetPassword
 (
     OCI_Connection *con,
-    const otext    *password
+    const OCI_Char    *password
 )
 {
     CALL_IMPL(OcilibConnectionSetPassword, con, password);
@@ -924,7 +924,7 @@ OCI_SessionMode OCI_API OCI_ConnectionGetSessionMode
     CALL_IMPL(OcilibConnectionGetSessionMode, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetServerVersionString
+const OCI_Char * OCI_API OCI_ConnectionGetServerVersionString
 (
     OCI_Connection *con
 )
@@ -1008,7 +1008,7 @@ OCI_Boolean OCI_API OCI_ConnectionDisableServerOutput
     CALL_IMPL(OcilibConnectionDisableServerOutput, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetServerOutput
+const OCI_Char * OCI_API OCI_ConnectionGetServerOutput
 (
     OCI_Connection *con
 )
@@ -1020,13 +1020,13 @@ OCI_Boolean OCI_API OCI_ConnectionSetTrace
 (
     OCI_Connection *con,
     OCI_TraceType   trace,
-    const otext    *value
+    const OCI_Char    *value
 )
 {
     CALL_IMPL(OcilibConnectionSetTrace, con, trace, value);
 }
 
-const otext * OCI_API OCI_ConnectionGetTrace
+const OCI_Char * OCI_API OCI_ConnectionGetTrace
 (
     OCI_Connection *con,
     OCI_TraceType   trace
@@ -1062,7 +1062,7 @@ OCI_UInt32 OCI_API OCI_ConnectionGetTimeout
     CALL_IMPL(OcilibConnectionGetTimeout, con, type);
 }
 
-const otext * OCI_API OCI_ConnectionGetDatabaseName
+const OCI_Char * OCI_API OCI_ConnectionGetDatabaseName
 (
     OCI_Connection *con
 )
@@ -1070,7 +1070,7 @@ const otext * OCI_API OCI_ConnectionGetDatabaseName
     CALL_IMPL(OcilibConnectionGetDatabaseName, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetInstanceName
+const OCI_Char * OCI_API OCI_ConnectionGetInstanceName
 (
     OCI_Connection *con
 )
@@ -1078,7 +1078,7 @@ const otext * OCI_API OCI_ConnectionGetInstanceName
     CALL_IMPL(OcilibConnectionGetInstanceName, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetServiceName
+const OCI_Char * OCI_API OCI_ConnectionGetServiceName
 (
     OCI_Connection *con
 )
@@ -1086,7 +1086,7 @@ const otext * OCI_API OCI_ConnectionGetServiceName
     CALL_IMPL(OcilibConnectionGetServiceName, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetServerName
+const OCI_Char * OCI_API OCI_ConnectionGetServerName
 (
     OCI_Connection *con
 )
@@ -1094,7 +1094,7 @@ const otext * OCI_API OCI_ConnectionGetServerName
     CALL_IMPL(OcilibConnectionGetServerName, con);
 }
 
-const otext * OCI_API OCI_ConnectionGetDomainName
+const OCI_Char * OCI_API OCI_ConnectionGetDomainName
 (
     OCI_Connection *con
 )
@@ -1121,7 +1121,7 @@ OCI_Boolean OCI_API OCI_ConnectionIsTAFCapable
 OCI_Boolean OCI_API OCI_ConnectionSetTAFHandler
 (
     OCI_Connection  *con,
-    POCI_TAF_HANDLER handler
+    OCI_TAFHandler handler
 )
 {
     CALL_IMPL(OcilibConnectionSetTAFHandler, con, handler);
@@ -1172,7 +1172,7 @@ OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
 OCI_Boolean OCI_ConnectionImmediate
 (
     OCI_Connection *con,
-    const otext    *sql,
+    const OCI_Char    *sql,
     ...
 )
 {
@@ -1189,7 +1189,7 @@ OCI_Boolean OCI_ConnectionImmediate
 OCI_Boolean OCI_ConnectionImmediateFormat
 (
     OCI_Connection *con,
-    const otext    *sql,
+    const OCI_Char    *sql,
     ...
 )
 {
@@ -1296,8 +1296,8 @@ OCI_Int32 OCI_API OCI_DateDaysBetween
 OCI_Boolean OCI_API OCI_DateFromText
 (
     OCI_Date   * date,
-    const otext* str,
-    const otext* fmt
+    const OCI_Char* str,
+    const OCI_Char* fmt
 )
 {
     CALL_IMPL(OcilibDateFromString, date, str, fmt);
@@ -1350,7 +1350,7 @@ OCI_Boolean OCI_API OCI_DateLastDay
 OCI_Boolean OCI_API OCI_DateNextDay
 (
     OCI_Date   * date,
-    const otext* day
+    const OCI_Char* day
 )
 {
     CALL_IMPL(OcilibDateNextDay, date, day);
@@ -1403,9 +1403,9 @@ OCI_Boolean OCI_API OCI_DateSysDate
 OCI_Boolean OCI_API OCI_DateToText
 (
     OCI_Date   * date,
-    const otext* fmt,
+    const OCI_Char* fmt,
     OCI_Int32    size,
-    otext      * str
+    OCI_Char      * str
 )
 {
     CALL_IMPL(OcilibDateToString, date, fmt, size, str);
@@ -1414,8 +1414,8 @@ OCI_Boolean OCI_API OCI_DateToText
 OCI_Boolean OCI_API OCI_DateZoneToZone
 (
     OCI_Date   * date,
-    const otext* zone1,
-    const otext* zone2
+    const OCI_Char* zone1,
+    const OCI_Char* zone2
 )
 {
     CALL_IMPL(OcilibDateZoneToZone, date, zone1, zone2);
@@ -1448,7 +1448,7 @@ OCI_Boolean OCI_API OCI_DateFromCTime
 OCI_Dequeue * OCI_API OCI_DequeueCreate
 (
     OCI_TypeInfo *typinf,
-    const otext  *name
+    const OCI_Char  *name
 )
 {
     CALL_IMPL(OcilibDequeueCreate,typinf, name);
@@ -1475,7 +1475,7 @@ OCI_Boolean OCI_API OCI_DequeueSubscribe
     OCI_Dequeue  ** dequeues,
     OCI_UInt32      count,
     OCI_UInt32      timeout,
-    POCI_NOTIFY_AQ  callback
+    OCI_AQNotifyHandler  callback
 )
 {
     CALL_IMPL(OcilibDequeueSubscribe, con, dequeues, count, timeout, callback);
@@ -1492,13 +1492,13 @@ OCI_Boolean OCI_API OCI_DequeueUnsubscribe
 OCI_Boolean OCI_API OCI_DequeueSetConsumer
 (
     OCI_Dequeue *dequeue,
-    const otext *consumer
+    const OCI_Char *consumer
 )
 {
     CALL_IMPL(OcilibDequeueSetConsumer, dequeue, consumer);
 }
 
-const otext * OCI_API OCI_DequeueGetConsumer
+const OCI_Char * OCI_API OCI_DequeueGetConsumer
 (
     OCI_Dequeue *dequeue
 )
@@ -1509,13 +1509,13 @@ const otext * OCI_API OCI_DequeueGetConsumer
 OCI_Boolean OCI_API OCI_DequeueSetCorrelation
 (
     OCI_Dequeue *dequeue,
-    const otext *pattern
+    const OCI_Char *pattern
 )
 {
     CALL_IMPL(OcilibDequeueSetCorrelation, dequeue, pattern);
 }
 
-const otext * OCI_API OCI_DequeueGetCorrelation
+const OCI_Char * OCI_API OCI_DequeueGetCorrelation
 (
     OCI_Dequeue *dequeue
 )
@@ -1637,7 +1637,7 @@ OCI_Agent * OCI_API OCI_DequeueListen
 OCI_DirectPath* OCI_API OCI_DirectPathCreate
 (
     OCI_TypeInfo* typinf,
-    const otext * partition,
+    const OCI_Char * partition,
     OCI_UInt32    nb_cols,
     OCI_UInt32    nb_rows
 )
@@ -1657,9 +1657,9 @@ OCI_Boolean OCI_API OCI_DirectPathSetColumn
 (
     OCI_DirectPath* dp,
     OCI_UInt32      index,
-    const otext   * name,
+    const OCI_Char   * name,
     OCI_UInt32      maxsize,
-    const otext   * format
+    const OCI_Char   * format
 )
 {
     CALL_IMPL(OcilibDirectPathSetColumn, dp, index, name, maxsize, format);
@@ -1770,7 +1770,7 @@ OCI_UInt32 OCI_API OCI_DirectPathGetMaxRows
 OCI_Boolean OCI_API OCI_DirectPathSetDateFormat
 (
     OCI_DirectPath* dp,
-    const otext   * format
+    const OCI_Char   * format
 )
 {
     CALL_IMPL(OcilibDirectPathSetDateFormat, dp, format);
@@ -1953,7 +1953,7 @@ OCI_Float OCI_API OCI_ElementGetFloat
     CALL_IMPL(OcilibElementGetFloat, elem);
 }
 
-const otext* OCI_API OCI_ElementGetString
+const OCI_Char* OCI_API OCI_ElementGetString
 (
     OCI_Element* elem
 )
@@ -2136,7 +2136,7 @@ OCI_Boolean OCI_API OCI_ElementSetFloat
 OCI_Boolean OCI_API OCI_ElementSetString
 (
     OCI_Element * elem,
-    const otext * value
+    const OCI_Char * value
 )
 {
     CALL_IMPL(OcilibElementSetString, elem, value);
@@ -2247,7 +2247,7 @@ OCI_Boolean OCI_API OCI_ElementSetNull
 OCI_Enqueue* OCI_API OCI_EnqueueCreate
 (
     OCI_TypeInfo* typinf,
-    const otext * name
+    const OCI_Char * name
 )
 {
     CALL_IMPL(OcilibEnqueueCreate, typinf, name);
@@ -2328,7 +2328,7 @@ OCI_Boolean OCI_API OCI_EnqueueGetRelativeMsgID
  * error
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OCI_API OCI_ErrorGetString
+const OCI_Char* OCI_API OCI_ErrorGetString
 (
     OCI_Error* err
 )
@@ -2384,7 +2384,7 @@ OCI_Int32 OCI_API OCI_ErrorGetRow
     return OcilibErrorGetRow(err);
 }
 
-const otext* OCI_API OCI_ErrorGetLocation
+const OCI_Char* OCI_API OCI_ErrorGetLocation
 (
     OCI_Error* err
 )
@@ -2412,7 +2412,7 @@ OCI_EventOperation OCI_API OCI_EventGetOperation
     CALL_IMPL(OcilibEventGetOperation, event);
 }
 
-const otext* OCI_API OCI_EventGetDatabase
+const OCI_Char* OCI_API OCI_EventGetDatabase
 (
     OCI_Event* event
 )
@@ -2420,7 +2420,7 @@ const otext* OCI_API OCI_EventGetDatabase
     CALL_IMPL(OcilibEventGetDatabase, event);
 }
 
-const otext* OCI_API OCI_EventGetObject
+const OCI_Char* OCI_API OCI_EventGetObject
 (
     OCI_Event* event
 )
@@ -2428,7 +2428,7 @@ const otext* OCI_API OCI_EventGetObject
     CALL_IMPL(OcilibEventGetObject, event);
 }
 
-const otext* OCI_API OCI_EventGetRowid
+const OCI_Char* OCI_API OCI_EventGetRowid
 (
     OCI_Event* event
 )
@@ -2538,14 +2538,14 @@ OCI_Boolean OCI_API OCI_FileExists
 OCI_Boolean OCI_API OCI_FileSetName
 (
     OCI_File   * file,
-    const otext* dir,
-    const otext* name
+    const OCI_Char* dir,
+    const OCI_Char* name
 )
 {
     CALL_IMPL(OcilibFileSetName, file, dir, name);
 }
 
-const otext* OCI_API OCI_FileGetDirectory
+const OCI_Char* OCI_API OCI_FileGetDirectory
 (
     OCI_File* file
 )
@@ -2553,7 +2553,7 @@ const otext* OCI_API OCI_FileGetDirectory
     CALL_IMPL(OcilibFileGetDirectory, file);
 }
 
-const otext* OCI_API OCI_FileGetName
+const OCI_Char* OCI_API OCI_FileGetName
 (
     OCI_File* file
 )
@@ -2664,17 +2664,17 @@ OCI_HashType OCI_API OCI_HashTableGetType
 OCI_Boolean OCI_API OCI_HashTableAddString
 (
     OCI_HashTable* table,
-    const otext  * key,
-    const otext  * value
+    const OCI_Char  * key,
+    const OCI_Char  * value
 )
 {
     CALL_IMPL(OcilibHashTableAddString, table, key, value);
 }
 
-const otext* OCI_API OCI_HashTableGetString
+const OCI_Char* OCI_API OCI_HashTableGetString
 (
     OCI_HashTable* table,
-    const otext  * key
+    const OCI_Char  * key
 )
 {
     CALL_IMPL(OcilibHashTableGetString, table, key);
@@ -2683,7 +2683,7 @@ const otext* OCI_API OCI_HashTableGetString
 OCI_Boolean OCI_API OCI_HashTableAddInt32
 (
     OCI_HashTable* table,
-    const otext  * key,
+    const OCI_Char  * key,
     OCI_Int32      value
 )
 {
@@ -2693,7 +2693,7 @@ OCI_Boolean OCI_API OCI_HashTableAddInt32
 OCI_Int32 OCI_API OCI_HashTableGetInt32
 (
     OCI_HashTable* table,
-    const otext  * key
+    const OCI_Char  * key
 )
 {
     CALL_IMPL(OcilibHashTableGetInt32, table, key);
@@ -2702,7 +2702,7 @@ OCI_Int32 OCI_API OCI_HashTableGetInt32
 OCI_Boolean OCI_API OCI_HashTableAddPointer
 (
     OCI_HashTable* table,
-    const otext  * key,
+    const OCI_Char  * key,
     void         * value
 )
 {
@@ -2712,7 +2712,7 @@ OCI_Boolean OCI_API OCI_HashTableAddPointer
 void* OCI_API OCI_HashTableGetPointer
 (
     OCI_HashTable* table,
-    const otext  * key
+    const OCI_Char  * key
 )
 {
     CALL_IMPL(OcilibHashTableGetPointer, table, key);
@@ -2721,7 +2721,7 @@ void* OCI_API OCI_HashTableGetPointer
 OCI_HashEntry* OCI_API OCI_HashTableLookup
 (
     OCI_HashTable* table,
-    const otext  * key,
+    const OCI_Char  * key,
     OCI_Boolean    create
 )
 {
@@ -2731,7 +2731,7 @@ OCI_HashEntry* OCI_API OCI_HashTableLookup
 OCI_HashValue* OCI_API OCI_HashTableGetValue
 (
     OCI_HashTable* table,
-    const otext  * key
+    const OCI_Char  * key
 )
 {
     CALL_IMPL(OcilibHashTableGetValue, table, key);
@@ -2822,7 +2822,7 @@ OCI_Int32 OCI_API OCI_IntervalCompare
 OCI_Boolean OCI_API OCI_IntervalFromText
 (
     OCI_Interval* itv,
-    const otext * str
+    const OCI_Char * str
 )
 {
     CALL_IMPL(OcilibIntervalFromString, itv, str);
@@ -2834,7 +2834,7 @@ OCI_Boolean OCI_API OCI_IntervalToText
     OCI_Int32     leading_prec,
     OCI_Int32     fraction_prec,
     OCI_Int32     size,
-    otext       * str
+    OCI_Char       * str
 )
 {
     CALL_IMPL(OcilibIntervalToString, itv, leading_prec, fraction_prec, size, str);
@@ -2843,7 +2843,7 @@ OCI_Boolean OCI_API OCI_IntervalToText
 OCI_Boolean OCI_API OCI_IntervalFromTimeZone
 (
     OCI_Interval* itv,
-    const otext * str
+    const OCI_Char * str
 )
 {
     CALL_IMPL(OcilibIntervalFromTimeZone, itv, str);
@@ -2958,7 +2958,7 @@ OCI_Element* OCI_API OCI_IteratorGetCurrent
 }
 
 
-const otext* OCI_API OCI_IteratorGetCurrentKey
+const OCI_Char* OCI_API OCI_IteratorGetCurrentKey
 (
     OCI_Iterator* iter
 )
@@ -2972,8 +2972,8 @@ const otext* OCI_API OCI_IteratorGetCurrentKey
 
 OCI_Environment* OCI_API OCI_EnvironmentCreate
 (
-    POCI_ERROR   err_handler,
-    const otext* lib_path,
+    OCI_ErrorHandler   err_handler,
+    const OCI_Char* lib_path,
     OCI_EnvMode  mode
 )
 {
@@ -3051,7 +3051,7 @@ OCI_Boolean OCI_API OCI_EnvironmentEnableWarnings
 OCI_Boolean OCI_API OCI_EnvironmentSetErrorHandler
 (
     OCI_Environment *env,
-    POCI_ERROR       handler
+    OCI_ErrorHandler       handler
 )
 {
     CALL_IMPL_E(OcilibEnvironmentSetErrorHandler, env, handler);
@@ -3060,13 +3060,13 @@ OCI_Boolean OCI_API OCI_EnvironmentSetErrorHandler
 OCI_Boolean OCI_API OCI_DatabaseStartup
 (
     OCI_Environment      *env,
-    const otext         * db,
-    const otext         * user,
-    const otext         * pwd,
+    const OCI_Char         * db,
+    const OCI_Char         * user,
+    const OCI_Char         * pwd,
     OCI_SessionMode       sess_mode,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
-    const otext         * spfile
+    const OCI_Char         * spfile
 )
 {
     CALL_IMPL_E(OcilibDatabaseStartup, env, db, user, pwd, sess_mode, start_mode, start_flag, spfile);
@@ -3075,9 +3075,9 @@ OCI_Boolean OCI_API OCI_DatabaseStartup
 OCI_Boolean OCI_API OCI_DatabaseShutdown
 (
     OCI_Environment         *env,
-    const otext            * db,
-    const otext            * user,
-    const otext            * pwd,
+    const OCI_Char            * db,
+    const OCI_Char            * user,
+    const OCI_Char            * pwd,
     OCI_SessionMode          sess_mode,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -3089,7 +3089,7 @@ OCI_Boolean OCI_API OCI_DatabaseShutdown
 OCI_Boolean OCI_API OCI_EnvironmentSetHAHandler
 (
     OCI_Environment *env,
-    POCI_HA_HANDLER  handler
+    OCI_HAHandler  handler
 )
 {
     CALL_IMPL_E(OcilibEnvironmentSetHAHandler, env, handler);
@@ -3107,7 +3107,7 @@ OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionPort
 OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
 (
     OCI_Environment *env,
-    const otext    * address
+    const OCI_Char    * address
 )
 {
     CALL_IMPL_E(OcilibEnvironmentSetSubscriptionAddress, env, address);
@@ -3121,7 +3121,7 @@ OCI_UInt32 OCI_API OCI_EnvironmentGetSubscriptionPort
     CALL_IMPL_NO_ARGS_E(OcilibEnvironmentGetSubscriptionPort, env);
 }
 
-const otext* OCI_API OCI_EnvironmentGetLocaleString
+const OCI_Char* OCI_API OCI_EnvironmentGetLocaleString
 (
     OCI_Environment *env,
     OCI_LocaleCode   code
@@ -3134,13 +3134,13 @@ OCI_Boolean OCI_API OCI_EnvironmentSetFormat
 (
     OCI_Environment *env,
     OCI_FormatType   type,
-    const otext    * format
+    const OCI_Char    * format
 )
 {
     CALL_IMPL_E(OcilibEnvironmentSetFormat, env, type, format);
 }
 
-const otext* OCI_API OCI_EnvironmentGetFormat
+const OCI_Char* OCI_API OCI_EnvironmentGetFormat
 (
     OCI_Environment *env,
     OCI_FormatType   type
@@ -3152,10 +3152,10 @@ const otext* OCI_API OCI_EnvironmentGetFormat
 OCI_Boolean OCI_API OCI_EnvironmentSetUserPassword
 (
     OCI_Environment *env,
-    const otext    * db,
-    const otext    * user,
-    const otext    * pwd,
-    const otext    * new_pwd
+    const OCI_Char    * db,
+    const OCI_Char    * user,
+    const OCI_Char    * pwd,
+    const OCI_Char    * new_pwd
 )
 {
     CALL_IMPL_E(OcilibEnvironmentSetUserPassword, env, db, user, pwd, new_pwd);
@@ -3673,7 +3673,7 @@ OCI_Boolean OCI_API OCI_MessageSetConsumers
     CALL_IMPL(OcilibMessageSetConsumers, msg, consumers, count);
 }
 
-const otext* OCI_API OCI_MessageGetCorrelation
+const OCI_Char* OCI_API OCI_MessageGetCorrelation
 (
     OCI_Message* msg
 )
@@ -3684,13 +3684,13 @@ const otext* OCI_API OCI_MessageGetCorrelation
 OCI_Boolean OCI_API OCI_MessageSetCorrelation
 (
     OCI_Message * msg,
-    const otext * correlation
+    const OCI_Char * correlation
 )
 {
     CALL_IMPL(OcilibMessageSetCorrelation, msg, correlation);
 }
 
-const otext* OCI_API OCI_MessageGetExceptionQueue
+const OCI_Char* OCI_API OCI_MessageGetExceptionQueue
 (
     OCI_Message* msg
 )
@@ -3701,7 +3701,7 @@ const otext* OCI_API OCI_MessageGetExceptionQueue
 OCI_Boolean OCI_API OCI_MessageSetExceptionQueue
 (
     OCI_Message * msg,
-    const otext * queue
+    const OCI_Char * queue
 )
 {
     CALL_IMPL(OcilibMessageSetExceptionQueue, msg, queue);
@@ -3756,9 +3756,9 @@ OCI_Boolean OCI_API OCI_NumberAssign
 OCI_Boolean OCI_API OCI_NumberToText
 (
     OCI_Number * number,
-    const otext* fmt,
+    const OCI_Char* fmt,
     OCI_Int32    size,
-    otext      * str
+    OCI_Char      * str
 )
 {
     CALL_IMPL(OcilibNumberToString, number, fmt, size, str);
@@ -3767,8 +3767,8 @@ OCI_Boolean OCI_API OCI_NumberToText
 OCI_Boolean OCI_API OCI_NumberFromText
 (
     OCI_Number * number,
-    const otext* str,
-    const otext* fmt
+    const OCI_Char* str,
+    const OCI_Char* fmt
 )
 {
     CALL_IMPL(OcilibNumberFromString, number, str, fmt);
@@ -3934,7 +3934,7 @@ OCI_TypeInfo* OCI_API OCI_ObjectGetTypeInfo
 OCI_Boolean OCI_API OCI_ObjectGetBoolean
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetBoolean, obj, attr);
@@ -3943,7 +3943,7 @@ OCI_Boolean OCI_API OCI_ObjectGetBoolean
 OCI_Number* OCI_API OCI_ObjectGetNumber
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetNumber, obj, attr);
@@ -3952,7 +3952,7 @@ OCI_Number* OCI_API OCI_ObjectGetNumber
 OCI_Int16 OCI_API OCI_ObjectGetInt16
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetInt16, obj, attr);
@@ -3961,7 +3961,7 @@ OCI_Int16 OCI_API OCI_ObjectGetInt16
 OCI_UInt16 OCI_API OCI_ObjectGetUInt16
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetUInt16, obj, attr);
@@ -3970,7 +3970,7 @@ OCI_UInt16 OCI_API OCI_ObjectGetUInt16
 OCI_Int32 OCI_API OCI_ObjectGetInt32
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetInt32, obj, attr);
@@ -3979,7 +3979,7 @@ OCI_Int32 OCI_API OCI_ObjectGetInt32
 OCI_UInt32 OCI_API OCI_ObjectGetUInt32
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetUInt32, obj, attr);
@@ -3988,7 +3988,7 @@ OCI_UInt32 OCI_API OCI_ObjectGetUInt32
 OCI_Int64 OCI_API OCI_ObjectGetInt64
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetInt64, obj, attr);
@@ -3997,7 +3997,7 @@ OCI_Int64 OCI_API OCI_ObjectGetInt64
 OCI_UInt64 OCI_API OCI_ObjectGetUInt64
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetUInt64, obj, attr);
@@ -4006,7 +4006,7 @@ OCI_UInt64 OCI_API OCI_ObjectGetUInt64
 OCI_Double OCI_API OCI_ObjectGetDouble
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetDouble, obj, attr);
@@ -4015,16 +4015,16 @@ OCI_Double OCI_API OCI_ObjectGetDouble
 OCI_Float OCI_API OCI_ObjectGetFloat
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetFloat, obj, attr);
 }
 
-const otext* OCI_API OCI_ObjectGetString
+const OCI_Char* OCI_API OCI_ObjectGetString
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetString, obj, attr);
@@ -4033,7 +4033,7 @@ const otext* OCI_API OCI_ObjectGetString
 OCI_Int32 OCI_API OCI_ObjectGetRaw
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     void       * value,
     OCI_UInt32   len
 )
@@ -4044,7 +4044,7 @@ OCI_Int32 OCI_API OCI_ObjectGetRaw
 OCI_UInt32 OCI_API OCI_ObjectGetRawSize
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetRawSize, obj, attr);
@@ -4053,7 +4053,7 @@ OCI_UInt32 OCI_API OCI_ObjectGetRawSize
 OCI_Date* OCI_API OCI_ObjectGetDate
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetDate, obj, attr);
@@ -4062,7 +4062,7 @@ OCI_Date* OCI_API OCI_ObjectGetDate
 OCI_Timestamp* OCI_API OCI_ObjectGetTimestamp
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetTimestamp, obj, attr);
@@ -4071,7 +4071,7 @@ OCI_Timestamp* OCI_API OCI_ObjectGetTimestamp
 OCI_Interval* OCI_API OCI_ObjectGetInterval
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetInterval, obj, attr);
@@ -4080,7 +4080,7 @@ OCI_Interval* OCI_API OCI_ObjectGetInterval
 OCI_Collection* OCI_API OCI_ObjectGetColl
 (
     OCI_Object * obj,
-    const otext* attr)
+    const OCI_Char* attr)
 {
     CALL_IMPL(OcilibObjectGetColl, obj, attr);
 }
@@ -4088,7 +4088,7 @@ OCI_Collection* OCI_API OCI_ObjectGetColl
 OCI_Reference* OCI_API OCI_ObjectGetReference
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetReference, obj, attr);
@@ -4097,7 +4097,7 @@ OCI_Reference* OCI_API OCI_ObjectGetReference
 OCI_Object* OCI_API OCI_ObjectGetObject
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetObject, obj, attr);
@@ -4106,7 +4106,7 @@ OCI_Object* OCI_API OCI_ObjectGetObject
 OCI_Lob* OCI_API OCI_ObjectGetLob
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetLob, obj, attr);
@@ -4115,7 +4115,7 @@ OCI_Lob* OCI_API OCI_ObjectGetLob
 OCI_File* OCI_API OCI_ObjectGetFile
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectGetFile, obj, attr);
@@ -4124,7 +4124,7 @@ OCI_File* OCI_API OCI_ObjectGetFile
 OCI_Boolean OCI_API OCI_ObjectSetBoolean
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Boolean  value
 )
 {
@@ -4134,7 +4134,7 @@ OCI_Boolean OCI_API OCI_ObjectSetBoolean
 OCI_Boolean OCI_API OCI_ObjectSetNumber
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Number * value
 )
 {
@@ -4144,7 +4144,7 @@ OCI_Boolean OCI_API OCI_ObjectSetNumber
 OCI_Boolean OCI_API OCI_ObjectSetInt16
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Int16    value
 )
 {
@@ -4154,7 +4154,7 @@ OCI_Boolean OCI_API OCI_ObjectSetInt16
 OCI_Boolean OCI_API OCI_ObjectSetUInt16
 (
     OCI_Object  * obj,
-    const otext * attr,
+    const OCI_Char * attr,
     OCI_UInt16    value
 )
 {
@@ -4164,7 +4164,7 @@ OCI_Boolean OCI_API OCI_ObjectSetUInt16
 OCI_Boolean OCI_API OCI_ObjectSetInt32
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Int32    value
 )
 {
@@ -4174,7 +4174,7 @@ OCI_Boolean OCI_API OCI_ObjectSetInt32
 OCI_Boolean OCI_API OCI_ObjectSetUInt32
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_UInt32   value
 )
 {
@@ -4184,7 +4184,7 @@ OCI_Boolean OCI_API OCI_ObjectSetUInt32
 OCI_Boolean OCI_API OCI_ObjectSetInt64
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Int64    value
 )
 {
@@ -4194,7 +4194,7 @@ OCI_Boolean OCI_API OCI_ObjectSetInt64
 OCI_Boolean OCI_API OCI_ObjectSetUInt64
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_UInt64   value
 )
 {
@@ -4204,7 +4204,7 @@ OCI_Boolean OCI_API OCI_ObjectSetUInt64
 OCI_Boolean OCI_API OCI_ObjectSetDouble
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Double   value
 )
 {
@@ -4214,7 +4214,7 @@ OCI_Boolean OCI_API OCI_ObjectSetDouble
 OCI_Boolean OCI_API OCI_ObjectSetFloat
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Float    value
 )
 {
@@ -4224,8 +4224,8 @@ OCI_Boolean OCI_API OCI_ObjectSetFloat
 OCI_Boolean OCI_API OCI_ObjectSetString
 (
     OCI_Object * obj,
-    const otext* attr,
-    const otext* value
+    const OCI_Char* attr,
+    const OCI_Char* value
 )
 {
     CALL_IMPL(OcilibObjectSetString, obj, attr, value);
@@ -4234,7 +4234,7 @@ OCI_Boolean OCI_API OCI_ObjectSetString
 OCI_Boolean OCI_API OCI_ObjectSetRaw
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     void       * value,
     OCI_UInt32   len
 )
@@ -4245,7 +4245,7 @@ OCI_Boolean OCI_API OCI_ObjectSetRaw
 OCI_Boolean OCI_API OCI_ObjectSetDate
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Date   * value
 )
 {
@@ -4255,7 +4255,7 @@ OCI_Boolean OCI_API OCI_ObjectSetDate
 OCI_Boolean OCI_API OCI_ObjectSetTimestamp
 (
     OCI_Object   * obj,
-    const otext  * attr,
+    const OCI_Char  * attr,
     OCI_Timestamp* value
 )
 {
@@ -4265,7 +4265,7 @@ OCI_Boolean OCI_API OCI_ObjectSetTimestamp
 OCI_Boolean OCI_API OCI_ObjectSetInterval
 (
     OCI_Object  * obj,
-    const otext * attr,
+    const OCI_Char * attr,
     OCI_Interval* value
 )
 {
@@ -4275,7 +4275,7 @@ OCI_Boolean OCI_API OCI_ObjectSetInterval
 OCI_Boolean OCI_API OCI_ObjectSetColl
 (
     OCI_Object     * obj,
-    const otext    * attr,
+    const OCI_Char    * attr,
     OCI_Collection * value
 )
 {
@@ -4285,7 +4285,7 @@ OCI_Boolean OCI_API OCI_ObjectSetColl
 OCI_Boolean OCI_API OCI_ObjectSetObject
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Object * value
 )
 {
@@ -4295,7 +4295,7 @@ OCI_Boolean OCI_API OCI_ObjectSetObject
 OCI_Boolean OCI_API OCI_ObjectSetLob
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_Lob    * value
 )
 {
@@ -4305,7 +4305,7 @@ OCI_Boolean OCI_API OCI_ObjectSetLob
 OCI_Boolean OCI_API OCI_ObjectSetFile
 (
     OCI_Object * obj,
-    const otext* attr,
+    const OCI_Char* attr,
     OCI_File   * value
 )
 {
@@ -4315,7 +4315,7 @@ OCI_Boolean OCI_API OCI_ObjectSetFile
 OCI_Boolean OCI_API OCI_ObjectSetReference
 (
     OCI_Object    * obj,
-    const otext   * attr,
+    const OCI_Char   * attr,
     OCI_Reference * value
 )
 {
@@ -4325,7 +4325,7 @@ OCI_Boolean OCI_API OCI_ObjectSetReference
 OCI_Boolean OCI_API OCI_ObjectIsNull
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectIsNull, obj, attr);
@@ -4334,7 +4334,7 @@ OCI_Boolean OCI_API OCI_ObjectIsNull
 OCI_Boolean OCI_API OCI_ObjectSetNull
 (
     OCI_Object * obj,
-    const otext* attr
+    const OCI_Char* attr
 )
 {
     CALL_IMPL(OcilibObjectSetNull, obj, attr);
@@ -4354,7 +4354,7 @@ OCI_Boolean OCI_API OCI_ObjectToText
 (
     OCI_Object * obj,
     OCI_UInt32 * size,
-    otext      * str
+    OCI_Char      * str
 )
 {
     CALL_IMPL(OcilibObjectToString, obj, size, str);
@@ -4367,9 +4367,9 @@ OCI_Boolean OCI_API OCI_ObjectToText
 OCI_Pool* OCI_API OCI_PoolCreate
 (
     OCI_Environment *env,
-    const otext    * db,
-    const otext    * user,
-    const otext    * pwd,
+    const OCI_Char    * db,
+    const OCI_Char    * user,
+    const OCI_Char    * pwd,
     OCI_PoolType     type,
     OCI_SessionMode  mode,
     OCI_UInt32       min_con,
@@ -4393,7 +4393,7 @@ OCI_Connection* OCI_API OCI_PoolGetConnection
 (
     OCI_Environment *env,
     OCI_Pool       * pool,
-    const otext    * tag
+    const OCI_Char    * tag
 )
 {
     CALL_IMPL_E(OcilibPoolGetConnection, env, pool, tag, NULL, NULL);
@@ -4403,7 +4403,7 @@ OCI_Connection* OCI_API OCI_PoolGetConnectionSharded
 (
     OCI_Environment *env,
     OCI_Pool       * pool,
-    const otext    * tag,
+    const OCI_Char    * tag,
     OCI_ShardingKey* skey,
     OCI_ShardingKey* sskey
 )
@@ -4509,14 +4509,14 @@ OCI_Boolean OCI_API OCI_PoolSetStatementCacheSize
 OCI_Boolean OCI_API OCI_QueueCreate
 (
     OCI_Connection* con,
-    const otext   * queue_name,
-    const otext   * queue_table,
+    const OCI_Char   * queue_name,
+    const OCI_Char   * queue_table,
     OCI_QueueType   queue_type,
     OCI_UInt32      max_retries,
     OCI_UInt32      retry_delay,
     OCI_UInt32      retention_time,
     OCI_Boolean     dependency_tracking,
-    const otext   * comment
+    const OCI_Char   * comment
 )
 {
     CALL_IMPL(OcilibQueueCreate, con, queue_name, queue_table, queue_type, max_retries,
@@ -4526,11 +4526,11 @@ OCI_Boolean OCI_API OCI_QueueCreate
 OCI_Boolean OCI_API OCI_QueueAlter
 (
     OCI_Connection* con,
-    const otext   * queue_name,
+    const OCI_Char   * queue_name,
     OCI_UInt32      max_retries,
     OCI_UInt32      retry_delay,
     OCI_UInt32      retention_time,
-    const otext   * comment
+    const OCI_Char   * comment
 )
 {
     CALL_IMPL(OcilibQueueAlter, con, queue_name, max_retries, retry_delay, retention_time, comment);
@@ -4539,7 +4539,7 @@ OCI_Boolean OCI_API OCI_QueueAlter
 OCI_Boolean OCI_API OCI_QueueDrop
 (
     OCI_Connection* con,
-    const otext   * queue_name
+    const OCI_Char   * queue_name
 )
 {
     CALL_IMPL(OcilibQueueDrop, con, queue_name);
@@ -4548,7 +4548,7 @@ OCI_Boolean OCI_API OCI_QueueDrop
 OCI_Boolean OCI_API OCI_QueueStart
 (
     OCI_Connection* con,
-    const otext   * queue_name,
+    const OCI_Char   * queue_name,
     OCI_Boolean     enqueue,
     OCI_Boolean     dequeue
 )
@@ -4559,7 +4559,7 @@ OCI_Boolean OCI_API OCI_QueueStart
 OCI_Boolean OCI_API OCI_QueueStop
 (
     OCI_Connection* con,
-    const otext   * queue_name,
+    const OCI_Char   * queue_name,
     OCI_Boolean     enqueue,
     OCI_Boolean     dequeue,
     OCI_Boolean     wait
@@ -4571,16 +4571,16 @@ OCI_Boolean OCI_API OCI_QueueStop
 OCI_Boolean OCI_API OCI_QueueTableCreate
 (
     OCI_Connection  * con,
-    const otext     * queue_table,
-    const otext     * queue_payload_type,
-    const otext     * storage_clause,
-    const otext     * sort_list,
+    const OCI_Char     * queue_table,
+    const OCI_Char     * queue_payload_type,
+    const OCI_Char     * storage_clause,
+    const OCI_Char     * sort_list,
     OCI_Boolean       multiple_consumers,
     OCI_QueueGrouping message_grouping,
-    const otext     * comment,
+    const OCI_Char     * comment,
     OCI_UInt32        primary_instance,
     OCI_UInt32        secondary_instance,
-    const otext     * compatible
+    const OCI_Char     * compatible
 )
 {
     CALL_IMPL(OcilibQueueTableCreate, con, queue_table, queue_payload_type, storage_clause,
@@ -4591,8 +4591,8 @@ OCI_Boolean OCI_API OCI_QueueTableCreate
 OCI_Boolean OCI_API OCI_QueueTableAlter
 (
     OCI_Connection* con,
-    const otext   * queue_table,
-    const otext   * comment,
+    const OCI_Char   * queue_table,
+    const OCI_Char   * comment,
     OCI_UInt32      primary_instance,
     OCI_UInt32      secondary_instance
 )
@@ -4603,7 +4603,7 @@ OCI_Boolean OCI_API OCI_QueueTableAlter
 OCI_Boolean OCI_API OCI_QueueTableDrop
 (
     OCI_Connection* con,
-    const otext   * queue_table,
+    const OCI_Char   * queue_table,
     OCI_Boolean     force
 )
 {
@@ -4613,8 +4613,8 @@ OCI_Boolean OCI_API OCI_QueueTableDrop
 OCI_Boolean OCI_API OCI_QueueTablePurge
 (
     OCI_Connection   * con,
-    const otext      * queue_table,
-    const otext      * purge_condition,
+    const OCI_Char      * queue_table,
+    const OCI_Char      * purge_condition,
     OCI_Boolean        block,
     OCI_QueuePurgeMode delivery_mode
 )
@@ -4625,8 +4625,8 @@ OCI_Boolean OCI_API OCI_QueueTablePurge
 OCI_Boolean OCI_API OCI_QueueTableMigrate
 (
     OCI_Connection* con,
-    const otext   * queue_table,
-    const otext   * compatible
+    const OCI_Char   * queue_table,
+    const OCI_Char   * compatible
 )
 {
     CALL_IMPL(OcilibQueueTableMigrate, con, queue_table, compatible);
@@ -4722,7 +4722,7 @@ OCI_Boolean OCI_API OCI_ReferenceToText
 (
     OCI_Reference * ref,
     OCI_UInt32      size,
-    otext         * str
+    OCI_Char         * str
 )
 {
     CALL_IMPL(OcilibReferenceToText, ref, size, str);
@@ -4732,7 +4732,7 @@ OCI_Boolean OCI_API OCI_ReferenceToText
  *  XmlType
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OCI_API OCI_XmlTypeGetContent
+const OCI_Char* OCI_API OCI_XmlTypeGetContent
 (
     OCI_XmlType * xmlType
 )
@@ -4818,7 +4818,7 @@ OCI_Boolean OCI_API OCI_VectorSetValues
 OCI_Boolean OCI_API OCI_VectorFromText
 (
     OCI_Vector      *vect,
-    const otext    * str,
+    const OCI_Char    * str,
     OCI_UInt32       size,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions
@@ -4831,7 +4831,7 @@ OCI_Boolean OCI_API OCI_VectorToText
 (
     OCI_Vector *vect,
     OCI_UInt32 *size,
-    otext      *str
+    OCI_Char      *str
 )
 {
     CALL_IMPL(OcilibVectorToString, vect, size, str);
@@ -4967,7 +4967,7 @@ OCI_Column* OCI_API OCI_ResultsetGetColumn
 OCI_Column* OCI_API OCI_ResultsetGetColumnByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetColumnByName, rs, name);
@@ -4976,7 +4976,7 @@ OCI_Column* OCI_API OCI_ResultsetGetColumnByName
 OCI_Int32 OCI_API OCI_ResultsetGetColumnIndex
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetColumnIndex, rs, name);
@@ -4995,7 +4995,7 @@ OCI_Boolean OCI_API OCI_ResultsetSetStructNumericType
 OCI_Boolean OCI_API OCI_ResultsetSetStructNumericTypeByName
 (
     OCI_Resultset * rs,
-    const otext   * name,
+    const OCI_Char   * name,
     OCI_NumericType type
 )
 {
@@ -5024,7 +5024,7 @@ OCI_Number* OCI_API OCI_ResultsetGetNumber
 OCI_Number* OCI_API OCI_ResultsetGetNumberByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetNumberByName, rs, name);
@@ -5042,7 +5042,7 @@ OCI_Int16 OCI_API OCI_ResultsetGetInt16
 OCI_Int16 OCI_API OCI_ResultsetGetInt16ByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetInt16ByName, rs, name);
@@ -5060,7 +5060,7 @@ OCI_UInt16 OCI_API OCI_ResultsetGetUInt16
 OCI_UInt16 OCI_API OCI_ResultsetGetUInt16ByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetUInt16ByName, rs, name);
@@ -5078,7 +5078,7 @@ OCI_Int32 OCI_API OCI_ResultsetGetInt32
 OCI_Int32 OCI_API OCI_ResultsetGetInt32ByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetInt32ByName, rs, name);
@@ -5096,7 +5096,7 @@ OCI_UInt32 OCI_API OCI_ResultsetGetUInt32
 OCI_UInt32 OCI_API OCI_ResultsetGetUInt32ByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetUInt32ByName, rs, name);
@@ -5114,7 +5114,7 @@ OCI_Int64 OCI_API OCI_ResultsetGetInt64
 OCI_Int64 OCI_API OCI_ResultsetGetInt64ByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetInt64ByName, rs, name);
@@ -5132,7 +5132,7 @@ OCI_UInt64 OCI_API OCI_ResultsetGetUInt64
 OCI_UInt64 OCI_API OCI_ResultsetGetUInt64ByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetUInt64ByName, rs, name);
@@ -5150,13 +5150,13 @@ OCI_Boolean OCI_API OCI_ResultsetGetBoolean
 OCI_Boolean OCI_API OCI_ResultsetGetBooleanByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetBooleanByName, rs, name);
 }
 
-const otext* OCI_API OCI_ResultsetGetString
+const OCI_Char* OCI_API OCI_ResultsetGetString
 (
     OCI_Resultset* rs,
     OCI_UInt32     index
@@ -5165,10 +5165,10 @@ const otext* OCI_API OCI_ResultsetGetString
     CALL_IMPL(OcilibResultsetGetString, rs, index);
 }
 
-const otext* OCI_API OCI_ResultsetGetStringByName
+const OCI_Char* OCI_API OCI_ResultsetGetStringByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetStringByName, rs, name);
@@ -5188,7 +5188,7 @@ OCI_UInt32 OCI_API OCI_ResultsetGetRaw
 OCI_UInt32 OCI_API OCI_ResultsetGetRawByName
 (
     OCI_Resultset* rs,
-    const otext  * name,
+    const OCI_Char  * name,
     void         * buffer,
     OCI_UInt32     len
 )
@@ -5208,7 +5208,7 @@ OCI_Double OCI_API OCI_ResultsetGetDouble
 OCI_Double OCI_API OCI_ResultsetGetDoubleByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetDoubleByName, rs, name);
@@ -5226,7 +5226,7 @@ OCI_Float OCI_API OCI_ResultsetGetFloat
 OCI_Float OCI_API OCI_ResultsetGetFloatByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetFloatByName, rs, name);
@@ -5244,7 +5244,7 @@ OCI_Date* OCI_API OCI_ResultsetGetDate
 OCI_Date* OCI_API OCI_ResultsetGetDateByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetDateByName, rs, name);
@@ -5262,7 +5262,7 @@ OCI_Timestamp* OCI_API OCI_ResultsetGetTimestamp
 OCI_Timestamp* OCI_API OCI_ResultsetGetTimestampByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetTimestampByName, rs, name);
@@ -5280,7 +5280,7 @@ OCI_Interval* OCI_API OCI_ResultsetGetInterval
 OCI_Interval* OCI_API OCI_ResultsetGetIntervalByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetIntervalByName, rs, name);
@@ -5298,7 +5298,7 @@ OCI_Object* OCI_API OCI_ResultsetGetObject
 OCI_Object* OCI_API OCI_ResultsetGetObjectByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetObjectByName, rs, name);
@@ -5316,7 +5316,7 @@ OCI_Collection* OCI_API OCI_ResultsetGetColl
 OCI_Collection* OCI_API OCI_ResultsetGetCollByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetCollByName, rs, name);
@@ -5334,7 +5334,7 @@ OCI_Reference* OCI_API OCI_ResultsetGetReference
 OCI_Reference* OCI_API OCI_ResultsetGetReferenceByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetReferenceByName, rs, name);
@@ -5352,7 +5352,7 @@ OCI_XmlType* OCI_API OCI_ResultsetGetXmlType
 OCI_XmlType* OCI_API OCI_ResultsetGetXmlTypeByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetXmlTypeByName, rs, name);
@@ -5370,7 +5370,7 @@ OCI_Vector * OCI_API OCI_ResultsetGetVector
 OCI_Vector * OCI_API OCI_ResultsetGetVectorByName
 (
     OCI_Resultset *rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetVectorByName, rs, name);
@@ -5388,7 +5388,7 @@ OCI_Statement* OCI_API OCI_ResultsetGetCursor
 OCI_Statement* OCI_API OCI_ResultsetGetCursorByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetCursorByName, rs, name);
@@ -5406,7 +5406,7 @@ OCI_Lob* OCI_API OCI_ResultsetGetLob
 OCI_Lob* OCI_API OCI_ResultsetGetLobByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetLobByName, rs, name);
@@ -5424,7 +5424,7 @@ OCI_Json* OCI_API OCI_ResultsetGetJson
 OCI_Json* OCI_API OCI_ResultsetGetJsonByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetJsonByName, rs, name);
@@ -5442,7 +5442,7 @@ OCI_File* OCI_API OCI_ResultsetGetFile
 OCI_File* OCI_API OCI_ResultsetGetFileByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetFileByName, rs, name);
@@ -5460,7 +5460,7 @@ OCI_Long* OCI_API OCI_ResultsetGetLong
 OCI_Long* OCI_API OCI_ResultsetGetLongByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetLongByName, rs, name);
@@ -5478,7 +5478,7 @@ OCI_UInt32 OCI_API OCI_ResultsetGetDataSize
 OCI_UInt32 OCI_API OCI_ResultsetGetDataSizeByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetGetDataSizeByName, rs, name);
@@ -5496,7 +5496,7 @@ OCI_Boolean OCI_API OCI_ResultsetIsColumnNull
 OCI_Boolean OCI_API OCI_ResultsetIsColumnNullByName
 (
     OCI_Resultset* rs,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibResultsetIsColumnNullByName, rs, name);
@@ -5550,7 +5550,7 @@ OCI_Boolean OCI_API OCI_StatementReleaseResultsets
 OCI_Boolean OCI_API OCI_StatementPrepare
 (
     OCI_Statement* stmt,
-    const otext  * sql
+    const OCI_Char  * sql
 )
 {
     CALL_IMPL(OcilibStatementPrepare, stmt, sql);
@@ -5567,7 +5567,7 @@ OCI_Boolean OCI_API OCI_StatementExecutePrepared
 OCI_Boolean OCI_API OCI_StatementExecute
 (
     OCI_Statement* stmt,
-    const otext  * sql
+    const OCI_Char  * sql
 )
 {
     CALL_IMPL(OcilibStatementExecute, stmt, sql);
@@ -5584,7 +5584,7 @@ OCI_Resultset* OCI_API OCI_StatementExecutePreparedAndGetResultset
 OCI_Resultset* OCI_API OCI_StatementExecuteAndGetResultset
 (
     OCI_Statement* stmt,
-    const otext  * sql
+    const OCI_Char  * sql
 )
 {
     CALL_IMPL(OcilibStatementExecuteAndGetResultset, stmt, sql);
@@ -5593,7 +5593,7 @@ OCI_Resultset* OCI_API OCI_StatementExecuteAndGetResultset
 OCI_Boolean OCI_API OCI_StatementParse
 (
     OCI_Statement* stmt,
-    const otext  * sql
+    const OCI_Char  * sql
 )
 {
     CALL_IMPL(OcilibStatementParse, stmt, sql);
@@ -5602,7 +5602,7 @@ OCI_Boolean OCI_API OCI_StatementParse
 OCI_Boolean OCI_API OCI_StatementDescribe
 (
     OCI_Statement* stmt,
-    const otext  * sql
+    const OCI_Char  * sql
 )
 {
     CALL_IMPL(OcilibStatementDescribe, stmt, sql);
@@ -5611,7 +5611,7 @@ OCI_Boolean OCI_API OCI_StatementDescribe
 OCI_Boolean OCI_StatementPrepareFormat
 (
     OCI_Statement* stmt,
-    const otext  * sql,
+    const OCI_Char  * sql,
     ...
 )
 {
@@ -5628,7 +5628,7 @@ OCI_Boolean OCI_StatementPrepareFormat
 OCI_Boolean OCI_StatementExecuteFormat
 (
     OCI_Statement* stmt,
-    const otext  * sql,
+    const OCI_Char  * sql,
     ...
 )
 {
@@ -5645,7 +5645,7 @@ OCI_Boolean OCI_StatementExecuteFormat
 OCI_Boolean OCI_StatementParseFormat
 (
     OCI_Statement* stmt,
-    const otext  * sql,
+    const OCI_Char  * sql,
     ...
 )
 {
@@ -5662,7 +5662,7 @@ OCI_Boolean OCI_StatementParseFormat
 OCI_Boolean OCI_StatementDescribeFormat
 (
     OCI_Statement* stmt,
-    const otext  * sql,
+    const OCI_Char  * sql,
     ...
 )
 {
@@ -5713,7 +5713,7 @@ OCI_Boolean OCI_API OCI_StatementIsRebindingAllowed
 OCI_Bind* OCI_API OCI_StatementBindBoolean
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Boolean  * data
 )
 {
@@ -5723,7 +5723,7 @@ OCI_Bind* OCI_API OCI_StatementBindBoolean
 OCI_Bind* OCI_API OCI_StatementBindNumber
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Number   * data
 )
 {
@@ -5733,7 +5733,7 @@ OCI_Bind* OCI_API OCI_StatementBindNumber
 OCI_Bind* OCI_API OCI_StatementBindNumberArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Number  ** data,
     OCI_UInt32     nbelem
 )
@@ -5744,7 +5744,7 @@ OCI_Bind* OCI_API OCI_StatementBindNumberArray
 OCI_Bind* OCI_API OCI_StatementBindInt16
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Int16    * data
 )
 {
@@ -5754,7 +5754,7 @@ OCI_Bind* OCI_API OCI_StatementBindInt16
 OCI_Bind* OCI_API OCI_StatementBindInt16Array
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Int16    * data,
     OCI_UInt32     nbelem
 )
@@ -5765,7 +5765,7 @@ OCI_Bind* OCI_API OCI_StatementBindInt16Array
 OCI_Bind* OCI_API OCI_StatementBindUInt16
 (
     OCI_Statement * stmt,
-    const otext   * name,
+    const OCI_Char   * name,
     OCI_UInt16    * data
 )
 {
@@ -5775,7 +5775,7 @@ OCI_Bind* OCI_API OCI_StatementBindUInt16
 OCI_Bind* OCI_API OCI_StatementBindUInt16Array
 (
     OCI_Statement * stmt,
-    const otext   * name,
+    const OCI_Char   * name,
     OCI_UInt16    * data,
     OCI_UInt32      nbelem
 )
@@ -5786,7 +5786,7 @@ OCI_Bind* OCI_API OCI_StatementBindUInt16Array
 OCI_Bind* OCI_API OCI_StatementBindInt32
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Int32    * data
 )
 {
@@ -5796,7 +5796,7 @@ OCI_Bind* OCI_API OCI_StatementBindInt32
 OCI_Bind* OCI_API OCI_StatementBindInt32Array
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Int32    * data,
     OCI_UInt32     nbelem
 )
@@ -5807,7 +5807,7 @@ OCI_Bind* OCI_API OCI_StatementBindInt32Array
 OCI_Bind* OCI_API OCI_StatementBindUInt32
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_UInt32   * data
 )
 {
@@ -5817,7 +5817,7 @@ OCI_Bind* OCI_API OCI_StatementBindUInt32
 OCI_Bind* OCI_API OCI_StatementBindUInt32Array
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_UInt32   * data,
     OCI_UInt32     nbelem
 )
@@ -5828,7 +5828,7 @@ OCI_Bind* OCI_API OCI_StatementBindUInt32Array
 OCI_Bind* OCI_API OCI_StatementBindInt64
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Int64    * data
 )
 {
@@ -5838,7 +5838,7 @@ OCI_Bind* OCI_API OCI_StatementBindInt64
 OCI_Bind* OCI_API OCI_StatementBindInt64Array
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Int64    * data,
     OCI_UInt32     nbelem
 )
@@ -5849,7 +5849,7 @@ OCI_Bind* OCI_API OCI_StatementBindInt64Array
 OCI_Bind* OCI_API OCI_StatementBindUInt64
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_UInt64   * data
 )
 {
@@ -5859,7 +5859,7 @@ OCI_Bind* OCI_API OCI_StatementBindUInt64
 OCI_Bind* OCI_API OCI_StatementBindUInt64Array
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_UInt64   * data,
     OCI_UInt32     nbelem
 )
@@ -5870,8 +5870,8 @@ OCI_Bind* OCI_API OCI_StatementBindUInt64Array
 OCI_Bind* OCI_API OCI_StatementBindString
 (
     OCI_Statement* stmt,
-    const otext  * name,
-    otext        * data,
+    const OCI_Char  * name,
+    OCI_Char        * data,
     OCI_UInt32     len
 )
 {
@@ -5881,8 +5881,8 @@ OCI_Bind* OCI_API OCI_StatementBindString
 OCI_Bind* OCI_API OCI_StatementBindStringArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
-    otext        * data,
+    const OCI_Char  * name,
+    OCI_Char        * data,
     OCI_UInt32     len,
     OCI_UInt32     nbelem
 )
@@ -5893,7 +5893,7 @@ OCI_Bind* OCI_API OCI_StatementBindStringArray
 OCI_Bind* OCI_API OCI_StatementBindRaw
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     void         * data,
     OCI_UInt32     len
 )
@@ -5904,7 +5904,7 @@ OCI_Bind* OCI_API OCI_StatementBindRaw
 OCI_Bind* OCI_API OCI_StatementBindRawArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     void         * data,
     OCI_UInt32     len,
     OCI_UInt32     nbelem
@@ -5916,7 +5916,7 @@ OCI_Bind* OCI_API OCI_StatementBindRawArray
 OCI_Bind* OCI_API OCI_StatementBindDouble
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Double   * data
 )
 {
@@ -5926,7 +5926,7 @@ OCI_Bind* OCI_API OCI_StatementBindDouble
 OCI_Bind* OCI_API OCI_StatementBindDoubleArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Double   * data,
     OCI_UInt32     nbelem
 )
@@ -5937,7 +5937,7 @@ OCI_Bind* OCI_API OCI_StatementBindDoubleArray
 OCI_Bind* OCI_API OCI_StatementBindFloat
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Float    * data
 )
 {
@@ -5947,7 +5947,7 @@ OCI_Bind* OCI_API OCI_StatementBindFloat
 OCI_Bind* OCI_API OCI_StatementBindFloatArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Float    * data,
     OCI_UInt32     nbelem
 )
@@ -5958,7 +5958,7 @@ OCI_Bind* OCI_API OCI_StatementBindFloatArray
 OCI_Bind* OCI_API OCI_StatementBindDate
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Date     * data
 )
 {
@@ -5968,7 +5968,7 @@ OCI_Bind* OCI_API OCI_StatementBindDate
 OCI_Bind* OCI_API OCI_StatementBindDateArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Date    ** data,
     OCI_UInt32     nbelem
 )
@@ -5979,7 +5979,7 @@ OCI_Bind* OCI_API OCI_StatementBindDateArray
 OCI_Bind* OCI_API OCI_StatementBindTimestamp
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Timestamp* data
 )
 {
@@ -5989,7 +5989,7 @@ OCI_Bind* OCI_API OCI_StatementBindTimestamp
 OCI_Bind* OCI_API OCI_StatementBindTimestampArray
 (
     OCI_Statement   * stmt,
-    const otext     * name,
+    const OCI_Char     * name,
     OCI_Timestamp  ** data,
     OCI_TimestampType type,
     OCI_UInt32        nbelem
@@ -6001,7 +6001,7 @@ OCI_Bind* OCI_API OCI_StatementBindTimestampArray
 OCI_Bind* OCI_API OCI_StatementBindInterval
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Interval * data
 )
 {
@@ -6011,7 +6011,7 @@ OCI_Bind* OCI_API OCI_StatementBindInterval
 OCI_Bind* OCI_API OCI_StatementBindIntervalArray
 (
     OCI_Statement  * stmt,
-    const otext    * name,
+    const OCI_Char    * name,
     OCI_Interval  ** data,
     OCI_IntervalType type,
     OCI_UInt32       nbelem
@@ -6023,7 +6023,7 @@ OCI_Bind* OCI_API OCI_StatementBindIntervalArray
 OCI_Bind* OCI_API OCI_StatementBindObject
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Object   * data
 )
 {
@@ -6033,7 +6033,7 @@ OCI_Bind* OCI_API OCI_StatementBindObject
 OCI_Bind* OCI_API OCI_StatementBindObjectArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Object  ** data,
     OCI_TypeInfo * typinf,
     OCI_UInt32     nbelem
@@ -6045,7 +6045,7 @@ OCI_Bind* OCI_API OCI_StatementBindObjectArray
 OCI_Bind* OCI_API OCI_StatementBindVector
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Vector   * data
 )
 {
@@ -6055,7 +6055,7 @@ OCI_Bind* OCI_API OCI_StatementBindVector
 OCI_Bind* OCI_API OCI_StatementBindVectorArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Vector  ** data,
     OCI_UInt32     nbelem
 )
@@ -6066,7 +6066,7 @@ OCI_Bind* OCI_API OCI_StatementBindVectorArray
 OCI_Bind* OCI_API OCI_StatementBindLob
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Lob      * data
 )
 {
@@ -6076,7 +6076,7 @@ OCI_Bind* OCI_API OCI_StatementBindLob
 OCI_Bind* OCI_API OCI_StatementBindJson
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Json     * data
 )
 {
@@ -6086,7 +6086,7 @@ OCI_Bind* OCI_API OCI_StatementBindJson
 OCI_Bind* OCI_API OCI_StatementBindJsonArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Json    ** data,
     OCI_UInt32     nbelem
 )
@@ -6097,7 +6097,7 @@ OCI_Bind* OCI_API OCI_StatementBindJsonArray
 OCI_Bind* OCI_API OCI_StatementBindLobArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Lob     ** data,
     OCI_LobType    type,
     OCI_UInt32     nbelem
@@ -6109,7 +6109,7 @@ OCI_Bind* OCI_API OCI_StatementBindLobArray
 OCI_Bind* OCI_API OCI_StatementBindFile
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_File     * data
 )
 {
@@ -6119,7 +6119,7 @@ OCI_Bind* OCI_API OCI_StatementBindFile
 OCI_Bind* OCI_API OCI_StatementBindFileArray
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_File    ** data,
     OCI_FileType   type,
     OCI_UInt32     nbelem
@@ -6131,7 +6131,7 @@ OCI_Bind* OCI_API OCI_StatementBindFileArray
 OCI_Bind* OCI_API OCI_StatementBindReference
 (
     OCI_Statement * stmt,
-    const otext   * name,
+    const OCI_Char   * name,
     OCI_Reference * data
 )
 {
@@ -6141,7 +6141,7 @@ OCI_Bind* OCI_API OCI_StatementBindReference
 OCI_Bind* OCI_API OCI_StatementBindReferenceArray
 (
     OCI_Statement  * stmt,
-    const otext    * name,
+    const OCI_Char    * name,
     OCI_Reference ** data,
     OCI_TypeInfo   * typinf,
     OCI_UInt32       nbelem
@@ -6153,7 +6153,7 @@ OCI_Bind* OCI_API OCI_StatementBindReferenceArray
 OCI_Bind* OCI_API OCI_StatementBindCollection
 (
     OCI_Statement  * stmt,
-    const otext    * name,
+    const OCI_Char    * name,
     OCI_Collection * data
 )
 {
@@ -6163,7 +6163,7 @@ OCI_Bind* OCI_API OCI_StatementBindCollection
 OCI_Bind* OCI_API OCI_StatementBindCollectionArray
 (
     OCI_Statement   * stmt,
-    const otext     * name,
+    const OCI_Char     * name,
     OCI_Collection ** data,
     OCI_TypeInfo    * typinf,
     OCI_UInt32        nbelem
@@ -6175,7 +6175,7 @@ OCI_Bind* OCI_API OCI_StatementBindCollectionArray
 OCI_Bind* OCI_API OCI_StatementBindCursor
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Statement* data
 )
 {
@@ -6185,7 +6185,7 @@ OCI_Bind* OCI_API OCI_StatementBindCursor
 OCI_Bind* OCI_API OCI_StatementBindLong
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_Long     * data,
     OCI_UInt32     size
 )
@@ -6196,7 +6196,7 @@ OCI_Bind* OCI_API OCI_StatementBindLong
 OCI_Boolean OCI_API OCI_StatementRegisterNumber
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterNumber, stmt, name);
@@ -6205,7 +6205,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterNumber
 OCI_Boolean OCI_API OCI_StatementRegisterInt16
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterInt16, stmt, name);
@@ -6214,7 +6214,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterInt16
 OCI_Boolean OCI_API OCI_StatementRegisterUInt16
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterUInt16, stmt, name);
@@ -6223,7 +6223,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterUInt16
 OCI_Boolean OCI_API OCI_StatementRegisterInt32
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterInt32, stmt, name);
@@ -6232,7 +6232,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterInt32
 OCI_Boolean OCI_API OCI_StatementRegisterUInt32
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterUInt32, stmt, name);
@@ -6241,7 +6241,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterUInt32
 OCI_Boolean OCI_API OCI_StatementRegisterInt64
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterInt64, stmt, name);
@@ -6250,7 +6250,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterInt64
 OCI_Boolean OCI_API OCI_StatementRegisterUInt64
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterUInt64, stmt, name);
@@ -6259,7 +6259,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterUInt64
 OCI_Boolean OCI_API OCI_StatementRegisterString
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_UInt32     len
 )
 {
@@ -6269,7 +6269,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterString
 OCI_Boolean OCI_API OCI_StatementRegisterBoolean
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterBoolean, stmt, name);
@@ -6278,7 +6278,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterBoolean
 OCI_Boolean OCI_API OCI_StatementRegisterRaw
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_UInt32     len
 )
 {
@@ -6288,7 +6288,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterRaw
 OCI_Boolean OCI_API OCI_StatementRegisterDouble
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterDouble, stmt, name);
@@ -6297,7 +6297,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterDouble
 OCI_Boolean OCI_API OCI_StatementRegisterFloat
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterFloat, stmt, name);
@@ -6306,7 +6306,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterFloat
 OCI_Boolean OCI_API OCI_StatementRegisterDate
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterDate, stmt, name);
@@ -6315,7 +6315,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterDate
 OCI_Boolean OCI_API OCI_StatementRegisterTimestamp
 (
     OCI_Statement   * stmt,
-    const otext     * name,
+    const OCI_Char     * name,
     OCI_TimestampType type
 )
 {
@@ -6325,7 +6325,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterTimestamp
 OCI_Boolean OCI_API OCI_StatementRegisterInterval
 (
     OCI_Statement  * stmt,
-    const otext    * name,
+    const OCI_Char    * name,
     OCI_IntervalType type
 )
 {
@@ -6335,7 +6335,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterInterval
 OCI_Boolean OCI_API OCI_StatementRegisterObject
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_TypeInfo * typinf
 )
 {
@@ -6345,7 +6345,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterObject
 OCI_Boolean OCI_API OCI_StatementRegisterLob
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_LobType    type
 )
 {
@@ -6355,7 +6355,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterLob
 OCI_Boolean OCI_API OCI_StatementRegisterFile
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_FileType   type
 )
 {
@@ -6365,7 +6365,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterFile
 OCI_Boolean OCI_API OCI_StatementRegisterReference
 (
     OCI_Statement* stmt,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_TypeInfo * typinf
 )
 {
@@ -6375,7 +6375,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterReference
 OCI_Boolean OCI_API OCI_StatementRegisterVector
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterVector, stmt, name);
@@ -6384,7 +6384,7 @@ OCI_Boolean OCI_API OCI_StatementRegisterVector
 OCI_Boolean OCI_API OCI_StatementRegisterJson
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementRegisterJson, stmt, name);
@@ -6542,7 +6542,7 @@ OCI_Connection* OCI_API OCI_StatementGetConnection
     CALL_IMPL(OcilibStatementGetConnection, stmt);
 }
 
-const otext* OCI_API OCI_StatementGetSql
+const OCI_Char* OCI_API OCI_StatementGetSql
 (
     OCI_Statement* stmt
 )
@@ -6550,7 +6550,7 @@ const otext* OCI_API OCI_StatementGetSql
     CALL_IMPL(OcilibStatementGetSql, stmt);
 }
 
-const otext* OCI_API OCI_StatementGetSqlIdentifier
+const OCI_Char* OCI_API OCI_StatementGetSqlIdentifier
 (
     OCI_Statement* stmt
 )
@@ -6594,7 +6594,7 @@ OCI_Bind* OCI_API OCI_StatementGetBind
 OCI_Bind* OCI_API OCI_StatementGetBindByName
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementGetBindByName, stmt, name);
@@ -6603,7 +6603,7 @@ OCI_Bind* OCI_API OCI_StatementGetBindByName
 OCI_Int32 OCI_API OCI_StatementGetBindIndex
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     CALL_IMPL(OcilibStatementGetBindIndex, stmt, name);
@@ -6617,7 +6617,7 @@ OCI_SQLCommand OCI_API OCI_StatementGetSqlCommand
     CALL_IMPL(OcilibStatementGetSqlCommand, stmt);
 }
 
-const otext* OCI_API OCI_StatementGetSqlVerb
+const OCI_Char* OCI_API OCI_StatementGetSqlVerb
 (
     OCI_Statement* stmt
 )
@@ -6629,7 +6629,7 @@ OCI_Boolean OCI_API OCI_StatementGetParseBindNames
 (
     OCI_Statement* stmt,
     OCI_UInt32   * count,
-    const otext*** names
+    const OCI_Char*** names
 )
 {
     CALL_IMPL(OcilibStatementGetParseBindNames, stmt, count, names);
@@ -6658,9 +6658,9 @@ OCI_UInt32 OCI_API OCI_StatementGetBatchErrorCount
 OCI_Subscription* OCI_API OCI_SubscriptionCreate
 (
     OCI_Connection     * con,
-    const otext        * name,
+    const OCI_Char        * name,
     OCI_SubscriptionType type,
-    POCI_NOTIFY          handler,
+    OCI_NotifyHandler          handler,
     OCI_SubscriptionMode mode,
     OCI_UInt32           timeout
 )
@@ -6685,7 +6685,7 @@ OCI_Boolean OCI_API OCI_SubscriptionAddStatement
     CALL_IMPL(OcilibSubscriptionAddStatement, sub, stmt);
 }
 
-const otext* OCI_API OCI_SubscriptionGetName
+const OCI_Char* OCI_API OCI_SubscriptionGetName
 (
     OCI_Subscription* sub
 )
@@ -6792,7 +6792,7 @@ OCI_Boolean OCI_API OCI_TimestampConstruct
     OCI_Int32      min,
     OCI_Int32      sec,
     OCI_Int32      fsec,
-    const otext  * time_zone
+    const OCI_Char  * time_zone
 )
 {
     CALL_IMPL(OcilibTimestampConstruct, tmsp, year, month, day, hour, min, sec,fsec, time_zone);
@@ -6810,8 +6810,8 @@ OCI_Boolean OCI_API OCI_TimestampConvert
 OCI_Boolean OCI_API OCI_TimestampFromText
 (
     OCI_Timestamp* tmsp,
-    const otext  * str,
-    const otext  * fmt
+    const OCI_Char  * str,
+    const OCI_Char  * fmt
 )
 {
     CALL_IMPL(OcilibTimestampFromString, tmsp, str, fmt);
@@ -6820,9 +6820,9 @@ OCI_Boolean OCI_API OCI_TimestampFromText
 OCI_Boolean OCI_API OCI_TimestampToText
 (
     OCI_Timestamp* tmsp,
-    const otext  * fmt,
+    const OCI_Char  * fmt,
     OCI_Int32      size,
-    otext        * str,
+    OCI_Char        * str,
     OCI_Int32      precision
 )
 {
@@ -6871,7 +6871,7 @@ OCI_Boolean OCI_API OCI_TimestampGetTimeZoneName
 (
     OCI_Timestamp* tmsp,
     OCI_Int32      size,
-    otext        * str
+    OCI_Char        * str
 )
 {
     CALL_IMPL(OcilibTimestampGetTimeZoneName, tmsp, size, str);
@@ -7029,7 +7029,7 @@ OCI_UInt32 OCI_API OCI_TransactionGetTimeout
 OCI_TypeInfo* OCI_API OCI_TypeInfoGet
 (
     OCI_Connection * con,
-    const otext    * name,
+    const OCI_Char    * name,
     OCI_TypeInfoType type
 )
 {
@@ -7077,7 +7077,7 @@ OCI_Column* OCI_API OCI_TypeInfoGetColumn
     CALL_IMPL(OcilibTypeInfoGetColumn, typinf, index);
 }
 
-const otext* OCI_API OCI_TypeInfoGetName
+const OCI_Char* OCI_API OCI_TypeInfoGetName
 (
     OCI_TypeInfo* typinf
 )
@@ -7132,8 +7132,8 @@ OCI_Connection* OCI_API OCI_SodaDatabaseGetConnection
 OCI_SodaCollection* OCI_API OCI_SodaDatabaseCreateCollection
 (
     OCI_SodaDatabase * sdb,
-    const otext      * name,
-    const otext      * metadata
+    const OCI_Char      * name,
+    const OCI_Char      * metadata
 )
 {
     CALL_IMPL(OcilibSodaDatabaseCreateCollection, sdb, name, metadata);
@@ -7142,7 +7142,7 @@ OCI_SodaCollection* OCI_API OCI_SodaDatabaseCreateCollection
 OCI_SodaCollection* OCI_API OCI_SodaDatabaseOpenCollection
 (
     OCI_SodaDatabase * sdb,
-    const otext      * name
+    const OCI_Char      * name
 )
 {
     CALL_IMPL(OcilibSodaDatabaseOpenCollection, sdb, name);
@@ -7151,7 +7151,7 @@ OCI_SodaCollection* OCI_API OCI_SodaDatabaseOpenCollection
 OCI_SodaCollectionCursor* OCI_API OCI_SodaDatabaseGetCollections
 (
     OCI_SodaDatabase * sdb,
-    const otext      * startName
+    const OCI_Char      * startName
 )
 {
     CALL_IMPL(OcilibSodaDatabaseGetCollections, sdb, startName);
@@ -7161,7 +7161,7 @@ OCI_SodaCollectionCursor* OCI_API OCI_SodaDatabaseGetCollections
  * OCI_SodaDatabaseGetCollectionNames
  * --------------------------------------------------------------------------------------------- */
 
-otext** OCI_API OCI_SodaDatabaseGetCollectionNames
+OCI_Char** OCI_API OCI_SodaDatabaseGetCollectionNames
 (
     OCI_SodaDatabase *sdb,
     OCI_UInt32       *count
@@ -7177,7 +7177,7 @@ otext** OCI_API OCI_SodaDatabaseGetCollectionNames
 OCI_Boolean OCI_API OCI_SodaDatabaseFreeCollectionNames
 (
     OCI_SodaDatabase *sdb,
-    otext           **names,
+    OCI_Char           **names,
     OCI_UInt32        count
 )
 {
@@ -7187,9 +7187,9 @@ OCI_Boolean OCI_API OCI_SodaDatabaseFreeCollectionNames
 OCI_SodaDocument* OCI_API OCI_SodaDocumentCreateFromText
 (
     OCI_SodaDatabase * sdb,
-    const otext      * content,
+    const OCI_Char      * content,
     OCI_UInt32         contentSize,
-    const otext      * key
+    const OCI_Char      * key
 )
 {
     CALL_IMPL(OcilibSodaDocumentCreateFromText, sdb, content, contentSize, key);
@@ -7199,7 +7199,7 @@ OCI_SodaDocument* OCI_API OCI_SodaDocumentCreateFromJson
 (
     OCI_SodaDatabase * sdb,
     OCI_Json         * json,
-    const otext      * key
+    const OCI_Char      * key
 )
 {
     CALL_IMPL(OcilibSodaDocumentCreateFromJson, sdb, json, key);
@@ -7213,7 +7213,7 @@ OCI_Boolean OCI_API OCI_SodaDocumentFree
     CALL_IMPL(OcilibSodaDocumentFree, doc);
 }
 
-const otext* OCI_API OCI_SodaCollectionGetName
+const OCI_Char* OCI_API OCI_SodaCollectionGetName
 (
     OCI_SodaCollection* coll
 )
@@ -7221,7 +7221,7 @@ const otext* OCI_API OCI_SodaCollectionGetName
     CALL_IMPL(OcilibSodaCollectionGetName, coll);
 }
 
-const otext* OCI_API OCI_SodaCollectionGetMetadata
+const OCI_Char* OCI_API OCI_SodaCollectionGetMetadata
 (
     OCI_SodaCollection* coll
 )
@@ -7269,7 +7269,7 @@ OCI_Boolean OCI_API OCI_SodaCollectionFree
     CALL_IMPL(OcilibSodaCollectionFree, coll);
 }
 
-const otext* OCI_API OCI_SodaDocumentGetKey
+const OCI_Char* OCI_API OCI_SodaDocumentGetKey
 (
     OCI_SodaDocument* doc
 )
@@ -7277,7 +7277,7 @@ const otext* OCI_API OCI_SodaDocumentGetKey
     CALL_IMPL(OcilibSodaDocumentGetKey, doc);
 }
 
-const otext* OCI_API OCI_SodaDocumentGetVersion
+const OCI_Char* OCI_API OCI_SodaDocumentGetVersion
 (
     OCI_SodaDocument* doc
 )
@@ -7285,7 +7285,7 @@ const otext* OCI_API OCI_SodaDocumentGetVersion
     CALL_IMPL(OcilibSodaDocumentGetVersion, doc);
 }
 
-const otext* OCI_API OCI_SodaDocumentGetCreatedOn
+const OCI_Char* OCI_API OCI_SodaDocumentGetCreatedOn
 (
     OCI_SodaDocument* doc
 )
@@ -7293,7 +7293,7 @@ const otext* OCI_API OCI_SodaDocumentGetCreatedOn
     CALL_IMPL(OcilibSodaDocumentGetCreatedOn, doc);
 }
 
-const otext* OCI_API OCI_SodaDocumentGetLastModified
+const OCI_Char* OCI_API OCI_SodaDocumentGetLastModified
 (
     OCI_SodaDocument* doc
 )
@@ -7301,7 +7301,7 @@ const otext* OCI_API OCI_SodaDocumentGetLastModified
     CALL_IMPL(OcilibSodaDocumentGetLastModified, doc);
 }
 
-const otext* OCI_API OCI_SodaDocumentGetMediaType
+const OCI_Char* OCI_API OCI_SodaDocumentGetMediaType
 (
     OCI_SodaDocument* doc
 )
@@ -7317,7 +7317,7 @@ OCI_Boolean OCI_API OCI_SodaDocumentGetIsJson
     CALL_IMPL(OcilibSodaDocumentGetIsJson, doc);
 }
 
-const otext* OCI_API OCI_SodaDocumentGetText
+const OCI_Char* OCI_API OCI_SodaDocumentGetText
 (
     OCI_SodaDocument* doc
 )
@@ -7352,7 +7352,7 @@ OCI_Boolean OCI_API OCI_SodaOptionsFree
 OCI_Boolean OCI_API OCI_SodaOptionsSetKey
 (
     OCI_SodaOptions * options,
-    const otext     * key
+    const OCI_Char     * key
 )
 {
     CALL_IMPL(OcilibSodaOptionsSetKey, options, key);
@@ -7361,7 +7361,7 @@ OCI_Boolean OCI_API OCI_SodaOptionsSetKey
 OCI_Boolean OCI_API OCI_SodaOptionsSetKeys
 (
     OCI_SodaOptions * options,
-    const otext    ** keys,
+    const OCI_Char    ** keys,
     OCI_UInt32        count
 )
 {
@@ -7371,7 +7371,7 @@ OCI_Boolean OCI_API OCI_SodaOptionsSetKeys
 OCI_Boolean OCI_API OCI_SodaOptionsSetVersion
 (
     OCI_SodaOptions * options,
-    const otext     * version
+    const OCI_Char     * version
 )
 {
     CALL_IMPL(OcilibSodaOptionsSetVersion, options, version);
@@ -7380,7 +7380,7 @@ OCI_Boolean OCI_API OCI_SodaOptionsSetVersion
 OCI_Boolean OCI_API OCI_SodaOptionsSetFilter
 (
     OCI_SodaOptions * options,
-    const otext     * filterSpec
+    const OCI_Char     * filterSpec
 )
 {
     CALL_IMPL(OcilibSodaOptionsSetFilter, options, filterSpec);
@@ -7416,7 +7416,7 @@ OCI_Boolean OCI_API OCI_SodaOptionsSetFetchArraySize
 OCI_Boolean OCI_API OCI_SodaOptionsSetHint
 (
     OCI_SodaOptions * options,
-    const otext     * hint
+    const OCI_Char     * hint
 )
 {
     CALL_IMPL(OcilibSodaOptionsSetHint, options, hint);
@@ -7493,7 +7493,7 @@ OCI_SodaDocument* OCI_API OCI_SodaCollectionFindOne
 OCI_SodaDocument* OCI_API OCI_SodaCollectionFindOneByKey
 (
     OCI_SodaCollection * coll,
-    const otext        * key
+    const OCI_Char        * key
 )
 {
     CALL_IMPL(OcilibSodaCollectionFindOneByKey, coll, key);
@@ -7511,7 +7511,7 @@ OCI_UInt64 OCI_API OCI_SodaCollectionDocumentCount
 OCI_UInt64 OCI_API OCI_SodaCollectionDocumentCountWithFilter
 (
     OCI_SodaCollection * coll,
-    const otext        * filterSpec
+    const OCI_Char        * filterSpec
 )
 {
     CALL_IMPL(OcilibSodaCollectionDocumentCountWithFilter, coll, filterSpec);
@@ -7531,7 +7531,7 @@ OCI_Boolean OCI_API OCI_SodaCollectionReplaceOne
 OCI_Boolean OCI_API OCI_SodaCollectionReplaceOneByKey
 (
     OCI_SodaCollection * coll,
-    const otext        * key,
+    const OCI_Char        * key,
     OCI_SodaDocument   * doc,
     OCI_Boolean          refresh
 )
@@ -7552,7 +7552,7 @@ OCI_Boolean OCI_API OCI_SodaCollectionRemove
 OCI_Boolean OCI_API OCI_SodaCollectionRemoveOneByKey
 (
     OCI_SodaCollection * coll,
-    const otext        * key
+    const OCI_Char        * key
 )
 {
     CALL_IMPL(OcilibSodaCollectionRemoveOneByKey, coll, key);
@@ -7572,7 +7572,7 @@ OCI_Boolean OCI_API OCI_SodaCollectionInsertMany
 OCI_Boolean OCI_API OCI_SodaCollectionCreateIndex
 (
     OCI_SodaCollection *coll,
-    const otext        *indexSpec
+    const OCI_Char        *indexSpec
 )
 {
     CALL_IMPL(OcilibSodaCollectionCreateIndex, coll, indexSpec);
@@ -7581,7 +7581,7 @@ OCI_Boolean OCI_API OCI_SodaCollectionCreateIndex
 OCI_Boolean OCI_API OCI_SodaCollectionDropIndex
 (
     OCI_SodaCollection *coll,
-    const otext        *name
+    const OCI_Char        *name
 )
 {
     CALL_IMPL(OcilibSodaCollectionDropIndex, coll, name);
@@ -7599,7 +7599,7 @@ OCI_SodaDocument* OCI_API OCI_SodaCollectionGetDataGuide
  * OCI_SodaCollectionListIndexes
  * --------------------------------------------------------------------------------------------- */
 
-otext** OCI_API OCI_SodaCollectionListIndexes
+OCI_Char** OCI_API OCI_SodaCollectionListIndexes
 (
     OCI_SodaCollection *coll,
     OCI_UInt32         *count
@@ -7615,7 +7615,7 @@ otext** OCI_API OCI_SodaCollectionListIndexes
 OCI_Boolean OCI_API OCI_SodaCollectionFreeIndexNames
 (
     OCI_SodaCollection *coll,
-    otext             **names,
+    OCI_Char             **names,
     OCI_UInt32          count
 )
 {
@@ -7690,7 +7690,7 @@ OCI_Boolean OCI_API OCI_JsonValidate
 OCI_Boolean OCI_API OCI_JsonLoadText
 (
     OCI_Json          *json,
-    const otext       *json_text,
+    const OCI_Char       *json_text,
     OCI_UInt32         length,
     OCI_JsonValidation validation,
     OCI_JsonEncoding   encoding
@@ -7712,7 +7712,7 @@ OCI_Boolean OCI_API OCI_JsonLoadBinary
 OCI_Boolean OCI_API OCI_JsonToText
 (
     OCI_Json     *json,
-    otext        *buffer,
+    OCI_Char        *buffer,
     OCI_UInt32   *length,
     OCI_JsonPrint print
 )
@@ -7785,7 +7785,7 @@ OCI_JsonNode * OCI_API OCI_JsonNodeCreate
 OCI_JsonNode * OCI_API OCI_JsonNodeCreateString
 (
     OCI_Json    *json,
-    const otext *value,
+    const OCI_Char *value,
     OCI_UInt32   length
 )
 {
@@ -7903,7 +7903,7 @@ OCI_UInt32 OCI_API OCI_JsonNodeGetFieldCount
     CALL_IMPL(OcilibJsonNodeGetFieldCount, node);
 }
 
-const otext * OCI_API OCI_JsonNodeGetFieldName
+const OCI_Char * OCI_API OCI_JsonNodeGetFieldName
 (
     OCI_JsonNode *node,
     OCI_UInt32    index
@@ -7915,7 +7915,7 @@ const otext * OCI_API OCI_JsonNodeGetFieldName
 OCI_JsonNode * OCI_API OCI_JsonNodeGetFieldByName
 (
     OCI_JsonNode *node,
-    const otext  *name
+    const OCI_Char  *name
 )
 {
     CALL_IMPL(OcilibJsonNodeGetFieldByName, node, name);
@@ -7947,7 +7947,7 @@ OCI_JsonNode * OCI_API OCI_JsonNodeGetItem
     CALL_IMPL(OcilibJsonNodeGetItem, node, index);
 }
 
-const otext * OCI_API OCI_JsonNodeGetString
+const OCI_Char * OCI_API OCI_JsonNodeGetString
 (
     OCI_JsonNode *node,
     OCI_UInt32   *length
@@ -8008,7 +8008,7 @@ OCI_Interval * OCI_API OCI_JsonNodeGetInterval
 OCI_Boolean OCI_API OCI_JsonNodeSetString
 (
     OCI_JsonNode *node,
-    const otext  *value,
+    const OCI_Char  *value,
     OCI_UInt32    length
 )
 {
@@ -8081,7 +8081,7 @@ OCI_Boolean OCI_API OCI_JsonNodeSetInterval
 OCI_Boolean OCI_API OCI_JsonNodeSetField
 (
     OCI_JsonNode *obj,
-    const otext  *name,
+    const OCI_Char  *name,
     OCI_JsonNode *value
 )
 {
@@ -8129,7 +8129,7 @@ OCI_Boolean OCI_API OCI_JsonNodeRemoveItem
 OCI_Boolean OCI_API OCI_JsonNodeHasField
 (
     OCI_JsonNode *node,
-    const otext  *name
+    const OCI_Char  *name
 )
 {
     CALL_IMPL(OcilibJsonNodeHasField, node, name);
@@ -8148,8 +8148,8 @@ OCI_UInt32 OCI_API OCI_JsonNodeRemoveItems
 OCI_Boolean OCI_API OCI_JsonNodeRenameField
 (
     OCI_JsonNode * node,
-    const otext  * old_name,
-    const otext  * new_name
+    const OCI_Char  * old_name,
+    const OCI_Char  * new_name
 )
 {
     CALL_IMPL(OcilibJsonNodeRenameField, node, old_name, new_name);
@@ -8184,7 +8184,7 @@ OCI_Boolean OCI_API OCI_JsonNodeAssign
 OCI_Boolean OCI_API OCI_JsonNodeRemoveField
 (
     OCI_JsonNode *node,
-    const otext  *name
+    const OCI_Char  *name
 )
 {
     CALL_IMPL(OcilibJsonNodeRemoveField, node, name);
@@ -8209,7 +8209,7 @@ OCI_JsonNode * OCI_API OCI_JsonNodeGetParent
 OCI_JsonNode * OCI_API OCI_JsonNodeGetByPath
 (
     OCI_JsonNode *node,
-    const otext  *path
+    const OCI_Char  *path
 )
 {
     CALL_IMPL(OcilibJsonNodeGetByPath, node, path);

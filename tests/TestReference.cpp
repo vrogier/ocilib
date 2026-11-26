@@ -5,14 +5,14 @@ using namespace ocilib;
 
 static void IniTestRef()
 {
-    ExecDML(OTEXT("create type vendor_t as object(code  number, name  varchar2(30))"));
-    ExecDML(OTEXT("create table vendors of vendor_t"));
-    ExecDML(OTEXT("insert into vendors values (vendor_t(1, 'John Doe'))"));
+    ExecDML(OCI_TEXT("create type vendor_t as object(code  number, name  varchar2(30))"));
+    ExecDML(OCI_TEXT("create table vendors of vendor_t"));
+    ExecDML(OCI_TEXT("insert into vendors values (vendor_t(1, 'John Doe'))"));
 }
 
 static void CleanupTestRef()
 {
-    ExecDML(OTEXT("drop table vendors"));
+    ExecDML(OCI_TEXT("drop table vendors"));
 }
 namespace TestCApi
 {
@@ -25,7 +25,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
         ASSERT_TRUE(nullptr != ref);
@@ -45,7 +45,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto refs = OCI_ReferenceArrayCreate(tif, ARRAY_SIZE);
         ASSERT_TRUE(nullptr != refs);
 
@@ -70,10 +70,10 @@ namespace TestCApi
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref2 = OCI_ReferenceCreate(tif);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -97,10 +97,10 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
-        ASSERT_EQ(OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE), OCI_ReferenceGetTypeInfo((ref)));
+        ASSERT_EQ(OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE), OCI_ReferenceGetTypeInfo((ref)));
         ASSERT_TRUE(OCI_ReferenceFree(ref));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
@@ -118,7 +118,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -142,7 +142,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
         ASSERT_TRUE(nullptr != ref);
@@ -163,7 +163,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
         ASSERT_TRUE(nullptr != ref);
@@ -186,7 +186,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -211,7 +211,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -219,7 +219,7 @@ namespace TestCApi
             const auto ref = OCI_ResultsetGetReference(rslt, 0);
             const auto length = OCI_ReferenceGetHexSize(ref);
             ASSERT_TRUE(length > 0);
-            otext buffer[128] = {};
+            OCI_Char buffer[128] = {};
             OCI_ReferenceToText(ref, length, buffer);
             String value = buffer;
             ASSERT_EQ(length, value.size());
@@ -239,11 +239,11 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
         const auto length = OCI_ReferenceGetHexSize(ref);
         ASSERT_TRUE(length == 0);
-        otext buffer[128] = {};
+        OCI_Char buffer[128] = {};
         OCI_ReferenceToText(ref, length, buffer);
         String value = buffer;
         ASSERT_EQ(length, value.size());
@@ -265,7 +265,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -292,7 +292,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -317,7 +317,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -326,8 +326,8 @@ namespace TestCApi
             ASSERT_TRUE(nullptr != ref);
 
             const auto stmt2 = OCI_StatementCreate(conn);
-            ASSERT_TRUE(OCI_StatementPrepare(stmt2, OTEXT("select count(*) from vendors v where ref(v) = :ref")));
-            ASSERT_NE(nullptr, OCI_StatementBindReference(stmt2, OTEXT(":ref"), ref));
+            ASSERT_TRUE(OCI_StatementPrepare(stmt2, OCI_TEXT("select count(*) from vendors v where ref(v) = :ref")));
+            ASSERT_NE(nullptr, OCI_StatementBindReference(stmt2, OCI_TEXT(":ref"), ref));
             ASSERT_TRUE(OCI_StatementExecutePrepared(stmt2));
             const auto rslt2 = OCI_StatementGetResultset(stmt2);
             ASSERT_TRUE(OCI_ResultsetFetchNext(rslt2));
@@ -350,11 +350,11 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_ref_register"));
-        OCI_StatementExecute(stmt, OTEXT("create table test_ref_register of vendor_t"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_ref_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("create table test_ref_register of vendor_t"));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into test_ref_register v values (vendor_t(1, 'Earth')) returning ref(v) into :1")));
-        ASSERT_TRUE(OCI_StatementRegisterReference(stmt, OTEXT(":1"), OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE)));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into test_ref_register v values (vendor_t(1, 'Earth')) returning ref(v) into :1")));
+        ASSERT_TRUE(OCI_StatementRegisterReference(stmt, OCI_TEXT(":1"), OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE)));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
@@ -365,10 +365,10 @@ namespace TestCApi
         const auto obj = OCI_ReferenceGetObject(ref);
         ASSERT_TRUE(nullptr != obj);
 
-        ASSERT_EQ(1, OCI_ObjectGetInt32(obj, OTEXT("code")));
-        ASSERT_EQ(String(OTEXT("Earth")), String(OCI_ObjectGetString(obj, OTEXT("name"))));
+        ASSERT_EQ(1, OCI_ObjectGetInt32(obj, OCI_TEXT("code")));
+        ASSERT_EQ(String(OCI_TEXT("Earth")), String(OCI_ObjectGetString(obj, OCI_TEXT("name"))));
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_ref_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_ref_register"));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -387,7 +387,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("select ref(v) from vendors v"));
+        OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
         const auto rslt = OCI_StatementGetResultset(stmt);
 
         while (OCI_ResultsetFetchNext(rslt))
@@ -414,7 +414,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        const auto tif = OCI_TypeInfoGet(conn, OTEXT("vendor_t"), OCI_TIF_TYPE);
+        const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
         ASSERT_TRUE(OCI_ReferenceIsNull(ref));

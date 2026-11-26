@@ -45,8 +45,8 @@ everything else. The magic is that **bind placeholders work both ways** inside P
 ```c
 OCI_Int32 res = 0;
 
-OCI_StatementPrepare(st, OTEXT("begin :res := trunc(sysdate+1) - trunc(sysdate-1); end;"));
-OCI_StatementBindInt32(st, OTEXT(":res"), &res);       /* assignment target → OUT automatically */
+OCI_StatementPrepare(st, OCI_TEXT("begin :res := trunc(sysdate+1) - trunc(sysdate-1); end;"));
+OCI_StatementBindInt32(st, OCI_TEXT(":res"), &res);       /* assignment target → OUT automatically */
 OCI_StatementExecutePrepared(st);
 
 printf("res = %d\n", res);                   /* 2 — written by the block */
@@ -67,9 +67,9 @@ during execute. Placeholders used as values act as IN.
 :::sample
 ```c
 int days = 30, result = 0;
-OCI_StatementPrepare(st, OTEXT("begin :out := :days * 2; end;"));
-OCI_StatementBindInt32(st, OTEXT(":days"), &days);      /* IN  */
-OCI_StatementBindInt32(st, OTEXT(":out"),  &result);    /* OUT — filled after Execute */
+OCI_StatementPrepare(st, OCI_TEXT("begin :out := :days * 2; end;"));
+OCI_StatementBindInt32(st, OCI_TEXT(":days"), &days);      /* IN  */
+OCI_StatementBindInt32(st, OCI_TEXT(":out"),  &result);    /* OUT — filled after Execute */
 OCI_StatementExecutePrepared(st);
 ```
 

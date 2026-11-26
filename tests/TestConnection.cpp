@@ -36,7 +36,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, OTEXT("no_such_user_42"), PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(env, DBS, OCI_TEXT("no_such_user_42"), PWD, OCI_SESSION_DEFAULT);
 
         ASSERT_EQ(nullptr, conn);
 
@@ -87,7 +87,7 @@ namespace TestCApi
 
         std::thread thrd([&threadResult, stmt]()
             {
-                threadResult = OCI_StatementExecute(stmt, OTEXT("begin dbms_lock.sleep(10); end;"));
+                threadResult = OCI_StatementExecute(stmt, OCI_TEXT("begin dbms_lock.sleep(10); end;"));
             });
 
         Sleep(1000);
@@ -114,9 +114,9 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        const otext* module = OTEXT("CApiCovModule");
+        const OCI_Char* module = OCI_TEXT("CApiCovModule");
         ASSERT_TRUE(OCI_ConnectionSetTrace(con, OCI_TRC_MODULE, module));
-        const otext* value = OCI_ConnectionGetTrace(con, OCI_TRC_MODULE);
+        const OCI_Char* value = OCI_ConnectionGetTrace(con, OCI_TRC_MODULE);
         ASSERT_NE(nullptr, value);
         ASSERT_EQ(String(module), String(value));
 
@@ -168,11 +168,11 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("create table TestConnT (id int)")));
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("insert into TestConnT values (1)")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("create table TestConnT (id int)")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("insert into TestConnT values (1)")));
         ASSERT_TRUE(OCI_ConnectionRollback(con));
         ASSERT_TRUE(OCI_ConnectionCommit(con));
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("drop table TestConnT")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("drop table TestConnT")));
 
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
@@ -210,7 +210,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, con);
 
         ASSERT_TRUE(OCI_ConnectionEnableServerOutput(con, 32000, 5, 255));
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("begin dbms_output.put_line('hello'); end;")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("begin dbms_output.put_line('hello'); end;")));
         ASSERT_NE(nullptr, OCI_ConnectionGetServerOutput(con));
         ASSERT_TRUE(OCI_ConnectionDisableServerOutput(con));
 
@@ -261,7 +261,7 @@ namespace TestCApi
     struct TraceCase
     {
         OCI_TraceType type;
-        const otext*  value;
+        const OCI_Char*  value;
     };
 
     class TestConnectionTrace : public ::testing::TestWithParam<TraceCase>
@@ -293,11 +293,11 @@ namespace TestCApi
 
     INSTANTIATE_TEST_CASE_P(TraceTypes, TestConnectionTrace,
         ::testing::Values(
-            TraceCase{ OCI_TRC_IDENTITY,  OTEXT("identifier") },
-            TraceCase{ OCI_TRC_MODULE,    OTEXT("module") },
-            TraceCase{ OCI_TRC_ACTION,    OTEXT("action") },
-            TraceCase{ OCI_TRC_DETAIL,    OTEXT("info") },
-            TraceCase{ OCI_TRC_OPERATION, OTEXT("operation") }));
+            TraceCase{ OCI_TRC_IDENTITY,  OCI_TEXT("identifier") },
+            TraceCase{ OCI_TRC_MODULE,    OCI_TEXT("module") },
+            TraceCase{ OCI_TRC_ACTION,    OCI_TEXT("action") },
+            TraceCase{ OCI_TRC_DETAIL,    OCI_TEXT("info") },
+            TraceCase{ OCI_TRC_OPERATION, OCI_TEXT("operation") }));
 
     TEST(TestConnection, SetUserPasswordAtLogon_ChangesThenRestoresPassword)
     {
@@ -306,10 +306,10 @@ namespace TestCApi
 
         /* OcilibDatabaseSetUserPassword() performs an OCI_AUTH logon that
            changes the password (OCIPasswordChange) instead of OCISessionBegin */
-        ASSERT_TRUE(OCI_EnvironmentSetUserPassword(env, DBS, USR, PWD, OTEXT("OcilibCovPwd1")));
+        ASSERT_TRUE(OCI_EnvironmentSetUserPassword(env, DBS, USR, PWD, OCI_TEXT("OcilibCovPwd1")));
 
         /* restore the original password, logging on with the new one */
-        ASSERT_TRUE(OCI_EnvironmentSetUserPassword(env, DBS, USR, OTEXT("OcilibCovPwd1"), PWD));
+        ASSERT_TRUE(OCI_EnvironmentSetUserPassword(env, DBS, USR, OCI_TEXT("OcilibCovPwd1"), PWD));
     }
 
     TEST(TestConnection, SetPasswordWhileLogged_ChangesThenRestoresPassword)
@@ -321,7 +321,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, con);
 
         /* logged connection -> plain OCIPasswordChange */
-        ASSERT_TRUE(OCI_ConnectionSetPassword(con, OTEXT("OcilibCovPwd2")));
+        ASSERT_TRUE(OCI_ConnectionSetPassword(con, OCI_TEXT("OcilibCovPwd2")));
         ASSERT_TRUE(OCI_ConnectionSetPassword(con, PWD));
 
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -339,7 +339,7 @@ namespace TestCApi
         /* bufsize = 0 binds a NULL (unlimited buffer) and lnsize above the
            maximum gets clamped */
         ASSERT_TRUE(OCI_ConnectionEnableServerOutput(con, 0, 5, 40000));
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("begin dbms_output.put_line('hello'); end;")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("begin dbms_output.put_line('hello'); end;")));
         ASSERT_NE(nullptr, OCI_ConnectionGetServerOutput(con));
         ASSERT_TRUE(OCI_ConnectionDisableServerOutput(con));
 
@@ -369,7 +369,7 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        const auto sub = OCI_SubscriptionCreate(con, OTEXT("TestConnSub"), OCI_CNT_ALL, TestConnSubHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(con, OCI_TEXT("TestConnSub"), OCI_CNT_ALL, TestConnSubHandler, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         /* freeing the connection first detaches the subscription, which keeps
@@ -404,14 +404,14 @@ namespace TestCApi
         ASSERT_NE(nullptr, pool);
 
         /* tag a pooled session so the next get with the same tag finds it */
-        const auto con1 = OCI_PoolGetConnection(env, pool, OTEXT("covtag"));
+        const auto con1 = OCI_PoolGetConnection(env, pool, OCI_TEXT("covtag"));
         ASSERT_NE(nullptr, con1);
-        ASSERT_TRUE(OCI_ConnectionSetSessionTag(con1, OTEXT("covtag")));
+        ASSERT_TRUE(OCI_ConnectionSetSessionTag(con1, OCI_TEXT("covtag")));
         ASSERT_TRUE(OCI_ConnectionSetAutoCommit(con1, TRUE));
         ASSERT_TRUE(OCI_ConnectionFree(con1));
 
         /* session returned with a matching tag -> OcilibConnectionSetSessionTag */
-        const auto con2 = OCI_PoolGetConnection(env, pool, OTEXT("covtag"));
+        const auto con2 = OCI_PoolGetConnection(env, pool, OCI_TEXT("covtag"));
         ASSERT_NE(nullptr, con2);
         ASSERT_TRUE(OCI_ConnectionFree(con2));
 
@@ -495,7 +495,7 @@ namespace TestCApi
         {
             const auto stmt = OCI_StatementCreate(conn);
             EXPECT_NE(nullptr, stmt);
-            EXPECT_TRUE(OCI_StatementExecute(stmt, OTEXT("select 1 as v, 'x' as s from dual")));
+            EXPECT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select 1 as v, 'x' as s from dual")));
             const auto rs = OCI_StatementGetResultset(stmt);
             EXPECT_NE(nullptr, rs);
             EXPECT_TRUE(OCI_ResultsetFetchNext(rs));
@@ -613,12 +613,12 @@ namespace TestCApi
             { "ServerGetOutput", [] { return nullptr == OCI_ConnectionGetServerOutput(nullptr); } },
             { "SetAutoCommit", [] { return !OCI_ConnectionSetAutoCommit(nullptr, FALSE); } },
             { "SetDefaultLobPrefetchSize", [] { return !OCI_ConnectionSetDefaultLobPrefetchSize(nullptr, 1); } },
-            { "SetPassword", [] { return !OCI_ConnectionSetPassword(nullptr, OTEXT("x")); } },
-            { "SetSessionTag", [] { return !OCI_ConnectionSetSessionTag(nullptr, OTEXT("x")); } },
+            { "SetPassword", [] { return !OCI_ConnectionSetPassword(nullptr, OCI_TEXT("x")); } },
+            { "SetSessionTag", [] { return !OCI_ConnectionSetSessionTag(nullptr, OCI_TEXT("x")); } },
             { "SetStatementCacheSize", [] { return !OCI_ConnectionSetStatementCacheSize(nullptr, 1); } },
             { "SetTAFHandler", [] { return !OCI_ConnectionSetTAFHandler(nullptr, nullptr); } },
             { "SetTimeout", [] { return !OCI_ConnectionSetTimeout(nullptr, 1, 1); } },
-            { "SetTrace", [] { return !OCI_ConnectionSetTrace(nullptr, 1, OTEXT("x")); } },
+            { "SetTrace", [] { return !OCI_ConnectionSetTrace(nullptr, 1, OCI_TEXT("x")); } },
             { "SetTransaction", [] { return !OCI_ConnectionSetTransaction(nullptr, nullptr); } },
             { "StatementCreate", [] { return nullptr == OCI_StatementCreate(nullptr); } },
         }));

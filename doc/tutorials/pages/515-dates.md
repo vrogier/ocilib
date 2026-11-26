@@ -136,13 +136,13 @@ if (d.Check())
 OCI_Date *today = OCI_DateCreate(env);
 OCI_Date *hire  = OCI_DateCreate(env);
 OCI_DateSysDate(today);
-OCI_DateFromText(hire, OTEXT("2015-03-17"), OTEXT("YYYY-MM-DD"));
+OCI_DateFromText(hire, OCI_TEXT("2015-03-17"), OCI_TEXT("YYYY-MM-DD"));
 
 printf("tenure: %d days\n", OCI_DateDaysBetween(today, hire));
 printf("cmp   : %d\n",     OCI_DateCompare(today, hire));   /* >0 */
 
 OCI_DateAssign(hire, today);              /* copy                       */
-OCI_DateNextDay(hire, OTEXT("FRIDAY"));   /* next Friday                */
+OCI_DateNextDay(hire, OCI_TEXT("FRIDAY"));   /* next Friday                */
 OCI_DateLastDay(hire);                    /* month end                  */
 
 OCI_DateFree(hire);
@@ -167,12 +167,12 @@ hire.LastDay();                           /* month end                  */
 
 :::sample
 ```c
-otext buf[64];
+OCI_Char buf[64];
 struct tm tmv;
 time_t    t;
 
-OCI_DateFromText(d, OTEXT("2026-11-06 14:30"), OTEXT("YYYY-MM-DD HH24:MI"));
-OCI_DateToText  (d, OTEXT("DD-MON-YYYY"), sizeof(buf), buf);
+OCI_DateFromText(d, OCI_TEXT("2026-11-06 14:30"), OCI_TEXT("YYYY-MM-DD HH24:MI"));
+OCI_DateToText  (d, OCI_TEXT("DD-MON-YYYY"), sizeof(buf), buf);
 
 OCI_DateToCTime (d, &tmv, &t);            /* out: broken-down + epoch   */
 OCI_DateFromCTime(d, &tmv, t);            /* in: both forms             */
@@ -195,9 +195,9 @@ patterns.
 
 :::sample
 ```c
-OCI_StatementPrepare(st, OTEXT("update employees set hiredate = :d where empno = :e"));
-OCI_StatementBindDate (st, OTEXT(":d"), d);
-OCI_StatementBindInt32(st, OTEXT(":e"), &empno);
+OCI_StatementPrepare(st, OCI_TEXT("update employees set hiredate = :d where empno = :e"));
+OCI_StatementBindDate (st, OCI_TEXT(":d"), d);
+OCI_StatementBindInt32(st, OCI_TEXT(":e"), &empno);
 OCI_StatementExecutePrepared(st);
 ```
 

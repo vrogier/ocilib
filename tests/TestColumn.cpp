@@ -7,7 +7,7 @@ namespace TestCApi
 {
     TEST(TestColumn, ColumnGettersOnSelectedColumns_ReturnNameAndType)
     {
-        ExecDML(OTEXT("CREATE TABLE TestCApiCovColInfo(id NUMBER, name VARCHAR2(50))"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestCApiCovColInfo(id NUMBER, name VARCHAR2(50))"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -18,7 +18,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestCApiCovColInfo")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestCApiCovColInfo")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -29,24 +29,24 @@ namespace TestCApi
         ASSERT_NE(nullptr, OCI_ColumnGetName(col));
         ASSERT_EQ(OCI_CDT_NUMERIC, OCI_ColumnGetType(col));
 
-        col = OCI_ResultsetGetColumnByName(rs, OTEXT("name"));
+        col = OCI_ResultsetGetColumnByName(rs, OCI_TEXT("name"));
         ASSERT_NE(nullptr, col);
         ASSERT_EQ(OCI_CDT_TEXT, OCI_ColumnGetType(col));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestCApiCovColInfo"));
+        ExecDML(OCI_TEXT("DROP TABLE TestCApiCovColInfo"));
     }
 
     struct ColumnTypeSpec
     {
         OCI_UInt32 index;
-        const otext* sqlType;
+        const OCI_Char* sqlType;
         OCI_SqlType  datatype;
     };
 
-    static void CheckColumnSqlTypes(OCI_Statement* stmt, const otext* sql, const std::vector<ColumnTypeSpec>& specs)
+    static void CheckColumnSqlTypes(OCI_Statement* stmt, const OCI_Char* sql, const std::vector<ColumnTypeSpec>& specs)
     {
         ASSERT_TRUE(OCI_StatementExecute(stmt, sql));
 
@@ -54,7 +54,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_EQ(specs.size(), OCI_ResultsetGetColumnCount(rs));
 
-        otext buffer[OCI_SIZE_BUFFER];
+        OCI_Char buffer[OCI_SIZE_BUFFER];
 
         for (const auto& spec : specs)
         {
@@ -62,13 +62,13 @@ namespace TestCApi
             ASSERT_NE(nullptr, col);
             ASSERT_EQ(String(spec.sqlType), String(OCI_ColumnGetSqlType(col)));
             ASSERT_EQ(spec.datatype, OCI_ColumnGetType(col));
-            ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
+            ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
         }
     }
 
     TEST(TestColumn, GetSQLTypeOnCharColumns_ReturnsTypeNames)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColCharTypes("
+        ExecDML(OCI_TEXT("CREATE TABLE TestColCharTypes("
                       "c_char CHAR(10), c_nchar NCHAR(10), c_varchar VARCHAR2(20), "
                       "c_nvarchar NVARCHAR2(20), c_vcharchr VARCHAR2(30 CHAR))"));
 
@@ -83,25 +83,25 @@ namespace TestCApi
 
         CheckColumnSqlTypes
         (
-            stmt, OTEXT("SELECT * FROM TestColCharTypes"),
+            stmt, OCI_TEXT("SELECT * FROM TestColCharTypes"),
             {
-                {0, OTEXT("CHAR"),      OCI_CDT_TEXT},
-                {1, OTEXT("NCHAR"),     OCI_CDT_TEXT},
-                {2, OTEXT("VARCHAR2"),  OCI_CDT_TEXT},
-                {3, OTEXT("NVARCHAR2"), OCI_CDT_TEXT},
-                {4, OTEXT("VARCHAR2"),  OCI_CDT_TEXT},
+                {0, OCI_TEXT("CHAR"),      OCI_CDT_TEXT},
+                {1, OCI_TEXT("NCHAR"),     OCI_CDT_TEXT},
+                {2, OCI_TEXT("VARCHAR2"),  OCI_CDT_TEXT},
+                {3, OCI_TEXT("NVARCHAR2"), OCI_CDT_TEXT},
+                {4, OCI_TEXT("VARCHAR2"),  OCI_CDT_TEXT},
             }
         );
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColCharTypes"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColCharTypes"));
     }
 
     TEST(TestColumn, GetCharsetInfoOnCharColumns_ReturnsExpectedForms)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColCharForms("
+        ExecDML(OCI_TEXT("CREATE TABLE TestColCharForms("
                       "c_char CHAR(10), c_nchar NCHAR(10), c_vchar VARCHAR2(30 CHAR), "
                       "c_number NUMBER)"));
 
@@ -114,7 +114,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestColCharForms")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestColCharForms")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -137,12 +137,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColCharForms"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColCharForms"));
     }
 
     TEST(TestColumn, GetSQLTypeOnNumericColumns_ReturnsTypeNames)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColNumTypes("
+        ExecDML(OCI_TEXT("CREATE TABLE TestColNumTypes("
                       "c_number NUMBER, c_numprec NUMBER(10), c_numscale NUMBER(10,3), "
                       "c_float FLOAT(24), c_bfloat BINARY_FLOAT, c_bdouble BINARY_DOUBLE)"));
 
@@ -157,14 +157,14 @@ namespace TestCApi
 
         CheckColumnSqlTypes
         (
-            stmt, OTEXT("SELECT * FROM TestColNumTypes"),
+            stmt, OCI_TEXT("SELECT * FROM TestColNumTypes"),
             {
-                {0, OTEXT("NUMBER"),        OCI_CDT_NUMERIC},
-                {1, OTEXT("NUMBER"),        OCI_CDT_NUMERIC},
-                {2, OTEXT("NUMBER"),        OCI_CDT_NUMERIC},
-                {3, OTEXT("FLOAT"),         OCI_CDT_NUMERIC},
-                {4, OTEXT("BINARY FLOAT"),  OCI_CDT_NUMERIC},
-                {5, OTEXT("BINARY DOUBLE"), OCI_CDT_NUMERIC},
+                {0, OCI_TEXT("NUMBER"),        OCI_CDT_NUMERIC},
+                {1, OCI_TEXT("NUMBER"),        OCI_CDT_NUMERIC},
+                {2, OCI_TEXT("NUMBER"),        OCI_CDT_NUMERIC},
+                {3, OCI_TEXT("FLOAT"),         OCI_CDT_NUMERIC},
+                {4, OCI_TEXT("BINARY FLOAT"),  OCI_CDT_NUMERIC},
+                {5, OCI_TEXT("BINARY DOUBLE"), OCI_CDT_NUMERIC},
             }
         );
 
@@ -188,12 +188,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColNumTypes"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColNumTypes"));
     }
 
     TEST(TestColumn, GetSQLTypeOnDateTimeColumns_ReturnsTypeNames)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColDateTypes("
+        ExecDML(OCI_TEXT("CREATE TABLE TestColDateTypes("
                       "c_date DATE, c_ts TIMESTAMP(6), c_tstz TIMESTAMP(3) WITH TIME ZONE, "
                       "c_tsltz TIMESTAMP(2) WITH LOCAL TIME ZONE, "
                       "c_iym INTERVAL YEAR(4) TO MONTH, c_ids INTERVAL DAY(2) TO SECOND(3))"));
@@ -209,14 +209,14 @@ namespace TestCApi
 
         CheckColumnSqlTypes
         (
-            stmt, OTEXT("SELECT * FROM TestColDateTypes"),
+            stmt, OCI_TEXT("SELECT * FROM TestColDateTypes"),
             {
-                {0, OTEXT("DATE"),                            OCI_CDT_DATETIME},
-                {1, OTEXT("TIMESTAMP"),                       OCI_CDT_TIMESTAMP},
-                {2, OTEXT("TIMESTAMP WITH TIME ZONE"),        OCI_CDT_TIMESTAMP},
-                {3, OTEXT("TIMESTAMP WITH LOCAL TIME ZONE"),  OCI_CDT_TIMESTAMP},
-                {4, OTEXT("INTERVAL YEAR TO MONTH"),          OCI_CDT_INTERVAL},
-                {5, OTEXT("INTERVAL DAY TO SECOND"),          OCI_CDT_INTERVAL},
+                {0, OCI_TEXT("DATE"),                            OCI_CDT_DATETIME},
+                {1, OCI_TEXT("TIMESTAMP"),                       OCI_CDT_TIMESTAMP},
+                {2, OCI_TEXT("TIMESTAMP WITH TIME ZONE"),        OCI_CDT_TIMESTAMP},
+                {3, OCI_TEXT("TIMESTAMP WITH LOCAL TIME ZONE"),  OCI_CDT_TIMESTAMP},
+                {4, OCI_TEXT("INTERVAL YEAR TO MONTH"),          OCI_CDT_INTERVAL},
+                {5, OCI_TEXT("INTERVAL DAY TO SECOND"),          OCI_CDT_INTERVAL},
             }
         );
 
@@ -248,12 +248,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColDateTypes"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColDateTypes"));
     }
 
     TEST(TestColumn, GetSQLTypeOnLobAndLongColumns_ReturnsTypeNames)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColLobTypes("
+        ExecDML(OCI_TEXT("CREATE TABLE TestColLobTypes("
                       "c_clob CLOB, c_nclob NCLOB, c_blob BLOB, c_bfile BFILE, "
                       "c_raw RAW(16), c_lraw LONG RAW, c_urowid UROWID(100))"));
 
@@ -268,15 +268,15 @@ namespace TestCApi
 
         CheckColumnSqlTypes
         (
-            stmt, OTEXT("SELECT * FROM TestColLobTypes"),
+            stmt, OCI_TEXT("SELECT * FROM TestColLobTypes"),
             {
-                {0, OTEXT("CLOB"),            OCI_CDT_LOB},
-                {1, OTEXT("NCLOB"),           OCI_CDT_LOB},
-                {2, OTEXT("BLOB"),            OCI_CDT_LOB},
-                {3, OTEXT("BINARY FILE LOB"), OCI_CDT_FILE},
-                {4, OTEXT("RAW"),             OCI_CDT_RAW},
-                {5, OTEXT("LONG RAW"),        OCI_CDT_LONG},
-                {6, OTEXT("ROWID"),           OCI_CDT_TEXT},
+                {0, OCI_TEXT("CLOB"),            OCI_CDT_LOB},
+                {1, OCI_TEXT("NCLOB"),           OCI_CDT_LOB},
+                {2, OCI_TEXT("BLOB"),            OCI_CDT_LOB},
+                {3, OCI_TEXT("BINARY FILE LOB"), OCI_CDT_FILE},
+                {4, OCI_TEXT("RAW"),             OCI_CDT_RAW},
+                {5, OCI_TEXT("LONG RAW"),        OCI_CDT_LONG},
+                {6, OCI_TEXT("ROWID"),           OCI_CDT_TEXT},
             }
         );
 
@@ -292,12 +292,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColLobTypes"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColLobTypes"));
     }
 
     TEST(TestColumn, DescribeXmlTypeColumn_ReturnsXmlTypeInfo)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColXml(id NUMBER, c_xml XMLTYPE)"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestColXml(id NUMBER, c_xml XMLTYPE)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -308,7 +308,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT c_xml FROM TestColXml")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT c_xml FROM TestColXml")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -316,25 +316,25 @@ namespace TestCApi
         const auto col = OCI_ResultsetGetColumn(rs, 0);
         ASSERT_NE(nullptr, col);
         ASSERT_EQ(OCI_CDT_XMLTYPE, OCI_ColumnGetType(col));
-        ASSERT_EQ(String(OTEXT("XMLTYPE")), String(OCI_ColumnGetSqlType(col)));
+        ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), String(OCI_ColumnGetSqlType(col)));
 
-        otext buffer[OCI_SIZE_BUFFER];
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
-        ASSERT_EQ(String(OTEXT("XMLTYPE")), String(buffer));
+        OCI_Char buffer[OCI_SIZE_BUFFER];
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), String(buffer));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColXml"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColXml"));
     }
 
     TEST(TestColumn, FlagsOnGeneratedColumns_ReportIdentityAndVirtual)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColProps("
+        ExecDML(OCI_TEXT("CREATE TABLE TestColProps("
                       "c_ident NUMBER GENERATED ALWAYS AS IDENTITY, "
                       "c_base NUMBER, "
                       "c_gen NUMBER GENERATED ALWAYS AS (c_base * 10) VIRTUAL)"));
-        ExecDML(OTEXT("CREATE TABLE TestColProps2("
+        ExecDML(OCI_TEXT("CREATE TABLE TestColProps2("
                       "c_ident_null NUMBER GENERATED BY DEFAULT ON NULL AS IDENTITY, "
                       "c_base NUMBER)"));
 
@@ -347,7 +347,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestColProps")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestColProps")));
 
         auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -356,7 +356,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ColumnGetPropertyFlags(col) & OCI_CPF_IS_IDENTITY);
         ASSERT_TRUE(OCI_ColumnGetPropertyFlags(col) & OCI_CPF_IS_GEN_ALWAYS);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestColProps2")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestColProps2")));
 
         rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -368,13 +368,13 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColProps"));
-        ExecDML(OTEXT("DROP TABLE TestColProps2"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColProps"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColProps2"));
     }
 
     TEST(TestColumn, LongColumnInEachFetchMode_MapsToExpectedType)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColLong(id NUMBER, txt LONG)"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestColLong(id NUMBER, txt LONG)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -387,7 +387,7 @@ namespace TestCApi
 
         /* default explicit mode maps LONG to OCI_CDT_LONG */
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestColLong")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestColLong")));
 
         auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -396,16 +396,16 @@ namespace TestCApi
         ASSERT_NE(nullptr, col);
         ASSERT_EQ(OCI_CDT_LONG, OCI_ColumnGetType(col));
         ASSERT_EQ(OCI_CLONG, OCI_ColumnGetSubType(col));
-        ASSERT_EQ(String(OTEXT("LONG")), String(OCI_ColumnGetSqlType(col)));
+        ASSERT_EQ(String(OCI_TEXT("LONG")), String(OCI_ColumnGetSqlType(col)));
 
-        otext buffer[OCI_SIZE_BUFFER];
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
-        ASSERT_EQ(String(OTEXT("LONG")), String(buffer));
+        OCI_Char buffer[OCI_SIZE_BUFFER];
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("LONG")), String(buffer));
 
         /* implicit mode maps LONG to OCI_CDT_TEXT */
 
         ASSERT_TRUE(OCI_StatementSetLongMode(stmt, OCI_LONG_IMPLICIT));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestColLong")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestColLong")));
 
         rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -417,7 +417,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColLong"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColLong"));
     }
 
     TEST(TestColumn, DescribeCursorExpressionColumn_ReturnsCursorType)
@@ -431,7 +431,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT CURSOR(SELECT 1 FROM dual) FROM dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT CURSOR(SELECT 1 FROM dual) FROM dual")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -439,11 +439,11 @@ namespace TestCApi
         const auto col = OCI_ResultsetGetColumn(rs, 0);
         ASSERT_NE(nullptr, col);
         ASSERT_EQ(OCI_CDT_CURSOR, OCI_ColumnGetType(col));
-        ASSERT_EQ(String(OTEXT("RESULTSET")), String(OCI_ColumnGetSqlType(col)));
+        ASSERT_EQ(String(OCI_TEXT("RESULTSET")), String(OCI_ColumnGetSqlType(col)));
 
-        otext buffer[OCI_SIZE_BUFFER];
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
-        ASSERT_EQ(String(OTEXT("RESULTSET")), String(buffer));
+        OCI_Char buffer[OCI_SIZE_BUFFER];
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("RESULTSET")), String(buffer));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -451,9 +451,9 @@ namespace TestCApi
 
     TEST(TestColumn, DescribeNamedTypeColumns_ReturnsObjectRefAndCollInfo)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestColObj AS OBJECT(id NUMBER, name VARCHAR2(20))"));
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestColObjTab AS TABLE OF TestColObj"));
-        ExecDML(OTEXT("CREATE TABLE TestColNamed(c_obj TestColObj, c_ref REF TestColObj, c_coll TestColObjTab) "
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestColObj AS OBJECT(id NUMBER, name VARCHAR2(20))"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestColObjTab AS TABLE OF TestColObj"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestColNamed(c_obj TestColObj, c_ref REF TestColObj, c_coll TestColObjTab) "
                       "NESTED TABLE c_coll STORE AS TestColNamed_st"));
 
         auto env = GetEnvironment(nullptr);
@@ -465,36 +465,36 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestColNamed")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestColNamed")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
 
-        otext buffer[OCI_SIZE_BUFFER];
+        OCI_Char buffer[OCI_SIZE_BUFFER];
 
         auto col = OCI_ResultsetGetColumn(rs, 0);
         ASSERT_EQ(OCI_CDT_OBJECT, OCI_ColumnGetType(col));
-        ASSERT_EQ(ToUpper(String(OTEXT("TestColObj"))), ToUpper(String(OCI_ColumnGetSqlType(col))));
+        ASSERT_EQ(ToUpper(String(OCI_TEXT("TestColObj"))), ToUpper(String(OCI_ColumnGetSqlType(col))));
         ASSERT_NE(nullptr, OCI_ColumnGetTypeInfo(col));
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
 
         col = OCI_ResultsetGetColumn(rs, 1);
         ASSERT_EQ(OCI_CDT_REF, OCI_ColumnGetType(col));
-        ASSERT_EQ(String(OTEXT("REF")), String(OCI_ColumnGetSqlType(col)));
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("REF")), String(OCI_ColumnGetSqlType(col)));
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
         ASSERT_NE(nullptr, OCI_ColumnGetTypeInfo(col));
 
         col = OCI_ResultsetGetColumn(rs, 2);
         ASSERT_EQ(OCI_CDT_COLLECTION, OCI_ColumnGetType(col));
-        ASSERT_EQ(ToUpper(String(OTEXT("TestColObjTab"))), ToUpper(String(OCI_ColumnGetSqlType(col))));
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
+        ASSERT_EQ(ToUpper(String(OCI_TEXT("TestColObjTab"))), ToUpper(String(OCI_ColumnGetSqlType(col))));
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColNamed"));
-        ExecDML(OTEXT("DROP TYPE TestColObjTab"));
-        ExecDML(OTEXT("DROP TYPE TestColObj"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColNamed"));
+        ExecDML(OCI_TEXT("DROP TYPE TestColObjTab"));
+        ExecDML(OCI_TEXT("DROP TYPE TestColObj"));
     }
 
     TEST(TestColumn, GetSQLTypeOnOracle23Columns_ReturnsTypeNames)
@@ -512,7 +512,7 @@ namespace TestCApi
         }
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("CREATE TABLE TestCol23Types("
+        ExecDML(OCI_TEXT("CREATE TABLE TestCol23Types("
                       "c_json JSON, c_bool BOOLEAN, c_vec VECTOR(4, FLOAT32), "
                       "c_vec64 VECTOR(8, FLOAT64), c_vec8 VECTOR(16, INT8), c_vexf VECTOR, "
                       "c_text VARCHAR2(10))"));
@@ -525,39 +525,39 @@ namespace TestCApi
 
         CheckColumnSqlTypes
         (
-            stmt, OTEXT("SELECT * FROM TestCol23Types"),
+            stmt, OCI_TEXT("SELECT * FROM TestCol23Types"),
             {
-                {0, OTEXT("?"),              OCI_CDT_JSON},
-                {1, OTEXT("PL/SQL BOOLEAN"), OCI_CDT_BOOLEAN},
-                {2, OTEXT("VECTOR"),         OCI_CDT_VECTOR},
-                {3, OTEXT("VECTOR"),         OCI_CDT_VECTOR},
-                {4, OTEXT("VECTOR"),         OCI_CDT_VECTOR},
-                {5, OTEXT("VECTOR"),         OCI_CDT_VECTOR},
-                {6, OTEXT("VARCHAR2"),       OCI_CDT_TEXT},
+                {0, OCI_TEXT("?"),              OCI_CDT_JSON},
+                {1, OCI_TEXT("PL/SQL BOOLEAN"), OCI_CDT_BOOLEAN},
+                {2, OCI_TEXT("VECTOR"),         OCI_CDT_VECTOR},
+                {3, OCI_TEXT("VECTOR"),         OCI_CDT_VECTOR},
+                {4, OCI_TEXT("VECTOR"),         OCI_CDT_VECTOR},
+                {5, OCI_TEXT("VECTOR"),         OCI_CDT_VECTOR},
+                {6, OCI_TEXT("VARCHAR2"),       OCI_CDT_TEXT},
             }
         );
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
 
-        otext buffer[OCI_SIZE_BUFFER];
+        OCI_Char buffer[OCI_SIZE_BUFFER];
 
         auto col = OCI_ResultsetGetColumn(rs, 2);
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
-        ASSERT_EQ(String(OTEXT("VECTOR(4, FLOAT32)")), String(buffer));
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("VECTOR(4, FLOAT32)")), String(buffer));
         ASSERT_EQ(4u, OCI_ColumnGetDimension(col));
 
         col = OCI_ResultsetGetColumn(rs, 3);
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
-        ASSERT_EQ(String(OTEXT("VECTOR(8, FLOAT64)")), String(buffer));
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("VECTOR(8, FLOAT64)")), String(buffer));
 
         col = OCI_ResultsetGetColumn(rs, 4);
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
-        ASSERT_EQ(String(OTEXT("VECTOR(16, INT8)")), String(buffer));
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("VECTOR(16, INT8)")), String(buffer));
 
         col = OCI_ResultsetGetColumn(rs, 5);
-        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(otext)), 0u);
-        ASSERT_EQ(String(OTEXT("VECTOR(*, *)")), String(buffer));
+        ASSERT_GT(OCI_ColumnGetFullSqlType(col, buffer, sizeof(buffer) / sizeof(OCI_Char)), 0u);
+        ASSERT_EQ(String(OCI_TEXT("VECTOR(*, *)")), String(buffer));
         ASSERT_EQ(0u, OCI_ColumnGetDimension(col));
 
         col = OCI_ResultsetGetColumn(rs, 6);
@@ -566,15 +566,15 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestCol23Types"));
+        ExecDML(OCI_TEXT("DROP TABLE TestCol23Types"));
     }
 
 
 
     TEST(TestColumn, GetStructOnTypedColumns_FillsStructFields)
     {
-        ExecDML(OTEXT("CREATE TABLE TestColStruct(id NUMBER, fval BINARY_FLOAT, dval BINARY_DOUBLE)"));
-        ExecDML(OTEXT("INSERT INTO TestColStruct VALUES(1, 1.5, 2.5)"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestColStruct(id NUMBER, fval BINARY_FLOAT, dval BINARY_DOUBLE)"));
+        ExecDML(OCI_TEXT("INSERT INTO TestColStruct VALUES(1, 1.5, 2.5)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -585,7 +585,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT * FROM TestColStruct")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT * FROM TestColStruct")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -607,7 +607,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestColStruct"));
+        ExecDML(OCI_TEXT("DROP TABLE TestColStruct"));
     }
 
     /* --- public-API coverage of the dropped OcilibColumn* internals
@@ -645,8 +645,8 @@ namespace TestCApi
     static void ColAttrDimension(OCI_Column* c)   { EXPECT_GE((OCI_Int32)OCI_ColumnGetDimension(c), 0); }
     static void ColAttrFullType(OCI_Column* c)
     {
-        otext buf[128] = { 0 };
-        EXPECT_GE((OCI_Int32)OCI_ColumnGetFullSqlType(c, buf, (OCI_UInt32)(sizeof(buf) / sizeof(otext))), 0);
+        OCI_Char buf[128] = { 0 };
+        EXPECT_GE((OCI_Int32)OCI_ColumnGetFullSqlType(c, buf, (OCI_UInt32)(sizeof(buf) / sizeof(OCI_Char))), 0);
     }
     static void ColAttrSubType(OCI_Column* c)     { EXPECT_GE((OCI_Int32)OCI_ColumnGetSubType(c), 0); }
 
@@ -663,7 +663,7 @@ namespace TestCApi
             ASSERT_NE(nullptr, conn);
             stmt = OCI_StatementCreate(conn);
             ASSERT_NE(nullptr, stmt);
-            ASSERT_TRUE(OCI_StatementDescribe(stmt, OTEXT("select * from TestColMapTbl")));
+            ASSERT_TRUE(OCI_StatementDescribe(stmt, OCI_TEXT("select * from TestColMapTbl")));
             rs = OCI_StatementGetResultset(stmt);
             ASSERT_NE(nullptr, rs);
             ASSERT_EQ(FeatureAvailableCaps(OCI_FEATURE_VECTOR) ? 10u : 9u,
@@ -679,16 +679,16 @@ namespace TestCApi
     public:
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("drop table TestColMapTbl"));
+            ExecDML(OCI_TEXT("drop table TestColMapTbl"));
             /* the vec column exists only on client+server >= 23.4 */
             ExecDML(FeatureAvailableCaps(OCI_FEATURE_VECTOR)
-                ? OTEXT("create table TestColMapTbl (num number(10,2), str varchar2(30), rawc raw(8), dt date, cl clob, bl blob, ts timestamp, iv interval day to second, rowid_col rowid, vec vector)")
-                : OTEXT("create table TestColMapTbl (num number(10,2), str varchar2(30), rawc raw(8), dt date, cl clob, bl blob, ts timestamp, iv interval day to second, rowid_col rowid)"));
+                ? OCI_TEXT("create table TestColMapTbl (num number(10,2), str varchar2(30), rawc raw(8), dt date, cl clob, bl blob, ts timestamp, iv interval day to second, rowid_col rowid, vec vector)")
+                : OCI_TEXT("create table TestColMapTbl (num number(10,2), str varchar2(30), rawc raw(8), dt date, cl clob, bl blob, ts timestamp, iv interval day to second, rowid_col rowid)"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestColMapTbl"));
+            ExecDML(OCI_TEXT("drop table TestColMapTbl"));
         }
     };
 

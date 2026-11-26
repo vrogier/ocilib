@@ -21,12 +21,12 @@ int main()
 
         ShardingKey skey(env);
         skey.AddColumn(cust_id);
-        skey.AddColumn(String(OTEXT("GOLD")));
+        skey.AddColumn(String(OCI_TEXT("GOLD")));
 
         /* build a super sharding key (shard group) */
 
         ShardingKey sskey(env);
-        sskey.AddColumn(String(OTEXT("EUROPE")));
+        sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
         std::cout << "sharding key (base64)       : " << skey.ToString() << std::endl;
         std::cout << "super sharding key (base64) : " << sskey.ToString() << std::endl;
@@ -34,11 +34,11 @@ int main()
         /* on a non-sharded database the keys are accepted and a regular
            connection is established */
 
-        Connection con(env, db ? db : OTEXT(""), usr ? usr : OTEXT(""), pwd ? pwd : OTEXT(""),
+        Connection con(env, db ? db : OCI_TEXT(""), usr ? usr : OCI_TEXT(""), pwd ? pwd : OCI_TEXT(""),
                        Environment::SessionDefault, skey, sskey);
 
         Statement st(con);
-        st.Execute(OTEXT("select cust_id, name, region from customers where rownum <= 5"));
+        st.Execute(OCI_TEXT("select cust_id, name, region from customers where rownum <= 5"));
 
         Resultset rs = st.GetResultset();
         for (auto&& row : rs.Rows())

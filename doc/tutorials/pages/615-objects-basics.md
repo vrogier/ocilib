@@ -36,21 +36,21 @@ create table sales of t_sale;
 
 :::sample
 ```c
-OCI_TypeInfo *tiv = OCI_TypeInfoGet(cn, OTEXT("t_vendor"), OCI_TIF_TYPE);
+OCI_TypeInfo *tiv = OCI_TypeInfoGet(cn, OCI_TEXT("t_vendor"), OCI_TIF_TYPE);
 OCI_Object *vendor = OCI_ObjectCreate(tiv);
 OCI_TypeInfoFree(tiv);
 
-OCI_ObjectSetInt32   (vendor, OTEXT("CODE"), 134);
-OCI_ObjectSetString(vendor, OTEXT("NAME"), OTEXT("JOHN SMITH"));
+OCI_ObjectSetInt32   (vendor, OCI_TEXT("CODE"), 134);
+OCI_ObjectSetString(vendor, OCI_TEXT("NAME"), OCI_TEXT("JOHN SMITH"));
 
-OCI_Object *sale = OCI_ObjectCreate(OCI_TypeInfoGet(cn, OTEXT("t_sale"), OCI_TIF_TYPE));
-OCI_ObjectSetInt32   (sale, OTEXT("CODE"),   1);
-OCI_ObjectSetDouble(sale, OTEXT("PRICE"),  12.99);
-OCI_ObjectSetObject(sale, OTEXT("VENDOR"), vendor);      /* nested object */
-OCI_ObjectSetDate  (sale, OTEXT("DATE_SALE"), date);
+OCI_Object *sale = OCI_ObjectCreate(OCI_TypeInfoGet(cn, OCI_TEXT("t_sale"), OCI_TIF_TYPE));
+OCI_ObjectSetInt32   (sale, OCI_TEXT("CODE"),   1);
+OCI_ObjectSetDouble(sale, OCI_TEXT("PRICE"),  12.99);
+OCI_ObjectSetObject(sale, OCI_TEXT("VENDOR"), vendor);      /* nested object */
+OCI_ObjectSetDate  (sale, OCI_TEXT("DATE_SALE"), date);
 
-OCI_StatementPrepare(st, OTEXT("insert into sales values(:s)"));
-OCI_StatementBindObject(st, OTEXT(":s"), sale);
+OCI_StatementPrepare(st, OCI_TEXT("insert into sales values(:s)"));
+OCI_StatementBindObject(st, OCI_TEXT(":s"), sale);
 OCI_StatementExecutePrepared(st);
 
 OCI_ObjectFree(sale);
@@ -78,15 +78,15 @@ the parts:
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("select value(s) from sales s"));
+OCI_StatementExecute(st, OCI_TEXT("select value(s) from sales s"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 while (OCI_ResultsetFetchNext(rs))
 {
     OCI_Object *s = OCI_ResultsetGetObject(rs, 0);          /* borrowed */
     printf("%d %s %.2f\n",
-           OCI_ObjectGetInt32(s, OTEXT("CODE")),
-           OCI_ObjectGetString(s, OTEXT("NAME")),
-           OCI_ObjectGetDouble(s, OTEXT("PRICE")));
+           OCI_ObjectGetInt32(s, OCI_TEXT("CODE")),
+           OCI_ObjectGetString(s, OCI_TEXT("NAME")),
+           OCI_ObjectGetDouble(s, OCI_TEXT("PRICE")));
 }
 ```
 

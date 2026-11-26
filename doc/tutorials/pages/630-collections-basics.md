@@ -36,18 +36,18 @@ create table vendors (code number, products product_varray_t);
 
 :::sample
 ```c
-OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OTEXT("product_varray_t"), OCI_TIF_TYPE);
+OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OCI_TEXT("product_varray_t"), OCI_TIF_TYPE);
 OCI_Collection *coll = OCI_CollectionCreate(ti);          /* element type from the TypeInfo */
 
 OCI_Element *e = OCI_ElementCreate(ti);             /* a product_t element slot      */
 OCI_Object *p = OCI_ElementGetObject(e);         /* object element → set attrs    */
-OCI_ObjectSetInt32   (p, OTEXT("CODE"), 123);
-OCI_ObjectSetString(p, OTEXT("NAME"), OTEXT("usb key"));
+OCI_ObjectSetInt32   (p, OCI_TEXT("CODE"), 123);
+OCI_ObjectSetString(p, OCI_TEXT("NAME"), OCI_TEXT("usb key"));
 OCI_CollectionAppend(coll, e);
 OCI_ElementFree(e);
 
-OCI_StatementPrepare(st, OTEXT("insert into vendors values(1, :c)"));
-OCI_StatementBindCollection(st, OTEXT(":c"), coll);
+OCI_StatementPrepare(st, OCI_TEXT("insert into vendors values(1, :c)"));
+OCI_StatementBindCollection(st, OCI_TEXT(":c"), coll);
 OCI_StatementExecutePrepared(st);
 ```
 
@@ -71,7 +71,7 @@ Scalar collections (`table of varchar2`) are simpler — set the element's scala
 
 :::sample
 ```c
-OCI_ElementSetString(e, OTEXT("hello"));
+OCI_ElementSetString(e, OCI_TEXT("hello"));
 OCI_CollectionAppend(coll, e);
 ```
 

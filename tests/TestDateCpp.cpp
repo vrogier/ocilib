@@ -7,6 +7,6 @@ namespace TestCppApi
     TEST(TestDateCpp, ToStringOnNullDate_ReturnsEmptyString)
     {
         Date d;
-        ASSERT_EQ(String(OTEXT("NULL")), d.ToString());
+        ASSERT_EQ(String(OCI_TEXT("NULL")), d.ToString());
     }
 }

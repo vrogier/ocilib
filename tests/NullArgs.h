@@ -61,9 +61,9 @@ inline void PrintTo(const NullArgCase& c, std::ostream* os)
 
 /* plausible non-NULL filler arguments for calls under test */
 
-inline otext* NullArgText()
+inline OCI_Char* NullArgText()
 {
-    static otext buffer[64] = {};
+    static OCI_Char buffer[64] = {};
     return buffer;
 }
 

@@ -45,9 +45,9 @@ Tagging a session is a set of `Trace` calls on the connection:
 
 :::sample
 ```c
-OCI_ConnectionSetTrace(cn, OCI_TRC_MODULE,   OTEXT("empdir"));
-OCI_ConnectionSetTrace(cn, OCI_TRC_ACTION,   OTEXT("list-employees"));
-OCI_ConnectionSetTrace(cn, OCI_TRC_IDENTITY, OTEXT("vince"));
+OCI_ConnectionSetTrace(cn, OCI_TRC_MODULE,   OCI_TEXT("empdir"));
+OCI_ConnectionSetTrace(cn, OCI_TRC_ACTION,   OCI_TEXT("list-employees"));
+OCI_ConnectionSetTrace(cn, OCI_TRC_IDENTITY, OCI_TEXT("vince"));
 /* now:  select module, action, client_identifier from v$session;  */
 ```
 

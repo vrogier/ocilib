@@ -32,6 +32,24 @@
 
 #ifndef OCI_NO_COMPAT
 
+/* renamed integer aliases */
+
+typedef OCI_Int64   big_int;
+typedef OCI_UInt64  big_uint;
+
+/* renamed portable character type and string literal macro */
+
+#define otext                            OCI_Char
+#define OTEXT(x)                         OCI_TEXT(x)
+
+/* renamed callback typedefs */
+
+#define POCI_ERROR                       OCI_ErrorHandler
+#define POCI_NOTIFY                      OCI_NotifyHandler
+#define POCI_NOTIFY_AQ                   OCI_AQNotifyHandler
+#define POCI_TAF_HANDLER                 OCI_TAFHandler
+#define POCI_HA_HANDLER                  OCI_HAHandler
+
 /* renamed handle types */
 
 #define OCI_Coll                         OCI_Collection

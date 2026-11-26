@@ -179,10 +179,10 @@
 
 #if defined(OCI_CHARSET_WIDE) && !defined(_WINDOWS)
 #error "OCI_CHARSET_WIDE is supported on Windows only. " \
-    "On Unix/macOS, build with OCI_CHARSET_MBCS (otext = char, UTF-8/ANSI via NLS_LANG)."
+    "On Unix/macOS, build with OCI_CHARSET_MBCS (OCI_Char = char, UTF-8/ANSI via NLS_LANG)."
 #endif
 
-/* printf-style format checking for functions taking an otext format string
+/* printf-style format checking for functions taking an OCI_Char format string
    followed by variadic arguments. GCC and Clang check the format/argument
    consistency at compile time; MSVC does not support __attribute__ and the
    wide-format archetypes (wprintf/gnu_wprintf/ms_wprintf) are not consistently
@@ -202,13 +202,13 @@
  * OCILIB is built in one of two mutually exclusive charset flavors, selected at
  * compile time by defining either OCI_CHARSET_MBCS or OCI_CHARSET_WIDE.
  * The public API is identical in both flavors: every string parameter and return
- * value uses the portable type 'otext', which maps to char or wchar_t.
+ * value uses the portable type 'OCI_Char', which maps to char or wchar_t.
  *
  * The flavors are platform-scoped:
  *
- *  - MBCS (otext = char) is available on EVERY platform — it is the only
+ *  - MBCS (OCI_Char = char) is available on EVERY platform — it is the only
  *    flavor shipped for Unix and macOS.
- *  - Wide (otext = wchar_t) is a WINDOWS-ONLY flavor, because it relies on
+ *  - Wide (OCI_Char = wchar_t) is a WINDOWS-ONLY flavor, because it relies on
  *    wchar_t being a 2-byte UTF-16 unit. Defining OCI_CHARSET_WIDE on a
  *    non-Windows platform is a compile-time error.
  *
@@ -217,8 +217,8 @@
  *
  * @par Option OCI_CHARSET_MBCS — the "MBCS" build (default, all platforms)
  *
- *  - otext    -->    char
- *  - OTEXT(x) -->    x
+ *  - OCI_Char    -->    char
+ *  - OCI_TEXT(x) -->    x
  *
  * The name is historical and slightly misleading: this build is NOT limited to
  * single-byte ANSI codepages. OCILIB creates the OCI environment in Oracle's
@@ -235,15 +235,15 @@
  *
  * @par Option OCI_CHARSET_WIDE — the "wide" build (Windows only)
  *
- *  - otext    -->    wchar_t
- *  - OTEXT(x) -->    L ## x
+ *  - OCI_Char    -->    wchar_t
+ *  - OCI_TEXT(x) -->    L ## x
  *
  * Wide builds do NOT rely on NLS_LANG. OCILIB initializes OCI explicitly in
  * UTF-16 mode: OCIEnvNlsCreate() is called with the OCI_UTF16ID character set
  * for both the charset and the national charset. OCI's Unicode mode uses a
  * fixed-length 2-byte UTF-16 encoding internally.
  *
- * On Windows, wchar_t is 2 bytes and already UTF-16: otext buffers are passed
+ * On Windows, wchar_t is 2 bytes and already UTF-16: OCI_Char buffers are passed
  * to and received from Oracle directly, with no conversion at all.
  *
  * @warning
@@ -270,7 +270,7 @@
  * The flavor is a property of the compiled OCILIB library, not a runtime
  * option: an application must be built with the same OCI_CHARSET_* macro as
  * the OCILIB library it links against. Mixing them leads to ABI mismatches
- * (sizeof(otext) differs).
+ * (sizeof(OCI_Char) differs).
  *
  **/
 
@@ -296,13 +296,22 @@ OCI_EXTERN_CXX_CLOSE
 #define OCI_CHAR_MBCS       1
 #define OCI_CHAR_WIDE       2
 
+/**
+ * @typedef OCI_Char
+ *
+ * Portable character type for all OCILIB string traffic: maps to char in
+ * OCI_CHARSET_MBCS builds and to wchar_t in OCI_CHARSET_WIDE builds.
+ * All string literals passed to the OCILIB C API must be wrapped in the
+ * OCI_TEXT() macro, which adds the L prefix in wide builds only.
+ */
+
 #ifdef OCI_CHARSET_MBCS
-typedef char otext;
-#define OTEXT(x)          x
+typedef char OCI_Char;
+#define OCI_TEXT(x)      x
 #define OCI_CHAR_TEXT     OCI_CHAR_MBCS
 #else
-typedef wchar_t otext;
-#define OTEXT(x)          L ## x
+typedef wchar_t OCI_Char;
+#define OCI_TEXT(x)      L ## x
 #define OCI_CHAR_TEXT     OCI_CHAR_WIDE
 #endif
 
@@ -325,6 +334,7 @@ typedef wchar_t otext;
  * @typedef OCI_Size
  * @typedef OCI_Float
  * @typedef OCI_Double
+ * @typedef OCI_Boolean
  *
  * @brief
  * Fixed width integer types.
@@ -334,26 +344,20 @@ typedef wchar_t otext;
  * OCI_Size is used for byte sizes, buffer lengths and element counts.
  * OCI_Float and OCI_Double are the single / double precision floating
  * point types.
- *
- * big_int and big_uint are kept as compatibility aliases for OCI_Int64
- * and OCI_UInt64; new code should use the OCI_ prefixed names.
+ * OCI_Boolean is used for boolean values.
  *
  */
 
-typedef short OCI_Int16;
-typedef unsigned short OCI_UInt16;
-typedef int OCI_Int32;
-typedef unsigned int OCI_UInt32;
-typedef long long OCI_Int64;
-typedef unsigned long long OCI_UInt64;
-typedef size_t OCI_Size;
-typedef float OCI_Float;
-typedef double OCI_Double;
-
-/* compatibility aliases */
-
-typedef OCI_Int64 big_int;
-typedef OCI_UInt64 big_uint;
+typedef short               OCI_Int16;
+typedef unsigned short      OCI_UInt16;
+typedef int                 OCI_Int32;
+typedef unsigned int        OCI_UInt32;
+typedef long long           OCI_Int64;
+typedef unsigned long long  OCI_UInt64;
+typedef size_t              OCI_Size;
+typedef float               OCI_Float;
+typedef double              OCI_Double;
+typedef int                 OCI_Boolean;
 
 #define OCI_BIG_UINT_ENABLED
 
@@ -363,8 +367,6 @@ typedef OCI_UInt64 big_uint;
 #define TRUE                   1
 #define FALSE                  0
 #endif
-
-typedef int OCI_Boolean;
 
 /**
  * @} OcilibCApiDatatypes

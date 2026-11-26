@@ -29,13 +29,13 @@ executing PL/SQL — Oracle's `printf` debugging. The connection exposes it:
 ```c
 OCI_ConnectionEnableServerOutput(cn, 32000, 5, 255);   /* buf 32k, 5 lines/batch, ≤255 chars */
 
-OCI_StatementExecute(st, OTEXT(
+OCI_StatementExecute(st, OCI_TEXT(
     "begin "
     "  dbms_output.put_line('First  line'); "
     "  dbms_output.put_line('Second line'); "
     "end;"));
 
-const otext *line;
+const OCI_Char *line;
 while ((line = OCI_ConnectionGetServerOutput(cn)))
 {
     printf("%s\n", line);
@@ -82,7 +82,7 @@ con.DisableServerOutput();
    allocates the server-side buffer for the session.
 2. **Run the PL/SQL** — any `DBMS_OUTPUT.PUT_LINE` inside lands in the buffer.
 3. **Drain it** — `OCI_ServerGetOutput` returns the buffered text as one
-   `otext*` (or empty when there's nothing).
+   `OCI_Char*` (or empty when there's nothing).
 4. **Disable** — `OCI_ServerDisableOutput` frees the buffer.
 
 Hints: enable *before* execute — output buffered while disabled is lost

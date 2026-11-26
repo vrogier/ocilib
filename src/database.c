@@ -35,13 +35,13 @@
 OCI_Boolean OcilibDatabaseStartup
 (
     OCI_Environment      *env,
-    const otext          *db,
-    const otext          *user,
-    const otext          *pwd,
+    const OCI_Char          *db,
+    const OCI_Char          *user,
+    const OCI_Char          *pwd,
     OCI_SessionMode       sess_mode,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
-    const otext          *spfile
+    const OCI_Char          *spfile
 )
 {
     ENTER_FUNC
@@ -115,14 +115,14 @@ OCI_Boolean OcilibDatabaseStartup
 
     if (start_mode & OCI_DB_SPM_MOUNT)
     {
-        CHECK(OcilibStatementExecute(stmt, OTEXT("ALTER DATABASE MOUNT")));
+        CHECK(OcilibStatementExecute(stmt, OCI_TEXT("ALTER DATABASE MOUNT")));
     }
 
     /* open database */
 
     if (start_mode & OCI_DB_SPM_OPEN)
     {
-        CHECK(OcilibStatementExecute(stmt, OTEXT("ALTER DATABASE OPEN")));
+        CHECK(OcilibStatementExecute(stmt, OCI_TEXT("ALTER DATABASE OPEN")));
     }
 
     SET_SUCCESS();
@@ -174,9 +174,9 @@ OCI_Boolean OcilibDatabaseStartup
 OCI_Boolean OcilibDatabaseShutdown
 (
     OCI_Environment         *env,
-    const otext             *db,
-    const otext             *user,
-    const otext             *pwd,
+    const OCI_Char             *db,
+    const OCI_Char             *user,
+    const OCI_Char             *pwd,
     OCI_SessionMode          sess_mode,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -236,14 +236,14 @@ OCI_Boolean OcilibDatabaseShutdown
 
         if (shut_mode & OCI_DB_SDM_CLOSE)
         {
-            CHECK(OcilibStatementExecute(stmt, OTEXT("ALTER DATABASE CLOSE NORMAL")));
+            CHECK(OcilibStatementExecute(stmt, OCI_TEXT("ALTER DATABASE CLOSE NORMAL")));
         }
 
         /* unmount database */
 
         if (shut_mode & OCI_DB_SDM_DISMOUNT)
         {
-            CHECK(OcilibStatementExecute(stmt, OTEXT("ALTER DATABASE DISMOUNT")));
+            CHECK(OcilibStatementExecute(stmt, OCI_TEXT("ALTER DATABASE DISMOUNT")));
         }
 
         OcilibStatementFree(stmt);
@@ -308,10 +308,10 @@ OCI_Boolean OcilibDatabaseShutdown
 OCI_Boolean OcilibEnvironmentSetUserPassword
 (
     OCI_Environment *env,
-    const otext    * db,
-    const otext    * user,
-    const otext    * pwd,
-    const otext    * new_pwd
+    const OCI_Char    * db,
+    const OCI_Char    * user,
+    const OCI_Char    * pwd,
+    const OCI_Char    * new_pwd
 )
 {
     ENTER_FUNC

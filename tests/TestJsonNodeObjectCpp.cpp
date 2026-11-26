@@ -16,17 +16,17 @@ namespace TestCppApi
 
         Json json(con);
         json.SetMutable(true);
-        json.LoadText(OTEXT("null"));
+        json.LoadText(OCI_TEXT("null"));
 
         JsonNode root = json.CreateObject();
 
-        JsonNode field = json.CreateString(OTEXT("alpha"));
+        JsonNode field = json.CreateString(OCI_TEXT("alpha"));
 
-        root.SetField(OTEXT("only"), field);
+        root.SetField(OCI_TEXT("only"), field);
 
         ASSERT_EQ(1u, root.GetFieldCount());
 
-        JsonNode a = root.GetFieldByName(OTEXT("only"));
+        JsonNode a = root.GetFieldByName(OCI_TEXT("only"));
         ASSERT_EQ(Json::NodeString, a.GetType());
 
         JsonNode b = root.GetFieldByIndex(0);
@@ -45,14 +45,14 @@ namespace TestCppApi
 
         Json json(con);
         json.SetMutable(true);
-        json.LoadText(OTEXT("null"));
+        json.LoadText(OCI_TEXT("null"));
 
         JsonNode root = json.CreateObject();
-        JsonNode field = json.CreateString(OTEXT("alpha"));
-        root.SetField(OTEXT("only"), field);
+        JsonNode field = json.CreateString(OCI_TEXT("alpha"));
+        root.SetField(OCI_TEXT("only"), field);
 
         String name = root.GetFieldName(0);
-        ASSERT_EQ(String(OTEXT("only")), name);
+        ASSERT_EQ(String(OCI_TEXT("only")), name);
     }
 
     TEST(TestJsonNodeObjectCpp, RenameThenAssignThenClone_PropagatesValues)
@@ -63,13 +63,13 @@ namespace TestCppApi
 
         Json json(con);
         json.SetMutable(true);
-        json.LoadText(OTEXT("{\"a\":1,\"b\":2}"));
+        json.LoadText(OCI_TEXT("{\"a\":1,\"b\":2}"));
 
         JsonNode root = json.GetRoot();
 
-        root.RenameField(OTEXT("a"), OTEXT("c"));
-        ASSERT_TRUE(root.HasField(OTEXT("c")));
-        ASSERT_FALSE(root.HasField(OTEXT("a")));
+        root.RenameField(OCI_TEXT("a"), OCI_TEXT("c"));
+        ASSERT_TRUE(root.HasField(OCI_TEXT("c")));
+        ASSERT_FALSE(root.HasField(OCI_TEXT("a")));
 
         JsonNode clone = root.Clone();
         ASSERT_TRUE(root.Equals(clone));
@@ -83,7 +83,7 @@ namespace TestCppApi
         /* same shape, one different value — proves Equals detects a real diff
            (comparing two totally-unrelated objects would pass even on error) */
         JsonNode different = root.Clone();
-        different.SetField(OTEXT("b"), json.CreateString(OTEXT("changed")));
+        different.SetField(OCI_TEXT("b"), json.CreateString(OCI_TEXT("changed")));
         ASSERT_FALSE(different.Equals(root));
     }
 }

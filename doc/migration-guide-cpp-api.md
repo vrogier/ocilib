@@ -41,6 +41,8 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 10 | `Environment::GetAllocatedBytes(type)` removed; use `GetStats(OCI_UST_BYTES)` | Trivial |
 | 11 | C++17 baseline required | None–Low |
 | 12 | New views `rs.Rows()`, `rs.Columns()`, `ti.Columns()` — `Row`-based access + column descriptors | None (additive) |
+| 13 | `OTEXT(x)` → `OCI_TEXT(x)`; underlying `otext` type → `OCI_Char` | Trivial (mechanical; old names still work via `compat.h`) |
+| 14 | C callback typedefs renamed (`POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`) | Trivial (mechanical; old names still work via `compat.h`) |
 
 **Overall estimate:** a typical app migrates in **under an hour**; the work is
 mechanical and compiler-driven. The real risk is **Step 4 (0-based indexes)** —
@@ -329,8 +331,8 @@ no data and is cheap to copy. It is produced by dereferencing a `RowIterator`
 for (auto&& row : rs.Rows())
 {
     String name       = row.Get<String>(0);            // 0-based column index
-    int    salary     = row.Get<int>(OTEXT("SAL"));    // by column name
-    auto   comm       = row.GetOptional<int>(OTEXT("COMM")); // std::optional —
+    int    salary     = row.Get<int>(OCI_TEXT("SAL"));    // by column name
+    auto   comm       = row.GetOptional<int>(OCI_TEXT("COMM")); // std::optional —
                                                   // std::nullopt on SQL NULL
 }
 ```
@@ -574,7 +576,19 @@ is no longer supported through OCILIB.
   `rs.Get<ocilib::Int64>` and `rs.Get<OCI_Int64>` are identical.
 - **`ocilib::String` / `ocilib::StringView` added** — `ocilib::String` is the new
   canonical name for the string type (`ostring` remains as an alias);
-  `StringView` is `std::basic_string_view<otext>`.
+  `StringView` is `std::basic_string_view<OCI_Char>`.
+- **`otext` → `OCI_Char`, `OTEXT(x)` → `OCI_TEXT(x)`** — the underlying C character
+  type and literal macro were renamed. `ocilib::String` is now
+  `std::basic_string<OCI_Char>` (same type as before, new spelling) and string
+  literals passed to the API are written `OCI_TEXT("...")`. The old names remain
+  available through `include/ocilibc/compat.h` (unless `OCI_NO_COMPAT` is defined),
+  so existing code compiles unchanged — but prefer the new names in new code.
+- **C callback typedefs renamed** — `POCI_ERROR` → `OCI_ErrorHandler`,
+  `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`,
+  `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`. This
+  is invisible to pure C++ consumers (the C++ API uses its own `std::function`-based
+  handler types internally) unless you reference the C typedefs directly; the old
+  names are aliased in `compat.h`.
 - **Sparse vector additions** (pure additions, require Oracle 23ai RU 23.7
   client *and* server):
 

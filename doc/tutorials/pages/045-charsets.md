@@ -18,9 +18,9 @@ level: beginner
 OCILIB compiles in two flavors — but where each one *ships* depends on the
 platform:
 
-- **MBCS** (`OCI_CHARSET_MBCS`, `otext` = `char`) — available **on every
+- **MBCS** (`OCI_CHARSET_MBCS`, `OCI_Char` = `char`) — available **on every
   platform, Windows included**.
-- **Wide** (`OCI_CHARSET_WIDE`, `otext` = `wchar_t`) — an *additional* option
+- **Wide** (`OCI_CHARSET_WIDE`, `OCI_Char` = `wchar_t`) — an *additional* option
   on **Windows only**, because it relies on `wchar_t` being a 2-byte UTF-16
   unit. Defining it anywhere else is a compile-time error.
 
@@ -30,9 +30,9 @@ build MBCS only.
 
 Every string in the public API —
 SQL text, object names, connection strings, fetched `VARCHAR2` data — uses the
-portable type `otext`, which maps to a different C type in each flavor:
+portable type `OCI_Char`, which maps to a different C type in each flavor:
 
-| Build macro | `otext` | `OTEXT("x")` | C++ `String` | OCI is initialized in… |
+| Build macro | `OCI_Char` | `OCI_TEXT("x")` | C++ `String` | OCI is initialized in… |
 |-------------|---------|--------------|--------------|------------------------|
 | `OCI_CHARSET_MBCS` | `char` | `"x"` | `std::string` | default NLS mode |
 | `OCI_CHARSET_WIDE` | `wchar_t` | `L"x"` | `std::wstring` | **UTF-16** (`OCI_UTF16ID`) |
@@ -66,7 +66,7 @@ Unicode mode, a fixed-length 2-byte UTF-16 encoding. All string traffic —
 including statement text and object names — goes through it.
 
 The wide build exists because Windows `wchar_t` is a 2-byte UTF-16 unit —
-exactly what OCI's UTF-16 mode speaks. `otext` buffers go to and from Oracle
+exactly what OCI's UTF-16 mode speaks. `OCI_Char` buffers go to and from Oracle
 with **zero conversion**.
 
 On Unix `wchar_t` is 4 bytes (UTF-32), which is why earlier OCILIB versions
@@ -91,11 +91,11 @@ with `OCI_CHARSET_WIDE` off Windows stops the build with a clear `#error`.
   `UNICODE`/`_UNICODE` projects → `OCI_CHARSET_WIDE`.
 - **Prebuilt OCILIB binary already picked for you?** Match it: the macro in
   your build must equal the one OCILIB was compiled with. Mixing them breaks
-  the ABI (`sizeof(otext)` differs — a `char*` where `wchar_t*` is expected,
+  the ABI (`sizeof(OCI_Char)` differs — a `char*` where `wchar_t*` is expected,
   or the reverse).
 
 Source code stays portable across both flavors if you route every literal and
-string through `otext`/`OTEXT()` (C) or the `String` typedef (C++) — the
+string through `OCI_Char`/`OCI_TEXT()` (C) or the `String` typedef (C++) — the
 tutorials do this everywhere.
 
 ## Putting it together — the typical sequence
@@ -107,7 +107,7 @@ Charset choice happens once, at build time:
    on Windows `-DOCI_CHARSET_MBCS|WIDE` or pick `ocilib`/`ocilibw`.
 3. **(MBCS only) set `NLS_LANG`** — to the Oracle charset matching your
    strings; `AL32UTF8` for UTF-8.
-4. **Write portable code** — `OTEXT()` literals in C, `String` in C++, and the
+4. **Write portable code** — `OCI_TEXT()` literals in C, `String` in C++, and the
    same source compiles under either flavor.
 
 Hints: you can query the compiled flavor at runtime with

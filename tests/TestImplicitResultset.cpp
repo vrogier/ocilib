@@ -15,15 +15,15 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         ASSERT_TRUE(OCI_StatementExecute(stmt,
-            OTEXT("declare")
-            OTEXT("  c1 sys_refcursor;")
-            OTEXT("  c2 sys_refcursor;")
-            OTEXT(" begin")
-            OTEXT("  open c1 for select rownum from dual connect by level <= 3;")
-            OTEXT("  dbms_sql.return_result (c1); ")
-            OTEXT("  open c2 for select rownum from dual connect by level <= 5;")
-            OTEXT("  dbms_sql.return_result (c2); ")
-            OTEXT("end;")));
+            OCI_TEXT("declare")
+            OCI_TEXT("  c1 sys_refcursor;")
+            OCI_TEXT("  c2 sys_refcursor;")
+            OCI_TEXT(" begin")
+            OCI_TEXT("  open c1 for select rownum from dual connect by level <= 3;")
+            OCI_TEXT("  dbms_sql.return_result (c1); ")
+            OCI_TEXT("  open c2 for select rownum from dual connect by level <= 5;")
+            OCI_TEXT("  dbms_sql.return_result (c2); ")
+            OCI_TEXT("end;")));
 
         auto rset = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rset);

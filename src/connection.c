@@ -73,7 +73,7 @@ static const OCI_UInt32 TimeoutTypeValues[] =
             {                                                     \
                 res = FALSE;                                      \
                 OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,         \
-                           OTEXT("OCI_Connection %p: %s failed"), \
+                           OCI_TEXT("OCI_Connection %p: %s failed"), \
                            (void *)con, name);                    \
             }                                                     \
         }                                                         \
@@ -117,9 +117,9 @@ OCI_Connection * OcilibConnectionAllocate
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_ShardingKey* skey,
     OCI_ShardingKey* sskey,
     OCI_SessionMode  mode
@@ -162,9 +162,9 @@ OCI_Connection * OcilibConnectionAllocate
 
     if (NULL != con->pool)
     {
-        con->db   = (otext *) db;
-        con->user = (otext *) user;
-        con->pwd  = (otext *) pwd;
+        con->db   = (OCI_Char *) db;
+        con->user = (OCI_Char *) user;
+        con->pwd  = (OCI_Char *) pwd;
 
 #if OCI_VERSION_COMPILE >= OCI_9_2
 
@@ -178,9 +178,9 @@ OCI_Connection * OcilibConnectionAllocate
     }
     else
     {
-        con->db   = OcilibStringDuplicate(env, db   ? db   : OTEXT(""));
-        con->user = OcilibStringDuplicate(env, user ? user : OTEXT(""));
-        con->pwd  = OcilibStringDuplicate(env, pwd  ? pwd  : OTEXT(""));
+        con->db   = OcilibStringDuplicate(env, db   ? db   : OCI_TEXT(""));
+        con->user = OcilibStringDuplicate(env, user ? user : OCI_TEXT(""));
+        con->pwd  = OcilibStringDuplicate(env, pwd  ? pwd  : OCI_TEXT(""));
     }
 
     con->env->handle = env->handle;
@@ -385,7 +385,7 @@ static OCI_Boolean OcilibConnectionDetach
 static OCI_Boolean OcilibConnectionLogonRegular
 (
     OCI_Connection *con,
-    const otext    *new_pwd
+    const OCI_Char    *new_pwd
 )
 {
     ENTER_FUNC
@@ -497,13 +497,13 @@ static OCI_Boolean OcilibConnectionLogonRegular
 
         if (con->env->version_runtime >= OCI_11_1)
         {
-            otext driver_version[OCI_SIZE_FORMAT];
+            OCI_Char driver_version[OCI_SIZE_FORMAT];
 
             OcilibStringFormat
             (
                 driver_version,
                 osizeof(driver_version) - (OCI_Size)1,
-                OTEXT("%s : %d.%d.%d"),
+                OCI_TEXT("%s : %d.%d.%d"),
                 OCILIB_DRIVER_NAME,
                 OCILIB_MAJOR_VERSION,
                 OCILIB_MINOR_VERSION,
@@ -617,7 +617,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
     OCI_Connection  *con,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey,
-    const otext     *tag
+    const OCI_Char     *tag
 )
 {
     ENTER_FUNC
@@ -801,8 +801,8 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 OCI_Boolean OcilibConnectionLogon
 (
     OCI_Connection  *con,
-    const otext     *new_pwd,
-    const otext     *tag,
+    const OCI_Char     *new_pwd,
+    const OCI_Char     *tag,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
 )
@@ -1027,7 +1027,7 @@ static OCI_Boolean OcilibConnectionLogOff
 
     if (con->alloc_handles)
     {
-        CONN_DISPOSE_STEP(OcilibConnectionLogoffRegular(con), OTEXT("Regular"));
+        CONN_DISPOSE_STEP(OcilibConnectionLogoffRegular(con), OCI_TEXT("Regular"));
     }
 
 #if OCI_VERSION_COMPILE >= OCI_9_2
@@ -1036,7 +1036,7 @@ static OCI_Boolean OcilibConnectionLogOff
 
     else if (con->env->version_runtime >= OCI_9_0)
     {
-        CONN_DISPOSE_STEP(OcilibConnectionLogoffSessionPool(con), OTEXT("SessionPool"));
+        CONN_DISPOSE_STEP(OcilibConnectionLogoffSessionPool(con), OCI_TEXT("SessionPool"));
     }
 
 #endif
@@ -1045,7 +1045,7 @@ static OCI_Boolean OcilibConnectionLogOff
 
     con->cstate = OCI_CONN_ATTACHED;
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OTEXT("handle=[%p] disconnected"), con);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("handle=[%p] disconnected"), con);
 
     SET_RETVAL(res);
 
@@ -1073,13 +1073,13 @@ OCI_Boolean OcilibConnectionDispose
 
     /* clear server output resources */
 
-    CONN_DISPOSE_STEP(OcilibConnectionDisableServerOutput(con), OTEXT("DisableServerOutput"));
+    CONN_DISPOSE_STEP(OcilibConnectionDisableServerOutput(con), OCI_TEXT("DisableServerOutput"));
 
     /* log off and detach form server */
 
-    CONN_DISPOSE_STEP(OcilibConnectionLogOff(con),     OTEXT("LogOff"));
-    CONN_DISPOSE_STEP(OcilibConnectionDetach(con),     OTEXT("Detach"));
-    CONN_DISPOSE_STEP(OcilibConnectionDeallocate(con), OTEXT("Deallocate"));
+    CONN_DISPOSE_STEP(OcilibConnectionLogOff(con),     OCI_TEXT("LogOff"));
+    CONN_DISPOSE_STEP(OcilibConnectionDetach(con),     OCI_TEXT("Detach"));
+    CONN_DISPOSE_STEP(OcilibConnectionDeallocate(con), OCI_TEXT("Deallocate"));
 
     /* free internal lists */
 
@@ -1132,11 +1132,11 @@ OCI_Connection * OcilibConnectionCreateInternal
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_SessionMode  mode,
-    const otext     *tag,
+    const OCI_Char     *tag,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
 )
@@ -1156,11 +1156,11 @@ OCI_Connection * OcilibConnectionCreateInternal
     CHECK(OcilibConnectionLogon(con, NULL, tag, skey, sskey));
 
     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO,
-               OTEXT("handle=[%p] connected db=[%s] user=[%s] tag =[%s]"),
+               OCI_TEXT("handle=[%p] connected db=[%s] user=[%s] tag =[%s]"),
                con,
-               db ? db : OTEXT(""),
-               user ? user : OTEXT(""),
-               tag ? tag : OTEXT(""));
+               db ? db : OCI_TEXT(""),
+               user ? user : OCI_TEXT(""),
+               tag ? tag : OCI_TEXT(""));
 
     CLEANUP_AND_EXIT_FUNC
     (
@@ -1216,9 +1216,9 @@ OCI_Boolean OcilibConnectionIsVersionSupported
 OCI_Connection * OcilibConnectionCreate
 (
     OCI_Environment *env,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_SessionMode  mode
 )
 {
@@ -1242,9 +1242,9 @@ OCI_Connection * OcilibConnectionCreate
 OCI_Connection * OcilibConnectionCreateSharded
 (
     OCI_Environment *env,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_SessionMode  mode,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
@@ -1313,7 +1313,7 @@ OCI_Boolean OcilibConnectionCommit
         con->handle, con->err, (ub4)OCI_DEFAULT
     );
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OTEXT("handle=[%p] Commit"), con);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OCI_TEXT("handle=[%p] Commit"), con);
 
     SET_SUCCESS();
 
@@ -1344,7 +1344,7 @@ OCI_Boolean OcilibConnectionRollback
         con->handle, con->err, (ub4)OCI_DEFAULT
     );
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OTEXT("handle=[%p] Rollback"), con);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OCI_TEXT("handle=[%p] Rollback"), con);
 
     SET_SUCCESS();
 
@@ -1425,7 +1425,7 @@ OCI_Boolean OcilibConnectionIsAlive
 OCI_Boolean OcilibConnectionSetSessionTag
 (
     OCI_Connection *con,
-    const otext    *tag
+    const OCI_Char    *tag
 )
 {
     ENTER_FUNC
@@ -1461,14 +1461,14 @@ OCI_Boolean OcilibConnectionSetSessionTag
  * OcilibConnectionGetSessionTag
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetSessionTag
+const OCI_Char * OcilibConnectionGetSessionTag
 (
     OCI_Connection *con
 )
 {
     GET_PROP
     (
-        /* result */ const otext*, NULL,
+        /* result */ const OCI_Char*, NULL,
         /* handle */ OCI_IPC_CONNECTION, con,
         /* member */ sess_tag
     );
@@ -1478,14 +1478,14 @@ const otext * OcilibConnectionGetSessionTag
  * OcilibConnectionGetDatabase
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetConnectionString
+const OCI_Char * OcilibConnectionGetConnectionString
 (
     OCI_Connection *con
 )
 {
     GET_PROP
     (
-        /* result */ const otext*, NULL,
+        /* result */ const OCI_Char*, NULL,
         /* handle */ OCI_IPC_CONNECTION, con,
         /* member */ db
     );
@@ -1495,14 +1495,14 @@ const otext * OcilibConnectionGetConnectionString
  * OcilibConnectionGetUserName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetUserName
+const OCI_Char * OcilibConnectionGetUserName
 (
     OCI_Connection *con
 )
 {
     GET_PROP
     (
-        /* result */ const otext*, NULL,
+        /* result */ const OCI_Char*, NULL,
         /* handle */ OCI_IPC_CONNECTION, con,
         /* member */ user
     );
@@ -1512,14 +1512,14 @@ const otext * OcilibConnectionGetUserName
  * OcilibConnectionGetPassword
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetPassword
+const OCI_Char * OcilibConnectionGetPassword
 (
     OCI_Connection *con
 )
 {
     GET_PROP
     (
-        /* result */ const otext*, NULL,
+        /* result */ const OCI_Char*, NULL,
         /* handle */ OCI_IPC_CONNECTION, con,
         /* member */ pwd
     );
@@ -1532,7 +1532,7 @@ const otext * OcilibConnectionGetPassword
 OCI_Boolean OcilibConnectionSetPassword
 (
     OCI_Connection *con,
-    const otext    *password
+    const OCI_Char    *password
 )
 {
     ENTER_FUNC
@@ -1593,14 +1593,14 @@ OCI_SessionMode OcilibConnectionGetSessionMode
  * OcilibConnectionGetServerVersionString
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetServerVersionString
+const OCI_Char * OcilibConnectionGetServerVersionString
 (
     OCI_Connection *con
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
 
@@ -1665,7 +1665,7 @@ const otext * OcilibConnectionGetServerVersionString
 #endif
 
         {
-            otext* p = NULL;
+            OCI_Char* p = NULL;
 
             con->ver_str[(OCI_Size) ocharcount(dbsize)] = 0;
 
@@ -1676,9 +1676,9 @@ const otext * OcilibConnectionGetServerVersionString
             {
                 if (oisdigit((unsigned char)*p) &&
                     (*(p + (OCI_Size)1) != 0) &&
-                    (*(p + (OCI_Size)1) == OTEXT('.') || (*(p + (OCI_Size)2) == OTEXT('.'))))
+                    (*(p + (OCI_Size)1) == OCI_TEXT('.') || (*(p + (OCI_Size)2) == OCI_TEXT('.'))))
                 {
-                    if (NB_ARG_VERSION == osscanf(p, OTEXT("%d.%d.%d"),
+                    if (NB_ARG_VERSION == osscanf(p, OCI_TEXT("%d.%d.%d"),
                                                   (OCI_Int32*)&ver_maj,
                                                   (OCI_Int32*)&ver_min,
                                                   (OCI_Int32*)&ver_rev))
@@ -1692,7 +1692,7 @@ const otext * OcilibConnectionGetServerVersionString
         }
     }
 
-    SET_RETVAL((const otext*)con->ver_str);
+    SET_RETVAL((const OCI_Char*)con->ver_str);
 
     CLEANUP_AND_EXIT_FUNC
     (
@@ -1921,7 +1921,7 @@ OCI_Boolean OcilibConnectionEnableServerOutput
 
     if (NULL == con->svopt->arrbuf)
     {
-        const OCI_UInt32 charsize = sizeof(otext);
+        const OCI_UInt32 charsize = sizeof(OCI_Char);
 
         const OCI_UInt32 max_lnsize = (con->ver_num >= OCI_10_2) ? OCI_OUPUT_LSIZE_10G : OCI_OUPUT_LSIZE;
 
@@ -1948,8 +1948,8 @@ OCI_Boolean OcilibConnectionEnableServerOutput
 
     /* enable server output */
 
-    CHECK(OcilibStatementPrepare(con->svopt->stmt, OTEXT("BEGIN DBMS_OUTPUT.ENABLE(:n); END;")));
-    CHECK_NULL(OcilibStatementBindUInt32(con->svopt->stmt, OTEXT(":n"), &bufsize));
+    CHECK(OcilibStatementPrepare(con->svopt->stmt, OCI_TEXT("BEGIN DBMS_OUTPUT.ENABLE(:n); END;")));
+    CHECK_NULL(OcilibStatementBindUInt32(con->svopt->stmt, OCI_TEXT(":n"), &bufsize));
 
     if (0 == bufsize)
     {
@@ -1965,12 +1965,12 @@ OCI_Boolean OcilibConnectionEnableServerOutput
 
     con->svopt->cursize = con->svopt->arrsize;
 
-    CHECK(OcilibStatementPrepare(con->svopt->stmt, OTEXT("BEGIN DBMS_OUTPUT.GET_LINES(:s, :i); END;")));
+    CHECK(OcilibStatementPrepare(con->svopt->stmt, OCI_TEXT("BEGIN DBMS_OUTPUT.GET_LINES(:s, :i); END;")));
 
     CHECK_NULL(OcilibStatementBindStringArray
                (
-                   con->svopt->stmt, OTEXT(":s"),
-                   (otext *) con->svopt->arrbuf,
+                   con->svopt->stmt, OCI_TEXT(":s"),
+                   (OCI_Char *) con->svopt->arrbuf,
                    con->svopt->lnsize,
                    con->svopt->arrsize
                )
@@ -1978,7 +1978,7 @@ OCI_Boolean OcilibConnectionEnableServerOutput
 
     CHECK_NULL(OcilibStatementBindUInt32
                (
-                   con->svopt->stmt, OTEXT(":i"),
+                   con->svopt->stmt, OCI_TEXT(":i"),
                    &con->svopt->cursize
                )
                );
@@ -2013,7 +2013,7 @@ OCI_Boolean OcilibConnectionDisableServerOutput
 
     if (NULL != con->svopt)
     {
-        OcilibStatementExecute(con->svopt->stmt, OTEXT("BEGIN DBMS_OUTPUT.DISABLE(); END;"));
+        OcilibStatementExecute(con->svopt->stmt, OCI_TEXT("BEGIN DBMS_OUTPUT.DISABLE(); END;"));
 
         if (NULL != con->svopt->stmt)
         {
@@ -2034,20 +2034,20 @@ OCI_Boolean OcilibConnectionDisableServerOutput
  * OcilibConnectionGetServerOutput
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetServerOutput
+const OCI_Char * OcilibConnectionGetServerOutput
 (
     OCI_Connection *con
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
 
-    const otext *line = NULL;
+    const OCI_Char *line = NULL;
 
     if (NULL != con->svopt)
     {
@@ -2062,9 +2062,9 @@ const otext * OcilibConnectionGetServerOutput
 
         if (con->svopt->cursize > 0)
         {
-            const OCI_UInt32 charsize = sizeof(otext);
+            const OCI_UInt32 charsize = sizeof(OCI_Char);
 
-            line = (const otext*)(con->svopt->arrbuf + (OCI_Size)(((con->svopt->lnsize + 1) * charsize) * con->svopt->curpos++));
+            line = (const OCI_Char*)(con->svopt->arrbuf + (OCI_Size)(((con->svopt->lnsize + 1) * charsize) * con->svopt->curpos++));
         }
     }
 
@@ -2081,7 +2081,7 @@ OCI_Boolean OcilibConnectionSetTrace
 (
     OCI_Connection *con,
     OCI_TraceType   trace,
-    const otext    *value
+    const OCI_Char    *value
 )
 {
     ENTER_FUNC
@@ -2095,10 +2095,10 @@ OCI_Boolean OcilibConnectionSetTrace
 
     ub4 attrib = OCI_UNKNOWN;
 
-    const otext* str = NULL;
+    const OCI_Char* str = NULL;
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_ENUM_VALUE(trace, TraceTypeValues, OTEXT("Trace Type"));
+    CHECK_ENUM_VALUE(trace, TraceTypeValues, OCI_TEXT("Trace Type"));
 
     /* allocate trace info structure only if trace functions are used */
 
@@ -2184,7 +2184,7 @@ OCI_Boolean OcilibConnectionSetTrace
  * OcilibConnectionGetTrace
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetTrace
+const OCI_Char * OcilibConnectionGetTrace
 (
     OCI_Connection *con,
     OCI_TraceType   trace
@@ -2192,14 +2192,14 @@ const otext * OcilibConnectionGetTrace
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_ENUM_VALUE(trace, TraceTypeValues, OTEXT("Trace Type"));
+    CHECK_ENUM_VALUE(trace, TraceTypeValues, OCI_TEXT("Trace Type"));
 
-    const otext *value = NULL;
+    const OCI_Char *value = NULL;
 
     if (con->trace)
     {
@@ -2292,7 +2292,7 @@ OCI_Boolean OcilibConnectionSetTimeout
     );
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_ENUM_VALUE(type, TimeoutTypeValues, OTEXT("timeout type"));
+    CHECK_ENUM_VALUE(type, TimeoutTypeValues, OCI_TEXT("timeout type"));
 
     OCI_Boolean success = FALSE;
 
@@ -2375,7 +2375,7 @@ OCI_UInt32 OcilibConnectionGetTimeout
     ub4 timeout = 0;
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_ENUM_VALUE(type, TimeoutTypeValues, OTEXT("timeout type"));
+    CHECK_ENUM_VALUE(type, TimeoutTypeValues, OCI_TEXT("timeout type"));
 
 #if OCI_VERSION_COMPILE >= OCI_12_1
 
@@ -2436,14 +2436,14 @@ OCI_UInt32 OcilibConnectionGetTimeout
  * OcilibConnectionGetDatabaseName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetDatabaseName
+const OCI_Char * OcilibConnectionGetDatabaseName
 (
     OCI_Connection *con
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext *, NULL,
+        /* returns */ const OCI_Char *, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
 
@@ -2461,7 +2461,7 @@ const otext * OcilibConnectionGetDatabaseName
 
 #endif
 
-    SET_RETVAL((const otext *) con->db_name);
+    SET_RETVAL((const OCI_Char *) con->db_name);
 
     EXIT_FUNC();
 }
@@ -2470,14 +2470,14 @@ const otext * OcilibConnectionGetDatabaseName
  * OcilibConnectionGetInstanceName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetInstanceName
+const OCI_Char * OcilibConnectionGetInstanceName
 (
     OCI_Connection *con
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
     CHECK_PTR(OCI_IPC_CONNECTION, con);
@@ -2494,7 +2494,7 @@ const otext * OcilibConnectionGetInstanceName
 
 #endif
 
-    SET_RETVAL((const otext *)con->inst_name);
+    SET_RETVAL((const OCI_Char *)con->inst_name);
 
     EXIT_FUNC();
 }
@@ -2503,14 +2503,14 @@ const otext * OcilibConnectionGetInstanceName
  * OcilibConnectionGetServiceName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetServiceName
+const OCI_Char * OcilibConnectionGetServiceName
 (
     OCI_Connection *con
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
     CHECK_PTR(OCI_IPC_CONNECTION, con);
@@ -2527,7 +2527,7 @@ const otext * OcilibConnectionGetServiceName
 
 #endif
 
-    SET_RETVAL((const otext *)con->service_name);
+    SET_RETVAL((const OCI_Char *)con->service_name);
 
     EXIT_FUNC();
 }
@@ -2536,14 +2536,14 @@ const otext * OcilibConnectionGetServiceName
  * OcilibConnectionGetServerName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetServerName
+const OCI_Char * OcilibConnectionGetServerName
 (
     OCI_Connection *con
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
 
@@ -2561,7 +2561,7 @@ const otext * OcilibConnectionGetServerName
 
 #endif
 
-    SET_RETVAL((const otext *)con->server_name);
+    SET_RETVAL((const OCI_Char *)con->server_name);
 
     EXIT_FUNC();
 }
@@ -2570,14 +2570,14 @@ const otext * OcilibConnectionGetServerName
  * OcilibConnectionGetDomainName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibConnectionGetDomainName
+const OCI_Char * OcilibConnectionGetDomainName
 (
     OCI_Connection *con
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_CONNECTION, con
     );
     CHECK_PTR(OCI_IPC_CONNECTION, con);
@@ -2594,7 +2594,7 @@ const otext * OcilibConnectionGetDomainName
 
 #endif
 
-    SET_RETVAL((const otext *)con->domain_name);
+    SET_RETVAL((const OCI_Char *)con->domain_name);
 
     EXIT_FUNC();
 }
@@ -2685,7 +2685,7 @@ OCI_Boolean OcilibConnectionIsTAFCapable
 OCI_Boolean OcilibConnectionSetTAFHandler
 (
     OCI_Connection  *con,
-    POCI_TAF_HANDLER handler
+    OCI_TAFHandler handler
 )
 {
     ENTER_FUNC
@@ -2940,7 +2940,7 @@ OCI_UInt32 OcilibConnectionGetMaxCursors
 OCI_Boolean OcilibConnectionImmediate
 (
     OCI_Connection *con,
-    const otext    *sql,
+    const OCI_Char    *sql,
     va_list         args
 )
 {
@@ -2989,7 +2989,7 @@ OCI_Boolean OcilibConnectionImmediate
 OCI_Boolean OcilibConnectionImmediateFormat
 (
     OCI_Connection *con,
-    const otext    *sql,
+    const OCI_Char    *sql,
     va_list         args
 )
 {
@@ -3000,7 +3000,7 @@ OCI_Boolean OcilibConnectionImmediateFormat
     );
 
     OCI_Statement *stmt    = NULL;
-    otext        * sql_fmt = NULL;
+    OCI_Char        * sql_fmt = NULL;
 
     va_list first_pass_args;
     va_list second_pass_args;

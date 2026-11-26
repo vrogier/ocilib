@@ -732,7 +732,7 @@ OCI_Bind* OcilibBindCreate
 (
     OCI_Statement *stmt,
     void          *data,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt32     mode,
     ub4            size,
     ub1            type,
@@ -880,7 +880,7 @@ OCI_Bind* OcilibBindCreate
 
         if (OCI_CLONG == bnd->subtype)
         {
-            lg->maxsize /= (OCI_UInt32) sizeof(otext);
+            lg->maxsize /= (OCI_UInt32) sizeof(OCI_Char);
             lg->maxsize *= (OCI_UInt32) sizeof(dbtext);
         }
     }
@@ -967,7 +967,7 @@ OCI_Boolean OcilibBindFree
                     }
                     else
                     {
-                        /* strings requiring otext / dbtext conversions and 64 bit integers */
+                        /* strings requiring OCI_Char / dbtext conversions and 64 bit integers */
 
                         OcilibMemoryFree(bnd->stmt->con->env, bnd->input);
 
@@ -1015,7 +1015,7 @@ OCI_Boolean OcilibBindFree
 OCI_Int32 OcilibBindGetIndex
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     ENTER_FUNC
@@ -1100,14 +1100,14 @@ OCI_Boolean OcilibBindSetNullIndicator
  * OcilibBindGetName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibBindGetName
+const OCI_Char * OcilibBindGetName
 (
     OCI_Bind *bnd
 )
 {
     GET_PROP
     (
-        /* result */ const otext*, NULL,
+        /* result */ const OCI_Char*, NULL,
         /* handle */ OCI_IPC_BIND, bnd,
         /* member */ name
     );
@@ -1449,7 +1449,7 @@ OCI_Boolean OcilibBindSetCharsetForm
     );
 
     CHECK_PTR(OCI_IPC_BIND, bnd);
-    CHECK_ENUM_VALUE(csfrm, CharsetFormValues, OTEXT("CharsetForm"));
+    CHECK_ENUM_VALUE(csfrm, CharsetFormValues, OCI_TEXT("CharsetForm"));
 
     if ((OCI_CDT_TEXT == bnd->type) || (OCI_CDT_LONG == bnd->type))
     {
@@ -1489,7 +1489,7 @@ OCI_Boolean OcilibBindSetDirection
     (
         /* handle */ OCI_IPC_BIND, bnd,
         /* member */ direction, ub1,
-        /* value  */ direction, BindDirectionValues, OTEXT("Direction")
+        /* value  */ direction, BindDirectionValues, OCI_TEXT("Direction")
     );
 }
 

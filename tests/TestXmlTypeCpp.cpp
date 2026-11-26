@@ -9,9 +9,9 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
 
         Connection conn(env, DBS, USR, PWD);
-        TypeInfo typinf(conn, OTEXT("SYS.XMLTYPE"), TypeInfo::Type);
+        TypeInfo typinf(conn, OCI_TEXT("SYS.XMLTYPE"), TypeInfo::Type);
 
-        ASSERT_EQ(String(OTEXT("XMLTYPE")), typinf.GetName());
+        ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), typinf.GetName());
         ASSERT_EQ(0, typinf.GetColumnCount());
 
         
@@ -24,19 +24,19 @@ namespace TestCppApi
         Connection conn(env, DBS, USR, PWD);
         Statement stmt(conn);
 
-        stmt.Describe(OTEXT("SELECT XMLELEMENT(\"person\",xmlattributes(('john') as \"firstname\", ('doe') as \"lastname\")) as xml from dual"));
+        stmt.Describe(OCI_TEXT("SELECT XMLELEMENT(\"person\",xmlattributes(('john') as \"firstname\", ('doe') as \"lastname\")) as xml from dual"));
 
         auto rst = stmt.GetResultset();
         auto col = rst.GetColumn(0);
 
-        ASSERT_EQ(String(OTEXT("XML")), col.GetName());
-        ASSERT_EQ(String(OTEXT("XMLTYPE")), col.GetSQLType());
+        ASSERT_EQ(String(OCI_TEXT("XML")), col.GetName());
+        ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), col.GetSQLType());
         ASSERT_EQ(DataTypeValues::TypeXmlType, col.GetType());
         ASSERT_EQ(0, col.GetSubType());
         ASSERT_EQ(sizeof(OCI_XmlType*), col.GetSize());
 
         auto typinf = col.GetTypeInfo();
-        ASSERT_EQ(String(OTEXT("XMLTYPE")), typinf.GetName());
+        ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), typinf.GetName());
         ASSERT_EQ(0, typinf.GetColumnCount());
 
         
@@ -50,14 +50,14 @@ namespace TestCppApi
         Connection conn(env, DBS, USR, PWD);
         Statement stmt(conn);
 
-        stmt.Execute(OTEXT("SELECT XMLELEMENT(\"person\",xmlattributes(('john') as \"firstname\", ('doe') as \"lastname\")) as xml1, XMLELEMENT(\"person\",xmlattributes(('vince') as \"firstname\", ('rogier') as \"lastname\")) as xml2 from dual"));
+        stmt.Execute(OCI_TEXT("SELECT XMLELEMENT(\"person\",xmlattributes(('john') as \"firstname\", ('doe') as \"lastname\")) as xml1, XMLELEMENT(\"person\",xmlattributes(('vince') as \"firstname\", ('rogier') as \"lastname\")) as xml2 from dual"));
 
         auto rst = stmt.GetResultset();
 
         ASSERT_TRUE(rst.Next());
 
-        auto expected1 = String(OTEXT("<person firstname=\"john\" lastname=\"doe\"></person>"));
-        auto expected2 = String(OTEXT("<person firstname=\"vince\" lastname=\"rogier\"></person>"));
+        auto expected1 = String(OCI_TEXT("<person firstname=\"john\" lastname=\"doe\"></person>"));
+        auto expected2 = String(OCI_TEXT("<person firstname=\"vince\" lastname=\"rogier\"></person>"));
 
         auto xmlType1 = rst.Get<XmlType>(0);
         ASSERT_EQ(expected1, xmlType1.ToString());
@@ -95,7 +95,7 @@ namespace TestCppApi
         st.SetPieceSize(pieceSize);
         st.SetFetchMode(mode);
 
-        st.Prepare(OTEXT("SELECT level lvl, XMLELEMENT(\"element\",xmlattributes((to_char(level)) as name)) as xml from dual connect by level<=100"));
+        st.Prepare(OCI_TEXT("SELECT level lvl, XMLELEMENT(\"element\",xmlattributes((to_char(level)) as name)) as xml from dual connect by level<=100"));
         st.ExecutePrepared();
 
         auto rs = st.GetResultset();
@@ -114,7 +114,7 @@ namespace TestCppApi
         for (auto& row : xmlRowValues)
         {
             ASSERT_EQ(i, row.Level);
-            auto expectedString = ToUpper(String(OTEXT("<element name=\"")) + TO_STRING(i) + String(OTEXT("\"></element>")));
+            auto expectedString = ToUpper(String(OCI_TEXT("<element name=\"")) + TO_STRING(i) + String(OCI_TEXT("\"></element>")));
             ASSERT_EQ(expectedString, row.Xml);
             i++;
         }
@@ -172,12 +172,12 @@ namespace TestCppApi
         Statement stmt(conn);
 
         stmt.SetFetchMode(Statement::FetchScrollable);
-        stmt.Execute(OTEXT("SELECT XMLELEMENT(\"person\",xmlattributes(to_char(ROWNUM) as \"index\")) as xml from dual connect by level <= 2"));
+        stmt.Execute(OCI_TEXT("SELECT XMLELEMENT(\"person\",xmlattributes(to_char(ROWNUM) as \"index\")) as xml from dual connect by level <= 2"));
 
         auto rst = stmt.GetResultset();
 
-        auto expectedFirst = String(OTEXT("<person index=\"1\"></person>"));
-        auto expectedLast = String(OTEXT("<person index=\"2\"></person>"));
+        auto expectedFirst = String(OCI_TEXT("<person index=\"1\"></person>"));
+        auto expectedLast = String(OCI_TEXT("<person index=\"2\"></person>"));
 
         rst.Last();
         auto xmlType1 = rst.Get<XmlType>(0);
@@ -195,14 +195,14 @@ namespace TestCppApi
 
     TEST(TestXmlTypeCpp, ToStringOnNullXmlType_ReturnsEmptyString)
     {
-        ExecDML(OTEXT("CREATE TABLE TestXmlTypeNull (x XMLTYPE)"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestXmlTypeNull (x XMLTYPE)"));
 
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
         Statement stmt(conn);
 
-        stmt.Execute(OTEXT("INSERT INTO TestXmlTypeNull VALUES (NULL)"));
-        stmt.Execute(OTEXT("SELECT x FROM TestXmlTypeNull"));
+        stmt.Execute(OCI_TEXT("INSERT INTO TestXmlTypeNull VALUES (NULL)"));
+        stmt.Execute(OCI_TEXT("SELECT x FROM TestXmlTypeNull"));
 
         auto rst = stmt.GetResultset();
         ASSERT_TRUE(rst.Next());
@@ -210,7 +210,7 @@ namespace TestCppApi
         XmlType xml = rst.Get<XmlType>(0);
         ASSERT_EQ(String(), xml.ToString());
 
-        ExecDML(OTEXT("DROP TABLE TestXmlTypeNull"));
+        ExecDML(OCI_TEXT("DROP TABLE TestXmlTypeNull"));
     }
 }
 

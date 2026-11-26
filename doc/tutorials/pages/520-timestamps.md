@@ -68,7 +68,7 @@ OCI_TimestampSysTimestamp(ts);                    /* now, with fraction + tz    
 OCI_TimestampConstruct(ts, 2026, 11, 6, 14, 30, 15, 123456789, NULL);
 /*                                                     frac seconds (ns)       */
 OCI_TimestampConstruct(ts, 2026, 11, 6, 14, 30, 15, 123456789,
-                       OTEXT("+02:00"));            /* explicit tz name          */
+                       OCI_TEXT("+02:00"));            /* explicit tz name          */
 
 OCI_TimestampGetDateTime(ts, &y, &mo, &d, &h, &mi, &s, &fsec);
 OCI_TimestampGetTimeZoneName  (ts, sizeof(tzname), tzname);
@@ -105,8 +105,8 @@ OCI_TimestampIntervalAdd(ts, itv);        /* ts += OCI_Interval               */
 OCI_TimestampIntervalSub(ts, itv);
 OCI_TimestampSubtract(ts, ts2, itv);      /* itv = ts - ts2 (day-second)      */
 
-OCI_TimestampFromText(ts, OTEXT("2026-11-06 14:30:15.123 +02:00"),
-                      OTEXT("YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"));
+OCI_TimestampFromText(ts, OCI_TEXT("2026-11-06 14:30:15.123 +02:00"),
+                      OCI_TEXT("YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"));
 struct tm tmv;
 time_t t;
 OCI_TimestampToCTime(ts, &tmv, &t);   /* out: broken-down + epoch */
@@ -140,10 +140,10 @@ the column (`Timestamp ts(env, Timestamp::WithTimeZone)` + `Bind`).
 OCI_Timestamp *ts = OCI_TimestampCreate(env, OCI_TIMESTAMP_LTZ);
 OCI_TimestampSysTimestamp(ts);
 
-OCI_StatementPrepare(st, OTEXT(
+OCI_StatementPrepare(st, OCI_TEXT(
     "insert into events(id, at) values(:i, :t)"));
-OCI_StatementBindInt32    (st, OTEXT(":i"), &ev_id);
-OCI_StatementBindTimestamp(st, OTEXT(":t"), ts);
+OCI_StatementBindInt32    (st, OCI_TEXT(":i"), &ev_id);
+OCI_StatementBindTimestamp(st, OCI_TEXT(":t"), ts);
 OCI_StatementExecutePrepared(st);
 
 /* fetch: borrowed handle, same subtype as the column                 */
@@ -212,7 +212,7 @@ TIME ZONE` but the client got a `WITH TIME ZONE` value:
 ```c
 OCI_Timestamp *tz  = OCI_TimestampCreate(env, OCI_TIMESTAMP_TZ);
 OCI_Timestamp *ltz = OCI_TimestampCreate(env, OCI_TIMESTAMP_LTZ);
-OCI_TimestampConstruct(tz, 2026, 6, 15, 14, 0, 0, 0, OTEXT("+05:30"));
+OCI_TimestampConstruct(tz, 2026, 6, 15, 14, 0, 0, 0, OCI_TEXT("+05:30"));
 OCI_TimestampConvert(ltz, tz);                /* normalized to session   */
 ```
 

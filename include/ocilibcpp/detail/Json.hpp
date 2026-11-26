@@ -49,7 +49,7 @@ namespace ocilib
         LoadText(text.c_str(), static_cast<UInt32>(text.size()), validation, encoding);
     }
 
-    inline void Json::LoadText(const otext* text, UInt32 length, JsonValidation validation, JsonEncoding encoding)
+    inline void Json::LoadText(const OCI_Char* text, UInt32 length, JsonValidation validation, JsonEncoding encoding)
     {
         core::Check(OCI_JsonLoadText(*this, text, length,
                                      static_cast<UInt32>(validation.GetValues()),

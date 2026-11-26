@@ -76,11 +76,11 @@ namespace ocilib
         FromString(str, format);
     }
 
-    inline Number::Number(const Environment& env, const otext* str, const otext* format)
+    inline Number::Number(const Environment& env, const OCI_Char* str, const OCI_Char* format)
     {
         Allocate(env.GetHandle(), env.GetEnvironmentHandle());
 
-        FromString(String(str), String(format ? format : OTEXT("")));
+        FromString(String(str), String(format ? format : OCI_TEXT("")));
     }
 
     inline void Number::Allocate(OCI_Environment* env, core::Handle* parent)
@@ -105,11 +105,11 @@ namespace ocilib
         {
             const Size size = OCI_SIZE_BUFFER;
 
-            std::vector<otext> buffer(static_cast<Size>(size + 1));
+            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
 
             core::Check(OCI_NumberToText(*this, format.c_str(), static_cast<Int32>(size), buffer.data()));
 
-            return core::MakeString(static_cast<const otext*>(buffer.data()));
+            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
         }
 
         return OCI_STRING_NULL;

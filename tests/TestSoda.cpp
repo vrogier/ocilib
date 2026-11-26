@@ -8,7 +8,7 @@ using namespace ocilib;
 
 namespace
 {
-    void DropCollIfExists(OCI_SodaDatabase* sdb, const otext* name)
+    void DropCollIfExists(OCI_SodaDatabase* sdb, const OCI_Char* name)
     {
         OCI_SodaCollection* coll = OCI_SodaDatabaseOpenCollection(sdb, name);
         if (coll)
@@ -51,8 +51,8 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_TEST_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_TEST_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_TEST_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_TEST_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
         ASSERT_TRUE(OCI_SodaCollectionDrop(coll));
@@ -74,17 +74,17 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_TEST_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_TEST_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_TEST_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_TEST_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
-        const String content = OTEXT("{\"name\":\"soda test\"}");
+        const String content = OCI_TEXT("{\"name\":\"soda test\"}");
 
         const auto doc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             content.c_str(),
-            static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, doc);
@@ -127,17 +127,17 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_TEST_JSON_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_TEST_JSON_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_TEST_JSON_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_TEST_JSON_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
-        const String content = OTEXT("{\"name\":\"soda json test\"}");
+        const String content = OCI_TEXT("{\"name\":\"soda json test\"}");
 
         const auto doc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             content.c_str(),
-            static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, doc);
@@ -208,13 +208,13 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_PROPS_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_PROPS_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_PROPS_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_PROPS_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
         const auto name = OCI_SodaCollectionGetName(coll);
         ASSERT_NE(nullptr, name);
-        ASSERT_EQ(String(OTEXT("OCILIB_SODA_PROPS_COLL")), String(name));
+        ASSERT_EQ(String(OCI_TEXT("OCILIB_SODA_PROPS_COLL")), String(name));
 
         const auto metadata = OCI_SodaCollectionGetMetadata(coll);
         ASSERT_NE(nullptr, metadata);
@@ -244,32 +244,32 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        const String metadata = OTEXT("{\"keyColumn\":{\"name\":\"ID\",\"assignmentMethod\":\"CLIENT\",\"sqlType\":\"VARCHAR2\",\"maxLength\":255}}");
+        const String metadata = OCI_TEXT("{\"keyColumn\":{\"name\":\"ID\",\"assignmentMethod\":\"CLIENT\",\"sqlType\":\"VARCHAR2\",\"maxLength\":255}}");
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_META_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_META_COLL"), metadata.c_str());
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_META_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_META_COLL"), metadata.c_str());
         ASSERT_NE(nullptr, coll);
 
         const auto actual = OCI_SodaCollectionGetMetadata(coll);
         ASSERT_NE(nullptr, actual);
-        ASSERT_NE(String::npos, String(actual).find(OTEXT("CLIENT")));
+        ASSERT_NE(String::npos, String(actual).find(OCI_TEXT("CLIENT")));
 
         /* client-assigned keys : the key supplied at creation is used as is */
 
-        const String content = OTEXT("{\"value\":1}");
+        const String content = OCI_TEXT("{\"value\":1}");
 
         const auto doc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             content.c_str(),
-            static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
-            OTEXT("mykey1")
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
+            OCI_TEXT("mykey1")
         );
         ASSERT_NE(nullptr, doc);
 
         ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, doc));
 
-        const auto foundDoc = OCI_SodaCollectionFindOneByKey(coll, OTEXT("mykey1"));
+        const auto foundDoc = OCI_SodaCollectionFindOneByKey(coll, OCI_TEXT("mykey1"));
         ASSERT_NE(nullptr, foundDoc);
         ASSERT_TRUE(OCI_SodaDocumentFree(foundDoc));
 
@@ -295,17 +295,17 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_OPEN_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_OPEN_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_OPEN_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_OPEN_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
         ASSERT_TRUE(OCI_SodaCollectionFree(coll));
 
-        const auto opened = OCI_SodaDatabaseOpenCollection(sdb, OTEXT("OCILIB_SODA_OPEN_COLL"));
+        const auto opened = OCI_SodaDatabaseOpenCollection(sdb, OCI_TEXT("OCILIB_SODA_OPEN_COLL"));
         ASSERT_NE(nullptr, opened);
 
         const auto name = OCI_SodaCollectionGetName(opened);
         ASSERT_NE(nullptr, name);
-        ASSERT_EQ(String(OTEXT("OCILIB_SODA_OPEN_COLL")), String(name));
+        ASSERT_EQ(String(OCI_TEXT("OCILIB_SODA_OPEN_COLL")), String(name));
 
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
         ASSERT_TRUE(OCI_SodaCollectionDrop(opened));
@@ -327,12 +327,12 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_CUR_COLL1"));
-        const auto coll1 = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_CUR_COLL1"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_CUR_COLL1"));
+        const auto coll1 = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_CUR_COLL1"), NULL);
         ASSERT_NE(nullptr, coll1);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_CUR_COLL2"));
-        const auto coll2 = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_CUR_COLL2"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_CUR_COLL2"));
+        const auto coll2 = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_CUR_COLL2"), NULL);
         ASSERT_NE(nullptr, coll2);
 
         OCI_UInt32 found = 0;
@@ -345,7 +345,7 @@ namespace TestCApi
             const auto name = OCI_SodaCollectionGetName(item);
             ASSERT_NE(nullptr, name);
 
-            if (String(name).find(OTEXT("OCILIB_SODA_CUR_COLL")) != String::npos)
+            if (String(name).find(OCI_TEXT("OCILIB_SODA_CUR_COLL")) != String::npos)
             {
                 found++;
             }
@@ -378,17 +378,17 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_DOCMETA_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_DOCMETA_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_DOCMETA_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_DOCMETA_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
-        const String content = OTEXT("{\"name\":\"meta test\"}");
+        const String content = OCI_TEXT("{\"name\":\"meta test\"}");
 
         const auto doc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             content.c_str(),
-            static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, doc);
@@ -435,9 +435,9 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_JSONDOC_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_JSONDOC_COLL"),
-                                               OTEXT("{\"keyColumn\":{\"name\":\"ID\"},"
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_JSONDOC_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_JSONDOC_COLL"),
+                                               OCI_TEXT("{\"keyColumn\":{\"name\":\"ID\"},"
                                                      "\"contentColumn\":{\"name\":\"JSON_DOCUMENT\",\"sqlType\":\"JSON\"},"
                                                      "\"versionColumn\":{\"name\":\"VERSION\",\"method\":\"UUID\"},"
                                                      "\"lastModifiedColumn\":{\"name\":\"LAST_MODIFIED\"},"
@@ -448,7 +448,7 @@ namespace TestCApi
         {
             const auto json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
-            ASSERT_TRUE(OCI_JsonLoadText(json, OTEXT("{\"name\":\"from json\"}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+            ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"name\":\"from json\"}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
 
             const auto doc = OCI_SodaDocumentCreateFromJson(sdb, json, NULL);
             ASSERT_NE(nullptr, doc);
@@ -457,7 +457,7 @@ namespace TestCApi
 
             const auto text = OCI_SodaDocumentGetText(doc);
             ASSERT_NE(nullptr, text);
-            ASSERT_NE(String::npos, String(text).find(OTEXT("from json")));
+            ASSERT_NE(String::npos, String(text).find(OCI_TEXT("from json")));
 
             ASSERT_TRUE(OCI_SodaDocumentFree(doc));
             ASSERT_TRUE(OCI_JsonFree(json));
@@ -489,17 +489,17 @@ namespace TestCApi
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_OPT_COLL"));
-            coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_OPT_COLL"), NULL);
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_OPT_COLL"));
+            coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_OPT_COLL"), NULL);
             ASSERT_NE(nullptr, coll);
             for (OCI_Int32 i = 1; i <= 5; i++)
             {
-                std::basic_ostringstream<otext> oss;
-                oss << OTEXT("{\"seq\":") << i << OTEXT(",\"parity\":")
-                    << ((i % 2) ? OTEXT("\"odd\"") : OTEXT("\"even\"")) << OTEXT("}");
+                std::basic_ostringstream<OCI_Char> oss;
+                oss << OCI_TEXT("{\"seq\":") << i << OCI_TEXT(",\"parity\":")
+                    << ((i % 2) ? OCI_TEXT("\"odd\"") : OCI_TEXT("\"even\"")) << OCI_TEXT("}");
                 const String content = oss.str();
                 const auto doc = OCI_SodaDocumentCreateFromText(sdb, content.c_str(),
-                    static_cast<OCI_UInt32>(content.size() * sizeof(otext)), NULL);
+                    static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)), NULL);
                 ASSERT_NE(nullptr, doc);
                 ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, doc));
                 ASSERT_TRUE(OCI_SodaDocumentFree(doc));
@@ -520,7 +520,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        EXPECT_TRUE(OCI_SodaOptionsSetFilter(options, OTEXT("{\"parity\":\"even\"}")));
+        EXPECT_TRUE(OCI_SodaOptionsSetFilter(options, OCI_TEXT("{\"parity\":\"even\"}")));
         EXPECT_TRUE(OCI_SodaOptionsSetSkip(options, 0));
         EXPECT_TRUE(OCI_SodaOptionsSetLimit(options, 10));
         EXPECT_TRUE(OCI_SodaOptionsSetFetchArraySize(options, 32));
@@ -535,7 +535,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        EXPECT_TRUE(OCI_SodaOptionsSetHint(options, OTEXT("index(OCILIB_SODA_OPT_COLL)")));
+        EXPECT_TRUE(OCI_SodaOptionsSetHint(options, OCI_TEXT("index(OCILIB_SODA_OPT_COLL)")));
 
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
     }
@@ -545,7 +545,7 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
-        ASSERT_TRUE(OCI_SodaOptionsSetFilter(options, OTEXT("{\"parity\":\"even\"}")));
+        ASSERT_TRUE(OCI_SodaOptionsSetFilter(options, OCI_TEXT("{\"parity\":\"even\"}")));
 
         auto* cursor = OCI_SodaCollectionFind(coll, options);
 
@@ -582,13 +582,13 @@ namespace TestCApi
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_FINDONE_COLL"));
-            coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_FINDONE_COLL"), NULL);
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_FINDONE_COLL"));
+            coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_FINDONE_COLL"), NULL);
             ASSERT_NE(nullptr, coll);
 
-            const String content = OTEXT("{\"tag\":\"findone\"}");
+            const String content = OCI_TEXT("{\"tag\":\"findone\"}");
             const auto doc = OCI_SodaDocumentCreateFromText(sdb, content.c_str(),
-                static_cast<OCI_UInt32>(content.size() * sizeof(otext)), NULL);
+                static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)), NULL);
             ASSERT_NE(nullptr, doc);
             ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, doc));
             const auto k = OCI_SodaDocumentGetKey(doc);
@@ -626,7 +626,7 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
-        const otext* keys[] = { key.c_str() };
+        const OCI_Char* keys[] = { key.c_str() };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, keys, 1));
 
         auto* foundDoc = OCI_SodaCollectionFindOne(coll, options);
@@ -649,19 +649,19 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_COUNT_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_COUNT_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_COUNT_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_COUNT_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
         for (OCI_Int32 i = 0; i < 3; i++)
         {
-            const String content = (i % 2) ? OTEXT("{\"grp\":1}") : OTEXT("{\"grp\":0}");
+            const String content = (i % 2) ? OCI_TEXT("{\"grp\":1}") : OCI_TEXT("{\"grp\":0}");
 
             const auto doc = OCI_SodaDocumentCreateFromText
             (
                 sdb,
                 content.c_str(),
-                static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+                static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
                 NULL
             );
             ASSERT_NE(nullptr, doc);
@@ -678,12 +678,12 @@ namespace TestCApi
         ASSERT_EQ(3u, cnt);
 
         ASSERT_NE(nullptr, options);
-        ASSERT_TRUE(OCI_SodaOptionsSetFilter(options, OTEXT("{\"grp\":0}")));
+        ASSERT_TRUE(OCI_SodaOptionsSetFilter(options, OCI_TEXT("{\"grp\":0}")));
 
         ASSERT_EQ(2u, OCI_SodaCollectionDocumentCount(coll, options));
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
 
-        ASSERT_EQ(2u, OCI_SodaCollectionDocumentCountWithFilter(coll, OTEXT("{\"grp\":0}")));
+        ASSERT_EQ(2u, OCI_SodaCollectionDocumentCountWithFilter(coll, OCI_TEXT("{\"grp\":0}")));
 
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
         ASSERT_TRUE(OCI_SodaCollectionDrop(coll));
@@ -705,17 +705,17 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_REPLKEY_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_REPLKEY_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_REPLKEY_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_REPLKEY_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
-        const String content = OTEXT("{\"v\":1}");
+        const String content = OCI_TEXT("{\"v\":1}");
 
         const auto doc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             content.c_str(),
-            static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, doc);
@@ -724,13 +724,13 @@ namespace TestCApi
         const String key = OCI_SodaDocumentGetKey(doc);
         ASSERT_FALSE(key.empty());
 
-        const String newContent = OTEXT("{\"v\":2}");
+        const String newContent = OCI_TEXT("{\"v\":2}");
 
         const auto newDoc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             newContent.c_str(),
-            static_cast<OCI_UInt32>(newContent.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(newContent.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, newDoc);
@@ -742,18 +742,18 @@ namespace TestCApi
 
         const auto text = OCI_SodaDocumentGetText(foundDoc);
         ASSERT_NE(nullptr, text);
-        ASSERT_NE(String::npos, String(text).find(OTEXT("\"v\":2")));
+        ASSERT_NE(String::npos, String(text).find(OCI_TEXT("\"v\":2")));
 
         ASSERT_TRUE(OCI_SodaDocumentFree(foundDoc));
 
         /* replace-and-get updates the passed document metadata */
 
-        const String newContent2 = OTEXT("{\"v\":3}");
+        const String newContent2 = OCI_TEXT("{\"v\":3}");
         const auto newDoc2 = OCI_SodaDocumentCreateFromText
         (
             sdb,
             newContent2.c_str(),
-            static_cast<OCI_UInt32>(newContent2.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(newContent2.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, newDoc2);
@@ -793,13 +793,13 @@ namespace TestCApi
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_REP_COLL"));
-            coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_REP_COLL"), NULL);
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_REP_COLL"));
+            coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_REP_COLL"), NULL);
             ASSERT_NE(nullptr, coll);
 
-            const String content = OTEXT("{\"v\":10}");
+            const String content = OCI_TEXT("{\"v\":10}");
             const auto doc = OCI_SodaDocumentCreateFromText(sdb, content.c_str(),
-                static_cast<OCI_UInt32>(content.size() * sizeof(otext)), NULL);
+                static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)), NULL);
             ASSERT_NE(nullptr, doc);
             ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, doc));
             key = String(OCI_SodaDocumentGetKey(doc));
@@ -814,10 +814,10 @@ namespace TestCApi
             if (conn) OCI_ConnectionFree(conn);
         }
 
-        OCI_SodaDocument* MakeDoc(const otext* content)
+        OCI_SodaDocument* MakeDoc(const OCI_Char* content)
         {
             return OCI_SodaDocumentCreateFromText(sdb, content,
-                static_cast<OCI_UInt32>(String(content).size() * sizeof(otext)), NULL);
+                static_cast<OCI_UInt32>(String(content).size() * sizeof(OCI_Char)), NULL);
         }
     };
 
@@ -827,7 +827,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
         ASSERT_TRUE(OCI_SodaOptionsSetKey(options, key.c_str()));
-        OCI_SodaDocument* newDoc = MakeDoc(OTEXT("{\"v\":20}"));
+        OCI_SodaDocument* newDoc = MakeDoc(OCI_TEXT("{\"v\":20}"));
         ASSERT_NE(nullptr, newDoc);
 
         EXPECT_TRUE(OCI_SodaCollectionReplaceOne(coll, options, newDoc, FALSE));
@@ -843,7 +843,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, options);
         ASSERT_TRUE(OCI_SodaOptionsSetKey(options, key.c_str()));
         ASSERT_TRUE(OCI_SodaOptionsSetVersion(options, version.c_str()));
-        OCI_SodaDocument* newDoc = MakeDoc(OTEXT("{\"v\":30}"));
+        OCI_SodaDocument* newDoc = MakeDoc(OCI_TEXT("{\"v\":30}"));
         ASSERT_NE(nullptr, newDoc);
 
         ASSERT_TRUE(OCI_SodaCollectionReplaceOne(coll, options, newDoc, TRUE));
@@ -865,17 +865,17 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_REMKEY_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_REMKEY_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_REMKEY_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_REMKEY_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
-        const String content = OTEXT("{\"r\":1}");
+        const String content = OCI_TEXT("{\"r\":1}");
 
         const auto doc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             content.c_str(),
-            static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, doc);
@@ -909,19 +909,19 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_REMOPT_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_REMOPT_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_REMOPT_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_REMOPT_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
         for (OCI_Int32 i = 0; i < 4; i++)
         {
-            const String content = (i % 2) ? OTEXT("{\"del\":1}") : OTEXT("{\"del\":0}");
+            const String content = (i % 2) ? OCI_TEXT("{\"del\":1}") : OCI_TEXT("{\"del\":0}");
 
             const auto doc = OCI_SodaDocumentCreateFromText
             (
                 sdb,
                 content.c_str(),
-                static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+                static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
                 NULL
             );
             ASSERT_NE(nullptr, doc);
@@ -931,7 +931,7 @@ namespace TestCApi
 
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
-        ASSERT_TRUE(OCI_SodaOptionsSetFilter(options, OTEXT("{\"del\":1}")));
+        ASSERT_TRUE(OCI_SodaOptionsSetFilter(options, OCI_TEXT("{\"del\":1}")));
 
         OCI_UInt64 removed = 0;
         ASSERT_TRUE(OCI_SodaCollectionRemove(coll, options, &removed));
@@ -968,17 +968,17 @@ namespace TestCApi
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_TRUNC_COLL"));
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_TRUNC_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_TRUNC_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_TRUNC_COLL"), NULL);
         ASSERT_NE(nullptr, coll);
 
-        const String content = OTEXT("{\"t\":1}");
+        const String content = OCI_TEXT("{\"t\":1}");
 
         const auto doc = OCI_SodaDocumentCreateFromText
         (
             sdb,
             content.c_str(),
-            static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, doc);
@@ -1015,8 +1015,8 @@ namespace TestCApi
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
 
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_ERR_COLL"));
-            coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_ERR_COLL"), NULL);
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_ERR_COLL"));
+            coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_ERR_COLL"), NULL);
             ASSERT_NE(nullptr, coll);
         }
 
@@ -1037,8 +1037,8 @@ namespace TestCApi
     TEST_F(TestSodaErrors, SodaDbFnsWithNullArgs_ReturnFalse)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        ASSERT_EQ(nullptr, OCI_SodaDatabaseCreateCollection(NULL, OTEXT("X"), NULL));
-        ASSERT_EQ(nullptr, OCI_SodaDatabaseOpenCollection(NULL, OTEXT("X")));
+        ASSERT_EQ(nullptr, OCI_SodaDatabaseCreateCollection(NULL, OCI_TEXT("X"), NULL));
+        ASSERT_EQ(nullptr, OCI_SodaDatabaseOpenCollection(NULL, OCI_TEXT("X")));
         ASSERT_EQ(nullptr, OCI_SodaDatabaseOpenCollection(sdb, NULL));
         ASSERT_EQ(nullptr, OCI_SodaDatabaseGetCollections(NULL, NULL));
         ASSERT_EQ(nullptr, OCI_SodaDatabaseGetConnection(NULL));
@@ -1047,7 +1047,7 @@ namespace TestCApi
     TEST_F(TestSodaErrors, SodaDocCreateWithNullArgs_ReturnsNull)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        ASSERT_EQ(nullptr, OCI_SodaDocumentCreateFromText(NULL, OTEXT("{}"), 2, NULL));
+        ASSERT_EQ(nullptr, OCI_SodaDocumentCreateFromText(NULL, OCI_TEXT("{}"), 2, NULL));
         ASSERT_EQ(nullptr, OCI_SodaDocumentCreateFromJson(NULL, NULL, NULL));
     }
 
@@ -1090,10 +1090,10 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         ASSERT_EQ(nullptr, OCI_SodaOptionsCreate(NULL));
         ASSERT_FALSE(OCI_SodaOptionsFree(NULL));
-        ASSERT_FALSE(OCI_SodaOptionsSetKey(NULL, OTEXT("k")));
+        ASSERT_FALSE(OCI_SodaOptionsSetKey(NULL, OCI_TEXT("k")));
         ASSERT_FALSE(OCI_SodaOptionsSetKeys(NULL, NULL, 0));
-        ASSERT_FALSE(OCI_SodaOptionsSetVersion(NULL, OTEXT("v")));
-        ASSERT_FALSE(OCI_SodaOptionsSetFilter(NULL, OTEXT("{}")));
+        ASSERT_FALSE(OCI_SodaOptionsSetVersion(NULL, OCI_TEXT("v")));
+        ASSERT_FALSE(OCI_SodaOptionsSetFilter(NULL, OCI_TEXT("{}")));
         ASSERT_FALSE(OCI_SodaOptionsSetSkip(NULL, 0));
         ASSERT_FALSE(OCI_SodaOptionsSetLimit(NULL, 0));
     }
@@ -1114,10 +1114,10 @@ namespace TestCApi
         ASSERT_FALSE(OCI_SodaCollectionInsertDocument(coll, NULL));
         ASSERT_EQ(nullptr, OCI_SodaCollectionFind(NULL, NULL));
         ASSERT_EQ(nullptr, OCI_SodaCollectionFindOne(NULL, NULL));
-        ASSERT_EQ(nullptr, OCI_SodaCollectionFindOneByKey(NULL, OTEXT("k")));
+        ASSERT_EQ(nullptr, OCI_SodaCollectionFindOneByKey(NULL, OCI_TEXT("k")));
         ASSERT_EQ(nullptr, OCI_SodaCollectionFindOneByKey(coll, NULL));
         ASSERT_EQ(0u, OCI_SodaCollectionDocumentCount(NULL, NULL));
-        ASSERT_EQ(0u, OCI_SodaCollectionDocumentCountWithFilter(NULL, OTEXT("{}")));
+        ASSERT_EQ(0u, OCI_SodaCollectionDocumentCountWithFilter(NULL, OCI_TEXT("{}")));
         ASSERT_FALSE(OCI_SodaCollectionReplaceOne(NULL, NULL, NULL, FALSE));
         ASSERT_FALSE(OCI_SodaCollectionReplaceOne(NULL, NULL, NULL, TRUE));
         ASSERT_FALSE(OCI_SodaCollectionReplaceOneByKey(NULL, NULL, NULL, FALSE));
@@ -1150,26 +1150,26 @@ namespace TestCApi
             const auto sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
 
-            const otext* metadata = OTEXT("{\"keyColumn\":{\"name\":\"ID\",\"assignmentMethod\":\"CLIENT\",\"sqlType\":\"VARCHAR2\",\"maxLength\":255}}");
+            const OCI_Char* metadata = OCI_TEXT("{\"keyColumn\":{\"name\":\"ID\",\"assignmentMethod\":\"CLIENT\",\"sqlType\":\"VARCHAR2\",\"maxLength\":255}}");
 
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_MK_COLL"));
-            const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_MK_COLL"), metadata);
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_MK_COLL"));
+            const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_MK_COLL"), metadata);
             ASSERT_NE(nullptr, coll);
 
             for (OCI_UInt32 i = 0; i < DocCount; i++)
             {
-                std::basic_ostringstream<otext> kss;
-                kss << OTEXT("mk") << i;
+                std::basic_ostringstream<OCI_Char> kss;
+                kss << OCI_TEXT("mk") << i;
                 keystr[i] = kss.str();
                 keys[i]   = keystr[i].c_str();
 
-                const String content = OTEXT("{\"idx\":1}");
+                const String content = OCI_TEXT("{\"idx\":1}");
 
                 const auto doc = OCI_SodaDocumentCreateFromText
                 (
                     sdb,
                     content.c_str(),
-                    static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+                    static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
                     keys[i]
                 );
                 ASSERT_NE(nullptr, doc);
@@ -1194,7 +1194,7 @@ namespace TestCApi
             const auto sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
 
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_MK_COLL"));
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_MK_COLL"));
 
             ASSERT_TRUE(OCI_ConnectionCommit(conn));
             ASSERT_TRUE(OCI_SodaDatabaseFree(sdb));
@@ -1213,7 +1213,7 @@ namespace TestCApi
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
 
-            coll = OCI_SodaDatabaseOpenCollection(sdb, OTEXT("OCILIB_SODA_MK_COLL"));
+            coll = OCI_SodaDatabaseOpenCollection(sdb, OCI_TEXT("OCILIB_SODA_MK_COLL"));
             ASSERT_NE(nullptr, coll);
         }
 
@@ -1230,11 +1230,11 @@ namespace TestCApi
         OCI_SodaCollection*   coll{ nullptr };
 
         static String      keystr[DocCount];
-        static const otext* keys[DocCount];
+        static const OCI_Char* keys[DocCount];
     };
 
     String      TestSodaMultiKey::keystr[DocCount];
-    const otext* TestSodaMultiKey::keys[DocCount];
+    const OCI_Char* TestSodaMultiKey::keys[DocCount];
 
     TEST_F(TestSodaMultiKey, FindWithKeyList_ReturnsDocs)
     {
@@ -1268,7 +1268,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        const otext* mixedKeys[] = { OTEXT("nope1"), keys[2], OTEXT("nope2") };
+        const OCI_Char* mixedKeys[] = { OCI_TEXT("nope1"), keys[2], OCI_TEXT("nope2") };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, mixedKeys, 3));
 
         auto* found = OCI_SodaCollectionFindOne(coll, options);
@@ -1285,7 +1285,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        const otext* missKeys[] = { OTEXT("nope1"), OTEXT("nope2") };
+        const OCI_Char* missKeys[] = { OCI_TEXT("nope1"), OCI_TEXT("nope2") };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, missKeys, 2));
 
         ASSERT_EQ(nullptr, OCI_SodaCollectionFindOne(coll, options));
@@ -1299,7 +1299,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        const otext* countKeys[] = { keys[0], keys[1], OTEXT("nope") };
+        const OCI_Char* countKeys[] = { keys[0], keys[1], OCI_TEXT("nope") };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, countKeys, 3));
         ASSERT_EQ(2u, OCI_SodaCollectionDocumentCount(coll, options));
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
@@ -1308,11 +1308,11 @@ namespace TestCApi
     TEST_F(TestSodaMultiKey, ReplaceOneWithKeyList_UpdatesDoc)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        const String repl = OTEXT("{\"idx\":2}");
+        const String repl = OCI_TEXT("{\"idx\":2}");
         auto* replDoc = OCI_SodaDocumentCreateFromText
         (
             sdb, repl.c_str(),
-            static_cast<OCI_UInt32>(repl.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(repl.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, replDoc);
@@ -1320,7 +1320,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        const otext* replKeys[] = { OTEXT("nope"), keys[3] };
+        const OCI_Char* replKeys[] = { OCI_TEXT("nope"), keys[3] };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, replKeys, 2));
         ASSERT_TRUE(OCI_SodaCollectionReplaceOne(coll, options, replDoc, FALSE));
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
@@ -1330,11 +1330,11 @@ namespace TestCApi
     TEST_F(TestSodaMultiKey, ReplaceOneAndGetWithKeyList_ReturnsDoc)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        const String repl = OTEXT("{\"idx\":2}");
+        const String repl = OCI_TEXT("{\"idx\":2}");
         auto* replDoc = OCI_SodaDocumentCreateFromText
         (
             sdb, repl.c_str(),
-            static_cast<OCI_UInt32>(repl.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(repl.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, replDoc);
@@ -1342,7 +1342,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        const otext* replKeys[] = { OTEXT("nope"), keys[4] };
+        const OCI_Char* replKeys[] = { OCI_TEXT("nope"), keys[4] };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, replKeys, 2));
         ASSERT_TRUE(OCI_SodaCollectionReplaceOne(coll, options, replDoc, TRUE));
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
@@ -1356,7 +1356,7 @@ namespace TestCApi
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
 
-        const otext* rmKeys[] = { keys[5], keys[6], OTEXT("nope") };
+        const OCI_Char* rmKeys[] = { keys[5], keys[6], OCI_TEXT("nope") };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, rmKeys, 3));
 
         OCI_UInt64 removed = 0;
@@ -1383,17 +1383,17 @@ namespace TestCApi
             const auto sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
 
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_NOPTS_COLL"));
-            const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_NOPTS_COLL"), NULL);
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_NOPTS_COLL"));
+            const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_NOPTS_COLL"), NULL);
             ASSERT_NE(nullptr, coll);
 
-            const String content = OTEXT("{\"name\":\"nopts\"}");
+            const String content = OCI_TEXT("{\"name\":\"nopts\"}");
 
             const auto doc = OCI_SodaDocumentCreateFromText
             (
                 sdb,
                 content.c_str(),
-                static_cast<OCI_UInt32>(content.size() * sizeof(otext)),
+                static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
                 NULL
             );
             ASSERT_NE(nullptr, doc);
@@ -1417,7 +1417,7 @@ namespace TestCApi
             const auto sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
 
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_NOPTS_COLL"));
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_NOPTS_COLL"));
 
             ASSERT_TRUE(OCI_ConnectionCommit(conn));
             ASSERT_TRUE(OCI_SodaDatabaseFree(sdb));
@@ -1436,7 +1436,7 @@ namespace TestCApi
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
 
-            coll = OCI_SodaDatabaseOpenCollection(sdb, OTEXT("OCILIB_SODA_NOPTS_COLL"));
+            coll = OCI_SodaDatabaseOpenCollection(sdb, OCI_TEXT("OCILIB_SODA_NOPTS_COLL"));
             ASSERT_NE(nullptr, coll);
         }
 
@@ -1489,7 +1489,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* NO_DATA cleanup arm */
-        ASSERT_EQ(nullptr, OCI_SodaCollectionFindOneByKey(coll, OTEXT("no_such_key")));
+        ASSERT_EQ(nullptr, OCI_SodaCollectionFindOneByKey(coll, OCI_TEXT("no_such_key")));
     }
 
     TEST_F(TestSodaNullOptions, ReplaceOneWithNullOptions_UsesDefaults)
@@ -1497,12 +1497,12 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* NULL options exercises the temporary-options arm; an empty
            filter does not replace the doc, so only the call matters */
-        const String repl = OTEXT("{\"name\":\"nopts2\"}");
+        const String repl = OCI_TEXT("{\"name\":\"nopts2\"}");
 
         auto* replDoc = OCI_SodaDocumentCreateFromText
         (
             sdb, repl.c_str(),
-            static_cast<OCI_UInt32>(repl.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(repl.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, replDoc);
@@ -1514,12 +1514,12 @@ namespace TestCApi
     TEST_F(TestSodaNullOptions, ReplaceOneAndGetWithNullOptions_UsesDefaults)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        const String repl = OTEXT("{\"name\":\"nopts2\"}");
+        const String repl = OCI_TEXT("{\"name\":\"nopts2\"}");
 
         auto* replDoc = OCI_SodaDocumentCreateFromText
         (
             sdb, repl.c_str(),
-            static_cast<OCI_UInt32>(repl.size() * sizeof(otext)),
+            static_cast<OCI_UInt32>(repl.size() * sizeof(OCI_Char)),
             NULL
         );
         ASSERT_NE(nullptr, replDoc);
@@ -1628,9 +1628,9 @@ namespace TestCApi
 
         /* unknown collection: OpenColl may return NULL (error) or a valid
            handle - both are acceptable; only no-crash matters */
-        const auto nocol = OCI_SodaDatabaseOpenCollection(sdb, OTEXT("TestSodaNoSuchColl42"));
+        const auto nocol = OCI_SodaDatabaseOpenCollection(sdb, OCI_TEXT("TestSodaNoSuchColl42"));
         if (nocol) { ASSERT_TRUE(OCI_SodaCollectionFree(nocol)); }
-        ASSERT_EQ(nullptr, OCI_SodaCollectionFindOneByKey(nullptr, OTEXT("k")));
+        ASSERT_EQ(nullptr, OCI_SodaCollectionFindOneByKey(nullptr, OCI_TEXT("k")));
         ASSERT_EQ(0u, OCI_SodaCollectionDocumentCount(nullptr, NULL));
 
         ASSERT_TRUE(OCI_SodaDatabaseFree(sdb));
@@ -1655,9 +1655,9 @@ namespace TestCApi
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
-            DropCollIfExists(sdb, OTEXT("OCILIB_SODA_TEST_COLL"));
-            const String collMeta = OTEXT("{\"keyColumn\":{\"name\":\"ID\",\"sqlType\":\"VARCHAR2\",\"maxLength\":255,\"assignmentMethod\":\"CLIENT\"}}");
-            coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_TEST_COLL"), collMeta.c_str());
+            DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_TEST_COLL"));
+            const String collMeta = OCI_TEXT("{\"keyColumn\":{\"name\":\"ID\",\"sqlType\":\"VARCHAR2\",\"maxLength\":255,\"assignmentMethod\":\"CLIENT\"}}");
+            coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_TEST_COLL"), collMeta.c_str());
             ASSERT_NE(nullptr, coll);
         }
 
@@ -1668,9 +1668,9 @@ namespace TestCApi
             if (conn) OCI_ConnectionFree(conn);
         }
 
-        OCI_SodaDocument* MakeDoc(const String& content, const otext* key)
+        OCI_SodaDocument* MakeDoc(const String& content, const OCI_Char* key)
         {
-            return OCI_SodaDocumentCreateFromText(sdb, content.c_str(), static_cast<OCI_UInt32>(content.size() * sizeof(otext)), key);
+            return OCI_SodaDocumentCreateFromText(sdb, content.c_str(), static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)), key);
         }
     };
 
@@ -1678,9 +1678,9 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         OCI_SodaDocument* docs[3] = {
-            MakeDoc(OTEXT("{\"a\":1}"), OTEXT("k1")),
-            MakeDoc(OTEXT("{\"a\":2}"), OTEXT("k2")),
-            MakeDoc(OTEXT("{\"a\":3}"), OTEXT("k3"))
+            MakeDoc(OCI_TEXT("{\"a\":1}"), OCI_TEXT("k1")),
+            MakeDoc(OCI_TEXT("{\"a\":2}"), OCI_TEXT("k2")),
+            MakeDoc(OCI_TEXT("{\"a\":3}"), OCI_TEXT("k3"))
         };
         ASSERT_NE(nullptr, docs[0]);
         ASSERT_NE(nullptr, docs[1]);
@@ -1696,7 +1696,7 @@ namespace TestCApi
     TEST_F(TestSodaOps, SodaDocGetIsJsonOnJsonDoc_ReturnsTrue)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        OCI_SodaDocument* d = MakeDoc(OTEXT("{\"a\":1}"), OTEXT("k1"));
+        OCI_SodaDocument* d = MakeDoc(OCI_TEXT("{\"a\":1}"), OCI_TEXT("k1"));
         ASSERT_NE(nullptr, d);
 
         EXPECT_TRUE(OCI_SodaDocumentGetIsJson(d));
@@ -1707,7 +1707,7 @@ namespace TestCApi
     TEST_F(TestSodaOps, SodaCollInsertManyWithMeta_ReturnsDocVersion)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        OCI_SodaDocument* e = MakeDoc(OTEXT("{\"a\":1}"), OTEXT("k4"));
+        OCI_SodaDocument* e = MakeDoc(OCI_TEXT("{\"a\":1}"), OCI_TEXT("k4"));
         ASSERT_NE(nullptr, e);
         OCI_SodaDocument* edocs[1] = { e };
 
@@ -1721,7 +1721,7 @@ namespace TestCApi
     TEST_F(TestSodaOps, SodaCollSave_UpsertsAndReturnsVersion)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        OCI_SodaDocument* sv = MakeDoc(OTEXT("{\"a\":99}"), OTEXT("k1"));
+        OCI_SodaDocument* sv = MakeDoc(OCI_TEXT("{\"a\":99}"), OCI_TEXT("k1"));
         ASSERT_NE(nullptr, sv);
 
         ASSERT_TRUE(OCI_SodaCollectionSave(coll, sv, FALSE));
@@ -1734,7 +1734,7 @@ namespace TestCApi
     TEST_F(TestSodaOps, SodaCollSaveWithRefresh_PopulatesDocMetadata)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        OCI_SodaDocument* sv = MakeDoc(OTEXT("{\"a\":100}"), OTEXT("ksr"));
+        OCI_SodaDocument* sv = MakeDoc(OCI_TEXT("{\"a\":100}"), OCI_TEXT("ksr"));
         ASSERT_NE(nullptr, sv);
 
         /* refresh=TRUE exercises OCISodaSaveAndGet (MBCS) or the
@@ -1759,10 +1759,10 @@ namespace TestCApi
            (on JSON collections the version/timestamps may be empty
            server-side — the key is always populated) */
 
-        OCI_SodaDocument* found = OCI_SodaCollectionFindOneByKey(coll, OTEXT("ksr"));
+        OCI_SodaDocument* found = OCI_SodaCollectionFindOneByKey(coll, OCI_TEXT("ksr"));
         ASSERT_NE(nullptr, found);
 
-        EXPECT_EQ(String(OTEXT("ksr")), String(OCI_SodaDocumentGetKey(sv)));
+        EXPECT_EQ(String(OCI_TEXT("ksr")), String(OCI_SodaDocumentGetKey(sv)));
         EXPECT_EQ(String(OCI_SodaDocumentGetVersion(found)), version2);
         EXPECT_EQ(String(OCI_SodaDocumentGetCreatedOn(found)), String(OCI_SodaDocumentGetCreatedOn(sv)));
         EXPECT_EQ(String(OCI_SodaDocumentGetLastModified(found)), String(OCI_SodaDocumentGetLastModified(sv)));
@@ -1774,21 +1774,21 @@ namespace TestCApi
     TEST_F(TestSodaOps, SodaCollCreateAndDropIndex_WorksWhenClientSupports)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_IDX_COLL"));
-        OCI_SodaCollection* coll2 = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_IDX_COLL"), NULL);
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_IDX_COLL"));
+        OCI_SodaCollection* coll2 = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_IDX_COLL"), NULL);
         ASSERT_NE(nullptr, coll2);
-        OCI_SodaDocument* seed = MakeDoc(OTEXT("{\"a\":1}"), NULL);
+        OCI_SodaDocument* seed = MakeDoc(OCI_TEXT("{\"a\":1}"), NULL);
         ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll2, seed));
         ASSERT_TRUE(OCI_SodaDocumentFree(seed));
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
-        const String spec = OTEXT("{\"name\":\"OCILIB_SODA_TEST_IDX\"}");
+        const String spec = OCI_TEXT("{\"name\":\"OCILIB_SODA_TEST_IDX\"}");
 
         /* fails inside the OCI call in wide builds (ORA-40671) — MBCS only */
         const OCI_Boolean cix = OCI_SodaCollectionCreateIndex(coll2, spec.c_str());
 
         if (cix)
         {
-            EXPECT_TRUE(OCI_SodaCollectionDropIndex(coll2, OTEXT("OCILIB_SODA_TEST_IDX")));
+            EXPECT_TRUE(OCI_SodaCollectionDropIndex(coll2, OCI_TEXT("OCILIB_SODA_TEST_IDX")));
         }
 
         ASSERT_TRUE(OCI_SodaCollectionDrop(coll2));
@@ -1811,7 +1811,7 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         OCI_UInt32 ncount = 0;
 
-        otext** collNames = OCI_SodaDatabaseGetCollectionNames(sdb, &ncount);
+        OCI_Char** collNames = OCI_SodaDatabaseGetCollectionNames(sdb, &ncount);
 
         ASSERT_NE(nullptr, collNames);
         ASSERT_TRUE(OCI_SodaDatabaseFreeCollectionNames(sdb, collNames, ncount));
@@ -1823,7 +1823,7 @@ namespace TestCApi
         OCI_UInt32 ncount = 0;
 
         /* fails inside the OCI call in wide builds (OCI-22303) — tolerant */
-        otext** idxNames = OCI_SodaCollectionListIndexes(coll, &ncount);
+        OCI_Char** idxNames = OCI_SodaCollectionListIndexes(coll, &ncount);
 
         if (NULL != idxNames)
         {
@@ -1852,27 +1852,27 @@ namespace TestCApi
         OCI_SodaDatabase* sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
 
-        DropCollIfExists(sdb, OTEXT("OCILIB_SODA_IDX"));
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_IDX"));
 
-        OCI_SodaCollection* coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("OCILIB_SODA_IDX"), NULL);
+        OCI_SodaCollection* coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_IDX"), NULL);
         ASSERT_NE(nullptr, coll);
 
-        const String content = OTEXT("{\"a\":1}");
-        OCI_SodaDocument* seed = OCI_SodaDocumentCreateFromText(sdb, content.c_str(), static_cast<OCI_UInt32>(content.size() * sizeof(otext)), NULL);
+        const String content = OCI_TEXT("{\"a\":1}");
+        OCI_SodaDocument* seed = OCI_SodaDocumentCreateFromText(sdb, content.c_str(), static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)), NULL);
         ASSERT_NE(nullptr, seed);
         ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, seed));
         ASSERT_TRUE(OCI_SodaDocumentFree(seed));
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
 
-        ASSERT_TRUE(OCI_SodaCollectionCreateIndex(coll, OTEXT("{\"name\":\"OCILIB_SODA_IDX_NAME\"}")));
+        ASSERT_TRUE(OCI_SodaCollectionCreateIndex(coll, OCI_TEXT("{\"name\":\"OCILIB_SODA_IDX_NAME\"}")));
 
         OCI_UInt32 ncount = 0;
-        otext** names = OCI_SodaCollectionListIndexes(coll, &ncount);
+        OCI_Char** names = OCI_SodaCollectionListIndexes(coll, &ncount);
         ASSERT_NE(nullptr, names);
         ASSERT_GE(ncount, 1u);
         ASSERT_TRUE(OCI_SodaCollectionFreeIndexNames(coll, names, ncount));
 
-        ASSERT_TRUE(OCI_SodaCollectionDropIndex(coll, OTEXT("OCILIB_SODA_IDX_NAME")));
+        ASSERT_TRUE(OCI_SodaCollectionDropIndex(coll, OCI_TEXT("OCILIB_SODA_IDX_NAME")));
         ASSERT_TRUE(OCI_SodaCollectionDrop(coll));
         ASSERT_TRUE(OCI_SodaCollectionFree(coll));
         ASSERT_TRUE(OCI_SodaDatabaseFree(sdb));
@@ -1893,9 +1893,9 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("TestSodaErrDoc"), nullptr);
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("TestSodaErrDoc"), nullptr);
         ASSERT_NE(nullptr, coll);
-        const auto doc = OCI_SodaDocumentCreateFromText(sdb, OTEXT("{bad json"), 9, nullptr);
+        const auto doc = OCI_SodaDocumentCreateFromText(sdb, OCI_TEXT("{bad json"), 9, nullptr);
         ASSERT_NE(nullptr, doc);
 
         ASSERT_FALSE(OCI_SodaCollectionInsertDocument(coll, doc));
@@ -1914,10 +1914,10 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
-        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OTEXT("TestSodaErrIdx"), nullptr);
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("TestSodaErrIdx"), nullptr);
         ASSERT_NE(nullptr, coll);
 
-        ASSERT_FALSE(OCI_SodaCollectionCreateIndex(coll, OTEXT("{bad spec")));
+        ASSERT_FALSE(OCI_SodaCollectionCreateIndex(coll, OCI_TEXT("{bad spec")));
 
         ASSERT_TRUE(OCI_SodaCollectionDrop(coll));
         ASSERT_TRUE(OCI_SodaCollectionFree(coll));
@@ -1976,18 +1976,18 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestSodaNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "SodaCollCreateIndex", [] { return !OCI_SodaCollectionCreateIndex(nullptr, OTEXT("x")); } },
+            { "SodaCollCreateIndex", [] { return !OCI_SodaCollectionCreateIndex(nullptr, OCI_TEXT("x")); } },
             { "SodaCollCursorFree", [] { return !OCI_SodaCollectionCursorFree(nullptr); } },
             { "SodaCollCursorGetNext", [] { return nullptr == OCI_SodaCollectionCursorGetNext(nullptr); } },
             { "SodaCollDocCount", [] { return 0 == OCI_SodaCollectionDocumentCount(nullptr, nullptr); } },
-            { "SodaCollDocCountWithFilter", [] { return 0 == OCI_SodaCollectionDocumentCountWithFilter(nullptr, OTEXT("x")); } },
+            { "SodaCollDocCountWithFilter", [] { return 0 == OCI_SodaCollectionDocumentCountWithFilter(nullptr, OCI_TEXT("x")); } },
             { "SodaCollDrop", [] { return !OCI_SodaCollectionDrop(nullptr); } },
-            { "SodaCollDropIndex", [] { return !OCI_SodaCollectionDropIndex(nullptr, OTEXT("x")); } },
+            { "SodaCollDropIndex", [] { return !OCI_SodaCollectionDropIndex(nullptr, OCI_TEXT("x")); } },
             { "SodaCollFind", [] { return nullptr == OCI_SodaCollectionFind(nullptr, nullptr); } },
             { "SodaCollFindOne", [] { return nullptr == OCI_SodaCollectionFindOne(nullptr, nullptr); } },
-            { "SodaCollFindOneByKey", [] { return nullptr == OCI_SodaCollectionFindOneByKey(nullptr, OTEXT("x")); } },
+            { "SodaCollFindOneByKey", [] { return nullptr == OCI_SodaCollectionFindOneByKey(nullptr, OCI_TEXT("x")); } },
             { "SodaCollFree", [] { return !OCI_SodaCollectionFree(nullptr); } },
-            { "SodaCollFreeIndexNames", [] { return !OCI_SodaCollectionFreeIndexNames(nullptr, nullptr /* otext ** */, 1); } },
+            { "SodaCollFreeIndexNames", [] { return !OCI_SodaCollectionFreeIndexNames(nullptr, nullptr /* OCI_Char ** */, 1); } },
             { "SodaCollGetConnection", [] { return nullptr == OCI_SodaCollectionGetConnection(nullptr); } },
             { "SodaCollGetDataGuide", [] { return nullptr == OCI_SodaCollectionGetDataGuide(nullptr); } },
             { "SodaCollGetMetadata", [] { return nullptr == OCI_SodaCollectionGetMetadata(nullptr); } },
@@ -1997,21 +1997,21 @@ namespace TestCApi
             { "SodaCollIsMapped", [] { return !OCI_SodaCollectionIsMapped(nullptr); } },
             { "SodaCollListIndexes", [] { return nullptr == OCI_SodaCollectionListIndexes(nullptr, NullArgOut<OCI_UInt32>()); } },
             { "SodaCollRemove", [] { return !OCI_SodaCollectionRemove(nullptr, nullptr, NullArgOut<OCI_UInt64>()); } },
-            { "SodaCollRemoveOneByKey", [] { return !OCI_SodaCollectionRemoveOneByKey(nullptr, OTEXT("x")); } },
+            { "SodaCollRemoveOneByKey", [] { return !OCI_SodaCollectionRemoveOneByKey(nullptr, OCI_TEXT("x")); } },
             { "SodaCollReplaceOne", [] { return !OCI_SodaCollectionReplaceOne(nullptr, nullptr, nullptr, FALSE); } },
-            { "SodaCollReplaceOneByKey", [] { return !OCI_SodaCollectionReplaceOneByKey(nullptr, OTEXT("x"), nullptr, FALSE); } },
+            { "SodaCollReplaceOneByKey", [] { return !OCI_SodaCollectionReplaceOneByKey(nullptr, OCI_TEXT("x"), nullptr, FALSE); } },
             { "SodaCollSave", [] { return !OCI_SodaCollectionSave(nullptr, nullptr, FALSE); } },
             { "SodaCollTruncate", [] { return !OCI_SodaCollectionTruncate(nullptr); } },
             { "SodaDbCreate", [] { return nullptr == OCI_SodaDatabaseCreate(nullptr); } },
-            { "SodaDbCreateColl", [] { return nullptr == OCI_SodaDatabaseCreateCollection(nullptr, OTEXT("x"), OTEXT("x")); } },
+            { "SodaDbCreateColl", [] { return nullptr == OCI_SodaDatabaseCreateCollection(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
             { "SodaDbFree", [] { return !OCI_SodaDatabaseFree(nullptr); } },
-            { "SodaDbFreeCollectionNames", [] { return !OCI_SodaDatabaseFreeCollectionNames(nullptr, nullptr /* otext ** */, 1); } },
+            { "SodaDbFreeCollectionNames", [] { return !OCI_SodaDatabaseFreeCollectionNames(nullptr, nullptr /* OCI_Char ** */, 1); } },
             { "SodaDbGetCollectionNames", [] { return nullptr == OCI_SodaDatabaseGetCollectionNames(nullptr, NullArgOut<OCI_UInt32>()); } },
-            { "SodaDbGetColls", [] { return nullptr == OCI_SodaDatabaseGetCollections(nullptr, OTEXT("x")); } },
+            { "SodaDbGetColls", [] { return nullptr == OCI_SodaDatabaseGetCollections(nullptr, OCI_TEXT("x")); } },
             { "SodaDbGetConnection", [] { return nullptr == OCI_SodaDatabaseGetConnection(nullptr); } },
-            { "SodaDbOpenColl", [] { return nullptr == OCI_SodaDatabaseOpenCollection(nullptr, OTEXT("x")); } },
-            { "SodaDocCreateFromJson", [] { return nullptr == OCI_SodaDocumentCreateFromJson(nullptr, nullptr, OTEXT("x")); } },
-            { "SodaDocCreateFromText", [] { return nullptr == OCI_SodaDocumentCreateFromText(nullptr, OTEXT("x"), 1, OTEXT("x")); } },
+            { "SodaDbOpenColl", [] { return nullptr == OCI_SodaDatabaseOpenCollection(nullptr, OCI_TEXT("x")); } },
+            { "SodaDocCreateFromJson", [] { return nullptr == OCI_SodaDocumentCreateFromJson(nullptr, nullptr, OCI_TEXT("x")); } },
+            { "SodaDocCreateFromText", [] { return nullptr == OCI_SodaDocumentCreateFromText(nullptr, OCI_TEXT("x"), 1, OCI_TEXT("x")); } },
             { "SodaDocCursorFree", [] { return !OCI_SodaDocumentCursorFree(nullptr); } },
             { "SodaDocCursorGetNext", [] { return nullptr == OCI_SodaDocumentCursorGetNext(nullptr); } },
             { "SodaDocFree", [] { return !OCI_SodaDocumentFree(nullptr); } },
@@ -2026,14 +2026,14 @@ namespace TestCApi
             { "SodaOptionsCreate", [] { return nullptr == OCI_SodaOptionsCreate(nullptr); } },
             { "SodaOptionsFree", [] { return !OCI_SodaOptionsFree(nullptr); } },
             { "SodaOptionsSetFetchArraySize", [] { return !OCI_SodaOptionsSetFetchArraySize(nullptr, 1); } },
-            { "SodaOptionsSetFilter", [] { return !OCI_SodaOptionsSetFilter(nullptr, OTEXT("x")); } },
-            { "SodaOptionsSetHint", [] { return !OCI_SodaOptionsSetHint(nullptr, OTEXT("x")); } },
-            { "SodaOptionsSetKey", [] { return !OCI_SodaOptionsSetKey(nullptr, OTEXT("x")); } },
-            { "SodaOptionsSetKeys", [] { return !OCI_SodaOptionsSetKeys(nullptr, nullptr /* otext ** */, 1); } },
+            { "SodaOptionsSetFilter", [] { return !OCI_SodaOptionsSetFilter(nullptr, OCI_TEXT("x")); } },
+            { "SodaOptionsSetHint", [] { return !OCI_SodaOptionsSetHint(nullptr, OCI_TEXT("x")); } },
+            { "SodaOptionsSetKey", [] { return !OCI_SodaOptionsSetKey(nullptr, OCI_TEXT("x")); } },
+            { "SodaOptionsSetKeys", [] { return !OCI_SodaOptionsSetKeys(nullptr, nullptr /* OCI_Char ** */, 1); } },
             { "SodaOptionsSetLimit", [] { return !OCI_SodaOptionsSetLimit(nullptr, 1); } },
             { "SodaOptionsSetLock", [] { return !OCI_SodaOptionsSetLock(nullptr, FALSE); } },
             { "SodaOptionsSetSkip", [] { return !OCI_SodaOptionsSetSkip(nullptr, 1); } },
-            { "SodaOptionsSetVersion", [] { return !OCI_SodaOptionsSetVersion(nullptr, OTEXT("x")); } },
+            { "SodaOptionsSetVersion", [] { return !OCI_SodaOptionsSetVersion(nullptr, OCI_TEXT("x")); } },
         }));
 
 }

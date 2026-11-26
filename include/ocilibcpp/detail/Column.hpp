@@ -44,11 +44,11 @@ namespace ocilib
     {
         const UInt32 size = OCI_SIZE_BUFFER;
 
-        std::vector<otext> buffer(static_cast<Size>(size + 1));
+        std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
 
         core::Check(OCI_ColumnGetFullSqlType(*this, buffer.data(), size));
 
-        return core::MakeString(static_cast<const otext*>(buffer.data()));
+        return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
     }
 
     inline DataType Column::GetType() const

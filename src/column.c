@@ -31,7 +31,7 @@
 * OcilibColumnGetVectorFormatString
 * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibColumnGetVectorFormatString
+const OCI_Char* OcilibColumnGetVectorFormatString
 (
     OCI_VectorFormat format
 )
@@ -39,20 +39,20 @@ const otext* OcilibColumnGetVectorFormatString
     switch (format)
     {
         case OCI_VEC_FLEX:
-            return OTEXT("*");
+            return OCI_TEXT("*");
         case OCI_VEC_FLOAT16:
-            return OTEXT("FLOAT16");
+            return OCI_TEXT("FLOAT16");
         case OCI_VEC_FLOAT32:
-            return OTEXT("FLOAT32");
+            return OCI_TEXT("FLOAT32");
         case OCI_VEC_FLOAT64:
-            return OTEXT("FLOAT64");
+            return OCI_TEXT("FLOAT64");
         case OCI_VEC_INT8:
-            return OTEXT("INT8");
+            return OCI_TEXT("INT8");
         case OCI_VEC_BINARY:
-            return OTEXT("BINARY");
+            return OCI_TEXT("BINARY");
     }
 
-    return OTEXT("?");
+    return OCI_TEXT("?");
 
 }
 
@@ -163,7 +163,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
 (
     OCI_Connection *con,
     void           *param,
-    otext          *package_name
+    OCI_Char          *package_name
 )
 {
     ENTER_FUNC
@@ -634,10 +634,10 @@ OCI_Boolean OcilibColumnRetrieveInfo
         OCI_Int32 dbsize_schema  = 0;
         OCI_Int32 dbsize_package = 0;
 
-        otext schema_name[OCI_SIZE_OBJ_NAME + 1]     = OTEXT("");
-        otext package_name[OCI_SIZE_OBJ_NAME + 1]    = OTEXT("");
-        otext type_name[OCI_SIZE_OBJ_NAME + 1]       = OTEXT("");
-        otext full_name[(OCI_SIZE_OBJ_NAME * 3) + 3] = OTEXT("");
+        OCI_Char schema_name[OCI_SIZE_OBJ_NAME + 1]     = OCI_TEXT("");
+        OCI_Char package_name[OCI_SIZE_OBJ_NAME + 1]    = OCI_TEXT("");
+        OCI_Char type_name[OCI_SIZE_OBJ_NAME + 1]       = OCI_TEXT("");
+        OCI_Char full_name[(OCI_SIZE_OBJ_NAME * 3) + 3] = OCI_TEXT("");
 
         CHECK_ATTRIB_GET
         (
@@ -685,7 +685,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         {
             OcilibStringOracleToNative(dbstr_schema, schema_name, dbcharcount(dbsize_schema));
 
-            if (0 == OcilibStringCaseCompare(schema_name, OTEXT("PUBLIC")))
+            if (0 == OcilibStringCaseCompare(schema_name, OCI_TEXT("PUBLIC")))
             {
                 schema_name[0] = 0;
             }
@@ -709,7 +709,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
          * info retrieval.*/
 
         OcilibStringGetFullTypeName(schema_name, package_name, type_name, NULL, full_name,
-                                    (sizeof(full_name) / sizeof(otext)) - 1);
+                                    (sizeof(full_name) / sizeof(OCI_Char)) - 1);
 
         col->typinf = OcilibTypeInfoGet(con, full_name, OCI_TIF_TYPE);
         CHECK_NULL(col->typinf);
@@ -756,7 +756,7 @@ OCI_Boolean OcilibColumnMapInfo
     CHECK_PTR(OCI_IPC_COLUMN, col);
     CHECK_PTR(OCI_IPC_COLUMN, con);
 
-    const ub2 char_size = (ub2)(con->env->nls_utf8? OCI_UTF8_BYTES_PER_CHAR : sizeof(otext));
+    const ub2 char_size = (ub2)(con->env->nls_utf8? OCI_UTF8_BYTES_PER_CHAR : sizeof(OCI_Char));
 
     col->con = con;
 
@@ -920,7 +920,7 @@ OCI_Boolean OcilibColumnMapInfo
             /* adding one extra character space for string conversion */
 
             col->datatype = OCI_CDT_RAW;
-            col->bufsize  = (ub4) (col->size + (ub2) sizeof(otext));
+            col->bufsize  = (ub4) (col->size + (ub2) sizeof(OCI_Char));
             break;
         }
         case SQLT_BLOB:
@@ -1134,14 +1134,14 @@ OCI_Boolean OcilibColumnMapInfo
  * OcilibColumnGetName
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibColumnGetName
+const OCI_Char * OcilibColumnGetName
 (
     OCI_Column *col
 )
 {
     GET_PROP
     (
-        /* result */ const otext *, NULL,
+        /* result */ const OCI_Char *, NULL,
         /* handle */ OCI_IPC_COLUMN, col,
         /* member */ name
     );
@@ -1437,20 +1437,20 @@ OCI_UInt32 OcilibColumnGetDimension
  * OcilibColumnGetSQLType
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibColumnGetSqlType
+const OCI_Char * OcilibColumnGetSqlType
 (
     OCI_Column *col
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_COLUMN, col
     );
 
     CHECK_PTR(OCI_IPC_COLUMN, col);
 
-    const otext *type = NULL;
+    const OCI_Char *type = NULL;
 
     /* VARCHAR type will not be returned because Oracle does not make any
        difference with VARCHAR2. If a column is created with VARCHAR, it is
@@ -1461,29 +1461,29 @@ const otext * OcilibColumnGetSqlType
     {
         case SQLT_AFC:
         {
-            type = (SQLCS_NCHAR == col->csfrm) ? OTEXT("NCHAR") : OTEXT("CHAR");;
+            type = (SQLCS_NCHAR == col->csfrm) ? OCI_TEXT("NCHAR") : OCI_TEXT("CHAR");;
             break;
         }
         case SQLT_AVC:
         case SQLT_STR:
         case SQLT_CHR:
         {
-            type = (SQLCS_NCHAR == col->csfrm) ? OTEXT("NVARCHAR2") : OTEXT("VARCHAR2");
+            type = (SQLCS_NCHAR == col->csfrm) ? OCI_TEXT("NVARCHAR2") : OCI_TEXT("VARCHAR2");
             break;
         }
         case SQLT_NUM:
         {
-            type = (SCALE_FLOAT == col->scale && col->prec > 0) ? OTEXT("FLOAT") : OTEXT("NUMBER");
+            type = (SCALE_FLOAT == col->scale && col->prec > 0) ? OCI_TEXT("FLOAT") : OCI_TEXT("NUMBER");
             break;
         }
         case SQLT_INT:
         {
-            type = OTEXT("INTEGER");
+            type = OCI_TEXT("INTEGER");
             break;
         }
         case SQLT_FLT:
         {
-            type = OTEXT("FLOAT");
+            type = OCI_TEXT("FLOAT");
             break;
         }
 
@@ -1492,13 +1492,13 @@ const otext * OcilibColumnGetSqlType
         case SQLT_BFLOAT:
         case SQLT_IBFLOAT:
         {
-            type = OTEXT("BINARY FLOAT");
+            type = OCI_TEXT("BINARY FLOAT");
             break;
         }
         case SQLT_BDOUBLE:
         case SQLT_IBDOUBLE:
         {
-            type = OTEXT("BINARY DOUBLE");
+            type = OCI_TEXT("BINARY DOUBLE");
             break;
         }
 
@@ -1507,62 +1507,62 @@ const otext * OcilibColumnGetSqlType
         case SQLT_LNG:
         case SQLT_LVC:
         {
-            type = OTEXT("LONG");
+            type = OCI_TEXT("LONG");
             break;
         }
         case SQLT_DAT:
         case SQLT_ODT:
         case SQLT_DATE:
         {
-            type = OTEXT("DATE");
+            type = OCI_TEXT("DATE");
             break;
         }
         case SQLT_RDD:
         case SQLT_RID:
         {
-            type = OTEXT("ROWID");
+            type = OCI_TEXT("ROWID");
             break;
         }
         case SQLT_BIN:
         {
-            type = OTEXT("RAW");
+            type = OCI_TEXT("RAW");
             break;
         }
         case SQLT_LBI:
         case SQLT_LVB:
         case SQLT_VBI:
         {
-            type = OTEXT("LONG RAW");
+            type = OCI_TEXT("LONG RAW");
             break;
         }
         case SQLT_RSET:
         {
-            type = OTEXT("RESULTSET");
+            type = OCI_TEXT("RESULTSET");
             break;
         }
         case SQLT_CUR:
         {
-            type = OTEXT("CURSOR");
+            type = OCI_TEXT("CURSOR");
             break;
         }
         case SQLT_CLOB:
         {
-            type = (col->subtype == OCI_NCLOB) ? OTEXT("NCLOB") : OTEXT("CLOB");
+            type = (col->subtype == OCI_NCLOB) ? OCI_TEXT("NCLOB") : OCI_TEXT("CLOB");
             break;
         }
         case SQLT_BLOB:
         {
-            type = OTEXT("BLOB");
+            type = OCI_TEXT("BLOB");
             break;
         }
         case SQLT_BFILE:
         {
-            type = OTEXT("BINARY FILE LOB");
+            type = OCI_TEXT("BINARY FILE LOB");
             break;
         }
         case SQLT_CFILE:
         {
-            type = OTEXT("CFILE");
+            type = OCI_TEXT("CFILE");
             break;
         }
 
@@ -1570,27 +1570,27 @@ const otext * OcilibColumnGetSqlType
 
         case SQLT_TIMESTAMP:
         {
-            type = OTEXT("TIMESTAMP");
+            type = OCI_TEXT("TIMESTAMP");
             break;
         }
         case SQLT_TIMESTAMP_TZ:
         {
-            type = OTEXT("TIMESTAMP WITH TIME ZONE");
+            type = OCI_TEXT("TIMESTAMP WITH TIME ZONE");
             break;
         }
         case SQLT_TIMESTAMP_LTZ:
         {
-            type = OTEXT("TIMESTAMP WITH LOCAL TIME ZONE");
+            type = OCI_TEXT("TIMESTAMP WITH LOCAL TIME ZONE");
             break;
         }
         case SQLT_INTERVAL_YM:
         {
-            type = OTEXT("INTERVAL YEAR TO MONTH");
+            type = OCI_TEXT("INTERVAL YEAR TO MONTH");
             break;
         }
         case SQLT_INTERVAL_DS:
         {
-            type = OTEXT("INTERVAL DAY TO SECOND");
+            type = OCI_TEXT("INTERVAL DAY TO SECOND");
             break;
         }
 
@@ -1598,7 +1598,7 @@ const otext * OcilibColumnGetSqlType
 
         case SQLT_REF:
         {
-            type = OTEXT("REF");
+            type = OCI_TEXT("REF");
             break;
         }
 
@@ -1610,7 +1610,7 @@ const otext * OcilibColumnGetSqlType
 
         case SQLT_NTY:
         {
-            type = col->typinf ? col->typinf->name : OTEXT("NAMED TYPE");
+            type = col->typinf ? col->typinf->name : OCI_TEXT("NAMED TYPE");
             break;
         }
 
@@ -1618,32 +1618,32 @@ const otext * OcilibColumnGetSqlType
 
         case SQLT_BOL:
         {
-            type = OTEXT("PL/SQL BOOLEAN");
+            type = OCI_TEXT("PL/SQL BOOLEAN");
             break;
         }
 
         case SQLT_REC:
         case SQLT_UNDOCUMENTED_REC:
         {
-            type = col->typinf ? col->typinf->name : OTEXT("PL/SQL RECORD");
+            type = col->typinf ? col->typinf->name : OCI_TEXT("PL/SQL RECORD");
             break;
         }
 
         case SQLT_TAB:
         {
-            type = col->typinf ? col->typinf->name : OTEXT("PL/SQL TABLE INDEX BY");
+            type = col->typinf ? col->typinf->name : OCI_TEXT("PL/SQL TABLE INDEX BY");
             break;
         }
 
         case SQLT_UNDOCUMENTED_BIN_INTEGER:
         {
-            type = OTEXT("PL/SQL BINARY INTEGER");
+            type = OCI_TEXT("PL/SQL BINARY INTEGER");
             break;
         }
 
         case OCI_TYPECODE_PLS_INTEGER:
         {
-            type = OTEXT("PL/SQL INTEGER");
+            type = OCI_TEXT("PL/SQL INTEGER");
             break;
         }
 
@@ -1651,7 +1651,7 @@ const otext * OcilibColumnGetSqlType
 
         case SQLT_OPAQUE_TYPE:
         {
-            type = (IS_XMLTYPE_COL(col)) ? OTEXT("XMLTYPE") : OTEXT("?");
+            type = (IS_XMLTYPE_COL(col)) ? OCI_TEXT("XMLTYPE") : OCI_TEXT("?");
             break;
         }
 
@@ -1659,7 +1659,7 @@ const otext * OcilibColumnGetSqlType
 
         case SQLT_VEC:
         {
-            type = OTEXT("VECTOR");
+            type = OCI_TEXT("VECTOR");
             break;
         }
 
@@ -1670,7 +1670,7 @@ const otext * OcilibColumnGetSqlType
             /* unknown data type ? Should not happen because all
                  data types are supported */
 
-            type = OTEXT("?");
+            type = OCI_TEXT("?");
         }
     }
 
@@ -1691,7 +1691,7 @@ const otext * OcilibColumnGetSqlType
 OCI_UInt32 OcilibColumnGetFullSqlType
 (
     OCI_Column *col,
-    otext      *buffer,
+    OCI_Char      *buffer,
     OCI_UInt32  len
 )
 {
@@ -1721,53 +1721,53 @@ OCI_UInt32 OcilibColumnGetFullSqlType
         case SQLT_AFC:
         {
 
-            const otext *fmt = OTEXT("%sCHAR(%i%s)");
+            const OCI_Char *fmt = OCI_TEXT("%sCHAR(%i%s)");
             size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, fmt,
-                                                   SQLCS_NCHAR == col->csfrm ? OTEXT("N") : OTEXT(""),
+                                                   SQLCS_NCHAR == col->csfrm ? OCI_TEXT("N") : OCI_TEXT(""),
                                                    (OCI_Int32) (col->charused ? col->charsize : col->size),
-                                                   col->charused && SQLCS_NCHAR != col->csfrm ? OTEXT(" CHAR") : OTEXT(""));
+                                                   col->charused && SQLCS_NCHAR != col->csfrm ? OCI_TEXT(" CHAR") : OCI_TEXT(""));
             break;
         }
         case SQLT_AVC:
         case SQLT_STR:
         case SQLT_CHR:
         {
-            const otext *fmt = OTEXT("%sVARCHAR(%i%s)");
+            const OCI_Char *fmt = OCI_TEXT("%sVARCHAR(%i%s)");
 
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, fmt, SQLCS_NCHAR == col->csfrm ? OTEXT("N") : OTEXT(""),
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, fmt, SQLCS_NCHAR == col->csfrm ? OCI_TEXT("N") : OCI_TEXT(""),
                                                    (OCI_Int32) (col->charused ? col->charsize : col->size),
-                                                   col->charused &&  SQLCS_NCHAR != col->csfrm ? OTEXT(" CHAR") : OTEXT(""));
+                                                   col->charused &&  SQLCS_NCHAR != col->csfrm ? OCI_TEXT(" CHAR") : OCI_TEXT(""));
             break;
         }
         case SQLT_NUM:
         {
             if (SCALE_FLOAT == col->scale && col->prec > 0)
             {
-                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("FLOAT(%i)"), col->prec);
+                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("FLOAT(%i)"), col->prec);
             }
             else if (col->scale > 0 && col->prec > 0)
             {
-                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("NUMBER(%i,%i)"), (OCI_Int32) col->prec, (OCI_Int32) col->scale);
+                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("NUMBER(%i,%i)"), (OCI_Int32) col->prec, (OCI_Int32) col->scale);
             }
             else if (col->prec > 0)
             {
-                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("NUMBER(%i)"), (OCI_Int32) col->prec);
+                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("NUMBER(%i)"), (OCI_Int32) col->prec);
             }
             else
             {
-                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("NUMBER"));
+                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("NUMBER"));
             }
 
             break;
         }
         case SQLT_INT:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("NUMBER"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("NUMBER"));
             break;
         }
         case SQLT_FLT:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("FLOAT(%i)"), (OCI_Int32) col->prec);
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("FLOAT(%i)"), (OCI_Int32) col->prec);
             break;
         }
 
@@ -1776,13 +1776,13 @@ OCI_UInt32 OcilibColumnGetFullSqlType
         case SQLT_BFLOAT:
         case SQLT_IBFLOAT:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("BINARY FLOAT"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("BINARY FLOAT"));
             break;
         }
         case SQLT_BDOUBLE:
         case SQLT_IBDOUBLE:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("BINARY DOUBLE"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("BINARY DOUBLE"));
             break;
         }
 
@@ -1791,62 +1791,62 @@ OCI_UInt32 OcilibColumnGetFullSqlType
         case SQLT_LNG:
         case SQLT_LVC:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("LONG"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("LONG"));
             break;
         }
         case SQLT_DAT:
         case SQLT_ODT:
         case SQLT_DATE:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("DATE"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("DATE"));
             break;
         }
         case SQLT_RDD:
         case SQLT_RID:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("ROWID"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("ROWID"));
             break;
         }
         case SQLT_BIN:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("RAW(%i)"), (OCI_Int32) col->size);
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("RAW(%i)"), (OCI_Int32) col->size);
             break;
         }
         case SQLT_LBI:
         case SQLT_LVB:
         case SQLT_VBI:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("LONG RAW(%i)"), (OCI_Int32) col->size);
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("LONG RAW(%i)"), (OCI_Int32) col->size);
             break;
         }
         case SQLT_RSET:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("RESULTSET"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("RESULTSET"));
             break;
         }
         case SQLT_CUR:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("CURSOR"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("CURSOR"));
             break;
         }
         case SQLT_CLOB:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, (col->subtype == OCI_NCLOB) ? OTEXT("NCLOB") : OTEXT("CLOB"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, (col->subtype == OCI_NCLOB) ? OCI_TEXT("NCLOB") : OCI_TEXT("CLOB"));
             break;
         }
         case SQLT_BLOB:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("BLOB"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("BLOB"));
             break;
         }
         case SQLT_BFILE:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("BINARY FILE LOB"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("BINARY FILE LOB"));
             break;
         }
         case SQLT_CFILE:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("CFILE"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("CFILE"));
             break;
         }
 
@@ -1854,28 +1854,28 @@ OCI_UInt32 OcilibColumnGetFullSqlType
 
         case SQLT_TIMESTAMP:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("TIMESTAMP(%i)"), (OCI_Int32) col->prec);
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("TIMESTAMP(%i)"), (OCI_Int32) col->prec);
             break;
         }
         case SQLT_TIMESTAMP_TZ:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("TIMESTAMP(%i) WITH TIME ZONE"), (OCI_Int32) col->prec);
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("TIMESTAMP(%i) WITH TIME ZONE"), (OCI_Int32) col->prec);
             break;
         }
         case SQLT_TIMESTAMP_LTZ:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("TIMESTAMP(%i) WITH LOCAL TIME ZONE"), (OCI_Int32) col->prec);
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("TIMESTAMP(%i) WITH LOCAL TIME ZONE"), (OCI_Int32) col->prec);
             break;
         }
         case SQLT_INTERVAL_YM:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("INTERVAL(%i) YEAR TO MONTH(%i)"),
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("INTERVAL(%i) YEAR TO MONTH(%i)"),
                                                    (OCI_Int32) col->prec, (OCI_Int32) col->prec2);
             break;
         }
         case SQLT_INTERVAL_DS:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("INTERVAL(%i) DAY TO SECOND(%i)"),
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("INTERVAL(%i) DAY TO SECOND(%i)"),
                                                    (OCI_Int32) col->prec, (OCI_Int32) col->prec2);
             break;
         }
@@ -1884,7 +1884,7 @@ OCI_UInt32 OcilibColumnGetFullSqlType
 
         case SQLT_REF:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OTEXT("REF"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,  OCI_TEXT("REF"));
             break;
         }
 
@@ -1898,16 +1898,16 @@ OCI_UInt32 OcilibColumnGetFullSqlType
         {
             if (col->typinf)
             {
-                otext fullname[(OCI_SIZE_OBJ_NAME * 2) + 2] = OTEXT("");
+                OCI_Char fullname[(OCI_SIZE_OBJ_NAME * 2) + 2] = OCI_TEXT("");
 
                 OcilibStringGetFullTypeName(col->typinf->schema, NULL, col->typinf->name, NULL,
-                                            fullname, (sizeof(fullname) / sizeof(otext)) - 1);
+                                            fullname, (sizeof(fullname) / sizeof(OCI_Char)) - 1);
 
-                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("%s"), fullname);
+                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("%s"), fullname);
             }
             else
             {
-                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("NAMED TYPE"));
+                size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("NAMED TYPE"));
             }
             break;
         }
@@ -1916,33 +1916,33 @@ OCI_UInt32 OcilibColumnGetFullSqlType
 
         case SQLT_BOL:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("PL/SQL BOOLEAN"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("PL/SQL BOOLEAN"));
             break;
         }
 
         case SQLT_REC:
         case SQLT_UNDOCUMENTED_REC:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("%s"), col->typinf ? col->typinf->name : OTEXT("PL/SQL RECORD"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("%s"), col->typinf ? col->typinf->name : OCI_TEXT("PL/SQL RECORD"));
             break;
         }
 
         case SQLT_TAB:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("%s"),
-                                                   col->typinf ? col->typinf->name : OTEXT("PL/SQL TABLE INDEX BY"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("%s"),
+                                                   col->typinf ? col->typinf->name : OCI_TEXT("PL/SQL TABLE INDEX BY"));
             break;
         }
 
         case SQLT_UNDOCUMENTED_BIN_INTEGER:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("PL/SQL BINARY INTEGER"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("PL/SQL BINARY INTEGER"));
             break;
         }
 
         case OCI_TYPECODE_PLS_INTEGER:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("PL/SQL INTEGER"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("PL/SQL INTEGER"));
             break;
         }
 
@@ -1951,7 +1951,7 @@ OCI_UInt32 OcilibColumnGetFullSqlType
         case SQLT_OPAQUE_TYPE:
         {
             size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len,
-                                                   IS_XMLTYPE_COL(col) ? OTEXT("XMLTYPE") : OTEXT("?"));
+                                                   IS_XMLTYPE_COL(col) ? OCI_TEXT("XMLTYPE") : OCI_TEXT("?"));
             break;
         }
 
@@ -1959,16 +1959,16 @@ OCI_UInt32 OcilibColumnGetFullSqlType
 
         case SQLT_VEC:
         {
-            otext        str_dim[OCI_SIZE_FORMAT] = OTEXT("*");
-            const otext* str_fmt                  = OcilibColumnGetVectorFormatString(col->subtype);
+            OCI_Char        str_dim[OCI_SIZE_FORMAT] = OCI_TEXT("*");
+            const OCI_Char* str_fmt                  = OcilibColumnGetVectorFormatString(col->subtype);
 
             if (col->dimension > 0)
             {
-                OcilibStringFormat(str_dim, OCI_SIZE_FORMAT, OTEXT("%i"), col->dimension);
+                OcilibStringFormat(str_dim, OCI_SIZE_FORMAT, OCI_TEXT("%i"), col->dimension);
             }
 
-            const otext *fmt = (col->vec_props & OCI_ATTR_VECTOR_COL_PROPERTY_IS_SPARSE) ?
-                               OTEXT("VECTOR(%s, %s, SPARSE)") : OTEXT("VECTOR(%s, %s)");
+            const OCI_Char *fmt = (col->vec_props & OCI_ATTR_VECTOR_COL_PROPERTY_IS_SPARSE) ?
+                               OCI_TEXT("VECTOR(%s, %s, SPARSE)") : OCI_TEXT("VECTOR(%s, %s)");
 
             size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, fmt, str_dim, str_fmt);
 
@@ -1979,7 +1979,7 @@ OCI_UInt32 OcilibColumnGetFullSqlType
 
         default:
         {
-            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OTEXT("?"));
+            size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, OCI_TEXT("?"));
             break;
         }
     }

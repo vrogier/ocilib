@@ -23,9 +23,9 @@ It's an OCILIB convenience, **not** an Oracle feature — a purely client-side c
 ```c
 OCI_HashTable *ht = OCI_HashTableCreate(env, 256, OCI_HASH_INTEGER);
 
-OCI_HashTableAddInt32(ht, OTEXT("SMITH"), 7369);
-OCI_HashTableAddInt32(ht, OTEXT("ALLEN"), 7499);
-printf("%d\n", OCI_HashTableGetInt32(ht, OTEXT("SMITH")));
+OCI_HashTableAddInt32(ht, OCI_TEXT("SMITH"), 7369);
+OCI_HashTableAddInt32(ht, OCI_TEXT("ALLEN"), 7499);
+printf("%d\n", OCI_HashTableGetInt32(ht, OCI_TEXT("SMITH")));
 OCI_HashTableFree(ht);
 ```
 

@@ -41,7 +41,7 @@ direct path, and administer the instance.</p>
 <h2 id="the-exercise-bulkload">The exercise — <code>bulkload</code></h2>
 <p>A CSV importer for <code>employees</code> with two engines:</p>
 <ol>
-<li><code>--mode=array</code> — parse CSV into <code>OCI_Int32</code>/otext/<code>OCI_Double</code> arrays,
+<li><code>--mode=array</code> — parse CSV into <code>OCI_Int32</code>/OCI_Char/<code>OCI_Double</code> arrays,
    <code>OCI_StatementBind*Array</code>, <code>BindArraySetSize</code>, one <code>Execute</code>, one <code>Commit</code>.</li>
 <li><code>--mode=dirpath</code> — <code>TypeInfoGet(employees)</code> → <code>DirPathCreate</code> → <code>SetColumn</code> per
    column → <code>Prepare</code> → <code>SetEntry</code> loop → <code>Convert</code>/<code>Load</code> → <code>Finish</code>.</li>

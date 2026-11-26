@@ -47,15 +47,15 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         Pool pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 3, 1);
 
-        Connection conn = pool.GetConnection(OTEXT("mytag"));
+        Connection conn = pool.GetConnection(OCI_TEXT("mytag"));
         ASSERT_FALSE(conn.IsNull());
-        conn.SetSessionTag(OTEXT("mytag"));
-        ASSERT_EQ(String(OTEXT("mytag")), conn.GetSessionTag());
+        conn.SetSessionTag(OCI_TEXT("mytag"));
+        ASSERT_EQ(String(OCI_TEXT("mytag")), conn.GetSessionTag());
         conn.Close();
 
-        Connection conn2 = pool.GetConnection(OTEXT("mytag"));
+        Connection conn2 = pool.GetConnection(OCI_TEXT("mytag"));
         ASSERT_FALSE(conn2.IsNull());
-        ASSERT_EQ(String(OTEXT("mytag")), conn2.GetSessionTag());
+        ASSERT_EQ(String(OCI_TEXT("mytag")), conn2.GetSessionTag());
     }
 
     TEST(TestPoolCpp, PoolOpenThenGetConnectionThenClose_Works)

@@ -216,7 +216,7 @@ void OcilibErrorSet
     void            * source_ptr,
     OCI_PointerType   source_type,
     const char      * location,
-    otext           * message,
+    OCI_Char           * message,
     OCI_UInt32        row
 )
 {
@@ -228,7 +228,7 @@ void OcilibErrorSet
     err->row         = row;
     err->warnings_on = (NULL != err->env) ? err->env->warnings_on : FALSE;
 
-    const otext* format = OTEXT("Error occurred at %s: %s");
+    const OCI_Char* format = OCI_TEXT("Error occurred at %s: %s");
 
     const OCI_Size format_len = ostrlen(format);
 
@@ -249,7 +249,7 @@ void OcilibErrorSet
         location_len = OCI_ERR_TEXT_MAX_LEN;
     }
 
-    /* Capacities actually available, in otext elements, excluding the
+    /* Capacities actually available, in OCI_Char elements, excluding the
        terminating NUL. These must never be assumed to have grown: when
        realloc() fails the previous, smaller buffer is still what we hold. */
 
@@ -260,7 +260,7 @@ void OcilibErrorSet
 
     if (location_capacity < location_len)
     {
-        otext* buffer = realloc(err->location, (location_len + 1) * sizeof(otext));
+        OCI_Char* buffer = realloc(err->location, (location_len + 1) * sizeof(OCI_Char));
 
         if (buffer != NULL)
         {
@@ -300,7 +300,7 @@ void OcilibErrorSet
 
     if (message_capacity < total_len)
     {
-        otext* buffer = realloc(err->message, (total_len + 1) * sizeof(otext));
+        OCI_Char* buffer = realloc(err->message, (total_len + 1) * sizeof(OCI_Char));
 
         if (buffer != NULL)
         {
@@ -315,8 +315,8 @@ void OcilibErrorSet
     if (err->message != NULL && message_capacity > 0)
     {
         OcilibStringFormat(err->message, (OCI_Int32)message_capacity, format,
-                           err->location != NULL ? err->location : OTEXT(""),
-                           message != NULL ? message : OTEXT(""));
+                           err->location != NULL ? err->location : OCI_TEXT(""),
+                           message != NULL ? message : OCI_TEXT(""));
     }
 
     err->message_len = (OCI_UInt32)message_capacity;
@@ -415,7 +415,7 @@ OCI_Error* OcilibErrorGetLastError
  * OcilibErrorGetString
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibErrorGetString
+const OCI_Char* OcilibErrorGetString
 (
     OCI_Error* err
 )
@@ -509,7 +509,7 @@ OCI_PointerType OcilibErrorGetSourceType
  * OcilibErrorGetLocation
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibErrorGetLocation
+const OCI_Char* OcilibErrorGetLocation
 (
     OCI_Error* err
 )

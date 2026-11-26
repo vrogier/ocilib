@@ -41,7 +41,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibShardingKeyReset
 OCI_SYM_LOCAL OCI_Boolean OcilibShardingKeyAddString
 (
     OCI_ShardingKey *skey,
-    const otext     *value
+    const OCI_Char     *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibShardingKeyAddNumber
@@ -69,7 +69,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibShardingKeyAddRaw
     OCI_UInt32       size
 );
 
-OCI_SYM_LOCAL const otext * OcilibShardingKeyToText
+OCI_SYM_LOCAL const OCI_Char * OcilibShardingKeyToText
 (
     OCI_ShardingKey *skey
 );

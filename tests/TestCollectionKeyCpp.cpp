@@ -14,12 +14,12 @@ namespace TestCppApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT(
+            ExecDML(OCI_TEXT(
                 "CREATE OR REPLACE PACKAGE TestCollKeyCpp_Pkg AS "
                 "  TYPE ibvc_num IS TABLE OF NUMBER INDEX BY VARCHAR2(64); "
                 "  PROCEDURE fill(p IN OUT ibvc_num); "
                 "END;"));
-            ExecDML(OTEXT(
+            ExecDML(OCI_TEXT(
                 "CREATE OR REPLACE PACKAGE BODY TestCollKeyCpp_Pkg AS "
                 "  PROCEDURE fill(p IN OUT ibvc_num) IS BEGIN "
                 "    p('alpha') := 111; p('beta') := 222; p('gamma') := 333; "
@@ -29,13 +29,13 @@ namespace TestCppApi
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("DROP PACKAGE TestCollKeyCpp_Pkg"));
+            ExecDML(OCI_TEXT("DROP PACKAGE TestCollKeyCpp_Pkg"));
         }
     };
 
     static Collection<OCI_Int32> CreateColl(Connection& con)
     {
-        return Collection<OCI_Int32>(TypeInfo(con, OTEXT("usr.TestCollKeyCpp_Pkg.ibvc_num"), TypeInfo::Type));
+        return Collection<OCI_Int32>(TypeInfo(con, OCI_TEXT("usr.TestCollKeyCpp_Pkg.ibvc_num"), TypeInfo::Type));
     }
 
     TEST_F(TestCollectionKeyCpp, GetKeyType_OnIbvc_ReturnsString)
@@ -57,17 +57,17 @@ namespace TestCppApi
 
         auto coll = CreateColl(con);
 
-        coll.Set(OTEXT("alpha"), 10);
-        coll.Set(OTEXT("beta"), 20);
+        coll.Set(OCI_TEXT("alpha"), 10);
+        coll.Set(OCI_TEXT("beta"), 20);
 
         EXPECT_EQ(2u, coll.GetCount());
-        EXPECT_EQ(10, coll.Get(OTEXT("alpha")));
-        EXPECT_EQ(20, coll.Get(OTEXT("beta")));
+        EXPECT_EQ(10, coll.Get(OCI_TEXT("alpha")));
+        EXPECT_EQ(20, coll.Get(OCI_TEXT("beta")));
 
         /* reassigning an existing key updates its value */
 
-        coll.Set(OTEXT("alpha"), 15);
-        EXPECT_EQ(15, coll.Get(OTEXT("alpha")));
+        coll.Set(OCI_TEXT("alpha"), 15);
+        EXPECT_EQ(15, coll.Get(OCI_TEXT("alpha")));
         EXPECT_EQ(2u, coll.GetCount());
     }
 
@@ -79,10 +79,10 @@ namespace TestCppApi
 
         auto coll = CreateColl(con);
 
-        coll.Set(OTEXT("alpha"), 10);
+        coll.Set(OCI_TEXT("alpha"), 10);
 
-        EXPECT_TRUE(coll.KeyExists(OTEXT("alpha")));
-        EXPECT_FALSE(coll.KeyExists(OTEXT("zzz")));
+        EXPECT_TRUE(coll.KeyExists(OCI_TEXT("alpha")));
+        EXPECT_FALSE(coll.KeyExists(OCI_TEXT("zzz")));
     }
 
     TEST_F(TestCollectionKeyCpp, Delete_RemovesKey)
@@ -93,11 +93,11 @@ namespace TestCppApi
 
         auto coll = CreateColl(con);
 
-        coll.Set(OTEXT("alpha"), 10);
-        coll.Set(OTEXT("beta"), 20);
+        coll.Set(OCI_TEXT("alpha"), 10);
+        coll.Set(OCI_TEXT("beta"), 20);
 
-        ASSERT_TRUE(coll.Delete(OTEXT("beta")));
-        EXPECT_FALSE(coll.KeyExists(OTEXT("beta")));
+        ASSERT_TRUE(coll.Delete(OCI_TEXT("beta")));
+        EXPECT_FALSE(coll.KeyExists(OCI_TEXT("beta")));
         EXPECT_EQ(1u, coll.GetCount());
     }
 
@@ -109,13 +109,13 @@ namespace TestCppApi
 
         auto coll = CreateColl(con);
 
-        coll.Set(OTEXT("nulled"), 0);
-        coll.SetElementNull(OTEXT("nulled"));
+        coll.Set(OCI_TEXT("nulled"), 0);
+        coll.SetElementNull(OCI_TEXT("nulled"));
 
         /* OCI does not preserve element null indicators in string-indexed
            collections (OCICollKeyAssignElem drops OCI_IND_NULL — see
            .vince/BugReport_OCICollKeyAssignElem.md) */
-        EXPECT_FALSE(coll.IsElementNull(OTEXT("nulled")));
+        EXPECT_FALSE(coll.IsElementNull(OCI_TEXT("nulled")));
     }
 
     TEST_F(TestCollectionKeyCpp, IteratorGetCurrentKey_KeysInOrder)
@@ -126,11 +126,11 @@ namespace TestCppApi
 
         auto coll = CreateColl(con);
 
-        coll.Set(OTEXT("gamma"), 30);
-        coll.Set(OTEXT("alpha"), 10);
-        coll.Set(OTEXT("beta"), 20);
+        coll.Set(OCI_TEXT("gamma"), 30);
+        coll.Set(OCI_TEXT("alpha"), 10);
+        coll.Set(OCI_TEXT("beta"), 20);
 
-        const String expected[] = { OTEXT("alpha"), OTEXT("beta"), OTEXT("gamma") };
+        const String expected[] = { OCI_TEXT("alpha"), OCI_TEXT("beta"), OCI_TEXT("gamma") };
         const auto keys = coll.Keys();
 
         ASSERT_EQ(3u, keys.size());
@@ -156,13 +156,13 @@ namespace TestCppApi
         auto coll = CreateColl(con);
 
         Statement stmt(con);
-        stmt.Prepare(OTEXT("BEGIN TestCollKeyCpp_Pkg.fill(:c); END;"));
-        stmt.Bind(OTEXT(":c"), coll, BindInfo::InOut);
+        stmt.Prepare(OCI_TEXT("BEGIN TestCollKeyCpp_Pkg.fill(:c); END;"));
+        stmt.Bind(OCI_TEXT(":c"), coll, BindInfo::InOut);
         stmt.ExecutePrepared();
 
         EXPECT_EQ(3u, coll.GetCount());
-        EXPECT_EQ(222, coll.Get(OTEXT("beta")));
-        EXPECT_TRUE(coll.KeyExists(OTEXT("alpha")));
-        EXPECT_TRUE(coll.KeyExists(OTEXT("gamma")));
+        EXPECT_EQ(222, coll.Get(OCI_TEXT("beta")));
+        EXPECT_TRUE(coll.KeyExists(OCI_TEXT("alpha")));
+        EXPECT_TRUE(coll.KeyExists(OCI_TEXT("gamma")));
     }
 }

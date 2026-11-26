@@ -23,7 +23,7 @@ int main(void)
     OCI_Number    **ar = NULL;
 
     OCI_UInt32 i, n;
-    otext buf[128] = "";
+    OCI_Char buf[128] = "";
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
 
@@ -54,7 +54,7 @@ int main(void)
     while (OCI_ResultsetFetchNext(rs))
     {
         OCI_Number  *n = OCI_ResultsetGetNumber(rs, 0);
-        const otext *s = OCI_ResultsetGetString(rs, 0);
+        const OCI_Char *s = OCI_ResultsetGetString(rs, 0);
 
         OCI_NumberToText(n, NULL, sizeof(buf), buf);
 

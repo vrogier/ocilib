@@ -26,7 +26,7 @@
 OCI_SYM_LOCAL OCI_Dequeue * OcilibDequeueCreate
 (
     OCI_TypeInfo *typinf,
-    const otext  *name
+    const OCI_Char  *name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDequeueFree
@@ -45,7 +45,7 @@ OCI_SYM_LOCAL OCI_Message * OcilibDequeueGetMessage
     OCI_Dequeue *dequeue
 );
 
-OCI_SYM_LOCAL const otext * OcilibDequeueGetConsumer
+OCI_SYM_LOCAL const OCI_Char * OcilibDequeueGetConsumer
 (
     OCI_Dequeue *dequeue
 );
@@ -53,10 +53,10 @@ OCI_SYM_LOCAL const otext * OcilibDequeueGetConsumer
 OCI_SYM_LOCAL OCI_Boolean OcilibDequeueSetConsumer
 (
     OCI_Dequeue *dequeue,
-    const otext *consumer
+    const OCI_Char *consumer
 );
 
-OCI_SYM_LOCAL const otext * OcilibDequeueGetCorrelation
+OCI_SYM_LOCAL const OCI_Char * OcilibDequeueGetCorrelation
 (
     OCI_Dequeue *dequeue
 );
@@ -64,7 +64,7 @@ OCI_SYM_LOCAL const otext * OcilibDequeueGetCorrelation
 OCI_SYM_LOCAL OCI_Boolean OcilibDequeueSetCorrelation
 (
     OCI_Dequeue *dequeue,
-    const otext *pattern
+    const OCI_Char *pattern
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDequeueGetRelativeMsgID
@@ -138,7 +138,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDequeueSubscribe
     OCI_Dequeue   **dequeues,
     OCI_UInt32      count,
     OCI_UInt32      timeout,
-    POCI_NOTIFY_AQ  callback
+    OCI_AQNotifyHandler  callback
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDequeueUnsubscribe

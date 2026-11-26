@@ -97,8 +97,8 @@ OCI_IntervalAdd(ds, ds2);          /* ds += ds2     (same kind only) */
 OCI_IntervalSubtract(ds, ds2);     /* ds -= ds2                      */
 OCI_IntervalCompare(ds, ds2);      /* -1/0/1                         */
 
-otext buf[64];
-OCI_IntervalFromText(ds, OTEXT("15 04:30:00.5"));
+OCI_Char buf[64];
+OCI_IntervalFromText(ds, OCI_TEXT("15 04:30:00.5"));
 OCI_IntervalToText (ym, 3, 0, sizeof(buf), buf);
 ```
 
@@ -117,7 +117,7 @@ String s = ym.ToText("YYYY-MM");
 
 - `OCI_TimestampIntervalAdd/Sub` — timestamp ± interval.
 - `OCI_TimestampSubtract` — produces a DS interval from two timestamps.
-- `OCI_IntervalFromTimeZone(itv, OTEXT("+02:00"))` — TZ offset → interval.
+- `OCI_IntervalFromTimeZone(itv, OCI_TEXT("+02:00"))` — TZ offset → interval.
 - Bind them like any type: `OCI_StatementBindInterval(st, ":i", itv)` — the YM/DS
   kind travels on the handle; fetch with `OCI_ResultsetGetInterval(rs, i)`.
 
@@ -193,7 +193,7 @@ intervals — bridging TZ names and arithmetic:
 
 :::sample
 ```c
-OCI_IntervalFromTimeZone(iv, OTEXT("+02:00"));
+OCI_IntervalFromTimeZone(iv, OCI_TEXT("+02:00"));
 OCI_IntervalGetDaySecond(iv, &d, &h, &m, &s, &f);  /* 0d +02:00:00      */
 ```
 
@@ -210,10 +210,10 @@ iv.GetDaySecond(d, h, m, s, f);                  /* 0d +02:00:00      */
 OCI_Interval *ym = OCI_IntervalCreate(env, OCI_INTERVAL_YM);
 OCI_IntervalSetYearMonth(ym, 2, 6);              /* 2 years 6 months   */
 
-OCI_StatementPrepare(st, OTEXT(
+OCI_StatementPrepare(st, OCI_TEXT(
     "insert into contracts(id, duration) values(:i, :d)"));
-OCI_StatementBindInt32   (st, OTEXT(":i"), &id);
-OCI_StatementBindInterval(st, OTEXT(":d"), ym);
+OCI_StatementBindInt32   (st, OCI_TEXT(":i"), &id);
+OCI_StatementBindInterval(st, OCI_TEXT(":d"), ym);
 OCI_StatementExecutePrepared(st);
 
 /* fetch back — borrowed handle */

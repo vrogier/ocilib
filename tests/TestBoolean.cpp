@@ -16,10 +16,10 @@ namespace TestCApi
         {
             if (FeatureAvailableCaps(OCI_FEATURE_SQL_BOOLEAN))
             {
-                ExecDML(OTEXT("CREATE TABLE TestBoolean_Tab (id NUMBER, flag BOOLEAN)"));
-                ExecDML(OTEXT("INSERT INTO TestBoolean_Tab VALUES (1, TRUE)"));
-                ExecDML(OTEXT("INSERT INTO TestBoolean_Tab VALUES (2, FALSE)"));
-                ExecDML(OTEXT("INSERT INTO TestBoolean_Tab VALUES (3, NULL)"));
+                ExecDML(OCI_TEXT("CREATE TABLE TestBoolean_Tab (id NUMBER, flag BOOLEAN)"));
+                ExecDML(OCI_TEXT("INSERT INTO TestBoolean_Tab VALUES (1, TRUE)"));
+                ExecDML(OCI_TEXT("INSERT INTO TestBoolean_Tab VALUES (2, FALSE)"));
+                ExecDML(OCI_TEXT("INSERT INTO TestBoolean_Tab VALUES (3, NULL)"));
             }
         }
 
@@ -27,7 +27,7 @@ namespace TestCApi
         {
             if (FeatureAvailableCaps(OCI_FEATURE_SQL_BOOLEAN))
             {
-                ExecDML(OTEXT("DROP TABLE TestBoolean_Tab PURGE"));
+                ExecDML(OCI_TEXT("DROP TABLE TestBoolean_Tab PURGE"));
             }
         }
     };
@@ -45,7 +45,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT flag FROM TestBoolean_Tab ORDER BY id")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT flag FROM TestBoolean_Tab ORDER BY id")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -81,22 +81,22 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT flag FROM TestBoolean_Tab ORDER BY id")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT flag FROM TestBoolean_Tab ORDER BY id")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
 
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
-        EXPECT_TRUE(OCI_ResultsetGetBooleanByName(rs, OTEXT("flag")));
-        EXPECT_FALSE(OCI_ResultsetIsColumnNullByName(rs, OTEXT("flag")));
+        EXPECT_TRUE(OCI_ResultsetGetBooleanByName(rs, OCI_TEXT("flag")));
+        EXPECT_FALSE(OCI_ResultsetIsColumnNullByName(rs, OCI_TEXT("flag")));
 
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
-        EXPECT_FALSE(OCI_ResultsetGetBooleanByName(rs, OTEXT("flag")));
-        EXPECT_FALSE(OCI_ResultsetIsColumnNullByName(rs, OTEXT("flag")));
+        EXPECT_FALSE(OCI_ResultsetGetBooleanByName(rs, OCI_TEXT("flag")));
+        EXPECT_FALSE(OCI_ResultsetIsColumnNullByName(rs, OCI_TEXT("flag")));
 
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
-        EXPECT_FALSE(OCI_ResultsetGetBooleanByName(rs, OTEXT("flag")));
-        EXPECT_TRUE(OCI_ResultsetIsColumnNullByName(rs, OTEXT("flag")));
+        EXPECT_FALSE(OCI_ResultsetGetBooleanByName(rs, OCI_TEXT("flag")));
+        EXPECT_TRUE(OCI_ResultsetIsColumnNullByName(rs, OCI_TEXT("flag")));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -115,7 +115,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT flag FROM TestBoolean_Tab WHERE 1=0")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT flag FROM TestBoolean_Tab WHERE 1=0")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -143,11 +143,11 @@ namespace TestCApi
 
         OCI_Boolean flag = TRUE;
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("INSERT INTO TestBoolean_Tab VALUES (10, :flag)")));
-        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OTEXT(":flag"), &flag));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestBoolean_Tab VALUES (10, :flag)")));
+        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":flag"), &flag));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT flag FROM TestBoolean_Tab WHERE id = 10")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT flag FROM TestBoolean_Tab WHERE id = 10")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -156,7 +156,7 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
 
-        ExecDML(OTEXT("DELETE FROM TestBoolean_Tab WHERE id = 10"));
+        ExecDML(OCI_TEXT("DELETE FROM TestBoolean_Tab WHERE id = 10"));
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
@@ -178,21 +178,21 @@ namespace TestCApi
            and the row must land in the table */
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt,
-            OTEXT("INSERT INTO TestBoolean_Tab VALUES (20, TRUE) RETURNING flag INTO :flag")));
-        ASSERT_TRUE(OCI_StatementRegisterBoolean(stmt, OTEXT(":flag")));
+            OCI_TEXT("INSERT INTO TestBoolean_Tab VALUES (20, TRUE) RETURNING flag INTO :flag")));
+        ASSERT_TRUE(OCI_StatementRegisterBoolean(stmt, OCI_TEXT(":flag")));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
         ASSERT_TRUE(OCI_StatementFree(stmt));
 
         const auto stmt2 = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt2);
-        ASSERT_TRUE(OCI_StatementPrepare(stmt2, OTEXT("SELECT flag FROM TestBoolean_Tab WHERE id = 20")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt2, OCI_TEXT("SELECT flag FROM TestBoolean_Tab WHERE id = 20")));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt2));
         const auto rs = OCI_StatementGetResultset(stmt2);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
         EXPECT_TRUE(OCI_ResultsetGetBoolean(rs, 0));
         ASSERT_TRUE(OCI_StatementFree(stmt2));
 
-        ExecDML(OTEXT("DELETE FROM TestBoolean_Tab WHERE id = 20"));
+        ExecDML(OCI_TEXT("DELETE FROM TestBoolean_Tab WHERE id = 20"));
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
@@ -212,8 +212,8 @@ namespace TestCApi
 
         OCI_Boolean b = FALSE;
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("BEGIN :b := TRUE; END;")));
-        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OTEXT(":b"), &b));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN :b := TRUE; END;")));
+        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":b"), &b));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         EXPECT_TRUE(b);
@@ -237,7 +237,7 @@ namespace TestCApi
 
         /* datatype mismatch → getter returns FALSE without conversion */
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("SELECT id FROM TestBoolean_Tab WHERE ROWNUM = 1")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT id FROM TestBoolean_Tab WHERE ROWNUM = 1")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -259,7 +259,7 @@ namespace TestCApi
         ::testing::ValuesIn(NullArgCases
         {
             { "RsGetBool",     [] { return !OCI_ResultsetGetBoolean(nullptr, 0); } },
-            { "RsGetBoolName", [] { return !OCI_ResultsetGetBooleanByName(nullptr, OTEXT("x")); } },
-            { "StmtRegBool",   [] { return !OCI_StatementRegisterBoolean(nullptr, OTEXT("x")); } },
+            { "RsGetBoolName", [] { return !OCI_ResultsetGetBooleanByName(nullptr, OCI_TEXT("x")); } },
+            { "StmtRegBool",   [] { return !OCI_StatementRegisterBoolean(nullptr, OCI_TEXT("x")); } },
         }));
 }

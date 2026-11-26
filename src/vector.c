@@ -426,7 +426,7 @@ OCI_Boolean OcilibVectorSetValues
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
-    CHECK_ENUM_VALUE(format, VectorFormatValues, OTEXT("Vector format"));
+    CHECK_ENUM_VALUE(format, VectorFormatValues, OCI_TEXT("Vector format"));
 
     CHECK_OCI
     (
@@ -627,7 +627,7 @@ OCI_Boolean OcilibVectorSetSparseValues
 
 #if OCI_VERSION_COMPILE >= OCI_23_7
 
-    CHECK_ENUM_VALUE(format, VectorSparseFormatValues, OTEXT("Vector format"));
+    CHECK_ENUM_VALUE(format, VectorSparseFormatValues, OCI_TEXT("Vector format"));
 
     CHECK_OCI
     (
@@ -667,7 +667,7 @@ OCI_Boolean OcilibVectorSetSparseValues
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
 (
     OCI_Vector      *vect,
-    const otext    * str,
+    const OCI_Char    * str,
     OCI_UInt32       size,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions
@@ -692,7 +692,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
     const OraText *oci_str  = (const OraText *) str;
     ub4            oci_size = str_size;
 
-    CHECK_ENUM_VALUE(format, VectorFormatValues, OTEXT("Vector format"));
+    CHECK_ENUM_VALUE(format, VectorFormatValues, OCI_TEXT("Vector format"));
 
     if (VECTOR_TEXT_USES_ENV_CHARSET(vect))
     {
@@ -751,7 +751,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
 (
     OCI_Vector * vect,
     OCI_UInt32 * size,
-    otext      * str
+    OCI_Char      * str
 
 )
 {
@@ -881,7 +881,7 @@ OCI_Boolean OcilibVectorAssign
         /* context */ OCI_IPC_VECTOR, vect
     );
 
-    otext *str    = NULL;
+    OCI_Char *str    = NULL;
     ub4   *indarr = NULL;
     void  *buffer = NULL;
 
@@ -976,8 +976,8 @@ OCI_Boolean OcilibVectorAssign
 
         CHECK(OcilibVectorToString(vect_src, &size, NULL));
 
-        str = (otext *) OcilibMemoryAlloc(vect->con->env, OCI_IPC_STRING,
-                                          sizeof(otext), (OCI_Size) size + 1, TRUE);
+        str = (OCI_Char *) OcilibMemoryAlloc(vect->con->env, OCI_IPC_STRING,
+                                          sizeof(OCI_Char), (OCI_Size) size + 1, TRUE);
         CHECK_NULL(str);
 
         CHECK(OcilibVectorToString(vect_src, &size, str));

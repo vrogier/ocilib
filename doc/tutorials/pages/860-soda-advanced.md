@@ -41,10 +41,10 @@ path when options carry a keys list on capable clients.
 :::sample
 ```c
 OCI_SodaOptions *opt = OCI_SodaOptionsCreate(sdb);
-OCI_SodaOptionsSetFilter(opt, OTEXT("{\"age\":{\"$gt\":30}}"));
+OCI_SodaOptionsSetFilter(opt, OCI_TEXT("{\"age\":{\"$gt\":30}}"));
 OCI_SodaOptionsSetLimit (opt, 10);
 OCI_SodaOptionsSetSkip  (opt, 20);
-OCI_SodaOptionsSetHint  (opt, OTEXT("MONITOR"));
+OCI_SodaOptionsSetHint  (opt, OCI_TEXT("MONITOR"));
 OCI_SodaOptionsSetLock  (opt, TRUE);            /* SELECT FOR UPDATE semantics */
 OCI_SodaDocumentCursor *cur = OCI_SodaCollectionFind(coll, opt);
 ```
@@ -70,11 +70,11 @@ for (auto &&doc : coll.Find(opt))
 
 :::sample
 ```c
-OCI_SodaCollectionCreateIndex(coll, OTEXT("{\"name\":\"ix_age\",\"fields\":[{\"path\":\"age\"}]}"));
-otext **names;
+OCI_SodaCollectionCreateIndex(coll, OCI_TEXT("{\"name\":\"ix_age\",\"fields\":[{\"path\":\"age\"}]}"));
+OCI_Char **names;
 OCI_UInt32 n;
 names = OCI_SodaCollectionListIndexes(coll, &n);       /* + OCI_SodaCollectionFreeIndexNames */
-OCI_SodaCollectionDropIndex(coll, OTEXT("ix_age"));
+OCI_SodaCollectionDropIndex(coll, OCI_TEXT("ix_age"));
 OCI_SodaDocument *guide = OCI_SodaCollectionGetDataGuide(coll);  /* inferred schema */
 ```
 

@@ -168,7 +168,7 @@ check `FetchNext` — an empty resultset exits the loop silently.
 
 ## Try it yourself
 
-1. Replace index `2` by the column name: `OCI_ResultsetGetString(rs, OTEXT("ename"))` —
+1. Replace index `2` by the column name: `OCI_ResultsetGetString(rs, OCI_TEXT("ename"))` —
    getters accept names too (`rs.Get<String>("ename")` in C++).
 2. Add `dname` via `join departments d using (deptno)` and print it.
 3. Print `OCI_ResultsetGetColumnCount(rs)` and loop columns generically by index.

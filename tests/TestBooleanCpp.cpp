@@ -15,10 +15,10 @@ namespace TestCppApi
         {
             if (FeatureAvailableCaps(OCI_FEATURE_SQL_BOOLEAN))
             {
-                ExecDML(OTEXT("CREATE TABLE TestBooleanCpp_Tab (id NUMBER, flag BOOLEAN)"));
-                ExecDML(OTEXT("INSERT INTO TestBooleanCpp_Tab VALUES (1, TRUE)"));
-                ExecDML(OTEXT("INSERT INTO TestBooleanCpp_Tab VALUES (2, FALSE)"));
-                ExecDML(OTEXT("INSERT INTO TestBooleanCpp_Tab VALUES (3, NULL)"));
+                ExecDML(OCI_TEXT("CREATE TABLE TestBooleanCpp_Tab (id NUMBER, flag BOOLEAN)"));
+                ExecDML(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (1, TRUE)"));
+                ExecDML(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (2, FALSE)"));
+                ExecDML(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (3, NULL)"));
             }
         }
 
@@ -26,7 +26,7 @@ namespace TestCppApi
         {
             if (FeatureAvailableCaps(OCI_FEATURE_SQL_BOOLEAN))
             {
-                ExecDML(OTEXT("DROP TABLE TestBooleanCpp_Tab PURGE"));
+                ExecDML(OCI_TEXT("DROP TABLE TestBooleanCpp_Tab PURGE"));
             }
         }
     };
@@ -38,7 +38,7 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         Statement stmt(con);
-        stmt.Execute(OTEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
+        stmt.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
 
         Resultset rs = stmt.GetResultset();
 
@@ -64,21 +64,21 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         Statement stmt(con);
-        stmt.Execute(OTEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
+        stmt.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
 
         Resultset rs = stmt.GetResultset();
 
         ASSERT_TRUE(rs.Next());
-        EXPECT_TRUE(rs.Get<bool>(OTEXT("flag")));
-        EXPECT_FALSE(rs.IsColumnNull(OTEXT("flag")));
+        EXPECT_TRUE(rs.Get<bool>(OCI_TEXT("flag")));
+        EXPECT_FALSE(rs.IsColumnNull(OCI_TEXT("flag")));
 
         ASSERT_TRUE(rs.Next());
-        EXPECT_FALSE(rs.Get<bool>(OTEXT("flag")));
-        EXPECT_FALSE(rs.IsColumnNull(OTEXT("flag")));
+        EXPECT_FALSE(rs.Get<bool>(OCI_TEXT("flag")));
+        EXPECT_FALSE(rs.IsColumnNull(OCI_TEXT("flag")));
 
         ASSERT_TRUE(rs.Next());
-        EXPECT_FALSE(rs.Get<bool>(OTEXT("flag")));
-        EXPECT_TRUE(rs.IsColumnNull(OTEXT("flag")));
+        EXPECT_FALSE(rs.Get<bool>(OCI_TEXT("flag")));
+        EXPECT_TRUE(rs.IsColumnNull(OCI_TEXT("flag")));
     }
 
     TEST_F(TestBooleanCpp, GetBoolOptional_NullRowReturnsNullopt)
@@ -88,7 +88,7 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         Statement stmt(con);
-        stmt.Execute(OTEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
+        stmt.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
 
         Resultset rs = stmt.GetResultset();
 
@@ -112,18 +112,18 @@ namespace TestCppApi
         Statement stmt(con);
         bool flag = true;
 
-        stmt.Prepare(OTEXT("INSERT INTO TestBooleanCpp_Tab VALUES (10, :flag)"));
-        stmt.Bind<bool>(OTEXT(":flag"), flag, BindInfo::In);
+        stmt.Prepare(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (10, :flag)"));
+        stmt.Bind<bool>(OCI_TEXT(":flag"), flag, BindInfo::In);
         stmt.ExecutePrepared();
 
         Statement verify(con);
-        verify.Execute(OTEXT("SELECT flag FROM TestBooleanCpp_Tab WHERE id = 10"));
+        verify.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab WHERE id = 10"));
 
         Resultset rs = verify.GetResultset();
         ASSERT_TRUE(rs.Next());
         EXPECT_TRUE(rs.Get<bool>(0));
 
-        ExecDML(OTEXT("DELETE FROM TestBooleanCpp_Tab WHERE id = 10"));
+        ExecDML(OCI_TEXT("DELETE FROM TestBooleanCpp_Tab WHERE id = 10"));
     }
 
     TEST_F(TestBooleanCpp, RegisterBool_ReturningClause)
@@ -134,11 +134,11 @@ namespace TestCppApi
 
         Statement stmt(con);
 
-        stmt.Prepare(OTEXT("INSERT INTO TestBooleanCpp_Tab VALUES (20, TRUE) RETURNING flag INTO :flag"));
-        stmt.Register<bool>(OTEXT(":flag"));
+        stmt.Prepare(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (20, TRUE) RETURNING flag INTO :flag"));
+        stmt.Register<bool>(OCI_TEXT(":flag"));
         stmt.ExecutePrepared();
 
-        ExecDML(OTEXT("DELETE FROM TestBooleanCpp_Tab WHERE id = 20"));
+        ExecDML(OCI_TEXT("DELETE FROM TestBooleanCpp_Tab WHERE id = 20"));
     }
 
     /* PL/SQL BOOLEAN regression through the C++ surface */
@@ -151,8 +151,8 @@ namespace TestCppApi
 
         bool b = false;
 
-        stmt.Prepare(OTEXT("BEGIN :b := TRUE; END;"));
-        stmt.Bind<bool>(OTEXT(":b"), b, BindInfo::Out);
+        stmt.Prepare(OCI_TEXT("BEGIN :b := TRUE; END;"));
+        stmt.Bind<bool>(OCI_TEXT(":b"), b, BindInfo::Out);
         stmt.ExecutePrepared();
 
         EXPECT_TRUE(b);

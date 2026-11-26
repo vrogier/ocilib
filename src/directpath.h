@@ -26,7 +26,7 @@
 OCI_SYM_LOCAL OCI_DirectPath * OcilibDirectPathCreate
 (
     OCI_TypeInfo *typinf,
-    const otext  *partition,
+    const OCI_Char  *partition,
     OCI_UInt32    nb_cols,
     OCI_UInt32    nb_rows
 );
@@ -40,9 +40,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDirectPathSetColumn
 (
     OCI_DirectPath *dp,
     OCI_UInt32      index,
-    const otext    *name,
+    const OCI_Char    *name,
     OCI_UInt32      maxsize,
-    const otext    *format
+    const OCI_Char    *format
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDirectPathPrepare
@@ -114,7 +114,7 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibDirectPathGetMaxRows
 OCI_SYM_LOCAL OCI_Boolean OcilibDirectPathSetDateFormat
 (
     OCI_DirectPath *dp,
-    const otext    *format
+    const OCI_Char    *format
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDirectPathSetParallel

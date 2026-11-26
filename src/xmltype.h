@@ -36,7 +36,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibXmlTypeFree
     OCI_XmlType *xmlType
 );
 
-OCI_SYM_LOCAL const otext * OcilibXmlTypeGetContent
+OCI_SYM_LOCAL const OCI_Char * OcilibXmlTypeGetContent
 (
     OCI_XmlType *xmlType
 );

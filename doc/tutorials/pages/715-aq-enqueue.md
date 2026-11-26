@@ -22,13 +22,13 @@ Enqueue posts it; **the post is transactional** — it becomes visible at commit
 
 :::sample
 ```c
-OCI_TypeInfo *inf = OCI_TypeInfoGet(con, OTEXT("message_t"), OCI_TIF_TYPE);
-OCI_Enqueue  *enq = OCI_EnqueueCreate(inf, OTEXT("message_queue"));
+OCI_TypeInfo *inf = OCI_TypeInfoGet(con, OCI_TEXT("message_t"), OCI_TIF_TYPE);
+OCI_Enqueue  *enq = OCI_EnqueueCreate(inf, OCI_TEXT("message_queue"));
 OCI_Message      *msg = OCI_MessageCreate(inf);
 OCI_Object   *obj = OCI_ObjectCreate(inf);
 
-OCI_ObjectSetString(obj, OTEXT("TITLE"),   OTEXT("NEXT MEETING"));
-OCI_ObjectSetString(obj, OTEXT("CONTENT"), OTEXT("12:00 PM"));
+OCI_ObjectSetString(obj, OCI_TEXT("TITLE"),   OCI_TEXT("NEXT MEETING"));
+OCI_ObjectSetString(obj, OCI_TEXT("CONTENT"), OCI_TEXT("12:00 PM"));
 OCI_MessageSetObject(msg, obj);
 
 OCI_EnqueuePut(enq, msg);

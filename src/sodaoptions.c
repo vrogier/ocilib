@@ -170,7 +170,7 @@ static void OcilibSodaOptionsFreeKeysArray
 OCI_Boolean OcilibSodaOptionsSetKeyAttr
 (
     OCI_SodaOptions *options,
-    const otext     *key
+    const OCI_Char     *key
 )
 {
     ENTER_FUNC
@@ -206,7 +206,7 @@ OCI_Boolean OcilibSodaOptionsSetKeyAttr
 OCI_Boolean OcilibSodaOptionsSetKey
 (
     OCI_SodaOptions *options,
-    const otext     *key
+    const OCI_Char     *key
 )
 {
     ENTER_FUNC
@@ -235,7 +235,7 @@ OCI_Boolean OcilibSodaOptionsSetKey
 OCI_Boolean OcilibSodaOptionsSetKeys
 (
     OCI_SodaOptions *options,
-    const otext    **keys,
+    const OCI_Char    **keys,
     OCI_UInt32       count
 )
 {
@@ -304,7 +304,7 @@ OCI_Boolean OcilibSodaOptionsSetKeys
 OCI_Boolean OcilibSodaOptionsSetVersion
 (
     OCI_SodaOptions *options,
-    const otext     *version
+    const OCI_Char     *version
 )
 {
     ENTER_FUNC
@@ -340,7 +340,7 @@ OCI_Boolean OcilibSodaOptionsSetVersion
 OCI_Boolean OcilibSodaOptionsSetFilter
 (
     OCI_SodaOptions *options,
-    const otext     *filterSpec
+    const OCI_Char     *filterSpec
 )
 {
     ENTER_FUNC
@@ -487,7 +487,7 @@ OCI_Boolean OcilibSodaOptionsSetFetchArraySize
 OCI_Boolean OcilibSodaOptionsSetHint
 (
     OCI_SodaOptions *options,
-    const otext     *hint
+    const OCI_Char     *hint
 )
 {
     ENTER_FUNC

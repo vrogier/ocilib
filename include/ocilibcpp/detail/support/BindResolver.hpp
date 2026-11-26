@@ -64,7 +64,7 @@ namespace ocilib
         template<> struct BindResolver<UInt64> : BindResolverScalarType<UInt64> {};
         template<> struct BindResolver<Float> : BindResolverScalarType<Float> {};
         template<> struct BindResolver<Double> : BindResolverScalarType<Double> {};
-        template<> struct BindResolver<String> : BindResolverType<String, otext, false> {};
+        template<> struct BindResolver<String> : BindResolverType<String, OCI_Char, false> {};
         template<> struct BindResolver<Raw> : BindResolverType<String, unsigned char, false> {};
         template<> struct BindResolver<Number> : BindResolverHandleType<Number, OCI_Number*> {};
         template<> struct BindResolver<Date> : BindResolverHandleType<Date, OCI_Date*> {};

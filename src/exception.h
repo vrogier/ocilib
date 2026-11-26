@@ -69,7 +69,7 @@ OCI_SYM_LOCAL void OcilibExceptionDatatypeNotSupported
 OCI_SYM_LOCAL void OcilibExceptionParsingToken
 (
     OCI_Context* ctx,
-    otext        token
+    OCI_Char        token
 );
 
 OCI_SYM_LOCAL void OcilibExceptionMappingArgument
@@ -130,7 +130,7 @@ OCI_SYM_LOCAL void OcilibExceptionMaxBind
 OCI_SYM_LOCAL void OcilibExceptionAttributeNotFound
 (
     OCI_Context * ctx,
-    const otext * attr
+    const OCI_Char * attr
 );
 
 OCI_SYM_LOCAL void OcilibExceptionMinimumValue
@@ -158,7 +158,7 @@ OCI_SYM_LOCAL void OcilibExceptionStatementNotScrollable
 OCI_SYM_LOCAL void OcilibExceptionBindAlreadyUsed
 (
     OCI_Context * ctx,
-    const otext * bind
+    const OCI_Char * bind
 );
 
 OCI_SYM_LOCAL void OcilibExceptionBindArraySize
@@ -172,8 +172,8 @@ OCI_SYM_LOCAL void OcilibExceptionBindArraySize
 OCI_SYM_LOCAL void OcilibExceptionDirPathColNotFound
 (
     OCI_Context* ctx,
-    const otext* column,
-    const otext* table
+    const OCI_Char* column,
+    const OCI_Char* table
 );
 
 OCI_SYM_LOCAL void OcilibExceptionDirPathState
@@ -190,33 +190,33 @@ OCI_SYM_LOCAL void OcilibExceptionOCIEnvironment
 OCI_SYM_LOCAL void OcilibExceptionRebindBadDatatype
 (
     OCI_Context * ctx,
-    const otext * bind
+    const OCI_Char * bind
 );
 
 OCI_SYM_LOCAL void OcilibExceptionTypeInfoWrongType
 (
     OCI_Context * ctx,
-    const otext * name
+    const OCI_Char * name
 );
 
 OCI_SYM_LOCAL void OcilibExceptionItemNotFound
 (
     OCI_Context   * ctx,
-    const otext   * name,
+    const OCI_Char   * name,
     OCI_PointerType type
 );
 
 OCI_SYM_LOCAL void OcilibExceptionArgInvalidValue
 (
     OCI_Context * ctx,
-    const otext * name,
+    const OCI_Char * name,
     OCI_UInt32    value
 );
 
 OCI_SYM_LOCAL void OcilibExceptionExternalBindingNotAllowed
 (
     OCI_Context * ctx,
-    const otext * bind
+    const OCI_Char * bind
 );
 
 #endif /* OCILIB_EXCEPTION_H_INCLUDED */

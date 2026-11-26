@@ -7,7 +7,7 @@ namespace TestCApi
     {
         ASSERT_EQ(static_cast<OCI_Int32>(index) - 1, OCI_ResultsetGetCurrentRow(rslt));
         ASSERT_EQ(index, OCI_ResultsetGetInt32(rslt, 0));
-        ASSERT_EQ(String(OTEXT("Row ")) + TO_STRING(index), String(OCI_ResultsetGetString(rslt, 1)));
+        ASSERT_EQ(String(OCI_TEXT("Row ")) + TO_STRING(index), String(OCI_ResultsetGetString(rslt, 1)));
     }
 
     TEST(TestScrollableCursor, FetchScrollableCursor_NavigatesRows)
@@ -26,7 +26,7 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementSetFetchMode(stmt, OCI_SFM_SCROLLABLE));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select rownum, 'Row ' || rownum from (select 1 from dual connect by level <= 65)")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select rownum, 'Row ' || rownum from (select 1 from dual connect by level <= 65)")));
 
         auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);

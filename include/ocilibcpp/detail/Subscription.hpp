@@ -45,7 +45,7 @@ namespace ocilib
                 OCI_SubscriptionCreate
                 (
                     connection, name.c_str(), changeTypes.GetValues(),
-                    static_cast<POCI_NOTIFY> (handler != nullptr ? Environment::NotifyHandler : nullptr),
+                    static_cast<OCI_NotifyHandler> (handler != nullptr ? Environment::NotifyHandler : nullptr),
                     mode.GetValue(), timeout
                 )
             ),

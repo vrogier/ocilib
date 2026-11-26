@@ -28,7 +28,7 @@ control it:
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("update employees set comm = 0 where deptno = 30"));
+OCI_StatementExecute(st, OCI_TEXT("update employees set comm = 0 where deptno = 30"));
 OCI_ConnectionCommit(cn);        /* permanent   */
 /* or OCI_ConnectionRollback(cn); → undone      */
 ```
@@ -57,8 +57,8 @@ That's the safe default for applications; turn it on only for scratch/repl-style
 
 :::sample
 ```c
-if (!OCI_StatementExecute(st, OTEXT("update accounts set bal = bal - :amt where id = :src"))
- || !OCI_StatementExecute(st, OTEXT("update accounts set bal = bal + :amt where id = :dst")))
+if (!OCI_StatementExecute(st, OCI_TEXT("update accounts set bal = bal - :amt where id = :src"))
+ || !OCI_StatementExecute(st, OCI_TEXT("update accounts set bal = bal + :amt where id = :dst")))
 {
     OCI_ConnectionRollback(cn);          /* either both or neither */
 }

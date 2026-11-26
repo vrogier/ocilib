@@ -71,7 +71,7 @@ grant read on directory media_dir to scott;
 :::sample
 ```c
 OCI_File *f = OCI_FileCreate(cn, OCI_BFILE);
-OCI_FileSetName(f, OTEXT("MEDIA_DIR"), OTEXT("report.pdf"));   /* DIRECTORY is upper-cased */
+OCI_FileSetName(f, OCI_TEXT("MEDIA_DIR"), OCI_TEXT("report.pdf"));   /* DIRECTORY is upper-cased */
 
 if (OCI_FileExists(f))
 {
@@ -122,8 +122,8 @@ f.Close();
 
 :::sample
 ```c
-OCI_StatementPrepare(st, OTEXT("insert into documents(id, content) values(:i, :f)"));
-OCI_StatementBindFile(st, OTEXT(":f"), f);      /* stores dir+name pointer */
+OCI_StatementPrepare(st, OCI_TEXT("insert into documents(id, content) values(:i, :f)"));
+OCI_StatementBindFile(st, OCI_TEXT(":f"), f);      /* stores dir+name pointer */
 OCI_StatementExecutePrepared(st);
 ```
 
@@ -140,7 +140,7 @@ A fetched BFILE column gives a borrowed `File` (`OCI_ResultsetGetFile` / `Get<Fi
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("select content from documents where id = :i"));
+OCI_StatementExecute(st, OCI_TEXT("select content from documents where id = :i"));
 OCI_ResultsetFetchNext(rs);
 
 OCI_File *f = OCI_ResultsetGetFile(rs, 0);            /* borrowed      */
@@ -181,7 +181,7 @@ server-side via `OCI_LobCopyFromFile` — no client round-trip for the bytes:
 :::sample
 ```c
 OCI_File *f = OCI_FileCreate(cn, OCI_BFILE);
-OCI_FileSetName(f, OTEXT("MEDIA_DIR"), OTEXT("report.pdf"));
+OCI_FileSetName(f, OCI_TEXT("MEDIA_DIR"), OCI_TEXT("report.pdf"));
 
 OCI_Lob *blob = OCI_LobCreate(cn, OCI_BLOB);
 if (OCI_FileExists(f))

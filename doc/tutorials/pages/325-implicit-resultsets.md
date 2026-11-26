@@ -37,7 +37,7 @@ asking for the *next* resultset advances through the queue until none remain:
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT(
+OCI_StatementExecute(st, OCI_TEXT(
     "declare "
     "  c1 sys_refcursor; "
     "  c2 sys_refcursor; "

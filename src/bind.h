@@ -27,7 +27,7 @@ OCI_SYM_LOCAL OCI_Bind* OcilibBindCreate
 (
     OCI_Statement* stmt,
     void         * data,
-    const otext  * name,
+    const OCI_Char  * name,
     OCI_UInt32     mode,
     ub4            size,
     ub1            type,
@@ -45,7 +45,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibBindFree
 OCI_SYM_LOCAL OCI_Int32 OcilibBindGetIndex
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibBindSetNullIndicator
@@ -55,7 +55,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibBindSetNullIndicator
     sb2        value
 );
 
-OCI_SYM_LOCAL const otext* OcilibBindGetName
+OCI_SYM_LOCAL const OCI_Char* OcilibBindGetName
 (
     OCI_Bind* bnd
 );

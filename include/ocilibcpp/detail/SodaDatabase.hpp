@@ -77,7 +77,7 @@ namespace ocilib
                                     (
                                         *this,
                                         content.c_str(),
-                                        static_cast<UInt32>(content.size() * sizeof(otext)),
+                                        static_cast<UInt32>(content.size() * sizeof(OCI_Char)),
                                         key.empty() ? nullptr : key.c_str()
                                     )
                                 );
@@ -103,7 +103,7 @@ namespace ocilib
     inline std::vector<String> SodaDatabase::GetCollectionNames()
     {
         UInt32  count = 0;
-        otext** names = core::Check(OCI_SodaDatabaseGetCollectionNames(*this, &count));
+        OCI_Char** names = core::Check(OCI_SodaDatabaseGetCollectionNames(*this, &count));
 
         std::vector<String> result;
 

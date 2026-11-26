@@ -6,7 +6,7 @@ namespace TestCApi
 {
     TEST(TestStatement, StatementMetadataGetters_ReturnExpectedValues)
     {
-        ExecDML(OTEXT("CREATE TABLE TestCApiCovMeta(id NUMBER)"));
+        ExecDML(OCI_TEXT("CREATE TABLE TestCApiCovMeta(id NUMBER)"));
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -17,10 +17,10 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        const otext* sql = OTEXT("INSERT INTO TestCApiCovMeta(id) VALUES(1)");
+        const OCI_Char* sql = OCI_TEXT("INSERT INTO TestCApiCovMeta(id) VALUES(1)");
         ASSERT_TRUE(OCI_StatementExecute(stmt, sql));
 
-        const otext* gotSql = OCI_StatementGetSql(stmt);
+        const OCI_Char* gotSql = OCI_StatementGetSql(stmt);
         ASSERT_NE(nullptr, gotSql);
         ASSERT_EQ(String(sql), String(gotSql));
 
@@ -34,7 +34,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("DROP TABLE TestCApiCovMeta"));
+        ExecDML(OCI_TEXT("DROP TABLE TestCApiCovMeta"));
     }
 
     /* -------------------------------------------------------------------------
@@ -91,7 +91,7 @@ namespace TestCApi
     }
     static void StmtPropBindArraySize(OCI_Statement* s)
     {
-        ASSERT_TRUE(OCI_StatementPrepare(s, OTEXT("select 1 from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(s, OCI_TEXT("select 1 from dual")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(s, 1));
         EXPECT_EQ(1u, OCI_StatementBindArrayGetSize(s));
     }
@@ -151,26 +151,26 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select :id as id, :name as name from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select :id as id, :name as name from dual")));
 
         OCI_UInt32 count = 0;
-        const otext** names = nullptr;
+        const OCI_Char** names = nullptr;
         ASSERT_TRUE(OCI_StatementGetParseBindNames(stmt, &count, &names));
         ASSERT_EQ(2u, count);
         ASSERT_NE(nullptr, names);
 
-        ASSERT_TRUE(OCI_StatementParse(stmt, OTEXT("select 1 from dual")));
-        ASSERT_TRUE(OCI_StatementDescribe(stmt, OTEXT("select 1 as c from dual")));
+        ASSERT_TRUE(OCI_StatementParse(stmt, OCI_TEXT("select 1 from dual")));
+        ASSERT_TRUE(OCI_StatementDescribe(stmt, OCI_TEXT("select 1 as c from dual")));
 
         const auto stmt2 = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt2);
-        ASSERT_FALSE(OCI_StatementExecute(stmt2, OTEXT("select * from")));
+        ASSERT_FALSE(OCI_StatementExecute(stmt2, OCI_TEXT("select * from")));
         ASSERT_GT(OCI_StatementGetSqlErrorPos(stmt2), 0u);
         ASSERT_TRUE(OCI_StatementFree(stmt2));
 
         const auto stmt3 = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt3);
-        ASSERT_TRUE(OCI_StatementExecute(stmt3, OTEXT("select 1 from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt3, OCI_TEXT("select 1 from dual")));
         ASSERT_EQ((OCI_UInt32) OCI_CST_SELECT, OCI_StatementGetType(stmt3));
         ASSERT_TRUE(OCI_StatementFree(stmt3));
 
@@ -190,7 +190,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OTEXT("select %i as c from dual"), 123));
+        ASSERT_TRUE(OCI_StatementExecuteFormat(stmt, OCI_TEXT("select %i as c from dual"), 123));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -213,8 +213,8 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementParseFormat(stmt, OTEXT("select %i from dual"), 1));
-        ASSERT_TRUE(OCI_StatementDescribeFormat(stmt, OTEXT("select %i as c from dual"), 1));
+        ASSERT_TRUE(OCI_StatementParseFormat(stmt, OCI_TEXT("select %i from dual"), 1));
+        ASSERT_TRUE(OCI_StatementDescribeFormat(stmt, OCI_TEXT("select %i as c from dual"), 1));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -235,56 +235,56 @@ namespace TestCApi
 
     static void BindScalarPrep(OCI_Statement* s)
     {
-        ASSERT_TRUE(OCI_StatementPrepare(s, OTEXT("select :v as v from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(s, OCI_TEXT("select :v as v from dual")));
     }
 
     static void StmtBindInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int32 v = 1;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt32(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindInt32(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindUInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt32 v = 2;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt32(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt32(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int16 v = 3;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt16(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindInt16(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindUShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt16 v = 4;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt16(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt16(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int64 v = 5;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt64(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindInt64(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindUBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt64 v = 6;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt64(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt64(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindFloat(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Float v = 7.5f;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindFloat(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindFloat(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindDouble(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Double v = 8.5;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDouble(s, OTEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindDouble(s, OCI_TEXT(":v"), &v));
     }
     static void StmtBindNumber(OCI_Environment* env, OCI_Statement* s)
     {
@@ -292,40 +292,40 @@ namespace TestCApi
         OCI_Int32 i = 1;
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &i));
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindNumber(s, OTEXT(":v"), num));
+        EXPECT_NE(nullptr, OCI_StatementBindNumber(s, OCI_TEXT(":v"), num));
         ASSERT_TRUE(OCI_NumberFree(num));
     }
     static void StmtBindString(OCI_Environment*, OCI_Statement* s)
     {
-        otext v[64] = OTEXT("text");
+        OCI_Char v[64] = OCI_TEXT("text");
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindString(s, OTEXT(":v"), v, 50));
+        EXPECT_NE(nullptr, OCI_StatementBindString(s, OCI_TEXT(":v"), v, 50));
     }
     static void StmtBindRaw(OCI_Environment*, OCI_Statement* s)
     {
         unsigned char v[20] = { 0x01, 0x02, 0x03 };
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindRaw(s, OTEXT(":v"), v, 3));
+        EXPECT_NE(nullptr, OCI_StatementBindRaw(s, OCI_TEXT(":v"), v, 3));
     }
     static void StmtBindDate(OCI_Environment* env, OCI_Statement* s)
     {
         const auto date = OCI_DateCreate(env);
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDate(s, OTEXT(":v"), date));
+        EXPECT_NE(nullptr, OCI_StatementBindDate(s, OCI_TEXT(":v"), date));
         ASSERT_TRUE(OCI_DateFree(date));
     }
     static void StmtBindTimestamp(OCI_Environment* env, OCI_Statement* s)
     {
         const auto ts = OCI_TimestampCreate(env, OCI_TIMESTAMP);
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindTimestamp(s, OTEXT(":v"), ts));
+        EXPECT_NE(nullptr, OCI_StatementBindTimestamp(s, OCI_TEXT(":v"), ts));
         ASSERT_TRUE(OCI_TimestampFree(ts));
     }
     static void StmtBindInterval(OCI_Environment* env, OCI_Statement* s)
     {
         const auto iv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInterval(s, OTEXT(":v"), iv));
+        EXPECT_NE(nullptr, OCI_StatementBindInterval(s, OCI_TEXT(":v"), iv));
         ASSERT_TRUE(OCI_IntervalFree(iv));
     }
 
@@ -375,14 +375,14 @@ namespace TestCApi
     TEST_F(TestStmtBind, BoundStmt_ReportsBindCountAndHandles)
     {
         OCI_Int32 i = 1, u = 2;
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select :i as i, :u as u from dual")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OTEXT(":i"), &i));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OTEXT(":u"), &u));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select :i as i, :u as u from dual")));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &i));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":u"), &u));
 
         EXPECT_EQ(2u, OCI_StatementGetBindCount(stmt));
         EXPECT_NE(nullptr, OCI_StatementGetBind(stmt, 0));
-        EXPECT_NE(nullptr, OCI_StatementGetBindByName(stmt, OTEXT(":i")));
-        EXPECT_EQ(0, OCI_StatementGetBindIndex(stmt, OTEXT(":i")));
+        EXPECT_NE(nullptr, OCI_StatementGetBindByName(stmt, OCI_TEXT(":i")));
+        EXPECT_EQ(0, OCI_StatementGetBindIndex(stmt, OCI_TEXT(":i")));
     }
 
     /* -------------------------------------------------------------------------
@@ -399,7 +399,7 @@ namespace TestCApi
 
     static void ArrBindPrep(OCI_Statement* s)
     {
-        ASSERT_TRUE(OCI_StatementPrepare(s, OTEXT("select :v as v from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(s, OCI_TEXT("select :v as v from dual")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(s, 1));
     }
 
@@ -407,49 +407,49 @@ namespace TestCApi
     {
         OCI_Int32 v[1] = { 1 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt32Array(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt32Array(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindUInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt32 v[1] = { 2 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt32Array(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt32Array(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int16 v[1] = { 3 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt16Array(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt16Array(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindUShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt16 v[1] = { 4 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt16Array(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt16Array(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int64 v[1] = { 5 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt64Array(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt64Array(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindUBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt64 v[1] = { 6 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt64Array(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt64Array(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindDouble(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Double v[1] = { 8.5 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDoubleArray(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindDoubleArray(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindFloat(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Float v[1] = { 7.5f };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindFloatArray(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindFloatArray(s, OCI_TEXT(":v"), v, 0));
     }
     static void ArrBindNumber(OCI_Environment* env, OCI_Statement* s)
     {
@@ -458,27 +458,27 @@ namespace TestCApi
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &i));
         OCI_Number* v[1] = { num };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindNumberArray(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindNumberArray(s, OCI_TEXT(":v"), v, 0));
         ASSERT_TRUE(OCI_NumberFree(num));
     }
     static void ArrBindString(OCI_Environment*, OCI_Statement* s)
     {
-        otext v[1][64] = { { OTEXT("text") } };
+        OCI_Char v[1][64] = { { OCI_TEXT("text") } };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindStringArray(s, OTEXT(":v"), v[0], 64, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindStringArray(s, OCI_TEXT(":v"), v[0], 64, 0));
     }
     static void ArrBindRaw(OCI_Environment*, OCI_Statement* s)
     {
         unsigned char v[1][20] = { { 0x01, 0x02, 0x03 } };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindRawArray(s, OTEXT(":v"), v[0], 20, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindRawArray(s, OCI_TEXT(":v"), v[0], 20, 0));
     }
     static void ArrBindDate(OCI_Environment* env, OCI_Statement* s)
     {
         const auto date = OCI_DateCreate(env);
         OCI_Date* v[1] = { date };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDateArray(s, OTEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindDateArray(s, OCI_TEXT(":v"), v, 0));
         ASSERT_TRUE(OCI_DateFree(date));
     }
     static void ArrBindTimestamp(OCI_Environment* env, OCI_Statement* s)
@@ -486,7 +486,7 @@ namespace TestCApi
         const auto ts = OCI_TimestampCreate(env, OCI_TIMESTAMP);
         OCI_Timestamp* v[1] = { ts };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindTimestampArray(s, OTEXT(":v"), v, OCI_TIMESTAMP, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindTimestampArray(s, OCI_TEXT(":v"), v, OCI_TIMESTAMP, 0));
         ASSERT_TRUE(OCI_TimestampFree(ts));
     }
     static void ArrBindInterval(OCI_Environment* env, OCI_Statement* s)
@@ -494,7 +494,7 @@ namespace TestCApi
         const auto iv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         OCI_Interval* v[1] = { iv };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindIntervalArray(s, OTEXT(":v"), v, OCI_INTERVAL_DS, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindIntervalArray(s, OCI_TEXT(":v"), v, OCI_INTERVAL_DS, 0));
         ASSERT_TRUE(OCI_IntervalFree(iv));
     }
 
@@ -507,12 +507,12 @@ namespace TestCApi
     public:
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create table TestStatementArr (i number, u number, sh number, us number, bi number, bui number, f number, db number, n number, str varchar2(50), raw_col raw(20), d date, ts timestamp, iv interval day to second)"));
+            ExecDML(OCI_TEXT("create table TestStatementArr (i number, u number, sh number, us number, bi number, bui number, f number, db number, n number, str varchar2(50), raw_col raw(20), d date, ts timestamp, iv interval day to second)"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestStatementArr"));
+            ExecDML(OCI_TEXT("drop table TestStatementArr"));
         }
 
     protected:
@@ -572,26 +572,26 @@ namespace TestCApi
         OCI_Date* d_arr[1] = { date };
         OCI_Timestamp* ts_arr[1] = { ts };
         OCI_Interval* iv_arr[1] = { iv };
-        otext str_arr[1][64] = { { OTEXT("text") } };
+        OCI_Char str_arr[1][64] = { { OCI_TEXT("text") } };
         unsigned char raw_arr[1][20] = { { 0x01, 0x02, 0x03 } };
         OCI_Int32 n = 1;
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &n));
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestStatementArr (i, u, sh, us, bi, bui, f, db, n, str, raw_col, d, ts, iv) values (:i, :u, :sh, :us, :bi, :bui, :f, :db, :n, :str, :raw_col, :d, :ts, :iv)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestStatementArr (i, u, sh, us, bi, bui, f, db, n, str, raw_col, d, ts, iv) values (:i, :u, :sh, :us, :bi, :bui, :f, :db, :n, :str, :raw_col, :d, :ts, :iv)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 1));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":i"), i_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindUInt32Array(stmt, OTEXT(":u"), u_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindInt16Array(stmt, OTEXT(":sh"), sh_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindUInt16Array(stmt, OTEXT(":us"), us_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64Array(stmt, OTEXT(":bi"), bi_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindUInt64Array(stmt, OTEXT(":bui"), bui_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDoubleArray(stmt, OTEXT(":db"), db_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindFloatArray(stmt, OTEXT(":f"), f_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OTEXT(":n"), n_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OTEXT(":str"), str_arr[0], 64, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindRawArray(stmt, OTEXT(":raw_col"), raw_arr[0], 20, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OTEXT(":d"), d_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindTimestampArray(stmt, OTEXT(":ts"), ts_arr, OCI_TIMESTAMP, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindIntervalArray(stmt, OTEXT(":iv"), iv_arr, OCI_INTERVAL_DS, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), i_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindUInt32Array(stmt, OCI_TEXT(":u"), u_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt16Array(stmt, OCI_TEXT(":sh"), sh_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindUInt16Array(stmt, OCI_TEXT(":us"), us_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64Array(stmt, OCI_TEXT(":bi"), bi_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindUInt64Array(stmt, OCI_TEXT(":bui"), bui_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindDoubleArray(stmt, OCI_TEXT(":db"), db_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindFloatArray(stmt, OCI_TEXT(":f"), f_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OCI_TEXT(":n"), n_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":str"), str_arr[0], 64, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindRawArray(stmt, OCI_TEXT(":raw_col"), raw_arr[0], 20, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), d_arr, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindTimestampArray(stmt, OCI_TEXT(":ts"), ts_arr, OCI_TIMESTAMP, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindIntervalArray(stmt, OCI_TEXT(":iv"), iv_arr, OCI_INTERVAL_DS, 0));
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
@@ -615,15 +615,15 @@ namespace TestCApi
 
     void PrintTo(const StmtRegCase& c, std::ostream* os) { *os << c.name; }
 
-    static void RegPrep(OCI_Statement* s, const otext* lit)
+    static void RegPrep(OCI_Statement* s, const OCI_Char* lit)
     {
-        otext buf[160];
-        otext* dst = buf;
-        const otext* p = OTEXT("BEGIN :v := ");
+        OCI_Char buf[160];
+        OCI_Char* dst = buf;
+        const OCI_Char* p = OCI_TEXT("BEGIN :v := ");
         while (*p) *dst++ = *p++;
         p = lit;
         while (*p) *dst++ = *p++;
-        p = OTEXT("; END;");
+        p = OCI_TEXT("; END;");
         while (*p) *dst++ = *p++;
         *dst = 0;
         ASSERT_TRUE(OCI_StatementPrepare(s, buf));
@@ -631,63 +631,63 @@ namespace TestCApi
 
     static void RegInt(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1"));
-        EXPECT_TRUE(OCI_StatementRegisterInt32(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1"));
+        EXPECT_TRUE(OCI_StatementRegisterInt32(s, OCI_TEXT(":v")));
     }
     static void RegUInt(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1"));
-        EXPECT_TRUE(OCI_StatementRegisterUInt32(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1"));
+        EXPECT_TRUE(OCI_StatementRegisterUInt32(s, OCI_TEXT(":v")));
     }
     static void RegShort(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1"));
-        EXPECT_TRUE(OCI_StatementRegisterInt16(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1"));
+        EXPECT_TRUE(OCI_StatementRegisterInt16(s, OCI_TEXT(":v")));
     }
     static void RegUShort(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1"));
-        EXPECT_TRUE(OCI_StatementRegisterUInt16(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1"));
+        EXPECT_TRUE(OCI_StatementRegisterUInt16(s, OCI_TEXT(":v")));
     }
     static void RegBigInt(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1"));
-        EXPECT_TRUE(OCI_StatementRegisterInt64(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1"));
+        EXPECT_TRUE(OCI_StatementRegisterInt64(s, OCI_TEXT(":v")));
     }
     static void RegDouble(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1.5"));
-        EXPECT_TRUE(OCI_StatementRegisterDouble(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1.5"));
+        EXPECT_TRUE(OCI_StatementRegisterDouble(s, OCI_TEXT(":v")));
     }
     static void RegFloat(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1.5"));
-        EXPECT_TRUE(OCI_StatementRegisterFloat(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1.5"));
+        EXPECT_TRUE(OCI_StatementRegisterFloat(s, OCI_TEXT(":v")));
     }
     static void RegNumber(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("1"));
-        EXPECT_TRUE(OCI_StatementRegisterNumber(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("1"));
+        EXPECT_TRUE(OCI_StatementRegisterNumber(s, OCI_TEXT(":v")));
     }
     static void RegString(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("'x'"));
-        EXPECT_TRUE(OCI_StatementRegisterString(s, OTEXT(":v"), 20));
+        RegPrep(s, OCI_TEXT("'x'"));
+        EXPECT_TRUE(OCI_StatementRegisterString(s, OCI_TEXT(":v"), 20));
     }
     static void RegDate(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("sysdate"));
-        EXPECT_TRUE(OCI_StatementRegisterDate(s, OTEXT(":v")));
+        RegPrep(s, OCI_TEXT("sysdate"));
+        EXPECT_TRUE(OCI_StatementRegisterDate(s, OCI_TEXT(":v")));
     }
     static void RegTimestamp(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("systimestamp"));
-        EXPECT_TRUE(OCI_StatementRegisterTimestamp(s, OTEXT(":v"), OCI_TIMESTAMP));
+        RegPrep(s, OCI_TEXT("systimestamp"));
+        EXPECT_TRUE(OCI_StatementRegisterTimestamp(s, OCI_TEXT(":v"), OCI_TIMESTAMP));
     }
     static void RegInterval(OCI_Statement* s)
     {
-        RegPrep(s, OTEXT("interval '1' day"));
-        EXPECT_TRUE(OCI_StatementRegisterInterval(s, OTEXT(":v"), OCI_INTERVAL_DS));
+        RegPrep(s, OCI_TEXT("interval '1' day"));
+        EXPECT_TRUE(OCI_StatementRegisterInterval(s, OCI_TEXT(":v"), OCI_INTERVAL_DS));
     }
 
     class TestStmtReg : public ::testing::TestWithParam<StmtRegCase>
@@ -742,7 +742,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select 1 as n from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select 1 as n from dual")));
 
         const auto rs = OCI_StatementExecutePreparedAndGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -750,7 +750,7 @@ namespace TestCApi
         ASSERT_EQ(1, OCI_ResultsetGetInt32(rs, 0));
 
         // re-executing a statement that holds a resultset releases it first
-        const auto rs2 = OCI_StatementExecuteAndGetResultset(stmt, OTEXT("select 2 as n from dual"));
+        const auto rs2 = OCI_StatementExecuteAndGetResultset(stmt, OCI_TEXT("select 2 as n from dual"));
         ASSERT_NE(nullptr, rs2);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs2));
         ASSERT_EQ(2, OCI_ResultsetGetInt32(rs2, 0));
@@ -771,14 +771,14 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepareFormat(stmt, OTEXT("select %i as n, %s as s from dual"), 7, OTEXT("txt")));
+        ASSERT_TRUE(OCI_StatementPrepareFormat(stmt, OCI_TEXT("select %i as n, %s as s from dual"), 7, OCI_TEXT("txt")));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
         ASSERT_EQ(7, OCI_ResultsetGetInt32(rs, 0));
-        ASSERT_EQ(String(OTEXT("txt")), String(OCI_ResultsetGetString(rs, 1)));
+        ASSERT_EQ(String(OCI_TEXT("txt")), String(OCI_ResultsetGetString(rs, 1)));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -799,22 +799,22 @@ namespace TestCApi
         // not executed yet: getter must fail
         ASSERT_EQ(OCI_UNKNOWN, (OCI_Int32) OCI_StatementGetSqlCommand(stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select 1 from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select 1 from dual")));
         ASSERT_EQ(OCI_SFC_SELECT, OCI_StatementGetSqlCommand(stmt));
-        ASSERT_EQ(String(OTEXT("SELECT")), String(OCI_StatementGetSqlVerb(stmt)));
+        ASSERT_EQ(String(OCI_TEXT("SELECT")), String(OCI_StatementGetSqlVerb(stmt)));
 
-        ExecDML(OTEXT("drop table TestStatementCmd"));
-        ExecDML(OTEXT("create table TestStatementCmd (id int)"));
+        ExecDML(OCI_TEXT("drop table TestStatementCmd"));
+        ExecDML(OCI_TEXT("create table TestStatementCmd (id int)"));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("insert into TestStatementCmd values (1)")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("insert into TestStatementCmd values (1)")));
         ASSERT_EQ(OCI_SFC_INSERT, OCI_StatementGetSqlCommand(stmt));
-        ASSERT_EQ(String(OTEXT("INSERT")), String(OCI_StatementGetSqlVerb(stmt)));
+        ASSERT_EQ(String(OCI_TEXT("INSERT")), String(OCI_StatementGetSqlVerb(stmt)));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("update TestStatementCmd set id = 2")));
-        ASSERT_EQ(String(OTEXT("UPDATE")), String(OCI_StatementGetSqlVerb(stmt)));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("update TestStatementCmd set id = 2")));
+        ASSERT_EQ(String(OCI_TEXT("UPDATE")), String(OCI_StatementGetSqlVerb(stmt)));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("drop table TestStatementCmd")));
-        ASSERT_EQ(String(OTEXT("DROP TABLE")), String(OCI_StatementGetSqlVerb(stmt)));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("drop table TestStatementCmd")));
+        ASSERT_EQ(String(OCI_TEXT("DROP TABLE")), String(OCI_StatementGetSqlVerb(stmt)));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -829,23 +829,23 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("drop table TestImmediateTbl"));
-            ExecDML(OTEXT("drop type TestImmediateColl"));
-            ExecDML(OTEXT("drop type TestImmediateObj"));
-            ExecDML(OTEXT("drop type TestImmediateObjMismatch"));
-            ExecDML(OTEXT("create type TestImmediateObj as object(code int, name varchar2(30))"));
-            ExecDML(OTEXT("create type TestImmediateColl as varray(4) of number"));
-            ExecDML(OTEXT("create type TestImmediateObjMismatch as object(x int)"));
-            ExecDML(OTEXT("create table TestImmediateTbl of TestImmediateObj"));
-            ExecDML(OTEXT("insert into TestImmediateTbl values (TestImmediateObj(7, 'seven'))"));
+            ExecDML(OCI_TEXT("drop table TestImmediateTbl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateColl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateObj"));
+            ExecDML(OCI_TEXT("drop type TestImmediateObjMismatch"));
+            ExecDML(OCI_TEXT("create type TestImmediateObj as object(code int, name varchar2(30))"));
+            ExecDML(OCI_TEXT("create type TestImmediateColl as varray(4) of number"));
+            ExecDML(OCI_TEXT("create type TestImmediateObjMismatch as object(x int)"));
+            ExecDML(OCI_TEXT("create table TestImmediateTbl of TestImmediateObj"));
+            ExecDML(OCI_TEXT("insert into TestImmediateTbl values (TestImmediateObj(7, 'seven'))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestImmediateTbl"));
-            ExecDML(OTEXT("drop type TestImmediateColl"));
-            ExecDML(OTEXT("drop type TestImmediateObj"));
-            ExecDML(OTEXT("drop type TestImmediateObjMismatch"));
+            ExecDML(OCI_TEXT("drop table TestImmediateTbl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateColl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateObj"));
+            ExecDML(OCI_TEXT("drop type TestImmediateObjMismatch"));
         }
 
         void SetUp() override
@@ -880,63 +880,63 @@ namespace TestCApi
 
     static void ImmText(OCI_Environment*, OCI_Connection* con)
     {
-        otext v[64] = {};
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select 'abc' from dual"), OCI_ARG_TEXT, v));
-        EXPECT_EQ(String(OTEXT("abc")), String(v));
+        OCI_Char v[64] = {};
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select 'abc' from dual"), OCI_ARG_TEXT, v));
+        EXPECT_EQ(String(OCI_TEXT("abc")), String(v));
     }
     static void ImmShort(OCI_Environment*, OCI_Connection* con)
     {
         OCI_Int16 v = 0;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(1 as number(4)) from dual"), OCI_ARG_INT16, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(1 as number(4)) from dual"), OCI_ARG_INT16, &v));
         EXPECT_EQ(1, v);
     }
     static void ImmUShort(OCI_Environment*, OCI_Connection* con)
     {
         OCI_UInt16 v = 0;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(2 as number(4)) from dual"), OCI_ARG_UINT16, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(2 as number(4)) from dual"), OCI_ARG_UINT16, &v));
         EXPECT_EQ(2, v);
     }
     static void ImmInt(OCI_Environment*, OCI_Connection* con)
     {
         OCI_Int32 v = 0;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(3 as number(9)) from dual"), OCI_ARG_INT32, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(3 as number(9)) from dual"), OCI_ARG_INT32, &v));
         EXPECT_EQ(3, v);
     }
     static void ImmUInt(OCI_Environment*, OCI_Connection* con)
     {
         OCI_UInt32 v = 0;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(4 as number(9)) from dual"), OCI_ARG_UINT32, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(4 as number(9)) from dual"), OCI_ARG_UINT32, &v));
         EXPECT_EQ(4u, v);
     }
     static void ImmBigInt(OCI_Environment*, OCI_Connection* con)
     {
         OCI_Int64 v = 0;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(5 as number(19)) from dual"), OCI_ARG_INT64, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(5 as number(19)) from dual"), OCI_ARG_INT64, &v));
         EXPECT_EQ(5, v);
     }
     static void ImmBigUInt(OCI_Environment*, OCI_Connection* con)
     {
         OCI_UInt64 v = 0;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(6 as number(19)) from dual"), OCI_ARG_UINT64, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(6 as number(19)) from dual"), OCI_ARG_UINT64, &v));
         EXPECT_EQ(6u, v);
     }
     static void ImmDouble(OCI_Environment*, OCI_Connection* con)
     {
         OCI_Double v = 0.0;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(1.5 as binary_double) from dual"), OCI_ARG_DOUBLE, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(1.5 as binary_double) from dual"), OCI_ARG_DOUBLE, &v));
         EXPECT_GT(v, 0.0);
     }
     static void ImmFloat(OCI_Environment*, OCI_Connection* con)
     {
         OCI_Float v = 0.0f;
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(2.5 as binary_float) from dual"), OCI_ARG_FLOAT, &v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(2.5 as binary_float) from dual"), OCI_ARG_FLOAT, &v));
         EXPECT_GT(v, 0.0f);
     }
     static void ImmNumber(OCI_Environment* env, OCI_Connection* con)
     {
         const auto v = OCI_NumberCreate(env);
         ASSERT_NE(nullptr, v);
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select cast(9 as number) from dual"), OCI_ARG_NUMBER, v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select cast(9 as number) from dual"), OCI_ARG_NUMBER, v));
         OCI_Double d = 0.0;
         ASSERT_TRUE(OCI_NumberGetValue(v, OCI_NUM_DOUBLE, &d));
         EXPECT_GT(d, 0.0);
@@ -946,20 +946,20 @@ namespace TestCApi
     {
         const auto v = OCI_DateCreate(env);
         ASSERT_NE(nullptr, v);
-        EXPECT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select sysdate from dual"), OCI_ARG_DATETIME, v));
+        EXPECT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select sysdate from dual"), OCI_ARG_DATETIME, v));
         ASSERT_TRUE(OCI_DateFree(v));
     }
     static void ImmRaw(OCI_Environment*, OCI_Connection* con)
     {
         unsigned char v[64] = {};
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select hextoraw('AABB') from dual"), OCI_ARG_RAW, v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select hextoraw('AABB') from dual"), OCI_ARG_RAW, v));
         EXPECT_EQ(0xAA, v[0]);
     }
     static void ImmLob(OCI_Environment*, OCI_Connection* con)
     {
         const auto v = OCI_LobCreate(con, OCI_CLOB);
         ASSERT_NE(nullptr, v);
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select to_clob('lobdata') from dual"), OCI_ARG_LOB, v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select to_clob('lobdata') from dual"), OCI_ARG_LOB, v));
         EXPECT_GT(OCI_LobGetLength(v), 0u);
         ASSERT_TRUE(OCI_LobFree(v));
     }
@@ -967,49 +967,49 @@ namespace TestCApi
     {
         const auto v = OCI_FileCreate(con, OCI_BFILE);
         ASSERT_NE(nullptr, v);
-        EXPECT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select bfilename('FAKE_DIR', 'f.txt') from dual"), OCI_ARG_FILE, v));
+        EXPECT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select bfilename('FAKE_DIR', 'f.txt') from dual"), OCI_ARG_FILE, v));
         ASSERT_TRUE(OCI_FileFree(v));
     }
     static void ImmTimestamp(OCI_Environment* env, OCI_Connection* con)
     {
         const auto v = OCI_TimestampCreate(env, OCI_TIMESTAMP);
         ASSERT_NE(nullptr, v);
-        EXPECT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select localtimestamp from dual"), OCI_ARG_TIMESTAMP, v));
+        EXPECT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select localtimestamp from dual"), OCI_ARG_TIMESTAMP, v));
         ASSERT_TRUE(OCI_TimestampFree(v));
     }
     static void ImmInterval(OCI_Environment* env, OCI_Connection* con)
     {
         const auto v = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         ASSERT_NE(nullptr, v);
-        EXPECT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select interval '1 02:03:04' day to second from dual"), OCI_ARG_INTERVAL, v));
+        EXPECT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select interval '1 02:03:04' day to second from dual"), OCI_ARG_INTERVAL, v));
         ASSERT_TRUE(OCI_IntervalFree(v));
     }
     static void ImmObject(OCI_Environment*, OCI_Connection* con)
     {
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestImmediateObj"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestImmediateObj"), OCI_TIF_TYPE);
         const auto v = OCI_ObjectCreate(typinf);
         ASSERT_NE(nullptr, v);
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select TestImmediateObj(1, 'o') from dual"), OCI_ARG_OBJECT, v));
-        EXPECT_EQ(1, OCI_ObjectGetInt32(v, OTEXT("CODE")));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select TestImmediateObj(1, 'o') from dual"), OCI_ARG_OBJECT, v));
+        EXPECT_EQ(1, OCI_ObjectGetInt32(v, OCI_TEXT("CODE")));
         ASSERT_TRUE(OCI_ObjectFree(v));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
     }
     static void ImmColl(OCI_Environment*, OCI_Connection* con)
     {
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestImmediateColl"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestImmediateColl"), OCI_TIF_TYPE);
         const auto v = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, v);
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select TestImmediateColl(1, 2) from dual"), OCI_ARG_COLLECTION, v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select TestImmediateColl(1, 2) from dual"), OCI_ARG_COLLECTION, v));
         EXPECT_EQ(2u, OCI_CollectionGetCount(v));
         ASSERT_TRUE(OCI_CollectionFree(v));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
     }
     static void ImmRef(OCI_Environment*, OCI_Connection* con)
     {
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestImmediateObj"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestImmediateObj"), OCI_TIF_TYPE);
         const auto v = OCI_ReferenceCreate(typinf);
         ASSERT_NE(nullptr, v);
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select ref(t) from TestImmediateTbl t"), OCI_ARG_REF, v));
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select ref(t) from TestImmediateTbl t"), OCI_ARG_REF, v));
         EXPECT_FALSE(OCI_ReferenceIsNull(v));
         ASSERT_TRUE(OCI_ReferenceFree(v));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
@@ -1023,20 +1023,20 @@ namespace TestCApi
     public:
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("drop table TestImmediateTbl"));
-            ExecDML(OTEXT("drop type TestImmediateColl"));
-            ExecDML(OTEXT("drop type TestImmediateObj"));
-            ExecDML(OTEXT("create type TestImmediateObj as object(code int, name varchar2(30))"));
-            ExecDML(OTEXT("create type TestImmediateColl as varray(4) of number"));
-            ExecDML(OTEXT("create table TestImmediateTbl of TestImmediateObj"));
-            ExecDML(OTEXT("insert into TestImmediateTbl values (TestImmediateObj(7, 'seven'))"));
+            ExecDML(OCI_TEXT("drop table TestImmediateTbl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateColl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateObj"));
+            ExecDML(OCI_TEXT("create type TestImmediateObj as object(code int, name varchar2(30))"));
+            ExecDML(OCI_TEXT("create type TestImmediateColl as varray(4) of number"));
+            ExecDML(OCI_TEXT("create table TestImmediateTbl of TestImmediateObj"));
+            ExecDML(OCI_TEXT("insert into TestImmediateTbl values (TestImmediateObj(7, 'seven'))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestImmediateTbl"));
-            ExecDML(OTEXT("drop type TestImmediateColl"));
-            ExecDML(OTEXT("drop type TestImmediateObj"));
+            ExecDML(OCI_TEXT("drop table TestImmediateTbl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateColl"));
+            ExecDML(OCI_TEXT("drop type TestImmediateObj"));
         }
 
     protected:
@@ -1081,12 +1081,12 @@ namespace TestCApi
 
     TEST_F(TestStatementImmediate, ImmediateWithTextSizeArg_FetchesSizedText)
     {
-        otext txtn[8] = {};
+        OCI_Char txtn[8] = {};
 
         // size-carrying text arg
-        ASSERT_TRUE(OCI_ConnectionImmediate(con, OTEXT("select 'bounded' from dual"),
+        ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("select 'bounded' from dual"),
                                   OCI_ARG_TEXT_N, txtn, (OCI_UInt32) 8));
-        ASSERT_EQ(String(OTEXT("bounded")), String(txtn));
+        ASSERT_EQ(String(OCI_TEXT("bounded")), String(txtn));
     }
 
     TEST_F(TestStatementImmediate, ImmediateWithJsonArg_FetchesJson)
@@ -1097,7 +1097,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, json);
 
         ASSERT_TRUE(OCI_ConnectionImmediate(con,
-            OTEXT("select json('{\"a\":1}') from dual"),
+            OCI_TEXT("select json('{\"a\":1}') from dual"),
             OCI_ARG_JSON, json));
 
         OCI_UInt32 jsize = 0;
@@ -1115,7 +1115,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, vect);
 
         ASSERT_TRUE(OCI_ConnectionImmediate(con,
-            OTEXT("select vector('[1.5,2.5,3.5]', 3, float32) from dual"),
+            OCI_TEXT("select vector('[1.5,2.5,3.5]', 3, float32) from dual"),
             OCI_ARG_VECTOR, vect));
 
         OCI_UInt32 dimensions = 0;
@@ -1132,19 +1132,19 @@ namespace TestCApi
         OCI_Int32 dummy = 0;
 
         // unknown arg tag -> mapping error
-        ASSERT_FALSE(OCI_ConnectionImmediate(con, OTEXT("select 1 from dual"), 4242, &dummy));
+        ASSERT_FALSE(OCI_ConnectionImmediate(con, OCI_TEXT("select 1 from dual"), 4242, &dummy));
     }
 
     TEST_F(TestStatementImmediate, ImmediateWithMismatchedObjectArg_Fails)
     {
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestImmediateObjMismatch"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestImmediateObjMismatch"), OCI_TIF_TYPE);
         const auto v      = OCI_ObjectCreate(typinf);
         ASSERT_NE(nullptr, v);
 
         // copying the fetched TestImmediateObj into an incompatible
         // destination object must fail instead of reporting success
         EXPECT_FALSE(OCI_ConnectionImmediate(con,
-            OTEXT("select TestImmediateObj(1, 'o') from dual"),
+            OCI_TEXT("select TestImmediateObj(1, 'o') from dual"),
             OCI_ARG_OBJECT, v));
         EXPECT_NE(nullptr, OCI_GetLastError());
 
@@ -1173,9 +1173,9 @@ namespace TestCApi
             ASSERT_NE(nullptr, sub);
 
             ASSERT_TRUE(OCI_StatementPrepare(stmt,
-                OTEXT("begin :b := true; open :c for select 1 as n from dual; end;")));
-            ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OTEXT(":b"), &b));
-            ASSERT_NE(nullptr, OCI_StatementBindCursor(stmt, OTEXT(":c"), sub));
+                OCI_TEXT("begin :b := true; open :c for select 1 as n from dual; end;")));
+            ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":b"), &b));
+            ASSERT_NE(nullptr, OCI_StatementBindCursor(stmt, OCI_TEXT(":c"), sub));
         }
 
         void TearDown() override
@@ -1217,19 +1217,19 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("drop table TestStmtCArrTbl"));
-            ExecDML(OTEXT("drop type TestStmtCArrColl"));
-            ExecDML(OTEXT("drop type TestStmtCArrObj"));
-            ExecDML(OTEXT("create type TestStmtCArrObj as object(code int)"));
-            ExecDML(OTEXT("create type TestStmtCArrColl as varray(4) of number"));
-            ExecDML(OTEXT("create table TestStmtCArrTbl (id int primary key, o TestStmtCArrObj)"));
+            ExecDML(OCI_TEXT("drop table TestStmtCArrTbl"));
+            ExecDML(OCI_TEXT("drop type TestStmtCArrColl"));
+            ExecDML(OCI_TEXT("drop type TestStmtCArrObj"));
+            ExecDML(OCI_TEXT("create type TestStmtCArrObj as object(code int)"));
+            ExecDML(OCI_TEXT("create type TestStmtCArrColl as varray(4) of number"));
+            ExecDML(OCI_TEXT("create table TestStmtCArrTbl (id int primary key, o TestStmtCArrObj)"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestStmtCArrTbl"));
-            ExecDML(OTEXT("drop type TestStmtCArrColl"));
-            ExecDML(OTEXT("drop type TestStmtCArrObj"));
+            ExecDML(OCI_TEXT("drop table TestStmtCArrTbl"));
+            ExecDML(OCI_TEXT("drop type TestStmtCArrColl"));
+            ExecDML(OCI_TEXT("drop type TestStmtCArrObj"));
         }
 
         void SetUp() override
@@ -1250,7 +1250,7 @@ namespace TestCApi
             OCI_ConnectionFree(con);
         }
 
-        void PrepareArrayBind(const otext* sql)
+        void PrepareArrayBind(const OCI_Char* sql)
         {
             ASSERT_TRUE(OCI_StatementPrepare(stmt, sql));
             ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 2));
@@ -1262,46 +1262,46 @@ namespace TestCApi
 
     TEST_F(TestStatementComplexArrays, BindFileOnInsert_BindsFile)
     {
-        PrepareArrayBind(OTEXT("begin :f := :f; end;"));
+        PrepareArrayBind(OCI_TEXT("begin :f := :f; end;"));
 
         const auto file = OCI_FileCreate(con, OCI_BFILE);
         ASSERT_NE(nullptr, file);
-        ASSERT_NE(nullptr, OCI_StatementBindFile(stmt, OTEXT(":f"), file));
+        ASSERT_NE(nullptr, OCI_StatementBindFile(stmt, OCI_TEXT(":f"), file));
 
         ASSERT_TRUE(OCI_FileFree(file));
     }
 
     TEST_F(TestStatementComplexArrays, BindArrayOfFilesOnInsert_BindsFiles)
     {
-        PrepareArrayBind(OTEXT("begin :fa := :fa; end;"));
+        PrepareArrayBind(OCI_TEXT("begin :fa := :fa; end;"));
 
         const auto files = OCI_FileArrayCreate(con, OCI_BFILE, 2);
         ASSERT_NE(nullptr, files);
-        ASSERT_NE(nullptr, OCI_StatementBindFileArray(stmt, OTEXT(":fa"), files, OCI_BFILE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindFileArray(stmt, OCI_TEXT(":fa"), files, OCI_BFILE, 0));
 
         ASSERT_TRUE(OCI_FileArrayFree(files));
     }
 
     TEST_F(TestStatementComplexArrays, BindArrayOfRefsOnInsert_BindsRefs)
     {
-        PrepareArrayBind(OTEXT("begin :r := :r; end;"));
+        PrepareArrayBind(OCI_TEXT("begin :r := :r; end;"));
 
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestStmtCArrObj"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestStmtCArrObj"), OCI_TIF_TYPE);
         const auto refs   = OCI_ReferenceArrayCreate(typinf, 2);
         ASSERT_NE(nullptr, refs);
-        ASSERT_NE(nullptr, OCI_StatementBindReferenceArray(stmt, OTEXT(":r"), refs, typinf, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindReferenceArray(stmt, OCI_TEXT(":r"), refs, typinf, 0));
 
         ASSERT_TRUE(OCI_ReferenceArrayFree(refs));
     }
 
     TEST_F(TestStatementComplexArrays, BindArrayOfCollsOnInsert_BindsColls)
     {
-        PrepareArrayBind(OTEXT("begin :c := :c; end;"));
+        PrepareArrayBind(OCI_TEXT("begin :c := :c; end;"));
 
-        const auto typinf = OCI_TypeInfoGet(con, OTEXT("TestStmtCArrColl"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestStmtCArrColl"), OCI_TIF_TYPE);
         const auto colls  = OCI_CollectionArrayCreate(typinf, 2);
         ASSERT_NE(nullptr, colls);
-        ASSERT_NE(nullptr, OCI_StatementBindCollectionArray(stmt, OTEXT(":c"), colls, typinf, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindCollectionArray(stmt, OCI_TEXT(":c"), colls, typinf, 0));
 
         ASSERT_TRUE(OCI_CollectionArrayFree(colls));
     }
@@ -1310,11 +1310,11 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
 
-        PrepareArrayBind(OTEXT("begin :v := :v; end;"));
+        PrepareArrayBind(OCI_TEXT("begin :v := :v; end;"));
 
         const auto vects = OCI_VectorArrayCreate(con, 2);
         ASSERT_NE(nullptr, vects);
-        ASSERT_NE(nullptr, OCI_StatementBindVectorArray(stmt, OTEXT(":v"), vects, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindVectorArray(stmt, OCI_TEXT(":v"), vects, 0));
 
         ASSERT_TRUE(OCI_VectorArrayFree(vects));
     }
@@ -1349,35 +1349,35 @@ namespace TestCApi
 
     TEST_F(TestStatementBindErrors, GrowArraySizeWithExistingBinds_Fails)
     {
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into t values (:x)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into t values (:x)")));
 
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 5));
         OCI_Int32 i = 1;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OTEXT(":x"), &i));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":x"), &i));
         ASSERT_FALSE(OCI_StatementBindArraySetSize(stmt, 10));
     }
 
     TEST_F(TestStatementBindErrors, NullStringDataWithInternalAlloc_BindsNull)
     {
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into t values (:s)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into t values (:s)")));
 
         // NULL data with internal allocation and no usable length -> error
         ASSERT_TRUE(OCI_StatementSetBindAllocation(stmt, OCI_BAM_INTERNAL));
-        ASSERT_EQ(nullptr, OCI_StatementBindString(stmt, OTEXT(":s"), NULL, 0));
+        ASSERT_EQ(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), NULL, 0));
     }
 
     TEST_F(TestStatementBindErrors, NullRawDataWithInternalAlloc_BindsNull)
     {
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into t values (:r)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into t values (:r)")));
 
         ASSERT_TRUE(OCI_StatementSetBindAllocation(stmt, OCI_BAM_INTERNAL));
-        ASSERT_EQ(nullptr, OCI_StatementBindRaw(stmt, OTEXT(":r"), NULL, 0));
+        ASSERT_EQ(nullptr, OCI_StatementBindRaw(stmt, OCI_TEXT(":r"), NULL, 0));
     }
 
     TEST_F(TestStatementBindErrors, GetBindByNameOnUnknown_ReturnsNull)
     {
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into t values (:x)")));
-        ASSERT_EQ(nullptr, OCI_StatementGetBindByName(stmt, OTEXT(":nope")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into t values (:x)")));
+        ASSERT_EQ(nullptr, OCI_StatementGetBindByName(stmt, OCI_TEXT(":nope")));
     }
 
     /* --- fetch mode on a legacy (9iR1) server version --- */
@@ -1394,13 +1394,13 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("drop table TestStatementBatch"));
-            ExecDML(OTEXT("create table TestStatementBatch (id int not null)"));
+            ExecDML(OCI_TEXT("drop table TestStatementBatch"));
+            ExecDML(OCI_TEXT("create table TestStatementBatch (id int not null)"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop table TestStatementBatch"));
+            ExecDML(OCI_TEXT("drop table TestStatementBatch"));
         }
 
         void SetUp() override
@@ -1429,18 +1429,18 @@ namespace TestCApi
     {
         // autocommit path on DML execute
         ASSERT_TRUE(OCI_ConnectionSetAutoCommit(con, TRUE));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("insert into TestStatementBatch values (1)")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("insert into TestStatementBatch values (1)")));
         ASSERT_TRUE(OCI_ConnectionSetAutoCommit(con, FALSE));
     }
 
     TEST_F(TestStatementBatch, BatchExecuteWithErrors_ReportsErrorList)
     {
         // array DML with one failing row -> batch error list
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestStatementBatch values (:x)")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestStatementBatch values (:x)")));
 
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 3));
         OCI_Int32 vals[3] = { 2, 0, 3 };
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OTEXT(":x"), vals, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":x"), vals, 0));
         // NULL indicator on the second element
         ASSERT_TRUE(OCI_BindSetNullAtPos(OCI_StatementGetBind(stmt, 0), 1));
 
@@ -1464,7 +1464,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select 1 from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select 1 from dual")));
 
         // stmt->handle is allocated after prepare: hits the OCI_ATTR_PREFETCH_MEMORY set
         ASSERT_TRUE(OCI_StatementSetPrefetchMemory(stmt, 4096));
@@ -1490,27 +1490,27 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        ExecDML(OTEXT("drop table TestRegisterOutTbl"));
-        ExecDML(OTEXT("create table TestRegisterOutTbl (n number, s varchar2(50), d date, ub number)"));
+        ExecDML(OCI_TEXT("drop table TestRegisterOutTbl"));
+        ExecDML(OCI_TEXT("create table TestRegisterOutTbl (n number, s varchar2(50), d date, ub number)"));
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
         /* OcilibStatement* out-bind registration + RETURNING INTO arms via
            OCI_Register* on a DML returning statement */
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestRegisterOutTbl values (1, 'one', sysdate, 2) returning n, s, d, ub into :n, :s, :d, :ub")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestRegisterOutTbl values (1, 'one', sysdate, 2) returning n, s, d, ub into :n, :s, :d, :ub")));
 
-        ASSERT_TRUE(OCI_StatementRegisterInt32(stmt, OTEXT(":n")));
-        ASSERT_TRUE(OCI_StatementRegisterString(stmt, OTEXT(":s"), 50));
-        ASSERT_TRUE(OCI_StatementRegisterDate(stmt, OTEXT(":d")));
-        ASSERT_TRUE(OCI_StatementRegisterUInt64(stmt, OTEXT(":ub")));
+        ASSERT_TRUE(OCI_StatementRegisterInt32(stmt, OCI_TEXT(":n")));
+        ASSERT_TRUE(OCI_StatementRegisterString(stmt, OCI_TEXT(":s"), 50));
+        ASSERT_TRUE(OCI_StatementRegisterDate(stmt, OCI_TEXT(":d")));
+        ASSERT_TRUE(OCI_StatementRegisterUInt64(stmt, OCI_TEXT(":ub")));
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestRegisterOutTbl"));
+        ExecDML(OCI_TEXT("drop table TestRegisterOutTbl"));
     }
 
     TEST(TestStatement, SetThenGetFetchMode_RoundTripsMode)
@@ -1523,7 +1523,7 @@ namespace TestCApi
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select 1 as n from dual")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select 1 as n from dual")));
 
         /* OcilibStatement* / OcilibEnv* scrollable-cursor internals via
            OCI_StatementSetFetchMode / OCI_StatementGetFetchMode */
@@ -1548,7 +1548,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from where bogus syntax x")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from where bogus syntax x")));
 
         ASSERT_FALSE(OCI_StatementExecutePrepared(stmt));
 
@@ -1581,9 +1581,9 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("begin :i := 42; end;")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :i := 42; end;")));
 
-        ASSERT_EQ(nullptr, OCI_StatementGetBindByName(stmt, OTEXT(":does_not_exist")));
+        ASSERT_EQ(nullptr, OCI_StatementGetBindByName(stmt, OCI_TEXT(":does_not_exist")));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -1622,7 +1622,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select 1 from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select 1 from dual")));
         ASSERT_NE(nullptr, OCI_StatementGetResultset(stmt));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -1642,25 +1642,25 @@ namespace TestCApi
         ::testing::ValuesIn(NullArgCases
         {
             { "AllowRebinding", [] { return !OCI_StatementAllowRebinding(nullptr, FALSE); } },
-            { "Describe", [] { return !OCI_StatementDescribe(nullptr, OTEXT("x")); } },
+            { "Describe", [] { return !OCI_StatementDescribe(nullptr, OCI_TEXT("x")); } },
             { "Execute", [] { return !OCI_StatementExecutePrepared(nullptr); } },
             { "ExecuteAndGetResultset", [] { return nullptr == OCI_StatementExecutePreparedAndGetResultset(nullptr); } },
-            { "ExecuteStmt", [] { return !OCI_StatementExecute(nullptr, OTEXT("x")); } },
-            { "ExecuteStmtAndGetResultset", [] { return nullptr == OCI_StatementExecuteAndGetResultset(nullptr, OTEXT("x")); } },
+            { "ExecuteStmt", [] { return !OCI_StatementExecute(nullptr, OCI_TEXT("x")); } },
+            { "ExecuteStmtAndGetResultset", [] { return nullptr == OCI_StatementExecuteAndGetResultset(nullptr, OCI_TEXT("x")); } },
             { "GetAffectedRows", [] { return 0 == OCI_StatementGetAffectedRows(nullptr); } },
             { "GetBatchError", [] { return nullptr == OCI_StatementGetBatchError(nullptr); } },
             { "GetBatchErrorCount", [] { return 0 == OCI_StatementGetBatchErrorCount(nullptr); } },
             { "GetBind", [] { return nullptr == OCI_StatementGetBind(nullptr, 1); } },
             { "GetBindAllocation", [] { return OCI_UNKNOWN == OCI_StatementGetBindAllocation(nullptr); } },
-            { "GetBindByName", [] { return nullptr == OCI_StatementGetBindByName(nullptr, OTEXT("x")); } },
+            { "GetBindByName", [] { return nullptr == OCI_StatementGetBindByName(nullptr, OCI_TEXT("x")); } },
             { "GetBindCount", [] { return 0 == OCI_StatementGetBindCount(nullptr); } },
-            { "GetBindIndex", [] { return -1 == OCI_StatementGetBindIndex(nullptr, OTEXT("x")); } },
+            { "GetBindIndex", [] { return -1 == OCI_StatementGetBindIndex(nullptr, OCI_TEXT("x")); } },
             { "GetBindMode", [] { return OCI_UNKNOWN == OCI_StatementGetBindMode(nullptr); } },
             { "GetFetchMode", [] { return OCI_UNKNOWN == OCI_StatementGetFetchMode(nullptr); } },
             { "GetFetchSize", [] { return 0 == OCI_StatementGetFetchSize(nullptr); } },
             { "GetLongMode", [] { return OCI_UNKNOWN == OCI_StatementGetLongMode(nullptr); } },
             { "GetNextResultset", [] { return nullptr == OCI_StatementGetNextResultset(nullptr); } },
-            { "GetParseBindNames", [] { return !OCI_StatementGetParseBindNames(nullptr, NullArgOut<OCI_UInt32>(), nullptr /* otext *** */); } },
+            { "GetParseBindNames", [] { return !OCI_StatementGetParseBindNames(nullptr, NullArgOut<OCI_UInt32>(), nullptr /* OCI_Char *** */); } },
             { "GetPieceSize", [] { return 0 == OCI_StatementGetPieceSize(nullptr); } },
             { "GetPrefetchMemory", [] { return 0 == OCI_StatementGetPrefetchMemory(nullptr); } },
             { "GetPrefetchSize", [] { return 0 == OCI_StatementGetPrefetchSize(nullptr); } },
@@ -1672,8 +1672,8 @@ namespace TestCApi
             { "GetSqlIdentifier", [] { return nullptr == OCI_StatementGetSqlIdentifier(nullptr); } },
             { "GetStatementType", [] { return OCI_UNKNOWN == OCI_StatementGetType(nullptr); } },
             { "IsRebindingAllowed", [] { return !OCI_StatementIsRebindingAllowed(nullptr); } },
-            { "Parse", [] { return !OCI_StatementParse(nullptr, OTEXT("x")); } },
-            { "Prepare", [] { return !OCI_StatementPrepare(nullptr, OTEXT("x")); } },
+            { "Parse", [] { return !OCI_StatementParse(nullptr, OCI_TEXT("x")); } },
+            { "Prepare", [] { return !OCI_StatementPrepare(nullptr, OCI_TEXT("x")); } },
             { "ReleaseResultsets", [] { return !OCI_StatementReleaseResultsets(nullptr); } },
             { "SetBindAllocation", [] { return !OCI_StatementSetBindAllocation(nullptr, 1); } },
             { "SetBindMode", [] { return !OCI_StatementSetBindMode(nullptr, 1); } },

@@ -43,7 +43,7 @@ static const OCI_UInt32 EnqueueModeValues[] =
 OCI_Enqueue * OcilibEnqueueCreate
 (
     OCI_TypeInfo *typinf,
-    const otext  *name
+    const OCI_Char  *name
 )
 {
     ENTER_FUNC
@@ -275,7 +275,7 @@ OCI_Boolean OcilibEnqueueSetVisibility
     ub4 value = (ub4) visibility;
 
     CHECK_PTR(OCI_IPC_ENQUEUE, enqueue);
-    CHECK_ENUM_VALUE(visibility, VisibilityModeValues, OTEXT("Visibility Mode"));
+    CHECK_ENUM_VALUE(visibility, VisibilityModeValues, OCI_TEXT("Visibility Mode"));
 
     CHECK_ATTRIB_SET
     (
@@ -338,7 +338,7 @@ OCI_Boolean OcilibEnqueueSetSequenceDeviation
     ub4 value = (ub4) sequence;
 
     CHECK_PTR(OCI_IPC_ENQUEUE, enqueue);
-    CHECK_ENUM_VALUE(sequence, EnqueueModeValues, OTEXT("Sequence Deviation"));
+    CHECK_ENUM_VALUE(sequence, EnqueueModeValues, OCI_TEXT("Sequence Deviation"));
 
     CHECK_ATTRIB_SET
     (

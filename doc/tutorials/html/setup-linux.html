@@ -170,7 +170,7 @@ g++<span class="w">  </span>-std<span class="o">=</span>c++17<span class="w"> </
 <li><strong><code>configure: OCI headers not found</code></strong> — <code>linkage</code> without SDK paths; switch to
   <code>runtime</code>.</li>
 <li><strong>Charset mismatch</strong> — on Windows, a <code>wide</code> lib + <code>char</code> code compiles but
-  strings garble; <code>otext</code>/<code>OTEXT()</code> keeps your source compatible with both.
+  strings garble; <code>OCI_Char</code>/<code>OCI_TEXT()</code> keeps your source compatible with both.
   Off Windows there is only the MBCS build, so this can't happen.</li>
 </ul>
 <h2 id="recap">Recap</h2>

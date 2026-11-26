@@ -105,12 +105,12 @@ typedef struct test_t
 
 #if defined(OCI_CHARSET_WIDE)
     #ifdef _WINDOWS
-        #define print_ostr(x)   wprintf(OTEXT("%s"), x)
+        #define print_ostr(x)   wprintf(OCI_TEXT("%s"), x)
 #else
         #define print_ostr(x)   printf("%ls", x)
 #endif
 #else
-  #define print_ostr(x)   printf(OTEXT("%s"), x)
+  #define print_ostr(x)   printf(OCI_TEXT("%s"), x)
 #endif
 
 /* --------------------------------------------------------------------------------------------- *
@@ -122,7 +122,7 @@ typedef struct test_t
   #if defined(_MSC_VER)
 
     #define omain           wmain
-    #define oarg            otext
+    #define oarg            OCI_Char
     #define GET_ARG(s, i)   wcsncat(s, argv[i], sizeof(s))
 
   #else

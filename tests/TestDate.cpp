@@ -174,7 +174,7 @@ namespace TestCApi
         const auto date = OCI_DateCreate(env);
         tm cdate{};
 
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
         ASSERT_TRUE(OCI_DateToCTime(date, &cdate, NULL));
 
         ASSERT_EQ(1978, (1900 + cdate.tm_year));
@@ -190,7 +190,7 @@ namespace TestCApi
 
     TEST(TestDate, ToTextWithDefaultFormat_FormatsDateTime)
     {
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         const OCI_Int32 year = 1978, month = 4, day = 13, hour = 20, min = 30, sec = 15;
 
         auto env = GetEnvironment(nullptr);
@@ -202,7 +202,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateSetDateTime(date, year, month, day, hour, min, sec));
         ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("1978-04-13 20:30:15")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
         ASSERT_TRUE(OCI_DateFree(date));
 
@@ -217,7 +217,7 @@ namespace TestCApi
         const auto date = OCI_DateCreate(env);
         OCI_Int32 year = 0, month = 0, day = 0;
 
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
         ASSERT_TRUE(OCI_DateLastDay(date));
         ASSERT_TRUE(OCI_DateGetDate(date, &year, &month, &day));
         ASSERT_EQ(1978, year);
@@ -237,9 +237,9 @@ namespace TestCApi
         const auto date = OCI_DateCreate(env);
         OCI_Int32 year = 0, month = 0, day = 0;
 
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
 
-        const otext* sunday = OCI_EnvironmentGetLocaleString(env, OCI_LSI_DAYNAME7);
+        const OCI_Char* sunday = OCI_EnvironmentGetLocaleString(env, OCI_LSI_DAYNAME7);
         ASSERT_NE(nullptr, sunday);
         ASSERT_TRUE(OCI_DateNextDay(date, sunday));
 
@@ -261,7 +261,7 @@ namespace TestCApi
         const auto date = OCI_DateCreate(env);
         OCI_Int32 year = 1978, month = 4, day = 13, hour = 20, min = 30, sec = 15;
 
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
         ASSERT_TRUE(OCI_DateSetDateTime(date, year, month, day, hour, min, sec));
         ASSERT_TRUE(OCI_DateGetDateTime(date, &year, &month, &day, &hour, &min, &sec));
 
@@ -286,17 +286,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select to_date('1978-04-13 20:30:15', 'YYYY-MM-DD HH24:MI:SS') from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select to_date('1978-04-13 20:30:15', 'YYYY-MM-DD HH24:MI:SS') from dual")));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rslt));
 
         const auto date = OCI_ResultsetGetDate(rslt, 0);
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("1978-04-13 20:30:15")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -313,16 +313,16 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("1978-04-12 20:30:15"), OCI_STRING_FORMAT_DATETIME));
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("begin :date := :date + 1; end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OTEXT(":date"), date));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-12 20:30:15"), OCI_STRING_FORMAT_DATETIME));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :date := :date + 1; end;")));
+        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":date"), date));
         ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("1978-04-13 20:30:15")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
         ASSERT_TRUE(OCI_DateFree(date));
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -339,11 +339,11 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_date_register"));
-        OCI_StatementExecute(stmt, OTEXT("create table test_date_register (value date)"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_date_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("create table test_date_register (value date)"));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into test_date_register values (to_date('1978-04-13 20:30:15', 'YYYY-MM-DD HH24:MI:SS')) returning value into :1")));
-        ASSERT_TRUE(OCI_StatementRegisterDate(stmt, OTEXT(":1")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into test_date_register values (to_date('1978-04-13 20:30:15', 'YYYY-MM-DD HH24:MI:SS')) returning value into :1")));
+        ASSERT_TRUE(OCI_StatementRegisterDate(stmt, OCI_TEXT(":1")));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
@@ -351,12 +351,12 @@ namespace TestCApi
 
         const auto date = OCI_ResultsetGetDate(rslt, 0);
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
 
-        ASSERT_EQ(String(OTEXT("1978-04-13 20:30:15")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_date_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_date_register"));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -371,16 +371,16 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OTEXT("DD/MM/YYYY")));
-        ASSERT_EQ(String(OTEXT("DD/MM/YYYY")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_DATE)));
+        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OCI_TEXT("DD/MM/YYYY")));
+        ASSERT_EQ(String(OCI_TEXT("DD/MM/YYYY")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_DATE)));
 
         auto date = OCI_DateCreate(env);
         ASSERT_NE(nullptr, date);
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("12/05/2020"), OTEXT("DD/MM/YYYY")));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("12/05/2020"), OCI_TEXT("DD/MM/YYYY")));
 
-        otext buffer[64];
-        ASSERT_TRUE(OCI_DateToText(date, OTEXT("DD/MM/YYYY"), 64, buffer));
-        ASSERT_EQ(String(OTEXT("12/05/2020")), String(buffer));
+        OCI_Char buffer[64];
+        ASSERT_TRUE(OCI_DateToText(date, OCI_TEXT("DD/MM/YYYY"), 64, buffer));
+        ASSERT_EQ(String(OCI_TEXT("12/05/2020")), String(buffer));
 
         ASSERT_TRUE(OCI_DateFree(date));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -397,13 +397,13 @@ namespace TestCApi
         time_t t = 0;
         struct tm ptm = {};
 
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
 
         ASSERT_TRUE(OCI_DateToCTime(date, &ptm, &t));
 
         ASSERT_TRUE(OCI_DateFromCTime(date, &ptm, t));
 
-        otext buffer[OCI_SIZE_BUFFER] = {};
+        OCI_Char buffer[OCI_SIZE_BUFFER] = {};
         ASSERT_TRUE(OCI_DateToText(date, nullptr, OCI_SIZE_BUFFER, buffer));
         ASSERT_TRUE(OCI_DateFromText(date, buffer, nullptr));
 
@@ -420,8 +420,8 @@ namespace TestCApi
         const auto date = OCI_DateCreate(env);
         ASSERT_NE(nullptr, date);
 
-        ASSERT_TRUE(OCI_DateFromText(date, OTEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
-        ASSERT_TRUE(OCI_DateNextDay(date, OTEXT("MONDAY")));
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-13 20:30:15"), OCI_STRING_FORMAT_DATETIME));
+        ASSERT_TRUE(OCI_DateNextDay(date, OCI_TEXT("MONDAY")));
 
         OCI_Int32 year = 0, month = 0, day = 0;
         ASSERT_TRUE(OCI_DateGetDate(date, &year, &month, &day));
@@ -442,7 +442,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, date);
 
         ASSERT_TRUE(OCI_DateSysDate(date));
-        ASSERT_TRUE(OCI_DateZoneToZone(date, OTEXT("GMT"), OTEXT("EST")));
+        ASSERT_TRUE(OCI_DateZoneToZone(date, OCI_TEXT("GMT"), OCI_TEXT("EST")));
 
         ASSERT_TRUE(OCI_DateFree(date));
     }
@@ -513,19 +513,19 @@ namespace TestCApi
             { "DateDaysBetween", [] { return 0 == OCI_DateDaysBetween(nullptr, nullptr); } },
             { "DateFree", [] { return !OCI_DateFree(nullptr); } },
             { "DateFromCTime", [] { return !OCI_DateFromCTime(nullptr, NullArgTm(), 1); } },
-            { "DateFromText", [] { return !OCI_DateFromText(nullptr, OTEXT("x"), OTEXT("x")); } },
+            { "DateFromText", [] { return !OCI_DateFromText(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
             { "DateGetDate", [] { return !OCI_DateGetDate(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },
             { "DateGetDateTime", [] { return !OCI_DateGetDateTime(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },
             { "DateGetTime", [] { return !OCI_DateGetTime(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },
             { "DateLastDay", [] { return !OCI_DateLastDay(nullptr); } },
-            { "DateNextDay", [] { return !OCI_DateNextDay(nullptr, OTEXT("x")); } },
+            { "DateNextDay", [] { return !OCI_DateNextDay(nullptr, OCI_TEXT("x")); } },
             { "DateSetDate", [] { return !OCI_DateSetDate(nullptr, 1, 1, 1); } },
             { "DateSetDateTime", [] { return !OCI_DateSetDateTime(nullptr, 1, 1, 1, 1, 1, 1); } },
             { "DateSetTime", [] { return !OCI_DateSetTime(nullptr, 1, 1, 1); } },
             { "DateSysDate", [] { return !OCI_DateSysDate(nullptr); } },
             { "DateToCTime", [] { return !OCI_DateToCTime(nullptr, NullArgTm(), NullArgTime()); } },
-            { "DateToText", [] { return !OCI_DateToText(nullptr, OTEXT("x"), 1, NullArgText()); } },
-            { "DateZoneToZone", [] { return !OCI_DateZoneToZone(nullptr, OTEXT("x"), OTEXT("x")); } },
+            { "DateToText", [] { return !OCI_DateToText(nullptr, OCI_TEXT("x"), 1, NullArgText()); } },
+            { "DateZoneToZone", [] { return !OCI_DateZoneToZone(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
         }));
 
 }

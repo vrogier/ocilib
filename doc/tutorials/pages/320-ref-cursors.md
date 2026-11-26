@@ -47,9 +47,9 @@ carries the cursor's resultset:
 ```c
 OCI_Statement *cur_st = OCI_StatementCreate(cn);   /* the cursor lands here   */
 
-OCI_StatementPrepare(st, OTEXT("begin get_emps(:d, :cur); end;"));
-OCI_StatementBindInt32      (st, OTEXT(":d"),  &deptno);
-OCI_StatementBindCursor(st, OTEXT(":cur"), cur_st);      /* declares OUT ref cursor */
+OCI_StatementPrepare(st, OCI_TEXT("begin get_emps(:d, :cur); end;"));
+OCI_StatementBindInt32      (st, OCI_TEXT(":d"),  &deptno);
+OCI_StatementBindCursor(st, OCI_TEXT(":cur"), cur_st);      /* declares OUT ref cursor */
 OCI_StatementExecutePrepared(st);
 
 OCI_Resultset *rs = OCI_StatementGetResultset(cur_st);      /* fetch like any select   */
@@ -132,7 +132,7 @@ call can return several resultsets via several OUT binds.
 
 1. Call `get_emps` for each `deptno` in `departments` — reuse `cur_st` between calls.
 2. Select a nested `CURSOR` of employees per department and print an indented tree.
-3. Try `OCI_ResultsetGetCursorByName(rs, OTEXT("MYCURSOR"))` on an aliased cursor column.
+3. Try `OCI_ResultsetGetCursorByName(rs, OCI_TEXT("MYCURSOR"))` on an aliased cursor column.
 
 ## Common pitfalls
 

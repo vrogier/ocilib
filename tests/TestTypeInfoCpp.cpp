@@ -6,15 +6,15 @@ namespace TestCppApi
 
     TEST(TestTypeInfoCpp, TypeInfoGetters_ReturnMetadata)
     {
-        ExecDML(OTEXT("CREATE OR REPLACE TYPE TestTypeInfoCovType AS OBJECT(code NUMBER, name VARCHAR2(50))"));
+        ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestTypeInfoCovType AS OBJECT(code NUMBER, name VARCHAR2(50))"));
 
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
 
-        TypeInfo typeInfo(conn, OTEXT("TestTypeInfoCovType"), TypeInfo::TypeInfoType(TypeInfo::Type));
+        TypeInfo typeInfo(conn, OCI_TEXT("TestTypeInfoCovType"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
         ASSERT_TRUE(typeInfo.GetType() == TypeInfo::Type);
-        ASSERT_EQ(String(OTEXT("TESTTYPEINFOCOVTYPE")), ToUpper(typeInfo.GetName()));
+        ASSERT_EQ(String(OCI_TEXT("TESTTYPEINFOCOVTYPE")), ToUpper(typeInfo.GetName()));
         ASSERT_TRUE(typeInfo.GetConnection());
         ASSERT_EQ(2u, typeInfo.GetColumnCount());
         ASSERT_TRUE(typeInfo.IsFinalType());
@@ -29,6 +29,6 @@ namespace TestCppApi
 
         ASSERT_FALSE(typeInfo.GetSuperType());
 
-        ExecDML(OTEXT("DROP TYPE TestTypeInfoCovType"));
+        ExecDML(OCI_TEXT("DROP TYPE TestTypeInfoCovType"));
     }
 }

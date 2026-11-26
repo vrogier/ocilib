@@ -9,14 +9,14 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
 
-        Agent agent(conn, OTEXT("TestAgent_Name"), OTEXT("TestAgent_Address"));
-        ASSERT_EQ(String(OTEXT("TestAgent_Name")), agent.GetName());
-        ASSERT_EQ(String(OTEXT("TestAgent_Address")), agent.GetAddress());
+        Agent agent(conn, OCI_TEXT("TestAgent_Name"), OCI_TEXT("TestAgent_Address"));
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_Name")), agent.GetName());
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_Address")), agent.GetAddress());
 
-        agent.SetName(OTEXT("TestAgent_NewName"));
-        agent.SetAddress(OTEXT("TestAgent_NewAddress"));
+        agent.SetName(OCI_TEXT("TestAgent_NewName"));
+        agent.SetAddress(OCI_TEXT("TestAgent_NewAddress"));
 
-        ASSERT_EQ(String(OTEXT("TestAgent_NewName")), agent.GetName());
-        ASSERT_EQ(String(OTEXT("TestAgent_NewAddress")), agent.GetAddress());
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_NewName")), agent.GetName());
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_NewAddress")), agent.GetAddress());
     }
 }

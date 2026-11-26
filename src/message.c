@@ -806,14 +806,14 @@ OCI_Boolean OcilibMessageSetOriginalID
  * OcilibMessageGetCorrelation
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibMessageGetCorrelation
+const OCI_Char * OcilibMessageGetCorrelation
 (
     OCI_Message *msg
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_MSG, msg
     );
 
@@ -843,7 +843,7 @@ const otext * OcilibMessageGetCorrelation
 OCI_Boolean OcilibMessageSetCorrelation
 (
     OCI_Message *msg,
-    const otext *correlation
+    const OCI_Char *correlation
 )
 {
     ENTER_FUNC
@@ -870,14 +870,14 @@ OCI_Boolean OcilibMessageSetCorrelation
  * OcilibMessageGetExceptionQueue
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibMessageGetExceptionQueue
+const OCI_Char * OcilibMessageGetExceptionQueue
 (
     OCI_Message *msg
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_MSG, msg
     );
 
@@ -907,7 +907,7 @@ const otext * OcilibMessageGetExceptionQueue
 OCI_Boolean OcilibMessageSetExceptionQueue
 (
     OCI_Message *msg,
-    const otext *queue
+    const OCI_Char *queue
 )
 {
     ENTER_FUNC

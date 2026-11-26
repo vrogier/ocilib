@@ -416,7 +416,7 @@ OCI_Boolean OcilibReferenceToText
 (
     OCI_Reference *ref,
     OCI_UInt32     size,
-    otext         *str
+    OCI_Char         *str
 )
 {
     ENTER_FUNC
@@ -440,7 +440,7 @@ OCI_Boolean OcilibReferenceToText
     if (IS_WIDE_ENV())
     {
         /* need temporary buffer in wide strings mode */
-        dbstr = (dbtext *) OcilibMemoryAlloc(ref->con->env,OCI_IPC_STRING, (OCI_Size) ((char_count + 1) * sizeof(otext)), (OCI_Size) 1,
+        dbstr = (dbtext *) OcilibMemoryAlloc(ref->con->env,OCI_IPC_STRING, (OCI_Size) ((char_count + 1) * sizeof(OCI_Char)), (OCI_Size) 1,
                                              TRUE);
     }
     else

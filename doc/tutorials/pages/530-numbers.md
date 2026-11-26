@@ -85,13 +85,13 @@ It's an environment-created datatype handle like `Date`, carrying one exact deci
 ```c
 OCI_Number *n = OCI_NumberCreate(env);
 
-OCI_NumberFromText(n, OTEXT("123456789.123456789"), OTEXT("999999999.999999999"));
+OCI_NumberFromText(n, OCI_TEXT("123456789.123456789"), OCI_TEXT("999999999.999999999"));
 
 OCI_NumberSetValue(n, OCI_NUM_DOUBLE, &dval);       /* C → Number   */
 OCI_NumberGetValue(n, OCI_NUM_INT64, &bval);       /* Number → C   */
 
-otext buf[64];
-OCI_NumberToText(n, OTEXT("999999999.999999999"), sizeof(buf), buf);
+OCI_Char buf[64];
+OCI_NumberToText(n, OCI_TEXT("999999999.999999999"), sizeof(buf), buf);
 ```
 
 ```cpp
@@ -146,13 +146,13 @@ OCI_Number *qty   = OCI_NumberCreate(env);
 OCI_Number *price = OCI_NumberCreate(env);
 OCI_Number *total = OCI_NumberCreate(env);
 
-OCI_NumberFromText(qty,   OTEXT("3"),        OTEXT("9"));
-OCI_NumberFromText(price, OTEXT("19.99"),    OTEXT("99D99"));
+OCI_NumberFromText(qty,   OCI_TEXT("3"),        OCI_TEXT("9"));
+OCI_NumberFromText(price, OCI_TEXT("19.99"),    OCI_TEXT("99D99"));
 OCI_NumberAssign  (total, qty);
 OCI_NumberMultiply(total, OCI_NUM_NUMBER, price);   /* 59.97 exact */
 
-otext buf[64];
-OCI_NumberToText(total, OTEXT("999D99"), sizeof(buf), buf);   /* "59.97" */
+OCI_Char buf[64];
+OCI_NumberToText(total, OCI_TEXT("999D99"), sizeof(buf), buf);   /* "59.97" */
 ```
 
 ```cpp
@@ -176,11 +176,11 @@ For normal magnitudes you don't need `Number` at all — bind the C scalar direc
 OCI_Int32 qty   = 3;
 OCI_Double rate = 0.075;
 
-OCI_StatementPrepare(st, OTEXT(
+OCI_StatementPrepare(st, OCI_TEXT(
     "update invoices set qty = :q, tax = :r where id = :i"));
-OCI_StatementBindInt32 (st, OTEXT(":q"), &qty);
-OCI_StatementBindDouble(st, OTEXT(":r"), &rate);
-OCI_StatementBindInt32 (st, OTEXT(":i"), &inv_id);
+OCI_StatementBindInt32 (st, OCI_TEXT(":q"), &qty);
+OCI_StatementBindDouble(st, OCI_TEXT(":r"), &rate);
+OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &inv_id);
 ```
 
 ```cpp

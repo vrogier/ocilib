@@ -31,24 +31,24 @@ objects. Exactly the nesting the API was built for.
 
 :::sample
 ```c
-OCI_StatementExecute(st, OTEXT("select shape from shapes"));
+OCI_StatementExecute(st, OCI_TEXT("select shape from shapes"));
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 while (OCI_ResultsetFetchNext(rs))
 {
     OCI_Object *poly = OCI_ResultsetGetObject(rs, 0);
     printf("polygon %d (%s):\n",
-           OCI_ObjectGetInt32(poly, OTEXT("ID")),
-           OCI_ObjectGetString(poly, OTEXT("NAME")));
+           OCI_ObjectGetInt32(poly, OCI_TEXT("ID")),
+           OCI_ObjectGetString(poly, OCI_TEXT("NAME")));
 
-    OCI_Collection *pts = OCI_ObjectGetColl(poly, OTEXT("POINTS"));   /* owned */
+    OCI_Collection *pts = OCI_ObjectGetColl(poly, OCI_TEXT("POINTS"));   /* owned */
     OCI_Iterator *it  = OCI_IteratorCreate(pts);
     OCI_Element *e;
     while ((e = OCI_IteratorGetNext(it)))
     {
         OCI_Object *pt = OCI_ElementGetObject(e);                  /* owned */
         printf("   (%d, %d)\n",
-               OCI_ObjectGetInt32(pt, OTEXT("X")),
-               OCI_ObjectGetInt32(pt, OTEXT("Y")));
+               OCI_ObjectGetInt32(pt, OCI_TEXT("X")),
+               OCI_ObjectGetInt32(pt, OCI_TEXT("Y")));
         OCI_ObjectFree(pt);
         OCI_ElementFree(e);
     }
@@ -81,18 +81,18 @@ for (auto &&row : st.GetResultset().Rows())
 
 :::sample
 ```c
-OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OTEXT("polygon_t"), OCI_TIF_TYPE);
+OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OCI_TEXT("polygon_t"), OCI_TIF_TYPE);
 OCI_Object *poly = OCI_ObjectCreate(ti);
-OCI_ObjectSetInt32(poly, OTEXT("ID"), 1);
-OCI_ObjectSetString(poly, OTEXT("NAME"), OTEXT("triangle"));
+OCI_ObjectSetInt32(poly, OCI_TEXT("ID"), 1);
+OCI_ObjectSetString(poly, OCI_TEXT("NAME"), OCI_TEXT("triangle"));
 
-OCI_TypeInfo *cti = OCI_TypeInfoGet(cn, OTEXT("points_t"), OCI_TIF_TYPE);
+OCI_TypeInfo *cti = OCI_TypeInfoGet(cn, OCI_TEXT("points_t"), OCI_TIF_TYPE);
 OCI_Collection *pts = OCI_CollectionCreate(cti);
 /* append point_t elems built via OCI_ElementCreate + ElemGetObject + ObjectSetInt */
-OCI_ObjectSetColl(poly, OTEXT("POINTS"), pts);
+OCI_ObjectSetColl(poly, OCI_TEXT("POINTS"), pts);
 
-OCI_StatementPrepare(st, OTEXT("insert into shapes values(:i, :p)"));
-OCI_StatementBindObject(st, OTEXT(":p"), poly);
+OCI_StatementPrepare(st, OCI_TEXT("insert into shapes values(:i, :p)"));
+OCI_StatementBindObject(st, OCI_TEXT(":p"), poly);
 OCI_StatementExecutePrepared(st);
 ```
 

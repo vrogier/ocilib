@@ -51,7 +51,7 @@ Wire them into a `.vcxproj` manually:
 Plus `ocilib.dll` (or `ocilibw.dll`) next to your `.exe` — that's the whole setup.
 
 !!! tip "MBCS or wide?"
-    `ocilib.dll` = `char` strings, `ocilibw.dll` = UTF-16 (`otext` = `wchar_t`).
+    `ocilib.dll` = `char` strings, `ocilibw.dll` = UTF-16 (`OCI_Char` = `wchar_t`).
     Pick **MBCS** unless you specifically want wide strings — samples assume MBCS.
 
 ## Option C — build from source (uncommon)

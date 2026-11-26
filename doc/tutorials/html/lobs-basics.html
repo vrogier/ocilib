@@ -60,7 +60,7 @@ created = owned/temporary — is most of what LOB code gets wrong.</p>
 <em>bytes</em>, and every length/offset/counter in the API follows the locator's unit.
 <code>OCI_LobWrite</code>/<code>OCI_LobRead</code> therefore take <em>two</em> in/out counters — char count
 and byte count — because on a wide build a CLOB's char count and byte count
-differ by the <code>otext</code> width; pass the buffer sized for the <em>byte</em> count.</p>
+differ by the <code>OCI_Char</code> width; pass the buffer sized for the <em>byte</em> count.</p>
 <h2 id="concepts">Concepts</h2>
 <p>A <code>Lob</code> is a <strong>locator</strong> — a pointer to content living in the database (or a temporary server-side LOB), created on the connection by LOB subtype.</p>
 <p>Operations are chunked I/O over it:</p>
@@ -123,15 +123,15 @@ differ by the <code>otext</code> width; pass the buffer sized for the <em>byte</
 <h2 id="writing-a-clob">Writing a CLOB</h2>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Lob</span><span class="w"> </span><span class="o">*</span><span class="n">clob</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_LobCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_CLOB</span><span class="p">);</span>
 <span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="n">nby</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">len</span><span class="p">;</span>
-<span class="n">OCI_LobWrite</span><span class="p">(</span><span class="n">clob</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nch</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nby</span><span class="p">);</span><span class="w"> </span><span class="cm">/* otext data for CLOB */</span>
+<span class="n">OCI_LobWrite</span><span class="p">(</span><span class="n">clob</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nch</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nby</span><span class="p">);</span><span class="w"> </span><span class="cm">/* OCI_Char data for CLOB */</span>
 
-<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"insert into articles(id, body) values(:i, :b)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindLob</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":b"</span><span class="p">),</span><span class="w"> </span><span class="n">clob</span><span class="p">);</span>
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into articles(id, body) values(:i, :b)"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindLob</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":b"</span><span class="p">),</span><span class="w"> </span><span class="n">clob</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 <span class="n">OCI_LobFree</span><span class="p">(</span><span class="n">clob</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Lob</span><span class="w"> </span><span class="nf">clob</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">Lob</span><span class="o">::</span><span class="n">Clob</span><span class="p">);</span>
-<span class="n">clob</span><span class="p">.</span><span class="n">Write</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">);</span><span class="w">                  </span><span class="cm">/* otext data for CLOB */</span>
+<span class="n">clob</span><span class="p">.</span><span class="n">Write</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">);</span><span class="w">                  </span><span class="cm">/* OCI_Char data for CLOB */</span>
 
 <span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"insert into articles(id, body) values(:i, :b)"</span><span class="p">);</span>
 <span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":b"</span><span class="p">,</span><span class="w"> </span><span class="n">clob</span><span class="p">);</span>
@@ -139,12 +139,12 @@ differ by the <code>otext</code> width; pass the buffer sized for the <em>byte</
 </pre></div>
 </div></div>
 <h2 id="reading-one-back">Reading one back</h2>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"select body from articles where id = :i"</span><span class="p">));</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"select body from articles where id = :i"</span><span class="p">));</span>
 <span class="cm">/* bind :i, execute, fetch */</span>
 <span class="n">OCI_Lob</span><span class="w"> </span><span class="o">*</span><span class="n">clob</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetLob</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">      </span><span class="cm">/* borrowed locator */</span>
 
-<span class="n">otext</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span>
-<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">otext</span><span class="p">);</span>
+<span class="n">OCI_Char</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span>
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">OCI_Char</span><span class="p">);</span>
 <span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nby</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">);</span>
 <span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_LobRead</span><span class="p">(</span><span class="n">clob</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nch</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nby</span><span class="p">))</span><span class="w">      </span><span class="cm">/* n = chars/bytes actually read */</span>
 <span class="p">{</span>
@@ -170,7 +170,7 @@ differ by the <code>otext</code> width; pass the buffer sized for the <em>byte</
 <div class="admonition note">
 <p class="admonition-title">Char vs byte semantics</p>
 <p><code>CLOB</code>/<code>NCLOB</code> counts are in <strong>characters</strong>; <code>BLOB</code> in <strong>bytes</strong>. On wide builds
-CLOB buffers are UTF-16 <code>otext</code>.</p>
+CLOB buffers are UTF-16 <code>OCI_Char</code>.</p>
 </div>
 <h2 id="temporary-lobs">Temporary LOBs</h2>
 <p><code>OCI_LobCreate</code>d locators are <em>temporary</em> — they live until freed. You bind them like
@@ -213,7 +213,7 @@ means end-of-content:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Lob</span><span class="w"> </span><span class="o">*</span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetLob</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">        </span><span class="cm">/* borrowed           */</span>
 
 <span class="n">OCI_UInt64</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="n">otext</span><span class="w">      </span><span class="n">buf</span><span class="p">[</span><span class="mi">8192</span><span class="p">];</span>
+<span class="n">OCI_Char</span><span class="w">      </span><span class="n">buf</span><span class="p">[</span><span class="mi">8192</span><span class="p">];</span>
 <span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8192</span><span class="p">,</span><span class="w"> </span><span class="n">nby</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">);</span>
 <span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_LobRead</span><span class="p">(</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nch</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">nby</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">nch</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
 <span class="p">{</span>
@@ -255,7 +255,7 @@ means end-of-content:</p>
 </ol>
 <p>Hints: <code>EMPTY_CLOB()</code>/<code>EMPTY_BLOB()</code> columns are <em>not</em> NULL and <em>not</em> data —
 check <code>GetLength</code>, not just null-ness; on wide builds a CLOB's byte count and
-char count differ by <code>sizeof(otext)</code>, which is exactly why the API hands you
+char count differ by <code>sizeof(OCI_Char)</code>, which is exactly why the API hands you
 both counters; and when writes get chatty, the next page's buffering family is
 the answer.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>

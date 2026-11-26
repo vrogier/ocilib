@@ -23,7 +23,7 @@ It's the fastest ingest in Oracle, at the cost of a stricter workflow: it's crea
 
 :::sample
 ```c
-OCI_TypeInfo *tbl = OCI_TypeInfoGet(cn, OTEXT("dirpath_data"), OCI_TIF_TABLE);
+OCI_TypeInfo *tbl = OCI_TypeInfoGet(cn, OCI_TEXT("dirpath_data"), OCI_TIF_TABLE);
 OCI_DirectPath  *dp  = OCI_DirectPathCreate(tbl, NULL, NUM_COLS, MAX_ROWS);
 ```
 
@@ -38,9 +38,9 @@ DirectPath dp(tbl, NUM_COLS, MAX_ROWS);
 :::sample
 ```c
 /* 1. describe columns */
-OCI_DirectPathSetColumn(dp, 0, OTEXT("val_int"),  20, NULL);
-OCI_DirectPathSetColumn(dp, 1, OTEXT("val_str"),  30, NULL);
-OCI_DirectPathSetColumn(dp, 2, OTEXT("val_date"),  8, OTEXT("YYYYMMDD"));
+OCI_DirectPathSetColumn(dp, 0, OCI_TEXT("val_int"),  20, NULL);
+OCI_DirectPathSetColumn(dp, 1, OCI_TEXT("val_str"),  30, NULL);
+OCI_DirectPathSetColumn(dp, 2, OCI_TEXT("val_date"),  8, OCI_TEXT("YYYYMMDD"));
 
 /* 2. prepare → server allocates the row buffer */
 OCI_DirectPathPrepare(dp);

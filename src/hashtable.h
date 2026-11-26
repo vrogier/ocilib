@@ -48,53 +48,53 @@ OCI_SYM_LOCAL OCI_HashType OcilibHashTableGetType
 OCI_SYM_LOCAL OCI_Boolean OcilibHashTableAddString
 (
     OCI_HashTable *table,
-    const otext   *key,
-    const otext   *value
+    const OCI_Char   *key,
+    const OCI_Char   *value
 );
 
-OCI_SYM_LOCAL const otext * OcilibHashTableGetString
+OCI_SYM_LOCAL const OCI_Char * OcilibHashTableGetString
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibHashTableAddInt32
 (
     OCI_HashTable *table,
-    const otext   *key,
+    const OCI_Char   *key,
     OCI_Int32      value
 );
 
 OCI_SYM_LOCAL OCI_Int32 OcilibHashTableGetInt32
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibHashTableAddPointer
 (
     OCI_HashTable *table,
-    const otext   *key,
+    const OCI_Char   *key,
     void          *value
 );
 
 OCI_SYM_LOCAL void * OcilibHashTableGetPointer
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 );
 
 OCI_SYM_LOCAL OCI_HashEntry * OcilibHashTableLookup
 (
     OCI_HashTable *table,
-    const otext   *key,
+    const OCI_Char   *key,
     OCI_Boolean    create
 );
 
 OCI_SYM_LOCAL OCI_HashValue * OcilibHashTableGetValue
 (
     OCI_HashTable *table,
-    const otext   *key
+    const OCI_Char   *key
 );
 
 OCI_SYM_LOCAL OCI_HashEntry * OcilibHashTableGetEntry

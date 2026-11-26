@@ -130,7 +130,7 @@ OCI_Interval * OcilibIntervalCreate
     CHECK_INTERVAL_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
-    CHECK_ENUM_VALUE(type, IntervalTypeValues, OTEXT("Interval type"));
+    CHECK_ENUM_VALUE(type, IntervalTypeValues, OCI_TEXT("Interval type"));
 #endif
 
     SET_RETVAL(OcilibIntervalInitialize(env, NULL, NULL, NULL, type));
@@ -202,7 +202,7 @@ OCI_Interval ** OcilibIntervalCreateArray
     CHECK_INTERVAL_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
-    CHECK_ENUM_VALUE(type, IntervalTypeValues, OTEXT("Interval type"));
+    CHECK_ENUM_VALUE(type, IntervalTypeValues, OCI_TEXT("Interval type"));
 #endif
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
@@ -384,7 +384,7 @@ OCI_Int32 OcilibIntervalCompare
 OCI_Boolean OcilibIntervalFromString
 (
     OCI_Interval* itv,
-    const otext * str
+    const OCI_Char * str
 )
 {
     ENTER_FUNC
@@ -424,7 +424,7 @@ OCI_Boolean OcilibIntervalToString
     OCI_Int32     leading_prec,
     OCI_Int32     fraction_prec,
     OCI_Int32     size,
-    otext        *str
+    OCI_Char        *str
 )
 {
     ENTER_FUNC
@@ -434,7 +434,7 @@ OCI_Boolean OcilibIntervalToString
     );
 
     dbtext   *dbstr  = NULL;
-    OCI_Int32 dbsize = size * (OCI_Int32) sizeof(otext);
+    OCI_Int32 dbsize = size * (OCI_Int32) sizeof(OCI_Char);
     OCI_Size  len    = 0;
 
     CHECK_PTR(OCI_IPC_INTERVAL, itv);
@@ -486,7 +486,7 @@ OCI_Boolean OcilibIntervalToString
 OCI_Boolean OcilibIntervalFromTimeZone
 (
     OCI_Interval *itv,
-    const otext * str
+    const OCI_Char * str
 )
 {
     ENTER_FUNC

@@ -125,7 +125,7 @@
                      CHARSET AND STRING TYPES DETECTION
  * ********************************************************************************************* */
 
-/* otext is public character types for all string types
+/* OCI_Char is public character types for all string types
    We need to handle as well an internal oracle string type because :
 
    - wchar_t is not the same type on all platforms (that is such a pain !),
@@ -138,7 +138,7 @@
 
 #if  defined (OCI_CHARSET_MBCS)
 
-typedef otext dbtext;
+typedef OCI_Char dbtext;
 
 #else
 
@@ -373,9 +373,9 @@ typedef OCI_UInt16 dbtext;
                                \
         (((OCI_Size)(amount)+((align)-1))&~((align)-1))
 
-#define osizeof(s) (sizeof(s) / sizeof(otext))
+#define osizeof(s) (sizeof(s) / sizeof(OCI_Char))
 
-#define ocharcount(l)  ((OCI_Int32)(l) / (OCI_Int32)sizeof(otext))
+#define ocharcount(l)  ((OCI_Int32)(l) / (OCI_Int32)sizeof(OCI_Char))
 #define dbcharcount(l) ((OCI_Int32)(l) / (OCI_Int32)sizeof(dbtext))
 
 #define OCI_ERR_AQ_LISTEN_TIMEOUT      25254
@@ -443,7 +443,7 @@ typedef OCI_UInt16 dbtext;
         ( NULL != (typinf) &&                       \
     NULL != (typinf)->name &&                       \
     SQLT_OPAQUE_TYPE == (typinf)->typecode &&       \
-    0 == ostrcmp((typinf)->name, OTEXT("XMLTYPE"))) \
+    0 == ostrcmp((typinf)->name, OCI_TEXT("XMLTYPE"))) \
 
 #define IS_XMLTYPE_COL(col)                \
         ( NULL != (col) &&                 \
@@ -499,7 +499,7 @@ typedef OCI_UInt16 dbtext;
 
 /* string size macros */
 
-#define otextsize(s) (ostrlen(s) * sizeof(otext))
+#define otextsize(s) (ostrlen(s) * sizeof(OCI_Char))
 
 /* SODA document creation/fetch flags */
 

@@ -87,7 +87,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTimestampConstruct
     OCI_Int32      min,
     OCI_Int32      sec,
     OCI_Int32      fsec,
-    const otext   *time_zone
+    const OCI_Char   *time_zone
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibTimestampConvert
@@ -99,16 +99,16 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTimestampConvert
 OCI_SYM_LOCAL OCI_Boolean OcilibTimestampFromString
 (
     OCI_Timestamp *tmsp,
-    const otext   *str,
-    const otext   *fmt
+    const OCI_Char   *str,
+    const OCI_Char   *fmt
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibTimestampToString
 (
     OCI_Timestamp *tmsp,
-    const otext   *fmt,
+    const OCI_Char   *fmt,
     OCI_Int32      size,
-    otext         *str,
+    OCI_Char         *str,
     OCI_Int32      precision
 );
 
@@ -145,7 +145,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTimestampGetTimeZoneName
 (
     OCI_Timestamp *tmsp,
     OCI_Int32      size,
-    otext         *str
+    OCI_Char         *str
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibTimestampGetTimeZoneOffset

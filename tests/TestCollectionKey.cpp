@@ -16,7 +16,7 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT(
+            ExecDML(OCI_TEXT(
                 "CREATE OR REPLACE PACKAGE TestCollKey_Pkg AS "
                 "  TYPE ibvc_num IS TABLE OF NUMBER INDEX BY VARCHAR2(64); "
                 "  TYPE ibvc_str IS TABLE OF VARCHAR2(200) INDEX BY VARCHAR2(64); "
@@ -24,7 +24,7 @@ namespace TestCApi
                 "  PROCEDURE fill(p IN OUT ibvc_num); "
                 "  FUNCTION  total(p IN ibvc_num) RETURN NUMBER; "
                 "END;"));
-            ExecDML(OTEXT(
+            ExecDML(OCI_TEXT(
                 "CREATE OR REPLACE PACKAGE BODY TestCollKey_Pkg AS "
                 "  PROCEDURE fill(p IN OUT ibvc_num) IS BEGIN "
                 "    p('alpha') := 111; p('beta') := 222; p('gamma') := 333; "
@@ -34,13 +34,13 @@ namespace TestCApi
                 "    k := p.FIRST; WHILE k IS NOT NULL LOOP s := s + p(k); k := p.NEXT(k); END LOOP; "
                 "    RETURN s; END; "
                 "END;"));
-            ExecDML(OTEXT("CREATE OR REPLACE TYPE TestCollKey_Varray AS VARRAY(4) OF NUMBER"));
+            ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestCollKey_Varray AS VARRAY(4) OF NUMBER"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("DROP PACKAGE TestCollKey_Pkg"));
-            ExecDML(OTEXT("DROP TYPE TestCollKey_Varray"));
+            ExecDML(OCI_TEXT("DROP PACKAGE TestCollKey_Pkg"));
+            ExecDML(OCI_TEXT("DROP TYPE TestCollKey_Varray"));
         }
     };
 
@@ -54,7 +54,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
@@ -75,7 +75,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.num_tab"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.num_tab"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
@@ -101,7 +101,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("TestCollKey_Varray"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestCollKey_Varray"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
@@ -117,7 +117,7 @@ namespace TestCApi
     /* creates a local string-indexed collection of NUMBER elements */
     static OCI_Collection* CreateIbvcNumColl(OCI_Connection *conn)
     {
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
 
         if (!typinf)
         {
@@ -135,7 +135,7 @@ namespace TestCApi
         return coll;
     }
 
-    static bool SetNumKey(OCI_Collection *coll, OCI_TypeInfo *typinf, const otext *key, OCI_Int32 value)
+    static bool SetNumKey(OCI_Collection *coll, OCI_TypeInfo *typinf, const OCI_Char *key, OCI_Int32 value)
     {
         const auto elem = OCI_ElementCreate(typinf);
 
@@ -161,33 +161,33 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, coll);
 
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("alpha"), 10));
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("beta"), 20));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("alpha"), 10));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("beta"), 20));
 
         EXPECT_EQ(2, OCI_CollectionGetCount(coll));
 
-        auto elem = OCI_CollectionGetElementByKey(coll, OTEXT("alpha"));
+        auto elem = OCI_CollectionGetElementByKey(coll, OCI_TEXT("alpha"));
         ASSERT_NE(nullptr, elem);
         EXPECT_EQ(10, OCI_ElementGetInt32(elem));
 
         /* reassigning an existing key updates its value */
 
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("alpha"), 15));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("alpha"), 15));
 
-        elem = OCI_CollectionGetElementByKey(coll, OTEXT("alpha"));
+        elem = OCI_CollectionGetElementByKey(coll, OCI_TEXT("alpha"));
         ASSERT_NE(nullptr, elem);
         EXPECT_EQ(15, OCI_ElementGetInt32(elem));
         EXPECT_EQ(2, OCI_CollectionGetCount(coll));
 
         /* unknown key → NULL element */
 
-        EXPECT_EQ(nullptr, OCI_CollectionGetElementByKey(coll, OTEXT("delta")));
+        EXPECT_EQ(nullptr, OCI_CollectionGetElementByKey(coll, OCI_TEXT("delta")));
 
         ASSERT_TRUE(OCI_CollectionFree(coll));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
@@ -204,16 +204,16 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, coll);
 
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("alpha"), 10));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("alpha"), 10));
 
-        EXPECT_TRUE(OCI_CollectionKeyExists(coll, OTEXT("alpha")));
-        EXPECT_FALSE(OCI_CollectionKeyExists(coll, OTEXT("zzz")));
+        EXPECT_TRUE(OCI_CollectionKeyExists(coll, OCI_TEXT("alpha")));
+        EXPECT_FALSE(OCI_CollectionKeyExists(coll, OCI_TEXT("zzz")));
 
         ASSERT_TRUE(OCI_CollectionFree(coll));
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
@@ -230,22 +230,22 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, coll);
 
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("alpha"), 10));
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("beta"), 20));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("alpha"), 10));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("beta"), 20));
 
-        ASSERT_TRUE(OCI_CollectionDeleteElementByKey(coll, OTEXT("beta")));
-        EXPECT_FALSE(OCI_CollectionKeyExists(coll, OTEXT("beta")));
+        ASSERT_TRUE(OCI_CollectionDeleteElementByKey(coll, OCI_TEXT("beta")));
+        EXPECT_FALSE(OCI_CollectionKeyExists(coll, OCI_TEXT("beta")));
         EXPECT_EQ(1, OCI_CollectionGetCount(coll));
 
         /* deleting a nonexistent key reports an error and returns FALSE */
 
-        EXPECT_FALSE(OCI_CollectionDeleteElementByKey(coll, OTEXT("missing")));
+        EXPECT_FALSE(OCI_CollectionDeleteElementByKey(coll, OCI_TEXT("missing")));
         EXPECT_NE(nullptr, OCI_GetLastError());
 
         ASSERT_TRUE(OCI_CollectionFree(coll));
@@ -263,20 +263,20 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, coll);
 
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("gamma"), 30));
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("alpha"), 10));
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("beta"), 20));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("gamma"), 30));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("alpha"), 10));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("beta"), 20));
 
         const auto it = OCI_IteratorCreate(coll);
         ASSERT_NE(nullptr, it);
 
-        const otext* expected[] = { OTEXT("alpha"), OTEXT("beta"), OTEXT("gamma") };
+        const OCI_Char* expected[] = { OCI_TEXT("alpha"), OCI_TEXT("beta"), OCI_TEXT("gamma") };
         int i = 0;
 
         while (OCI_IteratorGetNext(it))
@@ -304,7 +304,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
@@ -314,12 +314,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, elem);
         ASSERT_TRUE(OCI_ElementSetNull(elem));
 
-        ASSERT_TRUE(OCI_CollectionSetElementByKey(coll, OTEXT("nully"), elem));
+        ASSERT_TRUE(OCI_CollectionSetElementByKey(coll, OCI_TEXT("nully"), elem));
         ASSERT_TRUE(OCI_ElementFree(elem));
 
-        ASSERT_TRUE(OCI_CollectionKeyExists(coll, OTEXT("nully")));
+        ASSERT_TRUE(OCI_CollectionKeyExists(coll, OCI_TEXT("nully")));
 
-        const auto got = OCI_CollectionGetElementByKey(coll, OTEXT("nully"));
+        const auto got = OCI_CollectionGetElementByKey(coll, OCI_TEXT("nully"));
         ASSERT_NE(nullptr, got);
 
         /* OCI does not preserve element null indicators in string-indexed
@@ -342,14 +342,14 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, coll);
 
-        otext longkey[64];
-        for (int i = 0; i < 63; i++) { longkey[i] = OTEXT('a') + (i % 26); }
+        OCI_Char longkey[64];
+        for (int i = 0; i < 63; i++) { longkey[i] = OCI_TEXT('a') + (i % 26); }
         longkey[63] = 0;
 
         ASSERT_TRUE(SetNumKey(coll, typinf, longkey, 77));
@@ -388,13 +388,13 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("BEGIN usr.TestCollKey_Pkg.fill(:c); END;")));
-        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OTEXT(":c"), coll));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN usr.TestCollKey_Pkg.fill(:c); END;")));
+        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":c"), coll));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         EXPECT_EQ(3, OCI_CollectionGetCount(coll));
 
-        const auto elem = OCI_CollectionGetElementByKey(coll, OTEXT("beta"));
+        const auto elem = OCI_CollectionGetElementByKey(coll, OCI_TEXT("beta"));
         ASSERT_NE(nullptr, elem);
         EXPECT_EQ(222, OCI_ElementGetInt32(elem));
 
@@ -413,22 +413,22 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.ibvc_num"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, coll);
 
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("k1"), 10));
-        ASSERT_TRUE(SetNumKey(coll, typinf, OTEXT("k2"), 20));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("k1"), 10));
+        ASSERT_TRUE(SetNumKey(coll, typinf, OCI_TEXT("k2"), 20));
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("BEGIN :t := usr.TestCollKey_Pkg.total(:c); END;")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN :t := usr.TestCollKey_Pkg.total(:c); END;")));
         OCI_Int32 total = 0;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OTEXT(":t"), &total));
-        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OTEXT(":c"), coll));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":t"), &total));
+        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":c"), coll));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         EXPECT_EQ(30, total);
@@ -447,7 +447,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto typinf = OCI_TypeInfoGet(conn, OTEXT("usr.TestCollKey_Pkg.num_tab"), OCI_TIF_TYPE);
+        const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("usr.TestCollKey_Pkg.num_tab"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, typinf);
 
         const auto coll = OCI_CollectionCreate(typinf);

@@ -13,7 +13,7 @@ part: 10
 | `OCI_ErrorGetType` | `OCI_ErrorType` | `OCI_ERR_TYPE_ERROR` (1) / `OCI_ERR_TYPE_WARNING` (2) |
 | `OCI_ErrorGetCategory` | `OCI_ErrorCategory` | `OCI_ERR_CAT_LIB` (1) / `OCI_ERR_CAT_OCI` (2) / `OCI_ERR_CAT_JZN` (3) |
 | `OCI_ErrorGetCode` | `OCI_ErrorCode` | Oracle `ORA-xxxxx` number or OCILIB internal code |
-| `OCI_ErrorGetString` | `const otext*` | formatted message |
+| `OCI_ErrorGetString` | `const OCI_Char*` | formatted message |
 | `OCI_ErrorGetConnection` / `GetStatement` | handles | source objects (may be NULL) |
 | `OCI_ErrorGetRow` | `OCI_UInt32` | batch/array row index when relevant |
 | `OCI_ErrorGetLocation` | `const char*` | OCILIB function that raised it |

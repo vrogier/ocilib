@@ -80,7 +80,7 @@ OCI_SYM_LOCAL OCI_Int32 OcilibIntervalCompare
 OCI_SYM_LOCAL OCI_Boolean OcilibIntervalFromString
 (
     OCI_Interval *itv,
-    const otext * str
+    const OCI_Char * str
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibIntervalToString
@@ -89,13 +89,13 @@ OCI_SYM_LOCAL OCI_Boolean OcilibIntervalToString
     OCI_Int32     leading_prec,
     OCI_Int32     fraction_prec,
     OCI_Int32     size,
-    otext        *str
+    OCI_Char        *str
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibIntervalFromTimeZone
 (
     OCI_Interval *itv,
-    const otext * str
+    const OCI_Char * str
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibIntervalGetDaySecond

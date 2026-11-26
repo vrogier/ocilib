@@ -46,7 +46,7 @@ OCI_SYM_LOCAL void OcilibLogWrite
     OCI_LogCategory category,
     OCI_LogLevel    level,
     const char     *function,
-    const otext    *format,
+    const OCI_Char    *format,
     ...
 ) OCI_ATTR_FORMAT(4, 5);
 

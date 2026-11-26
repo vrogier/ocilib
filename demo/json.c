@@ -66,7 +66,7 @@ void print_node(OCI_JsonNode *node, OCI_Int32 depth)
 int main(void)
 {
     OCI_JsonNode    *root, *emp, *skills, *item;
-    otext           *text;
+    OCI_Char           *text;
     OCI_UInt32     len;
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
@@ -121,7 +121,7 @@ int main(void)
     /* serialize the document back to text */
 
     OCI_JsonToText(json, NULL, &len, 0);
-    text = (otext *) malloc((len + 1) * sizeof(otext));
+    text = (OCI_Char *) malloc((len + 1) * sizeof(OCI_Char));
 
     len++;
     OCI_JsonToText(json, text, &len, 0);

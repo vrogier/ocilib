@@ -85,9 +85,9 @@
 carries the cursor's resultset:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Statement</span><span class="w"> </span><span class="o">*</span><span class="n">cur_st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span><span class="w">   </span><span class="cm">/* the cursor lands here   */</span>
 
-<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"begin get_emps(:d, :cur); end;"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="w">      </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":d"</span><span class="p">),</span><span class="w">  </span><span class="o">&amp;</span><span class="n">deptno</span><span class="p">);</span>
-<span class="n">OCI_StatementBindCursor</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":cur"</span><span class="p">),</span><span class="w"> </span><span class="n">cur_st</span><span class="p">);</span><span class="w">      </span><span class="cm">/* declares OUT ref cursor */</span>
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"begin get_emps(:d, :cur); end;"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindInt32</span><span class="w">      </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":d"</span><span class="p">),</span><span class="w">  </span><span class="o">&amp;</span><span class="n">deptno</span><span class="p">);</span>
+<span class="n">OCI_StatementBindCursor</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":cur"</span><span class="p">),</span><span class="w"> </span><span class="n">cur_st</span><span class="p">);</span><span class="w">      </span><span class="cm">/* declares OUT ref cursor */</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
 <span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">cur_st</span><span class="p">);</span><span class="w">      </span><span class="cm">/* fetch like any select   */</span>
@@ -156,7 +156,7 @@ call can return several resultsets via several OUT binds.</p>
 <ol>
 <li>Call <code>get_emps</code> for each <code>deptno</code> in <code>departments</code> — reuse <code>cur_st</code> between calls.</li>
 <li>Select a nested <code>CURSOR</code> of employees per department and print an indented tree.</li>
-<li>Try <code>OCI_ResultsetGetCursorByName(rs, OTEXT("MYCURSOR"))</code> on an aliased cursor column.</li>
+<li>Try <code>OCI_ResultsetGetCursorByName(rs, OCI_TEXT("MYCURSOR"))</code> on an aliased cursor column.</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>

@@ -96,7 +96,7 @@ namespace ocilib
         }
     }
 
-    inline void Exception::SetWhat(const otext* value) noexcept
+    inline void Exception::SetWhat(const OCI_Char* value) noexcept
     {
 
 #if defined(OCI_CHARSET_MBCS)
@@ -121,7 +121,7 @@ namespace ocilib
         _what = new (std::nothrow) char[valueLength + 1];
         if (_what)
         {
-            const otext* ptr = value;
+            const OCI_Char* ptr = value;
 
             mbstate_t mbs;
             mbrlen(nullptr, 0, &mbs);

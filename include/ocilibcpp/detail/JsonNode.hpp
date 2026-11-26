@@ -101,7 +101,7 @@ namespace ocilib
     inline String JsonNode::GetString() const
     {
         UInt32       length = 0;
-        const otext* value = core::Check(OCI_JsonNodeGetString(*this, &length));
+        const OCI_Char* value = core::Check(OCI_JsonNodeGetString(*this, &length));
         return core::MakeString(value, static_cast<Int32>(length));
     }
 

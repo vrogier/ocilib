@@ -294,7 +294,7 @@
 #define OCI_ARG_NUMBER                      19
 
 /* Size-carrying variant of OCI_ARG_TEXT. Expects TWO variadic arguments,
-   'otext *buffer' followed by 'OCI_UInt32 buffer_char_count', and never
+   'OCI_Char *buffer' followed by 'OCI_UInt32 buffer_char_count', and never
    writes more than buffer_char_count characters including the terminating
    null. Prefer it over OCI_ARG_TEXT, which carries no size at all. */
 
@@ -310,7 +310,7 @@
                           OCI_ARG_OF(&count), OCI_ARG_OF(&name));
    Only OCI_ARG_TEXT_N is not covered: it requires a second argument (the
    buffer capacity) - keep passing it explicitly.
-   Note: 'otext *' maps to OCI_ARG_TEXT, which carries no destination size;
+   Note: 'OCI_Char *' maps to OCI_ARG_TEXT, which carries no destination size;
    prefer OCI_ARG_TEXT_N for bounded string copies.
    Only defined when compiling as C11 or later - pre-C11 C callers and C++
    callers keep explicit OCI_ARG_* tags (the C++ API does not expose the
@@ -328,7 +328,7 @@
                                  OCI_UInt64        * : OCI_ARG_UINT64,         \
                                  OCI_Double          * : OCI_ARG_DOUBLE,       \
                                  OCI_Float           * : OCI_ARG_FLOAT,        \
-                                 otext           * : OCI_ARG_TEXT,             \
+                                 OCI_Char           * : OCI_ARG_TEXT,             \
                                  void            * : OCI_ARG_RAW,              \
                                  unsigned char   * : OCI_ARG_RAW,              \
                                  OCI_Number      * : OCI_ARG_NUMBER,           \
@@ -1123,23 +1123,23 @@
 
 /* string constants */
 
-#define OCILIB_DRIVER_NAME                  OTEXT("OCILIB")
-#define OCI_STRING_NULL                     OTEXT("NULL")
-#define OCI_STRING_EMPTY                    OTEXT("")
-#define OCI_STRING_FORMAT_DATE              OTEXT("YYYY-MM-DD")
-#define OCI_STRING_FORMAT_TIME              OTEXT("HH24:MI:SS")
-#define OCI_STRING_FORMAT_DATETIME          OTEXT("YYYY-MM-DD HH24:MI:SS")
-#define OCI_STRING_FORMAT_TIMESTAMP         OTEXT("YYYY-MM-DD HH24:MI:SS.FF")
-#define OCI_STRING_FORMAT_TIMESTAMP_TZ      OTEXT("YYYY-MM-DD HH24:MI:SS.FF TZR")
+#define OCILIB_DRIVER_NAME                  OCI_TEXT("OCILIB")
+#define OCI_STRING_NULL                     OCI_TEXT("NULL")
+#define OCI_STRING_EMPTY                    OCI_TEXT("")
+#define OCI_STRING_FORMAT_DATE              OCI_TEXT("YYYY-MM-DD")
+#define OCI_STRING_FORMAT_TIME              OCI_TEXT("HH24:MI:SS")
+#define OCI_STRING_FORMAT_DATETIME          OCI_TEXT("YYYY-MM-DD HH24:MI:SS")
+#define OCI_STRING_FORMAT_TIMESTAMP         OCI_TEXT("YYYY-MM-DD HH24:MI:SS.FF")
+#define OCI_STRING_FORMAT_TIMESTAMP_TZ      OCI_TEXT("YYYY-MM-DD HH24:MI:SS.FF TZR")
 #define OCI_STRING_DEFAULT_PREC             3
 #define OCI_STRING_FORMAT_NUM \
-        OTEXT("FM99999999999999999999999999999999999990.999999999999999999999999")
-#define OCI_STRING_FORMAT_NUM_BDOUBLE       OTEXT("%lf")
-#define OCI_STRING_FORMAT_NUM_BFLOAT        OTEXT("%f")
-#define OCI_STRING_FORMAT_NUM_SHORT         OTEXT("%hd")
-#define OCI_STRING_FORMAT_NUM_INT           OTEXT("%d")
-#define OCI_STRING_TRUE                     OTEXT("TRUE")
-#define OCI_STRING_FALSE                    OTEXT("FALSE")
+        OCI_TEXT("FM99999999999999999999999999999999999990.999999999999999999999999")
+#define OCI_STRING_FORMAT_NUM_BDOUBLE       OCI_TEXT("%lf")
+#define OCI_STRING_FORMAT_NUM_BFLOAT        OCI_TEXT("%f")
+#define OCI_STRING_FORMAT_NUM_SHORT         OCI_TEXT("%hd")
+#define OCI_STRING_FORMAT_NUM_INT           OCI_TEXT("%d")
+#define OCI_STRING_TRUE                     OCI_TEXT("TRUE")
+#define OCI_STRING_FALSE                    OCI_TEXT("FALSE")
 #define OCI_STRING_TRUE_SIZE                4
 #define OCI_STRING_FALSE_SIZE               5
 #define OCI_STRING_NULL_SIZE                4

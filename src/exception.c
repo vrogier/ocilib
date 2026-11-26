@@ -27,212 +27,212 @@
 #include "stringutils.h"
 #include "oci/jsondom.h"
 
-static const otext * TypeNames[OCI_IPC_COUNT] =
+static const OCI_Char * TypeNames[OCI_IPC_COUNT] =
 {
-    OTEXT("OCI_Boolean pointer"),
-    OTEXT("generic pointer"),
-    OTEXT("OCI_Int16 pointer"),
-    OTEXT("OCI_Int32 pointer"),
-    OTEXT("OCI_Int64 pointer"),
-    OTEXT("OCI_Double pointer"),
-    OTEXT("OCI_Float pointer"),
-    OTEXT("string pointer"),
-    OTEXT("function callback"),
+    OCI_TEXT("OCI_Boolean pointer"),
+    OCI_TEXT("generic pointer"),
+    OCI_TEXT("OCI_Int16 pointer"),
+    OCI_TEXT("OCI_Int32 pointer"),
+    OCI_TEXT("OCI_Int64 pointer"),
+    OCI_TEXT("OCI_Double pointer"),
+    OCI_TEXT("OCI_Float pointer"),
+    OCI_TEXT("string pointer"),
+    OCI_TEXT("function callback"),
 
-    OTEXT("Error handle"),
-    OTEXT("Environment handle"),
-    OTEXT("TypeInfo handle"),
-    OTEXT("Connection handle"),
-    OTEXT("Pool handle"),
-    OTEXT("Transaction handle"),
-    OTEXT("Statement handle"),
-    OTEXT("Resultset handle"),
-    OTEXT("Column handle"),
-    OTEXT("Date handle"),
-    OTEXT("Timestamp handle"),
-    OTEXT("Interval handle"),
-    OTEXT("Lob handle"),
-    OTEXT("File handle"),
-    OTEXT("Long handle"),
-    OTEXT("Object handle"),
-    OTEXT("Collection handle"),
-    OTEXT("Collection iterator handle"),
-    OTEXT("Collection element handle"),
-    OTEXT("Number handle"),
-    OTEXT("Hash Table handle"),
-    OTEXT("Bind handle"),
-    OTEXT("Ref handle"),
-    OTEXT("Direct Path handle"),
-    OTEXT("Subscription handle"),
-    OTEXT("Event handle"),
-    OTEXT("Array handle"),
-    OTEXT("Message handle"),
-    OTEXT("Enqueue handle"),
-    OTEXT("Dequeue handle"),
-    OTEXT("Agent handle"),
-    OTEXT("XmlType handle"),
-    OTEXT("Vector handle"),
-    OTEXT("SODA database handle"),
-    OTEXT("SODA collection handle"),
-    OTEXT("SODA document handle"),
-    OTEXT("SODA operation options handle"),
-    OTEXT("SODA collection cursor handle"),
-    OTEXT("SODA document cursor handle"),
+    OCI_TEXT("Error handle"),
+    OCI_TEXT("Environment handle"),
+    OCI_TEXT("TypeInfo handle"),
+    OCI_TEXT("Connection handle"),
+    OCI_TEXT("Pool handle"),
+    OCI_TEXT("Transaction handle"),
+    OCI_TEXT("Statement handle"),
+    OCI_TEXT("Resultset handle"),
+    OCI_TEXT("Column handle"),
+    OCI_TEXT("Date handle"),
+    OCI_TEXT("Timestamp handle"),
+    OCI_TEXT("Interval handle"),
+    OCI_TEXT("Lob handle"),
+    OCI_TEXT("File handle"),
+    OCI_TEXT("Long handle"),
+    OCI_TEXT("Object handle"),
+    OCI_TEXT("Collection handle"),
+    OCI_TEXT("Collection iterator handle"),
+    OCI_TEXT("Collection element handle"),
+    OCI_TEXT("Number handle"),
+    OCI_TEXT("Hash Table handle"),
+    OCI_TEXT("Bind handle"),
+    OCI_TEXT("Ref handle"),
+    OCI_TEXT("Direct Path handle"),
+    OCI_TEXT("Subscription handle"),
+    OCI_TEXT("Event handle"),
+    OCI_TEXT("Array handle"),
+    OCI_TEXT("Message handle"),
+    OCI_TEXT("Enqueue handle"),
+    OCI_TEXT("Dequeue handle"),
+    OCI_TEXT("Agent handle"),
+    OCI_TEXT("XmlType handle"),
+    OCI_TEXT("Vector handle"),
+    OCI_TEXT("SODA database handle"),
+    OCI_TEXT("SODA collection handle"),
+    OCI_TEXT("SODA document handle"),
+    OCI_TEXT("SODA operation options handle"),
+    OCI_TEXT("SODA collection cursor handle"),
+    OCI_TEXT("SODA document cursor handle"),
 
-    OTEXT("Internal list handle"),
-    OTEXT("Internal list item handle"),
-    OTEXT("Internal array of bind handles"),
-    OTEXT("Internal define handle"),
-    OTEXT("Internal array of define handles"),
-    OTEXT("Internal hash entry handle"),
-    OTEXT("Internal array of hash entry handles"),
-    OTEXT("Internal hash value handle"),
-    OTEXT("Internal thread key handle"),
-    OTEXT("Internal Oracle date handle"),
-    OTEXT("Internal C time structure"),
-    OTEXT("Internal array of resultset handles"),
-    OTEXT("Internal array of PL/SQL sizes integers"),
-    OTEXT("Internal array of PL/SQL return codes integers"),
-    OTEXT("Internal server output handle"),
-    OTEXT("Internal array of indicator integers"),
-    OTEXT("Internal array of buffer length integers"),
-    OTEXT("Internal array of data buffers"),
-    OTEXT("Internal Long handle data buffer"),
-    OTEXT("Internal trace info structure"),
-    OTEXT("Internal array of direct path columns"),
-    OTEXT("Internal array of batch error objects"),
-    OTEXT("Internal statement array"),
-    OTEXT("JSON handle"),
-    OTEXT("JSON node handle"),
-    OTEXT("Sharding key handle")
+    OCI_TEXT("Internal list handle"),
+    OCI_TEXT("Internal list item handle"),
+    OCI_TEXT("Internal array of bind handles"),
+    OCI_TEXT("Internal define handle"),
+    OCI_TEXT("Internal array of define handles"),
+    OCI_TEXT("Internal hash entry handle"),
+    OCI_TEXT("Internal array of hash entry handles"),
+    OCI_TEXT("Internal hash value handle"),
+    OCI_TEXT("Internal thread key handle"),
+    OCI_TEXT("Internal Oracle date handle"),
+    OCI_TEXT("Internal C time structure"),
+    OCI_TEXT("Internal array of resultset handles"),
+    OCI_TEXT("Internal array of PL/SQL sizes integers"),
+    OCI_TEXT("Internal array of PL/SQL return codes integers"),
+    OCI_TEXT("Internal server output handle"),
+    OCI_TEXT("Internal array of indicator integers"),
+    OCI_TEXT("Internal array of buffer length integers"),
+    OCI_TEXT("Internal array of data buffers"),
+    OCI_TEXT("Internal Long handle data buffer"),
+    OCI_TEXT("Internal trace info structure"),
+    OCI_TEXT("Internal array of direct path columns"),
+    OCI_TEXT("Internal array of batch error objects"),
+    OCI_TEXT("Internal statement array"),
+    OCI_TEXT("JSON handle"),
+    OCI_TEXT("JSON node handle"),
+    OCI_TEXT("Sharding key handle")
 };
 
 #if defined(OCI_CHARSET_WIDE) && !defined(_MSC_VER)
 
-static const otext * ErrorMessages[OCI_ERR_COUNT] =
+static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
 {
-    OTEXT("No error"),
-    OTEXT("OCILIB has not been initialized"),
-    OTEXT("Cannot load OCI shared library (%ls)"),
-    OTEXT("Cannot load OCI symbols from shared library"),
-    OTEXT("OCILIB has not been initialized in multi threaded mode"),
-    OTEXT("Memory allocation failure (type %ls, size : %zu)"),
-    OTEXT("Feature not available (%ls) "),
-    OTEXT("A null %ls has been provided"),
-    OTEXT("Oracle data type (sql code %d) not supported for this operation "),
-    OTEXT("Unknown identifier %c while parsing SQL"),
-    OTEXT("Unknown argument %d while retrieving data"),
-    OTEXT("Index %d out of bounds"),
-    OTEXT("Found %d non freed %ls"),
-    OTEXT("Maximum number of binds (%d) already reached"),
-    OTEXT("Object attribute '%ls' not found"),
-    OTEXT("The integer parameter value must be at least %d"),
-    OTEXT("Elements are not compatible"),
-    OTEXT("The statement must be %ls to perform this operation"),
-    OTEXT("The statement is not scrollable"),
-    OTEXT("Name or position '%ls' already binded to the statement"),
-    OTEXT("Invalid new size for bind arrays (initial %d, current %d, new %d)"),
-    OTEXT("Column '%ls' not find in table '%ls'"),
-    OTEXT("Unable to perform this operation on a %ls direct path process"),
-    OTEXT("Cannot create OCI environment"),
-    OTEXT("Name or position '%ls' previously binded with different data type"),
-    OTEXT("Object '%ls' type does not match the requested object type"),
-    OTEXT("Item '%ls' (type %d)  not found"),
-    OTEXT("Argument '%ls' : Invalid value %d"),
-    OTEXT("Binding '%ls': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
-    OTEXT("Found %d non freed allocated bytes"),
-    OTEXT("Mutex failure")
+    OCI_TEXT("No error"),
+    OCI_TEXT("OCILIB has not been initialized"),
+    OCI_TEXT("Cannot load OCI shared library (%ls)"),
+    OCI_TEXT("Cannot load OCI symbols from shared library"),
+    OCI_TEXT("OCILIB has not been initialized in multi threaded mode"),
+    OCI_TEXT("Memory allocation failure (type %ls, size : %zu)"),
+    OCI_TEXT("Feature not available (%ls) "),
+    OCI_TEXT("A null %ls has been provided"),
+    OCI_TEXT("Oracle data type (sql code %d) not supported for this operation "),
+    OCI_TEXT("Unknown identifier %c while parsing SQL"),
+    OCI_TEXT("Unknown argument %d while retrieving data"),
+    OCI_TEXT("Index %d out of bounds"),
+    OCI_TEXT("Found %d non freed %ls"),
+    OCI_TEXT("Maximum number of binds (%d) already reached"),
+    OCI_TEXT("Object attribute '%ls' not found"),
+    OCI_TEXT("The integer parameter value must be at least %d"),
+    OCI_TEXT("Elements are not compatible"),
+    OCI_TEXT("The statement must be %ls to perform this operation"),
+    OCI_TEXT("The statement is not scrollable"),
+    OCI_TEXT("Name or position '%ls' already binded to the statement"),
+    OCI_TEXT("Invalid new size for bind arrays (initial %d, current %d, new %d)"),
+    OCI_TEXT("Column '%ls' not find in table '%ls'"),
+    OCI_TEXT("Unable to perform this operation on a %ls direct path process"),
+    OCI_TEXT("Cannot create OCI environment"),
+    OCI_TEXT("Name or position '%ls' previously binded with different data type"),
+    OCI_TEXT("Object '%ls' type does not match the requested object type"),
+    OCI_TEXT("Item '%ls' (type %d)  not found"),
+    OCI_TEXT("Argument '%ls' : Invalid value %d"),
+    OCI_TEXT("Binding '%ls': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
+    OCI_TEXT("Found %d non freed allocated bytes"),
+    OCI_TEXT("Mutex failure")
 };
 
 #else
 
-static const otext * ErrorMessages[OCI_ERR_COUNT] =
+static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
 {
-    OTEXT("No error"),
-    OTEXT("OCILIB has not been initialized"),
-    OTEXT("Cannot load OCI shared library (%s)"),
-    OTEXT("Cannot load OCI symbols from shared library"),
-    OTEXT("OCILIB has not been initialized in multi threaded mode"),
-    OTEXT("Memory allocation failure (type %s, size : %zu)"),
-    OTEXT("Feature not available (%s) "),
-    OTEXT("A null %s has been provided"),
-    OTEXT("Oracle data type (sql code %d) not supported for this operation "),
-    OTEXT("Unknown identifier %c while parsing SQL : "),
-    OTEXT("Unknown argument %d while retrieving data"),
-    OTEXT("Index %d out of bounds"),
-    OTEXT("Found %d non freed %s"),
-    OTEXT("Maximum number of binds (%d) already reached"),
-    OTEXT("Object attribute '%s' not found"),
-    OTEXT("The integer parameter value must be at least %d"),
-    OTEXT("Elements are not compatible"),
-    OTEXT("The statement must be %s to perform this operation"),
-    OTEXT("The statement is not scrollable"),
-    OTEXT("Name or position '%s' already binded to the statement"),
-    OTEXT("Invalid new size for bind arrays (initial %d, current %d, new %d)"),
-    OTEXT("Column '%s' not find in table '%s'"),
-    OTEXT("Unable to perform this operation on a %s direct path process"),
-    OTEXT("Cannot create OCI environment"),
-    OTEXT("Name or position '%s' previously binded with different datatype"),
-    OTEXT("Object '%s' type does not match the requested object type"),
-    OTEXT("Item '%s' (type %d)  not found"),
-    OTEXT("Argument '%s' : Invalid value %d"),
-    OTEXT("Binding '%s': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
-    OTEXT("Found %d non freed allocated bytes"),
-    OTEXT("Mutex failure")
+    OCI_TEXT("No error"),
+    OCI_TEXT("OCILIB has not been initialized"),
+    OCI_TEXT("Cannot load OCI shared library (%s)"),
+    OCI_TEXT("Cannot load OCI symbols from shared library"),
+    OCI_TEXT("OCILIB has not been initialized in multi threaded mode"),
+    OCI_TEXT("Memory allocation failure (type %s, size : %zu)"),
+    OCI_TEXT("Feature not available (%s) "),
+    OCI_TEXT("A null %s has been provided"),
+    OCI_TEXT("Oracle data type (sql code %d) not supported for this operation "),
+    OCI_TEXT("Unknown identifier %c while parsing SQL : "),
+    OCI_TEXT("Unknown argument %d while retrieving data"),
+    OCI_TEXT("Index %d out of bounds"),
+    OCI_TEXT("Found %d non freed %s"),
+    OCI_TEXT("Maximum number of binds (%d) already reached"),
+    OCI_TEXT("Object attribute '%s' not found"),
+    OCI_TEXT("The integer parameter value must be at least %d"),
+    OCI_TEXT("Elements are not compatible"),
+    OCI_TEXT("The statement must be %s to perform this operation"),
+    OCI_TEXT("The statement is not scrollable"),
+    OCI_TEXT("Name or position '%s' already binded to the statement"),
+    OCI_TEXT("Invalid new size for bind arrays (initial %d, current %d, new %d)"),
+    OCI_TEXT("Column '%s' not find in table '%s'"),
+    OCI_TEXT("Unable to perform this operation on a %s direct path process"),
+    OCI_TEXT("Cannot create OCI environment"),
+    OCI_TEXT("Name or position '%s' previously binded with different datatype"),
+    OCI_TEXT("Object '%s' type does not match the requested object type"),
+    OCI_TEXT("Item '%s' (type %d)  not found"),
+    OCI_TEXT("Argument '%s' : Invalid value %d"),
+    OCI_TEXT("Binding '%s': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
+    OCI_TEXT("Found %d non freed allocated bytes"),
+    OCI_TEXT("Mutex failure")
 };
 
 #endif
 
-static const otext * OracleFeatures[OCI_FEATURE_COUNT] =
+static const OCI_Char * OracleFeatures[OCI_FEATURE_COUNT] =
 {
-    OTEXT("Oracle 9.0 support for Unicode data"),
-    OTEXT("Oracle 9.0 Timestamps and Intervals"),
-    OTEXT("Oracle 9.2 Direct path date caching"),
-    OTEXT("Oracle 9.2 Statement caching"),
-    OTEXT("Oracle 10g R1 LOBs size extensions"),
-    OTEXT("Oracle 10g R2 Database change notification"),
-    OTEXT("Oracle 10g R2 remote database startup/shutdown"),
-    OTEXT("Oracle 10g R2 High Availability"),
-    OTEXT("Oracle 12c R1 PL/SQL extended support"),
-    OTEXT("Oracle 8.1 multihreading support"),
-    OTEXT("Oracle 23ai Vectors support"),
-    OTEXT("Oracle 18.1 SODA support"),
-    OTEXT("Oracle 21.1 JSON support"),
-    OTEXT("Oracle 19.4 client-side secure notification mode"),
-    OTEXT("Oracle 12c R2 sharding support"),
-    OTEXT("Oracle 23.7 sparse vectors support"),
-    OTEXT("Oracle 23ai SQL BOOLEAN support"),
-    OTEXT("Oracle 23.6 string-indexed collections support")
+    OCI_TEXT("Oracle 9.0 support for Unicode data"),
+    OCI_TEXT("Oracle 9.0 Timestamps and Intervals"),
+    OCI_TEXT("Oracle 9.2 Direct path date caching"),
+    OCI_TEXT("Oracle 9.2 Statement caching"),
+    OCI_TEXT("Oracle 10g R1 LOBs size extensions"),
+    OCI_TEXT("Oracle 10g R2 Database change notification"),
+    OCI_TEXT("Oracle 10g R2 remote database startup/shutdown"),
+    OCI_TEXT("Oracle 10g R2 High Availability"),
+    OCI_TEXT("Oracle 12c R1 PL/SQL extended support"),
+    OCI_TEXT("Oracle 8.1 multihreading support"),
+    OCI_TEXT("Oracle 23ai Vectors support"),
+    OCI_TEXT("Oracle 18.1 SODA support"),
+    OCI_TEXT("Oracle 21.1 JSON support"),
+    OCI_TEXT("Oracle 19.4 client-side secure notification mode"),
+    OCI_TEXT("Oracle 12c R2 sharding support"),
+    OCI_TEXT("Oracle 23.7 sparse vectors support"),
+    OCI_TEXT("Oracle 23ai SQL BOOLEAN support"),
+    OCI_TEXT("Oracle 23.6 string-indexed collections support")
 };
 
 typedef struct StatementState
 {
     OCI_Int32    state;
-    const otext *name;
+    const OCI_Char *name;
 } StatementState;
 
 static const StatementState StatementStates[OCI_STMT_STATES_COUNT] =
 {
-    { OCI_STMT_CLOSED,    OTEXT("closed")         },
-    { OCI_STMT_PARSED,    OTEXT("parsed")         },
-    { OCI_STMT_PREPARED,  OTEXT("prepared")       },
-    { OCI_STMT_DESCRIBED, OTEXT("described")      },
-    { OCI_STMT_EXECUTED,  OTEXT("executed")       }
+    { OCI_STMT_CLOSED,    OCI_TEXT("closed")         },
+    { OCI_STMT_PARSED,    OCI_TEXT("parsed")         },
+    { OCI_STMT_PREPARED,  OCI_TEXT("prepared")       },
+    { OCI_STMT_DESCRIBED, OCI_TEXT("described")      },
+    { OCI_STMT_EXECUTED,  OCI_TEXT("executed")       }
 };
 
-static const otext * DirPathStates[OCI_DPS_COUNT] =
+static const OCI_Char * DirPathStates[OCI_DPS_COUNT] =
 {
-    OTEXT("non prepared"),
-    OTEXT("prepared"),
-    OTEXT("converted"),
-    OTEXT("terminated")
+    OCI_TEXT("non prepared"),
+    OCI_TEXT("prepared"),
+    OCI_TEXT("converted"),
+    OCI_TEXT("terminated")
 };
 
-static const otext * HandleNames[OCI_HDLE_COUNT] =
+static const OCI_Char * HandleNames[OCI_HDLE_COUNT] =
 {
-    OTEXT("OCI handle"),
-    OTEXT("OCI descriptors"),
-    OTEXT("OCI Object handles")
+    OCI_TEXT("OCI handle"),
+    OCI_TEXT("OCI descriptors"),
+    OCI_TEXT("OCI Object handles")
 };
 
 #define EXCEPTION_IMPL(err_code, ...)                       \
@@ -240,7 +240,7 @@ static const otext * HandleNames[OCI_HDLE_COUNT] =
         OCI_Error *err = OcilibExceptionGetError(ctx->env); \
         if (err)                                            \
         {                                                   \
-            otext message[512];                             \
+            OCI_Char message[512];                             \
             OcilibStringFormat                              \
             (                                               \
     message, osizeof(message) - (OCI_Size)1,                \
@@ -270,12 +270,12 @@ static const otext * HandleNames[OCI_HDLE_COUNT] =
         OCI_Error *err = OcilibExceptionGetError(ctx->env); \
         if (err)                                            \
         {                                                   \
-            otext message[512];                             \
+            OCI_Char message[512];                             \
             OcilibStringFormat                              \
             (                                               \
     message,                                                \
     osizeof(message) - (OCI_Size)1,                         \
-    OTEXT("%s"),                                            \
+    OCI_TEXT("%s"),                                            \
     ErrorMessages[err_code]                                 \
             );                                              \
                                                             \
@@ -321,28 +321,28 @@ static void OcilibExceptionCallHandler
     {
         OCI_LogCategory log_cat = OCI_LOG_CAT_LIB;
         OCI_LogLevel    level   = OCI_LOG_ERROR;
-        const otext    *label   = OTEXT("OCILIB");
-        const otext    *type    = OTEXT("error");
+        const OCI_Char    *label   = OCI_TEXT("OCILIB");
+        const OCI_Char    *type    = OCI_TEXT("error");
 
         switch (err->category)
         {
             case OCI_ERR_CAT_OCI:
             {
                 log_cat = OCI_LOG_CAT_LIB;
-                label   = OTEXT("OCI");
+                label   = OCI_TEXT("OCI");
                 break;
             }
             case OCI_ERR_CAT_JZN:
             {
                 log_cat = OCI_LOG_CAT_LIB;
-                label   = OTEXT("JZN");
+                label   = OCI_TEXT("JZN");
                 break;
             }
             case OCI_ERR_CAT_LIB:
             default:
             {
                 log_cat = OCI_LOG_CAT_LIB;
-                label   = OTEXT("OCILIB");
+                label   = OCI_TEXT("OCILIB");
                 break;
             }
         }
@@ -350,16 +350,16 @@ static void OcilibExceptionCallHandler
         if (OCI_ERR_TYPE_WARNING == err->type)
         {
             level = OCI_LOG_WARN;
-            type  = OTEXT("warning");
+            type  = OCI_TEXT("warning");
         }
 
         OCILIB_LOG_WITH_ENV(err->env, log_cat, level,
                             __func__,
-                            OTEXT("%s: %s %s %d: %s"),
-                            err->location ? err->location : OTEXT(""),
+                            OCI_TEXT("%s: %s %s %d: %s"),
+                            err->location ? err->location : OCI_TEXT(""),
                             label, type,
                             (OCI_Int32) err->code,
-                            err->message ? err->message : OTEXT(""));
+                            err->message ? err->message : OCI_TEXT(""));
 
         err->active = TRUE;
 
@@ -387,7 +387,7 @@ void OcilibExceptionJson
     {
         sword jerr                    = jdoc->errcode_jznDomDoc;
         char *msg                     = NULL;
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
         if (jdoc->mthds_jznDomDoc && jdoc->mthds_jznDomDoc->jznDomGetError)
         {
@@ -402,7 +402,7 @@ void OcilibExceptionJson
         else
         {
             OcilibStringFormat(buffer, osizeof(buffer) - (OCI_Size)1,
-                               OTEXT("JSON DOM error [%d]"), (OCI_Int32)jerr);
+                               OCI_TEXT("JSON DOM error [%d]"), (OCI_Int32)jerr);
         }
 
         OcilibErrorSet(err, OCI_ERR_TYPE_ERROR, OCI_ERR_CAT_JZN, (OCI_ErrorCode)jerr,
@@ -424,8 +424,8 @@ void OcilibExceptionOCI
     if (err)
     {
         sb4               err_code                = 0;
-        otext             buffer[OCI_SIZE_BUFFER] = OTEXT("");
-        OCI_Int32         err_size                = (OCI_Int32)OCI_SIZE_BUFFER* (OCI_Int32)sizeof(otext);
+        OCI_Char             buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
+        OCI_Int32         err_size                = (OCI_Int32)OCI_SIZE_BUFFER* (OCI_Int32)sizeof(OCI_Char);
         const OCI_Boolean warning                 = OCI_SUCCESS_WITH_INFO == call_ret;
 
         dbtext * err_msg = (dbtext *) (buffer);
@@ -443,26 +443,26 @@ void OcilibExceptionOCI
             switch (call_ret)
             {
                 case OCI_SUCCESS:
-                    ostrcpy(buffer, OTEXT("Oracle Client error: OCI_SUCCESS"));
+                    ostrcpy(buffer, OCI_TEXT("Oracle Client error: OCI_SUCCESS"));
                     break;
                 case OCI_SUCCESS_WITH_INFO:
-                    ostrcpy(buffer, OTEXT("Oracle Client error: OCI_SUCCESS_WITH_INFO"));
+                    ostrcpy(buffer, OCI_TEXT("Oracle Client error: OCI_SUCCESS_WITH_INFO"));
                     break;
                 case OCI_ERROR:
-                    ostrcpy(buffer, OTEXT("Oracle Client error: OCI_ERROR"));
+                    ostrcpy(buffer, OCI_TEXT("Oracle Client error: OCI_ERROR"));
                     break;
                 case OCI_INVALID_HANDLE:
-                    ostrcpy(buffer, OTEXT("Oracle Client error: OCI_INVALID_HANDLE"));
+                    ostrcpy(buffer, OCI_TEXT("Oracle Client error: OCI_INVALID_HANDLE"));
                     break;
                 case OCI_NEED_DATA:
-                    ostrcpy(buffer, OTEXT("Oracle Client error: OCI_NEED_DATA"));
+                    ostrcpy(buffer, OCI_TEXT("Oracle Client error: OCI_NEED_DATA"));
                     break;
                 case OCI_STILL_EXECUTING:
-                    ostrcpy(buffer, OTEXT("Oracle Client error: OCI_STILL_EXECUTING"));
+                    ostrcpy(buffer, OCI_TEXT("Oracle Client error: OCI_STILL_EXECUTING"));
                     break;
                 default:
                     OcilibStringFormat(buffer, osizeof(buffer) - (OCI_Size)1,
-                                       OTEXT("Oracle Client error: OCI error code [%d]"), call_ret);
+                                       OCI_TEXT("Oracle Client error: OCI error code [%d]"), call_ret);
                     break;
             }
         }
@@ -616,7 +616,7 @@ void OcilibExceptionDatatypeNotSupported
 void OcilibExceptionParsingToken
 (
     OCI_Context* ctx,
-    otext        token
+    OCI_Char        token
 )
 {
     EXCEPTION_IMPL(OCI_ERR_PARSE_TOKEN, token);
@@ -694,7 +694,7 @@ void OcilibExceptionMaxBind
 void OcilibExceptionAttributeNotFound
 (
     OCI_Context* ctx,
-    const otext *attr
+    const OCI_Char *attr
 )
 {
     EXCEPTION_IMPL(OCI_ERR_ATTR_NOT_FOUND, attr);
@@ -768,7 +768,7 @@ void OcilibExceptionStatementNotScrollable
 void OcilibExceptionBindAlreadyUsed
 (
     OCI_Context * ctx,
-    const otext * bind
+    const OCI_Char * bind
 )
 {
     EXCEPTION_IMPL(OCI_ERR_BIND_ALREADY_USED, bind);
@@ -796,8 +796,8 @@ void OcilibExceptionBindArraySize
 void OcilibExceptionDirPathColNotFound
 (
     OCI_Context * ctx,
-    const otext * column,
-    const otext  *table
+    const OCI_Char * column,
+    const OCI_Char  *table
 )
 {
     EXCEPTION_IMPL(OCI_ERR_COLUMN_NOT_FOUND, column, table);
@@ -835,7 +835,7 @@ void OcilibExceptionOCIEnvironment
 void OcilibExceptionRebindBadDatatype
 (
     OCI_Context * ctx,
-    const otext * bind
+    const OCI_Char * bind
 )
 {
     EXCEPTION_IMPL(OCI_ERR_REBIND_BAD_DATATYPE, bind);
@@ -848,7 +848,7 @@ void OcilibExceptionRebindBadDatatype
 void OcilibExceptionTypeInfoWrongType
 (
     OCI_Context * ctx,
-    const otext * name
+    const OCI_Char * name
 )
 {
     EXCEPTION_IMPL(OCI_ERR_TYPEINFO_DATATYPE, name);
@@ -861,7 +861,7 @@ void OcilibExceptionTypeInfoWrongType
 void OcilibExceptionItemNotFound
 (
     OCI_Context   * ctx,
-    const otext    *name,
+    const OCI_Char    *name,
     OCI_PointerType type
 )
 {
@@ -875,7 +875,7 @@ void OcilibExceptionItemNotFound
 void OcilibExceptionArgInvalidValue
 (
     OCI_Context* ctx,
-    const otext *name,
+    const OCI_Char *name,
     OCI_UInt32   value
 )
 {
@@ -889,7 +889,7 @@ void OcilibExceptionArgInvalidValue
 void OcilibExceptionExternalBindingNotAllowed
 (
     OCI_Context* ctx,
-    const otext *bind
+    const OCI_Char *bind
 )
 {
     EXCEPTION_IMPL(OCI_ERR_BIND_EXTERNAL_NOT_ALLOWED, bind);

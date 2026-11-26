@@ -11,17 +11,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto agent = OCI_AgentCreate(conn, OTEXT("TestAgent_Name"), OTEXT("TestAgent_Address"));
+        const auto agent = OCI_AgentCreate(conn, OCI_TEXT("TestAgent_Name"), OCI_TEXT("TestAgent_Address"));
         ASSERT_NE(nullptr, agent);
 
-        ASSERT_EQ(String(OTEXT("TestAgent_Name")), String(OCI_AgentGetName(agent)));
-        ASSERT_EQ(String(OTEXT("TestAgent_Address")), String(OCI_AgentGetAddress(agent)));
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_Name")), String(OCI_AgentGetName(agent)));
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_Address")), String(OCI_AgentGetAddress(agent)));
 
-        ASSERT_TRUE(OCI_AgentSetName(agent, OTEXT("TestAgent_NewName")));
-        ASSERT_TRUE(OCI_AgentSetAddress(agent, OTEXT("TestAgent_NewAddress")));
+        ASSERT_TRUE(OCI_AgentSetName(agent, OCI_TEXT("TestAgent_NewName")));
+        ASSERT_TRUE(OCI_AgentSetAddress(agent, OCI_TEXT("TestAgent_NewAddress")));
 
-        ASSERT_EQ(String(OTEXT("TestAgent_NewName")), String(OCI_AgentGetName(agent)));
-        ASSERT_EQ(String(OTEXT("TestAgent_NewAddress")), String(OCI_AgentGetAddress(agent)));
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_NewName")), String(OCI_AgentGetName(agent)));
+        ASSERT_EQ(String(OCI_TEXT("TestAgent_NewAddress")), String(OCI_AgentGetAddress(agent)));
 
         ASSERT_TRUE(OCI_AgentFree(agent));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -38,12 +38,12 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestAgentNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "AgentCreate", [] { return nullptr == OCI_AgentCreate(nullptr, OTEXT("x"), OTEXT("x")); } },
+            { "AgentCreate", [] { return nullptr == OCI_AgentCreate(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
             { "AgentFree", [] { return !OCI_AgentFree(nullptr); } },
             { "AgentGetAddress", [] { return nullptr == OCI_AgentGetAddress(nullptr); } },
             { "AgentGetName", [] { return nullptr == OCI_AgentGetName(nullptr); } },
-            { "AgentSetAddress", [] { return !OCI_AgentSetAddress(nullptr, OTEXT("x")); } },
-            { "AgentSetName", [] { return !OCI_AgentSetName(nullptr, OTEXT("x")); } },
+            { "AgentSetAddress", [] { return !OCI_AgentSetAddress(nullptr, OCI_TEXT("x")); } },
+            { "AgentSetName", [] { return !OCI_AgentSetName(nullptr, OCI_TEXT("x")); } },
         }));
 
 }

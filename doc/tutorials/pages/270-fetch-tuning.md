@@ -24,7 +24,7 @@ executing:
 ```c
 OCI_Statement *st = OCI_StatementCreate(cn);
 OCI_StatementSetFetchSize(st, 500);                 /* rows per round-trip */
-OCI_StatementExecute(st, OTEXT("select * from employees"));
+OCI_StatementExecute(st, OCI_TEXT("select * from employees"));
 ```
 
 ```cpp

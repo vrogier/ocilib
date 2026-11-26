@@ -17,16 +17,16 @@ level: beginner
 :::sample
 ```c
 OCI_Statement *st = OCI_StatementCreate(cn);
-OCI_StatementPrepare(st, OTEXT("insert into employees(empno, ename, deptno) "
+OCI_StatementPrepare(st, OCI_TEXT("insert into employees(empno, ename, deptno) "
                       "values(:n, :e, :d)"));
 
 int   empno;
-otext ename[31];
+OCI_Char ename[31];
 int   deptno = 20;
 
-OCI_StatementBindInt32   (st, OTEXT(":n"), &empno);
-OCI_StatementBindString(st, OTEXT(":e"), ename, sizeof(ename) - 1);
-OCI_StatementBindInt32   (st, OTEXT(":d"), &deptno);
+OCI_StatementBindInt32   (st, OCI_TEXT(":n"), &empno);
+OCI_StatementBindString(st, OCI_TEXT(":e"), ename, sizeof(ename) - 1);
+OCI_StatementBindInt32   (st, OCI_TEXT(":d"), &deptno);
 
 static const char *names[] = {"ADAMS", "BAKER", "COSTA", NULL};
 for (int i = 1000, j = 0; names[j]; i++, j++)

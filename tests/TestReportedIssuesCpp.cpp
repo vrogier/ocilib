@@ -18,7 +18,7 @@ namespace TestCppApi
             return {};
         }
 
-        otext* buffer = new (std::nothrow) otext[value.size() + 1];
+        OCI_Char* buffer = new (std::nothrow) OCI_Char[value.size() + 1];
         if (buffer)
         {
             const char* ptr = value.data();
@@ -78,7 +78,7 @@ namespace TestCppApi
 
     TEST(ReportedIssuesCpp, Issue309_NoDataFoundPlsqlWithError)
     {
-        ExecDML(OTEXT("create table TestTableIssue309_1(code number, name varchar2(50))"));
+        ExecDML(OCI_TEXT("create table TestTableIssue309_1(code number, name varchar2(50))"));
 
         OCI_Int32 errCode{};
 
@@ -90,7 +90,7 @@ namespace TestCppApi
             Statement stmt(con);
 
             const String cmd =
-                OTEXT
+                OCI_TEXT
                 (
                     R"(
             declare
@@ -112,20 +112,20 @@ namespace TestCppApi
 
         
 
-        ExecDML(OTEXT("drop table TestTableIssue309_1"));
+        ExecDML(OCI_TEXT("drop table TestTableIssue309_1"));
     }
 
     TEST(ReportedIssuesCpp, Issue309_NoDataFoundSqlCallingPlsqlWithoutError)
     {
-        ExecDML(OTEXT("create table TestTableIssue309_2(code number)"));
-        ExecDML(OTEXT(
+        ExecDML(OCI_TEXT("create table TestTableIssue309_2(code number)"));
+        ExecDML(OCI_TEXT(
             R"(
             CREATE OR REPLACE PACKAGE TestPackageIssue309 IS
                 FUNCTION ReturnNumber return number;
             END;
             )"
         ));
-        ExecDML(OTEXT(
+        ExecDML(OCI_TEXT(
             R"(
             CREATE OR REPLACE PACKAGE BODY TestPackageIssue309 IS
                 FUNCTION ReturnNumber return number
@@ -149,7 +149,7 @@ namespace TestCppApi
             Connection con(env, DBS, USR, PWD);
             Statement stmt(con);
 
-            stmt.Execute(OTEXT("select TestPackageIssue309.ReturnNumber() from dual"));
+            stmt.Execute(OCI_TEXT("select TestPackageIssue309.ReturnNumber() from dual"));
             auto resultset = stmt.GetResultset();
             while (resultset.Next())
             {
@@ -168,13 +168,13 @@ namespace TestCppApi
 
         
 
-        ExecDML(OTEXT("drop package TestPackageIssue309"));
-        ExecDML(OTEXT("drop table TestTableIssue309_2"));
+        ExecDML(OCI_TEXT("drop package TestPackageIssue309"));
+        ExecDML(OCI_TEXT("drop table TestTableIssue309_2"));
     }
 
     TEST(ReportedIssuesCpp, Issue309_NoDataFoundSqlWithoutError)
     {
-        ExecDML(OTEXT("create table TestTableIssue309_3(code number, name varchar2(50))"));
+        ExecDML(OCI_TEXT("create table TestTableIssue309_3(code number, name varchar2(50))"));
 
         auto exceptionOccured{ false };
         auto counter{ 0 };
@@ -185,7 +185,7 @@ namespace TestCppApi
             Connection con(env, DBS, USR, PWD);
             Statement stmt(con);
 
-            stmt.Execute(OTEXT(" select code, name from TestTableIssue309_3"));
+            stmt.Execute(OCI_TEXT(" select code, name from TestTableIssue309_3"));
             auto resultset = stmt.GetResultset();
             while (resultset.Next())
             {
@@ -202,7 +202,7 @@ namespace TestCppApi
 
         
 
-        ExecDML(OTEXT("drop table TestTableIssue309_3"));
+        ExecDML(OCI_TEXT("drop table TestTableIssue309_3"));
     }
 
     TEST(ReportedIssuesCpp, Issue314_PrepareWithNumericBind_ExecutesWithoutException)
@@ -218,8 +218,8 @@ namespace TestCppApi
 
             OCI_Int32 value = 2;
 
-            stmt.Prepare(OTEXT("select * from dual where 1 > :value"));
-            stmt.Bind( OTEXT(":value"), value, BindInfo::In);
+            stmt.Prepare(OCI_TEXT("select * from dual where 1 > :value"));
+            stmt.Bind( OCI_TEXT(":value"), value, BindInfo::In);
             auto bind = stmt.GetBind(0);
             bind.SetCharsetForm(CharsetFormValues::CharsetFormNational);
             stmt.ExecutePrepared();
@@ -257,10 +257,10 @@ namespace TestCppApi
         Statement st(con);
 
         st.SetFetchMode(Statement::FetchScrollable);
-        st.Prepare(OTEXT("select count(*) from dual connect by level<=:lvl"));
+        st.Prepare(OCI_TEXT("select count(*) from dual connect by level<=:lvl"));
 
         OCI_Int32 i = 10;
-        st.Bind( OTEXT(":lvl"), i, BindInfo::In);
+        st.Bind( OCI_TEXT(":lvl"), i, BindInfo::In);
         st.ExecutePrepared();
 
         auto s1 = st.GetSqlIdentifier();
@@ -278,7 +278,7 @@ namespace TestCppApi
 
     TEST(ReportedIssuesCpp, Issue331_FetchXmlColumnsInScrollableMode_ReturnsXml)
     {
-        auto expectedString = ToUpper(String(OTEXT("<element name=\"name\" type=\"str\"></element>")));
+        auto expectedString = ToUpper(String(OCI_TEXT("<element name=\"name\" type=\"str\"></element>")));
         Environment& env = GetEnvironmentCpp();
         env.EnableWarnings(true);
 
@@ -286,13 +286,13 @@ namespace TestCppApi
         Statement st(con);
 
         st.SetFetchMode(Statement::FetchScrollable);
-        st.Execute(OTEXT("SELECT XMLELEMENT(\"element\",xmlattributes(('name') as name, (to_char(dbms_random.value(1,11))) as \"type\")) as xml1, XMLELEMENT(\"element\",xmlattributes(('name') as name, (to_char(dbms_random.value(12,16))) as \"type\")) as xml2 from dual connect by level < 3"));
+        st.Execute(OCI_TEXT("SELECT XMLELEMENT(\"element\",xmlattributes(('name') as name, (to_char(dbms_random.value(1,11))) as \"type\")) as xml1, XMLELEMENT(\"element\",xmlattributes(('name') as name, (to_char(dbms_random.value(12,16))) as \"type\")) as xml2 from dual connect by level < 3"));
 
         auto rs = st.GetResultset();
 
         auto col = rs.GetColumn(0);
-        ASSERT_EQ(String(OTEXT("XMLTYPE")), col.GetSQLType());
-        ASSERT_EQ(String(OTEXT("XMLTYPE")), col.GetFullSQLType());
+        ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), col.GetSQLType());
+        ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), col.GetFullSQLType());
         ASSERT_EQ(DataTypeValues::TypeXmlType, col.GetType());
 
         
@@ -396,7 +396,7 @@ namespace TestCppApi
 
     TEST(ReportedIssuesCpp, Issue377_BatchInsertNumber18_InsertsExpectedCount)
     {
-        ExecDML(OTEXT("create table TestIssue377(value number(18))"));
+        ExecDML(OCI_TEXT("create table TestIssue377(value number(18))"));
 
         String errMessage;
         OCI_Int32 errCode{};
@@ -414,14 +414,14 @@ namespace TestCppApi
                 values.push_back(1234567890000 + i);
             }
 
-            String sql = OTEXT("begin insert into TestIssue377(value) values (:0); end;");
+            String sql = OCI_TEXT("begin insert into TestIssue377(value) values (:0); end;");
             Statement stmt(conn);
             stmt.Prepare(sql);
             stmt.SetBindArraySize(static_cast<OCI_UInt32>(values.size()));
-            stmt.Bind( OTEXT(":0"), values, BindInfo::In);
+            stmt.Bind( OCI_TEXT(":0"), values, BindInfo::In);
             stmt.ExecutePrepared();
 
-            stmt.Execute(OTEXT("select value from TestIssue377"));
+            stmt.Execute(OCI_TEXT("select value from TestIssue377"));
             auto rs = stmt.GetResultset();
             while (rs++)
             {
@@ -441,29 +441,29 @@ namespace TestCppApi
 
         
 
-        ExecDML(OTEXT("drop table TestIssue377"));
+        ExecDML(OCI_TEXT("drop table TestIssue377"));
     }
 
     TEST(ReportedIssuesCpp, Issue379_Collection)
     {
-        ExecDML(OTEXT("create or replace type Issue379Type is table of varchar2(255)"));
+        ExecDML(OCI_TEXT("create or replace type Issue379Type is table of varchar2(255)"));
 
         Environment& env = GetEnvironmentCpp();
 
         auto pool = Pool(env, DBS, USR, PWD, Pool::ConnectionPool, 0, 1);
         auto conn = pool.GetConnection();
-        auto type = TypeInfo(conn, OTEXT("Issue379Type"), ocilib::TypeInfo::Type);
+        auto type = TypeInfo(conn, OCI_TEXT("Issue379Type"), ocilib::TypeInfo::Type);
         auto coll = Collection<String>(type);
         
         ASSERT_EQ(0, coll.GetSize());
 
-        coll.Append(OTEXT("Value1"));
+        coll.Append(OCI_TEXT("Value1"));
 
         ASSERT_EQ(1, coll.GetSize());
 
         
     
-        ExecDML(OTEXT("drop type Issue379Type"));
+        ExecDML(OCI_TEXT("drop type Issue379Type"));
     }
 
     TEST(ReportedIssuesCpp, Issue379_Lob)
@@ -530,13 +530,13 @@ namespace TestCppApi
         auto conn = Connection(env, DBS, USR, PWD);
         auto stmt = Statement(conn);
 
-        stmt.Prepare(OTEXT("SELECT 1 FROM dual WHERE 1 = :abc and 2 = :def and 3 = :def"));
+        stmt.Prepare(OCI_TEXT("SELECT 1 FROM dual WHERE 1 = :abc and 2 = :def and 3 = :def"));
 
         auto bindInfo = stmt.GetParseBindNames();
 
         ASSERT_EQ(2, bindInfo.size());
-        ASSERT_EQ(String(OTEXT("ABC")), bindInfo[0]);
-        ASSERT_EQ(String(OTEXT("DEF")), bindInfo[1]);
+        ASSERT_EQ(String(OCI_TEXT("ABC")), bindInfo[0]);
+        ASSERT_EQ(String(OCI_TEXT("DEF")), bindInfo[1]);
 
         
     }
@@ -549,27 +549,27 @@ namespace TestCppApi
         auto stmt = Statement(conn);
 
         stmt.SetBindMode(Statement::BindByPosition);
-        stmt.Prepare(OTEXT("SELECT 1 FROM dual WHERE 1 = :abc and 2 = :def and 3 = :def"));
+        stmt.Prepare(OCI_TEXT("SELECT 1 FROM dual WHERE 1 = :abc and 2 = :def and 3 = :def"));
 
         auto bindInfo = stmt.GetParseBindNames();
 
         ASSERT_EQ(3, bindInfo.size());
-        ASSERT_EQ(String(OTEXT("ABC")), bindInfo[0]);
-        ASSERT_EQ(String(OTEXT("DEF")), bindInfo[1]);
-        ASSERT_EQ(String(OTEXT("DEF")), bindInfo[2]);
+        ASSERT_EQ(String(OCI_TEXT("ABC")), bindInfo[0]);
+        ASSERT_EQ(String(OCI_TEXT("DEF")), bindInfo[1]);
+        ASSERT_EQ(String(OCI_TEXT("DEF")), bindInfo[2]);
 
         
     }
 
     TEST(ReportedIssuesCpp, Issue382_ConnectWithExpiredPassword_ReportsGraceWarning)
     {
-        ExecDML(OTEXT("drop user UserIssue382"));
-        ExecDML(OTEXT("drop profile ProfileIssue382"));
+        ExecDML(OCI_TEXT("drop user UserIssue382"));
+        ExecDML(OCI_TEXT("drop profile ProfileIssue382"));
 
-        ExecDML(OTEXT("create profile ProfileIssue382 limit password_life_time 0.00001158 password_grace_time 1"));
-        ExecDML(OTEXT("create user UserIssue382 identified by UserIssue382"));
-        ExecDML(OTEXT("grant create session to UserIssue382"));
-        ExecDML(OTEXT("alter user UserIssue382 profile ProfileIssue382"));
+        ExecDML(OCI_TEXT("create profile ProfileIssue382 limit password_life_time 0.00001158 password_grace_time 1"));
+        ExecDML(OCI_TEXT("create user UserIssue382 identified by UserIssue382"));
+        ExecDML(OCI_TEXT("grant create session to UserIssue382"));
+        ExecDML(OCI_TEXT("alter user UserIssue382 profile ProfileIssue382"));
 
         Sleep(2000);
 
@@ -579,7 +579,7 @@ namespace TestCppApi
         try
         {
             Environment& env = GetEnvironmentCpp();
-            Connection conn(env, DBS, OTEXT("UserIssue382"), OTEXT("UserIssue382"));
+            Connection conn(env, DBS, OCI_TEXT("UserIssue382"), OCI_TEXT("UserIssue382"));
         }
         catch (const Exception& ex)
         {
@@ -594,7 +594,7 @@ namespace TestCppApi
         {
             Environment& env = GetEnvironmentCpp();
             env.EnableWarnings(true);
-            Connection conn(env, DBS, OTEXT("UserIssue382"), OTEXT("UserIssue382"));
+            Connection conn(env, DBS, OCI_TEXT("UserIssue382"), OCI_TEXT("UserIssue382"));
         }
         catch (const Exception& ex)
         {
@@ -610,13 +610,13 @@ namespace TestCppApi
 
         
 
-        ExecDML(OTEXT("drop user UserIssue382"));
-        ExecDML(OTEXT("drop profile ProfileIssue382"));
+        ExecDML(OCI_TEXT("drop user UserIssue382"));
+        ExecDML(OCI_TEXT("drop profile ProfileIssue382"));
     }
 
     TEST(ReportedIssuesCpp, Issue387_SetPayloadOnRawMessage_StoresRawBytes)
     { 
-        const auto msgTypeName = OTEXT("SYS.RAW");
+        const auto msgTypeName = OCI_TEXT("SYS.RAW");
         
         Environment& env = GetEnvironmentCpp();
 

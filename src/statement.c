@@ -340,7 +340,7 @@ static OCI_Boolean OcilibStatementGetParseBinds
         stmt->parse_binds = (OCI_ParseBinds*)OcilibMemoryAlloc(stmt->con->env,OCI_IPC_VOID, sizeof(OCI_ParseBinds), 1, TRUE);
         CHECK_NULL(stmt->parse_binds);
 
-        stmt->parse_binds->names = (otext**)OcilibMemoryAlloc(stmt->con->env,OCI_IPC_VOID, sizeof(otext*), count, TRUE);
+        stmt->parse_binds->names = (OCI_Char**)OcilibMemoryAlloc(stmt->con->env,OCI_IPC_VOID, sizeof(OCI_Char*), count, TRUE);
         CHECK_NULL(stmt->parse_binds->names);
 
         sb4 found = 0;
@@ -381,7 +381,7 @@ static OCI_Boolean OcilibStatementGetParseBinds
         {
             if (stmt->bind_mode == OCI_BIND_BY_POS || 0 == dupl[i])
             {
-                otext *name = OcilibStringDuplicateFromDBString
+                OCI_Char *name = OcilibStringDuplicateFromDBString
                               (
                                   stmt->con->env,
                                   (const dbtext*)bvnp[i],
@@ -967,8 +967,8 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
             {
                 case OCI_ARG_TEXT:
                 {
-                    const otext *src = OcilibResultsetGetString(rs, i);
-                    otext       *dst = va_arg(args, otext *);
+                    const OCI_Char *src = OcilibResultsetGetString(rs, i);
+                    OCI_Char       *dst = va_arg(args, OCI_Char *);
 
                     if (dst)
                     {
@@ -1005,8 +1005,8 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
                 }
                 case OCI_ARG_TEXT_N:
                 {
-                    const otext     *src   = OcilibResultsetGetString(rs, i);
-                    otext           *dst   = va_arg(args, otext *);
+                    const OCI_Char     *src   = OcilibResultsetGetString(rs, i);
+                    OCI_Char           *dst   = va_arg(args, OCI_Char *);
                     const OCI_UInt32 count = va_arg(args, OCI_UInt32);
 
                     if (dst && count > 0)
@@ -1076,7 +1076,7 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
                 }
                 case OCI_ARG_RAW:
                 {
-                    OcilibResultsetGetRaw(rs, i, va_arg(args, otext *), col->bufsize);
+                    OcilibResultsetGetRaw(rs, i, va_arg(args, OCI_Char *), col->bufsize);
                     break;
                 }
                 case OCI_ARG_LOB:
@@ -1153,7 +1153,7 @@ OCI_Statement * OcilibStatementInitialize
     OCI_Statement  *stmt,
     OCIStmt        *handle,
     OCI_Boolean     is_desc,
-    const otext    *sql
+    const OCI_Char    *sql
 )
 {
     ENTER_FUNC
@@ -1405,7 +1405,7 @@ static OCI_Boolean OcilibStatementBatchErrorInit
             if (NULL != hndl)
             {
                 sb4       err_code = 0;
-                otext     buffer[512];
+                OCI_Char     buffer[512];
                 OCI_Int32 err_size = osizeof(buffer);
 
                 dbtext * err_msg = (dbtext *) (buffer);
@@ -1453,7 +1453,7 @@ static OCI_Boolean OcilibStatementBatchErrorInit
 OCI_Boolean OcilibStatementPrepareInternal
 (
     OCI_Statement *stmt,
-    const otext   *sql
+    const OCI_Char   *sql
 )
 {
     ENTER_FUNC
@@ -1475,7 +1475,7 @@ OCI_Boolean OcilibStatementPrepareInternal
 
     stmt->sql = OcilibStringDuplicate(stmt->con->env, sql);
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OTEXT("handle=[%p]sql=[%s]"), stmt, sql ? sql : OTEXT(""));
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("handle=[%p]sql=[%s]"), stmt, sql ? sql : OCI_TEXT(""));
 
     dbstr  = (dbtext *) (stmt->sql);
     dbsize = OcilibStringDBSize(stmt->sql);
@@ -1709,7 +1709,7 @@ OCI_Boolean OcilibStatementExecuteInternal
         THROW(OcilibExceptionOCI, stmt->con->err, ret);
     }
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OTEXT("handle=[%p] type=[%d]"), stmt, (OCI_Int32) stmt->type);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OCI_TEXT("handle=[%p] type=[%d]"), stmt, (OCI_Int32) stmt->type);
 
     SET_SUCCESS();
 
@@ -1917,7 +1917,7 @@ OCI_Boolean OcilibStatementReleaseResultsets
 OCI_Boolean OcilibStatementPrepare
 (
     OCI_Statement *stmt,
-    const otext   *sql
+    const OCI_Char   *sql
 )
 {
     ENTER_FUNC
@@ -1968,7 +1968,7 @@ OCI_Boolean OcilibStatementExecutePrepared
 OCI_Boolean OcilibStatementExecute
 (
     OCI_Statement *stmt,
-    const otext   *sql
+    const OCI_Char   *sql
 )
 {
     ENTER_FUNC
@@ -2019,7 +2019,7 @@ OCI_Resultset * OcilibStatementExecutePreparedAndGetResultset
 OCI_Resultset * OcilibStatementExecuteAndGetResultset
 (
     OCI_Statement *stmt,
-    const otext   *sql
+    const OCI_Char   *sql
 )
 {
     ENTER_FUNC
@@ -2045,7 +2045,7 @@ OCI_Resultset * OcilibStatementExecuteAndGetResultset
 OCI_Boolean OcilibStatementParse
 (
     OCI_Statement *stmt,
-    const otext   *sql
+    const OCI_Char   *sql
 )
 {
     ENTER_FUNC
@@ -2072,7 +2072,7 @@ OCI_Boolean OcilibStatementParse
 OCI_Boolean OcilibStatementDescribe
 (
     OCI_Statement *stmt,
-    const otext   *sql
+    const OCI_Char   *sql
 )
 {
     ENTER_FUNC
@@ -2103,7 +2103,7 @@ OCI_Boolean OcilibStatementDescribe
 OCI_Boolean OcilibStatementPrepareFormat
 (
     OCI_Statement *stmt,
-    const otext   *sql,
+    const OCI_Char   *sql,
     va_list        args
 )
 {
@@ -2113,7 +2113,7 @@ OCI_Boolean OcilibStatementPrepareFormat
         /* context */ OCI_IPC_STATEMENT, stmt
     );
 
-    otext* sql_fmt = NULL;
+    OCI_Char* sql_fmt = NULL;
 
     va_list first_pass_args;
     va_list second_pass_args;
@@ -2159,7 +2159,7 @@ OCI_Boolean OcilibStatementPrepareFormat
 OCI_Boolean OcilibStatementExecuteFormat
 (
     OCI_Statement *stmt,
-    const otext   *sql,
+    const OCI_Char   *sql,
     va_list        args
 )
 {
@@ -2172,7 +2172,7 @@ OCI_Boolean OcilibStatementExecuteFormat
     va_list first_pass_args;
     va_list second_pass_args;
 
-    otext* sql_fmt = NULL;
+    OCI_Char* sql_fmt = NULL;
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
     CHECK_PTR(OCI_IPC_STRING,    sql);
@@ -2216,7 +2216,7 @@ OCI_Boolean OcilibStatementExecuteFormat
 OCI_Boolean OcilibStatementParseFormat
 (
     OCI_Statement *stmt,
-    const otext   *sql,
+    const OCI_Char   *sql,
     va_list        args
 )
 {
@@ -2229,7 +2229,7 @@ OCI_Boolean OcilibStatementParseFormat
     va_list first_pass_args;
     va_list second_pass_args;
 
-    otext* sql_fmt = NULL;
+    OCI_Char* sql_fmt = NULL;
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
     CHECK_PTR(OCI_IPC_STRING,    sql);
@@ -2273,7 +2273,7 @@ OCI_Boolean OcilibStatementParseFormat
 OCI_Boolean OcilibStatementDescribeFormat
 (
     OCI_Statement *stmt,
-    const otext   *sql,
+    const OCI_Char   *sql,
     va_list        args
 )
 {
@@ -2286,7 +2286,7 @@ OCI_Boolean OcilibStatementDescribeFormat
     va_list first_pass_args;
     va_list second_pass_args;
 
-    otext* sql_fmt = NULL;
+    OCI_Char* sql_fmt = NULL;
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
     CHECK_PTR(OCI_IPC_STRING,    sql);
@@ -2426,7 +2426,7 @@ OCI_Boolean OcilibStatementIsRebindingAllowed
 OCI_Bind* OcilibStatementBindBoolean
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Boolean   *data
 )
 {
@@ -2460,7 +2460,7 @@ OCI_Bind* OcilibStatementBindBoolean
 OCI_Bind* OcilibStatementBindNumber
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Number    *data
 )
 {
@@ -2477,7 +2477,7 @@ OCI_Bind* OcilibStatementBindNumber
 OCI_Bind* OcilibStatementBindNumberArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Number   **data,
     OCI_UInt32     nbelem
 )
@@ -2495,7 +2495,7 @@ OCI_Bind* OcilibStatementBindNumberArray
 OCI_Bind* OcilibStatementBindInt16
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Int16     *data
 )
 {
@@ -2512,7 +2512,7 @@ OCI_Bind* OcilibStatementBindInt16
 OCI_Bind* OcilibStatementBindInt16Array
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Int16     *data,
     OCI_UInt32     nbelem
 )
@@ -2530,7 +2530,7 @@ OCI_Bind* OcilibStatementBindInt16Array
 OCI_Bind* OcilibStatementBindUInt16
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt16    *data
 )
 {
@@ -2547,7 +2547,7 @@ OCI_Bind* OcilibStatementBindUInt16
 OCI_Bind* OcilibStatementBindUInt16Array
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt16    *data,
     OCI_UInt32     nbelem
 )
@@ -2565,7 +2565,7 @@ OCI_Bind* OcilibStatementBindUInt16Array
 OCI_Bind* OcilibStatementBindInt32
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Int32     *data
 )
 {
@@ -2582,7 +2582,7 @@ OCI_Bind* OcilibStatementBindInt32
 OCI_Bind* OcilibStatementBindInt32Array
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Int32     *data,
     OCI_UInt32     nbelem
 )
@@ -2600,7 +2600,7 @@ OCI_Bind* OcilibStatementBindInt32Array
 OCI_Bind* OcilibStatementBindUInt32
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt32    *data
 )
 {
@@ -2617,7 +2617,7 @@ OCI_Bind* OcilibStatementBindUInt32
 OCI_Bind* OcilibStatementBindUInt32Array
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt32    *data,
     OCI_UInt32     nbelem
 )
@@ -2635,7 +2635,7 @@ OCI_Bind* OcilibStatementBindUInt32Array
 OCI_Bind* OcilibStatementBindInt64
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Int64     *data
 )
 {
@@ -2652,7 +2652,7 @@ OCI_Bind* OcilibStatementBindInt64
 OCI_Bind* OcilibStatementBindInt64Array
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Int64     *data,
     OCI_UInt32     nbelem
 )
@@ -2670,7 +2670,7 @@ OCI_Bind* OcilibStatementBindInt64Array
 OCI_Bind* OcilibStatementBindUInt64
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt64    *data
 )
 {
@@ -2687,7 +2687,7 @@ OCI_Bind* OcilibStatementBindUInt64
 OCI_Bind* OcilibStatementBindUInt64Array
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt64    *data,
     OCI_UInt32     nbelem
 )
@@ -2705,8 +2705,8 @@ OCI_Bind* OcilibStatementBindUInt64Array
 OCI_Bind* OcilibStatementBindString
 (
     OCI_Statement *stmt,
-    const otext   *name,
-    otext         *data,
+    const OCI_Char   *name,
+    OCI_Char         *data,
     OCI_UInt32     len
 )
 {
@@ -2750,8 +2750,8 @@ OCI_Bind* OcilibStatementBindString
 OCI_Bind* OcilibStatementBindStringArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
-    otext         *data,
+    const OCI_Char   *name,
+    OCI_Char         *data,
     OCI_UInt32     len,
     OCI_UInt32     nbelem
 )
@@ -2779,7 +2779,7 @@ OCI_Bind* OcilibStatementBindStringArray
 OCI_Bind* OcilibStatementBindRaw
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     void          *data,
     OCI_UInt32     len
 )
@@ -2813,7 +2813,7 @@ OCI_Bind* OcilibStatementBindRaw
 OCI_Bind* OcilibStatementBindRawArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     void          *data,
     OCI_UInt32     len,
     OCI_UInt32     nbelem
@@ -2840,7 +2840,7 @@ OCI_Bind* OcilibStatementBindRawArray
 OCI_Bind* OcilibStatementBindDouble
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Double    *data
 )
 {
@@ -2875,7 +2875,7 @@ OCI_Bind* OcilibStatementBindDouble
 OCI_Bind* OcilibStatementBindDoubleArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Double    *data,
     OCI_UInt32     nbelem
 )
@@ -2911,7 +2911,7 @@ OCI_Bind* OcilibStatementBindDoubleArray
 OCI_Bind* OcilibStatementBindFloat
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Float     *data
 )
 {
@@ -2946,7 +2946,7 @@ OCI_Bind* OcilibStatementBindFloat
 OCI_Bind* OcilibStatementBindFloatArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Float     *data,
     OCI_UInt32     nbelem
 )
@@ -2982,7 +2982,7 @@ OCI_Bind* OcilibStatementBindFloatArray
 OCI_Bind* OcilibStatementBindDate
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Date      *data
 )
 {
@@ -2999,7 +2999,7 @@ OCI_Bind* OcilibStatementBindDate
 OCI_Bind* OcilibStatementBindDateArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Date     **data,
     OCI_UInt32     nbelem
 )
@@ -3017,7 +3017,7 @@ OCI_Bind* OcilibStatementBindDateArray
 OCI_Bind* OcilibStatementBindTimestamp
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Timestamp *data
 )
 {
@@ -3048,7 +3048,7 @@ OCI_Bind* OcilibStatementBindTimestamp
 OCI_Bind* OcilibStatementBindTimestampArray
 (
     OCI_Statement    *stmt,
-    const otext      *name,
+    const OCI_Char      *name,
     OCI_Timestamp   **data,
     OCI_TimestampType type,
     OCI_UInt32        nbelem
@@ -3065,7 +3065,7 @@ OCI_Bind* OcilibStatementBindTimestampArray
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
 
-    CHECK_ENUM_VALUE(type, TimestampTypeValues, OTEXT("Timestamp type"));
+    CHECK_ENUM_VALUE(type, TimestampTypeValues, OCI_TEXT("Timestamp type"));
 
     BIND_DATA(sizeof(OCIDateTime *), OCI_CDT_TIMESTAMP,
               OcilibExternalSubTypeToSQLType(OCI_CDT_TIMESTAMP, type),
@@ -3089,7 +3089,7 @@ OCI_Bind* OcilibStatementBindTimestampArray
 OCI_Bind* OcilibStatementBindInterval
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Interval  *data
 )
 {
@@ -3124,7 +3124,7 @@ OCI_Bind* OcilibStatementBindInterval
 OCI_Bind* OcilibStatementBindIntervalArray
 (
     OCI_Statement   *stmt,
-    const otext     *name,
+    const OCI_Char     *name,
     OCI_Interval   **data,
     OCI_IntervalType type,
     OCI_UInt32       nbelem
@@ -3141,7 +3141,7 @@ OCI_Bind* OcilibStatementBindIntervalArray
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
 
-    CHECK_ENUM_VALUE(type, IntervalTypeValues, OTEXT("Interval type"));
+    CHECK_ENUM_VALUE(type, IntervalTypeValues, OCI_TEXT("Interval type"));
 
     BIND_DATA(sizeof(OCIInterval *), OCI_CDT_INTERVAL,
               OcilibExternalSubTypeToSQLType(OCI_CDT_INTERVAL, type),
@@ -3165,7 +3165,7 @@ OCI_Bind* OcilibStatementBindIntervalArray
 OCI_Bind* OcilibStatementBindObject
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Object    *data
 )
 {
@@ -3182,7 +3182,7 @@ OCI_Bind* OcilibStatementBindObject
 OCI_Bind* OcilibStatementBindObjectArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Object   **data,
     OCI_TypeInfo  *typinf,
     OCI_UInt32     nbelem
@@ -3209,7 +3209,7 @@ OCI_Bind* OcilibStatementBindObjectArray
 OCI_Bind* OcilibStatementBindVector
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Vector    *data
 )
 {
@@ -3243,7 +3243,7 @@ OCI_Bind* OcilibStatementBindVector
 OCI_Bind* OcilibStatementBindVectorArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Vector   **data,
     OCI_UInt32     nbelem
 )
@@ -3280,7 +3280,7 @@ OCI_Bind* OcilibStatementBindVectorArray
 OCI_Bind* OcilibStatementBindLob
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Lob       *data
 )
 {
@@ -3300,7 +3300,7 @@ OCI_Bind* OcilibStatementBindLob
 OCI_Bind* OcilibStatementBindJson
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Json      *data
 )
 {
@@ -3329,7 +3329,7 @@ OCI_Bind* OcilibStatementBindJson
 OCI_Bind* OcilibStatementBindJsonArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Json     **data,
     OCI_UInt32     nbelem
 )
@@ -3363,7 +3363,7 @@ OCI_Bind* OcilibStatementBindJsonArray
 OCI_Bind* OcilibStatementBindLobArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Lob      **data,
     OCI_LobType    type,
     OCI_UInt32     nbelem
@@ -3377,7 +3377,7 @@ OCI_Bind* OcilibStatementBindLobArray
 
     CHECK_BIND(stmt, name, data, OCI_IPC_LOB, FALSE);
 
-    CHECK_ENUM_VALUE(type, LobTypeValues, OTEXT("Lob type"));
+    CHECK_ENUM_VALUE(type, LobTypeValues, OCI_TEXT("Lob type"));
 
     BIND_DATA(sizeof(OCILobLocator*), OCI_CDT_LOB,
               OcilibExternalSubTypeToSQLType(OCI_CDT_LOB, type),
@@ -3393,7 +3393,7 @@ OCI_Bind* OcilibStatementBindLobArray
 OCI_Bind* OcilibStatementBindFile
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_File      *data
 )
 {
@@ -3413,7 +3413,7 @@ OCI_Bind* OcilibStatementBindFile
 OCI_Bind* OcilibStatementBindFileArray
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_File     **data,
     OCI_FileType   type,
     OCI_UInt32     nbelem
@@ -3426,7 +3426,7 @@ OCI_Bind* OcilibStatementBindFileArray
     );
 
     CHECK_BIND(stmt, name, data, OCI_IPC_LOB, OCI_IPC_FILE);
-    CHECK_ENUM_VALUE(type, FileTypeValues, OTEXT("File type"));
+    CHECK_ENUM_VALUE(type, FileTypeValues, OCI_TEXT("File type"));
 
     BIND_DATA(sizeof(OCILobLocator*), OCI_CDT_FILE,
               OcilibExternalSubTypeToSQLType(OCI_CDT_FILE, type),
@@ -3442,7 +3442,7 @@ OCI_Bind* OcilibStatementBindFileArray
 OCI_Bind* OcilibStatementBindReference
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Reference *data
 )
 {
@@ -3459,7 +3459,7 @@ OCI_Bind* OcilibStatementBindReference
 OCI_Bind* OcilibStatementBindReferenceArray
 (
     OCI_Statement  *stmt,
-    const otext    *name,
+    const OCI_Char    *name,
     OCI_Reference **data,
     OCI_TypeInfo   *typinf,
     OCI_UInt32      nbelem
@@ -3478,7 +3478,7 @@ OCI_Bind* OcilibStatementBindReferenceArray
 OCI_Bind* OcilibStatementBindCollection
 (
     OCI_Statement  *stmt,
-    const otext    *name,
+    const OCI_Char    *name,
     OCI_Collection *data
 )
 {
@@ -3501,7 +3501,7 @@ OCI_Bind* OcilibStatementBindCollection
 OCI_Bind* OcilibStatementBindCollectionArray
 (
     OCI_Statement   *stmt,
-    const otext     *name,
+    const OCI_Char     *name,
     OCI_Collection **data,
     OCI_TypeInfo    *typinf,
     OCI_UInt32       nbelem
@@ -3525,7 +3525,7 @@ OCI_Bind* OcilibStatementBindCollectionArray
 OCI_Bind* OcilibStatementBindCursor
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Statement *data
 )
 {
@@ -3549,7 +3549,7 @@ OCI_Bind* OcilibStatementBindCursor
 OCI_Bind* OcilibStatementBindLong
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_Long      *data,
     OCI_UInt32     size
 )
@@ -3570,7 +3570,7 @@ OCI_Bind* OcilibStatementBindLong
 OCI_Boolean OcilibStatementRegisterNumber
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_NUMBER, NULL, 0);
@@ -3583,7 +3583,7 @@ OCI_Boolean OcilibStatementRegisterNumber
 OCI_Boolean OcilibStatementRegisterInt16
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_INT16, NULL, 0);
@@ -3596,7 +3596,7 @@ OCI_Boolean OcilibStatementRegisterInt16
 OCI_Boolean OcilibStatementRegisterUInt16
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_UINT16, NULL, 0);
@@ -3609,7 +3609,7 @@ OCI_Boolean OcilibStatementRegisterUInt16
 OCI_Boolean OcilibStatementRegisterInt32
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_INT32, NULL, 0);
@@ -3622,7 +3622,7 @@ OCI_Boolean OcilibStatementRegisterInt32
 OCI_Boolean OcilibStatementRegisterUInt32
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_UINT32, NULL, 0);
@@ -3635,7 +3635,7 @@ OCI_Boolean OcilibStatementRegisterUInt32
 OCI_Boolean OcilibStatementRegisterInt64
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_INT64, NULL, 0);
@@ -3648,7 +3648,7 @@ OCI_Boolean OcilibStatementRegisterInt64
 OCI_Boolean OcilibStatementRegisterUInt64
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_UINT64, NULL, 0);
@@ -3661,7 +3661,7 @@ OCI_Boolean OcilibStatementRegisterUInt64
 OCI_Boolean OcilibStatementRegisterBoolean
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     ENTER_FUNC
@@ -3685,7 +3685,7 @@ OCI_Boolean OcilibStatementRegisterBoolean
 OCI_Boolean OcilibStatementRegisterString
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt32     len
 )
 {
@@ -3712,7 +3712,7 @@ OCI_Boolean OcilibStatementRegisterString
 OCI_Boolean OcilibStatementRegisterRaw
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_UInt32     len
 )
 {
@@ -3737,7 +3737,7 @@ OCI_Boolean OcilibStatementRegisterRaw
 OCI_Boolean OcilibStatementRegisterDouble
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_DOUBLE, NULL, 0);
@@ -3750,7 +3750,7 @@ OCI_Boolean OcilibStatementRegisterDouble
 OCI_Boolean OcilibStatementRegisterFloat
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     REGISTER_CALL(sizeof(OCINumber), OCI_CDT_NUMERIC, SQLT_VNU, OCI_NUM_FLOAT, NULL, 0);
@@ -3763,7 +3763,7 @@ OCI_Boolean OcilibStatementRegisterFloat
 OCI_Boolean OcilibStatementRegisterDate
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     ENTER_FUNC
@@ -3799,7 +3799,7 @@ OCI_Boolean OcilibStatementRegisterDate
 OCI_Boolean OcilibStatementRegisterTimestamp
 (
     OCI_Statement    *stmt,
-    const otext      *name,
+    const OCI_Char      *name,
     OCI_TimestampType type
 )
 {
@@ -3814,7 +3814,7 @@ OCI_Boolean OcilibStatementRegisterTimestamp
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
 
-    CHECK_ENUM_VALUE(type, TimestampTypeValues, OTEXT("Timestamp type"));
+    CHECK_ENUM_VALUE(type, TimestampTypeValues, OCI_TEXT("Timestamp type"));
 
     REGISTER_DATA(sizeof(OCIDateTime *), OCI_CDT_TIMESTAMP,
                   OcilibExternalSubTypeToSQLType(OCI_CDT_TIMESTAMP, type),
@@ -3832,7 +3832,7 @@ OCI_Boolean OcilibStatementRegisterTimestamp
 OCI_Boolean OcilibStatementRegisterInterval
 (
     OCI_Statement   *stmt,
-    const otext     *name,
+    const OCI_Char     *name,
     OCI_IntervalType type
 )
 {
@@ -3847,7 +3847,7 @@ OCI_Boolean OcilibStatementRegisterInterval
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
 
-    CHECK_ENUM_VALUE(type, IntervalTypeValues, OTEXT("Interval type"));
+    CHECK_ENUM_VALUE(type, IntervalTypeValues, OCI_TEXT("Interval type"));
 
     REGISTER_DATA(sizeof(OCIInterval *), OCI_CDT_INTERVAL,
                   OcilibExternalSubTypeToSQLType(OCI_CDT_INTERVAL, type),
@@ -3865,7 +3865,7 @@ OCI_Boolean OcilibStatementRegisterInterval
 OCI_Boolean OcilibStatementRegisterObject
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_TypeInfo  *typinf
 )
 {
@@ -3890,7 +3890,7 @@ OCI_Boolean OcilibStatementRegisterObject
 OCI_Boolean OcilibStatementRegisterLob
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_LobType    type
 )
 {
@@ -3901,7 +3901,7 @@ OCI_Boolean OcilibStatementRegisterLob
     );
 
     CHECK_REGISTER(stmt, name);
-    CHECK_ENUM_VALUE(type, LobTypeValues, OTEXT("Lob type"));
+    CHECK_ENUM_VALUE(type, LobTypeValues, OCI_TEXT("Lob type"));
 
     REGISTER_DATA(sizeof(OCILobLocator*), OCI_CDT_LOB,
                   OcilibExternalSubTypeToSQLType(OCI_CDT_LOB, type),
@@ -3917,7 +3917,7 @@ OCI_Boolean OcilibStatementRegisterLob
 OCI_Boolean OcilibStatementRegisterFile
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_FileType   type
 )
 {
@@ -3928,7 +3928,7 @@ OCI_Boolean OcilibStatementRegisterFile
     );
 
     CHECK_REGISTER(stmt, name);
-    CHECK_ENUM_VALUE(type, FileTypeValues, OTEXT("File type"));
+    CHECK_ENUM_VALUE(type, FileTypeValues, OCI_TEXT("File type"));
 
     REGISTER_DATA(sizeof(OCILobLocator*), OCI_CDT_FILE,
                   OcilibExternalSubTypeToSQLType(OCI_CDT_FILE, type),
@@ -3944,7 +3944,7 @@ OCI_Boolean OcilibStatementRegisterFile
 OCI_Boolean OcilibStatementRegisterReference
 (
     OCI_Statement *stmt,
-    const otext   *name,
+    const OCI_Char   *name,
     OCI_TypeInfo  *typinf
 )
 {
@@ -3969,7 +3969,7 @@ OCI_Boolean OcilibStatementRegisterReference
 OCI_Boolean OcilibStatementRegisterVector
 (
     OCI_Statement* stmt,
-    const otext  * name
+    const OCI_Char  * name
 )
 {
     ENTER_FUNC
@@ -3997,7 +3997,7 @@ OCI_Boolean OcilibStatementRegisterVector
 OCI_Boolean OcilibStatementRegisterJson
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     ENTER_FUNC
@@ -4054,7 +4054,7 @@ OCI_Boolean OcilibStatementSetFetchMode
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
     CHECK_SCROLLABLE_CURSOR_ENABLED(stmt->con);
-    CHECK_ENUM_VALUE(mode, FetchModeValues, OTEXT("Fetch mode"));
+    CHECK_ENUM_VALUE(mode, FetchModeValues, OCI_TEXT("Fetch mode"));
 
     old_exec_mode   = stmt->exec_mode;
     stmt->exec_mode = mode;
@@ -4109,7 +4109,7 @@ OCI_Boolean OcilibStatementSetBindMode
     (
         /* handle */ OCI_IPC_STATEMENT, stmt,
         /* member */ bind_mode, ub1,
-        /* value  */ mode, BindModeValues, OTEXT("Bind Mode")
+        /* value  */ mode, BindModeValues, OCI_TEXT("Bind Mode")
     );
 }
 
@@ -4144,7 +4144,7 @@ OCI_Boolean OcilibStatementSetBindAllocation
     (
         /* handle */ OCI_IPC_STATEMENT, stmt,
         /* member */ bind_alloc_mode, ub1,
-        /* value  */ mode, BindAllocationValues, OTEXT("Bind Allocation")
+        /* value  */ mode, BindAllocationValues, OCI_TEXT("Bind Allocation")
     );
 }
 
@@ -4376,7 +4376,7 @@ OCI_Boolean OcilibStatementSetLongMode
     (
         /* handle */ OCI_IPC_STATEMENT, stmt,
         /* member */ long_mode, ub1,
-        /* value  */ mode, LongModeValues, OTEXT("Long Mode")
+        /* value  */ mode, LongModeValues, OCI_TEXT("Long Mode")
     );
 }
 
@@ -4418,14 +4418,14 @@ OCI_Connection * OcilibStatementGetConnection
  * OcilibStatementGetSql
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibStatementGetSql
+const OCI_Char * OcilibStatementGetSql
 (
     OCI_Statement *stmt
 )
 {
     GET_PROP
     (
-        const otext*, NULL,
+        const OCI_Char*, NULL,
         OCI_IPC_STATEMENT, stmt,
         sql
     );
@@ -4435,14 +4435,14 @@ const otext * OcilibStatementGetSql
  * OcilibStatementGetSqlIdentifier
  * --------------------------------------------------------------------------------------------- */
 
-const otext* OcilibStatementGetSqlIdentifier
+const OCI_Char* OcilibStatementGetSqlIdentifier
 (
     OCI_Statement *stmt
 )
 {
     GET_PROP
     (
-        const otext*, NULL,
+        const OCI_Char*, NULL,
         OCI_IPC_STATEMENT, stmt,
         sql_id
     );
@@ -4544,7 +4544,7 @@ OCI_Bind * OcilibStatementGetBind
 OCI_Bind * OcilibStatementGetBindByName
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     ENTER_FUNC
@@ -4576,7 +4576,7 @@ OCI_Bind * OcilibStatementGetBindByName
 OCI_Int32 OcilibStatementGetBindIndex
 (
     OCI_Statement *stmt,
-    const otext   *name
+    const OCI_Char   *name
 )
 {
     ENTER_FUNC
@@ -4755,7 +4755,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStatementGetParseBindNames
 (
     OCI_Statement* stmt,
     OCI_UInt32   * count,
-    const otext*** names
+    const OCI_Char*** names
 )
 {
     ENTER_FUNC
@@ -4774,7 +4774,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStatementGetParseBindNames
     CHECK(OcilibStatementGetParseBinds(stmt));
 
     *count = stmt->parse_binds->count;
-    *names = (const otext**)stmt->parse_binds->names;
+    *names = (const OCI_Char**)stmt->parse_binds->names;
 
     SET_SUCCESS();
 
@@ -4785,14 +4785,14 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStatementGetParseBindNames
  * OcilibStatementGetSqlVerb
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibStatementGetSqlVerb
+const OCI_Char * OcilibStatementGetSqlVerb
 (
     OCI_Statement *stmt
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_STATEMENT, stmt
     );
 
@@ -4802,7 +4802,7 @@ const otext * OcilibStatementGetSqlVerb
 
     code = OcilibStatementGetSqlCommand(stmt);
 
-    const otext* verb = NULL;
+    const OCI_Char* verb = NULL;
 
     if (OCI_UNKNOWN != code)
     {

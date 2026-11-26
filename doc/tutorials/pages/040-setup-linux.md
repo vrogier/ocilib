@@ -102,7 +102,7 @@ export LD_LIBRARY_PATH=/usr/local/lib:/opt/oracle/instantclient_23_x
 - **`configure: OCI headers not found`** — `linkage` without SDK paths; switch to
   `runtime`.
 - **Charset mismatch** — on Windows, a `wide` lib + `char` code compiles but
-  strings garble; `otext`/`OTEXT()` keeps your source compatible with both.
+  strings garble; `OCI_Char`/`OCI_TEXT()` keeps your source compatible with both.
   Off Windows there is only the MBCS build, so this can't happen.
 
 ## Recap

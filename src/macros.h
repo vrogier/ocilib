@@ -215,13 +215,13 @@ ocilib_exit_label:                  \
         OCILIB_LOG_WITH_ENV(ocilib_call_context.env, (cat), (lvl), __func__, __VA_ARGS__)
 
 #define OCILIB_LOG_API_ENTRY() \
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OTEXT("ENTER"))
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER"))
 
 #define OCILIB_LOG_API_EXIT_VOID() \
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OTEXT("LEAVE"))
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE"))
 
 #define OCILIB_LOG_API_EXIT_FUNC() \
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OTEXT("LEAVE (ret=%p)"), (void *) (OCI_Size) (ocilib_call_retval))
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE (ret=%p)"), (void *) (OCI_Size) (ocilib_call_retval))
 
 #define FAILURE (ocilib_call_status == FALSE)
 
@@ -652,11 +652,11 @@ ocilib_exit_label:                  \
             CHECK_NULL(ocilib_call_context.env);                                 \
             CHECK_NULL(ocilib_call_context.env->api);                            \
             OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,        \
-                                OCI_LOG_TRACE, #func, OTEXT("ENTER"));           \
+                                OCI_LOG_TRACE, #func, OCI_TEXT("ENTER"));           \
             (ret) = ocilib_call_context.env->api->func(__VA_ARGS__);             \
             OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,        \
                                 OCI_LOG_TRACE, #func,                            \
-                                OTEXT("LEAVE (ret=%p)"), (void *)(size_t)(ret)); \
+                                OCI_TEXT("LEAVE (ret=%p)"), (void *)(size_t)(ret)); \
         }                                                                        \
         while (0)
 
@@ -808,7 +808,7 @@ ocilib_exit_label:                  \
             if (!ocilib_dispose_ok)                             \
             {                                                   \
                 OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,       \
-                           OTEXT("dispose failed for item %p"), \
+                           OCI_TEXT("dispose failed for item %p"), \
                            (void*) item);                       \
             }                                                   \
         }                                                       \

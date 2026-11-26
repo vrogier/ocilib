@@ -10,7 +10,7 @@ namespace TestCppApi
         Connection con(env, DBS, USR, PWD);
 
         Statement stmt(con);
-        stmt.Prepare(OTEXT("select * from non_existent_table_for_cpp_exception"));
+        stmt.Prepare(OCI_TEXT("select * from non_existent_table_for_cpp_exception"));
 
         try
         {
@@ -25,7 +25,7 @@ namespace TestCppApi
             ASSERT_FALSE(ex.GetStatement().IsNull());
             ASSERT_FALSE(ex.GetConnection().IsNull());
             ASSERT_EQ(-1, ex.GetRow());
-            ASSERT_TRUE(ex.GetMessage().find(OTEXT("ORA-00942")) != String::npos);
+            ASSERT_TRUE(ex.GetMessage().find(OCI_TEXT("ORA-00942")) != String::npos);
 
             Exception ex2 = ex;
             Exception ex3 = ex;

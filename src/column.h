@@ -23,7 +23,7 @@
 
 #include "types.h"
 
-OCI_SYM_LOCAL const otext* OcilibColumnGetVectorFormatString
+OCI_SYM_LOCAL const OCI_Char* OcilibColumnGetVectorFormatString
 (
     OCI_VectorFormat format
 );
@@ -54,7 +54,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibColumnMapInfo
     OCI_Statement *stmt
 );
 
-OCI_SYM_LOCAL const otext* OcilibColumnGetName
+OCI_SYM_LOCAL const OCI_Char* OcilibColumnGetName
 (
     OCI_Column* col
 );
@@ -124,7 +124,7 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibColumnGetDimension
     OCI_Column* col
 );
 
-OCI_SYM_LOCAL const otext* OcilibColumnGetSqlType
+OCI_SYM_LOCAL const OCI_Char* OcilibColumnGetSqlType
 (
     OCI_Column* col
 );
@@ -132,7 +132,7 @@ OCI_SYM_LOCAL const otext* OcilibColumnGetSqlType
 OCI_SYM_LOCAL OCI_UInt32 OcilibColumnGetFullSqlType
 (
     OCI_Column * col,
-    otext      * buffer,
+    OCI_Char      * buffer,
     OCI_UInt32   len
 );
 

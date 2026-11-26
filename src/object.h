@@ -71,73 +71,73 @@ OCI_SYM_LOCAL OCI_Boolean OcilibObjectAssign
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectGetBoolean
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Number * OcilibObjectGetNumber
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Int16 OcilibObjectGetInt16
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_UInt16 OcilibObjectGetUInt16
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Int32 OcilibObjectGetInt32
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibObjectGetUInt32
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Int64 OcilibObjectGetInt64
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_UInt64 OcilibObjectGetUInt64
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Double OcilibObjectGetDouble
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Float OcilibObjectGetFloat
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
-OCI_SYM_LOCAL const otext * OcilibObjectGetString
+OCI_SYM_LOCAL const OCI_Char * OcilibObjectGetString
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Int32 OcilibObjectGetRaw
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     void        *buffer,
     OCI_UInt32   len
 );
@@ -145,138 +145,138 @@ OCI_SYM_LOCAL OCI_Int32 OcilibObjectGetRaw
 OCI_SYM_LOCAL OCI_UInt32 OcilibObjectGetRawSize
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Date * OcilibObjectGetDate
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Timestamp * OcilibObjectGetTimestamp
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Interval * OcilibObjectGetInterval
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Collection * OcilibObjectGetColl
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Object * OcilibObjectGetObject
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Lob * OcilibObjectGetLob
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_File * OcilibObjectGetFile
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Reference * OcilibObjectGetReference
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetBoolean
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Boolean  value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetNumber
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Number  *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetInt16
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Int16    value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetUInt16
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_UInt16   value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetInt32
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Int32    value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetUInt32
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_UInt32   value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetInt64
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Int64    value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetUInt64
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_UInt64   value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetDouble
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Double   value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetFloat
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Float    value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetString
 (
     OCI_Object  *obj,
-    const otext *attr,
-    const otext *value
+    const OCI_Char *attr,
+    const OCI_Char *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetRaw
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     void       * value,
     OCI_UInt32   len
 );
@@ -284,69 +284,69 @@ OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetRaw
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetDate
 (
     OCI_Object * obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Date    *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetTimestamp
 (
     OCI_Object   * obj,
-    const otext   *attr,
+    const OCI_Char   *attr,
     OCI_Timestamp *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetInterval
 (
     OCI_Object   *obj,
-    const otext  *attr,
+    const OCI_Char  *attr,
     OCI_Interval *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetColl
 (
     OCI_Object     *obj,
-    const otext    *attr,
+    const OCI_Char    *attr,
     OCI_Collection *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetObject
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Object  *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetLob
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_Lob     *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetFile
 (
     OCI_Object  *obj,
-    const otext *attr,
+    const OCI_Char *attr,
     OCI_File    *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetReference
 (
     OCI_Object    *obj,
-    const otext   *attr,
+    const OCI_Char   *attr,
     OCI_Reference *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetNull
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectIsNull
 (
     OCI_Object  *obj,
-    const otext *attr
+    const OCI_Char *attr
 );
 
 OCI_SYM_LOCAL OCI_TypeInfo * OcilibObjectGetTypeInfo
@@ -376,7 +376,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibObjectToString
 (
     OCI_Object *obj,
     OCI_UInt32 *size,
-    otext      *str
+    OCI_Char      *str
 );
 
 #endif /* OCILIB_OBJECT_H_INCLUDED */

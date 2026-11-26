@@ -40,7 +40,7 @@
 <ul>
 <li>lay out a minimal C and C++ OCILIB application</li>
 <li>compile and link it with gcc, MSVC or CMake</li>
-<li>use <code>otext</code>/<code>OTEXT()</code> so your source works on MBCS <em>and</em> wide builds</li>
+<li>use <code>OCI_Char</code>/<code>OCI_TEXT()</code> so your source works on MBCS <em>and</em> wide builds</li>
 </ul>
 <h2 id="the-skeleton">The skeleton</h2>
 <p>Every program in these tutorials has the same shape:</p>
@@ -116,20 +116,20 @@ g++<span class="w">  </span>-std<span class="o">=</span>c++17<span class="w"> </
 <span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">app</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="o">${</span><span class="nv">OCILIB_LIB</span><span class="o">}</span><span class="p">)</span>
 </pre></div>
 </div></div>
-<h2 id="strings-the-ocilib-way-otext-and-otext">Strings the OCILIB way: <code>otext</code> and <code>OTEXT()</code></h2>
+<h2 id="strings-the-ocilib-way-oci_char-and-oci_text">Strings the OCILIB way: <code>OCI_Char</code> and <code>OCI_TEXT()</code></h2>
 <p>Because the same code must compile against MBCS (<code>char</code>) and wide (<code>wchar_t</code>)
 builds, OCILIB never uses plain string literals for API calls:</p>
 <ul>
-<li><strong><code>otext</code></strong> — the character type of the build (<code>char</code> or <code>unsigned short</code>)</li>
-<li><strong><code>OTEXT("…")</code></strong> — a literal of the right kind, everywhere the API takes a string</li>
+<li><strong><code>OCI_Char</code></strong> — the character type of the build (<code>char</code> or <code>unsigned short</code>)</li>
+<li><strong><code>OCI_TEXT("…")</code></strong> — a literal of the right kind, everywhere the API takes a string</li>
 <li><strong><code>ocilib::String</code></strong> — C++ string type (<code>std::string</code> or <code>std::wstring</code>)</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"select ename from employees"</span><span class="p">));</span><span class="w">   </span><span class="cm">/* portable */</span>
+<div class="highlight"><pre><span></span><code><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"select ename from employees"</span><span class="p">));</span><span class="w">   </span><span class="cm">/* portable */</span>
 <span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="s">"select ename from employees"</span><span class="p">);</span><span class="w">          </span><span class="cm">/* MBCS build only */</span>
 </code></pre></div>
 
 <p>Plain <code>const char*</code> literals happen to compile on MBCS builds, and C++ samples accept
-<code>const char*</code> too — but get in the <code>OTEXT()</code> habit early; it is free and portable.</p>
+<code>const char*</code> too — but get in the <code>OCI_TEXT()</code> habit early; it is free and portable.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li>Copy the C skeleton into <code>app.c</code>, compile, run — it should exit silently with code 0.</li>
@@ -150,7 +150,7 @@ builds, OCILIB never uses plain string literals for API calls:</p>
 <ul>
 <li>One include, one env object, try/catch (C++) or NULL check (C).</li>
 <li><code>pkg-config --cflags --libs ocilib</code> on Linux; <code>ocilib.lib</code>/<code>ocilibw.lib</code> on Windows.</li>
-<li><code>otext</code>/<code>OTEXT()</code>/<code>ocilib::String</code> keep your code charset-agnostic.</li>
+<li><code>OCI_Char</code>/<code>OCI_TEXT()</code>/<code>ocilib::String</code> keep your code charset-agnostic.</li>
 </ul>
 <p><strong>Next:</strong> make the environment actually <em>do</em> something — error handlers and env flags.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="charsets.html"><span class="pn-dir">← Previous</span>Charset builds</a><a class="pn-link pn-next" href="hello-ocilib.html"><span class="pn-dir">Next →</span>The environment</a></nav>

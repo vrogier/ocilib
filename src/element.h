@@ -97,7 +97,7 @@ OCI_SYM_LOCAL OCI_Float OcilibElementGetFloat
     OCI_Element* elem
 );
 
-OCI_SYM_LOCAL const otext* OcilibElementGetString
+OCI_SYM_LOCAL const OCI_Char* OcilibElementGetString
 (
     OCI_Element* elem
 );
@@ -217,7 +217,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibElementSetFloat
 OCI_SYM_LOCAL OCI_Boolean OcilibElementSetString
 (
     OCI_Element * elem,
-    const otext * value
+    const OCI_Char * value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibElementSetRaw

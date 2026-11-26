@@ -45,8 +45,8 @@ document for its root and walk from there:
 :::sample
 ```c
 OCI_JsonNode *root = OCI_JsonGetRoot(json);
-OCI_JsonNode *emp  = OCI_JsonNodeGetFieldByName(root, OTEXT("employee"));
-OCI_JsonNode *name = OCI_JsonNodeGetFieldByName(emp,  OTEXT("name"));
+OCI_JsonNode *emp  = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("employee"));
+OCI_JsonNode *name = OCI_JsonNodeGetFieldByName(emp,  OCI_TEXT("name"));
 
 printf("%s\n", OCI_JsonNodeGetString(name, NULL));
 OCI_JsonNodeFree(name);
@@ -81,13 +81,13 @@ std::cout << name.GetString() << "\n";            /* RAII — nothing to free   
 ```c
 /* object ops */
 OCI_JsonNodeGetFieldCount(node);
-OCI_JsonNodeGetFieldByName(node, OTEXT("key"));
+OCI_JsonNodeGetFieldByName(node, OCI_TEXT("key"));
 OCI_JsonNodeGetFieldByIndex(node, i);         /* 0-based */
 OCI_JsonNodeGetFieldName(node, i);
-OCI_JsonNodeHasField(node, OTEXT("key"));
-OCI_JsonNodeSetField(node, OTEXT("key"), value_node);
-OCI_JsonNodeRemoveField(node, OTEXT("key"));
-OCI_JsonNodeRenameField(node, OTEXT("old"), OTEXT("new"));
+OCI_JsonNodeHasField(node, OCI_TEXT("key"));
+OCI_JsonNodeSetField(node, OCI_TEXT("key"), value_node);
+OCI_JsonNodeRemoveField(node, OCI_TEXT("key"));
+OCI_JsonNodeRenameField(node, OCI_TEXT("old"), OCI_TEXT("new"));
 
 /* array ops */
 OCI_JsonNodeGetItemCount(node);
@@ -125,7 +125,7 @@ node.RemoveItems(start, count);                 /* range delete             */
 
 :::sample
 ```c
-OCI_JsonNode *s = OCI_JsonNodeCreateString(json, OTEXT("plsql"), 0);
+OCI_JsonNode *s = OCI_JsonNodeCreateString(json, OCI_TEXT("plsql"), 0);
 OCI_JsonNodeAppendItem(skills, s);
 OCI_JsonNodeFree(s);            /* appended a copy — free your ref */
 ```

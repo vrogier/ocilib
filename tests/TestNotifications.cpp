@@ -28,8 +28,8 @@ namespace TestCApi
         {
             Event
             {
-                OTEXT("sub-1"),
-                String(USR) + OTEXT(".TestTableSingleDDL1"),
+                OCI_TEXT("sub-1"),
+                String(USR) + OCI_TEXT(".TestTableSingleDDL1"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_ALTER
             }
@@ -43,15 +43,15 @@ namespace TestCApi
         {
             Event
             {
-                OTEXT("sub-2"),
-                String(USR) + OTEXT(".TestTableSingleDDL2"),
+                OCI_TEXT("sub-2"),
+                String(USR) + OCI_TEXT(".TestTableSingleDDL2"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_ALTER
             },
             Event
             {
-                OTEXT("sub-2"),
-                String(USR) + OTEXT(".TestTableSingleDDL2"),
+                OCI_TEXT("sub-2"),
+                String(USR) + OCI_TEXT(".TestTableSingleDDL2"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_ALTER
             }
@@ -65,15 +65,15 @@ namespace TestCApi
         {
             Event
             {
-                OTEXT("sub-3"),
-                String(USR) + OTEXT(".TestTableMultipleDDLTable1"),
+                OCI_TEXT("sub-3"),
+                String(USR) + OCI_TEXT(".TestTableMultipleDDLTable1"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_ALTER
             },
             Event
             {
-                OTEXT("sub-3"),
-                String(USR) + OTEXT(".TestTableMultipleDDLTable2"),
+                OCI_TEXT("sub-3"),
+                String(USR) + OCI_TEXT(".TestTableMultipleDDLTable2"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_ALTER
             }
@@ -87,36 +87,36 @@ namespace TestCApi
         {
             Event
             {
-                OTEXT("sub-4"),
-                String(USR) + OTEXT(".TestTableMultipleDML"),
+                OCI_TEXT("sub-4"),
+                String(USR) + OCI_TEXT(".TestTableMultipleDML"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_INSERT
             },
             Event
             {
-                OTEXT("sub-4"),
-                String(USR) + OTEXT(".TestTableMultipleDML"),
+                OCI_TEXT("sub-4"),
+                String(USR) + OCI_TEXT(".TestTableMultipleDML"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_INSERT
             },
             Event
             {
-                OTEXT("sub-4"),
-                String(USR) + OTEXT(".TestTableMultipleDML"),
+                OCI_TEXT("sub-4"),
+                String(USR) + OCI_TEXT(".TestTableMultipleDML"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_UPDATE
             },
             Event
             {
-                OTEXT("sub-4"),
-                String(USR) + OTEXT(".TestTableMultipleDML"),
+                OCI_TEXT("sub-4"),
+                String(USR) + OCI_TEXT(".TestTableMultipleDML"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_DELETE
             },
             Event
             {
-                OTEXT("sub-4"),
-                String(USR) + OTEXT(".TestTableMultipleDML"),
+                OCI_TEXT("sub-4"),
+                String(USR) + OCI_TEXT(".TestTableMultipleDML"),
                 OCI_ENT_OBJECT_CHANGED,
                 OCI_ONT_DELETE
             }
@@ -175,8 +175,8 @@ namespace TestCApi
 
     TEST(TestNotifications, AlterWatchedTableOnce_RaisesOneNotification)
     {
-        ExecDML(OTEXT("drop table TestTableSingleDDL1"));
-        ExecDML(OTEXT("create table TestTableSingleDDL1(code number)"));
+        ExecDML(OCI_TEXT("drop table TestTableSingleDDL1"));
+        ExecDML(OCI_TEXT("create table TestTableSingleDDL1(code number)"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -185,16 +185,16 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OTEXT("sub-1"), OCI_CNT_ALL, SingleDDL1EventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-1"), OCI_CNT_ALL, SingleDDL1EventEventHandler, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestTableSingleDDL1")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestTableSingleDDL1")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("alter table TestTableSingleDDL1 add price number")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("alter table TestTableSingleDDL1 add price number")));
 
         Sleep(1000);
 
@@ -204,13 +204,13 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestTableSingleDDL1"));
+        ExecDML(OCI_TEXT("drop table TestTableSingleDDL1"));
     }
 
     TEST(TestNotifications, AlterWatchedTableTwice_RaisesTwoNotifications)
     {
-        ExecDML(OTEXT("drop table TestTableSingleDDL2"));
-        ExecDML(OTEXT("create table TestTableSingleDDL2(code number)"));
+        ExecDML(OCI_TEXT("drop table TestTableSingleDDL2"));
+        ExecDML(OCI_TEXT("create table TestTableSingleDDL2(code number)"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -219,17 +219,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OTEXT("sub-2"), OCI_CNT_ALL, SingleDDL2EventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-2"), OCI_CNT_ALL, SingleDDL2EventEventHandler, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestTableSingleDDL2")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestTableSingleDDL2")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("alter table TestTableSingleDDL2 add price1 number")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("alter table TestTableSingleDDL2 add price2 number")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("alter table TestTableSingleDDL2 add price1 number")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("alter table TestTableSingleDDL2 add price2 number")));
 
         Sleep(1000);
 
@@ -239,15 +239,15 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestTableSingleDDL2"));
+        ExecDML(OCI_TEXT("drop table TestTableSingleDDL2"));
     }
 
     TEST(TestNotifications, AlterTwoWatchedTables_RaisesNotificationForEach)
     {
-        ExecDML(OTEXT("drop table TestTableMultipleDDLTable1"));
-        ExecDML(OTEXT("drop table TestTableMultipleDDLTable2"));
-        ExecDML(OTEXT("create table TestTableMultipleDDLTable1(code number)"));
-        ExecDML(OTEXT("create table TestTableMultipleDDLTable2(code number)"));
+        ExecDML(OCI_TEXT("drop table TestTableMultipleDDLTable1"));
+        ExecDML(OCI_TEXT("drop table TestTableMultipleDDLTable2"));
+        ExecDML(OCI_TEXT("create table TestTableMultipleDDLTable1(code number)"));
+        ExecDML(OCI_TEXT("create table TestTableMultipleDDLTable2(code number)"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -256,21 +256,21 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OTEXT("sub-3"), OCI_CNT_ALL, MultipleDDLEventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-3"), OCI_CNT_ALL, MultipleDDLEventEventHandler, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestTableMultipleDDLTable1")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestTableMultipleDDLTable1")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestTableMultipleDDLTable2")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestTableMultipleDDLTable2")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("alter table TestTableMultipleDDLTable1 add price number")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("alter table TestTableMultipleDDLTable2 add price number")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("alter table TestTableMultipleDDLTable1 add price number")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("alter table TestTableMultipleDDLTable2 add price number")));
 
         Sleep(1000);
 
@@ -280,14 +280,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestTableMultipleDDLTable1"));
-        ExecDML(OTEXT("drop table TestTableMultipleDDLTable2"));
+        ExecDML(OCI_TEXT("drop table TestTableMultipleDDLTable1"));
+        ExecDML(OCI_TEXT("drop table TestTableMultipleDDLTable2"));
     }
 
     TEST(TestNotifications, InsertUpdateDeleteOnWatchedTable_RaisesRowNotifications)
     {
-        ExecDML(OTEXT("drop table TestTableMultipleDML"));
-        ExecDML(OTEXT("create table TestTableMultipleDML(code number)"));
+        ExecDML(OCI_TEXT("drop table TestTableMultipleDML"));
+        ExecDML(OCI_TEXT("create table TestTableMultipleDML(code number)"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -296,22 +296,22 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OTEXT("sub-4"), OCI_CNT_ALL, MultipleDMLEventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-4"), OCI_CNT_ALL, MultipleDMLEventEventHandler, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("select * from TestTableMultipleDML")));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestTableMultipleDML")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("insert into TestTableMultipleDML(code) values (1)")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("insert into TestTableMultipleDML(code) values (2)")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("update TestTableMultipleDML set code = 3 where code = 2")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("update TestTableMultipleDML set code = 4 where code = 999999"))); // shall not trigger event
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("delete from TestTableMultipleDML where code = 1")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("delete from TestTableMultipleDML where code = 3")));
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("delete from TestTableMultipleDML where code = 77777"))); // shall not trigger event
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("insert into TestTableMultipleDML(code) values (1)")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("insert into TestTableMultipleDML(code) values (2)")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("update TestTableMultipleDML set code = 3 where code = 2")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("update TestTableMultipleDML set code = 4 where code = 999999"))); // shall not trigger event
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("delete from TestTableMultipleDML where code = 1")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("delete from TestTableMultipleDML where code = 3")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("delete from TestTableMultipleDML where code = 77777"))); // shall not trigger event
 
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
 
@@ -323,6 +323,6 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        ExecDML(OTEXT("drop table TestTableMultipleDML"));
+        ExecDML(OCI_TEXT("drop table TestTableMultipleDML"));
     }
 }

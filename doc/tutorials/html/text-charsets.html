@@ -48,27 +48,27 @@
 <code>NCHAR</code>/<code>NVARCHAR2</code>/<code>NCLOB</code>, always a Unicode variant). Columns carry a <em>charset
 form</em> flag saying which world they live in — that is the <code>OCI_CSF_*</code> value you
 can read off a column or force on a bind.</p>
-<p>On the client side OCILIB compiles in two flavors — MBCS (<code>ocilib</code>, <code>otext</code> =
-<code>char</code>) and wide (<code>ocilibw</code>, <code>otext</code> = wide) — and converts to/from the
-server's encoding for you. The <code>otext</code>/<code>OTEXT()</code> abstraction is what lets the
-same source build against both: your literal adapts to whichever <code>otext</code> is.
+<p>On the client side OCILIB compiles in two flavors — MBCS (<code>ocilib</code>, <code>OCI_Char</code> =
+<code>char</code>) and wide (<code>ocilibw</code>, <code>OCI_Char</code> = <code>wchar_t</code>) — and converts to/from the
+server's encoding for you. The <code>OCI_Char</code>/<code>OCI_TEXT()</code> abstraction is what lets the
+same source build against both: your literal adapts to whichever <code>OCI_Char</code> is.
 <code>OCI_EnvironmentGetCharset</code> reports which mode your build is running, and
 <code>OCI_EnvironmentSetFormat</code> shapes how the <em>string getters</em> render non-text
 columns (dates, timestamps, numbers) so <code>GetString</code> output can follow your
 locale rules instead of the session defaults.</p>
 <p>That is also where the classic bugs come from: <code>sizeof</code> on wide builds counts
-<em>bytes</em>, not characters; <code>strlen</code> does not exist for <code>otext</code>; and passing a raw
-<code>char*</code> literal where <code>otext*</code> is expected compiles silently on MBCS and breaks
+<em>bytes</em>, not characters; <code>strlen</code> does not exist for <code>OCI_Char</code>; and passing a raw
+<code>char*</code> literal where <code>OCI_Char*</code> is expected compiles silently on MBCS and breaks
 on wide builds. The sections below exist to make those mistakes impossible.</p>
-<h2 id="the-otext-contract">The <code>otext</code> contract</h2>
+<h2 id="the-oci_char-contract">The <code>OCI_Char</code> contract</h2>
 <p>OCILIB ships two string personalities — the full story of what each build
 does to OCI is on the <a href="charsets.html">charset builds page</a>:</p>
 <table>
 <thead>
 <tr>
 <th>Build</th>
-<th><code>otext</code></th>
-<th><code>OTEXT("x")</code></th>
+<th><code>OCI_Char</code></th>
+<th><code>OCI_TEXT("x")</code></th>
 <th><code>ocilib::String</code></th>
 </tr>
 </thead>
@@ -89,21 +89,21 @@ does to OCI is on the <a href="charsets.html">charset builds page</a>:</p>
 </table>
 <p>Rules for portable code:</p>
 <ul>
-<li>API parameters and returns are <code>otext*</code>/<code>const otext*</code> — never <code>char*</code> in headers.</li>
-<li>Wrap <strong>every</strong> literal in <code>OTEXT(…)</code>.</li>
-<li><code>sizeof(buf)</code> is bytes; <code>sizeof(buf)/sizeof(otext)</code> is characters — API length
+<li>API parameters and returns are <code>OCI_Char*</code>/<code>const OCI_Char*</code> — never <code>char*</code> in headers.</li>
+<li>Wrap <strong>every</strong> literal in <code>OCI_TEXT(…)</code>.</li>
+<li><code>sizeof(buf)</code> is bytes; <code>sizeof(buf)/sizeof(OCI_Char)</code> is characters — API length
   args are character counts.</li>
 <li>The environment reports its <em>runtime</em> charset flavor (page 140).</li>
 </ul>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">otext</span><span class="w"> </span><span class="n">name</span><span class="p">[</span><span class="mi">64</span><span class="p">];</span>
-<span class="n">OCI_ConnectionImmediate</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"select ename from employees where empno = 7839"</span><span class="p">),</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Char</span><span class="w"> </span><span class="n">name</span><span class="p">[</span><span class="mi">64</span><span class="p">];</span>
+<span class="n">OCI_ConnectionImmediate</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"select ename from employees where empno = 7839"</span><span class="p">),</span>
 <span class="w">              </span><span class="n">OCI_ARG_TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
 <span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"select ename from employees where empno = 7839"</span><span class="p">);</span>
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Next</span><span class="p">())</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w">   </span><span class="cm">/* String = otext-typed */</span>
+<span class="w">    </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w">   </span><span class="cm">/* String = OCI_Char-typed */</span>
 <span class="p">}</span>
 </pre></div>
 </div></div>
@@ -146,7 +146,7 @@ override on the connection:</p>
 </tr>
 </tbody>
 </table>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_EnvironmentSetFormat</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_FMT_DATE</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"YYYY-MM-DD"</span><span class="p">));</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_EnvironmentSetFormat</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_FMT_DATE</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"YYYY-MM-DD"</span><span class="p">));</span>
 <span class="cm">/* now string getters on a DATE column return ISO-style text */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">env</span><span class="p">.</span><span class="n">SetFormat</span><span class="p">(</span><span class="n">FormatType</span><span class="o">::</span><span class="n">FormatDate</span><span class="p">,</span><span class="w"> </span><span class="s">"YYYY-MM-DD"</span><span class="p">);</span>
@@ -154,18 +154,18 @@ override on the connection:</p>
 </div></div>
 <h2 id="in-c-string-and-stringview">In C++ — <code>String</code> and <code>StringView</code></h2>
 <ul>
-<li><code>ocilib::String</code> = <code>std::basic_string&lt;otext&gt;</code> — what every C++ API returns.</li>
-<li><code>ocilib::StringView</code> = <code>std::basic_string_view&lt;otext&gt;</code> — zero-copy view where the
+<li><code>ocilib::String</code> = <code>std::basic_string&lt;OCI_Char&gt;</code> — what every C++ API returns.</li>
+<li><code>ocilib::StringView</code> = <code>std::basic_string_view&lt;OCI_Char&gt;</code> — zero-copy view where the
   API offers it.</li>
 <li>Plain <code>const char*</code> literals work with C++ APIs <strong>on MBCS builds</strong>; write
-  <code>OTEXT(…)</code>/<code>String</code> when you want portability.</li>
+  <code>OCI_TEXT(…)</code>/<code>String</code> when you want portability.</li>
 </ul>
 <h2 id="scenario-charset-form-columns-ncharnvarchar2">Scenario — charset-form columns (NCHAR/NVARCHAR2)</h2>
 <p><code>NCHAR</code>/<code>NVARCHAR2</code>/<code>NCLOB</code> columns carry a <strong>charset form</strong> flag. The getter
-still returns <code>otext*</code> — OCILIB converts — but binds let you force the form:</p>
+still returns <code>OCI_Char*</code> — OCILIB converts — but binds let you force the form:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span>
-<span class="w">    </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"insert into labels(id, utf16_name) values(:i, :n)"</span><span class="p">));</span>
-<span class="n">OCI_Bind</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementBindString</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":n"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">otext</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">name</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into labels(id, utf16_name) values(:i, :n)"</span><span class="p">));</span>
+<span class="n">OCI_Bind</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementBindString</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":n"</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_Char</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">name</span><span class="p">,</span>
 <span class="w">                                    </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
 <span class="n">OCI_BindSetCharsetForm</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_CSF_NATIONAL</span><span class="p">);</span><span class="w">      </span><span class="cm">/* force NCHAR semantics */</span>
 </pre></div>
@@ -195,11 +195,11 @@ still returns <code>otext*</code> — OCILIB converts — but binds let you forc
 <h2 id="scenario-per-type-text-conversion">Scenario — per-type text conversion</h2>
 <p><code>SetFormat</code> reshapes how <strong>string getters</strong> render non-text columns — handy for
 exports and logs without touching SQL <code>TO_CHAR</code> calls:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_EnvironmentSetFormat</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_FMT_DATE</span><span class="p">,</span><span class="w">    </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"YYYY-MM-DD"</span><span class="p">));</span>
-<span class="n">OCI_EnvironmentSetFormat</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_FMT_NUMERIC</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"999G999G990D00"</span><span class="p">));</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_EnvironmentSetFormat</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_FMT_DATE</span><span class="p">,</span><span class="w">    </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"YYYY-MM-DD"</span><span class="p">));</span>
+<span class="n">OCI_EnvironmentSetFormat</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_FMT_NUMERIC</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"999G999G990D00"</span><span class="p">));</span>
 
 <span class="cm">/* any OCI_ResultsetGetString on a DATE/NUMBER column now uses these */</span>
-<span class="k">const</span><span class="w"> </span><span class="n">otext</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetString</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="k">const</span><span class="w"> </span><span class="n">OCI_Char</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetString</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">env</span><span class="p">.</span><span class="n">SetFormat</span><span class="p">(</span><span class="n">FormatType</span><span class="o">::</span><span class="n">FormatDate</span><span class="p">,</span><span class="w">    </span><span class="s">"YYYY-MM-DD"</span><span class="p">);</span>
 <span class="n">env</span><span class="p">.</span><span class="n">SetFormat</span><span class="p">(</span><span class="n">FormatType</span><span class="o">::</span><span class="n">FormatNumeric</span><span class="p">,</span><span class="w"> </span><span class="s">"999G999G990D00"</span><span class="p">);</span>
@@ -211,11 +211,11 @@ exports and logs without touching SQL <code>TO_CHAR</code> calls:</p>
 <p>When you work with text in OCILIB, the order of decisions is usually this:</p>
 <ol>
 <li><strong>Pick your build flavor first.</strong> MBCS (<code>ocilib</code>) vs wide (<code>ocilibw</code>)
-   decides what <code>otext</code> is — you cannot mix libraries, so this choice is made
+   decides what <code>OCI_Char</code> is — you cannot mix libraries, so this choice is made
    once, at link time.</li>
-<li><strong>Write every SQL literal and string through <code>OTEXT(...)</code></strong> (or <code>String</code> in
+<li><strong>Write every SQL literal and string through <code>OCI_TEXT(...)</code></strong> (or <code>String</code> in
    C++). That single habit is what makes the same source compile on both builds.</li>
-<li><strong>Fetch with the string getters</strong> — they convert to <code>otext</code> for you. Remember
+<li><strong>Fetch with the string getters</strong> — they convert to <code>OCI_Char</code> for you. Remember
    <code>GetString</code> converts <em>any</em> column, not just <code>VARCHAR2</code>: it is your universal
    "give me text" escape hatch.</li>
 <li><strong>Check the charset form when binding into NCHAR/NVARCHAR2.</strong> Grab the
@@ -230,20 +230,20 @@ you on wide builds; reach for <code>StringView</code> where the API offers it �
 zero-copy borrow of text the row still owns.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
-<li>Build the same source against <code>ocilib</code> (MBCS) and <code>ocilibw</code> (wide) — <code>OTEXT</code>
+<li>Build the same source against <code>ocilib</code> (MBCS) and <code>ocilibw</code> (wide) — <code>OCI_TEXT</code>
    is what makes it work.</li>
 <li>Set a custom date format and watch the string getters' output change.</li>
 <li>Check the environment's charset value on your build.</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Passing <code>char*</code> to <code>otext*</code> params</strong> — compiles on MBCS, explodes on wide builds.</li>
-<li><strong>Using <code>strlen</code> on <code>otext*</code></strong> — MBCS-only; keep to API-provided lengths.</li>
+<li><strong>Passing <code>char*</code> to <code>OCI_Char*</code> params</strong> — compiles on MBCS, explodes on wide builds.</li>
+<li><strong>Using <code>strlen</code> on <code>OCI_Char*</code></strong> — MBCS-only; keep to API-provided lengths.</li>
 <li><strong><code>sizeof</code> vs char count</strong> — on wide builds they differ by 2×.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
-<li><code>otext</code>/<code>OTEXT</code>/<code>ocilib::String</code> = write-once, run-on-any-build strings.</li>
+<li><code>OCI_Char</code>/<code>OCI_TEXT</code>/<code>ocilib::String</code> = write-once, run-on-any-build strings.</li>
 <li><code>SetFormat</code> controls OCILIB's date/number↔text conversions.</li>
 </ul>
 <p><strong>Next:</strong> the <code>OCI_Date</code> type in full.</p>

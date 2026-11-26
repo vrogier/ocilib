@@ -96,16 +96,16 @@ OCI_SYM_LOCAL OCI_Boolean OcilibFileExists
 OCI_SYM_LOCAL OCI_Boolean OcilibFileSetName
 (
     OCI_File    *file,
-    const otext *dir,
-    const otext *name
+    const OCI_Char *dir,
+    const OCI_Char *name
 );
 
-OCI_SYM_LOCAL const otext * OcilibFileGetDirectory
+OCI_SYM_LOCAL const OCI_Char * OcilibFileGetDirectory
 (
     OCI_File *file
 );
 
-OCI_SYM_LOCAL const otext * OcilibFileGetName
+OCI_SYM_LOCAL const OCI_Char * OcilibFileGetName
 (
     OCI_File *file
 );

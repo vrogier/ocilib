@@ -162,7 +162,7 @@ OCI_Boolean OcilibShardingKeyReset
 OCI_Boolean OcilibShardingKeyAddString
 (
     OCI_ShardingKey *skey,
-    const otext     *value
+    const OCI_Char     *value
 )
 {
     ENTER_FUNC
@@ -396,14 +396,14 @@ OCI_Boolean OcilibShardingKeyAddRaw
  * OcilibShardingKeyToText
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibShardingKeyToText
+const OCI_Char * OcilibShardingKeyToText
 (
     OCI_ShardingKey *skey
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_SHARDING_KEY, skey
     );
 
@@ -430,7 +430,7 @@ const otext * OcilibShardingKeyToText
     if (NULL != b64 && b64size > 0)
     {
         /* the base64 representation is a single byte oratext string,
-           it requires a conversion to otext in wide charset builds */
+           it requires a conversion to OCI_Char in wide charset builds */
 
         ALLOC_DATA(OCI_IPC_STRING, skey->str, (OCI_Size)b64size + 1);
         OcilibStringMbcsToNative((const char *)b64, skey->str, (OCI_Size)b64size);

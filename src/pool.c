@@ -130,9 +130,9 @@ OCI_Boolean OcilibPoolDispose
 OCI_Pool * OcilibPoolCreate
 (
     OCI_Environment *env,
-    const otext     *db,
-    const otext     *user,
-    const otext     *pwd,
+    const OCI_Char     *db,
+    const OCI_Char     *user,
+    const OCI_Char     *pwd,
     OCI_PoolType     type,
     OCI_SessionMode  mode,
     OCI_UInt32       min_con,
@@ -159,7 +159,7 @@ OCI_Pool * OcilibPoolCreate
     OCI_Pool* pool = NULL;
 
     CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
-    CHECK_ENUM_VALUE( type, PoolTypeValues, OTEXT("Pool Type"));
+    CHECK_ENUM_VALUE( type, PoolTypeValues, OCI_TEXT("Pool Type"));
     CHECK_MIN(max_con, 1);
 
     /* create pool object */
@@ -176,9 +176,9 @@ OCI_Pool * OcilibPoolCreate
     pool->max  = max_con;
     pool->incr = incr_con;
 
-    pool->db   = OcilibStringDuplicate(pool->env, db   ? db   : OTEXT(""));
-    pool->user = OcilibStringDuplicate(pool->env, user ? user : OTEXT(""));
-    pool->pwd  = OcilibStringDuplicate(pool->env, pwd  ? pwd  : OTEXT(""));
+    pool->db   = OcilibStringDuplicate(pool->env, db   ? db   : OCI_TEXT(""));
+    pool->user = OcilibStringDuplicate(pool->env, user ? user : OCI_TEXT(""));
+    pool->pwd  = OcilibStringDuplicate(pool->env, pwd  ? pwd  : OCI_TEXT(""));
 
 #if OCI_VERSION_COMPILE < OCI_9_2
 
@@ -222,13 +222,13 @@ OCI_Pool * OcilibPoolCreate
 
         if ((OCI_HTYPE_SPOOL == pool->kind) && (env->version_runtime >= OCI_11_1))
         {
-            otext driver_version[OCI_SIZE_FORMAT];
+            OCI_Char driver_version[OCI_SIZE_FORMAT];
 
             OcilibStringFormat
             (
                 driver_version,
                 osizeof(driver_version) - (OCI_Size)1,
-                OTEXT("%s : %d.%d.%d"),
+                OCI_TEXT("%s : %d.%d.%d"),
                 OCILIB_DRIVER_NAME,
                 OCILIB_MAJOR_VERSION,
                 OCILIB_MINOR_VERSION,
@@ -362,7 +362,7 @@ OCI_Pool * OcilibPoolCreate
         if (pool)
         {
             OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO,
-                       OTEXT("pool created (min=%u, max=%u, incr=%u)"),
+                       OCI_TEXT("pool created (min=%u, max=%u, incr=%u)"),
                        (OCI_UInt32) pool->min,
                        (OCI_UInt32) pool->max,
                        (OCI_UInt32) pool->incr);
@@ -394,7 +394,7 @@ OCI_Boolean OcilibPoolFree
 
     FREE(pool);
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OTEXT("pool freed"));
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("pool freed"));
 
     SET_SUCCESS();
 
@@ -409,7 +409,7 @@ OCI_Connection * OcilibPoolGetConnection
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
-    const otext     *tag,
+    const OCI_Char     *tag,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
 )
@@ -440,9 +440,9 @@ OCI_Connection * OcilibPoolGetConnection
 #endif
 
     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO,
-               OTEXT("connection acquired from pool: %s/%s"),
-               con->user ? con->user : OTEXT(""),
-               con->db ? con->db : OTEXT(""));
+               OCI_TEXT("connection acquired from pool: %s/%s"),
+               con->user ? con->user : OCI_TEXT(""),
+               con->db ? con->db : OCI_TEXT(""));
 
     SET_RETVAL(con);
 

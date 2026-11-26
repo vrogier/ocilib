@@ -37,8 +37,8 @@
   #include <pthread.h>
 #endif
 
-/* Native (otext) formatted output helpers. In MBCS builds otext is char,
-   in wide builds otext is wchar_t, so we map to the matching CRT functions. */
+/* Native (OCI_Char) formatted output helpers. In MBCS builds OCI_Char is char,
+   in wide builds OCI_Char is wchar_t, so we map to the matching CRT functions. */
 
 #ifdef OCI_CHARSET_MBCS
 #define OcilibLogSnprintf   snprintf
@@ -55,7 +55,7 @@
 #define OCILIB_LOG_LINE_SIZE    (OCILIB_LOG_BUFFER_SIZE + OCILIB_LOG_PREFIX_SIZE)
 #define OCILIB_LOG_UTF8_SIZE    (OCILIB_LOG_LINE_SIZE * 4)
 
-#define OCILIB_LOG_COUNT(array) ((OCI_Size) (sizeof(array) / sizeof(otext)) - 1)
+#define OCILIB_LOG_COUNT(array) ((OCI_Size) (sizeof(array) / sizeof(OCI_Char)) - 1)
 
 static OCI_Logger OcilibLogger;
 
@@ -211,7 +211,7 @@ static void OcilibLogGetTime
 
 static FILE * OcilibLogOpenFile
 (
-    const otext *path
+    const OCI_Char *path
 )
 {
 #if defined(OCI_CHARSET_MBCS)
@@ -220,7 +220,7 @@ static FILE * OcilibLogOpenFile
 
 #elif defined(_WINDOWS)
 
-    return _wfopen(path, OTEXT("a"));
+    return _wfopen(path, OCI_TEXT("a"));
 
 #else
 
@@ -455,19 +455,19 @@ void OcilibLogWrite
     OCI_LogCategory category,
     OCI_LogLevel    level,
     const char     *function,
-    const otext    *format,
+    const OCI_Char    *format,
     ...
 )
 {
     va_list args;
 
-    otext prefix[OCILIB_LOG_PREFIX_SIZE];
-    otext message[OCILIB_LOG_BUFFER_SIZE];
-    otext line[OCILIB_LOG_LINE_SIZE];
+    OCI_Char prefix[OCILIB_LOG_PREFIX_SIZE];
+    OCI_Char message[OCILIB_LOG_BUFFER_SIZE];
+    OCI_Char line[OCILIB_LOG_LINE_SIZE];
 
-    otext level_text[16];
-    otext cat_text[16];
-    otext func_text[256];
+    OCI_Char level_text[16];
+    OCI_Char cat_text[16];
+    OCI_Char func_text[256];
 
     OCI_Int32 year = 0, month = 0, day = 0;
     OCI_Int32 hour = 0, min = 0, sec = 0, msec = 0;
@@ -488,7 +488,7 @@ void OcilibLogWrite
     OcilibStringMbcsToNative(function ? function : "",            func_text,  OCILIB_LOG_COUNT(func_text));
 
     OcilibLogSnprintf(prefix, OCILIB_LOG_COUNT(prefix),
-                      OTEXT("%04d-%02d-%02d %02d:%02d:%02d.%03d [%s] [%s] [%llu] %s: "),
+                      OCI_TEXT("%04d-%02d-%02d %02d:%02d:%02d.%03d [%s] [%s] [%llu] %s: "),
                       year, month, day, hour, min, sec, msec,
                       level_text, cat_text,
                       OcilibLogGetThreadId(), func_text);
@@ -502,7 +502,7 @@ void OcilibLogWrite
         message[0] = 0;
     }
 
-    chars = OcilibLogSnprintf(line, OCILIB_LOG_COUNT(line), OTEXT("%s%s\n"), prefix, message);
+    chars = OcilibLogSnprintf(line, OCILIB_LOG_COUNT(line), OCI_TEXT("%s%s\n"), prefix, message);
 
     if (chars < 0)
     {

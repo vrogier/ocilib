@@ -32,7 +32,7 @@ return a value:
 
 :::sample
 ```c
-OCI_Bind *b = OCI_StatementGetBindByName(st, OTEXT(":new_sal"));
+OCI_Bind *b = OCI_StatementGetBindByName(st, OCI_TEXT(":new_sal"));
 OCI_BindSetDirection(b, OCI_BDM_OUT);
 /* …after Execute… */
 OCI_Double *out = OCI_BindGetData(b);        /* the returned value */

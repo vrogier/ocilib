@@ -48,17 +48,17 @@ namespace TestCppApi
         ASSERT_FALSE(conn.GetAutoCommit());
 
         Statement stmt(conn);
-        stmt.Execute(OTEXT("create table TestConnCpp (id int)"));
-        stmt.Execute(OTEXT("insert into TestConnCpp values (1)"));
+        stmt.Execute(OCI_TEXT("create table TestConnCpp (id int)"));
+        stmt.Execute(OCI_TEXT("insert into TestConnCpp values (1)"));
         conn.Rollback();
 
-        stmt.Execute(OTEXT("select count(*) from TestConnCpp"));
+        stmt.Execute(OCI_TEXT("select count(*) from TestConnCpp"));
         auto rs = stmt.GetResultset();
         ASSERT_TRUE(rs.Next());
         ASSERT_EQ(0, rs.Get<OCI_Int32>(0));
 
         conn.Commit();
-        stmt.Execute(OTEXT("drop table TestConnCpp"));
+        stmt.Execute(OCI_TEXT("drop table TestConnCpp"));
         conn.Commit();
 
         conn.SetAutoCommit(true);
@@ -73,22 +73,22 @@ namespace TestCppApi
         conn.EnableServerOutput(32000, 5, 255);
 
         Statement stmt(conn);
-        stmt.Execute(OTEXT("begin dbms_output.put_line('hello'); end;"));
+        stmt.Execute(OCI_TEXT("begin dbms_output.put_line('hello'); end;"));
 
         String line;
         ASSERT_TRUE(conn.GetServerOutput(line));
-        ASSERT_EQ(String(OTEXT("hello")), line);
+        ASSERT_EQ(String(OCI_TEXT("hello")), line);
 
-        stmt.Execute(OTEXT("begin dbms_output.put_line('world'); end;"));
+        stmt.Execute(OCI_TEXT("begin dbms_output.put_line('world'); end;"));
         static std::vector<String> lines;
         conn.GetServerOutput(lines);
         ASSERT_EQ(1u, lines.size());
-        ASSERT_EQ(String(OTEXT("world")), lines[0]);
+        ASSERT_EQ(String(OCI_TEXT("world")), lines[0]);
 
         conn.DisableServerOutput();
 
-        conn.SetTrace(Connection::TraceModule, OTEXT("TestModule"));
-        ASSERT_EQ(String(OTEXT("TestModule")), conn.GetTrace(Connection::TraceModule));
+        conn.SetTrace(Connection::TraceModule, OCI_TEXT("TestModule"));
+        ASSERT_EQ(String(OCI_TEXT("TestModule")), conn.GetTrace(Connection::TraceModule));
     }
 
     TEST(TestConnectionCpp, FormatAndSessionSettings_RoundTripValues)
@@ -96,8 +96,8 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         Connection conn(env, DBS, USR, PWD);
 
-        ASSERT_TRUE(env.SetFormat(FormatTypeValues::FormatDate, OTEXT("YYYY-MM-DD")));
-        ASSERT_EQ(String(OTEXT("YYYY-MM-DD")), env.GetFormat(FormatTypeValues::FormatDate));
+        ASSERT_TRUE(env.SetFormat(FormatTypeValues::FormatDate, OCI_TEXT("YYYY-MM-DD")));
+        ASSERT_EQ(String(OCI_TEXT("YYYY-MM-DD")), env.GetFormat(FormatTypeValues::FormatDate));
 
         conn.SetStatementCacheSize(42);
         ASSERT_EQ(42u, conn.GetStatementCacheSize());

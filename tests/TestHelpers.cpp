@@ -4,7 +4,7 @@ namespace TestCApi
 {
     TEST(TestHelpers, BindHelpersOnTimestampAndInterval_BindValues)
     {
-        ExecDML(OTEXT("create table TestHelpersTable (id int, ts timestamp, itv interval day to second)"));
+        ExecDML(OCI_TEXT("create table TestHelpersTable (id int, ts timestamp, itv interval day to second)"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -25,12 +25,12 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TimestampSysTimestamp(tmsp));
         ASSERT_TRUE(OCI_IntervalSetDaySecond(itv, 1, 2, 3, 4, 0));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into TestHelpersTable values (1, :1, :2)")));
-        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OTEXT(":1"), tmsp));
-        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OTEXT(":2"), itv));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestHelpersTable values (1, :1, :2)")));
+        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OCI_TEXT(":1"), tmsp));
+        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OCI_TEXT(":2"), itv));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select count(*) from TestHelpersTable")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select count(*) from TestHelpersTable")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -42,13 +42,13 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("drop table TestHelpersTable"));
+        ExecDML(OCI_TEXT("drop table TestHelpersTable"));
     }
 
     TEST(TestHelpers, FetchLongColumn_ReturnsData)
     {
-        ExecDML(OTEXT("create table TestHelpersLongTable (id int, content long)"));
-        ExecDML(OTEXT("insert into TestHelpersLongTable values (1, 'hello world')"));
+        ExecDML(OCI_TEXT("create table TestHelpersLongTable (id int, content long)"));
+        ExecDML(OCI_TEXT("insert into TestHelpersLongTable values (1, 'hello world')"));
 
         auto env = GetEnvironment(nullptr);
 
@@ -60,7 +60,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select content from TestHelpersLongTable where id = 1")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select content from TestHelpersLongTable where id = 1")));
 
         const auto rs = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rs);
@@ -73,6 +73,6 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ExecDML(OTEXT("drop table TestHelpersLongTable"));
+        ExecDML(OCI_TEXT("drop table TestHelpersLongTable"));
     }
 }

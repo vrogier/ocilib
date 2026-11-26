@@ -22,42 +22,42 @@ Oracle keeps two character sets per database: the **database charset** (used by
 form* flag saying which world they live in — that is the `OCI_CSF_*` value you
 can read off a column or force on a bind.
 
-On the client side OCILIB compiles in two flavors — MBCS (`ocilib`, `otext` =
-`char`) and wide (`ocilibw`, `otext` = wide) — and converts to/from the
-server's encoding for you. The `otext`/`OTEXT()` abstraction is what lets the
-same source build against both: your literal adapts to whichever `otext` is.
+On the client side OCILIB compiles in two flavors — MBCS (`ocilib`, `OCI_Char` =
+`char`) and wide (`ocilibw`, `OCI_Char` = `wchar_t`) — and converts to/from the
+server's encoding for you. The `OCI_Char`/`OCI_TEXT()` abstraction is what lets the
+same source build against both: your literal adapts to whichever `OCI_Char` is.
 `OCI_EnvironmentGetCharset` reports which mode your build is running, and
 `OCI_EnvironmentSetFormat` shapes how the *string getters* render non-text
 columns (dates, timestamps, numbers) so `GetString` output can follow your
 locale rules instead of the session defaults.
 
 That is also where the classic bugs come from: `sizeof` on wide builds counts
-*bytes*, not characters; `strlen` does not exist for `otext`; and passing a raw
-`char*` literal where `otext*` is expected compiles silently on MBCS and breaks
+*bytes*, not characters; `strlen` does not exist for `OCI_Char`; and passing a raw
+`char*` literal where `OCI_Char*` is expected compiles silently on MBCS and breaks
 on wide builds. The sections below exist to make those mistakes impossible.
 
-## The `otext` contract
+## The `OCI_Char` contract
 
 OCILIB ships two string personalities — the full story of what each build
 does to OCI is on the [charset builds page](charsets.html):
 
-| Build | `otext` | `OTEXT("x")` | `ocilib::String` |
+| Build | `OCI_Char` | `OCI_TEXT("x")` | `ocilib::String` |
 |-------|---------|--------------|------------------|
 | MBCS (`OCI_CHARSET_MBCS`) | `char` | `"x"` | `std::string` |
 | Wide (`OCI_CHARSET_WIDE`) | `wchar_t` | `L"x"` | `std::wstring` |
 
 Rules for portable code:
 
-- API parameters and returns are `otext*`/`const otext*` — never `char*` in headers.
-- Wrap **every** literal in `OTEXT(…)`.
-- `sizeof(buf)` is bytes; `sizeof(buf)/sizeof(otext)` is characters — API length
+- API parameters and returns are `OCI_Char*`/`const OCI_Char*` — never `char*` in headers.
+- Wrap **every** literal in `OCI_TEXT(…)`.
+- `sizeof(buf)` is bytes; `sizeof(buf)/sizeof(OCI_Char)` is characters — API length
   args are character counts.
 - The environment reports its *runtime* charset flavor (page 140).
 
 :::sample
 ```c
-otext name[64];
-OCI_ConnectionImmediate(cn, OTEXT("select ename from employees where empno = 7839"),
+OCI_Char name[64];
+OCI_ConnectionImmediate(cn, OCI_TEXT("select ename from employees where empno = 7839"),
               OCI_ARG_TEXT, name);
 ```
 
@@ -66,7 +66,7 @@ String name;
 st.Execute("select ename from employees where empno = 7839");
 if (st.GetResultset().Next())
 {
-    name = st.GetResultset().Get<String>(0);   /* String = otext-typed */
+    name = st.GetResultset().Get<String>(0);   /* String = OCI_Char-typed */
 }
 ```
 :::
@@ -86,7 +86,7 @@ override on the connection:
 
 :::sample
 ```c
-OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OTEXT("YYYY-MM-DD"));
+OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OCI_TEXT("YYYY-MM-DD"));
 /* now string getters on a DATE column return ISO-style text */
 ```
 
@@ -97,22 +97,22 @@ env.SetFormat(FormatType::FormatDate, "YYYY-MM-DD");
 
 ## In C++ — `String` and `StringView`
 
-- `ocilib::String` = `std::basic_string<otext>` — what every C++ API returns.
-- `ocilib::StringView` = `std::basic_string_view<otext>` — zero-copy view where the
+- `ocilib::String` = `std::basic_string<OCI_Char>` — what every C++ API returns.
+- `ocilib::StringView` = `std::basic_string_view<OCI_Char>` — zero-copy view where the
   API offers it.
 - Plain `const char*` literals work with C++ APIs **on MBCS builds**; write
-  `OTEXT(…)`/`String` when you want portability.
+  `OCI_TEXT(…)`/`String` when you want portability.
 
 ## Scenario — charset-form columns (NCHAR/NVARCHAR2)
 
 `NCHAR`/`NVARCHAR2`/`NCLOB` columns carry a **charset form** flag. The getter
-still returns `otext*` — OCILIB converts — but binds let you force the form:
+still returns `OCI_Char*` — OCILIB converts — but binds let you force the form:
 
 :::sample
 ```c
 OCI_StatementPrepare(st,
-    OTEXT("insert into labels(id, utf16_name) values(:i, :n)"));
-OCI_Bind *b = OCI_StatementBindString(st, OTEXT(":n"), (otext*) name,
+    OCI_TEXT("insert into labels(id, utf16_name) values(:i, :n)"));
+OCI_Bind *b = OCI_StatementBindString(st, OCI_TEXT(":n"), (OCI_Char*) name,
                                     (OCI_UInt32) 0);
 OCI_BindSetCharsetForm(b, OCI_CSF_NATIONAL);      /* force NCHAR semantics */
 ```
@@ -162,11 +162,11 @@ exports and logs without touching SQL `TO_CHAR` calls:
 
 :::sample
 ```c
-OCI_EnvironmentSetFormat(env, OCI_FMT_DATE,    OTEXT("YYYY-MM-DD"));
-OCI_EnvironmentSetFormat(env, OCI_FMT_NUMERIC, OTEXT("999G999G990D00"));
+OCI_EnvironmentSetFormat(env, OCI_FMT_DATE,    OCI_TEXT("YYYY-MM-DD"));
+OCI_EnvironmentSetFormat(env, OCI_FMT_NUMERIC, OCI_TEXT("999G999G990D00"));
 
 /* any OCI_ResultsetGetString on a DATE/NUMBER column now uses these */
-const otext *v = OCI_ResultsetGetString(rs, 0);
+const OCI_Char *v = OCI_ResultsetGetString(rs, 0);
 ```
 
 ```cpp
@@ -182,11 +182,11 @@ String v = rs.Get<String>(0);
 When you work with text in OCILIB, the order of decisions is usually this:
 
 1. **Pick your build flavor first.** MBCS (`ocilib`) vs wide (`ocilibw`)
-   decides what `otext` is — you cannot mix libraries, so this choice is made
+   decides what `OCI_Char` is — you cannot mix libraries, so this choice is made
    once, at link time.
-2. **Write every SQL literal and string through `OTEXT(...)`** (or `String` in
+2. **Write every SQL literal and string through `OCI_TEXT(...)`** (or `String` in
    C++). That single habit is what makes the same source compile on both builds.
-3. **Fetch with the string getters** — they convert to `otext` for you. Remember
+3. **Fetch with the string getters** — they convert to `OCI_Char` for you. Remember
    `GetString` converts *any* column, not just `VARCHAR2`: it is your universal
    "give me text" escape hatch.
 4. **Check the charset form when binding into NCHAR/NVARCHAR2.** Grab the
@@ -202,20 +202,20 @@ zero-copy borrow of text the row still owns.
 
 ## Try it yourself
 
-1. Build the same source against `ocilib` (MBCS) and `ocilibw` (wide) — `OTEXT`
+1. Build the same source against `ocilib` (MBCS) and `ocilibw` (wide) — `OCI_TEXT`
    is what makes it work.
 2. Set a custom date format and watch the string getters' output change.
 3. Check the environment's charset value on your build.
 
 ## Common pitfalls
 
-- **Passing `char*` to `otext*` params** — compiles on MBCS, explodes on wide builds.
-- **Using `strlen` on `otext*`** — MBCS-only; keep to API-provided lengths.
+- **Passing `char*` to `OCI_Char*` params** — compiles on MBCS, explodes on wide builds.
+- **Using `strlen` on `OCI_Char*`** — MBCS-only; keep to API-provided lengths.
 - **`sizeof` vs char count** — on wide builds they differ by 2×.
 
 ## Recap
 
-- `otext`/`OTEXT`/`ocilib::String` = write-once, run-on-any-build strings.
+- `OCI_Char`/`OCI_TEXT`/`ocilib::String` = write-once, run-on-any-build strings.
 - `SetFormat` controls OCILIB's date/number↔text conversions.
 
 **Next:** the `OCI_Date` type in full.

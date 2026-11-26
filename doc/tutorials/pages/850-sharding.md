@@ -27,14 +27,14 @@ A *super-sharding key* adds a second level for composite shards.
 :::sample
 ```c
 OCI_ShardingKey *skey = OCI_ShardingKeyCreate(env);
-OCI_ShardingKeyAddString(skey, OTEXT("GOLD"));              /* cust class   */
+OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD"));              /* cust class   */
 OCI_Number *num = OCI_NumberCreate(env);
 OCI_NumberSetValue(num, OCI_NUM_INT32, &(int){42});
 OCI_ShardingKeyAddNumber(skey, num);                        /* cust_id      */
 
 /* optional super-sharding key for composite shards */
 OCI_ShardingKey *sskey = OCI_ShardingKeyCreate(env);
-OCI_ShardingKeyAddString(sskey, OTEXT("EUROPE"));
+OCI_ShardingKeyAddString(sskey, OCI_TEXT("EUROPE"));
 ```
 
 ```cpp

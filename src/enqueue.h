@@ -26,7 +26,7 @@
 OCI_SYM_LOCAL OCI_Enqueue * OcilibEnqueueCreate
 (
     OCI_TypeInfo *typinf,
-    const otext  *name
+    const OCI_Char  *name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibEnqueueFree

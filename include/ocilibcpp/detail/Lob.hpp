@@ -49,7 +49,7 @@ namespace ocilib
     template<>
     inline String Lob<String, LobCharacter>::Read(UInt32 length)
     {
-        std::vector<otext> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(static_cast<Environment::CharsetMode::Type>(core::Check(
+        std::vector<OCI_Char> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(static_cast<Environment::CharsetMode::Type>(core::Check(
             OCI_EnvironmentGetCharset(GetEnvironment()))))) * (length + 1)));
 
         UInt32 charCount = length;
@@ -57,16 +57,16 @@ namespace ocilib
 
         if (core::Check(OCI_LobRead(*this, static_cast<AnyPointer>(buffer.data()), &charCount, &byteCount)))
         {
-            length = byteCount / sizeof(otext);
+            length = byteCount / sizeof(OCI_Char);
         }
 
-        return core::MakeString(static_cast<const otext*>(buffer.data()), static_cast<Int32>(length));
+        return core::MakeString(static_cast<const OCI_Char*>(buffer.data()), static_cast<Int32>(length));
     }
 
     template<>
     inline String Lob<String, LobNationalCharacter>::Read(UInt32 length)
     {
-        std::vector<otext> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(static_cast<Environment::CharsetMode::Type>(core::Check(
+        std::vector<OCI_Char> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(static_cast<Environment::CharsetMode::Type>(core::Check(
             OCI_EnvironmentGetCharset(GetEnvironment()))))) * (length + 1)));
 
         UInt32 charCount = length;
@@ -74,10 +74,10 @@ namespace ocilib
 
         if (core::Check(OCI_LobRead(*this, static_cast<AnyPointer>(buffer.data()), &charCount, &byteCount)))
         {
-            length = byteCount / sizeof(otext);
+            length = byteCount / sizeof(OCI_Char);
         }
 
-        return core::MakeString(static_cast<const otext*>(buffer.data()), static_cast<Int32>(length));
+        return core::MakeString(static_cast<const OCI_Char*>(buffer.data()), static_cast<Int32>(length));
 
     }
 

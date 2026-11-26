@@ -97,7 +97,7 @@ namespace TestCApi
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
         OCI_Int32 year = 0, month = 0, day = 0, hour = 0, min = 0, sec = 0, msec = 0;
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
         ASSERT_TRUE(OCI_TimestampGetDateTime(tmsp, &year, &month, &day, &hour, &min, &sec, &msec));
 
         ASSERT_EQ(1978, year);
@@ -114,7 +114,7 @@ namespace TestCApi
 
     TEST_P(TestTimestamp, ToTextWithDefaultFormat_FormatsTimestamp)
     {
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
         auto env = GetEnvironment(nullptr);
 
@@ -122,10 +122,10 @@ namespace TestCApi
 
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
         ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 9));
 
-        ASSERT_EQ(String(OTEXT("1978-04-13 20:30:15.000000300")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15.000000300")), String(buffer));
 
         ASSERT_TRUE(OCI_TimestampFree(tmsp));
 
@@ -140,7 +140,7 @@ namespace TestCApi
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         OCI_Int32 year = 0, month = 0, day = 0, hour = 0, min = 0, sec = 0, msec = 0;
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
         ASSERT_TRUE(OCI_IntervalSetDaySecond(itv, 0, 1, 0, 0, 0));
         ASSERT_TRUE(OCI_TimestampIntervalAdd(tmsp, itv));
         ASSERT_TRUE(OCI_TimestampGetDateTime(tmsp, &year, &month, &day, &hour, &min, &sec, &msec));
@@ -167,7 +167,7 @@ namespace TestCApi
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         OCI_Int32 year = 0, month = 0, day = 0, hour = 0, min = 0, sec = 0, msec = 0;
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
         ASSERT_TRUE(OCI_IntervalSetDaySecond(itv, 0, 1, 0, 0, 0));
         ASSERT_TRUE(OCI_TimestampIntervalSub(tmsp, itv));
         ASSERT_TRUE(OCI_TimestampGetDateTime(tmsp, &year, &month, &day, &hour, &min, &sec, &msec));
@@ -194,17 +194,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        ASSERT_TRUE(OCI_StatementExecute(stmt, OTEXT("select to_timestamp('1978-04-13 20:30:15.000000300', 'YYYY-MM-DD HH24:MI:SS.FF') from dual")));
+        ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select to_timestamp('1978-04-13 20:30:15.000000300', 'YYYY-MM-DD HH24:MI:SS.FF') from dual")));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rslt));
 
         const auto tmsp = OCI_ResultsetGetTimestamp(rslt, 0);
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 9));
 
-        ASSERT_EQ(String(OTEXT("1978-04-13 20:30:15.000000300")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15.000000300")), String(buffer));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -220,17 +220,17 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("1978-04-13 19:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 19:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("begin :tmsp := :tmsp + to_dsinterval('1 01:00:00'); end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OTEXT(":tmsp"), tmsp));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :tmsp := :tmsp + to_dsinterval('1 01:00:00'); end;")));
+        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OCI_TEXT(":tmsp"), tmsp));
         ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 9));
 
-        ASSERT_EQ(String(OTEXT("1978-04-14 20:30:15.000000300")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-14 20:30:15.000000300")), String(buffer));
 
         ASSERT_TRUE(OCI_TimestampFree(tmsp));
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -247,11 +247,11 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         const auto stmt = OCI_StatementCreate(conn);
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_tmsp_register"));
-        OCI_StatementExecute(stmt, OTEXT("create table test_tmsp_register (value timestamp)"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_tmsp_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("create table test_tmsp_register (value timestamp)"));
 
-        ASSERT_TRUE(OCI_StatementPrepare(stmt, OTEXT("insert into test_tmsp_register values (to_timestamp('1978-04-13 20:30:15.000300', 'YYYY-MM-DD HH24:MI:SS.FF6')) returning value into :1")));
-        ASSERT_TRUE(OCI_StatementRegisterTimestamp(stmt, OTEXT(":1"), OCI_TIMESTAMP));
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into test_tmsp_register values (to_timestamp('1978-04-13 20:30:15.000300', 'YYYY-MM-DD HH24:MI:SS.FF6')) returning value into :1")));
+        ASSERT_TRUE(OCI_StatementRegisterTimestamp(stmt, OCI_TEXT(":1"), OCI_TIMESTAMP));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const auto rslt = OCI_StatementGetResultset(stmt);
@@ -259,12 +259,12 @@ namespace TestCApi
 
         const auto tmsp = OCI_ResultsetGetTimestamp(rslt, 0);
 
-        otext buffer[OCI_SIZE_BUFFER] = OTEXT("");
+        OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 6));
 
-        ASSERT_EQ(String(OTEXT("1978-04-13 20:30:15.000300")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15.000300")), String(buffer));
 
-        OCI_StatementExecute(stmt, OTEXT("drop table test_tmsp_register"));
+        OCI_StatementExecute(stmt, OCI_TEXT("drop table test_tmsp_register"));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -279,16 +279,16 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, con);
 
-        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_TIMESTAMP, OTEXT("YYYY-MM-DD HH24:MI:SS")));
-        ASSERT_EQ(String(OTEXT("YYYY-MM-DD HH24:MI:SS")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_TIMESTAMP)));
+        ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_TIMESTAMP, OCI_TEXT("YYYY-MM-DD HH24:MI:SS")));
+        ASSERT_EQ(String(OCI_TEXT("YYYY-MM-DD HH24:MI:SS")), String(OCI_EnvironmentGetFormat(env, OCI_FMT_TIMESTAMP)));
 
         auto ts = OCI_TimestampCreate(env, OCI_TIMESTAMP);
         ASSERT_NE(nullptr, ts);
-        ASSERT_TRUE(OCI_TimestampFromText(ts, OTEXT("2020-05-12 10:30:00"), OTEXT("YYYY-MM-DD HH24:MI:SS")));
+        ASSERT_TRUE(OCI_TimestampFromText(ts, OCI_TEXT("2020-05-12 10:30:00"), OCI_TEXT("YYYY-MM-DD HH24:MI:SS")));
 
-        otext buffer[64];
-        ASSERT_TRUE(OCI_TimestampToText(ts, OTEXT("YYYY-MM-DD HH24:MI:SS"), 64, buffer, 0));
-        ASSERT_EQ(String(OTEXT("2020-05-12 10:30:00")), String(buffer));
+        OCI_Char buffer[64];
+        ASSERT_TRUE(OCI_TimestampToText(ts, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), 64, buffer, 0));
+        ASSERT_EQ(String(OCI_TEXT("2020-05-12 10:30:00")), String(buffer));
 
         ASSERT_TRUE(OCI_TimestampFree(ts));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -303,7 +303,7 @@ namespace TestCApi
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
         ASSERT_NE(nullptr, tmsp);
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
 
         OCI_Int32 year = 0, month = 0, day = 0;
         ASSERT_TRUE(OCI_TimestampGetDate(tmsp, &year, &month, &day));
@@ -335,9 +335,9 @@ namespace TestCApi
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
         ASSERT_NE(nullptr, tmsp);
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("2020-05-12 10:30:00.000000"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("2020-05-12 10:30:00.000000"), OCI_STRING_FORMAT_TIMESTAMP));
 
-        otext tzName[64] = {};
+        OCI_Char tzName[64] = {};
         ASSERT_TRUE(OCI_TimestampGetTimeZoneName(tmsp, 64, tzName));
 
         OCI_Int32 tzHour = 0, tzMin = 0;
@@ -355,9 +355,9 @@ namespace TestCApi
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
         ASSERT_NE(nullptr, tmsp);
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
 
-        otext buffer[OCI_SIZE_BUFFER] = {};
+        OCI_Char buffer[OCI_SIZE_BUFFER] = {};
         ASSERT_TRUE(OCI_TimestampToText(tmsp, nullptr, OCI_SIZE_BUFFER, buffer, 9));
 
         ASSERT_TRUE(OCI_TimestampFree(tmsp));
@@ -372,9 +372,9 @@ namespace TestCApi
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
         ASSERT_NE(nullptr, tmsp);
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OTEXT("2020-05-12 10:30:00.000000"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("2020-05-12 10:30:00.000000"), OCI_STRING_FORMAT_TIMESTAMP));
 
-        otext buffer[OCI_SIZE_BUFFER] = {};
+        OCI_Char buffer[OCI_SIZE_BUFFER] = {};
         ASSERT_TRUE(OCI_TimestampToText(tmsp, nullptr, OCI_SIZE_BUFFER, buffer, 0));
         ASSERT_TRUE(OCI_TimestampFromText(tmsp, buffer, nullptr));
 
@@ -441,8 +441,8 @@ namespace TestCApi
         ASSERT_NE(nullptr, tmsp2);
         ASSERT_NE(nullptr, itv);
 
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp1, OTEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
-        ASSERT_TRUE(OCI_TimestampFromText(tmsp2, OTEXT("1978-04-13 19:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp1, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
+        ASSERT_TRUE(OCI_TimestampFromText(tmsp2, OCI_TEXT("1978-04-13 19:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
 
         ASSERT_TRUE(OCI_TimestampSubtract(tmsp1, tmsp2, itv));
         ASSERT_TRUE(OCI_TimestampCheck(tmsp1) >= 0);
@@ -488,12 +488,12 @@ namespace TestCApi
             { "TimestampAssign", [] { return !OCI_TimestampAssign(nullptr, nullptr); } },
             { "TimestampCheck", [] { return 0 == OCI_TimestampCheck(nullptr); } },
             { "TimestampCompare", [] { return -1 == OCI_TimestampCompare(nullptr, nullptr); } },
-            { "TimestampConstruct", [] { return !OCI_TimestampConstruct(nullptr, 1, 1, 1, 1, 1, 1, 1, OTEXT("x")); } },
+            { "TimestampConstruct", [] { return !OCI_TimestampConstruct(nullptr, 1, 1, 1, 1, 1, 1, 1, OCI_TEXT("x")); } },
             { "TimestampConvert", [] { return !OCI_TimestampConvert(nullptr, nullptr); } },
             { "TimestampCreate", [] { return nullptr == OCI_TimestampCreate(nullptr, 1); } },
             { "TimestampFree", [] { return !OCI_TimestampFree(nullptr); } },
             { "TimestampFromCTime", [] { return !OCI_TimestampFromCTime(nullptr, NullArgTm(), 1); } },
-            { "TimestampFromText", [] { return !OCI_TimestampFromText(nullptr, OTEXT("x"), OTEXT("x")); } },
+            { "TimestampFromText", [] { return !OCI_TimestampFromText(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
             { "TimestampGetDate", [] { return !OCI_TimestampGetDate(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },
             { "TimestampGetDateTime", [] { return !OCI_TimestampGetDateTime(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },
             { "TimestampGetTime", [] { return !OCI_TimestampGetTime(nullptr, NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>(), NullArgOut<OCI_Int32>()); } },
@@ -505,7 +505,7 @@ namespace TestCApi
             { "TimestampSubtract", [] { return !OCI_TimestampSubtract(nullptr, nullptr, nullptr); } },
             { "TimestampSysTimestamp", [] { return !OCI_TimestampSysTimestamp(nullptr); } },
             { "TimestampToCTime", [] { return !OCI_TimestampToCTime(nullptr, NullArgTm(), NullArgTime()); } },
-            { "TimestampToText", [] { return !OCI_TimestampToText(nullptr, OTEXT("x"), 1, NullArgText(), 1); } },
+            { "TimestampToText", [] { return !OCI_TimestampToText(nullptr, OCI_TEXT("x"), 1, NullArgText(), 1); } },
         }));
 
 }

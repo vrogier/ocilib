@@ -16,7 +16,7 @@ namespace TestCppApi
 
         Json json(con);
         json.SetMutable(true);
-        json.LoadText(OTEXT("null"));
+        json.LoadText(OCI_TEXT("null"));
 
         JsonNode obj = json.CreateObject();
         ASSERT_EQ(Json::NodeObject, obj.GetType());
@@ -30,7 +30,7 @@ namespace TestCppApi
         ASSERT_EQ(Json::NodeNull, nul.GetType());
         ASSERT_TRUE(nul.IsNull());
 
-        JsonNode str = json.CreateString(OTEXT("hello"));
+        JsonNode str = json.CreateString(OCI_TEXT("hello"));
         ASSERT_EQ(Json::NodeString, str.GetType());
 
         Number num(env, 1.5);
@@ -67,10 +67,10 @@ namespace TestCppApi
 
         Json json(con);
         json.SetMutable(true);
-        json.LoadText(OTEXT("null"));
+        json.LoadText(OCI_TEXT("null"));
 
-        JsonNode str = json.CreateString(OTEXT("hello"));
-        ASSERT_EQ(String(OTEXT("hello")), str.GetString());
+        JsonNode str = json.CreateString(OCI_TEXT("hello"));
+        ASSERT_EQ(String(OCI_TEXT("hello")), str.GetString());
 
         Number num(env, 1.5);
         JsonNode number = json.CreateNumber(num);

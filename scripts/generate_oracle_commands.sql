@@ -30,9 +30,9 @@ spool &2
 
 select 'const OCI_SQLCmdInfo SQLCmds[OCI_SQLCMD_COUNT] ='  from dual;
 select '{' from dual;
-select '    {OCI_UNKNOWN                             , OTEXT("UNKNOWN")                        },' from dual;
+select '    {OCI_UNKNOWN                             , OCI_TEXT("UNKNOWN")                        },' from dual;
 select 
-    '    {OCI_SFC_' || RPAD(regexp_replace(name, '\*| |/|-', '_'), 32, ' ') || ', OTEXT("' || RPAD(name || '")', 32, ' ') || ' },'
+    '    {OCI_SFC_' || RPAD(regexp_replace(name, '\*| |/|-', '_'), 32, ' ') || ', OCI_TEXT("' || RPAD(name || '")', 32, ' ') || ' },'
 from
 	audit_actions 
 where 

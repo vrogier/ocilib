@@ -252,14 +252,14 @@ OCI_Element * OcilibIteratorGetCurrent
  * OcilibIteratorGetCurrentKey
  * --------------------------------------------------------------------------------------------- */
 
-const otext * OcilibIteratorGetCurrentKey
+const OCI_Char * OcilibIteratorGetCurrentKey
 (
     OCI_Iterator *iter
 )
 {
     ENTER_FUNC
     (
-        /* returns */ const otext*, NULL,
+        /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_ITERATOR, iter
     );
 
@@ -283,7 +283,7 @@ const otext * OcilibIteratorGetCurrentKey
         iter->handle, (const dvoid**) &key, &keylen
     );
 
-    const otext* result = NULL;
+    const OCI_Char* result = NULL;
 
     if (NULL != key && keylen > 0)
     {

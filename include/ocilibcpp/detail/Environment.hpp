@@ -163,7 +163,7 @@ namespace ocilib
 
     inline void Environment::SetHAHandler(HAHandlerProc handler)
     {
-        core::Check(OCI_EnvironmentSetHAHandler(GetHandle(), static_cast<POCI_HA_HANDLER>(handler != nullptr ? Environment::HAHandler : nullptr)) == TRUE);
+        core::Check(OCI_EnvironmentSetHAHandler(GetHandle(), static_cast<OCI_HAHandler>(handler != nullptr ? Environment::HAHandler : nullptr)) == TRUE);
 
         SetUserCallback<HAHandlerProc>(GetEnvironmentHandle(), handler);
     }

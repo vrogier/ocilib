@@ -37,13 +37,13 @@ namespace TestCApi
     }
     static void DeqAttrConsumer(OCI_Dequeue* d)
     {
-        ASSERT_TRUE(OCI_DequeueSetConsumer(d, OTEXT("test_consumer")));
-        EXPECT_EQ(String(OTEXT("test_consumer")), String(OCI_DequeueGetConsumer(d)));
+        ASSERT_TRUE(OCI_DequeueSetConsumer(d, OCI_TEXT("test_consumer")));
+        EXPECT_EQ(String(OCI_TEXT("test_consumer")), String(OCI_DequeueGetConsumer(d)));
     }
     static void DeqAttrCorrelation(OCI_Dequeue* d)
     {
-        ASSERT_TRUE(OCI_DequeueSetCorrelation(d, OTEXT("test_corr")));
-        EXPECT_EQ(String(OTEXT("test_corr")), String(OCI_DequeueGetCorrelation(d)));
+        ASSERT_TRUE(OCI_DequeueSetCorrelation(d, OCI_TEXT("test_corr")));
+        EXPECT_EQ(String(OCI_TEXT("test_corr")), String(OCI_DequeueGetCorrelation(d)));
     }
 
     class TestDeqOps : public ::testing::TestWithParam<DeqAttrCase>
@@ -56,12 +56,12 @@ namespace TestCApi
     public:
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create type TestDeqOpsPayloadType as object(title varchar2(50), content varchar2(100))"));
+            ExecDML(OCI_TEXT("create type TestDeqOpsPayloadType as object(title varchar2(50), content varchar2(100))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop type TestDeqOpsPayloadType"));
+            ExecDML(OCI_TEXT("drop type TestDeqOpsPayloadType"));
         }
 
     protected:
@@ -70,18 +70,18 @@ namespace TestCApi
             conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
             ASSERT_NE(nullptr, conn);
 
-            OCI_QueueStop(conn, OTEXT("TestDeqOpsQueue"), TRUE, TRUE, FALSE);
-            OCI_QueueDrop(conn, OTEXT("TestDeqOpsQueue"));
-            OCI_QueueTableDrop(conn, OTEXT("TestDeqOpsTable"), TRUE);
+            OCI_QueueStop(conn, OCI_TEXT("TestDeqOpsQueue"), TRUE, TRUE, FALSE);
+            OCI_QueueDrop(conn, OCI_TEXT("TestDeqOpsQueue"));
+            OCI_QueueTableDrop(conn, OCI_TEXT("TestDeqOpsTable"), TRUE);
 
-            ASSERT_TRUE(OCI_QueueTableCreate(conn, OTEXT("TestDeqOpsTable"), OTEXT("TestDeqOpsPayloadType"),
+            ASSERT_TRUE(OCI_QueueTableCreate(conn, OCI_TEXT("TestDeqOpsTable"), OCI_TEXT("TestDeqOpsPayloadType"),
                                              NULL, NULL, FALSE, OCI_AGM_NONE, NULL, 0, 0, NULL));
-            ASSERT_TRUE(OCI_QueueCreate(conn, OTEXT("TestDeqOpsQueue"), OTEXT("TestDeqOpsTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
-            ASSERT_TRUE(OCI_QueueStart(conn, OTEXT("TestDeqOpsQueue"), TRUE, TRUE));
+            ASSERT_TRUE(OCI_QueueCreate(conn, OCI_TEXT("TestDeqOpsQueue"), OCI_TEXT("TestDeqOpsTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
+            ASSERT_TRUE(OCI_QueueStart(conn, OCI_TEXT("TestDeqOpsQueue"), TRUE, TRUE));
 
-            inf = OCI_TypeInfoGet(conn, OTEXT("TestDeqOpsPayloadType"), OCI_TIF_TYPE);
+            inf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDeqOpsPayloadType"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, inf);
-            deq = OCI_DequeueCreate(inf, OTEXT("TestDeqOpsQueue"));
+            deq = OCI_DequeueCreate(inf, OCI_TEXT("TestDeqOpsQueue"));
             ASSERT_NE(nullptr, deq);
         }
 
@@ -90,9 +90,9 @@ namespace TestCApi
             if (deq) OCI_DequeueFree(deq);
             if (conn)
             {
-                OCI_QueueStop(conn, OTEXT("TestDeqOpsQueue"), TRUE, TRUE, FALSE);
-                OCI_QueueDrop(conn, OTEXT("TestDeqOpsQueue"));
-                OCI_QueueTableDrop(conn, OTEXT("TestDeqOpsTable"), TRUE);
+                OCI_QueueStop(conn, OCI_TEXT("TestDeqOpsQueue"), TRUE, TRUE, FALSE);
+                OCI_QueueDrop(conn, OCI_TEXT("TestDeqOpsQueue"));
+                OCI_QueueTableDrop(conn, OCI_TEXT("TestDeqOpsTable"), TRUE);
                 OCI_ConnectionFree(conn);
             }
         }
@@ -114,14 +114,14 @@ namespace TestCApi
 
     TEST_F(TestDeqOps, EnqueueThenDequeue_ReturnsMessagePayload)
     {
-        const auto enq = OCI_EnqueueCreate(inf, OTEXT("TestDeqOpsQueue"));
+        const auto enq = OCI_EnqueueCreate(inf, OCI_TEXT("TestDeqOpsQueue"));
         ASSERT_NE(nullptr, enq);
         const auto msg_in = OCI_MessageCreate(inf);
         ASSERT_NE(nullptr, msg_in);
         const auto obj_in = OCI_ObjectCreate(inf);
         ASSERT_NE(nullptr, obj_in);
-        ASSERT_TRUE(OCI_ObjectSetString(obj_in, OTEXT("title"), OTEXT("Dequeue test")));
-        ASSERT_TRUE(OCI_ObjectSetString(obj_in, OTEXT("content"), OTEXT("world")));
+        ASSERT_TRUE(OCI_ObjectSetString(obj_in, OCI_TEXT("title"), OCI_TEXT("Dequeue test")));
+        ASSERT_TRUE(OCI_ObjectSetString(obj_in, OCI_TEXT("content"), OCI_TEXT("world")));
         ASSERT_TRUE(OCI_MessageSetObject(msg_in, obj_in));
         ASSERT_TRUE(OCI_EnqueuePut(enq, msg_in));
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
@@ -140,8 +140,8 @@ namespace TestCApi
         EXPECT_EQ(16u, msgIdLen);
         const auto obj_out = OCI_MessageGetObject(msg_out);
         ASSERT_NE(nullptr, obj_out);
-        EXPECT_EQ(String(OTEXT("Dequeue test")), String(OCI_ObjectGetString(obj_out, OTEXT("title"))));
-        EXPECT_EQ(String(OTEXT("world")), String(OCI_ObjectGetString(obj_out, OTEXT("content"))));
+        EXPECT_EQ(String(OCI_TEXT("Dequeue test")), String(OCI_ObjectGetString(obj_out, OCI_TEXT("title"))));
+        EXPECT_EQ(String(OCI_TEXT("world")), String(OCI_ObjectGetString(obj_out, OCI_TEXT("content"))));
 
         ASSERT_TRUE(OCI_MessageFree(msg_in));
         ASSERT_TRUE(OCI_ObjectFree(obj_in));
@@ -166,7 +166,7 @@ namespace TestCApi
 
     TEST_F(TestDeqOps, SetAgentListThenListen_AcceptsAgentFilter)
     {
-        const auto agent = OCI_AgentCreate(conn, OTEXT("test_consumer"), OTEXT("TestDeqOpsQueue"));
+        const auto agent = OCI_AgentCreate(conn, OCI_TEXT("test_consumer"), OCI_TEXT("TestDeqOpsQueue"));
         ASSERT_NE(nullptr, agent);
         OCI_Agent* agents[1] = { agent };
 
@@ -196,12 +196,12 @@ namespace TestCApi
     public:
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create type TestDeqSubPayloadType as object(title varchar2(50))"));
+            ExecDML(OCI_TEXT("create type TestDeqSubPayloadType as object(title varchar2(50))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop type TestDeqSubPayloadType"));
+            ExecDML(OCI_TEXT("drop type TestDeqSubPayloadType"));
         }
 
     protected:
@@ -210,20 +210,20 @@ namespace TestCApi
             conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
             ASSERT_NE(nullptr, conn);
 
-            OCI_QueueStop(conn, OTEXT("TestDeqSubQueue"), TRUE, TRUE, FALSE);
-            OCI_QueueDrop(conn, OTEXT("TestDeqSubQueue"));
-            OCI_QueueTableDrop(conn, OTEXT("TestDeqSubTable"), TRUE);
+            OCI_QueueStop(conn, OCI_TEXT("TestDeqSubQueue"), TRUE, TRUE, FALSE);
+            OCI_QueueDrop(conn, OCI_TEXT("TestDeqSubQueue"));
+            OCI_QueueTableDrop(conn, OCI_TEXT("TestDeqSubTable"), TRUE);
 
-            ASSERT_TRUE(OCI_QueueTableCreate(conn, OTEXT("TestDeqSubTable"), OTEXT("TestDeqSubPayloadType"),
+            ASSERT_TRUE(OCI_QueueTableCreate(conn, OCI_TEXT("TestDeqSubTable"), OCI_TEXT("TestDeqSubPayloadType"),
                                              NULL, NULL, TRUE, OCI_AGM_NONE, NULL, 0, 0, NULL));
-            ASSERT_TRUE(OCI_QueueCreate(conn, OTEXT("TestDeqSubQueue"), OTEXT("TestDeqSubTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
-            ASSERT_TRUE(OCI_QueueStart(conn, OTEXT("TestDeqSubQueue"), TRUE, TRUE));
+            ASSERT_TRUE(OCI_QueueCreate(conn, OCI_TEXT("TestDeqSubQueue"), OCI_TEXT("TestDeqSubTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
+            ASSERT_TRUE(OCI_QueueStart(conn, OCI_TEXT("TestDeqSubQueue"), TRUE, TRUE));
 
-            inf = OCI_TypeInfoGet(conn, OTEXT("TestDeqSubPayloadType"), OCI_TIF_TYPE);
+            inf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDeqSubPayloadType"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, inf);
-            deq = OCI_DequeueCreate(inf, OTEXT("TestDeqSubQueue"));
+            deq = OCI_DequeueCreate(inf, OCI_TEXT("TestDeqSubQueue"));
             ASSERT_NE(nullptr, deq);
-            ASSERT_TRUE(OCI_DequeueSetConsumer(deq, OTEXT("sub_consumer")));
+            ASSERT_TRUE(OCI_DequeueSetConsumer(deq, OCI_TEXT("sub_consumer")));
         }
 
         void TearDown() override
@@ -231,9 +231,9 @@ namespace TestCApi
             if (deq) OCI_DequeueFree(deq);
             if (conn)
             {
-                OCI_QueueStop(conn, OTEXT("TestDeqSubQueue"), TRUE, TRUE, FALSE);
-                OCI_QueueDrop(conn, OTEXT("TestDeqSubQueue"));
-                OCI_QueueTableDrop(conn, OTEXT("TestDeqSubTable"), TRUE);
+                OCI_QueueStop(conn, OCI_TEXT("TestDeqSubQueue"), TRUE, TRUE, FALSE);
+                OCI_QueueDrop(conn, OCI_TEXT("TestDeqSubQueue"));
+                OCI_QueueTableDrop(conn, OCI_TEXT("TestDeqSubTable"), TRUE);
                 OCI_ConnectionFree(conn);
             }
         }
@@ -252,15 +252,15 @@ namespace TestCApi
 
     TEST_F(TestDeqSub, ListenForConsumerMessage_ReturnsConsumerAgent)
     {
-        const auto enq = OCI_EnqueueCreate(inf, OTEXT("TestDeqSubQueue"));
+        const auto enq = OCI_EnqueueCreate(inf, OCI_TEXT("TestDeqSubQueue"));
         ASSERT_NE(nullptr, enq);
-        const auto recipient = OCI_AgentCreate(conn, OTEXT("sub_consumer"), OTEXT("TestDeqSubQueue"));
+        const auto recipient = OCI_AgentCreate(conn, OCI_TEXT("sub_consumer"), OCI_TEXT("TestDeqSubQueue"));
         ASSERT_NE(nullptr, recipient);
         const auto msg = OCI_MessageCreate(inf);
         ASSERT_NE(nullptr, msg);
         const auto obj = OCI_ObjectCreate(inf);
         ASSERT_NE(nullptr, obj);
-        ASSERT_TRUE(OCI_ObjectSetString(obj, OTEXT("title"), OTEXT("listen me")));
+        ASSERT_TRUE(OCI_ObjectSetString(obj, OCI_TEXT("title"), OCI_TEXT("listen me")));
         ASSERT_TRUE(OCI_MessageSetObject(msg, obj));
         OCI_Agent* recipients[] = { recipient };
         ASSERT_TRUE(OCI_MessageSetConsumers(msg, recipients, 1));
@@ -273,7 +273,7 @@ namespace TestCApi
 
         if (heard)
         {
-            EXPECT_EQ(String(OTEXT("SUB_CONSUMER")), String(OCI_AgentGetName(heard)));
+            EXPECT_EQ(String(OCI_TEXT("SUB_CONSUMER")), String(OCI_AgentGetName(heard)));
         }
 
         ASSERT_TRUE(OCI_ObjectFree(obj));
@@ -290,12 +290,12 @@ namespace TestCApi
 
         static void SetUpTestCase()
         {
-            ExecDML(OTEXT("create type TestDeqLazyPayloadType as object(title varchar2(50))"));
+            ExecDML(OCI_TEXT("create type TestDeqLazyPayloadType as object(title varchar2(50))"));
         }
 
         static void TearDownTestCase()
         {
-            ExecDML(OTEXT("drop type TestDeqLazyPayloadType"));
+            ExecDML(OCI_TEXT("drop type TestDeqLazyPayloadType"));
         }
 
         void SetUp() override
@@ -307,29 +307,29 @@ namespace TestCApi
             ASSERT_NE(nullptr, conn);
 
             // no check - for cleanup
-            OCI_QueueStop(conn, OTEXT("TestDeqLazyQueue"), TRUE, TRUE, FALSE);
-            OCI_QueueDrop(conn, OTEXT("TestDeqLazyQueue"));
-            OCI_QueueTableDrop(conn, OTEXT("TestDeqLazyTable"), TRUE);
+            OCI_QueueStop(conn, OCI_TEXT("TestDeqLazyQueue"), TRUE, TRUE, FALSE);
+            OCI_QueueDrop(conn, OCI_TEXT("TestDeqLazyQueue"));
+            OCI_QueueTableDrop(conn, OCI_TEXT("TestDeqLazyTable"), TRUE);
             // end no check
 
-            ASSERT_TRUE(OCI_QueueTableCreate(conn, OTEXT("TestDeqLazyTable"), OTEXT("TestDeqLazyPayloadType"),
+            ASSERT_TRUE(OCI_QueueTableCreate(conn, OCI_TEXT("TestDeqLazyTable"), OCI_TEXT("TestDeqLazyPayloadType"),
                                              NULL, NULL, FALSE, OCI_AGM_NONE, NULL, 0, 0, NULL));
-            ASSERT_TRUE(OCI_QueueCreate(conn, OTEXT("TestDeqLazyQueue"), OTEXT("TestDeqLazyTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
-            ASSERT_TRUE(OCI_QueueStart(conn, OTEXT("TestDeqLazyQueue"), TRUE, TRUE));
+            ASSERT_TRUE(OCI_QueueCreate(conn, OCI_TEXT("TestDeqLazyQueue"), OCI_TEXT("TestDeqLazyTable"), OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL));
+            ASSERT_TRUE(OCI_QueueStart(conn, OCI_TEXT("TestDeqLazyQueue"), TRUE, TRUE));
 
-            inf = OCI_TypeInfoGet(conn, OTEXT("TestDeqLazyPayloadType"), OCI_TIF_TYPE);
+            inf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDeqLazyPayloadType"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, inf);
 
-            deq = OCI_DequeueCreate(inf, OTEXT("TestDeqLazyQueue"));
+            deq = OCI_DequeueCreate(inf, OCI_TEXT("TestDeqLazyQueue"));
             ASSERT_NE(nullptr, deq);
         }
 
         void TearDown() override
         {
             OCI_DequeueFree(deq);
-            OCI_QueueStop(conn, OTEXT("TestDeqLazyQueue"), TRUE, TRUE, FALSE);
-            OCI_QueueDrop(conn, OTEXT("TestDeqLazyQueue"));
-            OCI_QueueTableDrop(conn, OTEXT("TestDeqLazyTable"), TRUE);
+            OCI_QueueStop(conn, OCI_TEXT("TestDeqLazyQueue"), TRUE, TRUE, FALSE);
+            OCI_QueueDrop(conn, OCI_TEXT("TestDeqLazyQueue"));
+            OCI_QueueTableDrop(conn, OCI_TEXT("TestDeqLazyTable"), TRUE);
             OCI_ConnectionFree(conn);
         }
 
@@ -389,7 +389,7 @@ namespace TestCApi
         /* dequeue from a queue that does not exist -> OCI error thrown
            (also exercises the UTF16->ANSI queue name retry on wide builds) */
 
-        const auto bad = OCI_DequeueCreate(inf, OTEXT("TestDeqNoSuchQueue"));
+        const auto bad = OCI_DequeueCreate(inf, OCI_TEXT("TestDeqNoSuchQueue"));
         ASSERT_NE(nullptr, bad);
         ASSERT_TRUE(OCI_DequeueSetWaitTime(bad, 0));
         ASSERT_EQ(nullptr, OCI_DequeueGet(bad));
@@ -414,19 +414,19 @@ namespace TestCApi
 
     static void NullDequeueCreate(void)
     {
-        EXPECT_EQ(nullptr, OCI_DequeueCreate(nullptr, OTEXT("TestDeqNullQ")));
+        EXPECT_EQ(nullptr, OCI_DequeueCreate(nullptr, OCI_TEXT("TestDeqNullQ")));
     }
     static void NullQueueStop(void)
     {
-        EXPECT_FALSE(OCI_QueueStop(nullptr, OTEXT("TestDeqNullQ"), TRUE, TRUE, FALSE));
+        EXPECT_FALSE(OCI_QueueStop(nullptr, OCI_TEXT("TestDeqNullQ"), TRUE, TRUE, FALSE));
     }
     static void NullQueueDrop(void)
     {
-        EXPECT_FALSE(OCI_QueueDrop(nullptr, OTEXT("TestDeqNullQ")));
+        EXPECT_FALSE(OCI_QueueDrop(nullptr, OCI_TEXT("TestDeqNullQ")));
     }
     static void NullQueueTableDrop(void)
     {
-        EXPECT_FALSE(OCI_QueueTableDrop(nullptr, OTEXT("TestDeqNullTable"), TRUE));
+        EXPECT_FALSE(OCI_QueueTableDrop(nullptr, OCI_TEXT("TestDeqNullTable"), TRUE));
     }
 
     class TestDequeueErrors : public ::testing::TestWithParam<DeqNullCase> {};
@@ -453,7 +453,7 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestDequeueNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "DequeueCreate", [] { return nullptr == OCI_DequeueCreate(nullptr, OTEXT("x")); } },
+            { "DequeueCreate", [] { return nullptr == OCI_DequeueCreate(nullptr, OCI_TEXT("x")); } },
             { "DequeueFree", [] { return !OCI_DequeueFree(nullptr); } },
             { "DequeueGet", [] { return nullptr == OCI_DequeueGet(nullptr); } },
             { "DequeueGetConsumer", [] { return nullptr == OCI_DequeueGetConsumer(nullptr); } },
@@ -465,8 +465,8 @@ namespace TestCApi
             { "DequeueGetWaitTime", [] { return 0 == OCI_DequeueGetWaitTime(nullptr); } },
             { "DequeueListen", [] { return nullptr == OCI_DequeueListen(nullptr, 1); } },
             { "DequeueSetAgentList", [] { return !OCI_DequeueSetAgentList(nullptr, nullptr, 1); } },
-            { "DequeueSetConsumer", [] { return !OCI_DequeueSetConsumer(nullptr, OTEXT("x")); } },
-            { "DequeueSetCorrelation", [] { return !OCI_DequeueSetCorrelation(nullptr, OTEXT("x")); } },
+            { "DequeueSetConsumer", [] { return !OCI_DequeueSetConsumer(nullptr, OCI_TEXT("x")); } },
+            { "DequeueSetCorrelation", [] { return !OCI_DequeueSetCorrelation(nullptr, OCI_TEXT("x")); } },
             { "DequeueSetMode", [] { return !OCI_DequeueSetMode(nullptr, 1); } },
             { "DequeueSetNavigation", [] { return !OCI_DequeueSetNavigation(nullptr, 1); } },
             { "DequeueSetRelativeMsgID", [] { return !OCI_DequeueSetRelativeMsgID(nullptr, NullArgBuffer(), 1); } },
