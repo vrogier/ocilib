@@ -1,6 +1,5 @@
-﻿#include <thread>
-
-#include "ocilib_tests.h"
+﻿#include "ocilib_tests.h"
+#include <thread>
 
 namespace TestCppApi
 {

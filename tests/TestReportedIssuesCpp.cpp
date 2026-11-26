@@ -1,9 +1,9 @@
-﻿#include <type_traits>
+﻿#include "ocilib_tests.h"
+#include <type_traits>
 #include <atomic>
 #include <thread>
 #include <vector>
 
-#include "ocilib_tests.h"
 
 namespace TestCppApi
 {

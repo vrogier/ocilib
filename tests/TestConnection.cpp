@@ -1,6 +1,6 @@
+﻿#include "ocilib_tests.h"
 #include <thread>
 
-#include "ocilib_tests.h"
 #include "NullArgs.h"
 
 namespace TestCApi

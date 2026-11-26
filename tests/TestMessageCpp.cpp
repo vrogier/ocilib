@@ -1,6 +1,5 @@
-﻿#include <cstring>
-
-#include "ocilib_tests.h"
+﻿#include "ocilib_tests.h"
+#include <cstring>
 
 namespace TestCppApi
 {

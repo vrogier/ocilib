@@ -1,6 +1,6 @@
+﻿#include "ocilib_tests.h"
 #include <atomic>
 
-#include "ocilib_tests.h"
 #include "NullArgs.h"
 static std::atomic<OCI_Int32> MessageWithConsumersCount {0};
 

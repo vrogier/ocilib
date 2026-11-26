@@ -1,8 +1,7 @@
-﻿#include <atomic>
+﻿#include "ocilib_tests.h"
+#include <atomic>
 #include <thread>
 #include <vector>
-
-#include "ocilib_tests.h"
 
 const OCI_Size MaxThread = 10;
 

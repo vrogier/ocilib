@@ -1,6 +1,6 @@
-﻿#include <atomic>
+﻿#include "ocilib_tests.h"
+#include <atomic>
 
-#include "ocilib_tests.h"
 static std::atomic<OCI_Int32> MessageWithConsumersCount {0};
 
 namespace TestCppApi
