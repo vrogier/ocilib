@@ -28,9 +28,9 @@ OCI_Char      names[N][31];
 OCI_Double sals[N];
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into employees(empno, ename, sal) values(:i, :e, :s)"));
-OCI_StatementBindInt32Array   (st, OCI_TEXT(":i"), ids,   N);
-OCI_StatementBindStringArray(st, OCI_TEXT(":e"), (OCI_Char*)names, 30, N);
-OCI_StatementBindDoubleArray(st, OCI_TEXT(":s"), sals,  N);
+OCI_StatementBindInt32Array   (st, OCI_TEXT(":i"), ids,   N, OCI_BDM_IN);
+OCI_StatementBindStringArray(st, OCI_TEXT(":e"), (OCI_Char*)names, 30, N, OCI_BDM_IN);
+OCI_StatementBindDoubleArray(st, OCI_TEXT(":s"), sals,  N, OCI_BDM_IN);
 OCI_StatementBindArraySetSize(st, N);
 
 OCI_StatementExecutePrepared(st);                       /* N inserts, one call */

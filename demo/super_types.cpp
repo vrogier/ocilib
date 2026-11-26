@@ -22,7 +22,7 @@ int main()
 
         Statement st(con);
         st.Prepare("begin :obj := racing_car_type(1,'Formula1', 123456789, 300); end; ");
-        st.Bind(":obj", obj, BindInfo::InOut);
+        st.Bind(":obj", obj, BindInfo::Out);
         st.ExecutePrepared();
 
         TypeInfo RacingCarTypeInfo = obj.GetTypeInfo();

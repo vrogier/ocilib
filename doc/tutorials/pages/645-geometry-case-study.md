@@ -92,7 +92,7 @@ OCI_Collection *pts = OCI_CollectionCreate(cti);
 OCI_ObjectSetColl(poly, OCI_TEXT("POINTS"), pts);
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into shapes values(:i, :p)"));
-OCI_StatementBindObject(st, OCI_TEXT(":p"), poly);
+OCI_StatementBindObject(st, OCI_TEXT(":p"), poly, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 ```
 

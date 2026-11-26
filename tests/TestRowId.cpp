@@ -56,7 +56,7 @@ namespace TestCApi
         ASSERT_TRUE(String(rowid).length() > 0);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select code, name, rowid from TestRowIdBind where rowid = :id")));
-        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":id"), rowid, OCI_SIZE_ROWID));
+        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":id"), rowid, OCI_SIZE_ROWID, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const auto rs = OCI_StatementGetResultset(stmt);

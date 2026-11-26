@@ -242,49 +242,49 @@ namespace TestCApi
     {
         OCI_Int32 v = 1;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt32(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindInt32(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindUInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt32 v = 2;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt32(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt32(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int16 v = 3;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt16(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindInt16(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindUShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt16 v = 4;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt16(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt16(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int64 v = 5;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt64(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindInt64(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindUBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt64 v = 6;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt64(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt64(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindFloat(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Float v = 7.5f;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindFloat(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindFloat(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindDouble(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Double v = 8.5;
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDouble(s, OCI_TEXT(":v"), &v));
+        EXPECT_NE(nullptr, OCI_StatementBindDouble(s, OCI_TEXT(":v"), &v, OCI_BDM_IN));
     }
     static void StmtBindNumber(OCI_Environment* env, OCI_Statement* s)
     {
@@ -292,40 +292,40 @@ namespace TestCApi
         OCI_Int32 i = 1;
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &i));
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindNumber(s, OCI_TEXT(":v"), num));
+        EXPECT_NE(nullptr, OCI_StatementBindNumber(s, OCI_TEXT(":v"), num, OCI_BDM_IN));
         ASSERT_TRUE(OCI_NumberFree(num));
     }
     static void StmtBindString(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Char v[64] = OCI_TEXT("text");
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindString(s, OCI_TEXT(":v"), v, 50));
+        EXPECT_NE(nullptr, OCI_StatementBindString(s, OCI_TEXT(":v"), v, 50, OCI_BDM_IN));
     }
     static void StmtBindRaw(OCI_Environment*, OCI_Statement* s)
     {
         unsigned char v[20] = { 0x01, 0x02, 0x03 };
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindRaw(s, OCI_TEXT(":v"), v, 3));
+        EXPECT_NE(nullptr, OCI_StatementBindRaw(s, OCI_TEXT(":v"), v, 3, OCI_BDM_IN));
     }
     static void StmtBindDate(OCI_Environment* env, OCI_Statement* s)
     {
         const auto date = OCI_DateCreate(env);
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDate(s, OCI_TEXT(":v"), date));
+        EXPECT_NE(nullptr, OCI_StatementBindDate(s, OCI_TEXT(":v"), date, OCI_BDM_IN));
         ASSERT_TRUE(OCI_DateFree(date));
     }
     static void StmtBindTimestamp(OCI_Environment* env, OCI_Statement* s)
     {
         const auto ts = OCI_TimestampCreate(env, OCI_TIMESTAMP);
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindTimestamp(s, OCI_TEXT(":v"), ts));
+        EXPECT_NE(nullptr, OCI_StatementBindTimestamp(s, OCI_TEXT(":v"), ts, OCI_BDM_IN));
         ASSERT_TRUE(OCI_TimestampFree(ts));
     }
     static void StmtBindInterval(OCI_Environment* env, OCI_Statement* s)
     {
         const auto iv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         BindScalarPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInterval(s, OCI_TEXT(":v"), iv));
+        EXPECT_NE(nullptr, OCI_StatementBindInterval(s, OCI_TEXT(":v"), iv, OCI_BDM_IN));
         ASSERT_TRUE(OCI_IntervalFree(iv));
     }
 
@@ -376,8 +376,8 @@ namespace TestCApi
     {
         OCI_Int32 i = 1, u = 2;
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select :i as i, :u as u from dual")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &i));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":u"), &u));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &i, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":u"), &u, OCI_BDM_IN));
 
         EXPECT_EQ(2u, OCI_StatementGetBindCount(stmt));
         EXPECT_NE(nullptr, OCI_StatementGetBind(stmt, 0));
@@ -407,49 +407,49 @@ namespace TestCApi
     {
         OCI_Int32 v[1] = { 1 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt32Array(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt32Array(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindUInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt32 v[1] = { 2 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt32Array(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt32Array(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int16 v[1] = { 3 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt16Array(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt16Array(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindUShort(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt16 v[1] = { 4 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt16Array(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt16Array(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Int64 v[1] = { 5 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindInt64Array(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt64Array(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindUBigInt(OCI_Environment*, OCI_Statement* s)
     {
         OCI_UInt64 v[1] = { 6 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindUInt64Array(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindUInt64Array(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindDouble(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Double v[1] = { 8.5 };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDoubleArray(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindDoubleArray(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindFloat(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Float v[1] = { 7.5f };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindFloatArray(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindFloatArray(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
     }
     static void ArrBindNumber(OCI_Environment* env, OCI_Statement* s)
     {
@@ -458,27 +458,27 @@ namespace TestCApi
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &i));
         OCI_Number* v[1] = { num };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindNumberArray(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindNumberArray(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
         ASSERT_TRUE(OCI_NumberFree(num));
     }
     static void ArrBindString(OCI_Environment*, OCI_Statement* s)
     {
         OCI_Char v[1][64] = { { OCI_TEXT("text") } };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindStringArray(s, OCI_TEXT(":v"), v[0], 64, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindStringArray(s, OCI_TEXT(":v"), v[0], 64, 0, OCI_BDM_IN));
     }
     static void ArrBindRaw(OCI_Environment*, OCI_Statement* s)
     {
         unsigned char v[1][20] = { { 0x01, 0x02, 0x03 } };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindRawArray(s, OCI_TEXT(":v"), v[0], 20, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindRawArray(s, OCI_TEXT(":v"), v[0], 20, 0, OCI_BDM_IN));
     }
     static void ArrBindDate(OCI_Environment* env, OCI_Statement* s)
     {
         const auto date = OCI_DateCreate(env);
         OCI_Date* v[1] = { date };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindDateArray(s, OCI_TEXT(":v"), v, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindDateArray(s, OCI_TEXT(":v"), v, 0, OCI_BDM_IN));
         ASSERT_TRUE(OCI_DateFree(date));
     }
     static void ArrBindTimestamp(OCI_Environment* env, OCI_Statement* s)
@@ -486,7 +486,7 @@ namespace TestCApi
         const auto ts = OCI_TimestampCreate(env, OCI_TIMESTAMP);
         OCI_Timestamp* v[1] = { ts };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindTimestampArray(s, OCI_TEXT(":v"), v, OCI_TIMESTAMP, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindTimestampArray(s, OCI_TEXT(":v"), v, OCI_TIMESTAMP, 0, OCI_BDM_IN));
         ASSERT_TRUE(OCI_TimestampFree(ts));
     }
     static void ArrBindInterval(OCI_Environment* env, OCI_Statement* s)
@@ -494,7 +494,7 @@ namespace TestCApi
         const auto iv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
         OCI_Interval* v[1] = { iv };
         ArrBindPrep(s);
-        EXPECT_NE(nullptr, OCI_StatementBindIntervalArray(s, OCI_TEXT(":v"), v, OCI_INTERVAL_DS, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindIntervalArray(s, OCI_TEXT(":v"), v, OCI_INTERVAL_DS, 0, OCI_BDM_IN));
         ASSERT_TRUE(OCI_IntervalFree(iv));
     }
 
@@ -578,20 +578,20 @@ namespace TestCApi
         ASSERT_TRUE(OCI_NumberSetValue(num, OCI_NUM_INT32, &n));
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestStatementArr (i, u, sh, us, bi, bui, f, db, n, str, raw_col, d, ts, iv) values (:i, :u, :sh, :us, :bi, :bui, :f, :db, :n, :str, :raw_col, :d, :ts, :iv)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 1));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), i_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindUInt32Array(stmt, OCI_TEXT(":u"), u_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindInt16Array(stmt, OCI_TEXT(":sh"), sh_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindUInt16Array(stmt, OCI_TEXT(":us"), us_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64Array(stmt, OCI_TEXT(":bi"), bi_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindUInt64Array(stmt, OCI_TEXT(":bui"), bui_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDoubleArray(stmt, OCI_TEXT(":db"), db_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindFloatArray(stmt, OCI_TEXT(":f"), f_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OCI_TEXT(":n"), n_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":str"), str_arr[0], 64, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindRawArray(stmt, OCI_TEXT(":raw_col"), raw_arr[0], 20, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), d_arr, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindTimestampArray(stmt, OCI_TEXT(":ts"), ts_arr, OCI_TIMESTAMP, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindIntervalArray(stmt, OCI_TEXT(":iv"), iv_arr, OCI_INTERVAL_DS, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), i_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindUInt32Array(stmt, OCI_TEXT(":u"), u_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindInt16Array(stmt, OCI_TEXT(":sh"), sh_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindUInt16Array(stmt, OCI_TEXT(":us"), us_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64Array(stmt, OCI_TEXT(":bi"), bi_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindUInt64Array(stmt, OCI_TEXT(":bui"), bui_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindDoubleArray(stmt, OCI_TEXT(":db"), db_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindFloatArray(stmt, OCI_TEXT(":f"), f_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OCI_TEXT(":n"), n_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":str"), str_arr[0], 64, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindRawArray(stmt, OCI_TEXT(":raw_col"), raw_arr[0], 20, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), d_arr, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindTimestampArray(stmt, OCI_TEXT(":ts"), ts_arr, OCI_TIMESTAMP, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindIntervalArray(stmt, OCI_TEXT(":iv"), iv_arr, OCI_INTERVAL_DS, 0, OCI_BDM_IN));
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
@@ -1174,8 +1174,8 @@ namespace TestCApi
 
             ASSERT_TRUE(OCI_StatementPrepare(stmt,
                 OCI_TEXT("begin :b := true; open :c for select 1 as n from dual; end;")));
-            ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":b"), &b));
-            ASSERT_NE(nullptr, OCI_StatementBindCursor(stmt, OCI_TEXT(":c"), sub));
+            ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":b"), &b, OCI_BDM_OUT));
+            ASSERT_NE(nullptr, OCI_StatementBindCursor(stmt, OCI_TEXT(":c"), sub, OCI_BDM_OUT));
         }
 
         void TearDown() override
@@ -1266,7 +1266,7 @@ namespace TestCApi
 
         const auto file = OCI_FileCreate(con, OCI_BFILE);
         ASSERT_NE(nullptr, file);
-        ASSERT_NE(nullptr, OCI_StatementBindFile(stmt, OCI_TEXT(":f"), file));
+        ASSERT_NE(nullptr, OCI_StatementBindFile(stmt, OCI_TEXT(":f"), file, OCI_BDM_IN_OUT));
 
         ASSERT_TRUE(OCI_FileFree(file));
     }
@@ -1277,7 +1277,7 @@ namespace TestCApi
 
         const auto files = OCI_FileArrayCreate(con, OCI_BFILE, 2);
         ASSERT_NE(nullptr, files);
-        ASSERT_NE(nullptr, OCI_StatementBindFileArray(stmt, OCI_TEXT(":fa"), files, OCI_BFILE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindFileArray(stmt, OCI_TEXT(":fa"), files, OCI_BFILE, 0, OCI_BDM_IN_OUT));
 
         ASSERT_TRUE(OCI_FileArrayFree(files));
     }
@@ -1289,7 +1289,7 @@ namespace TestCApi
         const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestStmtCArrObj"), OCI_TIF_TYPE);
         const auto refs   = OCI_ReferenceArrayCreate(typinf, 2);
         ASSERT_NE(nullptr, refs);
-        ASSERT_NE(nullptr, OCI_StatementBindReferenceArray(stmt, OCI_TEXT(":r"), refs, typinf, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindReferenceArray(stmt, OCI_TEXT(":r"), refs, typinf, 0, OCI_BDM_IN_OUT));
 
         ASSERT_TRUE(OCI_ReferenceArrayFree(refs));
     }
@@ -1301,7 +1301,7 @@ namespace TestCApi
         const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestStmtCArrColl"), OCI_TIF_TYPE);
         const auto colls  = OCI_CollectionArrayCreate(typinf, 2);
         ASSERT_NE(nullptr, colls);
-        ASSERT_NE(nullptr, OCI_StatementBindCollectionArray(stmt, OCI_TEXT(":c"), colls, typinf, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindCollectionArray(stmt, OCI_TEXT(":c"), colls, typinf, 0, OCI_BDM_IN_OUT));
 
         ASSERT_TRUE(OCI_CollectionArrayFree(colls));
     }
@@ -1314,7 +1314,7 @@ namespace TestCApi
 
         const auto vects = OCI_VectorArrayCreate(con, 2);
         ASSERT_NE(nullptr, vects);
-        ASSERT_NE(nullptr, OCI_StatementBindVectorArray(stmt, OCI_TEXT(":v"), vects, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindVectorArray(stmt, OCI_TEXT(":v"), vects, 0, OCI_BDM_IN_OUT));
 
         ASSERT_TRUE(OCI_VectorArrayFree(vects));
     }
@@ -1353,7 +1353,7 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 5));
         OCI_Int32 i = 1;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":x"), &i));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":x"), &i, OCI_BDM_IN));
         ASSERT_FALSE(OCI_StatementBindArraySetSize(stmt, 10));
     }
 
@@ -1363,7 +1363,7 @@ namespace TestCApi
 
         // NULL data with internal allocation and no usable length -> error
         ASSERT_TRUE(OCI_StatementSetBindAllocation(stmt, OCI_BAM_INTERNAL));
-        ASSERT_EQ(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), NULL, 0));
+        ASSERT_EQ(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), NULL, 0, OCI_BDM_IN));
     }
 
     TEST_F(TestStatementBindErrors, NullRawDataWithInternalAlloc_BindsNull)
@@ -1371,7 +1371,15 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into t values (:r)")));
 
         ASSERT_TRUE(OCI_StatementSetBindAllocation(stmt, OCI_BAM_INTERNAL));
-        ASSERT_EQ(nullptr, OCI_StatementBindRaw(stmt, OCI_TEXT(":r"), NULL, 0));
+        ASSERT_EQ(nullptr, OCI_StatementBindRaw(stmt, OCI_TEXT(":r"), NULL, 0, OCI_BDM_IN));
+    }
+
+    TEST_F(TestStatementBindErrors, InvalidDirection_ReturnsNull)
+    {
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into t values (:x)")));
+
+        OCI_Int32 value = 1;
+        ASSERT_EQ(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":x"), &value, static_cast<OCI_BindDirection>(99)));
     }
 
     TEST_F(TestStatementBindErrors, GetBindByNameOnUnknown_ReturnsNull)
@@ -1440,7 +1448,7 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 3));
         OCI_Int32 vals[3] = { 2, 0, 3 };
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":x"), vals, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":x"), vals, 0, OCI_BDM_IN));
         // NULL indicator on the second element
         ASSERT_TRUE(OCI_BindSetNullAtPos(OCI_StatementGetBind(stmt, 0), 1));
 

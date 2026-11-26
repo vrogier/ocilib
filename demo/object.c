@@ -44,7 +44,7 @@ int main(void)
     OCI_DateFree(date);
 
     OCI_StatementPrepare(st, "insert into sales values(:sale)");
-    OCI_StatementBindObject(st, ":sale", sale);
+    OCI_StatementBindObject(st, ":sale", sale, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
     printf("\n%d row(s) inserted\n", OCI_StatementGetAffectedRows(st));

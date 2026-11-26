@@ -63,7 +63,7 @@ int main(void)
 
     // Testing binding external single number
     OCI_StatementPrepare(st, "begin :1 := :1 *2 ; end;");
-    OCI_StatementBindNumber(st, ":1", nm);
+    OCI_StatementBindNumber(st, ":1", nm, OCI_BDM_IN_OUT);
     OCI_NumberFromText(nm, "1234.4321", NULL);
     OCI_StatementExecutePrepared(st);
     OCI_NumberToText(nm, NULL, sizeof(buf), buf);
@@ -72,7 +72,7 @@ int main(void)
     // Testing binding internal single number
     OCI_StatementPrepare(st, "begin :1 := :1 *2 ; end;");
     OCI_StatementSetBindAllocation(st, OCI_BAM_INTERNAL);
-    OCI_StatementBindNumber(st, ":1", NULL);
+    OCI_StatementBindNumber(st, ":1", NULL, OCI_BDM_IN_OUT);
     nt = OCI_BindGetData(OCI_StatementGetBind(st, 0));
     OCI_NumberFromText(nt, "1234.4321", NULL);
     OCI_StatementExecutePrepared(st);

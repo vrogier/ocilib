@@ -65,7 +65,7 @@ OCI_UInt32 nch = len, nby = len;
 OCI_LobWrite(clob, text, &nch, &nby); /* OCI_Char data for CLOB */
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into articles(id, body) values(:i, :b)"));
-OCI_StatementBindLob(st, OCI_TEXT(":b"), clob);
+OCI_StatementBindLob(st, OCI_TEXT(":b"), clob, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 OCI_LobFree(clob);
 ```

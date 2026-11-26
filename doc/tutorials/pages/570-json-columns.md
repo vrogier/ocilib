@@ -80,7 +80,7 @@ const OCI_Char *txt = OCI_TEXT("{\"name\":\"SMITH\",\"skills\":[\"SQL\",\"C\"]}"
 OCI_JsonLoadText(doc, txt, 0, OCI_JTV_ALLOW_NONE, OCI_JTE_UTF8);   /* 0 = NUL-terminated */
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into emp_profile(empno, profile) values(:i, :j)"));
-OCI_StatementBindJson(st, OCI_TEXT(":j"), doc);
+OCI_StatementBindJson(st, OCI_TEXT(":j"), doc, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 
 OCI_StatementExecute(st, OCI_TEXT("select profile from emp_profile where empno = 7369"));

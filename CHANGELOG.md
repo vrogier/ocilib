@@ -166,7 +166,7 @@
   - `OCI_ErrorGetCode()` returns the code in the category's namespace; `OCI_ErrorGetOCICode()` and `OCI_ErrorGetInternalCode()` are removed
 - `OCI_SubscriptionCreate()` no longer takes a `port` argument; configure the subscription port once with `OCI_EnvironmentSetSubscriptionPort()`.
 - `OCI_DequeueSubscribe()` is now a batch call taking a connection and an array of `OCI_Dequeue*`.
-- All `OCI_StatementBind*()` functions now return `OCI_Bind*` instead of `OCI_Boolean`. `OCI_StatementRegister*()` functions are unchanged.
+- All `OCI_StatementBind*()` functions now return `OCI_Bind*` instead of `OCI_Boolean` and take a trailing `OCI_BindDirection` parameter. Bind direction is immutable: `OCI_BindSetDirection()` has been removed, while `OCI_BindGetDirection()` remains available. `OCI_StatementRegister*()` functions are unchanged.
 - The `*2` by-name resultset/getter suffixes have been renamed to `*ByName` (e.g. `OCI_GetString2()` -> `OCI_ResultsetGetStringByName()`).
 - LOB read/write/append functions now take `OCI_UInt32 *char_count` and `OCI_UInt32 *byte_count` out-parameters; the old `*2` variants are promoted to the primary names.
 - `OCI_CollGetElem2()` has been removed; use `OCI_CollectionGetElement()`.
@@ -189,7 +189,7 @@
 - `Environment::GetAllocatedBytes()` has been removed; use `GetStats(OCI_UST_BYTES)`.
 - `Subscription::Register()` no longer takes a `port` argument; use `Environment::SetSubscriptionPort()`.
 - `Dequeue::Subscribe()` is now a static batch call.
-- `Statement::Bind*()` overloads now return `BindInfo` instead of `void`.
+- `Statement::Bind*()` overloads now return `BindInfo` instead of `void`. Bind direction remains part of the `Statement::Bind()` call and is immutable; `BindInfo::SetDirection()` has been removed.
 - `Environment::SessionXA` is removed.
 - All index parameters are now 0-based; `coll[i]`/`node[i]` and `Collection`/`JsonNode` iterators iterate positions `0..count-1` (`end()` is `count`); `GetColumnIndex`/`GetBindIndex`/`GetCurrentRow`/`Exception::GetRow` return `Int32` with **`-1`** as the miss/no-position sentinel.
 - Short aliases for the new fixed-width integer/float typedefs are exposed in `namespace ocilib`: `Int16`/`UInt16`, `Int32`/`UInt32`, `Int64`/`UInt64`, `Float`, `Double` and `Size`.

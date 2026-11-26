@@ -223,8 +223,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 19:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :tmsp := :tmsp + to_dsinterval('1 01:00:00'); end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OCI_TEXT(":tmsp"), tmsp));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OCI_TEXT(":tmsp"), tmsp, OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");

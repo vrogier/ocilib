@@ -62,8 +62,8 @@ OCI_ObjectSetString(v, OCI_TEXT("NAME"), OCI_TEXT("ACME"));
 
 OCI_StatementPrepare(st,
     OCI_TEXT("insert into vendors(id, vendor) values(:i, :v)"));
-OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &id);
-OCI_StatementBindObject(st, OCI_TEXT(":v"), v);
+OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &id, OCI_BDM_IN);
+OCI_StatementBindObject(st, OCI_TEXT(":v"), v, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 
 OCI_ObjectFree(v);

@@ -327,7 +327,7 @@ namespace TestCApi
 
             const auto stmt2 = OCI_StatementCreate(conn);
             ASSERT_TRUE(OCI_StatementPrepare(stmt2, OCI_TEXT("select count(*) from vendors v where ref(v) = :ref")));
-            ASSERT_NE(nullptr, OCI_StatementBindReference(stmt2, OCI_TEXT(":ref"), ref));
+            ASSERT_NE(nullptr, OCI_StatementBindReference(stmt2, OCI_TEXT(":ref"), ref, OCI_BDM_IN));
             ASSERT_TRUE(OCI_StatementExecutePrepared(stmt2));
             const auto rslt2 = OCI_StatementGetResultset(stmt2);
             ASSERT_TRUE(OCI_ResultsetFetchNext(rslt2));

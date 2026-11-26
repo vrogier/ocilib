@@ -99,7 +99,7 @@ OCI_LongWrite(lg, chunk1, len1);
 OCI_LongWrite(lg, chunk2, len2);                    /* append more pieces */
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into articles(id, big_text) values(:i, :t)"));
-OCI_StatementBindLong(st, OCI_TEXT(":t"), lg, OCI_LongGetSize(lg));
+OCI_StatementBindLong(st, OCI_TEXT(":t"), lg, OCI_LongGetSize(lg), OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 OCI_LongFree(lg);
 ```

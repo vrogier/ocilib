@@ -178,9 +178,9 @@ OCI_Double rate = 0.075;
 
 OCI_StatementPrepare(st, OCI_TEXT(
     "update invoices set qty = :q, tax = :r where id = :i"));
-OCI_StatementBindInt32 (st, OCI_TEXT(":q"), &qty);
-OCI_StatementBindDouble(st, OCI_TEXT(":r"), &rate);
-OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &inv_id);
+OCI_StatementBindInt32 (st, OCI_TEXT(":q"), &qty, OCI_BDM_IN);
+OCI_StatementBindDouble(st, OCI_TEXT(":r"), &rate, OCI_BDM_IN);
+OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &inv_id, OCI_BDM_IN);
 ```
 
 ```cpp

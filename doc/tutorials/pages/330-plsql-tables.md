@@ -47,14 +47,9 @@ OCI_Char tab_out   [COUNT][SIZE_VALUE];
 OCI_StatementPrepare(st, OCI_TEXT("begin test_plsqltables.combine_values"
                       "(:tab_names, :tab_values, :tab_out); end;"));
 
-OCI_StatementBindStringArray(st, OCI_TEXT(":tab_names"),  (OCI_Char*)tab_names,  SIZE_NAME,  COUNT);
-OCI_StatementBindStringArray(st, OCI_TEXT(":tab_values"), (OCI_Char*)tab_values, SIZE_VALUE, COUNT);
-OCI_StatementBindStringArray(st, OCI_TEXT(":tab_out"),    (OCI_Char*)tab_out,    SIZE_VALUE, COUNT);
-
-/* directions: first two IN, third OUT */
-OCI_BindSetDirection(OCI_StatementGetBind(st, 0), OCI_BDM_IN);
-OCI_BindSetDirection(OCI_StatementGetBind(st, 1), OCI_BDM_IN);
-OCI_BindSetDirection(OCI_StatementGetBind(st, 2), OCI_BDM_OUT);
+OCI_StatementBindStringArray(st, OCI_TEXT(":tab_names"),  (OCI_Char*)tab_names,  SIZE_NAME,  COUNT, OCI_BDM_IN);
+OCI_StatementBindStringArray(st, OCI_TEXT(":tab_values"), (OCI_Char*)tab_values, SIZE_VALUE, COUNT, OCI_BDM_IN);
+OCI_StatementBindStringArray(st, OCI_TEXT(":tab_out"),    (OCI_Char*)tab_out,    SIZE_VALUE, COUNT, OCI_BDM_OUT);
 
 OCI_StatementExecutePrepared(st);        /* tab_out[][] now holds the combined strings */
 ```
@@ -74,7 +69,7 @@ Numeric tables bind plain C/vector arrays — no element-size arg needed:
 :::sample
 ```c
 OCI_Int32 ids[64];
-OCI_StatementBindInt32Array(st, OCI_TEXT(":ids"), ids, 64);
+OCI_StatementBindInt32Array(st, OCI_TEXT(":ids"), ids, 64, OCI_BDM_IN);
 ```
 
 ```cpp

@@ -16,8 +16,7 @@ level: intermediate
 
 ## Directions
 
-Every bind has a direction — input by default, switched when a placeholder must
-return a value:
+Every bind has a direction, chosen when the bind is created:
 
 | C enum | C++ enum | Meaning | Typical use |
 |--------|----------|---------|-------------|
@@ -32,17 +31,21 @@ return a value:
 
 :::sample
 ```c
-OCI_Bind *b = OCI_StatementGetBindByName(st, OCI_TEXT(":new_sal"));
-OCI_BindSetDirection(b, OCI_BDM_OUT);
+OCI_Double new_sal = 0;
+OCI_Bind *b = OCI_StatementBindDouble(st, OCI_TEXT(":new_sal"), &new_sal, OCI_BDM_OUT);
 /* …after Execute… */
 OCI_Double *out = OCI_BindGetData(b);        /* the returned value */
 ```
 
 ```cpp
-BindInfo b = st.Bind(":new_sal", out, BindInfo::Out);
-/* …after Execute… */                        /* out now holds the value */
+double new_sal = 0;
+BindInfo b = st.Bind(":new_sal", new_sal, BindInfo::Out);
+/* …after Execute… */                        /* new_sal now holds the value */
 ```
 :::
+
+Direction is fixed when the bind is created. To use a different direction, rebind the
+placeholder with the new direction.
 
 ## NULL flags
 
@@ -100,7 +103,7 @@ Bind management covers the bookkeeping around a bound statement:
 
 1. **Inspect** — `OCI_StatementGetBindCount`, `GetBind`, `GetBindByName`,
    `GetBindIndex` — asking "what placeholders are live?".
-2. **Adjust** — `BindSetDataSize`, `BindSetCharsetForm`, `BindSetDirection` —
+2. **Adjust** — `BindSetDataSize`, `BindSetCharsetForm` —
    per-bind tweaks after creation.
 3. **Rebind** — `OCI_StatementBindAgain` re-binds a different variable to the
    same placeholder — cheaper than unbind+rebind when the loop variable

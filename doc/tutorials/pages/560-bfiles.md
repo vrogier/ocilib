@@ -123,7 +123,7 @@ f.Close();
 :::sample
 ```c
 OCI_StatementPrepare(st, OCI_TEXT("insert into documents(id, content) values(:i, :f)"));
-OCI_StatementBindFile(st, OCI_TEXT(":f"), f);      /* stores dir+name pointer */
+OCI_StatementBindFile(st, OCI_TEXT(":f"), f, OCI_BDM_IN);      /* stores dir+name pointer */
 OCI_StatementExecutePrepared(st);
 ```
 

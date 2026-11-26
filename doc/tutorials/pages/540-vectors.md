@@ -101,7 +101,7 @@ v.FromString("[0.1, 0.2, 0.3]", Vector::Float32, 3);
 :::sample
 ```c
 OCI_StatementPrepare(st, OCI_TEXT("insert into docs(id, embedding) values(1, :v)"));
-OCI_StatementBindVector(st, OCI_TEXT(":v"), v);
+OCI_StatementBindVector(st, OCI_TEXT(":v"), v, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 
 OCI_StatementExecute(st, OCI_TEXT("select embedding from docs where id = 1"));
@@ -147,7 +147,7 @@ OCI_VectorSetValues(q, OCI_VEC_FLOAT32, 384, query_embedding);
 OCI_StatementPrepare(st, OCI_TEXT(
     "select id, title, vector_distance(embedding, :q, COSINE) as dist"
     "  from docs order by dist fetch first 10 rows only"));
-OCI_StatementBindVector(st, OCI_TEXT(":q"), q);
+OCI_StatementBindVector(st, OCI_TEXT(":q"), q, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 
 OCI_Resultset *rs = OCI_StatementGetResultset(st);

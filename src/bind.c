@@ -739,7 +739,8 @@ OCI_Bind* OcilibBindCreate
     OCI_SqlType    code,
     OCI_SubType    subtype,
     OCI_TypeInfo  *typinf,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -759,6 +760,7 @@ OCI_Bind* OcilibBindCreate
     OCI_UInt32  nballoc     = nbelem;
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
+    CHECK_ENUM_VALUE(direction, BindDirectionValues, OCI_TEXT("Direction"));
 
     /* check index if necessary */
 
@@ -854,7 +856,7 @@ OCI_Bind* OcilibBindCreate
     bnd->is_array  = is_array;
     bnd->typinf    = typinf;
     bnd->csfrm     = OCI_CSF_NONE;
-    bnd->direction = OCI_BDM_IN_OUT;
+    bnd->direction = direction;
 
     if (NULL == bnd->name)
     {
@@ -1473,24 +1475,6 @@ OCI_Boolean OcilibBindSetCharsetForm
     SET_SUCCESS();
 
     EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibBindSetDirection
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibBindSetDirection
-(
-    OCI_Bind         *bnd,
-    OCI_BindDirection direction
-)
-{
-    SET_PROP_ENUM
-    (
-        /* handle */ OCI_IPC_BIND, bnd,
-        /* member */ direction, ub1,
-        /* value  */ direction, BindDirectionValues, OCI_TEXT("Direction")
-    );
 }
 
 /* --------------------------------------------------------------------------------------------- *

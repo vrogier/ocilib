@@ -1294,7 +1294,7 @@ void test_collection(void)
         OCI_Char("    where departement = :id; ")
         OCI_Char("end;"));
 
-    st.Bind(OCI_Char(":tab_emp"), coll, BindInfo::In);
+    st.Bind(OCI_Char(":tab_emp"), coll, BindInfo::Out);
     st.Bind(OCI_Char(":id"), i, BindInfo::In);
     st.ExecutePrepared();
 
@@ -1376,7 +1376,7 @@ void test_ref(void)
         OCI_Char("  select ref(e) into :r from test_table_obj e where e.id = 1; ")
         OCI_Char("end; "));
 
-    st.Bind(OCI_Char(":r"), ref, BindInfo::InOut);
+    st.Bind(OCI_Char(":r"), ref, BindInfo::Out);
     st.ExecutePrepared();
 
     Object obj = ref.GetObject();

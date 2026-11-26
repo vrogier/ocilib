@@ -235,22 +235,14 @@ namespace ocilib
     template<typename M, class T>
     BindInfo Statement::Bind1(M& method, const String& name, T& value, BindInfo::BindDirection mode)
     {
-        BindInfo info(core::Check(method(*this, name.c_str(), &value)), GetHandle());
-        if (!info.IsNull())
-        {
-            info.SetDirection(mode);
-        }
+        BindInfo info(core::Check(method(*this, name.c_str(), &value, mode)), GetHandle());
         return info;
     }
 
     template<typename M, class T>
     BindInfo Statement::Bind2(M& method, const String& name, T& value, BindInfo::BindDirection mode)
     {
-        BindInfo info(core::Check(method(*this, name.c_str(), static_cast<typename support::BindResolver<T>::OutputType>(value))), GetHandle());
-        if (!info.IsNull())
-        {
-            info.SetDirection(mode);
-        }
+        BindInfo info(core::Check(method(*this, name.c_str(), static_cast<typename support::BindResolver<T>::OutputType>(value), mode)), GetHandle());
         return info;
     }
 
@@ -260,13 +252,12 @@ namespace ocilib
         support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
         bnd->SetVector<T>(values, type == BindInfo::AsPlSqlTable, sizeof(typename support::BindResolver<T>::OutputType));
 
-        OCI_Bind* res = method(*this, name.c_str(), bnd->GetData<T>(), bnd->GetSizeForBindCall());
+        OCI_Bind* res = method(*this, name.c_str(), bnd->GetData<T>(), bnd->GetSizeForBindCall(), mode);
 
         if (res)
         {
             support::BindsHolder* bindsHolder = GetBindsHolder(true);
             bindsHolder->AddBindObject(bnd);
-            BindInfo(res, GetHandle()).SetDirection(mode);
         }
         else
         {
@@ -282,13 +273,12 @@ namespace ocilib
         support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
         bnd->SetVector<T>(values, type == BindInfo::AsPlSqlTable, sizeof(typename support::BindResolver<T>::OutputType));
 
-        OCI_Bind* res = method(*this, name.c_str(), bnd->GetData<T>(), subType, bnd->GetSizeForBindCall());
+        OCI_Bind* res = method(*this, name.c_str(), bnd->GetData<T>(), subType, bnd->GetSizeForBindCall(), mode);
 
         if (res)
         {
             support::BindsHolder* bindsHolder = GetBindsHolder(true);
             bindsHolder->AddBindObject(bnd);
-            BindInfo(res, GetHandle()).SetDirection(mode);
         }
         else
         {
@@ -305,14 +295,13 @@ namespace ocilib
         {
             support::BindTypeAdaptor<bool>* bnd = core::OnAllocate(new support::BindTypeAdaptor<bool>(*this, name, mode, value));
 
-            OCI_Bind* res = OCI_StatementBindBoolean(*this, name.c_str(), static_cast<OCI_Boolean*>(*bnd));
+            OCI_Bind* res = OCI_StatementBindBoolean(*this, name.c_str(), static_cast<OCI_Boolean*>(*bnd), mode);
 
             if (res)
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                BindInfo(res, GetHandle()).SetDirection(mode);
-            }
+                }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -415,11 +404,7 @@ namespace ocilib
     {
         if constexpr (std::is_same_v<T, Clong> && std::is_same_v<U, UInt32>)
         {
-            BindInfo info(core::Check(OCI_StatementBindLong(*this, name.c_str(), value, maxSize)), GetHandle());
-            if (!info.IsNull())
-            {
-                info.SetDirection(mode);
-            }
+            BindInfo info(core::Check(OCI_StatementBindLong(*this, name.c_str(), value, maxSize, mode)), GetHandle());
             return info;
         }
         else if constexpr (std::is_same_v<T, Clong> && std::is_same_v<U, Int32>)
@@ -428,11 +413,7 @@ namespace ocilib
         }
         else if constexpr (std::is_same_v<T, Blong> && std::is_same_v<U, UInt32>)
         {
-            BindInfo info(core::Check(OCI_StatementBindLong(*this, name.c_str(), value, maxSize)), GetHandle());
-            if (!info.IsNull())
-            {
-                info.SetDirection(mode);
-            }
+            BindInfo info(core::Check(OCI_StatementBindLong(*this, name.c_str(), value, maxSize, mode)), GetHandle());
             return info;
         }
         else if constexpr (std::is_same_v<T, Blong> && std::is_same_v<U, Int32>)
@@ -450,14 +431,13 @@ namespace ocilib
 
             support::BindObjectAdaptor<String>* bnd = core::OnAllocate(new support::BindObjectAdaptor<String>(*this, name, mode, value, maxSize + 1));
 
-            OCI_Bind* res = OCI_StatementBindString(*this, name.c_str(), static_cast<OCI_Char*>(*bnd), maxSize);
+            OCI_Bind* res = OCI_StatementBindString(*this, name.c_str(), static_cast<OCI_Char*>(*bnd), maxSize, mode);
 
             if (res)
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                BindInfo(res, GetHandle()).SetDirection(mode);
-            }
+                }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -480,14 +460,13 @@ namespace ocilib
 
             support::BindObjectAdaptor<Raw>* bnd = core::OnAllocate(new support::BindObjectAdaptor<Raw>(*this, name, mode, value, maxSize));
 
-            OCI_Bind* res = OCI_StatementBindRaw(*this, name.c_str(), static_cast<unsigned char*>(*bnd), maxSize);
+            OCI_Bind* res = OCI_StatementBindRaw(*this, name.c_str(), static_cast<unsigned char*>(*bnd), maxSize, mode);
 
             if (res)
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                BindInfo(res, GetHandle()).SetDirection(mode);
-            }
+                }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -615,14 +594,13 @@ namespace ocilib
             support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
             bnd->SetVector<String>(values, type == BindInfo::AsPlSqlTable, extraInfo + 1);
 
-            OCI_Bind* res = OCI_StatementBindStringArray(*this, name.c_str(), bnd->GetData<String>(), extraInfo, bnd->GetSizeForBindCall());
+            OCI_Bind* res = OCI_StatementBindStringArray(*this, name.c_str(), bnd->GetData<String>(), extraInfo, bnd->GetSizeForBindCall(), mode);
 
             if (res)
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                BindInfo(res, GetHandle()).SetDirection(mode);
-            }
+                }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -639,14 +617,13 @@ namespace ocilib
             support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
             bnd->SetVector<Raw>(values, type == BindInfo::AsPlSqlTable, extraInfo);
 
-            OCI_Bind* res = OCI_StatementBindRawArray(*this, name.c_str(), bnd->GetData<Raw>(), extraInfo, bnd->GetSizeForBindCall());
+            OCI_Bind* res = OCI_StatementBindRawArray(*this, name.c_str(), bnd->GetData<Raw>(), extraInfo, bnd->GetSizeForBindCall(), mode);
 
             if (res)
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                BindInfo(res, GetHandle()).SetDirection(mode);
-            }
+                }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -798,11 +775,7 @@ namespace ocilib
     template<class T>
     BindInfo Statement::Bind(const String& name, Collection<T>& value, BindInfo::BindDirection mode)
     {
-        BindInfo info(core::Check(OCI_StatementBindCollection(*this, name.c_str(), value)), GetHandle());
-        if (!info.IsNull())
-        {
-            info.SetDirection(mode);
-        }
+        BindInfo info(core::Check(OCI_StatementBindCollection(*this, name.c_str(), value, mode)), GetHandle());
         return info;
     }
 

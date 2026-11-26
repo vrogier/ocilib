@@ -38,7 +38,7 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 5 | Error model split into error type + category + unified code | Low |
 | 6 | `boolean` → `OCI_Boolean`; fixed-width `OCI_Int*`/`OCI_UInt*`/`OCI_Size`/`OCI_Float`/`OCI_Double` typedefs | Low (mechanical) |
 | 7 | `*2` suffixes renamed `*ByName`; LOB read/write/append signatures; `OCI_CollGetElem2` removed | Low (mechanical) |
-| 8 | `OCI_Bind{Type}` / `OCI_BindArrayOf{Type}` return `OCI_Bind*` instead of `OCI_Boolean` | Low |
+| 8 | `OCI_Bind{Type}` / `OCI_BindArrayOf{Type}` return `OCI_Bind*`, take a mandatory bind direction, and `OCI_BindSetDirection` is removed | Low–Medium |
 | 9 | Subscription port moved to the environment; `OCI_SubscriptionRegister` gained `mode`; `OCI_DequeueSubscribe` is now a batch call | Low–Medium |
 | 10 | Threading API removed (`OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey`) | Low–High (depends on usage) |
 | 11 | Raw `OCI_HandleGet*` accessors removed | Low–Medium |
@@ -512,27 +512,57 @@ if you used it, call `OCI_CollGetElem` instead.
 
 ---
 
-## 9. Step 8 — Bind calls now return `OCI_Bind*`
+## 9. Step 8 — Bind calls return `OCI_Bind*` and take a direction
 
-All input bind-registration functions now return the created `OCI_Bind*` handle
-instead of a boolean. `NULL` means failure (as before — an error is also recorded
-and retrievable via `OCI_GetLastError()`).
+All input bind-registration functions now:
 
-Affected: `OCI_BindBoolean`, `OCI_Bind{Number,Short,UnsignedShort,Int,UnsignedInt,BigInt,UnsignedBigInt,String,Raw,Double,Float,Date,Timestamp,Interval,Lob,File,Object,Vector,Coll,Ref,Statement,Long,Json}` and all `OCI_BindArrayOf{…}` variants.
-**`OCI_Register*` functions are unchanged** — they still return `OCI_Boolean`.
+- return the created `OCI_Bind*` handle instead of a boolean (`NULL` means failure)
+- take a trailing `OCI_BindDirection direction` parameter
+- treat that direction as immutable for the lifetime of the bind
+
+`OCI_BindSetDirection()` has been removed. Direction is part of the bind definition,
+not a mutable property. `OCI_BindGetDirection()` remains available for introspection.
+`OCI_Register*` functions are unchanged — they still return `OCI_Boolean` and are
+output-only registrations.
+
+Affected: `OCI_BindBoolean`, `OCI_Bind{Number,Short,UnsignedShort,Int,UnsignedInt,BigInt,UnsignedBigInt,String,Raw,Double,Float,Date,Timestamp,Interval,Lob,File,Object,Vector,Coll,Ref,Statement,Long,Json}` and all `OCI_BindArrayOf{…}` variants — or, in v5 names, every `OCI_StatementBind*` factory.
 
 ```c
-/* v4 */ if (!OCI_BindInt(stmt, ":n", &n)) { /* fail */ }
-/* v5 */ if (OCI_BindInt(stmt, ":n", &n) == NULL) { /* fail */ }
-/* v5 — new capability: use the bind directly */
-OCI_Bind *b = OCI_BindInt(stmt, ":n", &n);
-OCI_BindSetDirection(b, OCI_BDM_OUT);   /* no need for OCI_GetBind() */
+/* v4 — input bind */
+if (!OCI_BindInt(stmt, ":empno", &empno)) { /* fail */ }
+
+/* v5 — input bind */
+if (OCI_StatementBindInt32(stmt, OCI_TEXT(":empno"), &empno, OCI_BDM_IN) == NULL) { /* fail */ }
 ```
 
-**Compatibility:** call sites that ignore the result are unaffected. `if (OCI_Bind…())`
-still works (non-NULL is truthy). Only assignments into a `boolean`/`OCI_Boolean`
-variable need a type change. The getter pair `OCI_GetBind`/`OCI_GetBindByName` still exists
-for retrieval by index/name.
+If v4 code adjusted the direction after binding, fold that direction into the bind
+call and delete the setter call:
+
+```c
+/* v4 */
+OCI_Bind *b = OCI_BindDouble(stmt, ":new_sal", &new_sal);
+OCI_BindSetDirection(b, OCI_BDM_OUT);
+
+/* v5 */
+OCI_Bind *b = OCI_StatementBindDouble(stmt, OCI_TEXT(":new_sal"), &new_sal, OCI_BDM_OUT);
+```
+
+Choose the direction from the SQL dataflow:
+
+| Direction | Use when |
+|-----------|----------|
+| `OCI_BDM_IN` | the host variable is only read by the statement — the common case for SQL input values |
+| `OCI_BDM_OUT` | the server writes the placeholder and the initial host value is irrelevant |
+| `OCI_BDM_IN_OUT` | the server both reads and writes the placeholder |
+
+To change a bind's direction, rebind the placeholder with the desired direction.
+
+**Compatibility:** the v4 bind-factory aliases in `include/ocilibc/compat.h` keep the
+old argument count and forward with `OCI_BDM_IN_OUT`, matching the v4 default. Ordinary
+v4 bind calls therefore still compile. Code that called `OCI_BindSetDirection()` does
+not compile — migrate those call sites explicitly as shown above. Because those aliases
+are function-like macros, taking the address of a bind factory requires using the real
+`OCI_StatementBind*` name.
 
 ---
 
@@ -863,8 +893,9 @@ The OCI-client-side figure is no longer exposed.
         OCI_ErrorGetOCICode / OCI_ErrorGetInternalCode → OCI_ErrorGetCode.
 11. [ ] Rename every `Xxx2` → `XxxByName`; convert OCI_LobRead/Write/Append
         to the char_count/byte_count form; OCI_CollGetElem2 → OCI_CollGetElem.
-12. [ ] Check OCI_Bind*/OCI_BindArrayOf* call sites that stored the result
-        in a boolean — they now return OCI_Bind*.
+12. [ ] Check OCI_Bind*/OCI_BindArrayOf* call sites: they return OCI_Bind*,
+        require a direction argument, and any OCI_BindSetDirection call must be
+        folded into that direction and removed.
 13. [ ] Call OCI_SetSubscriptionPort(env, port) before subscriptions;
         drop `port` arg from OCI_SubscriptionRegister;
         convert OCI_DequeueSubscribe to (con, array, count, timeout, cb).

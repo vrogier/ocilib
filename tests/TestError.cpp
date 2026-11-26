@@ -217,7 +217,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select :i from dual")));
         OCI_Int32 i = 1;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &i));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &i, OCI_BDM_IN));
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":i"));
         ASSERT_NE(nullptr, bnd);
 

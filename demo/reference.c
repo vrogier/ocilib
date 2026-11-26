@@ -61,7 +61,7 @@ int main(void)
 
     OCI_StatementPrepare(st, "begin select ref(v) into :vendor from vendors v where v.code = 1; end; ");
 
-    OCI_StatementBindReference(st, ":vendor", ref);
+    OCI_StatementBindReference(st, ":vendor", ref, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
 
     dump_ref(ref);

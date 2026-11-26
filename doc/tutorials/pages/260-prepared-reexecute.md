@@ -24,9 +24,9 @@ int   empno;
 OCI_Char ename[31];
 int   deptno = 20;
 
-OCI_StatementBindInt32   (st, OCI_TEXT(":n"), &empno);
-OCI_StatementBindString(st, OCI_TEXT(":e"), ename, sizeof(ename) - 1);
-OCI_StatementBindInt32   (st, OCI_TEXT(":d"), &deptno);
+OCI_StatementBindInt32   (st, OCI_TEXT(":n"), &empno, OCI_BDM_IN);
+OCI_StatementBindString(st, OCI_TEXT(":e"), ename, sizeof(ename) - 1, OCI_BDM_IN);
+OCI_StatementBindInt32   (st, OCI_TEXT(":d"), &deptno, OCI_BDM_IN);
 
 static const char *names[] = {"ADAMS", "BAKER", "COSTA", NULL};
 for (int i = 1000, j = 0; names[j]; i++, j++)

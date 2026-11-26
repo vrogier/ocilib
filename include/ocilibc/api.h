@@ -3074,8 +3074,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementGetParseBindNames
   * To use binding:
   *
   * 1. Prepare a statement with OCI_StatementPrepare() (see Executing statements).
-  * 2. Bind variables by calling the appropriate OCI_BindXXX() function for every
-  *    input variable referenced by the SQL statement.
+  * 2. Bind variables by calling the appropriate OCI_StatementBindXXX() function for every
+  *    variable referenced by the SQL statement, passing the bind direction.
   * 3. Set the values of the program variables.
   * 4. Call OCI_StatementExecutePrepared() as many times as needed.
   * 5. Each OCI_StatementExecutePrepared() call may be preceded by an update of the program
@@ -3088,10 +3088,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementGetParseBindNames
   * Bindings can be:
   *  - IN: Host variable is used as input only; not updated after statement execution.
   *  - OUT: Host variable is set during statement execution; its initial value is ignored.
-  *  - IN/OUT: Host variable is both read before and updated after statement execution (default).
+  *  - IN/OUT: Host variable is both read before and updated after statement execution.
   *
-  * Use OCI_BindSetDirection() to change a host variable's bind direction after the binding
-  * call but before statement execution.
+  * Pass the direction to the OCI_StatementBindXXX() call. The direction is fixed
+  * for the lifetime of the bind.
   * Each direction mode may have a slight overhead depending on the SQL type, as OCILIB
   * may need to perform checks, conversions, or mappings between host variables and internal buffers.
   * To maximize performance:
@@ -3273,6 +3273,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementIsRebindingAllowed
 * @param stmt - Statement handle
 * @param name - Variable name
 * @param data - Pointer to OCI_Boolean variable
+* @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
 *
 * @note
 * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3294,7 +3295,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindBoolean
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Boolean  * data
+    OCI_Boolean  * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3304,6 +3306,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindBoolean
 * @param stmt - Statement handle
 * @param name - Variable name
 * @param data - Pointer to OCI_Int16 variable
+* @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
 *
 * @note
 * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3317,7 +3320,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumber
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Number   * data
+    OCI_Number   * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3328,6 +3332,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumber
 * @param name   - Variable name
 * @param data   - Array of numbers
 * @param nbelem - Number of elements in the array (PL/SQL table only)
+* @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
 *
 * @warning
 * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3346,7 +3351,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumberArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Number  ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3356,6 +3362,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumberArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_Int16 variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3369,7 +3376,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Int16    * data
+    OCI_Int16    * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3380,6 +3388,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16
  * @param name   - Variable name
  * @param data   - Array of shorts
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3398,7 +3407,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Int16    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3408,6 +3418,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16Array
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_UInt16 variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3421,7 +3432,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16
 (
     OCI_Statement * stmt,
     const OCI_Char   * name,
-    OCI_UInt16    * data
+    OCI_UInt16    * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3432,6 +3444,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16
  * @param name   - Variable name
  * @param data   - Array of OCI_UInt16s
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3450,7 +3463,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16Array
     OCI_Statement * stmt,
     const OCI_Char   * name,
     OCI_UInt16    * data,
-    OCI_UInt32      nbelem
+    OCI_UInt32      nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3460,6 +3474,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16Array
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_Int32 variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3473,7 +3488,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Int32    * data
+    OCI_Int32    * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3484,6 +3500,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32
  * @param name   - Variable name
  * @param data   - Array of OCI_Int32
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3502,7 +3519,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Int32    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3512,6 +3530,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32Array
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_UInt32 variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3525,7 +3544,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_UInt32   * data
+    OCI_UInt32   * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3536,6 +3556,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32
  * @param name   - Variable name
  * @param data   - Array of OCI_UInt32
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3554,7 +3575,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_UInt32   * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3564,6 +3586,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32Array
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_Int64 variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3577,7 +3600,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Int64    * data
+    OCI_Int64    * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3588,6 +3612,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64
  * @param name   - Variable name
  * @param data   - Array of OCI_Int64
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3606,7 +3631,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Int64    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3616,6 +3642,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64Array
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_UInt64 variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3629,7 +3656,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_UInt64   * data
+    OCI_UInt64   * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3640,6 +3668,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64
  * @param name - Variable name
  * @param data - Array of OCI_UInt64
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3658,7 +3687,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_UInt64   * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3669,6 +3699,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64Array
  * @param name - Variable name
  * @param data - String to bind
  * @param len  - Max length of the string (in character without
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *               the zero null terminal character)
  *
  * @note
@@ -3687,7 +3718,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindString
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Char        * data,
-    OCI_UInt32     len
+    OCI_UInt32     len,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3700,6 +3732,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindString
  * @param len    - Max length of a single string element (in character without
  *                 the zero null terminal character)
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3722,7 +3755,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindStringArray
     const OCI_Char  * name,
     OCI_Char        * data,
     OCI_UInt32     len,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3733,6 +3767,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindStringArray
  * @param name - Variable name
  * @param data - buffer to bind
  * @param len  - Max length of the buffer
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * if len <= 0, it returns false
@@ -3750,7 +3785,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRaw
     OCI_Statement* stmt,
     const OCI_Char  * name,
     void         * data,
-    OCI_UInt32     len
+    OCI_UInt32     len,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3762,6 +3798,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRaw
  * @param data   - Array of buffers
  * @param len    - Size in bytes on a single RAW array element
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3787,7 +3824,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRawArray
     const OCI_Char  * name,
     void         * data,
     OCI_UInt32     len,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3797,6 +3835,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRawArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_Double variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3810,7 +3849,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDouble
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Double   * data
+    OCI_Double   * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3821,6 +3861,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDouble
  * @param name   - Variable name
  * @param data   - Array of OCI_Double
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3839,7 +3880,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDoubleArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Double   * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3849,6 +3891,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDoubleArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Pointer to OCI_Float variable
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3862,7 +3905,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloat
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Float    * data
+    OCI_Float    * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3873,6 +3917,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloat
  * @param name   - Variable name
  * @param data   - Array of OCI_Float
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3891,7 +3936,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloatArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Float    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3901,6 +3947,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloatArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Date handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' can be NULL if the statement bind allocation mode
@@ -3914,7 +3961,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDate
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Date     * data
+    OCI_Date     * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3925,6 +3973,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDate
  * @param name   - Variable name
  * @param data   - Array of date handle
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3943,7 +3992,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDateArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Date    ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3953,6 +4003,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDateArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Timestamp handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -3965,7 +4016,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestamp
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Timestamp* data
+    OCI_Timestamp* data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -3977,6 +4029,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestamp
  * @param data   - Array of Timestamp handle
  * @param type   - Timestamp type
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -3999,7 +4052,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestampArray
     const OCI_Char     * name,
     OCI_Timestamp  ** data,
     OCI_TimestampType type,
-    OCI_UInt32        nbelem
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4009,6 +4063,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestampArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Interval handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4022,7 +4077,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInterval
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Interval * data
+    OCI_Interval * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4034,6 +4090,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInterval
  * @param data   - Array of Interval handle
  * @param type   - Interval type
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4057,7 +4114,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindIntervalArray
     const OCI_Char    * name,
     OCI_Interval  ** data,
     OCI_IntervalType type,
-    OCI_UInt32       nbelem
+    OCI_UInt32       nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4067,6 +4125,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindIntervalArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Lob handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4079,7 +4138,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLob
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Lob      * data
+    OCI_Lob      * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4089,6 +4149,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLob
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - JSON handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4101,7 +4162,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJson
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Json     * data
+    OCI_Json     * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4112,6 +4174,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJson
  * @param name   - Variable name
  * @param data   - Array of JSON handle
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4130,7 +4193,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJsonArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Json    ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4142,6 +4206,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJsonArray
  * @param data   - Array of Lob handle
  * @param type   - Lob type
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4164,7 +4229,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLobArray
     const OCI_Char  * name,
     OCI_Lob     ** data,
     OCI_LobType    type,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4174,6 +4240,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLobArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - File handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4186,7 +4253,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFile
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_File     * data
+    OCI_File     * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4198,6 +4266,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFile
  * @param data   - Array of File handle
  * @param type   - File type
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4220,7 +4289,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFileArray
     const OCI_Char  * name,
     OCI_File    ** data,
     OCI_FileType   type,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4230,6 +4300,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFileArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Object handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4243,7 +4314,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObject
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Object   * data
+    OCI_Object   * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4255,6 +4327,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObject
  * @param data   - Array of object handle
  * @param typinf - type info handle
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4275,7 +4348,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObjectArray
     const OCI_Char  * name,
     OCI_Object  ** data,
     OCI_TypeInfo * typinf,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4285,6 +4359,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObjectArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Vector handle
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4298,7 +4373,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVector
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Vector   * data
+    OCI_Vector   * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4309,6 +4385,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVector
  * @param name   - Variable name
  * @param data   - Array of Vector handle
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4328,7 +4405,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVectorArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Vector  ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4338,6 +4416,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVectorArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Collection handle to bind
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4356,7 +4435,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollection
 (
     OCI_Statement  * stmt,
     const OCI_Char    * name,
-    OCI_Collection * data
+    OCI_Collection * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4368,6 +4448,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollection
  * @param data   - Array of Collection handle
  * @param typinf - Type info handle
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4397,7 +4478,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollectionArray
     const OCI_Char     * name,
     OCI_Collection ** data,
     OCI_TypeInfo    * typinf,
-    OCI_UInt32        nbelem
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4407,6 +4489,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollectionArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Ref handle to bind
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4419,7 +4502,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReference
 (
     OCI_Statement * stmt,
     const OCI_Char   * name,
-    OCI_Reference * data
+    OCI_Reference * data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4431,6 +4515,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReference
  * @param data   - Array of Ref handle
  * @param typinf - type info handle
  * @param nbelem - Number of elements in the array (PL/SQL table only)
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @warning
  * Parameter 'nbelem' SHOULD ONLY be USED for PL/SQL tables.
@@ -4451,7 +4536,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReferenceArray
     const OCI_Char    * name,
     OCI_Reference ** data,
     OCI_TypeInfo   * typinf,
-    OCI_UInt32       nbelem
+    OCI_UInt32       nbelem,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4461,6 +4547,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReferenceArray
  * @param stmt - Statement handle
  * @param name - Variable name
  * @param data - Statement handle to bind
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Parameter 'data' CANNOT be NULL; the OCI_BAM_INTERNAL bind allocation mode is NOT supported for this function.
@@ -4473,7 +4560,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCursor
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Statement* data
+    OCI_Statement* data,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4484,6 +4572,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCursor
  * @param name - Variable name
  * @param data - Long handle
  * @param size - Size of the long buffer in bytes or characters
+ * @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
  *
  * @note
  * Size is expressed in:
@@ -4502,7 +4591,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLong
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Long     * data,
-    OCI_UInt32     size
+    OCI_UInt32     size,
+    OCI_BindDirection direction
 );
 
 /**
@@ -4650,39 +4740,12 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_BindGetName
 
 /**
  * @brief
- * Set the direction mode of a bind handle
- *
- * @param bnd       - Bind handle
- * @param direction - direction mode
- *
- * @note
- * Possible values for parameter 'direction' :
- *   - OCI_BDM_IN      : input values  (not modified by the server)
- *   - OCI_BDM_OUT     : output values (modified by the server)
- *   - OCI_BDM_IN_OUT  : input and output values
- *
- * @note
- * Default value is OCI_BDM_IN_OUT
- *
- * @return
- * TRUE on success, otherwise FALSE.
- *
- */
-
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_BindSetDirection
-(
-    OCI_Bind        * bnd,
-    OCI_BindDirection direction
-);
-
-/**
- * @brief
  * Get the direction mode of a bind handle
  *
  * @param bnd - Bind handle
  *
  * @note
- * See OCI_BindSetDirection() for more details.
+ * The direction is specified when the bind is created and cannot be changed.
  *
  * @return
  * The bind direction mode on success, or OCI_UNKNOWN on failure.

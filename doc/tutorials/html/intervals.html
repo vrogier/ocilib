@@ -143,7 +143,7 @@ timestamps. Two kinds exist, chosen at creation on the <strong>environment</stro
 <li><code>OCI_TimestampIntervalAdd/Sub</code> — timestamp ± interval.</li>
 <li><code>OCI_TimestampSubtract</code> — produces a DS interval from two timestamps.</li>
 <li><code>OCI_IntervalFromTimeZone(itv, OCI_TEXT("+02:00"))</code> — TZ offset → interval.</li>
-<li>Bind them like any type: <code>OCI_StatementBindInterval(st, ":i", itv)</code> — the YM/DS
+<li>Bind them like any type: <code>OCI_StatementBindInterval(st, ":i", itv, OCI_BDM_IN)</code> — the YM/DS
   kind travels on the handle; fetch with <code>OCI_ResultsetGetInterval(rs, i)</code>.</li>
 </ul>
 <h2 id="scenario-measure-a-duration-between-two-timestamps">Scenario — measure a duration between two timestamps</h2>
@@ -213,8 +213,8 @@ intervals — bridging TZ names and arithmetic:</p>
 
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span>
 <span class="w">    </span><span class="s">"insert into contracts(id, duration) values(:i, :d)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="w">   </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":i"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">id</span><span class="p">);</span>
-<span class="n">OCI_StatementBindInterval</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":d"</span><span class="p">),</span><span class="w"> </span><span class="n">ym</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32</span><span class="w">   </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":i"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInterval</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":d"</span><span class="p">),</span><span class="w"> </span><span class="n">ym</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
 <span class="cm">/* fetch back — borrowed handle */</span>

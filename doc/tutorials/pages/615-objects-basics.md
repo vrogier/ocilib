@@ -50,7 +50,7 @@ OCI_ObjectSetObject(sale, OCI_TEXT("VENDOR"), vendor);      /* nested object */
 OCI_ObjectSetDate  (sale, OCI_TEXT("DATE_SALE"), date);
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into sales values(:s)"));
-OCI_StatementBindObject(st, OCI_TEXT(":s"), sale);
+OCI_StatementBindObject(st, OCI_TEXT(":s"), sale, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 
 OCI_ObjectFree(sale);

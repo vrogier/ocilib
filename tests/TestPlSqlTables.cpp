@@ -57,13 +57,9 @@ namespace TestCApi
 
         /* prepare call and bind local arrays */
 
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":tab_names"), reinterpret_cast<OCI_Char*>(tab_names), StringSize, ArraySize));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":tab_values"), reinterpret_cast<OCI_Char*>(tab_values), StringSize, ArraySize));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":tab_results"), reinterpret_cast<OCI_Char*>(tab_results), StringSize, ArraySize));
-
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 1), OCI_BDM_IN));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 2), OCI_BDM_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":tab_names"), reinterpret_cast<OCI_Char*>(tab_names), StringSize, ArraySize, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":tab_values"), reinterpret_cast<OCI_Char*>(tab_values), StringSize, ArraySize, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":tab_results"), reinterpret_cast<OCI_Char*>(tab_results), StringSize, ArraySize, OCI_BDM_OUT));
 
         /* execute */
 

@@ -33,7 +33,7 @@ int main(void)
     OCI_StatementSetBindAllocation(st, OCI_BAM_INTERNAL);
     OCI_StatementPrepare(st, "insert into dates values (:tab)");
     OCI_StatementBindArraySetSize(st, ARRAY_SIZE);
-    OCI_StatementBindDateArray(st, ":tab", NULL, 0);
+    OCI_StatementBindDateArray(st, ":tab", NULL, 0, OCI_BDM_IN);
 
     tab = (OCI_Date **)OCI_BindGetData(OCI_StatementGetBind(st, 0));
 

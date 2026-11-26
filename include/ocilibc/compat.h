@@ -479,52 +479,7 @@ typedef OCI_UInt64  big_uint;
 
 #define OCI_AllowRebinding               OCI_StatementAllowRebinding
 #define OCI_BindArrayGetSize             OCI_StatementBindArrayGetSize
-#define OCI_BindArrayOfBigInts           OCI_StatementBindInt64Array
-#define OCI_BindArrayOfColls             OCI_StatementBindCollectionArray
-#define OCI_BindArrayOfDates             OCI_StatementBindDateArray
-#define OCI_BindArrayOfDoubles           OCI_StatementBindDoubleArray
-#define OCI_BindArrayOfFiles             OCI_StatementBindFileArray
-#define OCI_BindArrayOfFloats            OCI_StatementBindFloatArray
-#define OCI_BindArrayOfIntervals         OCI_StatementBindIntervalArray
-#define OCI_BindArrayOfInts              OCI_StatementBindInt32Array
-#define OCI_BindArrayOfJsons             OCI_StatementBindJsonArray
-#define OCI_BindArrayOfLobs              OCI_StatementBindLobArray
-#define OCI_BindArrayOfNumbers           OCI_StatementBindNumberArray
-#define OCI_BindArrayOfObjects           OCI_StatementBindObjectArray
-#define OCI_BindArrayOfRaws              OCI_StatementBindRawArray
-#define OCI_BindArrayOfRefs              OCI_StatementBindReferenceArray
-#define OCI_BindArrayOfShorts            OCI_StatementBindInt16Array
-#define OCI_BindArrayOfStrings           OCI_StatementBindStringArray
-#define OCI_BindArrayOfTimestamps        OCI_StatementBindTimestampArray
-#define OCI_BindArrayOfUnsignedBigInts   OCI_StatementBindUInt64Array
-#define OCI_BindArrayOfUnsignedInts      OCI_StatementBindUInt32Array
-#define OCI_BindArrayOfUnsignedShorts    OCI_StatementBindUInt16Array
-#define OCI_BindArrayOfVectors           OCI_StatementBindVectorArray
 #define OCI_BindArraySetSize             OCI_StatementBindArraySetSize
-#define OCI_BindBigInt                   OCI_StatementBindInt64
-#define OCI_BindBoolean                  OCI_StatementBindBoolean
-#define OCI_BindColl                     OCI_StatementBindCollection
-#define OCI_BindDate                     OCI_StatementBindDate
-#define OCI_BindDouble                   OCI_StatementBindDouble
-#define OCI_BindFile                     OCI_StatementBindFile
-#define OCI_BindFloat                    OCI_StatementBindFloat
-#define OCI_BindInt                      OCI_StatementBindInt32
-#define OCI_BindInterval                 OCI_StatementBindInterval
-#define OCI_BindJson                     OCI_StatementBindJson
-#define OCI_BindLob                      OCI_StatementBindLob
-#define OCI_BindLong                     OCI_StatementBindLong
-#define OCI_BindNumber                   OCI_StatementBindNumber
-#define OCI_BindObject                   OCI_StatementBindObject
-#define OCI_BindRaw                      OCI_StatementBindRaw
-#define OCI_BindRef                      OCI_StatementBindReference
-#define OCI_BindShort                    OCI_StatementBindInt16
-#define OCI_BindStatement                OCI_StatementBindCursor
-#define OCI_BindString                   OCI_StatementBindString
-#define OCI_BindTimestamp                OCI_StatementBindTimestamp
-#define OCI_BindUnsignedBigInt           OCI_StatementBindUInt64
-#define OCI_BindUnsignedInt              OCI_StatementBindUInt32
-#define OCI_BindUnsignedShort            OCI_StatementBindUInt16
-#define OCI_BindVector                   OCI_StatementBindVector
 #define OCI_Describe                     OCI_StatementDescribe
 #define OCI_DescribeFmt                  OCI_StatementDescribeFormat
 #define OCI_Execute                      OCI_StatementExecutePrepared
@@ -590,6 +545,51 @@ typedef OCI_UInt64  big_uint;
 #define OCI_SetPieceSize                 OCI_StatementSetPieceSize
 #define OCI_SetPrefetchMemory            OCI_StatementSetPrefetchMemory
 #define OCI_SetPrefetchSize              OCI_StatementSetPrefetchSize
+#define OCI_BindArrayOfBigInts(stmt, name, data, extra)             OCI_StatementBindInt64Array((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfColls(stmt, name, data, extra1, nbelem)      OCI_StatementBindCollectionArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfDates(stmt, name, data, extra)               OCI_StatementBindDateArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfDoubles(stmt, name, data, extra)             OCI_StatementBindDoubleArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfFiles(stmt, name, data, extra1, nbelem)      OCI_StatementBindFileArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfFloats(stmt, name, data, extra)              OCI_StatementBindFloatArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfIntervals(stmt, name, data, extra1, nbelem)  OCI_StatementBindIntervalArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfInts(stmt, name, data, extra)                OCI_StatementBindInt32Array((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfJsons(stmt, name, data, extra)               OCI_StatementBindJsonArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfLobs(stmt, name, data, extra1, nbelem)       OCI_StatementBindLobArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfNumbers(stmt, name, data, extra)             OCI_StatementBindNumberArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfObjects(stmt, name, data, extra1, nbelem)    OCI_StatementBindObjectArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfRaws(stmt, name, data, extra1, nbelem)       OCI_StatementBindRawArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfRefs(stmt, name, data, extra1, nbelem)       OCI_StatementBindReferenceArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfShorts(stmt, name, data, extra)              OCI_StatementBindInt16Array((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfStrings(stmt, name, data, extra1, nbelem)    OCI_StatementBindStringArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfTimestamps(stmt, name, data, extra1, nbelem) OCI_StatementBindTimestampArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfUnsignedBigInts(stmt, name, data, extra)     OCI_StatementBindUInt64Array((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfUnsignedInts(stmt, name, data, extra)        OCI_StatementBindUInt32Array((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfUnsignedShorts(stmt, name, data, extra)      OCI_StatementBindUInt16Array((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindArrayOfVectors(stmt, name, data, extra)             OCI_StatementBindVectorArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindBigInt(stmt, name, data)                            OCI_StatementBindInt64((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindBoolean(stmt, name, data)                           OCI_StatementBindBoolean((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindColl(stmt, name, data)                              OCI_StatementBindCollection((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindDate(stmt, name, data)                              OCI_StatementBindDate((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindDouble(stmt, name, data)                            OCI_StatementBindDouble((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindFile(stmt, name, data)                              OCI_StatementBindFile((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindFloat(stmt, name, data)                             OCI_StatementBindFloat((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindInt(stmt, name, data)                               OCI_StatementBindInt32((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindInterval(stmt, name, data)                          OCI_StatementBindInterval((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindJson(stmt, name, data)                              OCI_StatementBindJson((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindLob(stmt, name, data)                               OCI_StatementBindLob((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindLong(stmt, name, data, extra)                       OCI_StatementBindLong((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindNumber(stmt, name, data)                            OCI_StatementBindNumber((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindObject(stmt, name, data)                            OCI_StatementBindObject((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindRaw(stmt, name, data, extra)                        OCI_StatementBindRaw((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindRef(stmt, name, data)                               OCI_StatementBindReference((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindShort(stmt, name, data)                             OCI_StatementBindInt16((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindStatement(stmt, name, data)                         OCI_StatementBindCursor((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindString(stmt, name, data, extra)                     OCI_StatementBindString((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
+#define OCI_BindTimestamp(stmt, name, data)                         OCI_StatementBindTimestamp((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindUnsignedBigInt(stmt, name, data)                    OCI_StatementBindUInt64((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindUnsignedInt(stmt, name, data)                       OCI_StatementBindUInt32((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindUnsignedShort(stmt, name, data)                     OCI_StatementBindUInt16((stmt), (name), (data), OCI_BDM_IN_OUT)
+#define OCI_BindVector(stmt, name, data)                            OCI_StatementBindVector((stmt), (name), (data), OCI_BDM_IN_OUT)
 
 /* Subscription */
 

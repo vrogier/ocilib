@@ -29,7 +29,7 @@ int main(void)
     OCI_ConnectionImmediate(cn, "select rowid from products where code = 1", OCI_ARG_TEXT, rowid);
 
     OCI_StatementPrepare(st, "select code, name, rowid from products where rowid = :id");
-    OCI_StatementBindString(st, ":id", rowid, (OCI_UInt32) strlen(rowid));
+    OCI_StatementBindString(st, ":id", rowid, (OCI_UInt32) strlen(rowid), OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
     OCI_Resultset * rs = OCI_StatementGetResultset(st);
     OCI_ResultsetFetchNext(rs);

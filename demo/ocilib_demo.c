@@ -538,7 +538,7 @@ void test_bind1(void)
 
     /* execute query in three steps */
     OCI_StatementPrepare(st, OCI_TEXT("select * from test_fetch where code = :code"));
-    OCI_StatementBindInt32(st, OCI_TEXT(":code"), &code);
+    OCI_StatementBindInt32(st, OCI_TEXT(":code"), &code, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
     rs = OCI_StatementGetResultset(st);
@@ -608,16 +608,16 @@ void test_bind2(void)
 
     /* bind scalar C types arrays */
 
-    OCI_StatementBindInt32(st, OCI_TEXT(":val_int"),  &i);
-    OCI_StatementBindDouble(st, OCI_TEXT(":val_dbl"), &dbl);
-    OCI_StatementBindFloat(st, OCI_TEXT(":val_flt"), &flt);
-    OCI_StatementBindString(st, OCI_TEXT(":val_str"), (OCI_Char*) temp, 30);
+    OCI_StatementBindInt32(st, OCI_TEXT(":val_int"),  &i, OCI_BDM_IN);
+    OCI_StatementBindDouble(st, OCI_TEXT(":val_dbl"), &dbl, OCI_BDM_IN);
+    OCI_StatementBindFloat(st, OCI_TEXT(":val_flt"), &flt, OCI_BDM_IN);
+    OCI_StatementBindString(st, OCI_TEXT(":val_str"), (OCI_Char*) temp, 30, OCI_BDM_IN);
 
     /* bind oracle types arrays */
 
-    OCI_StatementBindDate(st, OCI_TEXT(":val_date"), date);
-    OCI_StatementBindLob(st, OCI_TEXT(":val_lob"), lob);
-    OCI_StatementBindFile(st, OCI_TEXT(":val_file"), file);
+    OCI_StatementBindDate(st, OCI_TEXT(":val_date"), date, OCI_BDM_IN);
+    OCI_StatementBindLob(st, OCI_TEXT(":val_lob"), lob, OCI_BDM_IN);
+    OCI_StatementBindFile(st, OCI_TEXT(":val_file"), file, OCI_BDM_IN);
 
     /* do insert */
 
@@ -668,7 +668,7 @@ void test_piecewise_insert(void)
         OCI_StatementPrepare(st,  OCI_TEXT("insert into test_long_raw(code, content) ")
                          OCI_TEXT("values (1, :data)"));
 
-        OCI_StatementBindLong(st, OCI_TEXT(":data"), lg, n);
+        OCI_StatementBindLong(st, OCI_TEXT(":data"), lg, n, OCI_BDM_IN);
         OCI_StatementExecutePrepared(st);
 
         /* write data into table by chunks of 2048 bytes */
@@ -814,7 +814,7 @@ void test_ref_cursor(void)
     print_text("\n>>>>> TEST REF CURSOR \n\n");
 
     OCI_StatementPrepare(st, OCI_TEXT("begin open :c for select * from test_fetch; end;"));
-    OCI_StatementBindCursor(st, OCI_TEXT(":c"), st2);
+    OCI_StatementBindCursor(st, OCI_TEXT(":c"), st2, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
 
     rs = OCI_StatementGetResultset(st2);
@@ -846,7 +846,7 @@ void test_plsql(void)
     print_text("\n>>>>> TEST PL/SQL OUTPUT BIND\n\n");
 
     OCI_StatementPrepare(st, OCI_TEXT("begin :res := trunc(sysdate+1)-trunc(sysdate-1); end;"));
-    OCI_StatementBindInt32(st, OCI_TEXT(":res"), &res);
+    OCI_StatementBindInt32(st, OCI_TEXT(":res"), &res, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
 
     print_text("\nPL/SQL : trunc(sysdate+1)-trunc(sysdate-1)\n");
@@ -1155,16 +1155,16 @@ void test_returning_array(void)
 
     /* bind scalar C types arrays */
 
-    OCI_StatementBindInt32Array(st, OCI_TEXT(":val_int"),  tab_int, 0);
-    OCI_StatementBindDoubleArray(st, OCI_TEXT(":val_dbl"), tab_dbl, 0);
-    OCI_StatementBindFloatArray(st, OCI_TEXT(":val_flt"), tab_flt, 0);
-    OCI_StatementBindStringArray(st, OCI_TEXT(":val_str"), (OCI_Char*) tab_str, 30, 0);
+    OCI_StatementBindInt32Array(st, OCI_TEXT(":val_int"),  tab_int, 0, OCI_BDM_IN);
+    OCI_StatementBindDoubleArray(st, OCI_TEXT(":val_dbl"), tab_dbl, 0, OCI_BDM_IN);
+    OCI_StatementBindFloatArray(st, OCI_TEXT(":val_flt"), tab_flt, 0, OCI_BDM_IN);
+    OCI_StatementBindStringArray(st, OCI_TEXT(":val_str"), (OCI_Char*) tab_str, 30, 0, OCI_BDM_IN);
 
     /* bind oracle types arrays */
 
-    OCI_StatementBindDateArray(st, OCI_TEXT(":val_date"), tab_date, 0);
-    OCI_StatementBindLobArray(st, OCI_TEXT(":val_lob"), tab_lob, OCI_CLOB, 0);
-    OCI_StatementBindFileArray(st, OCI_TEXT(":val_file"), tab_file, OCI_BFILE, 0);
+    OCI_StatementBindDateArray(st, OCI_TEXT(":val_date"), tab_date, 0, OCI_BDM_IN);
+    OCI_StatementBindLobArray(st, OCI_TEXT(":val_lob"), tab_lob, OCI_CLOB, 0, OCI_BDM_IN);
+    OCI_StatementBindFileArray(st, OCI_TEXT(":val_file"), tab_file, OCI_BFILE, 0, OCI_BDM_IN);
 
     /* register C scalar types output */
 
@@ -1307,7 +1307,7 @@ void test_object_insert(void)
     OCI_ObjectSetFile(obj, OCI_TEXT("VAL_FILE"), file);
 
     OCI_StatementPrepare(st, OCI_TEXT("insert into test_object values(:obj)"));
-    OCI_StatementBindObject(st, OCI_TEXT(":obj"), obj);
+    OCI_StatementBindObject(st, OCI_TEXT(":obj"), obj, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
     print_frmt("\n%u row(s) inserted\n", OCI_StatementGetAffectedRows(st));
@@ -1491,8 +1491,8 @@ void test_collection(void)
                     OCI_TEXT("    where departement = :id; ")
                     OCI_TEXT("end;"));
 
-    OCI_StatementBindCollection(st, OCI_TEXT(":tab_emp"), coll);
-    OCI_StatementBindUInt32(st, OCI_TEXT(":id"), &i);
+    OCI_StatementBindCollection(st, OCI_TEXT(":tab_emp"), coll, OCI_BDM_OUT);
+    OCI_StatementBindUInt32(st, OCI_TEXT(":id"), &i, OCI_BDM_IN);
 
     i = 1;
 
@@ -1616,7 +1616,7 @@ void test_ref(void)
                     OCI_TEXT("  select ref(e) into :r from test_table_obj e where e.id = 1; ")
                     OCI_TEXT("end; "));
 
-    OCI_StatementBindReference(st, OCI_TEXT(":r"), ref);
+    OCI_StatementBindReference(st, OCI_TEXT(":r"), ref, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
 
     OCI_Object *obj = OCI_ReferenceGetObject(ref);
@@ -1746,8 +1746,8 @@ void test_bigint(void)
     print_text("\n>>>>> TEST BINDING BIG INT \n\n");
 
     OCI_StatementPrepare(st, OCI_TEXT("begin :value2 := :value1 * :value1; end;"));
-    OCI_StatementBindInt64(st, OCI_TEXT(":value1"), &value1);
-    OCI_StatementBindInt64(st, OCI_TEXT(":value2"), &value2);
+    OCI_StatementBindInt64(st, OCI_TEXT(":value1"), &value1, OCI_BDM_IN);
+    OCI_StatementBindInt64(st, OCI_TEXT(":value2"), &value2, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
 
     printf("\n%lld * %lld = %lld \n", value1, value1, value2);
@@ -1800,7 +1800,7 @@ void test_number()
 
     // Testing binding external single number
     OCI_StatementPrepare(st, OCI_TEXT("begin :1 := :1 *2 ; end;"));
-    OCI_StatementBindNumber(st, OCI_TEXT(":1"), nm);
+    OCI_StatementBindNumber(st, OCI_TEXT(":1"), nm, OCI_BDM_IN_OUT);
     OCI_NumberFromText(nm, OCI_TEXT("1234.4321"), NULL);
     OCI_StatementExecutePrepared(st);
     OCI_NumberToText(nm, NULL, SIZE_STR, str);
@@ -1810,7 +1810,7 @@ void test_number()
     // Testing binding internal single number
     OCI_StatementPrepare(st, OCI_TEXT("begin :1 := :1 *2 ; end;"));
     OCI_StatementSetBindAllocation(st, OCI_BAM_INTERNAL);
-    OCI_StatementBindNumber(st, OCI_TEXT(":1"), NULL);
+    OCI_StatementBindNumber(st, OCI_TEXT(":1"), NULL, OCI_BDM_IN_OUT);
     nt = OCI_BindGetData(OCI_StatementGetBind(st, 0));
     OCI_NumberFromText(nt, OCI_TEXT("1234.4321"), NULL);
     OCI_StatementExecutePrepared(st);

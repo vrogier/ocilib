@@ -118,7 +118,7 @@ String s = ym.ToText("YYYY-MM");
 - `OCI_TimestampIntervalAdd/Sub` — timestamp ± interval.
 - `OCI_TimestampSubtract` — produces a DS interval from two timestamps.
 - `OCI_IntervalFromTimeZone(itv, OCI_TEXT("+02:00"))` — TZ offset → interval.
-- Bind them like any type: `OCI_StatementBindInterval(st, ":i", itv)` — the YM/DS
+- Bind them like any type: `OCI_StatementBindInterval(st, ":i", itv, OCI_BDM_IN)` — the YM/DS
   kind travels on the handle; fetch with `OCI_ResultsetGetInterval(rs, i)`.
 
 ## Scenario — measure a duration between two timestamps
@@ -212,8 +212,8 @@ OCI_IntervalSetYearMonth(ym, 2, 6);              /* 2 years 6 months   */
 
 OCI_StatementPrepare(st, OCI_TEXT(
     "insert into contracts(id, duration) values(:i, :d)"));
-OCI_StatementBindInt32   (st, OCI_TEXT(":i"), &id);
-OCI_StatementBindInterval(st, OCI_TEXT(":d"), ym);
+OCI_StatementBindInt32   (st, OCI_TEXT(":i"), &id, OCI_BDM_IN);
+OCI_StatementBindInterval(st, OCI_TEXT(":d"), ym, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 
 /* fetch back — borrowed handle */

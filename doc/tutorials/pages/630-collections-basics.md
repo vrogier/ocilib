@@ -47,7 +47,7 @@ OCI_CollectionAppend(coll, e);
 OCI_ElementFree(e);
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into vendors values(1, :c)"));
-OCI_StatementBindCollection(st, OCI_TEXT(":c"), coll);
+OCI_StatementBindCollection(st, OCI_TEXT(":c"), coll, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 ```
 

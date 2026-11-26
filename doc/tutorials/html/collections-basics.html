@@ -65,7 +65,7 @@
 <span class="n">OCI_ElementFree</span><span class="p">(</span><span class="n">e</span><span class="p">);</span>
 
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into vendors values(1, :c)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindCollection</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":c"</span><span class="p">),</span><span class="w"> </span><span class="n">coll</span><span class="p">);</span>
+<span class="n">OCI_StatementBindCollection</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":c"</span><span class="p">),</span><span class="w"> </span><span class="n">coll</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">TypeInfo</span><span class="w"> </span><span class="n">ti</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"product_varray_t"</span><span class="p">,</span><span class="w"> </span><span class="n">TypeInfo</span><span class="o">::</span><span class="n">Type</span><span class="p">);</span>

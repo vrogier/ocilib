@@ -63,15 +63,15 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestJson_CApiBind (id, value) VALUES (:id, :j)")));
         OCI_Int32 id = 1;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id));
-        ASSERT_NE(nullptr, OCI_StatementBindJson(stmt, OCI_TEXT(":j"), json));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindJson(stmt, OCI_TEXT(":j"), json, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
         ASSERT_TRUE(OCI_StatementFree(stmt));
 
         const auto stmt2 = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt2);
         ASSERT_TRUE(OCI_StatementPrepare(stmt2, OCI_TEXT("SELECT value FROM TestJson_CApiBind WHERE id = :id")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt2, OCI_TEXT(":id"), &id));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt2, OCI_TEXT(":id"), &id, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt2));
 
         const auto rs = OCI_StatementGetResultset(stmt2);
@@ -114,8 +114,8 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonLoadText(jsons[1], OCI_TEXT("{\"a\":2}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
 
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 2));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":id"), ids, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindJsonArray(stmt, OCI_TEXT(":j"), jsons, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":id"), ids, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindJsonArray(stmt, OCI_TEXT(":j"), jsons, 0, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -142,8 +142,8 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("UPDATE TestJson_CApiRegister SET value = :j WHERE id = :id RETURNING value INTO :out")));
         OCI_Int32 id = 1;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id));
-        ASSERT_NE(nullptr, OCI_StatementBindJson(stmt, OCI_TEXT(":j"), json));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindJson(stmt, OCI_TEXT(":j"), json, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementRegisterJson(stmt, OCI_TEXT(":out")));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 

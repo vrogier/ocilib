@@ -298,7 +298,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestBindVector values(:v)")));
-        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OCI_TEXT(":v"), vect));
+        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OCI_TEXT(":v"), vect, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
     
         ASSERT_TRUE(OCI_VectorFree(vect));
@@ -729,7 +729,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestBindSparseVector values(:v)")));
-        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OCI_TEXT(":v"), vect));
+        ASSERT_NE(nullptr, OCI_StatementBindVector(stmt, OCI_TEXT(":v"), vect, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         ASSERT_TRUE(OCI_VectorFree(vect));

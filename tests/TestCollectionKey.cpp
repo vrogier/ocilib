@@ -389,7 +389,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN usr.TestCollKey_Pkg.fill(:c); END;")));
-        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":c"), coll));
+        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":c"), coll, OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         EXPECT_EQ(3, OCI_CollectionGetCount(coll));
@@ -427,8 +427,8 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN :t := usr.TestCollKey_Pkg.total(:c); END;")));
         OCI_Int32 total = 0;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":t"), &total));
-        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":c"), coll));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":t"), &total, OCI_BDM_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":c"), coll, OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         EXPECT_EQ(30, total);

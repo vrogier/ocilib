@@ -32,7 +32,7 @@ void bind_coll(OCI_Connection *cn)
     OCI_Statement *st = OCI_StatementCreate(cn);
 
     OCI_StatementPrepare(st, "begin :array := product_varray_t(product_t(123, 'name 123'), product_t(456, 'name 456'), product_t(789, 'name 789')); end;");
-    OCI_StatementBindCollection(st, ":array", coll);
+    OCI_StatementBindCollection(st, ":array", coll, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
 
     print_coll(coll);

@@ -196,8 +196,8 @@ patterns.
 :::sample
 ```c
 OCI_StatementPrepare(st, OCI_TEXT("update employees set hiredate = :d where empno = :e"));
-OCI_StatementBindDate (st, OCI_TEXT(":d"), d);
-OCI_StatementBindInt32(st, OCI_TEXT(":e"), &empno);
+OCI_StatementBindDate (st, OCI_TEXT(":d"), d, OCI_BDM_IN);
+OCI_StatementBindInt32(st, OCI_TEXT(":e"), &empno, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 ```
 

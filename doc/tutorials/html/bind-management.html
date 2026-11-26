@@ -44,8 +44,7 @@
 <li>control when OCILIB may re-bind</li>
 </ul>
 <h2 id="directions">Directions</h2>
-<p>Every bind has a direction — input by default, switched when a placeholder must
-return a value:</p>
+<p>Every bind has a direction, chosen when the bind is created:</p>
 <table>
 <thead>
 <tr>
@@ -82,15 +81,18 @@ return a value:</p>
 <code>OCI_StatementRegister*</code> output placeholders whose values come back as a resultset.
 That's page 280; keep <code>OUT</code> for PL/SQL parameters.</p>
 </div>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Bind</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetBindByName</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">));</span>
-<span class="n">OCI_BindSetDirection</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_OUT</span><span class="p">);</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Double</span><span class="w"> </span><span class="n">new_sal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">OCI_Bind</span><span class="w"> </span><span class="o">*</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementBindDouble</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">new_sal</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_OUT</span><span class="p">);</span>
 <span class="cm">/* …after Execute… */</span>
 <span class="n">OCI_Double</span><span class="w"> </span><span class="o">*</span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_BindGetData</span><span class="p">(</span><span class="n">b</span><span class="p">);</span><span class="w">        </span><span class="cm">/* the returned value */</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">BindInfo</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">Out</span><span class="p">);</span>
-<span class="cm">/* …after Execute… */</span><span class="w">                        </span><span class="cm">/* out now holds the value */</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="kt">double</span><span class="w"> </span><span class="n">new_sal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">BindInfo</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">,</span><span class="w"> </span><span class="n">new_sal</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">Out</span><span class="p">);</span>
+<span class="cm">/* …after Execute… */</span><span class="w">                        </span><span class="cm">/* new_sal now holds the value */</span>
 </pre></div>
 </div></div>
+<p>Direction is fixed when the bind is created. To use a different direction, rebind the
+placeholder with the new direction.</p>
 <h2 id="null-flags">NULL flags</h2>
 <p>Oracle NULL travels via an <strong>indicator</strong>, not the value — each bind carries a null
 flag you set and test, with per-position variants because array binds (page 810)
@@ -245,7 +247,7 @@ SQL on the same statement, or need new buffers, rebinding policy matters:</p>
 <ol>
 <li><strong>Inspect</strong> — <code>OCI_StatementGetBindCount</code>, <code>GetBind</code>, <code>GetBindByName</code>,
    <code>GetBindIndex</code> — asking "what placeholders are live?".</li>
-<li><strong>Adjust</strong> — <code>BindSetDataSize</code>, <code>BindSetCharsetForm</code>, <code>BindSetDirection</code> —
+<li><strong>Adjust</strong> — <code>BindSetDataSize</code>, <code>BindSetCharsetForm</code> —
    per-bind tweaks after creation.</li>
 <li><strong>Rebind</strong> — <code>OCI_StatementBindAgain</code> re-binds a different variable to the
    same placeholder — cheaper than unbind+rebind when the loop variable

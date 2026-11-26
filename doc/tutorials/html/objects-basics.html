@@ -68,7 +68,7 @@
 <span class="n">OCI_ObjectSetDate</span><span class="w">  </span><span class="p">(</span><span class="n">sale</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"DATE_SALE"</span><span class="p">),</span><span class="w"> </span><span class="n">date</span><span class="p">);</span>
 
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into sales values(:s)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindObject</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":s"</span><span class="p">),</span><span class="w"> </span><span class="n">sale</span><span class="p">);</span>
+<span class="n">OCI_StatementBindObject</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":s"</span><span class="p">),</span><span class="w"> </span><span class="n">sale</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
 <span class="n">OCI_ObjectFree</span><span class="p">(</span><span class="n">sale</span><span class="p">);</span>

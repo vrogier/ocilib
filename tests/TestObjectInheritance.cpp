@@ -25,7 +25,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, racingCar);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :obj := TestObjectInheritanceRacingCar(1,'Formula1', 123456789, 300); end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindObject(stmt, OCI_TEXT("obj"), racingCar));
+        ASSERT_NE(nullptr, OCI_StatementBindObject(stmt, OCI_TEXT("obj"), racingCar, OCI_BDM_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
         ASSERT_TRUE(OCI_ObjectToText(racingCar, &size, buffer));
 

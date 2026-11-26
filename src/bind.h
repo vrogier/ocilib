@@ -34,7 +34,8 @@ OCI_SYM_LOCAL OCI_Bind* OcilibBindCreate
     OCI_SqlType    code,
     OCI_SubType    subtype,
     OCI_TypeInfo * typinf,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibBindFree
@@ -146,12 +147,6 @@ OCI_SYM_LOCAL OCI_Boolean OcilibBindSetCharsetForm
 (
     OCI_Bind       *bnd,
     OCI_CharsetForm csfrm
-);
-
-OCI_SYM_LOCAL OCI_Boolean OcilibBindSetDirection
-(
-    OCI_Bind         *bnd,
-    OCI_BindDirection direction
 );
 
 OCI_SYM_LOCAL OCI_BindDirection OcilibBindGetDirection

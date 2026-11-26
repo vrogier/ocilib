@@ -50,7 +50,7 @@ OCI_Char     ename[31] = OCI_TEXT("");
 OCI_Float sal   = 0.f;
 
 OCI_StatementPrepare(st, OCI_TEXT("select ename, sal from employees where empno = :empno"));
-OCI_StatementBindInt32(st, OCI_TEXT(":empno"), &empno);
+OCI_StatementBindInt32(st, OCI_TEXT(":empno"), &empno, OCI_BDM_IN);
 
 OCI_StatementExecutePrepared(st);                              /* reads &empno at execute time */
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
@@ -140,7 +140,7 @@ one *after* — the same call handles both.
 
 - **Stack variables dying** — binding a local, then executing after the function
   returns → garbage/or crash. Keep bound buffers alive.
-- **Missing colon in the bind name** — `OCI_StatementBindInt32(st, OCI_TEXT("empno"), …)` still
+- **Missing colon in the bind name** — `OCI_StatementBindInt32(st, OCI_TEXT("empno"), …, OCI_BDM_IN)` still
   resolves in practice, but use the `":name"` form for clarity.
 - **Rebinding needlessly** — re-binding between Executes of the same prepare works,
   but wastes a call; just change the value.

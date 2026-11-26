@@ -10,7 +10,7 @@ level: intermediate
 **Objectives** — by the end of this page you will be able to:
 
 - call stored procedures and functions with IN/OUT/IN OUT parameters
-- control bind directions explicitly with `OCI_BindSetDirection`
+- choose bind directions explicitly in the bind call
 - capture a function's return value
 
 ## Setup
@@ -35,8 +35,8 @@ end;
 
 ## Calling a procedure — explicit directions
 
-Params are ordinary binds; the direction flag (page 255) marks which ones the server
-writes back. Find the bind by name and flip its direction to `OUT`:
+Params are ordinary binds; the direction argument (page 255) marks which ones the server
+writes back:
 
 :::sample
 ```c
@@ -44,11 +44,9 @@ OCI_Int32  empno = 7566;
 OCI_Double pct = 10, new_sal = 0;
 
 OCI_StatementPrepare(st, OCI_TEXT("begin raise_sal(:empno, :pct, :new_sal); end;"));
-OCI_StatementBindInt32   (st, OCI_TEXT(":empno"),   &empno);
-OCI_StatementBindDouble(st, OCI_TEXT(":pct"),     &pct);
-OCI_StatementBindDouble(st, OCI_TEXT(":new_sal"), &new_sal);
-
-OCI_BindSetDirection(OCI_StatementGetBindByName(st, OCI_TEXT(":new_sal")), OCI_BDM_OUT);
+OCI_StatementBindInt32   (st, OCI_TEXT(":empno"),   &empno, OCI_BDM_IN);
+OCI_StatementBindDouble(st, OCI_TEXT(":pct"),     &pct, OCI_BDM_IN);
+OCI_StatementBindDouble(st, OCI_TEXT(":new_sal"), &new_sal, OCI_BDM_OUT);
 
 OCI_StatementExecutePrepared(st);
 printf("new salary: %.2f\n", new_sal);
@@ -77,9 +75,8 @@ A function's return value is just one more placeholder, conventionally `:f` or
 ```c
 OCI_Int32 n = 0;
 OCI_StatementPrepare(st, OCI_TEXT("begin :n := dept_headcount(:d); end;"));
-OCI_StatementBindInt32(st, OCI_TEXT(":n"), &n);
-OCI_StatementBindInt32(st, OCI_TEXT(":d"), &deptno);
-OCI_BindSetDirection(OCI_StatementGetBindByName(st, OCI_TEXT(":n")), OCI_BDM_OUT);
+OCI_StatementBindInt32(st, OCI_TEXT(":n"), &n, OCI_BDM_OUT);
+OCI_StatementBindInt32(st, OCI_TEXT(":d"), &deptno, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 ```
 
@@ -99,8 +96,8 @@ directions:
 
 1. **Declare a host variable** for the OUT slot — it must exist before the
    bind.
-2. **Bind it as OUT** — `StatementBind*` on the placeholder; OCILIB doesn't
-   need a direction flag, the PL/SQL signature decides.
+2. **Bind it as OUT** — pass `OCI_BDM_OUT` / `BindInfo::Out` to the
+   `StatementBind*` call.
 3. **Execute** — the block writes into your variable.
 4. **Read the variable** — it's now filled with whatever the PL/SQL assigned.
 
@@ -132,6 +129,6 @@ read the value after `Execute` exactly like an `OUT`.
 ## Recap
 
 - Procedures/functions run inside `begin … end;` — params are binds;
-  `OCI_BindSetDirection` marks OUT/IN-OUT.
+  the direction argument on the bind call marks OUT/IN-OUT.
 
 **Next:** `REF CURSOR` parameters — resultsets as PL/SQL outputs.

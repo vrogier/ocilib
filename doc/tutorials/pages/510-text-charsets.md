@@ -113,7 +113,7 @@ still returns `OCI_Char*` — OCILIB converts — but binds let you force the fo
 OCI_StatementPrepare(st,
     OCI_TEXT("insert into labels(id, utf16_name) values(:i, :n)"));
 OCI_Bind *b = OCI_StatementBindString(st, OCI_TEXT(":n"), (OCI_Char*) name,
-                                    (OCI_UInt32) 0);
+                                    (OCI_UInt32) 0, OCI_BDM_IN);
 OCI_BindSetCharsetForm(b, OCI_CSF_NATIONAL);      /* force NCHAR semantics */
 ```
 

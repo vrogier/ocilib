@@ -7028,18 +7028,6 @@ namespace ocilib
 
         /**
         * @brief
-        * Set the direction mode
-        *
-        * @param value - direction mode
-        *
-        * @note
-        * This call has to be made after Statement::Prepare() but before Statement::Execute()
-        *
-        */
-        void SetDirection(BindDirection value);
-
-        /**
-        * @brief
         * Get the direction mode
           *
         */

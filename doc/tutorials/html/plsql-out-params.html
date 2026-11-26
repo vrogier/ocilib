@@ -39,7 +39,7 @@
 <p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
 <ul>
 <li>call stored procedures and functions with IN/OUT/IN OUT parameters</li>
-<li>control bind directions explicitly with <code>OCI_BindSetDirection</code></li>
+<li>choose bind directions explicitly in the bind call</li>
 <li>capture a function's return value</li>
 </ul>
 <h2 id="setup">Setup</h2>
@@ -61,17 +61,15 @@
 </code></pre></div>
 
 <h2 id="calling-a-procedure-explicit-directions">Calling a procedure — explicit directions</h2>
-<p>Params are ordinary binds; the direction flag (page 255) marks which ones the server
-writes back. Find the bind by name and flip its direction to <code>OUT</code>:</p>
+<p>Params are ordinary binds; the direction argument (page 255) marks which ones the server
+writes back:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Int32</span><span class="w">  </span><span class="n">empno</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7566</span><span class="p">;</span>
 <span class="n">OCI_Double</span><span class="w"> </span><span class="n">pct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">new_sal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"begin raise_sal(:empno, :pct, :new_sal); end;"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="w">   </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":empno"</span><span class="p">),</span><span class="w">   </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">);</span>
-<span class="n">OCI_StatementBindDouble</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":pct"</span><span class="p">),</span><span class="w">     </span><span class="o">&amp;</span><span class="n">pct</span><span class="p">);</span>
-<span class="n">OCI_StatementBindDouble</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">new_sal</span><span class="p">);</span>
-
-<span class="n">OCI_BindSetDirection</span><span class="p">(</span><span class="n">OCI_StatementGetBindByName</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">)),</span><span class="w"> </span><span class="n">OCI_BDM_OUT</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32</span><span class="w">   </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":empno"</span><span class="p">),</span><span class="w">   </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindDouble</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":pct"</span><span class="p">),</span><span class="w">     </span><span class="o">&amp;</span><span class="n">pct</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindDouble</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">new_sal</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_OUT</span><span class="p">);</span>
 
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 <span class="n">printf</span><span class="p">(</span><span class="s">"new salary: %.2f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">new_sal</span><span class="p">);</span>
@@ -92,9 +90,8 @@ writes back. Find the bind by name and flip its direction to <code>OUT</code>:</
 <code>:ret</code>, bound OUT:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"begin :n := dept_headcount(:d); end;"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":n"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">n</span><span class="p">);</span>
-<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":d"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">deptno</span><span class="p">);</span>
-<span class="n">OCI_BindSetDirection</span><span class="p">(</span><span class="n">OCI_StatementGetBindByName</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":n"</span><span class="p">)),</span><span class="w"> </span><span class="n">OCI_BDM_OUT</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":n"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_OUT</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":d"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">deptno</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
@@ -110,8 +107,8 @@ directions:</p>
 <ol>
 <li><strong>Declare a host variable</strong> for the OUT slot — it must exist before the
    bind.</li>
-<li><strong>Bind it as OUT</strong> — <code>StatementBind*</code> on the placeholder; OCILIB doesn't
-   need a direction flag, the PL/SQL signature decides.</li>
+<li><strong>Bind it as OUT</strong> — pass <code>OCI_BDM_OUT</code> / <code>BindInfo::Out</code> to the
+   <code>StatementBind*</code> call.</li>
 <li><strong>Execute</strong> — the block writes into your variable.</li>
 <li><strong>Read the variable</strong> — it's now filled with whatever the PL/SQL assigned.</li>
 </ol>
@@ -141,7 +138,7 @@ read the value after <code>Execute</code> exactly like an <code>OUT</code>.</p>
 <h2 id="recap">Recap</h2>
 <ul>
 <li>Procedures/functions run inside <code>begin … end;</code> — params are binds;
-  <code>OCI_BindSetDirection</code> marks OUT/IN-OUT.</li>
+  the direction argument on the bind call marks OUT/IN-OUT.</li>
 </ul>
 <p><strong>Next:</strong> <code>REF CURSOR</code> parameters — resultsets as PL/SQL outputs.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="plsql-blocks.html"><span class="pn-dir">← Previous</span>Anonymous PL/SQL blocks</a><a class="pn-link pn-next" href="ref-cursors.html"><span class="pn-dir">Next →</span>REF CURSORs</a></nav>

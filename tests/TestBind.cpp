@@ -43,8 +43,8 @@ namespace TestCApi
             stmt = OCI_StatementCreate(conn);
             ASSERT_NE(nullptr, stmt);
             ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestBind_Table values (:id, :name)")));
-            ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id));
-            ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":name"), name, 50));
+            ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id, OCI_BDM_IN));
+            ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":name"), name, 50, OCI_BDM_IN));
         }
 
         void TearDown() override
@@ -73,7 +73,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, bnd_id);
         ASSERT_NE(nullptr, bnd_name);
-        EXPECT_EQ((OCI_UInt32) OCI_BDM_IN_OUT, OCI_BindGetDirection(bnd_id));
+        EXPECT_EQ((OCI_UInt32) OCI_BDM_IN, OCI_BindGetDirection(bnd_id));
         EXPECT_EQ((OCI_UInt32) OCI_CDT_NUMERIC, OCI_BindGetType(bnd_id));
         EXPECT_EQ((OCI_UInt32) OCI_CDT_TEXT, OCI_BindGetType(bnd_name));
         EXPECT_EQ(1u, OCI_BindGetDataCount(bnd_id));
@@ -130,9 +130,9 @@ namespace TestCApi
             dout = OCI_DateCreate(env);
             ASSERT_NE(nullptr, dout);
             ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN :i := 123; :s := 'hello'; :d := TO_DATE('2023-06-15', 'YYYY-MM-DD'); END;")));
-            ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &iout));
-            ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), sout, 50));
-            ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":d"), dout));
+            ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &iout, OCI_BDM_OUT));
+            ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), sout, 50, OCI_BDM_OUT));
+            ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":d"), dout, OCI_BDM_OUT));
         }
 
         void TearDown() override
@@ -142,15 +142,9 @@ namespace TestCApi
             if (conn) OCI_ConnectionFree(conn);
         }
 
-        void SetAllDirectionOut()
-        {
-            ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBindByName(stmt, OCI_TEXT(":i")), OCI_BDM_OUT));
-            ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBindByName(stmt, OCI_TEXT(":s")), OCI_BDM_OUT));
-            ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBindByName(stmt, OCI_TEXT(":d")), OCI_BDM_OUT));
-        }
     };
 
-    TEST_F(TestBindOut, SetDirectionOut_ReportsOutDirectionAndMetadata)
+    TEST_F(TestBindOut, OutBinds_ReportOutDirectionAndMetadata)
     {
         const auto bnd_i = OCI_StatementGetBindByName(stmt, OCI_TEXT(":i"));
         const auto bnd_s = OCI_StatementGetBindByName(stmt, OCI_TEXT(":s"));
@@ -158,8 +152,6 @@ namespace TestCApi
         ASSERT_NE(nullptr, bnd_i);
         ASSERT_NE(nullptr, bnd_s);
         ASSERT_NE(nullptr, bnd_d);
-
-        SetAllDirectionOut();
 
         EXPECT_EQ((OCI_UInt32) OCI_BDM_OUT, OCI_BindGetDirection(bnd_i));
         EXPECT_EQ((OCI_UInt32) OCI_BDM_OUT, OCI_BindGetDirection(bnd_s));
@@ -173,8 +165,6 @@ namespace TestCApi
 
     TEST_F(TestBindOut, ExecutePlsql_ReturnsAssignedOutValues)
     {
-        SetAllDirectionOut();
-
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         EXPECT_EQ(123, iout);
@@ -203,8 +193,8 @@ namespace TestCApi
         OCI_Char name[64] = OCI_TEXT("OCI_Int16 extra");
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestBind_Null values (:id, :name)")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id));
-        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":name"), name, 50));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":id"), &id, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":name"), name, 50, OCI_BDM_IN));
         const auto bnd_id = OCI_StatementGetBindByName(stmt, OCI_TEXT(":id"));
         const auto bnd_name = OCI_StatementGetBindByName(stmt, OCI_TEXT(":name"));
         ASSERT_NE(nullptr, bnd_id);
@@ -253,7 +243,7 @@ namespace TestCApi
         OCI_Int32 num = 42;
         ASSERT_TRUE(OCI_NumberSetValue(number, OCI_NUM_INT32, &num));
 
-        ASSERT_NE(nullptr, OCI_StatementBindNumber(stmt, OCI_TEXT(":n"), number));
+        ASSERT_NE(nullptr, OCI_StatementBindNumber(stmt, OCI_TEXT(":n"), number, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":n"));
         ASSERT_NE(nullptr, bnd);
@@ -267,7 +257,7 @@ namespace TestCApi
     {
         OCI_Char str[64] = OCI_TEXT("typed bind");
 
-        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), str, 50));
+        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), str, 50, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":s"));
         ASSERT_NE(nullptr, bnd);
@@ -279,7 +269,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, date);
         ASSERT_TRUE(OCI_DateSetDateTime(date, 2024, 1, 2, 3, 4, 5));
 
-        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":d"), date));
+        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":d"), date, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":d"));
         ASSERT_NE(nullptr, bnd);
@@ -291,7 +281,7 @@ namespace TestCApi
     {
         unsigned char raw[20] = { 0x00, 0x01, 0x02, 0x03, 0x04 };
 
-        ASSERT_NE(nullptr, OCI_StatementBindRaw(stmt, OCI_TEXT(":r"), raw, 20));
+        ASSERT_NE(nullptr, OCI_StatementBindRaw(stmt, OCI_TEXT(":r"), raw, 20, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":r"));
         ASSERT_NE(nullptr, bnd);
@@ -306,7 +296,7 @@ namespace TestCApi
         OCI_UInt32 lob_bc = 0;
         ASSERT_TRUE(OCI_LobWrite(lob, (void*)OCI_TEXT("clob data"), &lob_cc, &lob_bc));
 
-        ASSERT_NE(nullptr, OCI_StatementBindLob(stmt, OCI_TEXT(":l"), lob));
+        ASSERT_NE(nullptr, OCI_StatementBindLob(stmt, OCI_TEXT(":l"), lob, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":l"));
         ASSERT_NE(nullptr, bnd);
@@ -322,7 +312,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ObjectSetInt32(obj, OCI_TEXT("CODE"), 7));
         ASSERT_TRUE(OCI_ObjectSetString(obj, OCI_TEXT("NAME"), OCI_TEXT("obj")));
 
-        ASSERT_NE(nullptr, OCI_StatementBindObject(stmt, OCI_TEXT(":o"), obj));
+        ASSERT_NE(nullptr, OCI_StatementBindObject(stmt, OCI_TEXT(":o"), obj, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":o"));
         ASSERT_NE(nullptr, bnd);
@@ -402,12 +392,12 @@ namespace TestCApi
         OCI_Object* obj = OCI_ObjectCreate(typinf);
         ASSERT_TRUE(OCI_ObjectSetInt32(obj, OCI_TEXT("CODE"), 7));
         ASSERT_TRUE(OCI_ObjectSetString(obj, OCI_TEXT("NAME"), OCI_TEXT("obj")));
-        ASSERT_NE(nullptr, OCI_StatementBindNumber(stmt, OCI_TEXT(":n"), number));
-        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), str, 50));
-        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":d"), date));
-        ASSERT_NE(nullptr, OCI_StatementBindRaw(stmt, OCI_TEXT(":r"), raw, 20));
-        ASSERT_NE(nullptr, OCI_StatementBindLob(stmt, OCI_TEXT(":l"), lob));
-        ASSERT_NE(nullptr, OCI_StatementBindObject(stmt, OCI_TEXT(":o"), obj));
+        ASSERT_NE(nullptr, OCI_StatementBindNumber(stmt, OCI_TEXT(":n"), number, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), str, 50, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":d"), date, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindRaw(stmt, OCI_TEXT(":r"), raw, 20, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindLob(stmt, OCI_TEXT(":l"), lob, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindObject(stmt, OCI_TEXT(":o"), obj, OCI_BDM_IN));
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
@@ -441,7 +431,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 3));
         ASSERT_EQ(3u, OCI_StatementBindArrayGetSize(stmt));
 
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":id"), ids, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":id"), ids, 0, OCI_BDM_IN));
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":id"));
         ASSERT_NE(nullptr, bnd);
         ASSERT_EQ(3u, OCI_BindGetDataCount(bnd));
@@ -535,7 +525,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementSetBindAllocation(stmt, OCI_BAM_INTERNAL));
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN :d2 := :d2; END;")));
 
-        ASSERT_NE(nullptr, OCI_StatementBindDouble(stmt, OCI_TEXT(":d2"), NULL));
+        ASSERT_NE(nullptr, OCI_StatementBindDouble(stmt, OCI_TEXT(":d2"), NULL, OCI_BDM_IN));
 
         EXPECT_EQ(0, OCI_StatementGetBindIndex(stmt, OCI_TEXT(":d2")));
     }
@@ -658,47 +648,47 @@ namespace TestCApi
 
     static void ArrInts(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindInt32Array(s, OCI_TEXT(":n"), NULL, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt32Array(s, OCI_TEXT(":n"), NULL, 0, OCI_BDM_IN));
     }
     static void ArrNumbers(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindNumberArray(s, OCI_TEXT(":nn"), NULL, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindNumberArray(s, OCI_TEXT(":nn"), NULL, 0, OCI_BDM_IN));
     }
     static void ArrBigInts(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindInt64Array(s, OCI_TEXT(":bi"), NULL, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindInt64Array(s, OCI_TEXT(":bi"), NULL, 0, OCI_BDM_IN));
     }
     static void ArrStrings(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindStringArray(s, OCI_TEXT(":s"), NULL, 20, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindStringArray(s, OCI_TEXT(":s"), NULL, 20, 0, OCI_BDM_IN));
     }
     static void ArrRaws(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindRawArray(s, OCI_TEXT(":r"), NULL, 16, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindRawArray(s, OCI_TEXT(":r"), NULL, 16, 0, OCI_BDM_IN));
     }
     static void ArrDates(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindDateArray(s, OCI_TEXT(":d"), NULL, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindDateArray(s, OCI_TEXT(":d"), NULL, 0, OCI_BDM_IN));
     }
     static void ArrTimestamps(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindTimestampArray(s, OCI_TEXT(":ts"), NULL, OCI_TIMESTAMP, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindTimestampArray(s, OCI_TEXT(":ts"), NULL, OCI_TIMESTAMP, 0, OCI_BDM_IN));
     }
     static void ArrIntervals(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindIntervalArray(s, OCI_TEXT(":iv"), NULL, OCI_INTERVAL_DS, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindIntervalArray(s, OCI_TEXT(":iv"), NULL, OCI_INTERVAL_DS, 0, OCI_BDM_IN));
     }
     static void ArrLobs(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindLobArray(s, OCI_TEXT(":bl"), NULL, OCI_BLOB, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindLobArray(s, OCI_TEXT(":bl"), NULL, OCI_BLOB, 0, OCI_BDM_IN));
     }
     static void ArrObjects(OCI_Statement* s, OCI_TypeInfo* t)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindObjectArray(s, OCI_TEXT(":o"), NULL, t, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindObjectArray(s, OCI_TEXT(":o"), NULL, t, 0, OCI_BDM_IN));
     }
     static void ArrJsons(OCI_Statement* s, OCI_TypeInfo*)
     {
-        EXPECT_NE(nullptr, OCI_StatementBindJsonArray(s, OCI_TEXT(":j"), NULL, 0));
+        EXPECT_NE(nullptr, OCI_StatementBindJsonArray(s, OCI_TEXT(":j"), NULL, 0, OCI_BDM_IN));
     }
 
     class TestBindArr : public ::testing::TestWithParam<BindArrCase>
@@ -800,7 +790,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementSetBindAllocation(stmt, OCI_BAM_INTERNAL));
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN :t := :t; END;")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":t"), NULL, 5));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":t"), NULL, 5, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":t"));
         ASSERT_NE(nullptr, bnd);
@@ -829,13 +819,13 @@ namespace TestCApi
         OCI_Char val[32] = OCI_TEXT("pos bind");
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestBind_Pos values(:1, :2)")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":1"), &id));
-        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":2"), val, 30));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":1"), &id, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":2"), val, 30, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         /* out of range positional bind name */
 
-        ASSERT_EQ(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":0"), &id));
+        ASSERT_EQ(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":0"), &id, OCI_BDM_IN));
 
         OCI_Int32 count = 0;
         ASSERT_TRUE(OCI_ConnectionImmediate(conn, OCI_TEXT("select count(*) from TestBind_Pos where id = 7 and val = 'pos bind'"), OCI_ARG_INT32, &count));
@@ -865,26 +855,26 @@ namespace TestCApi
         /* rebinding is off by default: binding the same name twice fails */
 
         OCI_Int64 bi = 1;
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":x"), &bi));
-        ASSERT_EQ(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":x"), &bi));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":x"), &bi, OCI_BDM_IN));
+        ASSERT_EQ(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":x"), &bi, OCI_BDM_IN));
 
         ASSERT_TRUE(OCI_StatementAllowRebinding(stmt, TRUE));
 
         /* same name + same type: bind is reused, internal buffer reallocated */
 
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":x"), &bi));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":x"), &bi, OCI_BDM_IN));
         ASSERT_EQ(0, OCI_StatementGetBindIndex(stmt, OCI_TEXT(":x")));
 
         /* same name + another numeric code: reuse path without allocated buffer */
 
         OCI_Int32 iv = 0;
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":x"), &iv));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":x"), &iv, OCI_BDM_IN));
 
         /* same name + different datatype: an error is raised and the
            previous bind is returned unchanged */
 
         OCI_Char sbuf[16] = OCI_TEXT("");
-        OCI_StatementBindString(stmt, OCI_TEXT(":x"), sbuf, 10);
+        OCI_StatementBindString(stmt, OCI_TEXT(":x"), sbuf, 10, OCI_BDM_IN);
         const auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
 
@@ -911,11 +901,11 @@ namespace TestCApi
 
         const auto lg = OCI_LongCreate(stmt, OCI_CLONG);
         ASSERT_NE(nullptr, lg);
-        ASSERT_NE(nullptr, OCI_StatementBindLong(stmt, OCI_TEXT(":l"), lg, 100));
+        ASSERT_NE(nullptr, OCI_StatementBindLong(stmt, OCI_TEXT(":l"), lg, 100, OCI_BDM_IN));
 
         const auto nclob = OCI_LobCreate(conn, OCI_NCLOB);
         ASSERT_NE(nullptr, nclob);
-        ASSERT_NE(nullptr, OCI_StatementBindLob(stmt, OCI_TEXT(":n"), nclob));
+        ASSERT_NE(nullptr, OCI_StatementBindLob(stmt, OCI_TEXT(":n"), nclob, OCI_BDM_IN));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_LongFree(lg));
@@ -942,8 +932,8 @@ namespace TestCApi
         OCI_Char buf[64] = OCI_TEXT("abc");
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestBind_Sz values(:i, :s)")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &iv));
-        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), buf, 20));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &iv, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), buf, 20, OCI_BDM_IN));
 
         const auto bnd = OCI_StatementGetBindByName(stmt, OCI_TEXT(":s"));
         const auto bnd_i = OCI_StatementGetBindByName(stmt, OCI_TEXT(":i"));
@@ -1003,9 +993,9 @@ namespace TestCApi
 
         /* internal allocation mode requires NULL data: OCILIB allocates the
            bind buffers, content is populated through OCI_BindGetData() */
-        const auto bnd_c = OCI_StatementBindInt32(stmt, OCI_TEXT(":c"), nullptr);
+        const auto bnd_c = OCI_StatementBindInt32(stmt, OCI_TEXT(":c"), nullptr, OCI_BDM_IN);
         ASSERT_NE(nullptr, bnd_c);
-        const auto bnd_s = OCI_StatementBindString(stmt, OCI_TEXT(":s"), nullptr, 20);
+        const auto bnd_s = OCI_StatementBindString(stmt, OCI_TEXT(":s"), nullptr, 20, OCI_BDM_IN);
         ASSERT_NE(nullptr, bnd_s);
 
         const auto cdata = static_cast<OCI_Int32*>(OCI_BindGetData(bnd_c));
@@ -1046,8 +1036,8 @@ namespace TestCApi
         OCI_Int32 cval = 7;
         OCI_Char sval[20] = OCI_TEXT("external");
 
-        ASSERT_EQ(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":c"), &cval));
-        ASSERT_EQ(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), sval, 20));
+        ASSERT_EQ(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":c"), &cval, OCI_BDM_IN));
+        ASSERT_EQ(nullptr, OCI_StatementBindString(stmt, OCI_TEXT(":s"), sval, 20, OCI_BDM_IN));
 
         ASSERT_EQ(2, context.Errs.size());
         ASSERT_EQ(OCI_ERR_BIND_EXTERNAL_NOT_ALLOWED, context.Errs[0].Code);
@@ -1090,7 +1080,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         int value = 0;
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :i := :i; end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &value));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32(stmt, OCI_TEXT(":i"), &value, OCI_BDM_IN));
 
         ASSERT_EQ(nullptr, OCI_StatementGetBind(stmt, 99));
 
@@ -1109,35 +1099,35 @@ namespace TestCApi
         ::testing::ValuesIn(NullArgCases
         {
             { "BindArrayGetSize", [] { return 0 == OCI_StatementBindArrayGetSize(nullptr); } },
-            { "BindArrayOfBigInts", [] { return nullptr == OCI_StatementBindInt64Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int64>(), 1); } },
-            { "BindArrayOfColls", [] { return nullptr == OCI_StatementBindCollectionArray(nullptr, OCI_TEXT("x"), nullptr, nullptr, 1); } },
-            { "BindArrayOfDates", [] { return nullptr == OCI_StatementBindDateArray(nullptr, OCI_TEXT("x"), nullptr, 1); } },
-            { "BindArrayOfDoubles", [] { return nullptr == OCI_StatementBindDoubleArray(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Double>(), 1); } },
-            { "BindArrayOfFiles", [] { return nullptr == OCI_StatementBindFileArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1); } },
-            { "BindArrayOfFloats", [] { return nullptr == OCI_StatementBindFloatArray(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Float>(), 1); } },
-            { "BindArrayOfIntervals", [] { return nullptr == OCI_StatementBindIntervalArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1); } },
-            { "BindArrayOfInts", [] { return nullptr == OCI_StatementBindInt32Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int32>(), 1); } },
-            { "BindArrayOfJsons", [] { return nullptr == OCI_StatementBindJsonArray(nullptr, OCI_TEXT("x"), nullptr, 1); } },
-            { "BindArrayOfLobs", [] { return nullptr == OCI_StatementBindLobArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1); } },
-            { "BindArrayOfNumbers", [] { return nullptr == OCI_StatementBindNumberArray(nullptr, OCI_TEXT("x"), nullptr, 1); } },
-            { "BindArrayOfObjects", [] { return nullptr == OCI_StatementBindObjectArray(nullptr, OCI_TEXT("x"), nullptr, nullptr, 1); } },
-            { "BindArrayOfRaws", [] { return nullptr == OCI_StatementBindRawArray(nullptr, OCI_TEXT("x"), NullArgBuffer(), 1, 1); } },
-            { "BindArrayOfRefs", [] { return nullptr == OCI_StatementBindReferenceArray(nullptr, OCI_TEXT("x"), nullptr, nullptr, 1); } },
-            { "BindArrayOfShorts", [] { return nullptr == OCI_StatementBindInt16Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int16>(), 1); } },
-            { "BindArrayOfStrings", [] { return nullptr == OCI_StatementBindStringArray(nullptr, OCI_TEXT("x"), NullArgText(), 1, 1); } },
-            { "BindArrayOfTimestamps", [] { return nullptr == OCI_StatementBindTimestampArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1); } },
-            { "BindArrayOfUnsignedBigInts", [] { return nullptr == OCI_StatementBindUInt64Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt64>(), 1); } },
-            { "BindArrayOfUnsignedInts", [] { return nullptr == OCI_StatementBindUInt32Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt32>(), 1); } },
-            { "BindArrayOfUnsignedShorts", [] { return nullptr == OCI_StatementBindUInt16Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt16>(), 1); } },
-            { "BindArrayOfVectors", [] { return nullptr == OCI_StatementBindVectorArray(nullptr, OCI_TEXT("x"), nullptr, 1); } },
+            { "BindArrayOfBigInts", [] { return nullptr == OCI_StatementBindInt64Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int64>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfColls", [] { return nullptr == OCI_StatementBindCollectionArray(nullptr, OCI_TEXT("x"), nullptr, nullptr, 1, OCI_BDM_IN); } },
+            { "BindArrayOfDates", [] { return nullptr == OCI_StatementBindDateArray(nullptr, OCI_TEXT("x"), nullptr, 1, OCI_BDM_IN); } },
+            { "BindArrayOfDoubles", [] { return nullptr == OCI_StatementBindDoubleArray(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Double>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfFiles", [] { return nullptr == OCI_StatementBindFileArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1, OCI_BDM_IN); } },
+            { "BindArrayOfFloats", [] { return nullptr == OCI_StatementBindFloatArray(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Float>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfIntervals", [] { return nullptr == OCI_StatementBindIntervalArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1, OCI_BDM_IN); } },
+            { "BindArrayOfInts", [] { return nullptr == OCI_StatementBindInt32Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int32>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfJsons", [] { return nullptr == OCI_StatementBindJsonArray(nullptr, OCI_TEXT("x"), nullptr, 1, OCI_BDM_IN); } },
+            { "BindArrayOfLobs", [] { return nullptr == OCI_StatementBindLobArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1, OCI_BDM_IN); } },
+            { "BindArrayOfNumbers", [] { return nullptr == OCI_StatementBindNumberArray(nullptr, OCI_TEXT("x"), nullptr, 1, OCI_BDM_IN); } },
+            { "BindArrayOfObjects", [] { return nullptr == OCI_StatementBindObjectArray(nullptr, OCI_TEXT("x"), nullptr, nullptr, 1, OCI_BDM_IN); } },
+            { "BindArrayOfRaws", [] { return nullptr == OCI_StatementBindRawArray(nullptr, OCI_TEXT("x"), NullArgBuffer(), 1, 1, OCI_BDM_IN); } },
+            { "BindArrayOfRefs", [] { return nullptr == OCI_StatementBindReferenceArray(nullptr, OCI_TEXT("x"), nullptr, nullptr, 1, OCI_BDM_IN); } },
+            { "BindArrayOfShorts", [] { return nullptr == OCI_StatementBindInt16Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int16>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfStrings", [] { return nullptr == OCI_StatementBindStringArray(nullptr, OCI_TEXT("x"), NullArgText(), 1, 1, OCI_BDM_IN); } },
+            { "BindArrayOfTimestamps", [] { return nullptr == OCI_StatementBindTimestampArray(nullptr, OCI_TEXT("x"), nullptr, 1, 1, OCI_BDM_IN); } },
+            { "BindArrayOfUnsignedBigInts", [] { return nullptr == OCI_StatementBindUInt64Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt64>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfUnsignedInts", [] { return nullptr == OCI_StatementBindUInt32Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt32>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfUnsignedShorts", [] { return nullptr == OCI_StatementBindUInt16Array(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt16>(), 1, OCI_BDM_IN); } },
+            { "BindArrayOfVectors", [] { return nullptr == OCI_StatementBindVectorArray(nullptr, OCI_TEXT("x"), nullptr, 1, OCI_BDM_IN); } },
             { "BindArraySetSize", [] { return !OCI_StatementBindArraySetSize(nullptr, 1); } },
-            { "BindBigInt", [] { return nullptr == OCI_StatementBindInt64(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int64>()); } },
-            { "BindBoolean", [] { return nullptr == OCI_StatementBindBoolean(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Boolean>()); } },
-            { "BindColl", [] { return nullptr == OCI_StatementBindCollection(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindDate", [] { return nullptr == OCI_StatementBindDate(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindDouble", [] { return nullptr == OCI_StatementBindDouble(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Double>()); } },
-            { "BindFile", [] { return nullptr == OCI_StatementBindFile(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindFloat", [] { return nullptr == OCI_StatementBindFloat(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Float>()); } },
+            { "BindBigInt", [] { return nullptr == OCI_StatementBindInt64(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int64>(), OCI_BDM_IN); } },
+            { "BindBoolean", [] { return nullptr == OCI_StatementBindBoolean(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Boolean>(), OCI_BDM_IN); } },
+            { "BindColl", [] { return nullptr == OCI_StatementBindCollection(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindDate", [] { return nullptr == OCI_StatementBindDate(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindDouble", [] { return nullptr == OCI_StatementBindDouble(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Double>(), OCI_BDM_IN); } },
+            { "BindFile", [] { return nullptr == OCI_StatementBindFile(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindFloat", [] { return nullptr == OCI_StatementBindFloat(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Float>(), OCI_BDM_IN); } },
             { "BindGetAllocationMode", [] { return OCI_UNKNOWN == OCI_BindGetAllocationMode(nullptr); } },
             { "BindGetData", [] { return nullptr == OCI_BindGetData(nullptr); } },
             { "BindGetDataCount", [] { return 0 == OCI_BindGetDataCount(nullptr); } },
@@ -1148,33 +1138,32 @@ namespace TestCApi
             { "BindGetStatement", [] { return nullptr == OCI_BindGetStatement(nullptr); } },
             { "BindGetSubtype", [] { return OCI_UNKNOWN == OCI_BindGetSubtype(nullptr); } },
             { "BindGetType", [] { return OCI_UNKNOWN == OCI_BindGetType(nullptr); } },
-            { "BindInt", [] { return nullptr == OCI_StatementBindInt32(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int32>()); } },
-            { "BindInterval", [] { return nullptr == OCI_StatementBindInterval(nullptr, OCI_TEXT("x"), nullptr); } },
+            { "BindInt", [] { return nullptr == OCI_StatementBindInt32(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int32>(), OCI_BDM_IN); } },
+            { "BindInterval", [] { return nullptr == OCI_StatementBindInterval(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
             { "BindIsNull", [] { return OCI_BindIsNull(nullptr); } }, // NULL handle -> null status indeterminate -> TRUE
             { "BindIsNullAtPos", [] { return OCI_BindIsNullAtPos(nullptr, 1); } }, // NULL handle -> null status indeterminate -> TRUE
-            { "BindJson", [] { return nullptr == OCI_StatementBindJson(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindLob", [] { return nullptr == OCI_StatementBindLob(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindLong", [] { return nullptr == OCI_StatementBindLong(nullptr, OCI_TEXT("x"), nullptr, 1); } },
-            { "BindNumber", [] { return nullptr == OCI_StatementBindNumber(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindObject", [] { return nullptr == OCI_StatementBindObject(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindRaw", [] { return nullptr == OCI_StatementBindRaw(nullptr, OCI_TEXT("x"), NullArgBuffer(), 1); } },
-            { "BindRef", [] { return nullptr == OCI_StatementBindReference(nullptr, OCI_TEXT("x"), nullptr); } },
+            { "BindJson", [] { return nullptr == OCI_StatementBindJson(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindLob", [] { return nullptr == OCI_StatementBindLob(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindLong", [] { return nullptr == OCI_StatementBindLong(nullptr, OCI_TEXT("x"), nullptr, 1, OCI_BDM_IN); } },
+            { "BindNumber", [] { return nullptr == OCI_StatementBindNumber(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindObject", [] { return nullptr == OCI_StatementBindObject(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindRaw", [] { return nullptr == OCI_StatementBindRaw(nullptr, OCI_TEXT("x"), NullArgBuffer(), 1, OCI_BDM_IN); } },
+            { "BindRef", [] { return nullptr == OCI_StatementBindReference(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
             { "BindSetCharsetForm", [] { return !OCI_BindSetCharsetForm(nullptr, 1); } },
             { "BindSetDataSize", [] { return !OCI_BindSetDataSize(nullptr, 1); } },
             { "BindSetDataSizeAtPos", [] { return !OCI_BindSetDataSizeAtPos(nullptr, 1, 1); } },
-            { "BindSetDirection", [] { return !OCI_BindSetDirection(nullptr, 1); } },
             { "BindSetNotNull", [] { return !OCI_BindSetNotNull(nullptr); } },
             { "BindSetNotNullAtPos", [] { return !OCI_BindSetNotNullAtPos(nullptr, 1); } },
             { "BindSetNull", [] { return !OCI_BindSetNull(nullptr); } },
             { "BindSetNullAtPos", [] { return !OCI_BindSetNullAtPos(nullptr, 1); } },
-            { "BindShort", [] { return nullptr == OCI_StatementBindInt16(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int16>()); } },
-            { "BindStatement", [] { return nullptr == OCI_StatementBindCursor(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindString", [] { return nullptr == OCI_StatementBindString(nullptr, OCI_TEXT("x"), NullArgText(), 1); } },
-            { "BindTimestamp", [] { return nullptr == OCI_StatementBindTimestamp(nullptr, OCI_TEXT("x"), nullptr); } },
-            { "BindUnsignedBigInt", [] { return nullptr == OCI_StatementBindUInt64(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt64>()); } },
-            { "BindUnsignedInt", [] { return nullptr == OCI_StatementBindUInt32(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt32>()); } },
-            { "BindUnsignedShort", [] { return nullptr == OCI_StatementBindUInt16(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt16>()); } },
-            { "BindVector", [] { return nullptr == OCI_StatementBindVector(nullptr, OCI_TEXT("x"), nullptr); } },
+            { "BindShort", [] { return nullptr == OCI_StatementBindInt16(nullptr, OCI_TEXT("x"), NullArgOut<OCI_Int16>(), OCI_BDM_IN); } },
+            { "BindStatement", [] { return nullptr == OCI_StatementBindCursor(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindString", [] { return nullptr == OCI_StatementBindString(nullptr, OCI_TEXT("x"), NullArgText(), 1, OCI_BDM_IN); } },
+            { "BindTimestamp", [] { return nullptr == OCI_StatementBindTimestamp(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
+            { "BindUnsignedBigInt", [] { return nullptr == OCI_StatementBindUInt64(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt64>(), OCI_BDM_IN); } },
+            { "BindUnsignedInt", [] { return nullptr == OCI_StatementBindUInt32(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt32>(), OCI_BDM_IN); } },
+            { "BindUnsignedShort", [] { return nullptr == OCI_StatementBindUInt16(nullptr, OCI_TEXT("x"), NullArgOut<OCI_UInt16>(), OCI_BDM_IN); } },
+            { "BindVector", [] { return nullptr == OCI_StatementBindVector(nullptr, OCI_TEXT("x"), nullptr, OCI_BDM_IN); } },
         }));
 
 }

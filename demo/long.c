@@ -59,7 +59,7 @@ int main(void)
         OCI_Long * lg = OCI_LongCreate(st, OCI_BLONG);
 
         OCI_StatementPrepare(st, "insert into test_long_raw(code, content) values (1, :data)");
-        OCI_StatementBindLong(st, ":data", lg, n);
+        OCI_StatementBindLong(st, ":data", lg, n, OCI_BDM_IN);
         OCI_StatementExecutePrepared(st);
 
         /* write data into table by chunks of SIZE_BUF bytes */

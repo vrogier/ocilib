@@ -46,7 +46,7 @@ everything else. The magic is that **bind placeholders work both ways** inside P
 OCI_Int32 res = 0;
 
 OCI_StatementPrepare(st, OCI_TEXT("begin :res := trunc(sysdate+1) - trunc(sysdate-1); end;"));
-OCI_StatementBindInt32(st, OCI_TEXT(":res"), &res);       /* assignment target → OUT automatically */
+OCI_StatementBindInt32(st, OCI_TEXT(":res"), &res, OCI_BDM_OUT);      /* assignment target */
 OCI_StatementExecutePrepared(st);
 
 printf("res = %d\n", res);                   /* 2 — written by the block */
@@ -68,8 +68,8 @@ during execute. Placeholders used as values act as IN.
 ```c
 int days = 30, result = 0;
 OCI_StatementPrepare(st, OCI_TEXT("begin :out := :days * 2; end;"));
-OCI_StatementBindInt32(st, OCI_TEXT(":days"), &days);      /* IN  */
-OCI_StatementBindInt32(st, OCI_TEXT(":out"),  &result);    /* OUT — filled after Execute */
+OCI_StatementBindInt32(st, OCI_TEXT(":days"), &days, OCI_BDM_IN);      /* IN  */
+OCI_StatementBindInt32(st, OCI_TEXT(":out"),  &result, OCI_BDM_OUT);   /* filled after Execute */
 OCI_StatementExecutePrepared(st);
 ```
 
@@ -77,7 +77,7 @@ OCI_StatementExecutePrepared(st);
 int days = 30, result = 0;
 st.Prepare("begin :out := :days * 2; end;");
 st.Bind(":days", days);
-st.Bind(":out",  result, BindInfo::InOut);   /* written by the block */
+st.Bind(":out",  result, BindInfo::Out);     /* written by the block */
 st.ExecutePrepared();
 ```
 :::

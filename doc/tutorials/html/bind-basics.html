@@ -71,7 +71,7 @@
 <span class="n">OCI_Float</span><span class="w"> </span><span class="n">sal</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mf">0.f</span><span class="p">;</span>
 
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"select ename, sal from employees where empno = :empno"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":empno"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":empno"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span><span class="w">                              </span><span class="cm">/* reads &amp;empno at execute time */</span>
 <span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
@@ -204,7 +204,7 @@ one <em>after</em> — the same call handles both.</p>
 <ul>
 <li><strong>Stack variables dying</strong> — binding a local, then executing after the function
   returns → garbage/or crash. Keep bound buffers alive.</li>
-<li><strong>Missing colon in the bind name</strong> — <code>OCI_StatementBindInt32(st, OCI_TEXT("empno"), …)</code> still
+<li><strong>Missing colon in the bind name</strong> — <code>OCI_StatementBindInt32(st, OCI_TEXT("empno"), …, OCI_BDM_IN)</code> still
   resolves in practice, but use the <code>":name"</code> form for clarity.</li>
 <li><strong>Rebinding needlessly</strong> — re-binding between Executes of the same prepare works,
   but wastes a call; just change the value.</li>

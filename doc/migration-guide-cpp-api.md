@@ -35,7 +35,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 4 | **All** indexes switch from 1-based to **0-based**: `coll[i]`/`node[i]`, iterators, and every index-taking method; index lookups return `Int32` with `-1` = miss | Medium–High (runtime, not compile-time) |
 | 5 | `Exception` model split: `GetType()` = error type, new `GetCategory()`, code getters → `GetCode()` | Low |
 | 6 | Subscription port moved to `Environment::SetSubscriptionPort`; `Dequeue::Subscribe` is now a static batch call | Low–Medium |
-| 7 | `Statement::Bind*` returns `BindInfo` instead of `void` (`Register*` unchanged) | None (source-compatible) |
+| 7 | `Statement::Bind*` returns `BindInfo` instead of `void`; bind direction is immutable (`Register*` unchanged) | None (source-compatible) |
 | 8 | `ocilib::Mutex`, `ocilib::Thread`, `ocilib::ThreadKey` removed | Low–High |
 | 9 | `Environment::SessionXA` removed | Low |
 | 10 | `Environment::GetAllocatedBytes(type)` removed; use `GetStats(OCI_UST_BYTES)` | Trivial |
@@ -500,7 +500,7 @@ notifications to work.
 
 ---
 
-## 9. Step 8 — `Bind` returns `BindInfo`; `BindInfo::SetDirection` added
+## 9. Step 8 — `Bind` returns `BindInfo`; direction is immutable
 
 All `Statement::Bind<…>(...)` overloads return a `BindInfo` object wrapping the
 created `OCI_Bind` handle instead of `void` — **`Statement::Register<…>` is
@@ -509,13 +509,20 @@ unchanged** and still returns `void`:
 ```cpp
 /* v4 */ st.Bind<int>(":n", n, BindInfo::In);
 /* v5 */ BindInfo b = st.Bind<int>(":n", n, BindInfo::In);
-         b.SetDirection(BindInfo::Out);      // new setter — no GetBind() needed
 ```
 
-Fully source-compatible — ignoring the return value is legal. `Statement::GetBind()`
-still exists for retrieval by index/name. On failure an `ocilib::Exception` is thrown
-as before. The private `Statement::SetLastBindMode` helper is gone; direction is set
-through the returned `BindInfo` (new `BindInfo::SetDirection`).
+Ignoring the return value is legal, so existing call sites remain source-compatible.
+`Statement::GetBind()` still exists for retrieval by index/name. On failure an
+`ocilib::Exception` is thrown as before.
+
+Bind direction is specified directly in the `Statement::Bind` call and is immutable
+for the lifetime of the bind. There is no `BindInfo::SetDirection` method:
+
+```cpp
+st.Bind(":empno",   empno,   BindInfo::In);
+st.Bind(":new_sal", new_sal, BindInfo::Out);
+st.Bind(":factor",  factor,  BindInfo::InOut);
+```
 
 > **Naming note:** the `OCI_Bind` wrapper class remains `BindInfo`, not `Bind` —
 > `Statement` already declares member functions named `Bind(...)`, so inside

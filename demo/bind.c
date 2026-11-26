@@ -37,7 +37,7 @@ int main(void)
     st = OCI_StatementCreate(cn);
 
     OCI_StatementPrepare(st, "select name from products where code  = :code");
-    OCI_StatementBindInt32(st, ":code", &code);
+    OCI_StatementBindInt32(st, ":code", &code, OCI_BDM_IN);
 
     get_product_name(1);
     get_product_name(2);

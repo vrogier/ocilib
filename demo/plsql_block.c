@@ -26,7 +26,7 @@ int main(void)
     /* pl/sql call */
 
     OCI_StatementPrepare(st, "begin :res := trunc(sysdate+1)-trunc(sysdate-1); end;");
-    OCI_StatementBindInt32(st, ":res", &res);
+    OCI_StatementBindInt32(st, ":res", &res, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
 
     printf("result : %i\n", res);

@@ -309,15 +309,6 @@ OCI_Boolean OCI_API OCI_BindSetCharsetForm
     CALL_IMPL(OcilibBindSetCharsetForm, bnd, csfrm);
 }
 
-OCI_Boolean OCI_API OCI_BindSetDirection
-(
-    OCI_Bind        * bnd,
-    OCI_BindDirection direction
-)
-{
-    CALL_IMPL(OcilibBindSetDirection, bnd, direction);
-}
-
 OCI_BindDirection OCI_API OCI_BindGetDirection
 (
     OCI_Bind* bnd
@@ -5714,20 +5705,22 @@ OCI_Bind* OCI_API OCI_StatementBindBoolean
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Boolean  * data
+    OCI_Boolean  * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindBoolean, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindBoolean, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindNumber
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Number   * data
+    OCI_Number   * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindNumber, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindNumber, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindNumberArray
@@ -5735,20 +5728,22 @@ OCI_Bind* OCI_API OCI_StatementBindNumberArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Number  ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindNumberArray, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindNumberArray, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindInt16
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Int16    * data
+    OCI_Int16    * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindInt16, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindInt16, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindInt16Array
@@ -5756,20 +5751,22 @@ OCI_Bind* OCI_API OCI_StatementBindInt16Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Int16    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindInt16Array, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindInt16Array, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindUInt16
 (
     OCI_Statement * stmt,
     const OCI_Char   * name,
-    OCI_UInt16    * data
+    OCI_UInt16    * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindUInt16, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindUInt16, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindUInt16Array
@@ -5777,20 +5774,22 @@ OCI_Bind* OCI_API OCI_StatementBindUInt16Array
     OCI_Statement * stmt,
     const OCI_Char   * name,
     OCI_UInt16    * data,
-    OCI_UInt32      nbelem
+    OCI_UInt32      nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindUInt16Array, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindUInt16Array, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindInt32
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Int32    * data
+    OCI_Int32    * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindInt32, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindInt32, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindInt32Array
@@ -5798,20 +5797,22 @@ OCI_Bind* OCI_API OCI_StatementBindInt32Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Int32    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindInt32Array, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindInt32Array, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindUInt32
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_UInt32   * data
+    OCI_UInt32   * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindUInt32, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindUInt32, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindUInt32Array
@@ -5819,20 +5820,22 @@ OCI_Bind* OCI_API OCI_StatementBindUInt32Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_UInt32   * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindUInt32Array, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindUInt32Array, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindInt64
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Int64    * data
+    OCI_Int64    * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindInt64, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindInt64, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindInt64Array
@@ -5840,20 +5843,22 @@ OCI_Bind* OCI_API OCI_StatementBindInt64Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Int64    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindInt64Array, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindInt64Array, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindUInt64
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_UInt64   * data
+    OCI_UInt64   * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindUInt64, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindUInt64, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindUInt64Array
@@ -5861,10 +5866,11 @@ OCI_Bind* OCI_API OCI_StatementBindUInt64Array
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_UInt64   * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindUInt64Array, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindUInt64Array, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindString
@@ -5872,10 +5878,11 @@ OCI_Bind* OCI_API OCI_StatementBindString
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Char        * data,
-    OCI_UInt32     len
+    OCI_UInt32     len,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindString, stmt, name, data, len);
+    CALL_IMPL(OcilibStatementBindString, stmt, name, data, len, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindStringArray
@@ -5884,10 +5891,11 @@ OCI_Bind* OCI_API OCI_StatementBindStringArray
     const OCI_Char  * name,
     OCI_Char        * data,
     OCI_UInt32     len,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindStringArray, stmt, name, data, len, nbelem);
+    CALL_IMPL(OcilibStatementBindStringArray, stmt, name, data, len, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindRaw
@@ -5895,10 +5903,11 @@ OCI_Bind* OCI_API OCI_StatementBindRaw
     OCI_Statement* stmt,
     const OCI_Char  * name,
     void         * data,
-    OCI_UInt32     len
+    OCI_UInt32     len,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindRaw, stmt, name, data, len);
+    CALL_IMPL(OcilibStatementBindRaw, stmt, name, data, len, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindRawArray
@@ -5907,20 +5916,22 @@ OCI_Bind* OCI_API OCI_StatementBindRawArray
     const OCI_Char  * name,
     void         * data,
     OCI_UInt32     len,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindRawArray, stmt, name, data, len, nbelem);
+    CALL_IMPL(OcilibStatementBindRawArray, stmt, name, data, len, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindDouble
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Double   * data
+    OCI_Double   * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindDouble, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindDouble, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindDoubleArray
@@ -5928,20 +5939,22 @@ OCI_Bind* OCI_API OCI_StatementBindDoubleArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Double   * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindDoubleArray, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindDoubleArray, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindFloat
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Float    * data
+    OCI_Float    * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindFloat, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindFloat, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindFloatArray
@@ -5949,20 +5962,22 @@ OCI_Bind* OCI_API OCI_StatementBindFloatArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Float    * data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindFloatArray, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindFloatArray, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindDate
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Date     * data
+    OCI_Date     * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindDate, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindDate, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindDateArray
@@ -5970,20 +5985,22 @@ OCI_Bind* OCI_API OCI_StatementBindDateArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Date    ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindDateArray, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindDateArray, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindTimestamp
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Timestamp* data
+    OCI_Timestamp* data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindTimestamp, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindTimestamp, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindTimestampArray
@@ -5992,20 +6009,22 @@ OCI_Bind* OCI_API OCI_StatementBindTimestampArray
     const OCI_Char     * name,
     OCI_Timestamp  ** data,
     OCI_TimestampType type,
-    OCI_UInt32        nbelem
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindTimestampArray, stmt, name, data, type, nbelem);
+    CALL_IMPL(OcilibStatementBindTimestampArray, stmt, name, data, type, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindInterval
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Interval * data
+    OCI_Interval * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindInterval, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindInterval, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindIntervalArray
@@ -6014,20 +6033,22 @@ OCI_Bind* OCI_API OCI_StatementBindIntervalArray
     const OCI_Char    * name,
     OCI_Interval  ** data,
     OCI_IntervalType type,
-    OCI_UInt32       nbelem
+    OCI_UInt32       nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindIntervalArray, stmt, name, data, type, nbelem);
+    CALL_IMPL(OcilibStatementBindIntervalArray, stmt, name, data, type, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindObject
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Object   * data
+    OCI_Object   * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindObject, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindObject, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindObjectArray
@@ -6036,20 +6057,22 @@ OCI_Bind* OCI_API OCI_StatementBindObjectArray
     const OCI_Char  * name,
     OCI_Object  ** data,
     OCI_TypeInfo * typinf,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindObjectArray, stmt, name, data, typinf, nbelem);
+    CALL_IMPL(OcilibStatementBindObjectArray, stmt, name, data, typinf, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindVector
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Vector   * data
+    OCI_Vector   * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindVector, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindVector, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindVectorArray
@@ -6057,30 +6080,33 @@ OCI_Bind* OCI_API OCI_StatementBindVectorArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Vector  ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindVectorArray, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindVectorArray, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindLob
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Lob      * data
+    OCI_Lob      * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindLob, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindLob, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindJson
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Json     * data
+    OCI_Json     * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindJson, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindJson, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindJsonArray
@@ -6088,10 +6114,11 @@ OCI_Bind* OCI_API OCI_StatementBindJsonArray
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Json    ** data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindJsonArray, stmt, name, data, nbelem);
+    CALL_IMPL(OcilibStatementBindJsonArray, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindLobArray
@@ -6100,20 +6127,22 @@ OCI_Bind* OCI_API OCI_StatementBindLobArray
     const OCI_Char  * name,
     OCI_Lob     ** data,
     OCI_LobType    type,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindLobArray, stmt, name, data, type, nbelem);
+    CALL_IMPL(OcilibStatementBindLobArray, stmt, name, data, type, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindFile
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_File     * data
+    OCI_File     * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindFile, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindFile, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindFileArray
@@ -6122,20 +6151,22 @@ OCI_Bind* OCI_API OCI_StatementBindFileArray
     const OCI_Char  * name,
     OCI_File    ** data,
     OCI_FileType   type,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindFileArray, stmt, name, data, type, nbelem);
+    CALL_IMPL(OcilibStatementBindFileArray, stmt, name, data, type, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindReference
 (
     OCI_Statement * stmt,
     const OCI_Char   * name,
-    OCI_Reference * data
+    OCI_Reference * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindReference, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindReference, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindReferenceArray
@@ -6144,20 +6175,22 @@ OCI_Bind* OCI_API OCI_StatementBindReferenceArray
     const OCI_Char    * name,
     OCI_Reference ** data,
     OCI_TypeInfo   * typinf,
-    OCI_UInt32       nbelem
+    OCI_UInt32       nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindReferenceArray, stmt, name, data, typinf, nbelem);
+    CALL_IMPL(OcilibStatementBindReferenceArray, stmt, name, data, typinf, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindCollection
 (
     OCI_Statement  * stmt,
     const OCI_Char    * name,
-    OCI_Collection * data
+    OCI_Collection * data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindCollection, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindCollection, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindCollectionArray
@@ -6166,20 +6199,22 @@ OCI_Bind* OCI_API OCI_StatementBindCollectionArray
     const OCI_Char     * name,
     OCI_Collection ** data,
     OCI_TypeInfo    * typinf,
-    OCI_UInt32        nbelem
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindCollectionArray, stmt, name, data, typinf, nbelem);
+    CALL_IMPL(OcilibStatementBindCollectionArray, stmt, name, data, typinf, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindCursor
 (
     OCI_Statement* stmt,
     const OCI_Char  * name,
-    OCI_Statement* data
+    OCI_Statement* data,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindCursor, stmt, name, data);
+    CALL_IMPL(OcilibStatementBindCursor, stmt, name, data, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindLong
@@ -6187,10 +6222,11 @@ OCI_Bind* OCI_API OCI_StatementBindLong
     OCI_Statement* stmt,
     const OCI_Char  * name,
     OCI_Long     * data,
-    OCI_UInt32     size
+    OCI_UInt32     size,
+    OCI_BindDirection direction
 )
 {
-    CALL_IMPL(OcilibStatementBindLong, stmt, name, data, size);
+    CALL_IMPL(OcilibStatementBindLong, stmt, name, data, size, direction);
 }
 
 OCI_Boolean OCI_API OCI_StatementRegisterNumber

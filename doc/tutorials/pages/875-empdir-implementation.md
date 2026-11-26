@@ -65,7 +65,7 @@ static int cmd_list(int dept)
     {
         OCI_StatementPrepare(st, "select empno, ename, job, sal from employees "
                         "where deptno = :d order by empno");
-        OCI_StatementBindInt32(st, ":d", &dept);
+        OCI_StatementBindInt32(st, ":d", &dept, OCI_BDM_IN);
     }
     else
     {
@@ -95,7 +95,7 @@ static int cmd_get(int empno)
     OCI_Statement  *st = OCI_StatementCreate(cn);
 
     OCI_StatementPrepare(st, "select ename, job, sal, hiredate from employees where empno = :e");
-    OCI_StatementBindInt32(st, ":e", &empno);
+    OCI_StatementBindInt32(st, ":e", &empno, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
     OCI_Resultset *rs = OCI_StatementGetResultset(st);
@@ -128,11 +128,11 @@ static int cmd_add(int empno, const OCI_Char *name, const OCI_Char *job,
 
     OCI_StatementPrepare(st, "insert into employees (empno, ename, job, sal, deptno) "
                     "values (:e, :n, :j, :s, :d)");
-    OCI_StatementBindInt32(st, ":e", &empno);
-    OCI_StatementBindString(st, ":n", (OCI_Char *) name, 30);
-    OCI_StatementBindString(st, ":j", (OCI_Char *) job, 20);
-    OCI_StatementBindDouble(st, ":s", &sal);
-    OCI_StatementBindInt32(st, ":d", &deptno);
+    OCI_StatementBindInt32(st, ":e", &empno, OCI_BDM_IN);
+    OCI_StatementBindString(st, ":n", (OCI_Char *) name, 30, OCI_BDM_IN);
+    OCI_StatementBindString(st, ":j", (OCI_Char *) job, 20, OCI_BDM_IN);
+    OCI_StatementBindDouble(st, ":s", &sal, OCI_BDM_IN);
+    OCI_StatementBindInt32(st, ":d", &deptno, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
     printf("%u row(s) inserted\n", OCI_StatementGetAffectedRows(st));
@@ -153,8 +153,8 @@ static int cmd_raise(int deptno, double pct)
     OCI_StatementPrepare(st, "update employees set sal = sal * (1 + :p / 100) "
                     "where deptno = :d returning empno into :e");
 
-    OCI_StatementBindDouble(st, ":p", &pct);
-    OCI_StatementBindInt32(st, ":d", &deptno);
+    OCI_StatementBindDouble(st, ":p", &pct, OCI_BDM_IN);
+    OCI_StatementBindInt32(st, ":d", &deptno, OCI_BDM_IN);
     OCI_StatementRegisterInt32(st, ":e");
     OCI_StatementExecutePrepared(st);
 
@@ -189,9 +189,9 @@ static int cmd_import(const char *csv)
     int      count = 0;
 
     OCI_StatementBindArraySetSize(st, BATCH);
-    OCI_StatementBindInt32Array(st, ":e", empno, 0);
-    OCI_StatementBindStringArray(st, ":n", (OCI_Char *) ename, 30, 0);
-    OCI_StatementBindDoubleArray(st, ":s", sal, 0);
+    OCI_StatementBindInt32Array(st, ":e", empno, 0, OCI_BDM_IN);
+    OCI_StatementBindStringArray(st, ":n", (OCI_Char *) ename, 30, 0, OCI_BDM_IN);
+    OCI_StatementBindDoubleArray(st, ":s", sal, 0, OCI_BDM_IN);
 
     char line[256];
     while (fgets(line, sizeof(line), f))
@@ -302,7 +302,7 @@ static int cmd_profile(int empno)
     OCI_Statement  *st = OCI_StatementCreate(cn);
 
     OCI_StatementPrepare(st, "select profile from employees where empno = :e");
-    OCI_StatementBindInt32(st, ":e", &empno);
+    OCI_StatementBindInt32(st, ":e", &empno, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
     OCI_Resultset *rs = OCI_StatementGetResultset(st);

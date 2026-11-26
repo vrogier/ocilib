@@ -26,7 +26,7 @@ OCI_ConnectionImmediate(cn, OCI_TEXT("select rowid from employees where empno = 
               OCI_ARG_TEXT, rid);            /* fetched as plain text */
 
 OCI_StatementPrepare(st, OCI_TEXT("update employees set sal = sal + 100 where rowid = :rid"));
-OCI_StatementBindString(st, OCI_TEXT(":rid"), rid, sizeof(rid) - 1);
+OCI_StatementBindString(st, OCI_TEXT(":rid"), rid, sizeof(rid) - 1, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 ```
 

@@ -315,8 +315,7 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-12 20:30:15"), OCI_STRING_FORMAT_DATETIME));
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :date := :date + 1; end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":date"), date));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindDate(stmt, OCI_TEXT(":date"), date, OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");

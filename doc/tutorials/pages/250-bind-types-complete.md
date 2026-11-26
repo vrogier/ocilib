@@ -46,10 +46,11 @@ In C++ one templated `Bind(":n", value)` dispatches on the bound type — subtyp
 | `OCI_StatementBindVector` | `OCI_Vector*` | `Bind(":n", vec)` | 23ai vectors |
 | `OCI_StatementBindCursor` | `OCI_Statement**` | `Bind(":n", stmt)` | REF CURSOR parameters (Part 4) |
 
-!!! note "The subtype argument — C only"
-    LOB/timestamp/interval/file/long binds take a trailing subtype constant so OCILIB
+!!! note "Subtype arguments — C array binds"
+    Scalar object binds already carry their subtype in the object handle. Array binds
+    for timestamp/interval/LOB/file types take an explicit subtype constant so OCILIB
     can size the OCI bind correctly — e.g.
-    `OCI_StatementBindTimestamp(st, OCI_TEXT(":ts"), &ts, OCI_TIMESTAMP_TZ)`.
+    `OCI_StatementBindTimestampArray(st, OCI_TEXT(":ts"), ts, OCI_TIMESTAMP_TZ, n, OCI_BDM_IN)`.
     In C++ the bound object's own type supplies it.
     XMLType has no dedicated bind call — bind XML as a string/LOB into `xmltype(:x)`,
     or fetch `Get<XmlType>` on the result side.
@@ -63,10 +64,10 @@ OCI_DateFromText(d, OCI_TEXT("1981-04-02"), OCI_TEXT("YYYY-MM-DD"));
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into employees(empno, ename, hiredate, deptno) "
                       "values(:n, :e, :h, :d)"));
-OCI_StatementBindInt32   (st, OCI_TEXT(":n"), &empno);
-OCI_StatementBindString(st, OCI_TEXT(":e"),  ename, sizeof(ename) - 1);
-OCI_StatementBindDate  (st, OCI_TEXT(":h"),  d);
-OCI_StatementBindInt32   (st, OCI_TEXT(":d"), &deptno);
+OCI_StatementBindInt32   (st, OCI_TEXT(":n"), &empno, OCI_BDM_IN);
+OCI_StatementBindString(st, OCI_TEXT(":e"),  ename, sizeof(ename) - 1, OCI_BDM_IN);
+OCI_StatementBindDate  (st, OCI_TEXT(":h"),  d, OCI_BDM_IN);
+OCI_StatementBindInt32   (st, OCI_TEXT(":d"), &deptno, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 OCI_DateFree(d);
 ```

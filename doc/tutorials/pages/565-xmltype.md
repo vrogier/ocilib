@@ -57,7 +57,7 @@ The surface is deliberately small:
 :::sample
 ```c
 OCI_StatementExecute(st, OCI_TEXT("select id, xmldoc from orders where dept = :d"));
-OCI_StatementBindInt32(st, OCI_TEXT(":d"), &deptno);
+OCI_StatementBindInt32(st, OCI_TEXT(":d"), &deptno, OCI_BDM_IN);
 
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 while (OCI_ResultsetFetchNext(rs))
@@ -125,8 +125,8 @@ const OCI_Char *xml = OCI_TEXT("<order id=\"42\"><item>USB-C cable</item></order
 
 OCI_StatementPrepare(st,
     OCI_TEXT("insert into orders(id, xmldoc) values(:i, xmltype(:x))"));
-OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &order_id);
-OCI_StatementBindString(st, OCI_TEXT(":x"), (OCI_Char*) xml, (OCI_UInt32) 0);
+OCI_StatementBindInt32 (st, OCI_TEXT(":i"), &order_id, OCI_BDM_IN);
+OCI_StatementBindString(st, OCI_TEXT(":x"), (OCI_Char*) xml, (OCI_UInt32) 0, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 ```
 
@@ -151,8 +151,8 @@ OCI_LobWrite(c, big_xml, &nch, &nby);
 
 OCI_StatementPrepare(st,
     OCI_TEXT("update orders set xmldoc = xmltype(:x) where id = :i"));
-OCI_StatementBindLob  (st, OCI_TEXT(":x"), c);
-OCI_StatementBindInt32(st, OCI_TEXT(":i"), &order_id);
+OCI_StatementBindLob  (st, OCI_TEXT(":x"), c, OCI_BDM_IN);
+OCI_StatementBindInt32(st, OCI_TEXT(":i"), &order_id, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 OCI_LobFree(c);
 ```

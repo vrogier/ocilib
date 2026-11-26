@@ -44,7 +44,7 @@ int main(void)
     /* bind for inserting into table */
 
     OCI_StatementPrepare(st, "insert into files(id, item) values (1, :f)");
-    OCI_StatementBindFile(st, ":f", file);
+    OCI_StatementBindFile(st, ":f", file, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
     /* free local file object */

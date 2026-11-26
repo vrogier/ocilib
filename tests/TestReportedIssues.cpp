@@ -27,8 +27,8 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO ISSUE_216(ID, DATEVALUE) VALUES(:i, :d)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, bufferSize));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), ints, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), dates, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), ints, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), dates, 0, OCI_BDM_IN));
 
         while (offset < totalRowCount)
         {
@@ -127,8 +127,7 @@ namespace TestCApi
             ASSERT_TRUE(OCI_NumberFromText(numbers[i], TO_STRING(i + 1).data(), nullptr));
         }
 
-        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OCI_TEXT(":v"), numbers.data(), static_cast<OCI_UInt32>(numbers.size())));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindNumberArray(stmt, OCI_TEXT(":v"), numbers.data(), static_cast<OCI_UInt32>(numbers.size()), OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         ASSERT_EQ(TO_STRING(numbers.size()), String(OCI_ConnectionGetServerOutput(conn)));
@@ -371,13 +370,9 @@ namespace TestCApi
             OCI_TEXT("end; ");
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, sql));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":num"), &num));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":id"), &id));
-        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":ret"), &ret));
-
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 1), OCI_BDM_OUT));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 2), OCI_BDM_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":num"), &num, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":id"), &id, OCI_BDM_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindInt64(stmt, OCI_TEXT(":ret"), &ret, OCI_BDM_OUT));
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 

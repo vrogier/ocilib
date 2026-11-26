@@ -63,7 +63,7 @@ void bind_coll(Connection &con, Environment &env)
     Collection<Object> coll(TypeInfo(con, "product_varray_t", TypeInfo::Type));
 
     st.Prepare("begin :array := product_varray_t(product_t(123, 'name 123'), product_t(456, 'name 456'), product_t(789, 'name 789')); end;");
-    st.Bind(":array", coll, BindInfo::In);
+    st.Bind(":array", coll, BindInfo::Out);
     st.ExecutePrepared();
 
     print_coll_by_iterator(coll);

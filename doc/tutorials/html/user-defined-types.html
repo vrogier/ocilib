@@ -118,8 +118,8 @@ into statements.</p>
 
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span>
 <span class="w">    </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into vendors(id, vendor) values(:i, :v)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="w"> </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":i"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">id</span><span class="p">);</span>
-<span class="n">OCI_StatementBindObject</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":v"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32</span><span class="w"> </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":i"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindObject</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":v"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
 <span class="n">OCI_ObjectFree</span><span class="p">(</span><span class="n">v</span><span class="p">);</span>

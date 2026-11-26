@@ -164,7 +164,7 @@ library tracks it (<code>GetType</code>/<code>GetSubType</code> on the object).<
 </div></div>
 <h2 id="binding-fetching">Binding &amp; fetching</h2>
 <p>A fetched <code>TIMESTAMP</code> column gives a borrowed <code>Timestamp</code> (<code>OCI_ResultsetGetTimestamp</code> /
-<code>Get&lt;Timestamp&gt;</code>); the bind takes the handle (<code>OCI_StatementBindTimestamp(st, ":ts", ts)</code>)
+<code>Get&lt;Timestamp&gt;</code>); the bind takes the handle (<code>OCI_StatementBindTimestamp(st, ":ts", ts, OCI_BDM_IN)</code>)
 — the subtype travels on the handle itself, so create it with the right kind to match
 the column (<code>Timestamp ts(env, Timestamp::WithTimeZone)</code> + <code>Bind</code>).</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Timestamp</span><span class="w"> </span><span class="o">*</span><span class="n">ts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TimestampCreate</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TIMESTAMP_LTZ</span><span class="p">);</span>
@@ -172,8 +172,8 @@ the column (<code>Timestamp ts(env, Timestamp::WithTimeZone)</code> + <code>Bind
 
 <span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span>
 <span class="w">    </span><span class="s">"insert into events(id, at) values(:i, :t)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindInt32</span><span class="w">    </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":i"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ev_id</span><span class="p">);</span>
-<span class="n">OCI_StatementBindTimestamp</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":t"</span><span class="p">),</span><span class="w"> </span><span class="n">ts</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32</span><span class="w">    </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":i"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ev_id</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindTimestamp</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":t"</span><span class="p">),</span><span class="w"> </span><span class="n">ts</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
 <span class="cm">/* fetch: borrowed handle, same subtype as the column                 */</span>
@@ -251,7 +251,7 @@ TIME ZONE</code> but the client got a <code>WITH TIME ZONE</code> value:</p>
    interval to measure a duration, <code>IntervalAdd</code>/<code>IntervalSub</code> to shift a
    timestamp by a span.</li>
 <li><strong>Bind</strong> — the subtype travels on the handle, so the bind call itself is
-   just <code>OCI_StatementBindTimestamp(st, name, ts)</code>.</li>
+   just <code>OCI_StatementBindTimestamp(st, name, ts, OCI_BDM_IN)</code>.</li>
 </ol>
 <p>Hints: include <code>FF</code> in your format model or fractional seconds are truncated on
 the way out; <code>GetTimeZoneName</code>/<code>GetTimeZoneOffset</code> only return real data on the

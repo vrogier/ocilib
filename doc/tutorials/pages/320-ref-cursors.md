@@ -48,8 +48,8 @@ carries the cursor's resultset:
 OCI_Statement *cur_st = OCI_StatementCreate(cn);   /* the cursor lands here   */
 
 OCI_StatementPrepare(st, OCI_TEXT("begin get_emps(:d, :cur); end;"));
-OCI_StatementBindInt32      (st, OCI_TEXT(":d"),  &deptno);
-OCI_StatementBindCursor(st, OCI_TEXT(":cur"), cur_st);      /* declares OUT ref cursor */
+OCI_StatementBindInt32      (st, OCI_TEXT(":d"),  &deptno, OCI_BDM_IN);
+OCI_StatementBindCursor(st, OCI_TEXT(":cur"), cur_st, OCI_BDM_OUT);     /* OUT ref cursor */
 OCI_StatementExecutePrepared(st);
 
 OCI_Resultset *rs = OCI_StatementGetResultset(cur_st);      /* fetch like any select   */

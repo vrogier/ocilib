@@ -55,8 +55,8 @@ getter (`OCI_CDT_BOOLEAN` values are `OCI_Boolean` in the row buffer).
 OCI_Boolean ok = FALSE;
 
 OCI_StatementPrepare(st, OCI_TEXT("begin :b := check_employee(:e); end;"));
-OCI_StatementBindBoolean(st, OCI_TEXT(":b"), &ok);
-OCI_StatementBindInt32  (st, OCI_TEXT(":e"), &empno);
+OCI_StatementBindBoolean(st, OCI_TEXT(":b"), &ok, OCI_BDM_OUT);
+OCI_StatementBindInt32  (st, OCI_TEXT(":e"), &empno, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);          /* ok now holds the result */
 ```
 
@@ -64,7 +64,7 @@ OCI_StatementExecutePrepared(st);          /* ok now holds the result */
 bool ok = false;
 
 st.Prepare("begin :b := check_employee(:e); end;");
-st.Bind(":b", ok);
+st.Bind(":b", ok, BindInfo::Out);
 st.Bind(":e", empno);
 st.ExecutePrepared();                      /* ok now holds the result */
 ```
@@ -93,7 +93,7 @@ OCI_ObjectSetInt32 (rec, OCI_TEXT("EMPNO"), 7788);
 OCI_ObjectSetString(rec, OCI_TEXT("ENAME"), OCI_TEXT("SCOTT"));
 
 OCI_StatementPrepare(st, OCI_TEXT("begin emp_pkg.promote(:r, :pct); end;"));
-OCI_StatementBindObject(st, OCI_TEXT(":r"), rec);
+OCI_StatementBindObject(st, OCI_TEXT(":r"), rec, OCI_BDM_IN_OUT);
 OCI_StatementExecutePrepared(st);
 
 OCI_ObjectFree(rec);   /* caller-created — you free it */
@@ -106,7 +106,7 @@ rec.Set<Int32>("EMPNO", 7788);
 rec.Set<String> ("ENAME", "SCOTT");
 
 st.Prepare("begin emp_pkg.promote(:r, :pct); end;");
-st.Bind(":r", rec);
+st.Bind(":r", rec, BindInfo::InOut);
 st.ExecutePrepared();            /* rec is RAII — no free needed */
 ```
 :::

@@ -384,8 +384,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_IntervalFromText(itv, OCI_TEXT("+001 02:03:04.000000004")));
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :itv := :itv * 2; end;")));
-        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OCI_TEXT(":itv"), itv));
-        ASSERT_TRUE(OCI_BindSetDirection(OCI_StatementGetBind(stmt, 0), OCI_BDM_IN_OUT));
+        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OCI_TEXT(":itv"), itv, OCI_BDM_IN_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");

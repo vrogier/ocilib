@@ -143,14 +143,14 @@ static OCI_UInt32 LongModeValues[] =
                                                                     \
         OCI_Bind *bind_created = OcilibBindCreate(stmt, data, name, \
                                                   OCI_BIND_INPUT,   \
-                                                  __VA_ARGS__);     \
+                                                  __VA_ARGS__, direction);     \
         SET_RETVAL(bind_created);
 
 #define REGISTER_DATA(...)                                          \
                                                                     \
         OCI_Bind *bind_created = OcilibBindCreate(stmt, NULL, name, \
                                                   OCI_BIND_OUTPUT,  \
-                                                  __VA_ARGS__);     \
+                                                  __VA_ARGS__, OCI_BDM_IN_OUT);     \
         SET_RETVAL(NULL != bind_created);
 
 #define OCI_BIND_CALL(type, check, ...)                       \
@@ -2427,7 +2427,8 @@ OCI_Bind* OcilibStatementBindBoolean
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Boolean   *data
+    OCI_Boolean   *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2461,7 +2462,8 @@ OCI_Bind* OcilibStatementBindNumber
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Number    *data
+    OCI_Number    *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2479,7 +2481,8 @@ OCI_Bind* OcilibStatementBindNumberArray
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Number   **data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2496,7 +2499,8 @@ OCI_Bind* OcilibStatementBindInt16
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Int16     *data
+    OCI_Int16     *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2514,7 +2518,8 @@ OCI_Bind* OcilibStatementBindInt16Array
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Int16     *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2531,7 +2536,8 @@ OCI_Bind* OcilibStatementBindUInt16
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_UInt16    *data
+    OCI_UInt16    *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2549,7 +2555,8 @@ OCI_Bind* OcilibStatementBindUInt16Array
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_UInt16    *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2566,7 +2573,8 @@ OCI_Bind* OcilibStatementBindInt32
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Int32     *data
+    OCI_Int32     *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2584,7 +2592,8 @@ OCI_Bind* OcilibStatementBindInt32Array
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Int32     *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2601,7 +2610,8 @@ OCI_Bind* OcilibStatementBindUInt32
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_UInt32    *data
+    OCI_UInt32    *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2619,7 +2629,8 @@ OCI_Bind* OcilibStatementBindUInt32Array
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_UInt32    *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2636,7 +2647,8 @@ OCI_Bind* OcilibStatementBindInt64
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Int64     *data
+    OCI_Int64     *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2654,7 +2666,8 @@ OCI_Bind* OcilibStatementBindInt64Array
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Int64     *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2671,7 +2684,8 @@ OCI_Bind* OcilibStatementBindUInt64
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_UInt64    *data
+    OCI_UInt64    *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2689,7 +2703,8 @@ OCI_Bind* OcilibStatementBindUInt64Array
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_UInt64    *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -2707,7 +2722,8 @@ OCI_Bind* OcilibStatementBindString
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Char         *data,
-    OCI_UInt32     len
+    OCI_UInt32     len,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2753,7 +2769,8 @@ OCI_Bind* OcilibStatementBindStringArray
     const OCI_Char   *name,
     OCI_Char         *data,
     OCI_UInt32     len,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2781,7 +2798,8 @@ OCI_Bind* OcilibStatementBindRaw
     OCI_Statement *stmt,
     const OCI_Char   *name,
     void          *data,
-    OCI_UInt32     len
+    OCI_UInt32     len,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2816,7 +2834,8 @@ OCI_Bind* OcilibStatementBindRawArray
     const OCI_Char   *name,
     void          *data,
     OCI_UInt32     len,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2841,7 +2860,8 @@ OCI_Bind* OcilibStatementBindDouble
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Double    *data
+    OCI_Double    *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2877,7 +2897,8 @@ OCI_Bind* OcilibStatementBindDoubleArray
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Double    *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2912,7 +2933,8 @@ OCI_Bind* OcilibStatementBindFloat
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Float     *data
+    OCI_Float     *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2948,7 +2970,8 @@ OCI_Bind* OcilibStatementBindFloatArray
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Float     *data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -2983,7 +3006,8 @@ OCI_Bind* OcilibStatementBindDate
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Date      *data
+    OCI_Date      *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -3001,7 +3025,8 @@ OCI_Bind* OcilibStatementBindDateArray
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Date     **data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_ALLOWED
@@ -3018,7 +3043,8 @@ OCI_Bind* OcilibStatementBindTimestamp
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Timestamp *data
+    OCI_Timestamp *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3051,7 +3077,8 @@ OCI_Bind* OcilibStatementBindTimestampArray
     const OCI_Char      *name,
     OCI_Timestamp   **data,
     OCI_TimestampType type,
-    OCI_UInt32        nbelem
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3090,7 +3117,8 @@ OCI_Bind* OcilibStatementBindInterval
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Interval  *data
+    OCI_Interval  *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3127,7 +3155,8 @@ OCI_Bind* OcilibStatementBindIntervalArray
     const OCI_Char     *name,
     OCI_Interval   **data,
     OCI_IntervalType type,
-    OCI_UInt32       nbelem
+    OCI_UInt32       nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3166,7 +3195,8 @@ OCI_Bind* OcilibStatementBindObject
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Object    *data
+    OCI_Object    *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_FORBIDDEN
@@ -3185,7 +3215,8 @@ OCI_Bind* OcilibStatementBindObjectArray
     const OCI_Char   *name,
     OCI_Object   **data,
     OCI_TypeInfo  *typinf,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3210,7 +3241,8 @@ OCI_Bind* OcilibStatementBindVector
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Vector    *data
+    OCI_Vector    *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3245,7 +3277,8 @@ OCI_Bind* OcilibStatementBindVectorArray
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Vector   **data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3281,7 +3314,8 @@ OCI_Bind* OcilibStatementBindLob
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Lob       *data
+    OCI_Lob       *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_FORBIDDEN
@@ -3301,7 +3335,8 @@ OCI_Bind* OcilibStatementBindJson
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Json      *data
+    OCI_Json      *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3331,7 +3366,8 @@ OCI_Bind* OcilibStatementBindJsonArray
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Json     **data,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3366,7 +3402,8 @@ OCI_Bind* OcilibStatementBindLobArray
     const OCI_Char   *name,
     OCI_Lob      **data,
     OCI_LobType    type,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3394,7 +3431,8 @@ OCI_Bind* OcilibStatementBindFile
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_File      *data
+    OCI_File      *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_FORBIDDEN
@@ -3416,7 +3454,8 @@ OCI_Bind* OcilibStatementBindFileArray
     const OCI_Char   *name,
     OCI_File     **data,
     OCI_FileType   type,
-    OCI_UInt32     nbelem
+    OCI_UInt32     nbelem,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3443,7 +3482,8 @@ OCI_Bind* OcilibStatementBindReference
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Reference *data
+    OCI_Reference *data,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_FORBIDDEN
@@ -3462,7 +3502,8 @@ OCI_Bind* OcilibStatementBindReferenceArray
     const OCI_Char    *name,
     OCI_Reference **data,
     OCI_TypeInfo   *typinf,
-    OCI_UInt32      nbelem
+    OCI_UInt32      nbelem,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_FORBIDDEN
@@ -3479,7 +3520,8 @@ OCI_Bind* OcilibStatementBindCollection
 (
     OCI_Statement  *stmt,
     const OCI_Char    *name,
-    OCI_Collection *data
+    OCI_Collection *data,
+    OCI_BindDirection direction
 )
 {
     /* OCI defect: binding an INDEX BY VARCHAR2 collection as an IN OUT (or
@@ -3504,7 +3546,8 @@ OCI_Bind* OcilibStatementBindCollectionArray
     const OCI_Char     *name,
     OCI_Collection **data,
     OCI_TypeInfo    *typinf,
-    OCI_UInt32       nbelem
+    OCI_UInt32       nbelem,
+    OCI_BindDirection direction
 )
 {
     /* see the ORA-22141 UTF-16 caveat on OcilibStatementBindCollection() -
@@ -3526,7 +3569,8 @@ OCI_Bind* OcilibStatementBindCursor
 (
     OCI_Statement *stmt,
     const OCI_Char   *name,
-    OCI_Statement *data
+    OCI_Statement *data,
+    OCI_BindDirection direction
 )
 {
     ENTER_FUNC
@@ -3551,7 +3595,8 @@ OCI_Bind* OcilibStatementBindLong
     OCI_Statement *stmt,
     const OCI_Char   *name,
     OCI_Long      *data,
-    OCI_UInt32     size
+    OCI_UInt32     size,
+    OCI_BindDirection direction
 )
 {
     BIND_CALL_NULL_FORBIDDEN

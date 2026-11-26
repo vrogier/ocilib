@@ -26,8 +26,8 @@ namespace TestCApi
         ASSERT_TRUE(OCI_IntervalSetDaySecond(itv, 1, 2, 3, 4, 0));
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestHelpersTable values (1, :1, :2)")));
-        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OCI_TEXT(":1"), tmsp));
-        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OCI_TEXT(":2"), itv));
+        ASSERT_NE(nullptr, OCI_StatementBindTimestamp(stmt, OCI_TEXT(":1"), tmsp, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindInterval(stmt, OCI_TEXT(":2"), itv, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select count(*) from TestHelpersTable")));

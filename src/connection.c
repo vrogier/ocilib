@@ -1949,7 +1949,7 @@ OCI_Boolean OcilibConnectionEnableServerOutput
     /* enable server output */
 
     CHECK(OcilibStatementPrepare(con->svopt->stmt, OCI_TEXT("BEGIN DBMS_OUTPUT.ENABLE(:n); END;")));
-    CHECK_NULL(OcilibStatementBindUInt32(con->svopt->stmt, OCI_TEXT(":n"), &bufsize));
+    CHECK_NULL(OcilibStatementBindUInt32(con->svopt->stmt, OCI_TEXT(":n"), &bufsize, OCI_BDM_IN));
 
     if (0 == bufsize)
     {
@@ -1972,14 +1972,16 @@ OCI_Boolean OcilibConnectionEnableServerOutput
                    con->svopt->stmt, OCI_TEXT(":s"),
                    (OCI_Char *) con->svopt->arrbuf,
                    con->svopt->lnsize,
-                   con->svopt->arrsize
+                   con->svopt->arrsize,
+                   OCI_BDM_OUT
                )
                );
 
     CHECK_NULL(OcilibStatementBindUInt32
                (
                    con->svopt->stmt, OCI_TEXT(":i"),
-                   &con->svopt->cursize
+                   &con->svopt->cursize,
+                   OCI_BDM_IN_OUT
                )
                );
 

@@ -87,7 +87,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, coll);
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, sql.data()));
-        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":coll"), coll));
+        ASSERT_NE(nullptr, OCI_StatementBindCollection(stmt, OCI_TEXT(":coll"), coll, OCI_BDM_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         const OCI_Int32 expectedItems = 3;

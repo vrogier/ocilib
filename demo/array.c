@@ -34,8 +34,8 @@ int main(void)
 
     OCI_StatementPrepare(st, "insert into products values(:i, :s)");
     OCI_StatementBindArraySetSize(st, ARRAY_SIZE);
-    OCI_StatementBindInt32Array(st, ":i", (OCI_Int32*)tab_int, 0);
-    OCI_StatementBindStringArray(st, ":s", (char*)tab_str, STRING_SIZE, 0);
+    OCI_StatementBindInt32Array(st, ":i", (OCI_Int32*)tab_int, 0, OCI_BDM_IN);
+    OCI_StatementBindStringArray(st, ":s", (char*)tab_str, STRING_SIZE, 0, OCI_BDM_IN);
 
     for (i = 0; i < ARRAY_SIZE; i++)
     {

@@ -144,7 +144,7 @@ namespace TestCApi
         OCI_Boolean flag = TRUE;
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestBoolean_Tab VALUES (10, :flag)")));
-        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":flag"), &flag));
+        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":flag"), &flag, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("SELECT flag FROM TestBoolean_Tab WHERE id = 10")));
@@ -213,7 +213,7 @@ namespace TestCApi
         OCI_Boolean b = FALSE;
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("BEGIN :b := TRUE; END;")));
-        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":b"), &b));
+        ASSERT_NE(nullptr, OCI_StatementBindBoolean(stmt, OCI_TEXT(":b"), &b, OCI_BDM_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         EXPECT_TRUE(b);

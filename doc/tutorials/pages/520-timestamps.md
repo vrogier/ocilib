@@ -131,7 +131,7 @@ ts.FromCTime(t);
 ## Binding & fetching
 
 A fetched `TIMESTAMP` column gives a borrowed `Timestamp` (`OCI_ResultsetGetTimestamp` /
-`Get<Timestamp>`); the bind takes the handle (`OCI_StatementBindTimestamp(st, ":ts", ts)`)
+`Get<Timestamp>`); the bind takes the handle (`OCI_StatementBindTimestamp(st, ":ts", ts, OCI_BDM_IN)`)
 — the subtype travels on the handle itself, so create it with the right kind to match
 the column (`Timestamp ts(env, Timestamp::WithTimeZone)` + `Bind`).
 
@@ -142,8 +142,8 @@ OCI_TimestampSysTimestamp(ts);
 
 OCI_StatementPrepare(st, OCI_TEXT(
     "insert into events(id, at) values(:i, :t)"));
-OCI_StatementBindInt32    (st, OCI_TEXT(":i"), &ev_id);
-OCI_StatementBindTimestamp(st, OCI_TEXT(":t"), ts);
+OCI_StatementBindInt32    (st, OCI_TEXT(":i"), &ev_id, OCI_BDM_IN);
+OCI_StatementBindTimestamp(st, OCI_TEXT(":t"), ts, OCI_BDM_IN);
 OCI_StatementExecutePrepared(st);
 
 /* fetch: borrowed handle, same subtype as the column                 */
@@ -239,7 +239,7 @@ Timestamp work starts with a schema question, then a mechanical flow:
    interval to measure a duration, `IntervalAdd`/`IntervalSub` to shift a
    timestamp by a span.
 5. **Bind** — the subtype travels on the handle, so the bind call itself is
-   just `OCI_StatementBindTimestamp(st, name, ts)`.
+   just `OCI_StatementBindTimestamp(st, name, ts, OCI_BDM_IN)`.
 
 Hints: include `FF` in your format model or fractional seconds are truncated on
 the way out; `GetTimeZoneName`/`GetTimeZoneOffset` only return real data on the

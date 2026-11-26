@@ -77,11 +77,6 @@ namespace ocilib
         core::Check(OCI_BindSetCharsetForm(*this, value));
     }
 
-    inline void BindInfo::SetDirection(BindDirection value)
-    {
-        core::Check(OCI_BindSetDirection(*this, value));
-    }
-
     inline BindInfo::BindDirection BindInfo::GetDirection() const
     {
         return BindDirection(static_cast<BindDirection::Type>(core::Check(OCI_BindGetDirection(*this))));

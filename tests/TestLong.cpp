@@ -152,7 +152,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementSetPieceSize(stmt, 8));
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestClongData(code, content) values (1, :data)")));
-        ASSERT_NE(nullptr, OCI_StatementBindLong(stmt, OCI_TEXT(":data"), lg, 40));
+        ASSERT_NE(nullptr, OCI_StatementBindLong(stmt, OCI_TEXT(":data"), lg, 40, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         OCI_Char content[40] = OCI_TEXT("0123456789abcdefghij");

@@ -102,14 +102,14 @@ OCI_Boolean OcilibQueueCreate
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"), (OCI_Char *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)  queue_table, 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":queue_type"),  &queue_type));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":max_retries"),  &max_retries));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retry_delay"),  &retry_delay));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retention_time"),  &retention_time));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dependency_tracking"),  &dependency_tracking));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *) (comment ? comment : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"), (OCI_Char *) queue_name, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)  queue_table, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":queue_type"),  &queue_type, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":max_retries"),  &max_retries, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retry_delay"),  &retry_delay, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retention_time"),  &retention_time, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dependency_tracking"),  &dependency_tracking, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *) (comment ? comment : OCI_STRING_EMPTY), 0, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -170,11 +170,11 @@ OCI_Boolean OcilibQueueAlter
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":max_retries"),  &max_retries));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retry_delay"),  &retry_delay));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retention_time"),  &retention_time));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *) (comment ? comment : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":max_retries"),  &max_retries, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retry_delay"),  &retry_delay, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":retention_time"),  &retention_time, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *) (comment ? comment : OCI_STRING_EMPTY), 0, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -227,7 +227,7 @@ OCI_Boolean OcilibQueueDrop
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -293,9 +293,9 @@ OCI_Boolean OcilibQueueStart
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":enqueue"),  &enqueue));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dequeue"),  &dequeue));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":enqueue"),  &enqueue, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dequeue"),  &dequeue, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -367,10 +367,10 @@ OCI_Boolean OcilibQueueStop
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":enqueue"),  &enqueue));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dequeue"),  &dequeue));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":wait"),  &wait));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_name"),  (OCI_Char *) queue_name, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":enqueue"),  &enqueue, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":dequeue"),  &dequeue, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":wait"),  &wait, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -448,16 +448,16 @@ OCI_Boolean OcilibQueueTableCreate
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *) queue_table, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_payload_type"), (OCI_Char *) queue_payload_type, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":storage_clause"), (OCI_Char *) (storage_clause ? storage_clause : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":sort_list"), (OCI_Char *) (sort_list ? sort_list : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":multiple_consumers"),  &multiple_consumers));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":message_grouping"),  &message_grouping));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *)( comment ? comment : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":primary_instance"),  &primary_instance));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":secondary_instance"),  &secondary_instance));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":compatible"), (OCI_Char *) (compatible ? compatible : OCI_STRING_EMPTY), 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *) queue_table, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_payload_type"), (OCI_Char *) queue_payload_type, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":storage_clause"), (OCI_Char *) (storage_clause ? storage_clause : OCI_STRING_EMPTY), 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":sort_list"), (OCI_Char *) (sort_list ? sort_list : OCI_STRING_EMPTY), 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":multiple_consumers"),  &multiple_consumers, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":message_grouping"),  &message_grouping, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"), (OCI_Char *)( comment ? comment : OCI_STRING_EMPTY), 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":primary_instance"),  &primary_instance, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":secondary_instance"),  &secondary_instance, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":compatible"), (OCI_Char *) (compatible ? compatible : OCI_STRING_EMPTY), 0, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -516,10 +516,10 @@ OCI_Boolean OcilibQueueTableAlter
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)  queue_table, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"),  (OCI_Char *) (comment ?  comment : OCI_STRING_EMPTY), 0));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":primary_instance"),  &primary_instance));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":secondary_instance"),  &secondary_instance));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)  queue_table, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":comment"),  (OCI_Char *) (comment ?  comment : OCI_STRING_EMPTY), 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":primary_instance"),  &primary_instance, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":secondary_instance"),  &secondary_instance, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -579,8 +579,8 @@ OCI_Boolean OcilibQueueTableDrop
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":force"), &force));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":force"), &force, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -648,11 +648,11 @@ OCI_Boolean OcilibQueueTablePurge
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0, OCI_BDM_IN));
     CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":purge_condition"), (OCI_Char *) (purge_condition ? purge_condition : OCI_STRING_EMPTY),
-                                         0));
-    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":block"), &block));
-    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":delivery_mode"), &delivery_mode));
+                                         0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindInt32(st, OCI_TEXT(":block"), &block, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindUInt32(st, OCI_TEXT(":delivery_mode"), &delivery_mode, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 
@@ -708,8 +708,8 @@ OCI_Boolean OcilibQueueTableMigrate
         )
     );
 
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0));
-    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":compatible"), (OCI_Char *)compatible, 0));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":queue_table"), (OCI_Char *)queue_table, 0, OCI_BDM_IN));
+    CHECK_NULL(OcilibStatementBindString(st, OCI_TEXT(":compatible"), (OCI_Char *)compatible, 0, OCI_BDM_IN));
 
     CHECK(OcilibStatementExecutePrepared(st));
 

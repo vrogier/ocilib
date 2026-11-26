@@ -22,8 +22,8 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestExternalArrayInsertArray values(:i, :s)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, ARRAY_SIZE));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), reinterpret_cast<OCI_Char*>(tab_str), STRING_SIZE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), reinterpret_cast<OCI_Char*>(tab_str), STRING_SIZE, 0, OCI_BDM_IN));
 
         for (OCI_Int32 i = 0; i < ARRAY_SIZE; i++)
         {
@@ -61,8 +61,8 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("insert into TestExternalArrayInsertArrayError values(:i, :s)")));
         ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, ARRAY_SIZE));
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), reinterpret_cast<OCI_Char*>(tab_str), STRING_SIZE, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), static_cast<OCI_Int32*>(tab_int), 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), reinterpret_cast<OCI_Char*>(tab_str), STRING_SIZE, 0, OCI_BDM_IN));
 
         for (OCI_Int32 i = 0; i < ARRAY_SIZE; i++)
         {
@@ -154,9 +154,9 @@ namespace TestCApi
 
     TEST_F(TestArrayInt, BindGetDataOnInternalBinds_ReturnsWritableBuffers)
     {
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0, OCI_BDM_IN));
 
         EXPECT_NE(nullptr, OCI_BindGetData(OCI_StatementGetBind(stmt, 0)));
         EXPECT_NE(nullptr, OCI_BindGetData(OCI_StatementGetBind(stmt, 1)));
@@ -165,9 +165,9 @@ namespace TestCApi
 
     TEST_F(TestArrayInt, ExecuteInsertWithInternalArrays_InsertsAllRows)
     {
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0, OCI_BDM_IN));
         FillArrays();
 
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
@@ -177,9 +177,9 @@ namespace TestCApi
 
     TEST_F(TestArrayInt, InsertedRows_FetchBackMatchingValues)
     {
-        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0));
-        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":i"), NULL, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindStringArray(stmt, OCI_TEXT(":s"), NULL, STRING_SIZE, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindDateArray(stmt, OCI_TEXT(":d"), NULL, 0, OCI_BDM_IN));
         FillArrays();
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 

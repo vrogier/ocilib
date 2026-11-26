@@ -88,7 +88,7 @@ int main(void)
 
     /* prepare, bind and excute statement then commit*/
     OCI_StatementPrepare(st, "INSERT INTO geometry (code, obj) VALUES (1, :sdo)");
-    OCI_StatementBindObject(st, "sdo", obj_sdo);
+    OCI_StatementBindObject(st, "sdo", obj_sdo, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
     OCI_ConnectionCommit(cn);
 

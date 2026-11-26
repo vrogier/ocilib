@@ -127,7 +127,7 @@ namespace TestCApi
 
         OCI_Char value[50] = OCI_TEXT("bound value");
         ASSERT_TRUE(OCI_StatementPrepare(insertStmt, OCI_TEXT("insert into TestStringutilsData values (:1)")));
-        ASSERT_NE(nullptr, OCI_StatementBindString(insertStmt, OCI_TEXT(":1"), value, 49));
+        ASSERT_NE(nullptr, OCI_StatementBindString(insertStmt, OCI_TEXT(":1"), value, 49, OCI_BDM_IN));
         ASSERT_TRUE(OCI_StatementExecutePrepared(insertStmt));
 
         ASSERT_TRUE(OCI_StatementFree(insertStmt));
