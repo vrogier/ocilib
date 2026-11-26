@@ -23,12 +23,6 @@
 
 #include "types.h"
 
-OCI_SYM_LOCAL OCI_Size OcilibStringLength
-(
-    void const* ptr,
-    OCI_Size    size_elem
-);
-
 OCI_SYM_LOCAL OCI_UInt32 OcilibStringBinaryToString
 (
     const unsigned char* binary,

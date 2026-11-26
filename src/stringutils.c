@@ -40,52 +40,6 @@
 
 #include <limits.h>
 
-#define COMPUTE_LENGTH(type, ptr, size)       \
-        const type *s = (const type *) (ptr); \
-        const type *e = (const type *) (ptr); \
-        while (*e++);                         \
-        (size) = (OCI_Int32)(e - s) - 1;      \
-
-
-/* --------------------------------------------------------------------------------------------- *
-  * OcilibStringLength
-  * --------------------------------------------------------------------------------------------- */
-
-OCI_Size OcilibStringLength
-(
-    const void* ptr,
-    OCI_Size    size_elem
-)
-{
-    OCI_Int32 size = 0;
-
-    if (NULL == ptr) return (0);
-
-    if (FALSE)
-    {
-        const char* s = (char*)ptr;
-        while (*s)
-        {
-            if ((*s & 0xc0) != 0x80) size++;
-            s++;
-        }
-    }
-    else if (sizeof(char) == size_elem)
-    {
-        COMPUTE_LENGTH(char, ptr, size);
-    }
-    else if (sizeof(OCI_Int16) == size_elem)
-    {
-        COMPUTE_LENGTH(OCI_Int16, ptr, size);
-    }
-    else if (sizeof(OCI_Int32) == size_elem)
-    {
-        COMPUTE_LENGTH(OCI_Int32, ptr, size);
-    }
-
-    return (OCI_Size) size;
-}
-
 /* --------------------------------------------------------------------------------------------- *
  * OcilibStringBinaryToString
  * --------------------------------------------------------------------------------------------- */
