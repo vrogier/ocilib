@@ -233,7 +233,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
 
     CHECK(OCI_SUCCESSFUL(ret) && NULL != dbstr && dbsize > 0);
 
-    OcilibStringOracleToNative(dbstr, package_name, dbcharcount(dbsize));
+    OcilibStringCopyOracleToNative(dbstr, package_name, dbcharcount(dbsize));
 
     SET_SUCCESS();
 
@@ -683,7 +683,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
 
         if (NULL != dbstr_schema && (dbsize_schema > 0))
         {
-            OcilibStringOracleToNative(dbstr_schema, schema_name, dbcharcount(dbsize_schema));
+            OcilibStringCopyOracleToNative(dbstr_schema, schema_name, dbcharcount(dbsize_schema));
 
             if (0 == OcilibStringCaseCompare(schema_name, OCI_TEXT("PUBLIC")))
             {
@@ -695,14 +695,14 @@ OCI_Boolean OcilibColumnRetrieveInfo
 
         if (NULL != dbstr_package && (dbsize_package > 0))
         {
-            OcilibStringOracleToNative(dbstr_package, package_name, dbcharcount(dbsize_package));
+            OcilibStringCopyOracleToNative(dbstr_package, package_name, dbcharcount(dbsize_package));
         }
 
         /* Retrieve correct type name */
 
         if (NULL != dbstr_name && (dbsize_name > 0))
         {
-            OcilibStringOracleToNative(dbstr_name, type_name, dbcharcount(dbsize_name));
+            OcilibStringCopyOracleToNative(dbstr_name, type_name, dbcharcount(dbsize_name));
         }
 
         /* Format full type name respecting case sensitivity if needed in order to not fail type

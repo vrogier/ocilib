@@ -295,7 +295,7 @@ const OCI_Char * OcilibIteratorGetCurrentKey
         CHECK(OcilibStringCharsToBytes(iter->coll->con->env, dbcharcount((OCI_Int32) keylen), &bufsize));
         CHECK(OcilibStringRequestBuffer(iter->coll->con->env, &iter->keybuf, &iter->keysize, bufsize));
 
-        OcilibStringOracleToNative(key, iter->keybuf, dbcharcount((OCI_Int32) keylen));
+        OcilibStringCopyOracleToNative(key, iter->keybuf, dbcharcount((OCI_Int32) keylen));
 
         result = iter->keybuf;
     }

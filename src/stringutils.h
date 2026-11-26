@@ -38,20 +38,18 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStringRequestBuffer
     OCI_UInt32       request_size
 );
 
-OCI_SYM_LOCAL void OcilibStringTranslate
+/* Copies 'count' dbtext characters from an Oracle string into a native
+   OCI_Char buffer and NUL-terminates it. dbtext and OCI_Char are the same
+   size on every supported build (MBCS: both char; wide: Windows-only, both
+   2 bytes), so this is a straight element copy - no charset conversion is
+   involved (MBCS/UTF-8 transcoding happens in the dedicated functions). */
+
+OCI_SYM_LOCAL void OcilibStringCopyOracleToNative
 (
-    void    * src,
-    void    * dst,
-    OCI_Int32 char_count,
-    OCI_Size  size_char_in,
-    OCI_Size  size_char_out
+    const dbtext * src,
+    OCI_Char     * dst,
+    OCI_Int32      count
 );
-
-#define OcilibStringOracleToNative(s, d, l) \
-        OcilibStringTranslate((void *) (s), (void *) (d), l, sizeof(dbtext), sizeof(OCI_Char))
-
-#define OcilibStringRawCopy(s, d, l) \
-        OcilibStringTranslate((void *) (s), (void *) (d), l, sizeof(OCI_Char),  sizeof(OCI_Char))
 
 /* OcilibStringMbcsToNative / OcilibStringNativeToMbcs
  *

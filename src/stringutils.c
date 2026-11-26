@@ -162,36 +162,27 @@ OCI_Boolean OcilibStringRequestBuffer
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibStringTranslate
+ * OcilibStringCopyOracleToNative
  * --------------------------------------------------------------------------------------------- */
 
-void OcilibStringTranslate
+void OcilibStringCopyOracleToNative
 (
-    void    * src,
-    void    * dst,
-    OCI_Int32 char_count,
-    OCI_Size  size_char_in,
-    OCI_Size  size_char_out
+    const dbtext * src,
+    OCI_Char     * dst,
+    OCI_Int32      count
 )
 {
-    /* All remaining callers copy between element types of the same size:
-       OCI_Char and dbtext are identical on every supported build (char on MBCS,
-       2-byte wchar_t on Windows wide). Element-size expansion/packing only
-       existed for 4-byte wchar_t Unix builds, which are no longer supported. */
-
-    OCI_NOT_USED(size_char_in);
-
-    if (!src || !dst || 0 == size_char_out)
+    if (!src || !dst)
     {
         return;
     }
 
-    if (src != dst)
+    if ((const void*) src != (const void*) dst)
     {
-        memcpy(dst, src, (OCI_Size) char_count * size_char_out);
+        memcpy(dst, src, (OCI_Size) count * sizeof(OCI_Char));
     }
 
-    memset((char*)dst + ((OCI_Size) char_count * size_char_out), 0, size_char_out);
+    memset((char*) dst + ((OCI_Size) count * sizeof(OCI_Char)), 0, sizeof(OCI_Char));
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -668,7 +659,7 @@ OCI_Char* OcilibStringDuplicateFromDBString
 
     if (NULL != dst)
     {
-        OcilibStringRawCopy((void*)src, (void*)dst, len);
+        OcilibStringCopyOracleToNative(src, dst, len);
     }
 
     dst[len] = 0;
@@ -714,7 +705,7 @@ OCI_Char* OcilibStringFromStringPtr
         {
             *buffer_size = (OCI_UInt32)((length + 1) * sizeof(OCI_Char));
 
-            OcilibStringRawCopy((void*)tmp, (void*)*buffer, (OCI_Int32)length);
+            OcilibStringCopyOracleToNative(tmp, *buffer, (OCI_Int32)length);
         }
     }
 
@@ -859,7 +850,7 @@ OCI_Boolean OcilibStringGetAttribute
             }
             else
             {
-                OcilibStringOracleToNative(dbstr, *str, (OCI_Int32) len);
+                OcilibStringCopyOracleToNative(dbstr, *str, (OCI_Int32) len);
             }
         }
 
