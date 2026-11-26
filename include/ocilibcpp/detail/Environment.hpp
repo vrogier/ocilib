@@ -223,10 +223,10 @@ namespace ocilib
 
         if (cb)
         {
-            Connection con(pConnection, self->GetEnvironmentHandle(), true);
-            Timestamp  time(pTimestamp, self->GetEnvironmentHandle());
+            auto connection = Connection(pConnection, self->GetEnvironmentHandle(), true);
+            auto timestamp = Timestamp(pTimestamp, self->GetEnvironmentHandle());
 
-            cb(con, HAEventSource(static_cast<HAEventSourceValues>(source)), HAEventType(static_cast<HAEventTypeValues>(event)), time);
+            cb(connection, HAEventSource(static_cast<HAEventSourceValues>(source)), HAEventType(static_cast<HAEventTypeValues>(event)), timestamp);
         }
     }
 
@@ -244,7 +244,7 @@ namespace ocilib
 
         if (cb)
         {
-            Connection con(pConnection, self->GetEnvironmentHandle(), true);
+            auto con = Connection(pConnection, self->GetEnvironmentHandle(), true);
 
             return static_cast<UInt32>(cb(con, Connection::FailoverRequest(static_cast<Connection::FailoverRequestValues>(type)),
                                           Connection::FailoverEvent(static_cast<Connection::FailoverEventValues>(event))));
@@ -268,7 +268,7 @@ namespace ocilib
 
         if (cb)
         {
-            Event evt(pEvent);
+            auto evt = Event(pEvent);
 
             cb(evt);
         }
@@ -288,7 +288,7 @@ namespace ocilib
 
         if (cb)
         {
-            Dequeue dequeue(pDequeue, self->GetEnvironmentHandle());
+            auto dequeue = Dequeue(pDequeue, self->GetEnvironmentHandle());
 
             cb(dequeue);
         }

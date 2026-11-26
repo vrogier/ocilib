@@ -9,9 +9,9 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestTypeInfoCovType AS OBJECT(code NUMBER, name VARCHAR2(50))"));
 
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
-        TypeInfo typeInfo(conn, OCI_TEXT("TestTypeInfoCovType"), TypeInfo::TypeInfoType(TypeInfo::Type));
+        auto typeInfo = TypeInfo(conn, OCI_TEXT("TestTypeInfoCovType"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
         ASSERT_TRUE(typeInfo.GetType() == TypeInfo::Type);
         ASSERT_EQ(String(OCI_TEXT("TESTTYPEINFOCOVTYPE")), ToUpper(typeInfo.GetName()));
@@ -19,7 +19,7 @@ namespace TestCppApi
         ASSERT_EQ(2u, typeInfo.GetColumnCount());
         ASSERT_TRUE(typeInfo.IsFinalType());
 
-        Column col = typeInfo.GetColumn(0);
+        auto col = typeInfo.GetColumn(0);
         ASSERT_FALSE(col.GetName().empty());
         ASSERT_TRUE(col.GetType() == TypeNumeric);
 

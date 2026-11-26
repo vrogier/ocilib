@@ -33,9 +33,9 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, nullptr, OCI_FEATURE_SHARDING);
         ShardingKey skey(env);
 
-        Number num(env, 42);
-        Date date = Date::SysDate(env);
-        Timestamp tmsp = Timestamp::SysTimestamp(env, Timestamp::NoTimeZone);
+        auto num = Number(env, 42);
+        auto date = Date::SysDate(env);
+        auto tmsp = Timestamp::SysTimestamp(env, Timestamp::NoTimeZone);
 
         skey.AddColumn(num);
         skey.AddColumn(date);
@@ -60,7 +60,7 @@ namespace TestCppApi
         ShardingKey sskey(env);
         sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
-        Connection con(env, DBS, USR, PWD, Environment::SessionDefault, skey, sskey);
+        auto con = Connection(env, DBS, USR, PWD, Environment::SessionDefault, skey, sskey);
         ASSERT_TRUE(con.IsServerAlive());
 
     }
@@ -73,14 +73,14 @@ namespace TestCppApi
         auto& env = GetEnvironmentCpp();
 
         SKIP_IF_FEATURE_UNAVAILABLE(env, nullptr, OCI_FEATURE_SHARDING);
-        Pool pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 4, 1);
+        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 4, 1);
 
         ShardingKey skey(env);
         skey.AddColumn(String(OCI_TEXT("GOLD")));
         ShardingKey sskey(env);
         sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
-        Connection con = pool.GetConnection(OCI_TEXT(""), skey, sskey);
+        auto con = pool.GetConnection(OCI_TEXT(""), skey, sskey);
         ASSERT_TRUE(con.IsServerAlive());
     }
 

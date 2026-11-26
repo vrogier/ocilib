@@ -70,7 +70,7 @@ namespace ocilib
 
     inline File File::Clone() const
     {
-        Connection connection = GetConnection();
+        auto connection = GetConnection();
 
         File result;
 

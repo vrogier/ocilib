@@ -225,9 +225,9 @@ namespace ocilib
 
     inline JsonNode JsonNode::Clone() const
     {
-        JsonNode n(GetJson().CreateNull(), GetJson().GetHandle());
-        n.Assign(*this);
-        return n;
+        auto result = JsonNode(GetJson().CreateNull(), GetJson().GetHandle());
+        result.Assign(*this);
+        return result;
     }
 
     inline Json JsonNode::GetJson() const

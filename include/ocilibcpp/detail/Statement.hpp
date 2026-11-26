@@ -140,7 +140,7 @@ namespace ocilib
     {
         UInt32 res = 0;
 
-        Resultset rs = GetResultset();
+        auto rs = GetResultset();
 
         while (rs)
         {
@@ -156,7 +156,7 @@ namespace ocilib
     {
         UInt32 res = 0;
 
-        Resultset rs = GetResultset();
+        auto rs = GetResultset();
 
         while (rs)
         {

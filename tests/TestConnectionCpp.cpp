@@ -42,12 +42,12 @@ namespace TestCppApi
     TEST(TestConnectionCpp, SetAutoCommitThenRollback_AppliesTransactionMode)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
         conn.SetAutoCommit(false);
         ASSERT_FALSE(conn.GetAutoCommit());
 
-        Statement stmt(conn);
+        auto stmt = Statement(conn);
         stmt.Execute(OCI_TEXT("create table TestConnCpp (id int)"));
         stmt.Execute(OCI_TEXT("insert into TestConnCpp values (1)"));
         conn.Rollback();
@@ -68,11 +68,11 @@ namespace TestCppApi
     TEST(TestConnectionCpp, ServerOutputAndTrace_CaptureAndRoundTrip)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
         conn.EnableServerOutput(32000, 5, 255);
 
-        Statement stmt(conn);
+        auto stmt = Statement(conn);
         stmt.Execute(OCI_TEXT("begin dbms_output.put_line('hello'); end;"));
 
         String line;
@@ -94,7 +94,7 @@ namespace TestCppApi
     TEST(TestConnectionCpp, FormatAndSessionSettings_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
         ASSERT_TRUE(env.SetFormat(FormatTypeValues::FormatDate, OCI_TEXT("YYYY-MM-DD")));
         ASSERT_EQ(String(OCI_TEXT("YYYY-MM-DD")), env.GetFormat(FormatTypeValues::FormatDate));
@@ -121,7 +121,7 @@ namespace TestCppApi
     TEST(TestConnectionCpp, SetThenGetTimeouts_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
         conn.SetTimeout(Connection::TimeoutSend, 60);
         ASSERT_EQ(60u, conn.GetTimeout(Connection::TimeoutSend));

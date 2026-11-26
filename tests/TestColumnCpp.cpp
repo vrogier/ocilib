@@ -9,15 +9,15 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE TABLE TestCppApiCovColInfo(id NUMBER, name VARCHAR2(50), dt DATE)"));
 
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
-        Statement st(conn);
+        auto st = Statement(conn);
         st.Execute(OCI_TEXT("SELECT * FROM TestCppApiCovColInfo"));
-        Resultset rs = st.GetResultset();
+        auto rs = st.GetResultset();
 
         ASSERT_EQ(3u, rs.GetColumnCount());
 
-        Column col = rs.GetColumn(0);
+        auto col = rs.GetColumn(0);
         ASSERT_EQ(String(OCI_TEXT("ID")), col.GetName());
         ASSERT_TRUE(col.GetType() == TypeNumeric);
         ASSERT_FALSE(col.GetSQLType().empty());

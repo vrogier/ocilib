@@ -230,7 +230,7 @@ namespace ocilib
     template<class T, core::SupportedNumericT<T>*>
     Number Number::operator + (const T &value)
     {
-        Number result = Clone();
+        auto result = Clone();
         result.Add(value);
         return result;
     }
@@ -238,7 +238,7 @@ namespace ocilib
     template<class T, core::SupportedNumericT<T>*>
     Number Number::operator - (const T &value)
     {
-        Number result = Clone();
+        auto result = Clone();
         result.Sub(value);
         return result;
     }
@@ -246,7 +246,7 @@ namespace ocilib
     template<class T, core::SupportedNumericT<T>*>
     Number Number::operator * (const T &value)
     {
-        Number result = Clone();
+        auto result = Clone();
         result.Multiply(value);
         return result;
     }
@@ -254,7 +254,7 @@ namespace ocilib
     template<class T, core::SupportedNumericT<T>*>
     Number Number::operator / (const T &value)
     {
-        Number result = Clone();
+        auto result = Clone();
         result.Divide(value);
         return result;
     }

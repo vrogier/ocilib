@@ -34,13 +34,13 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, GetBoolByIndex_ReturnsTrueFalseAndNull)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
 
-        Resultset rs = stmt.GetResultset();
+        auto rs = stmt.GetResultset();
 
         ASSERT_TRUE(rs.Next());
         EXPECT_TRUE(rs.Get<bool>(0));
@@ -60,13 +60,13 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, GetBoolByName_ReturnsTrueFalseAndNull)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
 
-        Resultset rs = stmt.GetResultset();
+        auto rs = stmt.GetResultset();
 
         ASSERT_TRUE(rs.Next());
         EXPECT_TRUE(rs.Get<bool>(OCI_TEXT("flag")));
@@ -84,13 +84,13 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, GetBoolOptional_NullRowReturnsNullopt)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab ORDER BY id"));
 
-        Resultset rs = stmt.GetResultset();
+        auto rs = stmt.GetResultset();
 
         ASSERT_TRUE(rs.Next());
         EXPECT_TRUE(rs.GetOptional<bool>(0).value_or(false));
@@ -106,20 +106,20 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, BindBoolToSqlColumn_RoundTrips)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         bool flag = true;
 
         stmt.Prepare(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (10, :flag)"));
         stmt.Bind<bool>(OCI_TEXT(":flag"), flag, BindInfo::In);
         stmt.ExecutePrepared();
 
-        Statement verify(con);
+        auto verify = Statement(con);
         verify.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab WHERE id = 10"));
 
-        Resultset rs = verify.GetResultset();
+        auto rs = verify.GetResultset();
         ASSERT_TRUE(rs.Next());
         EXPECT_TRUE(rs.Get<bool>(0));
 
@@ -129,10 +129,10 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, RegisterBool_ReturningClause)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
 
         stmt.Prepare(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (20, TRUE) RETURNING flag INTO :flag"));
         stmt.Register<bool>(OCI_TEXT(":flag"));
@@ -146,8 +146,8 @@ namespace TestCppApi
     TEST(TestBooleanCppPlsql, PlsqlBooleanBind_StillWorks)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement stmt(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto stmt = Statement(con);
 
         bool b = false;
 

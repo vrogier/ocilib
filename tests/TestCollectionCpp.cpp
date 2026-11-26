@@ -11,17 +11,17 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        Connection conn(env, DBS, USR, PWD);
-        TypeInfo typinfColl(conn, OCI_TEXT("CollToStringCpp_Coll"), TypeInfo::Type);
-        TypeInfo typinfObj(conn, OCI_TEXT("CollToStringCpp_Type"), TypeInfo::Type);
+        auto conn = Connection(env, DBS, USR, PWD);
+        auto typinfColl = TypeInfo(conn, OCI_TEXT("CollToStringCpp_Coll"), TypeInfo::Type);
+        auto typinfObj = TypeInfo(conn, OCI_TEXT("CollToStringCpp_Type"), TypeInfo::Type);
         Collection<Object> coll(typinfColl);
 
-        Object obj1(typinfObj);
+        auto obj1 = Object(typinfObj);
         obj1.Set<OCI_Int32>(OCI_TEXT("code"), 1);
         obj1.Set<String>(OCI_TEXT("name"), OCI_TEXT("computer"));
         coll.Append(obj1);
 
-        Object obj2(typinfObj);
+        auto obj2 = Object(typinfObj);
         obj2.Set<OCI_Int32>(OCI_TEXT("code"), 2);
         obj2.Set<String>(OCI_TEXT("name"), OCI_TEXT("book"));
         coll.Append(obj2);

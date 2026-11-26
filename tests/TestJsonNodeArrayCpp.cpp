@@ -11,54 +11,54 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, ArrayItemAccess_ReturnsElements)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json(con);
+        auto json = Json(con);
         json.SetMutable(true);
         json.LoadText(OCI_TEXT("null"));
 
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
 
-        JsonNode item1 = json.CreateString(OCI_TEXT("first"));
-        JsonNode item2 = json.CreateString(OCI_TEXT("second"));
+        auto item1 = json.CreateString(OCI_TEXT("first"));
+        auto item2 = json.CreateString(OCI_TEXT("second"));
 
         arr.AppendItem(item1);
         arr.AppendItem(item2);
 
         ASSERT_EQ(2u, arr.GetItemCount());
 
-        JsonNode i1 = arr.GetItem(0);
+        auto i1 = arr.GetItem(0);
         ASSERT_EQ(Json::NodeString, i1.GetType());
         ASSERT_EQ(String(OCI_TEXT("first")), i1.GetString());
 
-        JsonNode i2 = arr.GetItem(1);
+        auto i2 = arr.GetItem(1);
         ASSERT_EQ(Json::NodeString, i2.GetType());
         ASSERT_EQ(String(OCI_TEXT("second")), i2.GetString());
 
-        JsonNode v1 = arr.GetItem(0);
+        auto v1 = arr.GetItem(0);
         ASSERT_EQ(Json::NodeString, v1.GetType());
         ASSERT_EQ(String(OCI_TEXT("first")), v1.GetString());
 
         json.SetRoot(arr);
 
-        JsonNode verify = json.GetRoot();
+        auto verify = json.GetRoot();
         ASSERT_EQ(2u, verify.GetItemCount());
     }
     TEST(TestJsonNodeArrayCpp, GetItemsWithBadPaths_ReturnNull)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json(con);
+        auto json = Json(con);
         json.SetMutable(true);
         json.LoadText(OCI_TEXT("null"));
 
-        JsonNode scalar = json.CreateString(OCI_TEXT("hello"));
-        JsonNode obj = json.CreateObject();
-        JsonNode arr = json.CreateArray();
-        JsonNode child = json.CreateString(OCI_TEXT("child"));
+        auto scalar = json.CreateString(OCI_TEXT("hello"));
+        auto obj = json.CreateObject();
+        auto arr = json.CreateArray();
+        auto child = json.CreateString(OCI_TEXT("child"));
 
         ASSERT_THROW((void)(scalar.GetFieldByName(OCI_TEXT("x"))), Exception);
         ASSERT_THROW((void)(scalar.GetFieldByIndex(0)), Exception);
@@ -73,7 +73,7 @@ namespace TestCppApi
         ASSERT_THROW((void)(arr.GetFieldByName(OCI_TEXT("x"))), Exception);
         ASSERT_THROW((void)(arr.GetFieldByIndex(0)), Exception);
 
-        JsonNode number = json.CreateNumber(Number(env, 1.0));
+        auto number = json.CreateNumber(Number(env, 1.0));
         ASSERT_THROW((void)(number.GetString()), Exception);
         ASSERT_THROW((void)(scalar.GetNumeric<Number>()), Exception);
         ASSERT_THROW((void)(number.GetBoolean()), Exception);
@@ -83,14 +83,14 @@ namespace TestCppApi
         ASSERT_THROW((void)(number.GetInterval()), Exception);
         ASSERT_THROW((void)(number.SetString(OCI_TEXT("x"))), Exception);
 
-        JsonNode arr2 = json.CreateArray();
-        JsonNode one = json.CreateString(OCI_TEXT("only"));
+        auto arr2 = json.CreateArray();
+        auto one = json.CreateString(OCI_TEXT("only"));
         arr2.AppendItem(one);
 
         ASSERT_THROW((void)(arr2.GetItem(99)), Exception);
         ASSERT_THROW((void)(arr2.SetItem(100, child)), Exception);
 
-        JsonNode obj2 = json.CreateObject();
+        auto obj2 = json.CreateObject();
         obj2.SetField(OCI_TEXT("f"), child);
 
         ASSERT_THROW((void)(obj2.GetFieldByIndex(99)), Exception);
@@ -100,14 +100,14 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, RemoveItemsOnArray_ShrinksArray)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json(con);
+        auto json = Json(con);
         json.SetMutable(true);
         json.LoadText(OCI_TEXT("null"));
 
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
 
         arr.AppendItem(json.CreateString(OCI_TEXT("a")));
         arr.AppendItem(json.CreateString(OCI_TEXT("b")));
@@ -125,14 +125,14 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, RemoveItemsWithOutOfRangeRange_Throws)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json(con);
+        auto json = Json(con);
         json.SetMutable(true);
         json.LoadText(OCI_TEXT("null"));
 
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
 
         arr.AppendItem(json.CreateString(OCI_TEXT("a")));
         arr.AppendItem(json.CreateString(OCI_TEXT("b")));

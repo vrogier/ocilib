@@ -27,7 +27,7 @@ namespace ocilib
 
     inline DirectPath::DirectPath(const TypeInfo &typeInfo, UInt32 nbCols, UInt32 nbRows, const String& partition)
     {
-        Connection connection = typeInfo.GetConnection();
+        auto connection = typeInfo.GetConnection();
 
         AcquireAllocated
         (

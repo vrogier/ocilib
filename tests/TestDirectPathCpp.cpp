@@ -36,9 +36,9 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("truncate table TestDirectPathTableCpp"));
 
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
-        TypeInfo typeInfo(conn, OCI_TEXT("TestDirectPathTableCpp"), TypeInfo::Table);
+        auto typeInfo = TypeInfo(conn, OCI_TEXT("TestDirectPathTableCpp"), TypeInfo::Table);
 
         constexpr auto ArraySize = 10u;
         constexpr auto ColCount = 3u;
@@ -46,7 +46,7 @@ namespace TestCppApi
         constexpr auto ColSize2 = 30u;
         constexpr auto ColSize3 = 8u;
 
-        DirectPath dp(typeInfo, ColCount, ArraySize);
+        auto dp = DirectPath(typeInfo, ColCount, ArraySize);
 
         dp.SetBufferSize(64000);
         dp.SetNoLog(true);

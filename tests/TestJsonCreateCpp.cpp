@@ -12,13 +12,13 @@ namespace TestCppApi
     TEST(TestJsonCreateCpp, JsonCreate_ReturnsJson)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         Json json;
         ASSERT_TRUE(json.IsNull());
 
-        Json json2(con);
+        auto json2 = Json(con);
         ASSERT_FALSE(json2.IsNull());
     }
 
@@ -28,13 +28,13 @@ namespace TestCppApi
     TEST(TestJsonCreateCpp, Create_NotAvailable)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         try
         {
-            Json json(con);
+            auto json = Json(con);
             FAIL() << "expected ocilib::Exception";
         }
         catch (const Exception& ex)

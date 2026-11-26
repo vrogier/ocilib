@@ -43,7 +43,7 @@ namespace ocilib
 
     inline JsonNodeIterator JsonNodeIterator::operator++(Int32)
     {
-        JsonNodeIterator other = *this;
+        auto other = *this;
         ++_index;
         return other;
     }

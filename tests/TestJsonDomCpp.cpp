@@ -10,7 +10,7 @@ namespace TestCppApi
 
     static Json MakeJson(const Connection& con, const String& text)
     {
-        Json json(con);
+        auto json = Json(con);
         json.LoadText(text);
         return json;
     }
@@ -18,82 +18,82 @@ namespace TestCppApi
     TEST(TestJsonDomCpp, MutableFlagAndRootNode_ReflectState)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json(con);
+        auto json = Json(con);
         json.SetMutable(true);
         ASSERT_TRUE(json.IsMutable());
 
         json.LoadText(OCI_TEXT("null"));
-        JsonNode oldRoot = json.GetRoot();
+        auto oldRoot = json.GetRoot();
         ASSERT_EQ(Json::NodeNull, oldRoot.GetType());
         ASSERT_TRUE(oldRoot.IsNullValue());
 
-        JsonNode root = json.CreateObject();
-        JsonNode name = json.CreateString(OCI_TEXT("test"));
+        auto root = json.CreateObject();
+        auto name = json.CreateString(OCI_TEXT("test"));
         root.SetField(OCI_TEXT("name"), name);
         json.SetRoot(root);
 
-        JsonNode verify = json.GetRoot();
+        auto verify = json.GetRoot();
         ASSERT_EQ(Json::NodeObject, verify.GetType());
         ASSERT_EQ(1u, verify.GetFieldCount());
         ASSERT_EQ(String(OCI_TEXT("name")), verify.GetFieldName(0));
 
-        JsonNode nameField = verify.GetFieldByName(OCI_TEXT("name"));
+        auto nameField = verify.GetFieldByName(OCI_TEXT("name"));
         ASSERT_EQ(Json::NodeString, nameField.GetType());
         ASSERT_EQ(String(OCI_TEXT("test")), nameField.GetString());
 
-        JsonNode nameField2 = verify.GetField(OCI_TEXT("name"));
+        auto nameField2 = verify.GetField(OCI_TEXT("name"));
         ASSERT_EQ(String(OCI_TEXT("test")), nameField2.GetString());
     }
     TEST(TestJsonDomCpp, NavigateDomNodes_ReachesExpectedNodes)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
+        auto json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
         json.SetMutable(true);
 
-        JsonNode root = json.GetRoot();
+        auto root = json.GetRoot();
         ASSERT_EQ(Json::NodeObject, root.GetType());
         ASSERT_EQ(2u, root.GetFieldCount());
 
-        String fieldName = root.GetFieldName(0);
+        auto fieldName = root.GetFieldName(0);
         ASSERT_FALSE(fieldName.empty());
 
-        JsonNode name = root.GetFieldByName(OCI_TEXT("name"));
+        auto name = root.GetFieldByName(OCI_TEXT("name"));
         ASSERT_EQ(Json::NodeString, name.GetType());
         ASSERT_EQ(String(OCI_TEXT("test")), name.GetString());
 
-        JsonNode name2 = root.GetField(OCI_TEXT("name"));
+        auto name2 = root.GetField(OCI_TEXT("name"));
         ASSERT_EQ(String(OCI_TEXT("test")), name2.GetString());
 
-        JsonNode name3 = root[OCI_TEXT("name")];
+        auto name3 = root[OCI_TEXT("name")];
         ASSERT_EQ(String(OCI_TEXT("test")), name3.GetString());
 
-        JsonNode items = root.GetFieldByIndex(1);
+        auto items = root.GetFieldByIndex(1);
         ASSERT_EQ(Json::NodeArray, items.GetType());
         ASSERT_EQ(3u, items.GetItemCount());
 
-        JsonNode item2 = items.GetItem(1);
+        auto item2 = items.GetItem(1);
         ASSERT_EQ(Json::NodeNumber, item2.GetType());
         ASSERT_DOUBLE_EQ(2.0, static_cast<OCI_Double>(item2.GetNumeric<Number>()));
 
-        JsonNode item3 = items[2];
+        auto item3 = items[2];
         ASSERT_EQ(Json::NodeNumber, item3.GetType());
     }
     TEST(TestJsonDomCpp, IterateJsonNodes_VisitsAllNodes)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
+        auto json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
         json.SetMutable(true);
 
-        JsonNode root = json.GetRoot();
+        auto root = json.GetRoot();
 
         /* iterating an object node yields its fields in order */
 
@@ -109,7 +109,7 @@ namespace TestCppApi
 
         /* iterating an array node yields its items in order */
 
-        JsonNode items = root.GetFieldByName(OCI_TEXT("items"));
+        auto items = root.GetFieldByName(OCI_TEXT("items"));
         std::vector<Json::JsonType> itemTypes;
         for (const JsonNode& item : items)
         {
@@ -138,15 +138,15 @@ namespace TestCppApi
 
     static void CppNodeString(Environment&, Json& json, JsonNode& root)
     {
-        JsonNode n = json.CreateString(OCI_TEXT("old"));
+        auto n = json.CreateString(OCI_TEXT("old"));
         n.SetString(OCI_TEXT("new"));
         EXPECT_EQ(String(OCI_TEXT("new")), n.GetString());
         root.SetField(OCI_TEXT("str"), n);
     }
     static void CppNodeNumber(Environment& env, Json& json, JsonNode& root)
     {
-        Number num(env, 3.14);
-        JsonNode n = json.CreateNumber(num);
+        auto num = Number(env, 3.14);
+        auto n = json.CreateNumber(num);
         EXPECT_EQ(Json::NodeNumber, n.GetType());
         EXPECT_DOUBLE_EQ(3.14, static_cast<OCI_Double>(n.GetNumeric<Number>()));
         num = 2.718;
@@ -156,7 +156,7 @@ namespace TestCppApi
     }
     static void CppNodeBoolean(Environment&, Json& json, JsonNode& root)
     {
-        JsonNode n = json.CreateBoolean(true);
+        auto n = json.CreateBoolean(true);
         ASSERT_TRUE(n.GetBoolean());
         n.SetBoolean(false);
         EXPECT_FALSE(n.GetBoolean());
@@ -164,7 +164,7 @@ namespace TestCppApi
     }
     static void CppNodeNull(Environment&, Json& json, JsonNode& root)
     {
-        JsonNode n = json.CreateNull();
+        auto n = json.CreateNull();
         ASSERT_TRUE(n.IsNullValue());
         n.SetNull();
         EXPECT_TRUE(n.IsNullValue());
@@ -173,7 +173,7 @@ namespace TestCppApi
     static void CppNodeBinary(Environment&, Json& json, JsonNode& root)
     {
         Raw binData = { 0xAB, 0xCD, 0xEF };
-        JsonNode n = json.CreateBinary(binData);
+        auto n = json.CreateBinary(binData);
         Raw binVal = n.GetBinary();
         ASSERT_EQ(binData.size(), binVal.size());
         for (OCI_Size i = 0; i < binData.size(); ++i) { EXPECT_EQ(binData[i], binVal[i]); }
@@ -186,15 +186,15 @@ namespace TestCppApi
     }
     static void CppNodeDate(Environment& env, Json& json, JsonNode& root)
     {
-        Date date(env, true);
+        auto date = Date(env, true);
         date.SetDate(2024, 5, 15);
-        JsonNode n = json.CreateDate(date);
+        auto n = json.CreateDate(date);
         EXPECT_EQ(Json::NodeDate, n.GetType());
-        Date d2 = n.GetDate();
+        auto d2 = n.GetDate();
         OCI_Int32 y = 0, m = 0, d = 0;
         d2.GetDate(y, m, d);
         EXPECT_EQ(2024, y); EXPECT_EQ(5, m); EXPECT_EQ(15, d);
-        Date date3(env, true);
+        auto date3 = Date(env, true);
         date3.SetDate(2025, 6, 20);
         n.SetDate(date3);
         d2 = n.GetDate();
@@ -204,15 +204,15 @@ namespace TestCppApi
     }
     static void CppNodeTimestamp(Environment& env, Json& json, JsonNode& root)
     {
-        Timestamp ts(env, Timestamp::NoTimeZone);
+        auto ts = Timestamp(env, Timestamp::NoTimeZone);
         ts.SetDateTime(2024, 5, 15, 10, 30, 0, 0);
-        JsonNode n = json.CreateTimestamp(ts);
+        auto n = json.CreateTimestamp(ts);
         EXPECT_EQ(Json::NodeTimestamp, n.GetType());
-        Timestamp ts2 = n.GetTimestamp();
+        auto ts2 = n.GetTimestamp();
         OCI_Int32 y = 0, m = 0, d = 0, h = 0, mn = 0, s = 0, f = 0;
         ts2.GetDateTime(y, m, d, h, mn, s, f);
         EXPECT_EQ(2024, y); EXPECT_EQ(5, m); EXPECT_EQ(15, d); EXPECT_EQ(10, h); EXPECT_EQ(30, mn);
-        Timestamp ts3(env, Timestamp::NoTimeZone);
+        auto ts3 = Timestamp(env, Timestamp::NoTimeZone);
         ts3.SetDateTime(2025, 6, 20, 14, 45, 0, 0);
         n.SetTimestamp(ts3);
         ts2 = n.GetTimestamp();
@@ -222,15 +222,15 @@ namespace TestCppApi
     }
     static void CppNodeInterval(Environment& env, Json& json, JsonNode& root)
     {
-        Interval iv(env, Interval::YearMonth);
+        auto iv = Interval(env, Interval::YearMonth);
         iv.SetYearMonth(1, 6);
-        JsonNode n = json.CreateInterval(iv);
+        auto n = json.CreateInterval(iv);
         EXPECT_EQ(Json::NodeInterval, n.GetType());
-        Interval iv2 = n.GetInterval();
+        auto iv2 = n.GetInterval();
         OCI_Int32 y = 0, m = 0;
         iv2.GetYearMonth(y, m);
         EXPECT_EQ(1, y); EXPECT_EQ(6, m);
-        Interval iv3(env, Interval::YearMonth);
+        auto iv3 = Interval(env, Interval::YearMonth);
         iv3.SetYearMonth(2, 3);
         n.SetInterval(iv3);
         iv2 = n.GetInterval();
@@ -279,7 +279,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppCreate, CreateGenericNodeWithStringType_ReturnsStringNode)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode generic = json.CreateNode(Json::NodeString);
+        auto generic = json.CreateNode(Json::NodeString);
 
         EXPECT_EQ(Json::NodeString, generic.GetType());
         generic.SetString(OCI_TEXT("generic"));
@@ -291,20 +291,20 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppCreate, ArrayOpsOnCreatedArray_ManageItems)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
         EXPECT_EQ(Json::NodeArray, arr.GetType());
-        Number n1(GetEnvironmentCpp(), 1.0);
-        Number n2(GetEnvironmentCpp(), 2.0);
-        JsonNode item1 = json.CreateNumber(n1);
-        JsonNode item2 = json.CreateNumber(n2);
-        JsonNode item3 = json.CreateString(OCI_TEXT("three"));
+        auto n1 = Number(GetEnvironmentCpp(), 1.0);
+        auto n2 = Number(GetEnvironmentCpp(), 2.0);
+        auto item1 = json.CreateNumber(n1);
+        auto item2 = json.CreateNumber(n2);
+        auto item3 = json.CreateString(OCI_TEXT("three"));
 
         arr.AppendItem(item1);
         arr.AppendItem(item2);
         arr.SetItem(1, item3);
 
         EXPECT_EQ(3u, arr.GetItemCount());
-        JsonNode chk = arr.GetItem(1);
+        auto chk = arr.GetItem(1);
         EXPECT_EQ(Json::NodeString, chk.GetType());
         EXPECT_EQ(String(OCI_TEXT("three")), chk.GetString());
 
@@ -342,8 +342,8 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, SetFieldOnObject_AddsFieldWithValue)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode obj = json.CreateObject();
-        JsonNode name = json.CreateString(OCI_TEXT("test"));
+        auto obj = json.CreateObject();
+        auto name = json.CreateString(OCI_TEXT("test"));
 
         obj.SetField(OCI_TEXT("name"), name);
 
@@ -354,7 +354,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, RemoveFieldOnObject_RemovesField)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode obj = json.CreateObject();
+        auto obj = json.CreateObject();
         obj.SetField(OCI_TEXT("name"), json.CreateString(OCI_TEXT("test")));
 
         obj.RemoveField(OCI_TEXT("name"));
@@ -365,7 +365,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, AppendItemOnArray_AddsItemAtEnd)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
         arr.AppendItem(json.CreateString(OCI_TEXT("one")));
 
         arr.AppendItem(json.CreateString(OCI_TEXT("three")));
@@ -376,7 +376,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, InsertItemOnArray_InsertsItemAtIndex)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
         arr.AppendItem(json.CreateString(OCI_TEXT("one")));
         arr.AppendItem(json.CreateString(OCI_TEXT("three")));
 
@@ -389,7 +389,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, RemoveItemOnArray_RemovesItemAtIndex)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
         arr.AppendItem(json.CreateString(OCI_TEXT("one")));
         arr.AppendItem(json.CreateString(OCI_TEXT("two")));
         arr.AppendItem(json.CreateString(OCI_TEXT("three")));
@@ -403,7 +403,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, SetNumericIntOnNumberNode_RoundTripsValue)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode num = json.CreateNode(Json::NodeNumber);
+        auto num = json.CreateNode(Json::NodeNumber);
 
         num.SetNumeric(Int32(-7));
 
@@ -413,7 +413,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, SetNumericDoubleOnNumberNode_RoundTripsValue)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode num = json.CreateNode(Json::NodeNumber);
+        auto num = json.CreateNode(Json::NodeNumber);
 
         num.SetNumeric(2.5);
 
@@ -423,7 +423,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, ClearOnArray_RemovesAllItems)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode arr = json.CreateArray();
+        auto arr = json.CreateArray();
         arr.AppendItem(json.CreateString(OCI_TEXT("one")));
 
         arr.Clear();
@@ -434,7 +434,7 @@ namespace TestCppApi
     TEST_F(TestJsonDomCppOps, ClearOnObject_RemovesAllFields)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
-        JsonNode obj = json.CreateObject();
+        auto obj = json.CreateObject();
         obj.SetField(OCI_TEXT("name"), json.CreateString(OCI_TEXT("test")));
 
         obj.Clear();
@@ -451,13 +451,13 @@ namespace TestCppApi
                     "OCIJsonSchemaValidate requires client+server >= 23.4");
 
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json schema(con);
+        auto schema = Json(con);
         schema.LoadText(OCI_TEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
 
-        Json ok(con);
+        auto ok = Json(con);
         ok.LoadText(OCI_TEXT("{\"a\":1}"));
 
         ASSERT_TRUE(ok.Validate(schema));
@@ -465,7 +465,7 @@ namespace TestCppApi
         Json errors;
         ASSERT_TRUE(ok.Validate(schema, errors));
 
-        Json bad(con);
+        auto bad = Json(con);
         bad.LoadText(OCI_TEXT("{\"a\":\"notanum\"}"));
 
         ASSERT_FALSE(bad.Validate(schema));

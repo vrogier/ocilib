@@ -9,11 +9,11 @@ namespace TestCppApi
     TEST(TestMessageCpp, SetThenGetRawPayloadAndProperties_RoundTripsValues)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
-        TypeInfo rawType(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
+        auto rawType = TypeInfo(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
-        Message msg(rawType);
+        auto msg = Message(rawType);
 
         Raw payload{ 0x01, 0x02, 0x03, 0x04 };
         msg.SetPayload<Raw>(payload);
@@ -41,7 +41,7 @@ namespace TestCppApi
         ASSERT_TRUE(msg.GetState() == Message::Ready);
         ASSERT_EQ(0, msg.GetAttemptCount());
 
-        Date enqueueTime = msg.GetEnqueueTime();
+        auto enqueueTime = msg.GetEnqueueTime();
         ASSERT_TRUE(enqueueTime);
 
         (void)msg.GetID();
@@ -50,11 +50,11 @@ namespace TestCppApi
     TEST(TestMessageCpp, ResetOnMessage_ClearsProperties)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
-        TypeInfo rawType(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
+        auto rawType = TypeInfo(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
-        Message msg(rawType);
+        auto msg = Message(rawType);
 
         msg.SetPayload<Raw>(Raw{ 0x01, 0x02 });
         msg.SetPriority(5);

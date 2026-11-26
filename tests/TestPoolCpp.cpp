@@ -15,7 +15,7 @@ namespace TestCppApi
     TEST(TestPoolCpp, PoolGettersAndSetters_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        Pool pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 5, 1);
+        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 5, 1);
 
         ASSERT_EQ(0u, pool.GetBusyConnectionsCount());
         ASSERT_GE(pool.GetOpenedConnectionsCount(), 0u);
@@ -35,7 +35,7 @@ namespace TestCppApi
         pool.SetStatementCacheSize(10);
         ASSERT_EQ(10u, pool.GetStatementCacheSize());
 
-        Connection conn = pool.GetConnection();
+        auto conn = pool.GetConnection();
         ASSERT_FALSE(conn.IsNull());
         ASSERT_EQ(1u, pool.GetBusyConnectionsCount());
         conn.Close();
@@ -45,15 +45,15 @@ namespace TestCppApi
     TEST(TestPoolCpp, GetConnectionWithTag_ReturnsTaggedConnection)
     {
         Environment& env = GetEnvironmentCpp();
-        Pool pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 3, 1);
+        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 3, 1);
 
-        Connection conn = pool.GetConnection(OCI_TEXT("mytag"));
+        auto conn = pool.GetConnection(OCI_TEXT("mytag"));
         ASSERT_FALSE(conn.IsNull());
         conn.SetSessionTag(OCI_TEXT("mytag"));
         ASSERT_EQ(String(OCI_TEXT("mytag")), conn.GetSessionTag());
         conn.Close();
 
-        Connection conn2 = pool.GetConnection(OCI_TEXT("mytag"));
+        auto conn2 = pool.GetConnection(OCI_TEXT("mytag"));
         ASSERT_FALSE(conn2.IsNull());
         ASSERT_EQ(String(OCI_TEXT("mytag")), conn2.GetSessionTag());
     }

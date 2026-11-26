@@ -10,9 +10,9 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        Connection conn(env, DBS, USR, PWD);
-        TypeInfo typinf(conn, OCI_TEXT("TestObjectToStringCpp"), TypeInfo::Type);
-        Object obj(typinf);
+        auto conn = Connection(env, DBS, USR, PWD);
+        auto typinf = TypeInfo(conn, OCI_TEXT("TestObjectToStringCpp"), TypeInfo::Type);
+        auto obj = Object(typinf);
 
         obj.Set<OCI_Int32>(OCI_TEXT("code"), 1);
         obj.Set<String>(OCI_TEXT("name"), OCI_TEXT("computer"));

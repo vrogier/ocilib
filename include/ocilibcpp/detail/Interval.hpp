@@ -301,13 +301,13 @@ namespace ocilib
 
     inline Interval Interval::operator + (const Interval& other) const
     {
-        Interval result = Clone();
+        auto result = Clone();
         return result += other;
     }
 
     inline Interval Interval::operator - (const Interval& other) const
     {
-        Interval result = Clone();
+        auto result = Clone();
         return result -= other;
     }
 

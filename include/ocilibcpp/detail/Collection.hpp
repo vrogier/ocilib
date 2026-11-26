@@ -33,7 +33,7 @@ namespace ocilib
     template<class T>
     Collection<T>::Collection(const TypeInfo &typeInfo)
     {
-        Connection connection = typeInfo.GetConnection();
+        auto connection = typeInfo.GetConnection();
         AcquireAllocated
         (
             core::Check(OCI_CollectionCreate(typeInfo)),
@@ -51,8 +51,8 @@ namespace ocilib
     Collection<T> Collection<T>::Clone() const
     {
         Collection<T> result;
-        TypeInfo      typeInfo = GetTypeInfo();
-        Connection    connection = typeInfo.GetConnection();
+        auto typeInfo = GetTypeInfo();
+        auto connection = typeInfo.GetConnection();
         result.AcquireAllocated
         (
             core::Check(OCI_CollectionCreate(typeInfo)),

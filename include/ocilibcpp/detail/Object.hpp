@@ -31,7 +31,7 @@ namespace ocilib
 
     inline Object::Object(const TypeInfo &typeInfo)
     {
-        Connection connection = typeInfo.GetConnection();
+        auto connection = typeInfo.GetConnection();
         AcquireAllocated
         (
             core::Check(OCI_ObjectCreate(typeInfo)),
@@ -46,9 +46,9 @@ namespace ocilib
 
     inline Object Object::Clone() const
     {
-        Object     result;
-        TypeInfo   typeInfo = GetTypeInfo();
-        Connection connection = typeInfo.GetConnection();
+        Object result;
+        auto typeInfo = GetTypeInfo();
+        auto connection = typeInfo.GetConnection();
         result.AcquireAllocated
         (
             core::Check(OCI_ObjectCreate(typeInfo)),
@@ -86,7 +86,7 @@ namespace ocilib
 
     inline Reference Object::GetReference() const
     {
-        TypeInfo typeInfo = GetTypeInfo();
+        auto typeInfo = GetTypeInfo();
 
         OCI_Reference *pRef = OCI_ReferenceCreate(typeInfo);
 

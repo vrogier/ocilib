@@ -269,7 +269,7 @@ namespace ocilib
 
     inline Date Date::NextDay(const String& day) const
     {
-        Date result = Clone();
+        auto result = Clone();
 
         core::Check(OCI_DateNextDay(result, day.c_str()));
 
@@ -278,7 +278,7 @@ namespace ocilib
 
     inline Date Date::LastDay() const
     {
-        Date result = Clone();
+        auto result = Clone();
 
         core::Check(OCI_DateLastDay(result));
 
@@ -330,7 +330,7 @@ namespace ocilib
 
     inline Date Date::operator ++ (Int32)
     {
-        Date result = Clone();
+        auto result = Clone();
 
         *this += 1;
 
@@ -344,7 +344,7 @@ namespace ocilib
 
     inline Date Date::operator -- (Int32)
     {
-        Date result = Clone();
+        auto result = Clone();
 
         *this -= 1;
 
@@ -353,13 +353,13 @@ namespace ocilib
 
     inline Date Date::operator + (Int32 value) const
     {
-        Date result = Clone();
+        auto result = Clone();
         return result += value;
     }
 
     inline Date Date::operator - (Int32 value) const
     {
-        Date result = Clone();
+        auto result = Clone();
         return result -= value;
     }
 

@@ -10,7 +10,7 @@ namespace TestCppApi
 
     static Json MakeJson(const Connection& con, const String& text)
     {
-        Json json(con);
+        auto json = Json(con);
         json.LoadText(text);
         return json;
     }
@@ -20,12 +20,12 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE TABLE TestJson_CppBind (id NUMBER, value JSON)"));
 
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json = MakeJson(con, OCI_TEXT("{\"cpp\":true}"));
+        auto json = MakeJson(con, OCI_TEXT("{\"cpp\":true}"));
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("INSERT INTO TestJson_CppBind (id, value) VALUES (:id, :j)"));
         OCI_Int32 id = 1;
         stmt.Bind(OCI_TEXT(":id"), id, BindInfo::In);
@@ -36,14 +36,14 @@ namespace TestCppApi
         stmt.Bind(OCI_TEXT(":id"), id, BindInfo::In);
         stmt.ExecutePrepared();
 
-        Resultset rs = stmt.GetResultset();
+        auto rs = stmt.GetResultset();
         ASSERT_TRUE(rs.Next());
 
-        Json fetched = rs.Get<Json>(0);
+        auto fetched = rs.Get<Json>(0);
         ASSERT_FALSE(fetched.IsNull());
         ASSERT_NE(String::npos, fetched.ToString().find(OCI_TEXT("cpp")));
 
-        Json fetchedByName = rs.Get<Json>(OCI_TEXT("VALUE"));
+        auto fetchedByName = rs.Get<Json>(OCI_TEXT("VALUE"));
         ASSERT_FALSE(fetchedByName.IsNull());
 
         ExecDML(OCI_TEXT("DROP TABLE TestJson_CppBind"));
@@ -53,7 +53,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE TABLE TestJson_CppBindArray (id NUMBER, value JSON)"));
 
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         static std::vector<OCI_Int32> ids = { 1, 2 };
@@ -63,7 +63,7 @@ namespace TestCppApi
         jsons.emplace_back(con);
         jsons.back().LoadText(OCI_TEXT("{\"a\":2}"));
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("INSERT INTO TestJson_CppBindArray (id, value) VALUES (:id, :j)"));
         stmt.SetBindArraySize(2);
         stmt.Bind(OCI_TEXT(":id"), ids, BindInfo::In);
@@ -78,12 +78,12 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("INSERT INTO TestJson_CppRegister VALUES (1, '{\"x\":1}')"));
 
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json json = MakeJson(con, OCI_TEXT("{\"updated\":true}"));
+        auto json = MakeJson(con, OCI_TEXT("{\"updated\":true}"));
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("UPDATE TestJson_CppRegister SET value = :j WHERE id = :id RETURNING value INTO :out"));
         OCI_Int32 id = 1;
         stmt.Bind(OCI_TEXT(":id"), id, BindInfo::In);
@@ -91,10 +91,10 @@ namespace TestCppApi
         stmt.Register<Json>(OCI_TEXT(":out"));
         stmt.ExecutePrepared();
 
-        Resultset rs = stmt.GetResultset();
+        auto rs = stmt.GetResultset();
         ASSERT_TRUE(rs.Next());
 
-        Json out = rs.Get<Json>(0);
+        auto out = rs.Get<Json>(0);
         ASSERT_FALSE(out.IsNull());
         ASSERT_NE(String::npos, out.ToString().find(OCI_TEXT("updated")));
 

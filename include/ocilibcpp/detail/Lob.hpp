@@ -148,8 +148,8 @@ namespace ocilib
     template<class T, Int32 U>
     Lob<T, U> Lob<T, U>::Clone() const
     {
-        Lob        result;
-        Connection connection = GetConnection();
+        Lob  result;
+        auto connection = GetConnection();
 
         result.AcquireAllocated
         (

@@ -102,7 +102,7 @@ namespace ocilib
 
     inline TypeInfo TypeInfo::GetSuperType() const
     {
-        Connection connection = GetConnection();
+        auto connection = GetConnection();
 
         return TypeInfo(core::Check(OCI_TypeInfoGetSuperType(*this)), connection.GetHandle());
     }

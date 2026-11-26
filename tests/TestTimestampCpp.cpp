@@ -19,13 +19,13 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Timestamp tmsp1(env, Timestamp::NoTimeZone);
-        Timestamp tmsp2(env, Timestamp::NoTimeZone);
+        auto tmsp1 = Timestamp(env, Timestamp::NoTimeZone);
+        auto tmsp2 = Timestamp(env, Timestamp::NoTimeZone);
 
         tmsp1.FromString(OCI_TEXT("1978-04-13 20:30:15.000000000"), OCI_STRING_FORMAT_TIMESTAMP);
         tmsp2.FromString(OCI_TEXT("1978-04-13 19:30:15.000000000"), OCI_STRING_FORMAT_TIMESTAMP);
 
-        const Interval diff = Timestamp::Substract(tmsp1, tmsp2, Interval::DaySecond);
+        const auto diff = Timestamp::Substract(tmsp1, tmsp2, Interval::DaySecond);
 
         ASSERT_FALSE(diff.IsNull());
         ASSERT_EQ(Interval::DaySecond, diff.GetType());

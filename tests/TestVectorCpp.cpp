@@ -50,9 +50,9 @@ namespace TestCppApi
      
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        TypeInfo tif(con,  OCI_TEXT("TestDescribeVector"), TypeInfo::Table);
+        auto tif = TypeInfo(con,  OCI_TEXT("TestDescribeVector"), TypeInfo::Table);
 
         CheckColumnFullType(0, tif, OCI_TEXT("V1"), OCI_TEXT("VECTOR(*, *)"), TypeVector, Vector::Flex, 0);
         CheckColumnFullType(1, tif, OCI_TEXT("V2"), OCI_TEXT("VECTOR(64, *)"), TypeVector, Vector::Flex,64);
@@ -71,7 +71,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
@@ -82,7 +82,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
@@ -112,7 +112,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
@@ -136,7 +136,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
@@ -153,7 +153,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
@@ -176,14 +176,14 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
         static std::vector<char> values1 = { 1, 3, 2, 4 };
         vect.Set(values1);
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("INSERT INTO TestBindVector values(:v)"));
         stmt.Bind( OCI_TEXT(":v"), vect, BindInfo::In);
         stmt.ExecutePrepared();
@@ -217,9 +217,9 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Statement stmt(con);
+        auto stmt = Statement(con);
 
         stmt.Execute(OCI_TEXT("select value from TestFetchVector"));
 
@@ -248,9 +248,9 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Statement stmt(con);
+        auto stmt = Statement(con);
 
         stmt.Execute(OCI_TEXT("select value from TestFetchVectorAsString"));
 
@@ -270,9 +270,9 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("update TestRegisterVector set code = 2 returning value into :value"));
         stmt.Register<Vector>(OCI_TEXT(":value"));
         stmt.ExecutePrepared();
@@ -303,7 +303,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(con);
 
@@ -317,7 +317,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
 
         if (!IsSparseVectorSupported(env, con))
@@ -341,7 +341,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
 
         if (!IsSparseVectorSupported(env, con))
@@ -373,7 +373,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
 
         if (!IsSparseVectorSupported(env, con))
@@ -383,7 +383,7 @@ namespace TestCppApi
 
         ExecDML(OCI_TEXT("CREATE TABLE TestDescribeSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
 
-        TypeInfo tif(con, OCI_TEXT("TestDescribeSparseVector"), TypeInfo::Table);
+        auto tif = TypeInfo(con, OCI_TEXT("TestDescribeSparseVector"), TypeInfo::Table);
 
         CheckColumnFullType(0, tif, OCI_TEXT("VALUE"), OCI_TEXT("VECTOR(8, FLOAT32, SPARSE)"),
                             TypeVector, Vector::Float32, 8);
@@ -401,7 +401,7 @@ namespace TestCppApi
     TEST(TestVectorCpp, Create_NotAvailable)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_VECTOR);
 

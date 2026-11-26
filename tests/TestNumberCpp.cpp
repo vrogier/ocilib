@@ -8,21 +8,21 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        Number n1(env, 123);
+        auto n1 = Number(env, 123);
         ASSERT_EQ(123, static_cast<OCI_Int32>(n1));
         ASSERT_EQ(123.0, static_cast<OCI_Double>(n1));
 
-        Number n2(env, true);
+        auto n2 = Number(env, true);
         n2 = 456;
         ASSERT_EQ(456, static_cast<OCI_Int32>(n2));
 
-        Number n3 = n1.Clone();
+        auto n3 = n1.Clone();
         ASSERT_EQ(123, static_cast<OCI_Int32>(n3));
 
-        Number n4 = n1 + 1;
-        Number n5 = n1 - 1;
-        Number n6 = n1 * 2;
-        Number n7 = n1 / 3;
+        auto n4 = n1 + 1;
+        auto n5 = n1 - 1;
+        auto n6 = n1 * 2;
+        auto n7 = n1 / 3;
 
         ASSERT_EQ(124, static_cast<OCI_Int32>(n4));
         ASSERT_EQ(122, static_cast<OCI_Int32>(n5));
@@ -36,30 +36,30 @@ namespace TestCppApi
         ASSERT_TRUE(n1 >= n3);
         ASSERT_TRUE(n1 <= n3);
 
-        Number n8 = n1;
+        auto n8 = n1;
         n8 += 1;
         n8 -= 1;
         n8 *= 2;
         n8 /= 2;
         ASSERT_EQ(123, static_cast<OCI_Int32>(n8));
 
-        Number n9 = n8++;
+        auto n9 = n8++;
         ASSERT_EQ(124, static_cast<OCI_Int32>(n9));
         ASSERT_EQ(123, static_cast<OCI_Int32>(n8));
 
         ++n8;
         ASSERT_EQ(124, static_cast<OCI_Int32>(n8));
 
-        String str = n1.ToString();
+        auto str = n1.ToString();
         ASSERT_FALSE(str.empty());
 
-        String str2 = n1.ToString(OCI_TEXT("999"));
+        auto str2 = n1.ToString(OCI_TEXT("999"));
         ASSERT_EQ(String(OCI_TEXT(" 123")), str2);
 
         Number n10(env, String(OCI_TEXT("789")), String(OCI_TEXT("999")));
         ASSERT_EQ(789, static_cast<OCI_Int32>(n10));
 
-        Number n11(env, OCI_TEXT("-42"), OCI_TEXT("S999"));
+        auto n11 = Number(env, OCI_TEXT("-42"), OCI_TEXT("S999"));
         ASSERT_EQ(-42, static_cast<OCI_Int32>(n11));
     }
 

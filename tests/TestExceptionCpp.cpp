@@ -7,9 +7,9 @@ namespace TestCppApi
     TEST(TestExceptionCpp, InspectOnThrownException_ExposesDetails)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
 
-        Statement stmt(con);
+        auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("select * from non_existent_table_for_cpp_exception"));
 
         try
@@ -27,8 +27,8 @@ namespace TestCppApi
             ASSERT_EQ(-1, ex.GetRow());
             ASSERT_TRUE(ex.GetMessage().find(OCI_TEXT("ORA-00942")) != String::npos);
 
-            Exception ex2 = ex;
-            Exception ex3 = ex;
+            auto ex2 = ex;
+            auto ex3 = ex;
             ex2 = ex3;
             ASSERT_EQ(ex.GetMessage(), ex2.GetMessage());
             ASSERT_EQ(ex.GetCategory(), ex2.GetCategory());

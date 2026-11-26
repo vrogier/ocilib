@@ -9,7 +9,7 @@ namespace TestCppApi
         Connection con;
 
         {
-            Environment env(Environment::Default | Environment::Threaded);
+            auto env = Environment(Environment::Default | Environment::Threaded);
             con = Connection(env, DBS, USR, PWD);
             ASSERT_FALSE(con.IsNull());
         }
@@ -23,7 +23,7 @@ namespace TestCppApi
         Statement stmt;
 
         {
-            Connection con(env, DBS, USR, PWD);
+            auto con = Connection(env, DBS, USR, PWD);
             stmt = Statement(con);
             ASSERT_FALSE(stmt.IsNull());
         }
@@ -34,11 +34,11 @@ namespace TestCppApi
     TEST(TestHandle, StatementDestroyed_FreesResultset)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         Resultset rs;
 
         {
-            Statement stmt(con);
+            auto stmt = Statement(con);
             stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
             rs = stmt.GetResultset();
             ASSERT_FALSE(rs.IsNull());
@@ -54,7 +54,7 @@ namespace TestCppApi
         Resultset rs;
 
         {
-            Connection con(env, DBS, USR, PWD);
+            auto con = Connection(env, DBS, USR, PWD);
             stmt = Statement(con);
             stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
             rs = stmt.GetResultset();
@@ -73,7 +73,7 @@ namespace TestCppApi
         Connection con;
 
         {
-            Environment env(Environment::Default | Environment::Threaded);
+            auto env = Environment(Environment::Default | Environment::Threaded);
             con = Connection(env, DBS, USR, PWD);
             stmt = Statement(con);
             stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
@@ -91,7 +91,7 @@ namespace TestCppApi
         Number n;
 
         {
-            Environment env(Environment::Default | Environment::Threaded);
+            auto env = Environment(Environment::Default | Environment::Threaded);
             n = Number(env, 0);
             ASSERT_FALSE(n.IsNull());
         }
@@ -104,7 +104,7 @@ namespace TestCppApi
         Date d;
 
         {
-            Environment env(Environment::Default | Environment::Threaded);
+            auto env = Environment(Environment::Default | Environment::Threaded);
             d = Date::SysDate(env);
             ASSERT_FALSE(d.IsNull());
         }
@@ -117,7 +117,7 @@ namespace TestCppApi
         Interval i;
 
         {
-            Environment env(Environment::Default | Environment::Threaded);
+            auto env = Environment(Environment::Default | Environment::Threaded);
             i = Interval(env, Interval::DaySecond);
             ASSERT_FALSE(i.IsNull());
         }
@@ -130,7 +130,7 @@ namespace TestCppApi
         Timestamp t;
 
         {
-            Environment env(Environment::Default | Environment::Threaded);
+            auto env = Environment(Environment::Default | Environment::Threaded);
             t = Timestamp::SysTimestamp(env);
             ASSERT_FALSE(t.IsNull());
         }
@@ -144,7 +144,7 @@ namespace TestCppApi
         Clob lob;
 
         {
-            Connection con(env, DBS, USR, PWD);
+            auto con = Connection(env, DBS, USR, PWD);
             lob = Clob(con);
             ASSERT_FALSE(lob.IsNull());
         }
@@ -158,7 +158,7 @@ namespace TestCppApi
         File file;
 
         {
-            Connection con(env, DBS, USR, PWD);
+            auto con = Connection(env, DBS, USR, PWD);
             file = File(con);
             ASSERT_FALSE(file.IsNull());
         }
@@ -169,12 +169,12 @@ namespace TestCppApi
     TEST(TestHandle, TypeInfoDestroyed_KeepsObject)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         Object obj;
 
         {
             ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
-            TypeInfo ti(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
+            auto ti = TypeInfo(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
             ASSERT_FALSE(obj.IsNull());
         }
@@ -191,9 +191,9 @@ namespace TestCppApi
         Object obj;
 
         {
-            Connection con(env, DBS, USR, PWD);
+            auto con = Connection(env, DBS, USR, PWD);
             ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
-            TypeInfo ti(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
+            auto ti = TypeInfo(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
             ASSERT_FALSE(obj.IsNull());
         }
@@ -208,8 +208,8 @@ namespace TestCppApi
         Collection<String> coll;
 
         {
-            Connection con(env, DBS, USR, PWD);
-            TypeInfo ti(con, OCI_TEXT("SYS.ODCIVARCHAR2LIST"), TypeInfo::Type);
+            auto con = Connection(env, DBS, USR, PWD);
+            auto ti = TypeInfo(con, OCI_TEXT("SYS.ODCIVARCHAR2LIST"), TypeInfo::Type);
             coll = Collection<String>(ti);
             ASSERT_FALSE(coll.IsNull());
         }
@@ -224,7 +224,7 @@ namespace TestCppApi
         Object obj;
 
         {
-            Connection con(env, DBS, USR, PWD);
+            auto con = Connection(env, DBS, USR, PWD);
             ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
             ti = TypeInfo(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
@@ -243,12 +243,12 @@ namespace TestCppApi
     TEST(TestHandleCpp, UserDataRoundTrip_OnConnection_PersistsAcrossCopies)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         int token = 42;
 
         con.SetUserData(&token);
 
-        Connection copy = con;
+        auto copy = con;
         ASSERT_EQ(&token, con.GetUserData());
         ASSERT_EQ(&token, copy.GetUserData());
     }
@@ -271,7 +271,7 @@ namespace TestCppApi
         Statement stmt2;
 
         {
-            Connection con(env, DBS, USR, PWD);
+            auto con = Connection(env, DBS, USR, PWD);
             stmt1 = Statement(con);
             stmt2 = stmt1;
         }

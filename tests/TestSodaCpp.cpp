@@ -7,7 +7,7 @@ namespace
 {
     void DropCollIfExistsCpp(SodaDatabase& sdb, const OCI_Char* name)
     {
-        SodaCollection coll = sdb.OpenCollection(name);
+        auto coll = sdb.OpenCollection(name);
         if (!coll.IsNull())
         {
             coll.Drop();
@@ -20,10 +20,10 @@ namespace TestCppApi
     TEST(TestSodaCpp, SodaDatabaseConstruction_ReturnsValidDb)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         ASSERT_FALSE(sdb.IsNull());
     }
@@ -31,10 +31,10 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetConnectionOnSodaDb_ReturnsOwningConnection)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         ASSERT_FALSE(sdb.GetConnection().IsNull());
     }
@@ -42,14 +42,14 @@ namespace TestCppApi
     TEST(TestSodaCpp, CollectionCreateGetPropsAndDrop_CompletesLifecycle)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_COLL"));
 
-        SodaCollection coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_COLL"), String());
+        auto coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_COLL"), String());
         ASSERT_FALSE(coll.IsNull());
 
         ASSERT_EQ(String(OCI_TEXT("OCILIB_SODA_CPP_COLL")), coll.GetName());
@@ -64,17 +64,17 @@ namespace TestCppApi
     TEST(TestSodaCpp, OpenCollectionByName_ReturnsExistingCollection)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_OPEN"));
 
-        SodaCollection coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
+        auto coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
         ASSERT_FALSE(coll.IsNull());
 
-        SodaCollection opened = sdb.OpenCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"));
+        auto opened = sdb.OpenCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"));
         ASSERT_FALSE(opened.IsNull());
         ASSERT_EQ(String(OCI_TEXT("OCILIB_SODA_CPP_OPEN")), opened.GetName());
 
@@ -85,14 +85,14 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCollectionsCursorWithGetNext_ListsMatchingColls)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_OPEN"));
 
-        SodaCollection coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
+        auto coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
         ASSERT_FALSE(coll.IsNull());
 
         SodaCollectionCursor cursor = sdb.GetCollections(OCI_TEXT("OCILIB_SODA_CPP"));
@@ -115,14 +115,14 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCollectionsCursorWithRangeFor_ListsMatchingColls)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_OPEN"));
 
-        SodaCollection coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
+        auto coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
         ASSERT_FALSE(coll.IsNull());
 
         /* range-for over a fresh cursor */
@@ -144,14 +144,14 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCollectionNames_IncludesCreatedColl)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_OPEN"));
 
-        SodaCollection coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
+        auto coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_OPEN"), String());
         ASSERT_FALSE(coll.IsNull());
 
         /* collection name list */
@@ -173,7 +173,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, InsertDocument_PopulatesGeneratedMetadata)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         /* the collection content column uses the JSON SQL type (21.1+)
@@ -181,7 +181,7 @@ namespace TestCppApi
 
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_DOC"));
 
@@ -196,7 +196,7 @@ namespace TestCppApi
         );
         ASSERT_FALSE(coll.IsNull());
 
-        SodaDocument doc = sdb.CreateDocumentFromText(OCI_TEXT("{\"name\":\"cpp test\"}"), String());
+        auto doc = sdb.CreateDocumentFromText(OCI_TEXT("{\"name\":\"cpp test\"}"), String());
         ASSERT_FALSE(doc.IsNull());
         ASSERT_FALSE(doc.GetMediaType().empty());
 
@@ -215,7 +215,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindOneByKeyOnInsertedDoc_ReturnsDocWithJson)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         /* the collection content column uses the JSON SQL type (21.1+)
@@ -223,7 +223,7 @@ namespace TestCppApi
 
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_DOC"));
 
@@ -238,18 +238,18 @@ namespace TestCppApi
         );
         ASSERT_FALSE(coll.IsNull());
 
-        SodaDocument doc = sdb.CreateDocumentFromText(OCI_TEXT("{\"name\":\"cpp test\"}"), String());
+        auto doc = sdb.CreateDocumentFromText(OCI_TEXT("{\"name\":\"cpp test\"}"), String());
         ASSERT_FALSE(doc.IsNull());
 
         coll.Insert(doc);
 
-        SodaDocument found = coll.FindOne(doc.GetKey());
+        auto found = coll.FindOne(doc.GetKey());
         ASSERT_FALSE(found.IsNull());
         ASSERT_EQ(doc.GetKey(), found.GetKey());
 
         if (OCI_ConnectionGetVersion(con) >= OCI_23_4 && OCI_EnvironmentGetOCIRuntimeVersion(env.GetHandle()) >= OCI_23_4)
         {
-            Json json = found.GetJson();
+            auto json = found.GetJson();
             ASSERT_FALSE(json.IsNull());
         }
 
@@ -260,7 +260,7 @@ namespace TestCppApi
     static SodaCollection CreateCollWithFourDocs(SodaDatabase& sdb, const OCI_Char* name)
     {
         DropCollIfExistsCpp(sdb, name);
-        SodaCollection coll = sdb.CreateCollection(name, String());
+        auto coll = sdb.CreateCollection(name, String());
         for (OCI_Int32 i = 0; i < 4; i++)
         {
             SodaDocument doc = sdb.CreateDocumentFromText
@@ -276,15 +276,15 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCountWithFilter_ReturnsMatchingCount)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateCollWithFourDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_FIND"));
+        auto coll = CreateCollWithFourDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_FIND"));
         ASSERT_FALSE(coll.IsNull());
 
-        SodaOptions options(sdb);
+        auto options = SodaOptions(sdb);
         options.SetFilter(OCI_TEXT("{\"grp\":1}"));
 
         ASSERT_EQ(2u, coll.GetCount(options));
@@ -298,17 +298,17 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindWithFilterCursor_ReturnsMatchingDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateCollWithFourDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_FIND"));
+        auto coll = CreateCollWithFourDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_FIND"));
         ASSERT_FALSE(coll.IsNull());
 
         /* skip/limit apply to find operations, not to count */
 
-        SodaOptions options(sdb);
+        auto options = SodaOptions(sdb);
         options.SetFilter(OCI_TEXT("{\"grp\":1}"));
         options.SetSkip(0);
         options.SetLimit(10);
@@ -331,20 +331,20 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindOneWithFilter_ReturnsDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateCollWithFourDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_FIND"));
+        auto coll = CreateCollWithFourDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_FIND"));
         ASSERT_FALSE(coll.IsNull());
 
-        SodaOptions options(sdb);
+        auto options = SodaOptions(sdb);
         options.SetFilter(OCI_TEXT("{\"grp\":1}"));
 
         /* FindOne with options */
 
-        SodaDocument first = coll.FindOne(options);
+        auto first = coll.FindOne(options);
         ASSERT_FALSE(first.IsNull());
 
         con.Commit();
@@ -358,7 +358,7 @@ namespace TestCppApi
         DropCollIfExistsCpp(sdb, name);
         coll = sdb.CreateCollection(name, String());
 
-        SodaDocument doc = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":1}"), String());
+        auto doc = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":1}"), String());
         coll.Insert(doc);
 
         return doc.GetKey();
@@ -367,22 +367,22 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneByKeyThenFind_ReturnsUpdatedContent)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         SodaCollection coll;
-        const String key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
+        const auto key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
         ASSERT_FALSE(coll.IsNull());
         ASSERT_FALSE(key.empty());
 
         /* replace by key */
 
-        SodaDocument newDoc = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":2}"), String());
+        auto newDoc = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":2}"), String());
         coll.ReplaceOneByKey(key, newDoc);
 
-        SodaDocument found = coll.FindOne(key);
+        auto found = coll.FindOne(key);
         ASSERT_NE(String::npos, found.GetText().find(OCI_TEXT("\"v\":2")));
 
         con.Commit();
@@ -392,19 +392,19 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneByKeyAndGet_RefreshesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         SodaCollection coll;
-        const String key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
+        const auto key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
         ASSERT_FALSE(coll.IsNull());
         ASSERT_FALSE(key.empty());
 
         /* replace-and-get by key */
 
-        SodaDocument newDoc2 = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":3}"), String());
+        auto newDoc2 = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":3}"), String());
         coll.ReplaceOneByKey(key, newDoc2, true);
         ASSERT_FALSE(newDoc2.GetKey().empty());
 
@@ -415,22 +415,22 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneWithKeyOption_ReplacesDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         SodaCollection coll;
-        const String key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
+        const auto key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
         ASSERT_FALSE(coll.IsNull());
         ASSERT_FALSE(key.empty());
 
         /* replace with key options */
 
-        SodaOptions options(sdb);
+        auto options = SodaOptions(sdb);
         options.SetKey(key);
 
-        SodaDocument newDoc3 = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":4}"), String());
+        auto newDoc3 = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":4}"), String());
         coll.ReplaceOne(options, newDoc3);
 
         con.Commit();
@@ -440,23 +440,23 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneWithKeyAndVersionOption_RefreshesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         SodaCollection coll;
-        const String key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
+        const auto key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
         ASSERT_FALSE(coll.IsNull());
         ASSERT_FALSE(key.empty());
 
         /* replace-and-get with key + version options */
 
-        SodaOptions options(sdb);
+        auto options = SodaOptions(sdb);
         options.SetKey(key);
         options.SetVersion(coll.FindOne(key).GetVersion());
 
-        SodaDocument newDoc4 = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":5}"), String());
+        auto newDoc4 = sdb.CreateDocumentFromText(OCI_TEXT("{\"v\":5}"), String());
         coll.ReplaceOne(options, newDoc4, true);
         ASSERT_FALSE(newDoc4.GetKey().empty());
 
@@ -467,22 +467,22 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindOneWithKeysOption_ReturnsMatchingDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         SodaCollection coll;
-        const String key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
+        const auto key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
         ASSERT_FALSE(coll.IsNull());
         ASSERT_FALSE(key.empty());
 
         /* keys option */
 
-        SodaOptions keysOptions(sdb);
+        auto keysOptions = SodaOptions(sdb);
         keysOptions.SetKeys(std::vector<String> { key });
 
-        SodaDocument foundByKeys = coll.FindOne(keysOptions);
+        auto foundByKeys = coll.FindOne(keysOptions);
         ASSERT_FALSE(foundByKeys.IsNull());
 
         con.Commit();
@@ -492,13 +492,13 @@ namespace TestCppApi
     TEST(TestSodaCpp, RemoveOneByKey_DeletesDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         SodaCollection coll;
-        const String key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
+        const auto key = CreateCollWithOneDoc(sdb, coll, OCI_TEXT("OCILIB_SODA_CPP_REPL"));
         ASSERT_FALSE(coll.IsNull());
         ASSERT_FALSE(key.empty());
 
@@ -514,7 +514,7 @@ namespace TestCppApi
     static SodaCollection CreateCollWithFourDelDocs(SodaDatabase& sdb, const OCI_Char* name)
     {
         DropCollIfExistsCpp(sdb, name);
-        SodaCollection coll = sdb.CreateCollection(name, String());
+        auto coll = sdb.CreateCollection(name, String());
         for (OCI_Int32 i = 0; i < 4; i++)
         {
             SodaDocument doc = sdb.CreateDocumentFromText
@@ -530,15 +530,15 @@ namespace TestCppApi
     TEST(TestSodaCpp, RemoveWithFilter_DeletesMatchingDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateCollWithFourDelDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_REM"));
+        auto coll = CreateCollWithFourDelDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_REM"));
         ASSERT_FALSE(coll.IsNull());
 
-        SodaOptions options(sdb);
+        auto options = SodaOptions(sdb);
         options.SetFilter(OCI_TEXT("{\"del\":0}"));
 
         OCI_UInt64 removed = 0;
@@ -552,7 +552,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, Truncate_RemovesAllDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         /* OcilibSodaCollectionTruncate gates at min(client,server) >= 20.1
@@ -562,9 +562,9 @@ namespace TestCppApi
         SKIP_UNLESS(GetTestCaps().client_ver >= OCI_20_1 && GetTestCaps().server_ver >= OCI_20_1,
                     "OCI_SodaCollectionTruncate requires client and server >= 20.1");
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateCollWithFourDelDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_REM"));
+        auto coll = CreateCollWithFourDelDocs(sdb, OCI_TEXT("OCILIB_SODA_CPP_REM"));
         ASSERT_FALSE(coll.IsNull());
 
         ASSERT_TRUE(coll.Truncate());
@@ -577,22 +577,22 @@ namespace TestCppApi
     TEST(TestSodaCpp, CreateDocumentFromJsonThenInsert_StoresJsonContent)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_JSON"));
 
-        SodaCollection coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_JSON"), String());
+        auto coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_JSON"), String());
         ASSERT_FALSE(coll.IsNull());
 
         if (OCI_ConnectionGetVersion(con) >= OCI_23_4 && OCI_EnvironmentGetOCIRuntimeVersion(env.GetHandle()) >= OCI_23_4)
         {
-            Json json(con);
+            auto json = Json(con);
             json.LoadText(OCI_TEXT("{\"name\":\"cpp json\"}"));
 
-            SodaDocument doc = sdb.CreateDocumentFromJson(json, String());
+            auto doc = sdb.CreateDocumentFromJson(json, String());
             ASSERT_FALSE(doc.IsNull());
 
             coll.Insert(doc);
@@ -628,12 +628,12 @@ namespace TestCppApi
     TEST(TestSodaCpp, InsertManyWithDocs_InsertsJsonDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
+        auto coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
         ASSERT_FALSE(coll.IsNull());
 
         /* bulk insert */
@@ -651,12 +651,12 @@ namespace TestCppApi
     TEST(TestSodaCpp, InsertManyAndGet_PopulatesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
+        auto coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
         ASSERT_FALSE(coll.IsNull());
 
         /* bulk insert and get metadata */
@@ -672,16 +672,16 @@ namespace TestCppApi
     TEST(TestSodaCpp, SaveOnExistingKey_UpsertsDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
+        auto coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
         ASSERT_FALSE(coll.IsNull());
 
         /* save (upsert) */
-        SodaDocument sv = sdb.CreateDocumentFromText(OCI_TEXT("{\"a\":99}"), OCI_TEXT("k1"));
+        auto sv = sdb.CreateDocumentFromText(OCI_TEXT("{\"a\":99}"), OCI_TEXT("k1"));
         try { coll.Save(sv); } catch (const Exception&) { FAIL() << "Save"; }
         ASSERT_EQ(String(OCI_TEXT("k1")), sv.GetKey());
 
@@ -692,16 +692,16 @@ namespace TestCppApi
     TEST(TestSodaCpp, SaveAndGet_RefreshesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
-        SodaCollection coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
+        auto coll = CreateClientKeyColl(sdb, OCI_TEXT("OCILIB_SODA_CPP_BULK"));
         ASSERT_FALSE(coll.IsNull());
 
         /* save-and-get */
-        SodaDocument sv = sdb.CreateDocumentFromText(OCI_TEXT("{\"a\":99}"), OCI_TEXT("k1"));
+        auto sv = sdb.CreateDocumentFromText(OCI_TEXT("{\"a\":99}"), OCI_TEXT("k1"));
         try { coll.Save(sv, true); } catch (const Exception&) { FAIL() << "SaveAndGet"; }
         ASSERT_EQ(String(OCI_TEXT("k1")), sv.GetKey());
 
@@ -712,13 +712,13 @@ namespace TestCppApi
     TEST(TestSodaCpp, OptionSettersOnSodaOptions_Succeed)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
 
         /* option setters */
-        SodaOptions options(sdb);
+        auto options = SodaOptions(sdb);
         try { options.SetFetchArraySize(16); } catch (const Exception&) { FAIL() << "fetchsize"; }
         try { options.SetLock(); }             catch (const Exception&) { FAIL() << "lock"; }
         /* SODA hints reject enclosing comment markers (ORA-40856) */
@@ -738,19 +738,19 @@ namespace TestCppApi
     TEST(TestSodaCpp, CreateListAndDropIndex_ManagesIndexes)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
         /* JSON search index needs the Oracle Text indextype (missing on
            -slim docker images → ORA-29833) */
         SKIP_UNLESS(GetTestCaps().ctxsys, "CTXSYS.CONTEXT indextype missing");
 
-        SodaDatabase sdb(con);
+        auto sdb = SodaDatabase(con);
         DropCollIfExistsCpp(sdb, OCI_TEXT("OCILIB_SODA_CPP_IDX"));
 
-        SodaCollection coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_IDX"), String());
+        auto coll = sdb.CreateCollection(OCI_TEXT("OCILIB_SODA_CPP_IDX"), String());
         ASSERT_FALSE(coll.IsNull());
 
-        SodaDocument sd = sdb.CreateDocumentFromText(OCI_TEXT("{\"a\":1}"), String());
+        auto sd = sdb.CreateDocumentFromText(OCI_TEXT("{\"a\":1}"), String());
         coll.Insert(sd);
         con.Commit();
 
@@ -770,13 +770,13 @@ namespace TestCppApi
     TEST(TestSodaCpp, DbCreate_NotAvailable)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         try
         {
-            SodaDatabase sdb(con);
+            auto sdb = SodaDatabase(con);
             FAIL() << "expected ocilib::Exception";
         }
         catch (const Exception& ex)

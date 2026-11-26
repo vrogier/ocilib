@@ -27,7 +27,7 @@ namespace ocilib
 
     inline Message::Message(const TypeInfo &typeInfo)
     {
-        Connection connection = typeInfo.GetConnection();
+        auto connection = typeInfo.GetConnection();
 
         AcquireAllocated
         (

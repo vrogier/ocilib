@@ -7,11 +7,11 @@ namespace TestCppApi
     TEST(TestResultsetCpp, ReleaseResultsetsOnLiveChild_FreesChild)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement stmt(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto stmt = Statement(con);
 
         stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
-        Resultset rs = stmt.GetResultset();
+        auto rs = stmt.GetResultset();
         ASSERT_TRUE(rs.Next());
         ASSERT_EQ(1, rs.Get<OCI_Int32>(0));
 
@@ -22,12 +22,12 @@ namespace TestCppApi
     TEST(TestResultsetCpp, ReleaseResultsetsOnExpiredChild_ErasesIt)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement stmt(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto stmt = Statement(con);
 
         stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
         {
-            Resultset rs = stmt.GetResultset();
+            auto rs = stmt.GetResultset();
             ASSERT_TRUE(rs.Next());
         }
 

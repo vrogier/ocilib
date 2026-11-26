@@ -302,7 +302,7 @@ namespace ocilib
 
     inline Interval Timestamp::Substract(const Timestamp& lsh, const Timestamp& rsh, Interval::IntervalType type)
     {
-        Interval result(lsh.GetEnvironment(), static_cast<Interval::IntervalTypeValues>(type));
+        auto result = Interval(lsh.GetEnvironment(), static_cast<Interval::IntervalTypeValues>(type));
 
         core::Check(OCI_TimestampSubtract(lsh, rsh, result));
 
@@ -311,7 +311,7 @@ namespace ocilib
 
     inline Timestamp Timestamp::SysTimestamp(const Environment& env, TimestampType type)
     {
-        Timestamp result(env, type);
+        auto result = Timestamp(env, type);
 
         core::Check(OCI_TimestampSysTimestamp(result));
 
@@ -358,7 +358,7 @@ namespace ocilib
 
     inline Timestamp Timestamp::operator ++ (Int32)
     {
-        Timestamp result = Clone();
+        auto result = Clone();
 
         *this += 1;
 
@@ -372,7 +372,7 @@ namespace ocilib
 
     inline Timestamp Timestamp::operator -- (Int32)
     {
-        Timestamp result = Clone();
+        auto result = Clone();
 
         *this -= 1;
 
@@ -381,36 +381,36 @@ namespace ocilib
 
     inline Timestamp Timestamp::operator + (Int32 value) const
     {
-        Timestamp result = Clone();
-        Interval  interval(GetEnvironment(), Interval::DaySecond);
+        auto result = Clone();
+        auto interval = Interval(GetEnvironment(), Interval::DaySecond);
         interval.SetDay(1);
         return result += value;
     }
 
     inline Timestamp Timestamp::operator - (Int32 value) const
     {
-        Timestamp result = Clone();
-        Interval  interval(GetEnvironment(), Interval::DaySecond);
+        auto result = Clone();
+        auto interval = Interval(GetEnvironment(), Interval::DaySecond);
         interval.SetDay(1);
         return result -= value;
     }
 
     inline Interval Timestamp::operator - (const Timestamp& other)
     {
-        Interval interval(GetEnvironment(), Interval::DaySecond);
+        auto interval = Interval(GetEnvironment(), Interval::DaySecond);
         core::Check(OCI_TimestampSubtract(*this, other, interval));
         return interval;
     }
 
     inline Timestamp Timestamp::operator + (const Interval& other) const
     {
-        Timestamp result = Clone();
+        auto result = Clone();
         return result += other;
     }
 
     inline Timestamp Timestamp::operator - (const Interval& other) const
     {
-        Timestamp result = Clone();
+        auto result = Clone();
         return result -= other;
     }
 
@@ -428,14 +428,14 @@ namespace ocilib
 
     inline Timestamp& Timestamp::operator += (Int32 value)
     {
-        Interval interval(GetEnvironment(), Interval::DaySecond);
+        auto interval = Interval(GetEnvironment(), Interval::DaySecond);
         interval.SetDay(value);
         return *this += interval;
     }
 
     inline Timestamp& Timestamp::operator -= (Int32 value)
     {
-        Interval interval(GetEnvironment(), Interval::DaySecond);
+        auto interval = Interval(GetEnvironment(), Interval::DaySecond);
         interval.SetDay(value);
         return *this -= interval;
     }

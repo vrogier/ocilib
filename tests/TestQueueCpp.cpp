@@ -15,7 +15,7 @@ namespace TestCppApi
         try
         {
             Environment& env = GetEnvironmentCpp();
-            Connection conn(env, DBS, USR, PWD);
+            auto conn = Connection(env, DBS, USR, PWD);
 
             // Best-effort cleanup of objects left by a previous run
             try
@@ -34,9 +34,9 @@ namespace TestCppApi
 
             Queue::Alter(conn, queueName, 0, 0, 0, OCI_TEXT("test comment"));
 
-            TypeInfo rawType(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
+            auto rawType = TypeInfo(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
-            Message msg(rawType);
+            auto msg = Message(rawType);
             Raw payload{ 'a', 'b', 'c' };
             msg.SetPayload<Raw>(payload);
             msg.SetPriority(5);
@@ -44,7 +44,7 @@ namespace TestCppApi
             msg.SetExpiration(60);
             msg.SetCorrelation(OCI_TEXT("cpp_corr"));
 
-            Enqueue enq(rawType, queueName);
+            auto enq = Enqueue(rawType, queueName);
             enq.SetVisibility(Enqueue::EnqueueVisibility(Enqueue::Immediate));
             enq.SetMode(Enqueue::EnqueueMode(Enqueue::OnTop));
 
@@ -55,14 +55,14 @@ namespace TestCppApi
             enq.Put(msg);
             conn.Commit();
 
-            Dequeue deq(rawType, queueName);
+            auto deq = Dequeue(rawType, queueName);
             deq.SetMode(Dequeue::DequeueMode(Dequeue::Remove));
             deq.SetVisibility(Dequeue::DequeueVisibility(Dequeue::Immediate));
             deq.SetNavigation(Dequeue::NavigationMode(Dequeue::FirstMessage));
             deq.SetWaitTime(5);
             deq.SetConsumer(OCI_TEXT(""));
 
-            Message out = deq.Get();
+            auto out = deq.Get();
             ASSERT_TRUE(out);
             ASSERT_EQ(payload, out.GetPayload<Raw>());
             ASSERT_EQ(5, out.GetPriority());

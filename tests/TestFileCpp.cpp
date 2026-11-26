@@ -7,9 +7,9 @@ namespace TestCppApi
     TEST(TestFileCpp, FileGettersAndSetters_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
-        File file(conn);
+        auto file = File(conn);
         ASSERT_FALSE(file.IsOpened());
         ASSERT_EQ(0u, file.GetOffset());
 
@@ -17,11 +17,11 @@ namespace TestCppApi
         ASSERT_EQ(String(OCI_TEXT("TEST_DIR")), file.GetDirectory());
         ASSERT_EQ(String(OCI_TEXT("test.txt")), file.GetName());
 
-        File file2(conn, OCI_TEXT("TEST_DIR"), OCI_TEXT("test.txt"));
+        auto file2 = File(conn, OCI_TEXT("TEST_DIR"), OCI_TEXT("test.txt"));
         ASSERT_TRUE(file == file2);
         ASSERT_FALSE(file != file2);
 
-        File file3 = file2.Clone();
+        auto file3 = file2.Clone();
         ASSERT_TRUE(file3 == file2);
         ASSERT_EQ(String(OCI_TEXT("test.txt")), file3.GetName());
     }

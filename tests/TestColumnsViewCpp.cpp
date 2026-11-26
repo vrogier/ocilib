@@ -19,8 +19,8 @@ namespace TestCppApi
     TEST(TestColumnsView, SizeOnColumnsView_ReturnsColumnCount)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
 
         ASSERT_EQ(4u, rs.Columns().Size());
@@ -29,8 +29,8 @@ namespace TestCppApi
     TEST(TestColumnsView, SubscriptByIndex_IsZeroBased)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
@@ -45,8 +45,8 @@ namespace TestCppApi
     TEST(TestColumnsView, SubscriptByName_ReturnsColumn)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
@@ -57,8 +57,8 @@ namespace TestCppApi
     TEST(TestColumnsView, AtWithOutOfBoundsIndex_Throws)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
@@ -69,8 +69,8 @@ namespace TestCppApi
     TEST(TestColumnsView, ContainsWithExistingAndMissingNames_ReturnsExpected)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
@@ -82,8 +82,8 @@ namespace TestCppApi
     TEST(TestColumnsView, IndexOfWithKnownAndUnknownNames_ReturnsExpectedIndexes)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
@@ -96,8 +96,8 @@ namespace TestCppApi
     TEST(TestColumnsView, IterateAllColumns_VisitsEveryColumn)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
@@ -116,8 +116,8 @@ namespace TestCppApi
     TEST(TestColumnsView, IteratorArithmetic_BehavesAsRandomAccess)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = GetColsResultset(st);
         auto cols = rs.Columns();
 
@@ -155,8 +155,8 @@ namespace TestCppApi
     TEST(TestResultsetRows, IterateAllRows_VisitsEveryRow)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = st.ExecuteAndGetResultset(
             OCI_TEXT("select rownum from (select 1 from dual connect by level <= 5)"));
 
@@ -172,8 +172,8 @@ namespace TestCppApi
     TEST(TestResultsetRows, SizeAfterFetching_TracksFetchedRows)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = st.ExecuteAndGetResultset(
             OCI_TEXT("select rownum from (select 1 from dual connect by level <= 3)"));
         auto rows = rs.Rows();
@@ -188,8 +188,8 @@ namespace TestCppApi
     TEST(TestResultsetRows, SubscriptOnScrollableResultset_ReturnsRow)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         st.SetFetchMode(Statement::FetchScrollable);
         auto rs = st.ExecuteAndGetResultset(
             OCI_TEXT("select rownum from (select 1 from dual connect by level <= 5)"));
@@ -203,8 +203,8 @@ namespace TestCppApi
     TEST(TestResultsetRows, SubscriptOnForwardOnlyResultset_Throws)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = st.ExecuteAndGetResultset(
             OCI_TEXT("select rownum from (select 1 from dual connect by level <= 3)"));
 
@@ -214,8 +214,8 @@ namespace TestCppApi
     TEST(TestResultsetRows, EndIterator_ActsAsSentinel)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = st.ExecuteAndGetResultset(OCI_TEXT("select rownum from dual where 1 = 0"));
 
         ASSERT_TRUE(rs.Rows().begin() == rs.Rows().end());
@@ -228,8 +228,8 @@ namespace TestCppApi
     TEST(TestTypeInfoColumns, IterateTableColumns_VisitsEveryColumn)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        TypeInfo ti(con, OCI_TEXT("DUAL"), TypeInfo::Table);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto ti = TypeInfo(con, OCI_TEXT("DUAL"), TypeInfo::Table);
         auto cols = ti.Columns();
 
         ASSERT_EQ(1u, cols.Size());
@@ -249,8 +249,8 @@ namespace TestCppApi
     TEST(TestTypeInfoColumns, IndexOfWithUnknownName_ReturnsMinusOne)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        TypeInfo ti(con, OCI_TEXT("DUAL"), TypeInfo::Table);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto ti = TypeInfo(con, OCI_TEXT("DUAL"), TypeInfo::Table);
         auto cols = ti.Columns();
 
         ASSERT_EQ(-1, cols.IndexOf(OCI_TEXT("NOSUCHCOL")));
@@ -264,8 +264,8 @@ namespace TestCppApi
     TEST(TestZeroBased, CollectionSubscriptAtZero_ReturnsFirstElement)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
-        Statement st(con);
+        auto con = Connection(env, DBS, USR, PWD);
+        auto st = Statement(con);
         auto rs = st.ExecuteAndGetResultset(
             OCI_TEXT("select sys.odcivarchar2list('a','b','c') from dual"));
         rs.Next();
@@ -280,13 +280,13 @@ namespace TestCppApi
     TEST(TestZeroBased, JsonNodeSubscriptAtZero_ReturnsFirstItem)
     {
         auto& env = GetEnvironmentCpp();
-        Connection con(env, DBS, USR, PWD);
+        auto con = Connection(env, DBS, USR, PWD);
 
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
-        Json doc(con);
+        auto doc = Json(con);
         doc.LoadText(OCI_TEXT("[10, 20, 30]"));
-        JsonNode root = doc.GetRoot();
+        auto root = doc.GetRoot();
 
         /* 0-based: node[0] is the first item */
         ASSERT_EQ(10, root[0].GetNumeric<int>());

@@ -7,7 +7,7 @@ namespace TestCppApi
     TEST(TestLobCpp, BlobWriteThenReadThenGetters_RoundTripsData)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
         Blob lob(conn);
         ASSERT_TRUE(lob.GetType() == LobBinary);
@@ -52,7 +52,7 @@ namespace TestCppApi
     TEST(TestLobCpp, ClobWriteThenReadThenGetters_RoundTripsData)
     {
         Environment& env = GetEnvironmentCpp();
-        Connection conn(env, DBS, USR, PWD);
+        auto conn = Connection(env, DBS, USR, PWD);
 
         Clob lob(conn);
         ASSERT_TRUE(lob.GetType() == LobCharacter);
@@ -68,7 +68,7 @@ namespace TestCppApi
         ASSERT_TRUE(lob.Seek(SeekMode(SeekSet), 0));
         ASSERT_EQ(0u, lob.GetOffset());
 
-        String read = lob.Read(static_cast<OCI_UInt32>(content.size()));
+        auto read = lob.Read(static_cast<OCI_UInt32>(content.size()));
         ASSERT_EQ(content, read);
 
         Clob lob2 = lob.Clone();
