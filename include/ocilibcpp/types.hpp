@@ -3166,6 +3166,7 @@ namespace ocilib
     friend class support::BindArray;
     friend class JsonNode;
     friend class Object;
+    friend class Timestamp;
     template<class>
     friend class Collection;
 
@@ -3209,7 +3210,6 @@ namespace ocilib
         *
         */
         Interval(const Environment& env, IntervalType type);
-        Interval(OCI_Environment* env, IntervalTypeValues type);
 
         /**
          * @brief
@@ -3586,6 +3586,8 @@ namespace ocilib
 
         void Allocate(OCI_Environment* env, IntervalTypeValues type, core::Handle* parent);
 
+        Interval(OCI_Environment* env, IntervalTypeValues type);
+      
         Interval(OCI_Interval* pInterval, core::Handle* parent = nullptr);
     };
 
@@ -3928,17 +3930,19 @@ namespace ocilib
 
         /**
         * @brief
-        * Substract the given two timestamp and store the result into the given Interval
+        * Substract the given two timestamps and return their difference as an interval
         *
         * @param lsh    - Timestamp value
         * @param rsh    - Timestamp to substract
-        * @param result - result difference
+        * @param type   - Type of the interval to return
         *
         * @note
-        * the Interval object type must match the type of range resulting from the timestamp difference
+        * The interval type is the caller's choice: Interval::DaySecond preserves full precision,
+        * Interval::YearMonth discards the days/time part. Oracle raises an error if the
+        * requested type cannot represent the difference.
         *
         */
-        static void Substract(const Timestamp& lsh, const Timestamp& rsh, Interval& result);
+        [[nodiscard]] static Interval Substract(const Timestamp& lsh, const Timestamp& rsh, Interval::IntervalType type);
 
         /**
         * @brief
@@ -5579,14 +5583,12 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current Json object into another one
+        * Clone the current Json object into a new one performing a deep copy
         *
-        * @param dest - Destination Json object
-        *
-        * @return TRUE on success, FALSE otherwise
+        * @return A copy of the current Json object, bound to the same connection
         *
         */
-        bool Clone(Json& dest) const;
+        [[nodiscard]] Json Clone() const;
 
         /**
         * @brief
@@ -5841,7 +5843,7 @@ namespace ocilib
         * @return TRUE if the node is null, FALSE otherwise
         *
         */
-        [[nodiscard]] bool IsNull() const;
+        [[nodiscard]] bool IsNullValue() const;
 
         /**
         * @brief
@@ -6223,7 +6225,7 @@ namespace ocilib
         *
         * @return The parent node, or a null JsonNode if the node is the document root
         */
-        [[nodiscard]] JsonNode GetParent() const;
+        [[nodiscard]] JsonNode GetParentNode() const;
 
         /**
         * @brief
@@ -11573,7 +11575,7 @@ namespace ocilib
          * @param refresh - true to refresh each document in @a docs in place with
          *                  its server-assigned attributes (key, version, timestamps)
          */
-        void InsertMany(std::vector<SodaDocument>& docs, bool refresh = false);
+        void InsertMany(const std::vector<SodaDocument>& docs, bool refresh = false);
 
         /**
          * @brief
@@ -11705,7 +11707,7 @@ namespace ocilib
          * Return the past-the-end iterator
          *
          */
-        iterator end() { return iterator(); }
+        static iterator end() { return iterator(); }
     };
 
     /**
@@ -11781,7 +11783,7 @@ namespace ocilib
          * Return the past-the-end iterator
          *
          */
-        iterator end() { return iterator(); }
+        static iterator end() { return iterator(); }
     };
 
     /**
@@ -11807,7 +11809,7 @@ namespace ocilib
          * @param env - Environment instance
          *
          */
-        explicit ShardingKey(Environment& env);
+        explicit ShardingKey(const Environment& env);
 
         /**
          * @brief

@@ -38,7 +38,7 @@ namespace ocilib
         return JsonType(static_cast<JsonType::Type>(core::Check(OCI_JsonNodeGetType(*this))));
     }
 
-    inline bool JsonNode::IsNull() const
+    inline bool JsonNode::IsNullValue() const
     {
         return core::Check(OCI_JsonNodeIsNull(*this));
     }
@@ -250,7 +250,7 @@ namespace ocilib
         core::Check(OCI_JsonNodeClear(*this));
     }
 
-    inline JsonNode JsonNode::GetParent() const
+    inline JsonNode JsonNode::GetParentNode() const
     {
         return JsonNode(core::Check(OCI_JsonNodeGetParent(*this)), GetHandle());
     }

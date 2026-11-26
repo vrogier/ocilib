@@ -34,6 +34,11 @@ namespace ocilib
         Allocate(env.GetHandle(), static_cast<IntervalTypeValues>(type), env.GetEnvironmentHandle());
     }
 
+    inline Interval::Interval(OCI_Environment* env, IntervalTypeValues type)
+    {
+        Allocate(env, type, nullptr);
+    }
+
     inline Interval::Interval(const Interval& other)
     {
         *this = other;

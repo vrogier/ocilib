@@ -25,7 +25,7 @@
 namespace ocilib
 {
 
-    inline ShardingKey::ShardingKey(Environment& env)
+    inline ShardingKey::ShardingKey(const Environment& env)
     {
         AcquireAllocated
         (

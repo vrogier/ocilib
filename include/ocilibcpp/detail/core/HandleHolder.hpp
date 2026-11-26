@@ -100,7 +100,7 @@ namespace ocilib
         }
 
         template<class T>
-        void HandleHolder<T>::Acquire(HandleHolder<T>& other)
+        void HandleHolder<T>::Acquire(const HandleHolder<T>& other)
         {
             if (&other != this)
             {

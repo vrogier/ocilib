@@ -28,7 +28,7 @@ namespace TestCppApi
         json.LoadText(OCI_TEXT("null"));
         JsonNode oldRoot = json.GetRoot();
         ASSERT_EQ(Json::NodeNull, oldRoot.GetType());
-        ASSERT_TRUE(oldRoot.IsNull());
+        ASSERT_TRUE(oldRoot.IsNullValue());
 
         JsonNode root = json.CreateObject();
         JsonNode name = json.CreateString(OCI_TEXT("test"));
@@ -165,9 +165,9 @@ namespace TestCppApi
     static void CppNodeNull(Environment&, Json& json, JsonNode& root)
     {
         JsonNode n = json.CreateNull();
-        ASSERT_TRUE(n.IsNull());
+        ASSERT_TRUE(n.IsNullValue());
         n.SetNull();
-        EXPECT_TRUE(n.IsNull());
+        EXPECT_TRUE(n.IsNullValue());
         root.SetField(OCI_TEXT("nil"), n);
     }
     static void CppNodeBinary(Environment&, Json& json, JsonNode& root)

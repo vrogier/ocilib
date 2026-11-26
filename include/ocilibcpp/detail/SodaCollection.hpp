@@ -139,7 +139,7 @@ namespace ocilib
         return (core::Check(OCI_SodaCollectionRemoveOneByKey(*this, key.c_str())) == TRUE);
     }
 
-    inline void SodaCollection::InsertMany(std::vector<SodaDocument>& docs, bool refresh)
+    inline void SodaCollection::InsertMany(const std::vector<SodaDocument>& docs, bool refresh)
     {
         std::vector<OCI_SodaDocument*> handles(docs.size());
 

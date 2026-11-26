@@ -250,7 +250,7 @@ namespace ocilib
          * Typed C API handle control block
          */
         template<class T>
-        class HandleControl : public HandleControlBase
+        class HandleControl final : public HandleControlBase
         {
         public:
 
@@ -283,7 +283,7 @@ namespace ocilib
             void Register(AnyPointer handle, std::shared_ptr<HandleControlBase> ctrl);
             void Remove(AnyPointer handle, const HandleControlBase* ctrl);
 
-            static std::shared_ptr<HandleStore> ResolveStore(Handle* parent, AnyPointer handle);
+            static std::shared_ptr<HandleStore> ResolveStore(const Handle* parent, AnyPointer handle);
 
         private:
 
@@ -337,7 +337,7 @@ namespace ocilib
             void AcquireAllocated(T handle, Handle* parent);
             void AcquireTransient(T handle, Handle* parent);
             void AcquireAllocatedWithNotification(T handle, Handle* parent, FreeNotifyFunc freeNotify);
-            void Acquire(HandleHolder& other);
+            void Acquire(const HandleHolder& other);
 
             void Acquire(T handle, bool allocated, Handle* parent, std::shared_ptr<HandleStore> store, FreeNotifyFunc freeNotify = nullptr,
                          AnyPointer extraInfo = nullptr);

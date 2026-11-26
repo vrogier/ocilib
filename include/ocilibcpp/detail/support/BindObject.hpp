@@ -34,7 +34,7 @@ namespace ocilib
         {
         }
 
-        inline String BindObject::GetName() const
+        inline const String& BindObject::GetName() const
         {
             return _name;
         }

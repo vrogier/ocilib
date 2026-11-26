@@ -193,6 +193,9 @@
 - `Environment::SessionXA` is removed.
 - All index parameters are now 0-based; `coll[i]`/`node[i]` and `Collection`/`JsonNode` iterators iterate positions `0..count-1` (`end()` is `count`); `GetColumnIndex`/`GetBindIndex`/`GetCurrentRow`/`Exception::GetRow` return `Int32` with **`-1`** as the miss/no-position sentinel.
 - Short aliases for the new fixed-width integer/float typedefs are exposed in `namespace ocilib`: `Int16`/`UInt16`, `Int32`/`UInt32`, `Int64`/`UInt64`, `Float`, `Double` and `Size`.
+- `JsonNode::IsNull()` renamed to `JsonNode::IsNullValue()` and `JsonNode::GetParent()` renamed to `JsonNode::GetParentNode()`: both names collided with inherited `core::HandleHolder` methods that have different semantics (empty handle vs SQL-null JSON value / handle parent vs JSON tree parent).
+- `Timestamp::Substract()` now returns the resulting `Interval` by value and takes the interval type as a parameter — `static Interval Substract(const Timestamp& lsh, const Timestamp& rsh, IntervalType type)` — instead of writing into a pre-allocated `Interval` output parameter.
+- Static-analysis cleanup pass (cppcheck) on the C++ API: added missing `override` specifiers on destructors, improved const-correctness of parameters and variables (`ShardingKey` constructor, `SodaCollection::InsertMany()`, `core::HandleHolder::Acquire()`), marked `core::HandleControl` as `final`, minor refactoring.
 
 ### Fixes (C API)
 

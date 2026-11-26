@@ -26,11 +26,9 @@
 namespace ocilib
 {
 
-    inline Environment::Environment(EnvironmentFlags mode, const String& libpath) : _charMaxSize(0), _initialized(false),
+    inline Environment::Environment(EnvironmentFlags mode, const String& libpath) : _mode(mode), _charMaxSize(0), _initialized(false),
         _store(std::make_shared<core::HandleStore>())
     {
-        _mode = mode;
-
         OCI_Environment* env = OCI_EnvironmentCreate(nullptr, libpath.c_str(), _mode.GetValues());
 
         if (env)
@@ -190,7 +188,7 @@ namespace ocilib
 
     namespace core
     {
-        inline std::shared_ptr<HandleStore> HandleStore::ResolveStore(Handle* parent, AnyPointer handle)
+        inline std::shared_ptr<HandleStore> HandleStore::ResolveStore(const Handle* parent, AnyPointer handle)
         {
             if (parent)
             {
@@ -199,7 +197,7 @@ namespace ocilib
 
             if (handle != nullptr)
             {
-                Environment* e = Environment::GetInstance(OCI_HandleGetEnvironment(handle));
+                const Environment* e = Environment::GetInstance(OCI_HandleGetEnvironment(handle));
 
                 if (e != nullptr)
                 {
@@ -309,7 +307,7 @@ namespace ocilib
             return std::function<Signature>();
         }
 
-        Callback<Signature>* cb = dynamic_cast<Callback<Signature>*>(it->second.get());
+        const Callback<Signature>* cb = dynamic_cast<Callback<Signature>*>(it->second.get());
         return cb ? cb->func : std::function<Signature>();
     }
 

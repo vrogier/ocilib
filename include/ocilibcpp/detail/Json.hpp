@@ -118,9 +118,15 @@ namespace ocilib
         return result;
     }
 
-    inline bool Json::Clone(Json& dest) const
+    inline Json Json::Clone() const
     {
-        return core::Check(OCI_JsonClone(*this, dest));
+        Json result;
+
+        result.AcquireAllocated(core::Check(OCI_JsonCreate(core::Check(OCI_JsonGetConnection(*this)))), GetParent());
+
+        core::Check(OCI_JsonClone(*this, result));
+
+        return result;
     }
 
     inline void Json::SetMutable(bool value)

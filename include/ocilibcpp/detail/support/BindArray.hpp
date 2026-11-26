@@ -164,7 +164,7 @@ namespace ocilib
 
             for (it = _vector.begin(), it_end = _vector.end(); it != it_end && index < _elemCount && index < currElemCount; ++it, ++index)
             {
-                Raw& value = *it;
+                const Raw& value = *it;
 
                 if (!value.empty())
                 {

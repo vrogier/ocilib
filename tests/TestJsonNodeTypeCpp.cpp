@@ -20,15 +20,15 @@ namespace TestCppApi
 
         JsonNode obj = json.CreateObject();
         ASSERT_EQ(Json::NodeObject, obj.GetType());
-        ASSERT_FALSE(obj.IsNull());
+        ASSERT_FALSE(obj.IsNullValue());
 
         JsonNode arr = json.CreateArray();
         ASSERT_EQ(Json::NodeArray, arr.GetType());
-        ASSERT_FALSE(arr.IsNull());
+        ASSERT_FALSE(arr.IsNullValue());
 
         JsonNode nul = json.CreateNull();
         ASSERT_EQ(Json::NodeNull, nul.GetType());
-        ASSERT_TRUE(nul.IsNull());
+        ASSERT_TRUE(nul.IsNullValue());
 
         JsonNode str = json.CreateString(OCI_TEXT("hello"));
         ASSERT_EQ(Json::NodeString, str.GetType());

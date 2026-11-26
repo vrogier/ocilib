@@ -50,7 +50,7 @@ namespace ocilib
 
             virtual ~BindObject() noexcept;
 
-            String GetName() const;
+            const String& GetName() const;
 
             Statement GetStatement() const;
 
@@ -75,7 +75,7 @@ namespace ocilib
         public:
 
             BindArray(const Statement& statement, const String& name, UInt32 mode);
-            virtual ~BindArray() noexcept;
+            ~BindArray() noexcept override;
 
             template<class T>
             void SetVector(std::vector<T>& vector, bool isPlSqlTable, UInt32 elemSize);
@@ -113,7 +113,7 @@ namespace ocilib
                 typedef typename BindResolver<ObjectType>::OutputType NativeType;
 
                 BindArrayObject(const Statement& statement, const String& name, ObjectVector& vector, bool isPlSqlTable, UInt32 mode, UInt32 elemSize);
-                virtual ~BindArrayObject() noexcept;
+                ~BindArrayObject() noexcept override;
                 void SetInData() override;
                 void SetOutData() override;
                 String GetName()const override;
@@ -162,7 +162,7 @@ namespace ocilib
             void SetOutData() override;
 
             BindObjectAdaptor(const Statement& statement, const String& name, UInt32 mode, ObjectType& object, UInt32 size);
-            virtual ~BindObjectAdaptor() noexcept;
+            ~BindObjectAdaptor() noexcept override;
 
         private:
 
@@ -191,7 +191,7 @@ namespace ocilib
             void SetOutData() override;
 
             BindTypeAdaptor(const Statement& statement, const String& name, UInt32 mode, ObjectType& object);
-            virtual ~BindTypeAdaptor() noexcept;
+            ~BindTypeAdaptor() noexcept override;
 
         private:
 

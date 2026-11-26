@@ -59,7 +59,8 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         Json src = MakeJson(con, OCI_TEXT("{\"clone\":true}"));
-        Json dest(con);
-        ASSERT_TRUE(src.Clone(dest));
+        const Json dest = src.Clone();
+        ASSERT_FALSE(dest.IsNull());
+        ASSERT_EQ(src.ToString(), dest.ToString());
     }
 }

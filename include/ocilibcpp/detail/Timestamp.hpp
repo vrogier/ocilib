@@ -300,9 +300,13 @@ namespace ocilib
         core::Check(OCI_TimestampGetTimeZoneOffset(*this, &hour, &min));
     }
 
-    inline void Timestamp::Substract(const Timestamp &lsh, const Timestamp &rsh, Interval& result)
+    inline Interval Timestamp::Substract(const Timestamp& lsh, const Timestamp& rsh, Interval::IntervalType type)
     {
+        Interval result(lsh.GetEnvironment(), static_cast<Interval::IntervalTypeValues>(type));
+
         core::Check(OCI_TimestampSubtract(lsh, rsh, result));
+
+        return result;
     }
 
     inline Timestamp Timestamp::SysTimestamp(const Environment& env, TimestampType type)

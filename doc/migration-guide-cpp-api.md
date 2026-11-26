@@ -43,6 +43,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 12 | New views `rs.Rows()`, `rs.Columns()`, `ti.Columns()` — `Row`-based access + column descriptors | None (additive) |
 | 13 | `OTEXT(x)` → `OCI_TEXT(x)`; underlying `otext` type → `OCI_Char` | Trivial (mechanical; old names still work via `compat.h`) |
 | 14 | C callback typedefs renamed (`POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`) | Trivial (mechanical; old names still work via `compat.h`) |
+| 15 | `Timestamp::Substract()` returns the `Interval` by value (interval type passed as argument) instead of filling a pre-allocated out-param | Trivial |
 
 **Overall estimate:** a typical app migrates in **under an hour**; the work is
 mechanical and compiler-driven. The real risk is **Step 4 (0-based indexes)** —
@@ -550,7 +551,38 @@ is no longer supported through OCILIB.
 
 ---
 
-## 12. Non-breaking details
+## 12. Step 11 — `Timestamp::Substract` returns the interval
+
+The static subtraction helper no longer writes into a caller-allocated `Interval`:
+it allocates the result internally and returns it by value. The interval type —
+which the out-param implicitly carried — is now an explicit parameter.
+
+### v4
+
+```cpp
+Interval diff(env, Interval::DaySecond);
+Timestamp::Substract(ts1, ts2, diff);
+```
+
+### v5
+
+```cpp
+Interval diff = Timestamp::Substract(ts1, ts2, Interval::DaySecond);
+```
+
+### Exact rule
+
+| v4 | v5 |
+|----|----|
+| `static void Substract(const Timestamp& lsh, const Timestamp& rsh, Interval& result)` | `static Interval Substract(const Timestamp& lsh, const Timestamp& rsh, IntervalType type)` |
+
+Pick `Interval::DaySecond` to keep full precision (days, hours, minutes, seconds);
+`Interval::YearMonth` discards the days/time part. Returning by value is cheap:
+`Interval` is a reference-counted handle wrapper.
+
+---
+
+## 13. Non-breaking details
 
 - **`ocilib::Exception`** still derives from `std::exception` and is thrown on C API
   failures — `try`/`catch` structure is unchanged, but the error accessors were
@@ -629,7 +661,7 @@ is no longer supported through OCILIB.
 
 ---
 
-## 13. Migration checklist (agent-friendly order)
+## 14. Migration checklist (agent-friendly order)
 
 ```
 1.  [ ] Create `ocilib::Environment env(flags)` at program start; store it
@@ -659,12 +691,13 @@ is no longer supported through OCILIB.
         Subscription::Register; convert Dequeue::Subscribe to the static batch form.
 11. [ ] Replace ocilib::Mutex/Thread/ThreadKey with <mutex>/<thread>/thread_local.
 12. [ ] Remove Environment::SessionXA / XA usage.
-13. [ ] Recompile with C++17+; fix remaining errors.
+13. [ ] Timestamp::Substract(lsh, rsh, result) → result = Timestamp::Substract(lsh, rsh, type).
+14. [ ] Recompile with C++17+; fix remaining errors.
 ```
 
 ---
 
-## 14. Worked example — before / after
+## 15. Worked example — before / after
 
 ```cpp
 /* --------------------------- v4 --------------------------- */

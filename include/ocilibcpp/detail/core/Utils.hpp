@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <algorithm>
+
 #include "ocilibcpp/core.hpp"
 
 namespace ocilib
@@ -96,10 +98,8 @@ namespace ocilib
                 {
                     std::string nlsLang = str;
 
-                    for (char &i :nlsLang)
-                    {
-                        i = static_cast<std::string::value_type>(toupper(i));
-                    }
+                    std::transform(nlsLang.begin(), nlsLang.end(), nlsLang.begin(),
+                                   [](char c) { return static_cast<std::string::value_type>(toupper(c)); });
 
                     if (String::npos != nlsLang.find("UTF8"))
                     {
