@@ -23,8 +23,7 @@ namespace TestCppApi
         {
             const char* ptr = value.data();
 
-            mbstate_t mbs;
-            mbrlen(nullptr, 0, &mbs);
+            mbstate_t mbs{};
 
 #if defined(_MSC_VER)
             __pragma(warning(disable : 4996))
@@ -41,9 +40,13 @@ namespace TestCppApi
                                 buffer[whatLenght] = 0;
         }
 
-        auto result = buffer;
+        String result;
 
-        delete[] buffer;
+        if (buffer)
+        {
+            result = buffer;
+            delete[] buffer;
+        }
 
         return result;
     }

@@ -27,12 +27,17 @@ namespace TestCApi
         auto rslt = OCI_StatementGetResultset(stmt);
         ASSERT_NE(nullptr, rslt);
 
-        OCI_Int32 index = 0;
+        /* Oracle does not guarantee the row order of a RETURNING resultset:
+           collect the values and compare them order-insensitively */
+
+        std::vector<OCI_Int32> codes;
         while (OCI_ResultsetFetchNext(rslt))
         {
-            index++;
-            ASSERT_EQ(index + 10, OCI_ResultsetGetInt32(rslt, 0));
+            codes.push_back(OCI_ResultsetGetInt32(rslt, 0));
         }
+
+        std::sort(codes.begin(), codes.end());
+        ASSERT_EQ((std::vector<OCI_Int32>{ 11, 12 }), codes);
 
         ASSERT_EQ(2, OCI_StatementGetAffectedRows(stmt));
 

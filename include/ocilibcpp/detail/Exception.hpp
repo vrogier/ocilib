@@ -123,8 +123,7 @@ namespace ocilib
         {
             const OCI_Char* ptr = value;
 
-            mbstate_t mbs;
-            mbrlen(nullptr, 0, &mbs);
+            mbstate_t mbs{};
 
     #if defined(_MSC_VER)
             __pragma(warning(disable : 4996))
@@ -172,8 +171,7 @@ namespace ocilib
 
         const char* ptr = str;
 
-        mbstate_t mbs;
-        mbrlen(nullptr, 0, &mbs);
+        mbstate_t mbs{};
 
 #if defined(_MSC_VER)
         __pragma(warning(disable : 4996))
