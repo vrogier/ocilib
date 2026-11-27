@@ -76,33 +76,40 @@ namespace TestCApi
 
     TEST(TestVector, CreateVector_ReturnsTypedVector)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
 
+    }
+
+    TEST(TestVector, CreateVectorWithoutConnection_ReturnsVector)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+        EXPECT_EQ(env, OCI_HandleGetEnvironment(vect));
+
+        ASSERT_TRUE(OCI_VectorFree(vect));
     }
 
     TEST(TestVector, ArrayCreate_ReturnsVectorArray)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vects = OCI_VectorArrayCreate(conn, ARRAY_SIZE);
+         const auto vects = OCI_VectorArrayCreate(env, ARRAY_SIZE);
         ASSERT_TRUE(nullptr != vects);
 
         for (OCI_Int32 i = 0; i < ARRAY_SIZE; i++)
@@ -110,21 +117,17 @@ namespace TestCApi
             ASSERT_TRUE(nullptr != vects[i]);
         }
         ASSERT_TRUE(OCI_VectorArrayFree(vects));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
 
     }
 
     TEST(TestVector, SetValueOnVector_StoresValues)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         char values1[4] = { 1, 3, 2, 4 };
@@ -151,21 +154,17 @@ namespace TestCApi
         }
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
 
     }
 
     TEST(TestVector, ToTextOnVector_RendersValues)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         char values[4] = { 1, 3, 2, 4 };
@@ -183,13 +182,12 @@ namespace TestCApi
         delete[] buffer;
     
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
 
     }
 
     TEST(TestVector, ToTextOnFloat64Vector_SizeQueryIsLargeEnough)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
         /* the size returned by a NULL buffer query must be large enough for
            OCIVectorToText to succeed, including for long FLOAT64 values */
 
@@ -197,10 +195,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_Double values1[8] = { -1.1, -2.2, -3.3, -4.4, -5.5, -6.6, -7.7, -8.8 };
@@ -218,7 +213,7 @@ namespace TestCApi
 
         if (text == ExpectedVectorText(env, text))
         {
-            const auto vect2 = OCI_VectorCreate(conn);
+            const auto vect2 = OCI_VectorCreate(env);
             ASSERT_NE(nullptr, vect2);
 
             ASSERT_TRUE(OCI_VectorFromText(vect2, text.c_str(), 0, OCI_VEC_FLOAT64, 8));
@@ -235,20 +230,16 @@ namespace TestCApi
         }
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
     TEST(TestVector, FromTextOnVector_ParsesValues)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         ASSERT_TRUE(OCI_VectorFromText(vect, OCI_TEXT("[1.1,2.2,3.3,4.4]"), 0,  OCI_VEC_FLOAT32,  4));
@@ -271,7 +262,6 @@ namespace TestCApi
 
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
 
     }
 
@@ -287,7 +277,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        auto vect = OCI_VectorCreate(conn);
+        auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         char values1[4] = { 1, 3, 2, 4 };
@@ -454,41 +444,60 @@ namespace TestCApi
 
     TEST(TestVector, Create_PreClient23_4_Fails)
     {
-        /* vectors are a 23ai feature */
+        /* vector descriptors require a 23.4+ Oracle client */
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_12_1);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
 
-        ASSERT_EQ(nullptr, OCI_VectorCreate(conn));
+        ASSERT_EQ(nullptr, OCI_VectorCreate(env));
 
         const auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
         EXPECT_EQ(OCI_ERR_NOT_AVAILABLE, OCI_ErrorGetCode(err));
 
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
         ASSERT_TRUE(OCI_EnvironmentFree(env));
     }
 
-    /* same contract through the real server-version path — runs only on
-       servers older than 23.4 */
-
-    TEST(TestVector, Create_RealServer_NotAvailable)
+    TEST(TestVector, Create_PreServer23_4_SucceedsLocally)
     {
-        SKIP_IF_FEATURE_SUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "requires Oracle client 23.4+");
+        SKIP_UNLESS(GetTestCaps().server_ver < OCI_23_4, "requires a pre-23.4 server");
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        ASSERT_TRUE(OCI_VectorFree(vect));
+    }
+
+    TEST(TestVector, BindVector_PreServer23_4_Fails)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "requires Oracle client 23.4+");
+        SKIP_UNLESS(GetTestCaps().server_ver < OCI_23_4, "requires a pre-23.4 server");
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
         const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
         ASSERT_NE(nullptr, conn);
 
-        ASSERT_EQ(nullptr, OCI_VectorCreate(conn));
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        const auto stmt = OCI_StatementCreate(conn);
+        ASSERT_NE(nullptr, stmt);
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin null; end;")));
+
+        EXPECT_EQ(nullptr, OCI_StatementBindVector(stmt, OCI_TEXT(":v"), vect, OCI_BDM_IN));
 
         const auto err = OCI_GetLastError();
-        ASSERT_NE(nullptr, err);
+        EXPECT_NE(nullptr, err);
         EXPECT_EQ(OCI_ERR_NOT_AVAILABLE, OCI_ErrorGetCode(err));
 
+        ASSERT_TRUE(OCI_StatementFree(stmt));
+        ASSERT_TRUE(OCI_VectorFree(vect));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
@@ -502,15 +511,12 @@ namespace TestCApi
 
     TEST(TestVector, IsSparseOnDenseVector_ReturnsFalse)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         char values[4] = { 1, 3, 2, 4 };
@@ -520,26 +526,17 @@ namespace TestCApi
         EXPECT_FALSE(OCI_VectorIsSparse(vect));
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
     TEST(TestVector, SetSparseValuesThenIsSparse_ReturnsTrue)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
 
-        if (!IsSparseVectorSupported(env, conn))
-        {
-            ASSERT_TRUE(OCI_ConnectionFree(conn));
-            return; /* sparse vectors require Oracle 23.7+ */
-        }
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_UInt32 indices[2] = { 2, 4 };
@@ -557,26 +554,17 @@ namespace TestCApi
         EXPECT_EQ(static_cast<OCI_UInt32>(OCI_VEC_FLOAT32), format);
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
     TEST(TestVector, GetSparseValuesOnSparseVector_ReturnsNonZeroEntries)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
 
-        if (!IsSparseVectorSupported(env, conn))
-        {
-            ASSERT_TRUE(OCI_ConnectionFree(conn));
-            return; /* sparse vectors require Oracle 23.7+ */
-        }
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_UInt32 indices_in[2] = { 2, 4 };
@@ -597,26 +585,17 @@ namespace TestCApi
         EXPECT_FLOAT_EQ(2.5f, values_out[1]);
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
     TEST(TestVector, GetSparseValuesWithInsufficientCapacity_Fails)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
 
-        if (!IsSparseVectorSupported(env, conn))
-        {
-            ASSERT_TRUE(OCI_ConnectionFree(conn));
-            return; /* sparse vectors require Oracle 23.7+ */
-        }
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_UInt32 indices_in[2] = { 2, 4 };
@@ -631,26 +610,17 @@ namespace TestCApi
         EXPECT_FALSE(OCI_VectorGetSparseValues(vect, indices_out, values_out, &count));
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
     TEST(TestVector, SetSparseValuesWithFloat16Format_Fails)
     {
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
 
-        if (!IsSparseVectorSupported(env, conn))
-        {
-            ASSERT_TRUE(OCI_ConnectionFree(conn));
-            return; /* sparse vectors require Oracle 23.7+ */
-        }
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_UInt32 indices[1] = { 1 };
@@ -661,7 +631,6 @@ namespace TestCApi
         EXPECT_FALSE(OCI_VectorSetSparseValues(vect, OCI_VEC_FLOAT16, 1, 1, indices, values));
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
     TEST(TestVector, DescribeSparseVectorColumn_ReportsSparseFlag)
@@ -717,7 +686,7 @@ namespace TestCApi
 
         ExecDML(OCI_TEXT("CREATE TABLE TestBindSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
 
-        auto vect = OCI_VectorCreate(conn);
+        auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_UInt32 indices[2] = { 2, 5 };
@@ -771,7 +740,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("CREATE TABLE TestAssignSparseVector (value VECTOR(8, FLOAT32, SPARSE))"));
         ExecDML(OCI_TEXT("INSERT INTO TestAssignSparseVector values('[8,[2,5],[1.5,2.5]]')"));
 
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         /* OCI_ARG_VECTOR fetch goes through OcilibVectorAssign */
@@ -792,17 +761,14 @@ namespace TestCApi
     {
         /* sparse vectors are a 23.7 feature */
 
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
 
         /* emulate 23.4: vector works, sparse (23.7) does not — safe because the
            gate above ensures the real client is 23.4+ */
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_23_4);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_UInt32 indices[1] = { 1 };
@@ -813,9 +779,9 @@ namespace TestCApi
         const auto err = OCI_GetLastError();
         EXPECT_NE(nullptr, err);
         EXPECT_EQ(OCI_ERR_NOT_AVAILABLE, OCI_ErrorGetCode(err));
+        EXPECT_EQ(nullptr, OCI_ErrorGetConnection(err));
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
         ASSERT_TRUE(OCI_EnvironmentFree(env));
     }
 
@@ -823,17 +789,14 @@ namespace TestCApi
     {
         /* sparse vectors are a 23.7 feature */
 
-        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
 
         /* emulate 23.4: vector works, sparse (23.7) does not — safe because the
            gate above ensures the real client is 23.4+ */
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_23_4);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
-        ASSERT_NE(nullptr, conn);
-
-        const auto vect = OCI_VectorCreate(conn);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         OCI_UInt32 indices[1] = { 0 };
@@ -847,7 +810,6 @@ namespace TestCApi
         EXPECT_EQ(OCI_ERR_NOT_AVAILABLE, OCI_ErrorGetCode(err));
 
         ASSERT_TRUE(OCI_VectorFree(vect));
-        ASSERT_TRUE(OCI_ConnectionFree(conn));
         ASSERT_TRUE(OCI_EnvironmentFree(env));
     }
 

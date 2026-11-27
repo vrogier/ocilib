@@ -71,20 +71,28 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Vector vect(con);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        Vector vect(env);
 
         
+    }
+
+    TEST(TestVectorCpp, CreateVectorWithoutConnection_ReturnsVector)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        Environment& env = GetEnvironmentCpp();
+        Vector vect(env);
     }
 
     TEST(TestVectorCpp, SetValuesFromArray_StoresValues)
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Vector vect(con);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        Vector vect(env);
 
         std::array<char, 4> values1 = { 1, 3, 2, 4 };
         std::array<char, 4> values2 = { 0, 0, 0, 0 };
@@ -112,9 +120,9 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Vector vect(con);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        Vector vect(env);
 
         static std::vector<char> values1 = { 1, 3, 2, 4 };
 
@@ -136,9 +144,9 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Vector vect(con);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        Vector vect(env);
 
         static std::vector<char> values1 = { 1, 3, 2, 4 };
     
@@ -153,9 +161,9 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Vector vect(con);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        Vector vect(env);
 
         vect.FromString(OCI_TEXT("[1.1,2.2,3.3,4.4]"), Vector::Float32, 4);
 
@@ -178,7 +186,7 @@ namespace TestCppApi
 
         auto con = Connection(env, DBS, USR, PWD);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Vector vect(con);
+        Vector vect(env);
 
         static std::vector<char> values1 = { 1, 3, 2, 4 };
         vect.Set(values1);
@@ -303,9 +311,9 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-        Vector vect(con);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+
+        Vector vect(env);
 
         static std::vector<char> values = { 1, 3, 2, 4 };
         vect.Set(values);
@@ -317,15 +325,9 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
 
-        if (!IsSparseVectorSupported(env, con))
-        {
-            return; /* sparse vectors require Oracle 23.7+ */
-        }
-
-        Vector vect(con);
+        Vector vect(env);
 
         static std::vector<OCI_UInt32> indices = { 2, 4 };
         static std::vector<OCI_Float>  values  = { 1.5f, 2.5f };
@@ -341,15 +343,9 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
-        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
 
-        if (!IsSparseVectorSupported(env, con))
-        {
-            return; /* sparse vectors require Oracle 23.7+ */
-        }
-
-        Vector vect(con);
+        Vector vect(env);
 
         static std::vector<OCI_UInt32> indices_in = { 2, 4 };
         static std::vector<OCI_Float>  values_in  = { 1.5f, 2.5f };
@@ -395,26 +391,17 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("DROP TABLE TestDescribeSparseVector"));
     }
 
-    /* VECTOR requires client and server >= 23.4 — verify the exception
-       contract on a real unsupported environment */
+    /* VECTOR database usage requires client and server >= 23.4, but local
+       descriptor creation only depends on the client */
 
-    TEST(TestVectorCpp, Create_NotAvailable)
+    TEST(TestVectorCpp, Create_PreServer23_4_DoesNotThrow)
     {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "requires Oracle client 23.4+");
+        SKIP_UNLESS(GetTestCaps().server_ver < OCI_23_4, "requires a pre-23.4 server");
+
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
 
-        SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_VECTOR);
-
-        try
-        {
-            Vector vect(con);
-            FAIL() << "expected ocilib::Exception";
-        }
-        catch (const Exception& ex)
-        {
-            EXPECT_EQ(Exception::OcilibError, ex.GetCategory());
-            EXPECT_EQ(static_cast<UInt32>(OCI_ERR_NOT_AVAILABLE), ex.GetCode());
-        }
+        EXPECT_NO_THROW(Vector vect(env));
     }
 
 }

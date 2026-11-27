@@ -4745,10 +4745,10 @@ OCI_UInt32 OCI_API OCI_XmlTypeGetContentSize
 
 OCI_Vector * OCI_API OCI_VectorCreate
 (
-    OCI_Connection *con
+    OCI_Environment *env
 )
 {
-    CALL_IMPL(OcilibVectorCreate, con);
+    CALL_IMPL(OcilibVectorCreate, env);
 }
 
 OCI_Boolean OCI_API OCI_VectorFree
@@ -4761,11 +4761,11 @@ OCI_Boolean OCI_API OCI_VectorFree
 
 OCI_Vector** OCI_API OCI_VectorArrayCreate
 (
-    OCI_Connection* con,
-    OCI_UInt32      nbelem
+    OCI_Environment* env,
+    OCI_UInt32       nbelem
 )
 {
-    CALL_IMPL(OcilibVectorCreateArray, con, nbelem);
+    CALL_IMPL(OcilibVectorCreateArray, env, nbelem);
 }
 
 OCI_Boolean OCI_API OCI_VectorArrayFree

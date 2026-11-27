@@ -630,7 +630,6 @@ struct OCI_XmlType
 struct OCI_Vector
 {
     OCI_DATATYPE(OCI_VC_HANDLE);
-    OCI_Connection *con;        /* pointer to connection object */
 };
 
 /*

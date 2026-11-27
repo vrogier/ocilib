@@ -18,7 +18,7 @@ The release touches the C API, the C++ API, the internal handle/symbol architect
 
 ## 2. Major highlights
 
-- **`OCI_Environment` becomes a public, first-class handle.** `OCI_Initialize()` / `OCI_Cleanup()` are replaced by `OCI_EnvironmentCreate()` / `OCI_EnvironmentFree()`. Most top-level constructors now take an explicit `OCI_Environment*` parameter.
+- **`OCI_Environment` becomes a public, first-class handle.** `OCI_Initialize()` / `OCI_Cleanup()` are replaced by `OCI_EnvironmentCreate()` / `OCI_EnvironmentFree()`. Most top-level constructors now take an explicit `OCI_Environment*` parameter, including the client-side vector factories `OCI_VectorCreate()` / `OCI_VectorArrayCreate()` and the C++ `Vector` constructor.
 - **Public API naming overhaul.** The entire C API is normalized on the `OCI_<Type><Action>` handle model — `OCI_<Type>Create`/`OCI_<Type>Free` factories, `Get`/`Set` accessors, expanded type names. ~460 functions, 11 handle typedefs and 12 integer-type constants were renamed (`OCI_Execute` → `OCI_StatementExecutePrepared`, `OCI_Coll` → `OCI_Collection`, `OCI_NUM_INT` → `OCI_NUM_INT32`, …). `include/ocilibc/compat.h` maps every old name to the new one so v4 code still compiles; `OCI_NO_COMPAT` disables the aliases. No binary compatibility — recompilation required.
 - **C11 for the C layer and C++17 for the C++ layer.** The C implementation now uses ISO C11 `<threads.h>` for internal synchronization. The C++ header-only API now requires C++17 and uses `std::shared_ptr`, `std::mutex`, `std::unordered_map`, and `std::function` internally.
 - **Per-environment OCI symbol table.** All OCI function pointers are loaded into an `OCI_Symbols` table attached to each `OCI_Environment`, so every OCI call is dispatched through `env->api-><func>`.
@@ -200,7 +200,8 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
    - Replace `OCI_Initialize(...)` / `OCI_Cleanup()` with `OCI_EnvironmentCreate(...)` / `OCI_EnvironmentFree(env)`.
 
 3. **Environment parameter**
-   - Pass `OCI_Environment*` to constructors such as `OCI_ConnectionCreate`, `OCI_PoolCreate`, `OCI_DateCreate`, `OCI_NumberCreate`, `OCI_TimestampCreate`, etc.
+   - Pass `OCI_Environment*` to constructors such as `OCI_ConnectionCreate`, `OCI_PoolCreate`, `OCI_DateCreate`, `OCI_NumberCreate`, `OCI_TimestampCreate`, `OCI_VectorCreate`, etc.
+   - Vectors are now environment-owned client-side descriptors: local creation/manipulation requires only the Oracle client version, while binding, registering, and fetching still require server support for `VECTOR` (and for sparse vectors where applicable).
 
 4. **Threading / mutex / TLS**
    - Replace `OCI_Mutex*`, `OCI_Thread*`, and `OCI_ThreadKey*` usage with C11 `<threads.h>`, C++ `<thread>`/`<mutex>`, or platform APIs.

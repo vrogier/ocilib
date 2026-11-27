@@ -359,7 +359,7 @@ static OCI_Boolean OcilibBindAllocateInternalData
             }
             case OCI_CDT_VECTOR:
             {
-                OCI_Vector* vect = OcilibVectorCreate(bnd->stmt->con);
+                OCI_Vector* vect = OcilibVectorCreate(bnd->stmt->con->env);
 
                 CHECK_NULL(vect);
 

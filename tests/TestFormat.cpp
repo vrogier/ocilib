@@ -406,7 +406,7 @@ namespace TestCApi
         }
 #endif
 
-        const auto vect = OCI_VectorCreate(con);
+        const auto vect = OCI_VectorCreate(GetEnvironment(nullptr));
         ASSERT_NE(nullptr, vect);
 
         char values[4] = { 1, 2, 3, 4 };

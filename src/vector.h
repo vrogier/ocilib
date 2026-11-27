@@ -25,8 +25,8 @@
 
 OCI_SYM_LOCAL OCI_Vector * OcilibVectorInitialize
 (
-    OCI_Connection *con,
-    OCI_Vector     *vect,
+    OCI_Environment *env,
+    OCI_Vector      *vect,
 #if OCI_VERSION_COMPILE >= OCI_23_4
     OCIVector     *handle
 #else
@@ -36,7 +36,7 @@ OCI_SYM_LOCAL OCI_Vector * OcilibVectorInitialize
 
 OCI_SYM_LOCAL OCI_Vector * OcilibVectorCreate
 (
-    OCI_Connection *con
+    OCI_Environment *env
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorFree
@@ -96,8 +96,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorSetSparseValues
 
 OCI_SYM_LOCAL OCI_Vector ** OcilibVectorCreateArray
 (
-    OCI_Connection *con,
-    OCI_UInt32      nbelem
+    OCI_Environment *env,
+    OCI_UInt32       nbelem
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorFreeArray

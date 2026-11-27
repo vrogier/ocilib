@@ -179,7 +179,7 @@ pool.Open(env, db, user, pwd, poolType, flags, min, max, incr);
 
 `Pool::GetConnection(tag)` keeps its signature — the pool carries the environment.
 
-### Value types: `Number`, `Date`, `Interval`, `Timestamp`
+### Value types: `Number`, `Date`, `Interval`, `Timestamp`, `Vector`
 
 Every constructor/allocator that previously defaulted to the global environment now
 takes `const Environment&`:
@@ -200,7 +200,14 @@ Interval i(type, data);           →    Interval i(env, type, data);
 Timestamp t(Timestamp::WithTimeZone);→ Timestamp t(env, Timestamp::WithTimeZone);
 Timestamp t(type, data);          →    Timestamp t(env, type, data);
 Timestamp::SysTimestamp(type);    →    Timestamp::SysTimestamp(env, type);
+Vector v(con);                    →    Vector v(env);
 ```
+
+Vectors are client-side descriptor objects. Construction and local manipulation depend
+only on the Oracle client version (23.4+; 23.7+ for sparse-vector conversion). Using a
+vector in SQL still requires a connection to a server supporting the `VECTOR` type.
+Consequently, `Exception::GetConnection()` is empty for errors raised directly by local
+vector operations; SQL errors still surface through their statement/connection context.
 
 > **Note:** there is no public `Allocate()` escape hatch anymore — the internal
 > `Allocate(OCI_Environment*, core::Handle*)` is private. Always construct value
@@ -226,7 +233,6 @@ Dequeue dq(typeInfo, queueName);
 DirectPath dp(typeInfo, nbCols, nbRows, partition);
 TypeInfo ti(con, name, type);
 Transaction tr(con, timeout, flags); // via Connection::StartTransaction(...)
-Vector v(con);
 ```
 
 > **Why:** in v5, every `OCI_*` handle embeds its owning `OCI_Environment*`
@@ -674,8 +680,8 @@ which genuinely return independent copies.
   is invisible to pure C++ consumers (the C++ API uses its own `std::function`-based
   handler types internally) unless you reference the C typedefs directly; the old
   names are aliased in `compat.h`.
-- **Sparse vector additions** (pure additions, require Oracle 23ai RU 23.7
-  client *and* server):
+- **Sparse vector additions** (sparse SQL usage requires Oracle 23ai RU 23.7
+  client *and* server; local sparse descriptor conversion requires a 23.7+ client):
 
   ```cpp
   bool sparse = v.IsSparse();

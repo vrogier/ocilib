@@ -17,7 +17,7 @@
 - `OCI_Environment` is now a public, first-class handle
   - Added `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`, replacing `OCI_Initialize()` and `OCI_Cleanup()`
   - Added `OCI_HandleGetEnvironment()` to retrieve the owning environment from any OCILIB handle
-  - Top-level object constructors now take an `OCI_Environment*` first argument: `OCI_ConnectionCreate()`, `OCI_PoolCreate()`, `OCI_DateCreate()`, `OCI_NumberCreate()`, `OCI_TimestampCreate()`, `OCI_IntervalCreate()`, `OCI_HashTableCreate()`, etc.
+  - Top-level object constructors now take an `OCI_Environment*` first argument: `OCI_ConnectionCreate()`, `OCI_PoolCreate()`, `OCI_DateCreate()`, `OCI_NumberCreate()`, `OCI_TimestampCreate()`, `OCI_IntervalCreate()`, `OCI_VectorCreate()`, `OCI_HashTableCreate()`, etc.
   - Runtime OCI symbols are now loaded per environment, so multiple environments can use different Oracle client libraries in runtime-import builds
 
 - Oracle JSON type support (requires Oracle 21c client and database)
@@ -74,7 +74,9 @@
 - `OCI_SubscriptionCreate()` gains an `OCI_SubscriptionMode mode` parameter (`OCI_SRM_DEFAULT` / `OCI_SRM_SECURE_NOTIFICATION`) letting the client initiate the notification listener connection on Oracle client 12c+ (#383)
 
 - Oracle VECTOR additions
-  - Sparse vector storage support (requires Oracle 23ai RU 23.7 client and database)
+  - `OCI_VectorCreate()` / `OCI_VectorArrayCreate()` now take an `OCI_Environment*` instead of an `OCI_Connection*`; local vector creation and manipulation are client-side operations, while SQL usage still requires server support
+  - Errors raised directly by vector descriptor operations no longer expose a connection through `OCI_ErrorGetConnection()` because vectors are environment-scoped
+  - Sparse vector storage support (sparse SQL usage requires Oracle 23ai RU 23.7 client and database; local sparse descriptor conversion requires a 23.7+ client)
     - Added `OCI_VectorIsSparse()` — reports whether a vector uses sparse storage
     - Added `OCI_VectorSetSparseValues()` / `OCI_VectorGetSparseValues()` — build/read sparse vectors as 1-based dimension indices plus non-zero values (`count` is buffer capacity in / actual non-zero count out)
     - Added `OCI_ColumnIsVectorSparse()` — reports whether a VECTOR column is declared with SPARSE storage
@@ -138,7 +140,7 @@
   - `Collection<T>::KeyExists()`, `Get(key)`, `Set(key, value)`, `DeleteKey(key)`, `IsElementNull(key)`, `SetElementNull(key)`
   - `Collection<T>::GetFirstKey()`, `GetLastKey()`, `GetNextKey(key)`, `GetPrevKey(key)`
 
-- Sparse vector additions (see C API — requires Oracle 23ai RU 23.7 client and database)
+- Sparse vector additions (see C API — sparse SQL usage requires Oracle 23ai RU 23.7 client and database; local sparse descriptor conversion requires a 23.7+ client)
   - `Vector::IsSparse()` — reports whether a vector uses sparse storage
   - `Vector::SetSparse<T>(indices, values, dimensions)` / `Vector::GetSparse<T>(indices, values)` — sparse vector content as `std::vector<UInt32>` 1-based indices plus `std::vector<T>` non-zero values
   - `Column::IsVectorSparse()` — reports a VECTOR column declared with SPARSE storage
@@ -159,7 +161,7 @@
 - `OCI_Initialize()` and `OCI_Cleanup()` have been removed; use `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`.
 - The following constructors and functions now take an explicit `OCI_Environment*` first argument:
   - `OCI_ConnectionCreate()`, `OCI_PoolCreate()`, `OCI_PoolGetConnection()`, `OCI_PoolFree()`
-  - `OCI_DateCreate()` / `OCI_DateArrayCreate()`, `OCI_NumberCreate()` / `OCI_NumberArrayCreate()`, `OCI_TimestampCreate()` / `OCI_TimestampArrayCreate()`, `OCI_IntervalCreate()` / `OCI_IntervalArrayCreate()`
+  - `OCI_DateCreate()` / `OCI_DateArrayCreate()`, `OCI_NumberCreate()` / `OCI_NumberArrayCreate()`, `OCI_TimestampCreate()` / `OCI_TimestampArrayCreate()`, `OCI_IntervalCreate()` / `OCI_IntervalArrayCreate()`, `OCI_VectorCreate()` / `OCI_VectorArrayCreate()`
   - `OCI_HashTableCreate()`
   - `OCI_DatabaseStartup()`, `OCI_DatabaseShutdown()`, `OCI_EnvironmentSetUserPassword()`
   - `OCI_EnvironmentGetOCICompileVersion()`, `OCI_EnvironmentGetOCIRuntimeVersion()`, `OCI_EnvironmentGetImportMode()`, `OCI_EnvironmentGetCharset()`, `OCI_EnvironmentGetStats()`, `OCI_EnvironmentGetLocaleString()`, `OCI_EnvironmentSetFormat()`, `OCI_EnvironmentGetFormat()`, `OCI_EnvironmentEnableWarnings()`, `OCI_EnvironmentSetErrorHandler()`, `OCI_EnvironmentSetHAHandler()`
@@ -187,7 +189,7 @@
 - C++17 is now required.
 - `Environment::Initialize()`, `Environment::Cleanup()`, and `Environment::Initialized()` are removed; construct an `Environment` object.
 - `Environment` static accessors are now instance methods.
-- Constructors for `Connection`, `Pool`, `Number`, `Date`, `Interval`, and `Timestamp` now take a `const Environment&` first argument.
+- Constructors for `Connection`, `Pool`, `Number`, `Date`, `Interval`, `Timestamp`, and `Vector` now take a `const Environment&` first argument.
 - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` have been removed.
 - `ocilib::Exception` follows the new error model: `GetType()` returns `Exception::Error`/`Exception::Warning`, `GetCategory()` returns `Exception::OracleError`/`OcilibError`/`JsonError`, and `GetCode()` returns the unified category-specific code; `GetOracleErrorCode()` and `GetInternalErrorCode()` are removed.
 - `Environment::GetAllocatedBytes()` has been removed; use `GetStats(OCI_UST_BYTES)`.

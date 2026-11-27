@@ -512,6 +512,14 @@ ocilib_exit_label:                  \
         }                                                                          \
         while (0)
 
+#define CHECK_VECTOR_ENV_ENABLED() \
+                                   \
+        CHECK_ENV_FEATURE(OCI_FEATURE_VECTOR, OCI_23_4)
+
+#define CHECK_SPARSE_VECTOR_ENV_ENABLED() \
+                                          \
+        CHECK_ENV_FEATURE(OCI_FEATURE_SPARSE_VECTOR, OCI_23_7)
+
 #define CHECK_VECTOR_ENABLED(con) \
                                   \
         CHECK_FEATURE(con, OCI_FEATURE_VECTOR, OCI_23_4)

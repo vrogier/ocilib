@@ -33,22 +33,25 @@ mirrors that pair — format + dimension count + values — and validates them f
 you at `SetValues` time: the format selects which C array type the buffer is
 interpreted as, and the dimension count must match the column's declaration.
 
-On the OCILIB side, `OCI_Vector` is a connection-scoped handle (created from
-`cn`, unlike `Date`/`Interval` which live on the environment). `GetInfo` is your
-inspection call — read format + dims *before* choosing a `GetValues` buffer
-type, especially on `VECTOR(*)` columns where rows can differ. The C++
-`Vector::Set<T>`/`Get<T>` templates collapse the format argument into the C++
-type, which removes the classic "wrong format tag" mistake.
+On the OCILIB side, `OCI_Vector` is an environment-owned client-side descriptor,
+like `Date`/`Interval`: create it from `env`, with no connection required.
+Creating and manipulating the descriptor only needs a recent enough Oracle
+client; the server enters the picture when the vector is bound, registered, or
+fetched through SQL. `GetInfo` is your inspection call — read format + dims
+*before* choosing a `GetValues` buffer type, especially on `VECTOR(*)` columns
+where rows can differ. The C++ `Vector::Set<T>`/`Get<T>` templates collapse the
+format argument into the C++ type, which removes the classic "wrong format tag"
+mistake.
 
 ## The Vector object
 
 Oracle 23ai's `VECTOR` type stores embeddings for similarity search.
 
-A `Vector` carries a typed numeric array plus a **format** (element type) and **dimension count** — created on the connection, filled from a C array or text, bound like any other datatype:
+A `Vector` carries a typed numeric array plus a **format** (element type) and **dimension count** — created on the environment, filled from a C array or text, bound like any other datatype:
 
 | C function | C++ method | Purpose |
 |------------|------------|---------|
-| `OCI_VectorCreate` | `Vector` ctor (`con`) | lifecycle |
+| `OCI_VectorCreate` | `Vector` ctor (`env`) | lifecycle |
 | `OCI_VectorFree` | — (RAII) | release |
 | `OCI_VectorArrayCreate` / `OCI_VectorArrayFree` | — | bulk arrays |
 | `OCI_VectorSetValues` | `Set<T>` | typed array → vector |
@@ -74,7 +77,7 @@ Formats select the element type:
 ```c
 OCI_Float emb[3] = {0.12f, -0.44f, 0.87f};
 
-OCI_Vector *v = OCI_VectorCreate(cn);
+OCI_Vector *v = OCI_VectorCreate(env);
 OCI_VectorSetValues(v, OCI_VEC_FLOAT32, 3, emb);
 
 /* or from text: */
@@ -84,7 +87,7 @@ OCI_VectorFromText(v, OCI_TEXT("[0.1, 0.2, 0.3]"), 15, OCI_VEC_FLOAT32, 3);
 ```cpp
 std::vector<Float> emb{0.12f, -0.44f, 0.87f};
 
-Vector v(con);
+Vector v(env);
 v.Set<Float>(emb);                                /* std::vector<T> → vector  */
 
 /* or from text: */
@@ -93,7 +96,8 @@ v.FromString("[0.1, 0.2, 0.3]", Vector::Float32, 3);
 :::
 
 !!! oracle "Version gate"
-    `VECTOR` needs Oracle **23ai** client **and** server — check both
+    Local vector descriptors need an Oracle **23.4+ client**. SQL use of the
+    `VECTOR` type needs a **23ai client and server** — check both
     (`OCI_EnvironmentGetOCIRuntimeVersion`, `OCI_ConnectionGetServerVersionString` — see [library introspection](library-info.html)).
 
 ## Round-trip
@@ -141,7 +145,7 @@ by distance:
 
 :::sample
 ```c
-OCI_Vector *q = OCI_VectorCreate(cn);
+OCI_Vector *q = OCI_VectorCreate(env);
 OCI_VectorSetValues(q, OCI_VEC_FLOAT32, 384, query_embedding);
 
 OCI_StatementPrepare(st, OCI_TEXT(
@@ -161,7 +165,7 @@ while (OCI_ResultsetFetchNext(rs))
 ```
 
 ```cpp
-Vector q(con);
+Vector q(env);
 q.Set<Float>(query_embedding);
 
 st.Prepare(
@@ -256,14 +260,14 @@ OCI_Char buf[4096];
 OCI_UInt32 n = sizeof(buf) / sizeof(OCI_Char);
 OCI_VectorToText(v, &n, buf);            /* "[0.12,-0.44,0.87]"       */
 
-OCI_Vector *v2 = OCI_VectorCreate(cn);
+OCI_Vector *v2 = OCI_VectorCreate(env);
 OCI_VectorFromText(v2, buf, n, OCI_VEC_FLOAT32, 3);
 ```
 
 ```cpp
 String s = v.ToString();                 /* "[0.12,-0.44,0.87]"       */
 
-Vector v2(con);
+Vector v2(env);
 v2.FromString(s, Vector::Float32, 3);
 ```
 :::
@@ -293,7 +297,7 @@ dimension count and the non-zero list in one shot:
 OCI_UInt32 idx[2] = { 2, 4 };            /* 1-based positions */
 OCI_Float  val[2] = { 1.5f, 2.5f };
 
-OCI_Vector *v = OCI_VectorCreate(cn);
+OCI_Vector *v = OCI_VectorCreate(env);
 OCI_VectorSetSparseValues(v, OCI_VEC_FLOAT32, 5, 2, idx, val);
 
 /* read back: count goes in as buffer capacity, out as actual count */
@@ -311,7 +315,7 @@ if (OCI_VectorIsSparse(v)) { /* stored sparsely */ }
 std::vector<UInt32> idx{ 2, 4 };          /* 1-based positions */
 std::vector<Float>  val{ 1.5f, 2.5f };
 
-Vector v(con);
+Vector v(env);
 v.SetSparse<Float>(idx, val, 5);
 
 std::vector<UInt32> idx_out;
@@ -327,15 +331,17 @@ A described `VECTOR(…, SPARSE)` column surfaces the declaration too:
 full SQL type name reports `VECTOR(8, FLOAT32, SPARSE)`.
 
 !!! oracle "Version gate"
-    Sparse vectors need Oracle **23ai RU 23.7** client **and** server.
-    On older versions the sparse calls fail like any unsupported feature —
-    gate on `OCI_ConnectionGetVersion` / `GetOCIRuntimeVersion` first.
+    Sparse descriptor conversion needs an Oracle **23.7+ client**; sparse SQL
+    columns and bind/fetch round-trips need Oracle **23ai RU 23.7** client
+    **and** server. On older versions the sparse calls fail like any unsupported
+    feature — gate on `GetOCIRuntimeVersion` for local manipulation and
+    `OCI_ConnectionGetVersion` for database usage.
 
 ## Putting it together — the typical sequence
 
 A vector round-trip has four stages, and each has its own pitfall to avoid:
 
-1. **Build the vector**: `Create` on the connection, then `SetValues` with the
+1. **Build the vector**: `Create` on the environment, then `SetValues` with the
    format tag that matches your C array (`OCI_VEC_FLOAT32` for `OCI_Float[]`) — or
    `FromText` for `'[0.1, 0.2, …]'` strings.
 2. **Bind for insert** — the dimension count must match the column declaration;
@@ -348,8 +354,8 @@ A vector round-trip has four stages, and each has its own pitfall to avoid:
 !!! tip "Hints"
     Under-sizing the `GetValues` buffer is the classic crash — read `dims`
     from `GetInfo`, don't guess; on `VECTOR(*)` columns the format can differ row
-    to row, so switch on `GetInfo` rather than assuming; and the whole feature is
-    23ai-only — check `ServerVersion` before shipping it.
+    to row, so switch on `GetInfo` rather than assuming; local manipulation is
+    client-gated, but SQL use is 23ai-only — check `ServerVersion` before shipping it.
 
 ## Try it yourself
 

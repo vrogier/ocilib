@@ -525,6 +525,7 @@ namespace ocilib
     friend class Timestamp;
     friend class Number;
     friend class Interval;
+    friend class Vector;
     friend class Agent;
     friend class Transaction;
     friend class Exception;
@@ -5198,13 +5199,13 @@ namespace ocilib
         * @brief
         * Parametrized constructor
         *
-        * @param connection - Parent connection
+        * @param env - Parent environment
         *
         * @note
-        * - The Vector object must not be accessed anymore once the parent connection object gets out of scope
+        * - The Vector object must not be accessed anymore once the parent environment object gets out of scope
         *
         */
-        Vector(const Connection& connection);
+        Vector(const Environment& env);
 
         /**
          * @brief

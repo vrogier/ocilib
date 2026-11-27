@@ -50,7 +50,7 @@ static OCI_UInt32 VectorSparseFormatValues[] =
    writes as many bytes as there are characters, so its output is truncated */
 
 #define VECTOR_TEXT_USES_ENV_CHARSET(v) \
-        (IS_WIDE_ENV() && (v)->con->env->version_runtime >= OCI_23_7)
+        (IS_WIDE_ENV() && (v)->env->version_runtime >= OCI_23_7)
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibVectorGetFormatSize
@@ -86,8 +86,8 @@ static ub4 OcilibVectorGetFormatSize
 
 OCI_Vector * OcilibVectorInitialize
 (
-    OCI_Connection *con,
-    OCI_Vector     *vect,
+    OCI_Environment *env,
+    OCI_Vector      *vect,
 #if OCI_VERSION_COMPILE >= OCI_23_4
     OCIVector      *handle
 #else
@@ -98,15 +98,14 @@ OCI_Vector * OcilibVectorInitialize
     ENTER_FUNC
     (
         /* returns */ OCI_Vector*, NULL,
-        /* context */ OCI_IPC_CONNECTION, con
+        /* context */ OCI_IPC_ENVIRONMENT, env
     );
 
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
+    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
     ALLOC_HANDLE(OCI_IPC_VECTOR, vect);
-    vect->con    = con;
     vect->handle = handle;
 
     /* allocate buffer if needed */
@@ -119,8 +118,8 @@ OCI_Vector * OcilibVectorInitialize
             (
                 OcilibMemoryAllocDescriptor
                 (
-                    vect->con->env,
-                    (dvoid *)vect->con->env->handle,
+                    vect->env,
+                    (dvoid *)vect->env->handle,
                     (dvoid **)(void *)&vect->handle,
                     (ub4)OCI_DTYPE_VECTOR
                 )
@@ -136,7 +135,7 @@ OCI_Vector * OcilibVectorInitialize
 
 #else
 
-    OCI_NOT_USED(con);
+    OCI_NOT_USED(env);
     OCI_NOT_USED(handle);
 
     CHECK(FALSE);
@@ -161,21 +160,21 @@ OCI_Vector * OcilibVectorInitialize
 
 OCI_Vector * OcilibVectorCreate
 (
-    OCI_Connection *con
+    OCI_Environment *env
 )
 {
     ENTER_FUNC
     (
         /* returns */ OCI_Vector*, NULL,
-        /* context */ OCI_IPC_CONNECTION, con
+        /* context */ OCI_IPC_ENVIRONMENT, env
     );
 
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_VECTOR_ENABLED(con);
+    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
-    SET_RETVAL(OcilibVectorInitialize(con, NULL, NULL));
+    SET_RETVAL(OcilibVectorInitialize(env, NULL, NULL));
 
 #endif
 
@@ -198,7 +197,7 @@ OCI_Boolean OcilibVectorFree
     );
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -208,7 +207,7 @@ OCI_Boolean OcilibVectorFree
     {
         OcilibMemoryFreeDescriptor
         (
-            vect->con->env,
+            vect->env,
             (dvoid*)vect->handle,
             OCI_DTYPE_VECTOR
         );
@@ -234,24 +233,24 @@ OCI_Boolean OcilibVectorFree
 
 OCI_Vector ** OcilibVectorCreateArray
 (
-    OCI_Connection *con,
-    OCI_UInt32      nbelem
+    OCI_Environment *env,
+    OCI_UInt32       nbelem
 )
 {
     ENTER_FUNC
     (
         /* returns */ OCI_Vector**, NULL,
-        /* context */ (con ? OCI_IPC_CONNECTION : OCI_IPC_VOID), (con ? (void*)con : (void*)NULL)
+        /* context */ OCI_IPC_ENVIRONMENT, env
     );
 
     OCI_Array *arr = NULL;
 
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
-    CHECK_VECTOR_ENABLED(con);
+    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
-    arr = OcilibArrayCreate(con->env,con, nbelem, OCI_CDT_VECTOR, 0,
+    arr = OcilibArrayCreate(env, NULL, nbelem, OCI_CDT_VECTOR, 0,
                             sizeof(OCIVector *), sizeof(OCI_Vector),
                             0, NULL);
 
@@ -286,7 +285,7 @@ OCI_Boolean OcilibVectorFreeArray
 
     CHECK_PTR(OCI_IPC_ARRAY, vects);
 
-    SET_RETVAL(OcilibArrayFreeFromHandles(((OCI_Vector *) vects[0])->con->env, (void **) vects));
+    SET_RETVAL(OcilibArrayFreeFromHandles(((OCI_Vector *) vects[0])->env, (void **) vects));
 
     EXIT_FUNC();
 }
@@ -309,7 +308,7 @@ OCI_Boolean OcilibVectorGetInfo
     );
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -320,14 +319,14 @@ OCI_Boolean OcilibVectorGetInfo
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_DIMENSION,
         vect->handle, &oci_dimensions, NULL,
-        vect->con->err
+        vect->env->err
     );
 
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_DATA_FORMAT,
         vect->handle, &oci_format, NULL,
-        vect->con->err
+        vect->env->err
     );
 
     *dimensions = (OCI_UInt32) oci_dimensions;
@@ -365,7 +364,7 @@ OCI_Boolean OcilibVectorGetValues
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VOID, values);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -379,10 +378,10 @@ OCI_Boolean OcilibVectorGetValues
 
     CHECK_OCI
     (
-        vect->con->err,
+        vect->env->err,
         OCIVectorToArray,
         vect->handle,
-        vect->con->err,
+        vect->env->err,
         oci_format,
         &oci_dimensions,
         values,
@@ -422,7 +421,7 @@ OCI_Boolean OcilibVectorSetValues
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VOID, values);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -430,10 +429,10 @@ OCI_Boolean OcilibVectorSetValues
 
     CHECK_OCI
     (
-        vect->con->err,
+        vect->env->err,
         OCIVectorFromArray,
         vect->handle,
-        vect->con->err,
+        vect->env->err,
         (ub1) format,
         (ub4) dimensions,
         values,
@@ -473,7 +472,7 @@ OCI_Boolean OcilibVectorGetProperties
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VOID, properties);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -483,7 +482,7 @@ OCI_Boolean OcilibVectorGetProperties
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_PROPERTY,
         vect->handle, &oci_properties, NULL,
-        vect->con->err
+        vect->env->err
     );
 
     *properties = (OCI_UInt32) oci_properties;
@@ -517,7 +516,7 @@ OCI_Boolean OcilibVectorIsSparse
     );
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -558,7 +557,7 @@ OCI_Boolean OcilibVectorGetSparseValues
     CHECK_PTR(OCI_IPC_VOID, indices);
     CHECK_PTR(OCI_IPC_VOID, values);
     CHECK_PTR(OCI_IPC_VOID, count);
-    CHECK_SPARSE_VECTOR_ENABLED(vect->con);
+    CHECK_SPARSE_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_7
 
@@ -571,10 +570,10 @@ OCI_Boolean OcilibVectorGetSparseValues
 
     CHECK_OCI
     (
-        vect->con->err,
+        vect->env->err,
         OCIVectorToSparseArray,
         vect->handle,
-        vect->con->err,
+        vect->env->err,
         (ub1) format,
         &vdim,
         &actual,
@@ -623,7 +622,7 @@ OCI_Boolean OcilibVectorSetSparseValues
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VOID, indices);
     CHECK_PTR(OCI_IPC_VOID, values);
-    CHECK_SPARSE_VECTOR_ENABLED(vect->con);
+    CHECK_SPARSE_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_7
 
@@ -631,10 +630,10 @@ OCI_Boolean OcilibVectorSetSparseValues
 
     CHECK_OCI
     (
-        vect->con->err,
+        vect->env->err,
         OCIVectorFromSparseArray,
         vect->handle,
-        vect->con->err,
+        vect->env->err,
         (ub1) format,
         (ub4) dimensions,
         (ub4) count,
@@ -683,7 +682,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VOID, str);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
     ub4 str_size = (ub4) (size == 0 ? ostrlen(str)  : size);
 
@@ -700,7 +699,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
     }
     else if (IS_WIDE_ENV())
     {
-        mbcs_str = OcilibMemoryAlloc(vect->con->env,OCI_IPC_STRING, (OCI_Size)str_size+1, (OCI_Size)1, TRUE);
+        mbcs_str = OcilibMemoryAlloc(vect->env,OCI_IPC_STRING, (OCI_Size)str_size+1, (OCI_Size)1, TRUE);
         CHECK_NULL(mbcs_str);
 
         OcilibStringNativeToMbcs(str, mbcs_str, (OCI_Size) str_size);
@@ -710,10 +709,10 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
 
     CHECK_OCI
     (
-        vect->con->err,
+        vect->env->err,
         OCIVectorFromText,
         vect->handle,
-        vect->con->err,
+        vect->env->err,
         (ub1) format,
         (ub4) dimensions,
         oci_str,
@@ -738,7 +737,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
     (
         if (NULL != mbcs_str)
         {
-            OcilibMemoryFree(vect->con->env, mbcs_str);
+            OcilibMemoryFree(vect->env, mbcs_str);
         }
     );
 }
@@ -765,7 +764,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VOID, size);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
     ub4 mbcs_size = (ub4) *size;
 
@@ -779,7 +778,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
         (
             OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_MAX_STRING_SIZE,
             vect->handle, &max_size, NULL,
-            vect->con->err
+            vect->env->err
         );
 
         mbcs_size = (ub4) max_size;
@@ -796,10 +795,10 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
 
             CHECK_OCI
             (
-                vect->con->err,
+                vect->env->err,
                 OCIVectorToText,
                 vect->handle,
-                vect->con->err,
+                vect->env->err,
                 (OraText*)str,
                 &mbcs_size,
                 OCI_DEFAULT
@@ -813,7 +812,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
         {
             if (IS_WIDE_ENV())
             {
-                mbcs_str = OcilibMemoryAlloc(vect->con->env,OCI_IPC_STRING, (OCI_Size)mbcs_size+1, (OCI_Size)1, TRUE);
+                mbcs_str = OcilibMemoryAlloc(vect->env,OCI_IPC_STRING, (OCI_Size)mbcs_size+1, (OCI_Size)1, TRUE);
                 CHECK_NULL(mbcs_str);
             }
             else
@@ -823,10 +822,10 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
 
             CHECK_OCI
             (
-                vect->con->err,
+                vect->env->err,
                 OCIVectorToText,
                 vect->handle,
-                vect->con->err,
+                vect->env->err,
                 (OraText*)mbcs_str,
                 &mbcs_size,
                 OCI_DEFAULT
@@ -860,7 +859,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
     (
         if (IS_WIDE_ENV())
         {
-            OcilibMemoryFree(vect->con->env, mbcs_str);
+            OcilibMemoryFree(vect->env, mbcs_str);
         }
     );
 }
@@ -887,7 +886,7 @@ OCI_Boolean OcilibVectorAssign
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VECTOR, vect_src);
-    CHECK_VECTOR_ENABLED(vect->con);
+    CHECK_VECTOR_ENV_ENABLED();
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -908,27 +907,27 @@ OCI_Boolean OcilibVectorAssign
            conversion functions are available; otherwise fall back to
            the text round-trip which also keeps the sparse form        */
 
-        if (NULL != vect->con->env->api->OCIVectorToSparseArray &&
-            NULL != vect->con->env->api->OCIVectorFromSparseArray)
+        if (NULL != vect->env->api->OCIVectorToSparseArray &&
+            NULL != vect->env->api->OCIVectorFromSparseArray)
         {
             ub4 elem_size = OcilibVectorGetFormatSize(format);
             ub4 vdim      = (ub4) dimensions;
             ub4 actual    = (ub4) dimensions;
 
-            indarr = (ub4*) OcilibMemoryAlloc(vect->con->env, OCI_IPC_BUFF_ARRAY,
+            indarr = (ub4*) OcilibMemoryAlloc(vect->env, OCI_IPC_BUFF_ARRAY,
                                               (OCI_Size) sizeof(ub4), (OCI_Size) dimensions, TRUE);
             CHECK_NULL(indarr);
 
-            buffer = OcilibMemoryAlloc(vect->con->env, OCI_IPC_BUFF_ARRAY,
+            buffer = OcilibMemoryAlloc(vect->env, OCI_IPC_BUFF_ARRAY,
                                        (OCI_Size) elem_size, (OCI_Size) dimensions, TRUE);
             CHECK_NULL(buffer);
 
             CHECK_OCI
             (
-                vect_src->con->err,
+                vect_src->env->err,
                 OCIVectorToSparseArray,
                 vect_src->handle,
-                vect_src->con->err,
+                vect_src->env->err,
                 (ub1) format,
                 &vdim,
                 &actual,
@@ -939,10 +938,10 @@ OCI_Boolean OcilibVectorAssign
 
             CHECK_OCI
             (
-                vect->con->err,
+                vect->env->err,
                 OCIVectorFromSparseArray,
                 vect->handle,
-                vect->con->err,
+                vect->env->err,
                 (ub1) format,
                 (ub4) dimensions,
                 actual,
@@ -960,7 +959,7 @@ OCI_Boolean OcilibVectorAssign
 
         ub4 elem_size = OcilibVectorGetFormatSize(format);
 
-        buffer = OcilibMemoryAlloc(vect->con->env, OCI_IPC_BUFF_ARRAY,
+        buffer = OcilibMemoryAlloc(vect->env, OCI_IPC_BUFF_ARRAY,
                                    (OCI_Size) elem_size, (OCI_Size) dimensions, TRUE);
         CHECK_NULL(buffer);
 
@@ -976,7 +975,7 @@ OCI_Boolean OcilibVectorAssign
 
         CHECK(OcilibVectorToString(vect_src, &size, NULL));
 
-        str = (OCI_Char *) OcilibMemoryAlloc(vect->con->env, OCI_IPC_STRING,
+        str = (OCI_Char *) OcilibMemoryAlloc(vect->env, OCI_IPC_STRING,
                                           sizeof(OCI_Char), (OCI_Size) size + 1, TRUE);
         CHECK_NULL(str);
 
@@ -998,17 +997,17 @@ OCI_Boolean OcilibVectorAssign
     (
         if (NULL != str)
         {
-            OcilibMemoryFree(vect->con->env, str);
+            OcilibMemoryFree(vect->env, str);
         }
 
         if (NULL != indarr)
         {
-            OcilibMemoryFree(vect->con->env, indarr);
+            OcilibMemoryFree(vect->env, indarr);
         }
 
         if (NULL != buffer)
         {
-            OcilibMemoryFree(vect->con->env, buffer);
+            OcilibMemoryFree(vect->env, buffer);
         }
     );
 }

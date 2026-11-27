@@ -14565,10 +14565,15 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_XmlTypeGetContentSize
  * @brief
  * Create a local Vector instance
  *
- * @param con - Connection handle
+ * @param env - Environment handle
  *
  * @warning
  * Support for SQL VECTOR type has been introduced in Oracle 23ai (Oracle 23.4)
+ *
+ * @note
+ * Vector instances are local client-side objects owned by the environment.
+ * Using them in SQL statements still requires a connection to a database
+ * server supporting the VECTOR type.
  *
  * @return
  * The Vector handle on success, or NULL on failure.
@@ -14579,7 +14584,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_XmlTypeGetContentSize
 
 OCI_SYM_PUBLIC OCI_Vector* OCI_API OCI_VectorCreate
 (
-    OCI_Connection* con
+    OCI_Environment* env
 );
 
 /**
@@ -14609,7 +14614,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorFree
  * @brief
  * Create an array of Vector objects
  *
- * @param con    - Connection handle
+ * @param env    - Environment handle
  * @param nbelem - Number of elements in the array
  *
  * @warning
@@ -14627,8 +14632,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorFree
 
 OCI_SYM_PUBLIC OCI_Vector** OCI_API OCI_VectorArrayCreate
 (
-    OCI_Connection* con,
-    OCI_UInt32      nbelem
+    OCI_Environment* env,
+    OCI_UInt32       nbelem
 );
 
 /**

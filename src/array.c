@@ -149,7 +149,7 @@ OCI_Boolean OcilibArrayInitialize
             }
             case OCI_CDT_VECTOR:
             {
-                ARRAY_INIT(OCI_Vector, OcilibVectorInitialize(arr->con,  (OCI_Vector *) data, handle));
+                ARRAY_INIT(OCI_Vector, OcilibVectorInitialize(arr->env,  (OCI_Vector *) data, handle));
                 break;
             }
             case OCI_CDT_JSON:

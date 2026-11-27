@@ -177,7 +177,15 @@ OCI_Timestamp**  OCI_TimestampArrayCreate(OCI_Environment *env, OCI_TimestampTyp
 OCI_Interval*    OCI_IntervalCreate(OCI_Environment *env, OCI_IntervalType type);
 OCI_Interval**   OCI_IntervalArrayCreate(OCI_Environment *env, OCI_IntervalType type,
                                          OCI_UInt32 nbelem);
+
+OCI_Vector*      OCI_VectorCreate(OCI_Environment *env);
+OCI_Vector**     OCI_VectorArrayCreate(OCI_Environment *env, OCI_UInt32 nbelem);
 ```
+
+Vectors are client-side descriptor objects like the other standalone datatypes. Creating
+and manipulating a vector requires only a sufficiently recent Oracle client (23.4+;
+23.7+ for sparse-vector conversion). A database server supporting `VECTOR` is still
+required when the vector is bound, registered, or fetched through SQL.
 
 **Hash tables, database control:**
 
@@ -205,7 +213,6 @@ OCI_LobCreate / OCI_LobArrayCreate        (OCI_Connection *con, OCI_LobType, ...
 OCI_FileCreate / OCI_FileArrayCreate      (OCI_Connection *con, OCI_FileType, ...);
 OCI_LongCreate                            (OCI_Statement *stmt, OCI_LongType);
 OCI_CollCreate                            (OCI_TypeInfo *typinf);
-OCI_VectorCreate / OCI_VectorArrayCreate  (OCI_Connection *con, ...);
 OCI_MsgCreate / OCI_EnqueueCreate / OCI_DequeueCreate  (OCI_TypeInfo *typinf);
 OCI_AgentCreate                           (OCI_Connection *con, const OCI_Char *name, const OCI_Char *address);
 OCI_DirPathCreate                         (OCI_TypeInfo *typinf, ...);
@@ -297,20 +304,24 @@ index-returning functions are 0-based**, and lookups that can miss return
    (connections, pools, statements, standalone datatypes) are released at environment
    free — v4 `OCI_Cleanup` did the same, but any code relying on object lifetimes
    *after* cleanup ordering should double-check.
-6. **`OCI_GetBindIndex` no longer reports registered binds.** In v4, names created
+6. **Vector errors are environment-scoped.** Because vectors no longer carry a
+   connection, `OCI_ErrorGetConnection()` returns `NULL` for errors raised directly
+   by vector descriptor operations. SQL errors still surface through the statement
+   or connection that caused them.
+7. **`OCI_GetBindIndex` no longer reports registered binds.** In v4, names created
    by `OCI_RegisterXxx()` leaked through the shared name map: the call returned a
    `rbinds[]` position that could not be fed back into `OCI_GetBind()` (which only
    indexes `ubinds[]`). In v5 it returns **`-1`** for register names — as was always
    intended; registers are out-params, not binds. Code relying on the leaked index
    should iterate register results via `OCI_Execute()` + `OCI_GetResultset()`/
    `OCI_RegisterGetXxx()` instead.
-7. **`OCI_IPC_*` values were renumbered** (and thread/mutex/thread-key IDs removed).
+8. **`OCI_IPC_*` values were renumbered** (and thread/mutex/thread-key IDs removed).
    Never hard-code the numeric values; use the macros.
-8. **`OCI_Environment` is public but opaque** — you never dereference it.
-9. **One environment per application** is the documented pattern, but multiple
+9. **`OCI_Environment` is public but opaque** — you never dereference it.
+10. **One environment per application** is the documented pattern, but multiple
    environments are supported (each loads its own OCI symbol table). Two environments
    can even load *different* OCI client libraries.
-10. **New opt-in logging.** Set environment variables before `OCI_EnvironmentCreate`:
+11. **New opt-in logging.** Set environment variables before `OCI_EnvironmentCreate`:
     - `OCILIB_LOG` — `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
     - `OCILIB_LOG_CATEGORIES` — `LIB`, `MEM`, `OCI`, `ALL` (default `ALL`)
     - `OCILIB_LOG_OUTPUT` — `STDERR` (default), `STDOUT`, or a file path
@@ -812,8 +823,9 @@ The OCI-client-side figure is no longer exposed.
   compiling as C11 or later — pre-C11 C callers keep explicit `OCI_ARG_*` tags,
   and the C++ API does not expose the variadic helpers.
 
-- **Sparse vector support** (pure additions, requires Oracle 23ai RU 23.7 client
-  *and* server — `FALSE`/error on older versions):
+- **Sparse vector support** (sparse SQL usage requires Oracle 23ai RU 23.7 client
+  *and* server; local sparse descriptor conversion requires a 23.7+ client —
+  `FALSE`/error on older versions):
 
   ```c
   OCI_Boolean OCI_VectorIsSparse(OCI_Vector *vect);

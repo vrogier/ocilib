@@ -39,12 +39,12 @@ namespace ocilib
 
     }
 
-    inline Vector::Vector(const Connection& connection)
+    inline Vector::Vector(const Environment& env)
     {
         AcquireAllocated
         (
-            core::Check(OCI_VectorCreate(connection)),
-            connection.GetHandle()
+            core::Check(OCI_VectorCreate(env.GetHandle())),
+            env.GetEnvironmentHandle()
         );
     }
 

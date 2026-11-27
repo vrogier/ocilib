@@ -587,7 +587,7 @@ OCI_Connection* OcilibErrorGetConnection
         case OCI_IPC_XMLTYPE:
             return ((OCI_XmlType*)err->source_ptr)->con;
         case OCI_IPC_VECTOR:
-            return ((OCI_Vector*)err->source_ptr)->con;
+            return NULL;
         case OCI_IPC_EVENT:
             return ((OCI_Event*)err->source_ptr)->sub->con;
         case OCI_IPC_SODA_DB:

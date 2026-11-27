@@ -2344,7 +2344,7 @@ OCI_Vector * OcilibResultsetGetVector
     (
         rs, index, OCI_Vector *, NULL, OCI_CDT_VECTOR,
 
-        OcilibVectorInitialize(rs->stmt->con, (OCI_Vector *) def->obj, OcilibDefineGetData(def))
+        OcilibVectorInitialize(rs->stmt->con->env, (OCI_Vector *) def->obj, OcilibDefineGetData(def))
 
     );
 }

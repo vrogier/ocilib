@@ -1111,7 +1111,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
 
-        const auto vect = OCI_VectorCreate(con);
+        const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
         ASSERT_TRUE(OCI_ConnectionImmediate(con,
@@ -1312,7 +1312,7 @@ namespace TestCApi
 
         PrepareArrayBind(OCI_TEXT("begin :v := :v; end;"));
 
-        const auto vects = OCI_VectorArrayCreate(con, 2);
+        const auto vects = OCI_VectorArrayCreate(GetEnvironment(nullptr), 2);
         ASSERT_NE(nullptr, vects);
         ASSERT_NE(nullptr, OCI_StatementBindVectorArray(stmt, OCI_TEXT(":v"), vects, 0, OCI_BDM_IN_OUT));
 
