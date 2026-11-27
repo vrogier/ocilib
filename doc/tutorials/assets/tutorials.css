@@ -38,7 +38,7 @@
   --tut-radius-sm: 6px;
   --tut-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .10);
   --tut-shadow-lg: 0 4px 12px rgba(16, 24, 40, .12);
-  --tut-topbar-h: 56px;
+  --tut-topbar-h: 80px;
   --tut-sidebar-w: 300px;
 
   --tut-font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -100,9 +100,10 @@ hr { border: 0; border-top: 1px solid var(--tut-border); margin: 2em 0; }
 }
 
 .brand {
-  font-weight: 700; font-size: 1.05rem; color: var(--tut-nav-accent);
-  display: flex; align-items: baseline; gap: .5rem;
+  font-weight: 700; font-size: 2.1rem; color: var(--tut-nav-accent);
+  display: flex; align-items: center; gap: .5rem;
 }
+.brand-icon { width: 56px; height: 56px; display: block; }
 .brand:hover { text-decoration: none; }
 .brand-ver { font-size: .78rem; font-weight: 500; color: var(--tut-text-2);
   background: var(--tut-surface-2); border-radius: 999px; padding: .1rem .55rem; }

@@ -65,6 +65,7 @@ SITE_DESC = ("Learn OCILIB, the open-source C and C++ driver for Oracle — "
 # Share image served from the git repo; switch branch to master once v5 lands there.
 SITE_IMAGE = ("https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/"
               "images/ocilib-logo-with-text-details.png")
+SITE_ICON_SOURCE = ROOT.parent.parent / "images" / "ocilib-logo-small.png"
 
 LANG_LABELS = {
     "c": "C", "cpp": "C++", "h": "C header", "sql": "SQL", "plsql": "PL/SQL",
@@ -296,6 +297,8 @@ TEMPLATE = """<!DOCTYPE html>
 <meta name="twitter:title" content="{title} — {site}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{image}">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
 <link rel="stylesheet" href="assets/tutorials.css">
 <link rel="stylesheet" href="assets/tutorials-dark.css">
 <link rel="stylesheet" href="assets/pygments.css">
@@ -305,7 +308,7 @@ TEMPLATE = """<!DOCTYPE html>
 <body>
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
-  <a class="brand" href="index.html">{site} <span class="brand-ver">{ver}</span></a>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">{site} <span class="brand-ver">{ver}</span></a>
   <div class="topbar-actions">
     <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
   </div>
@@ -343,6 +346,7 @@ def build():
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
     shutil.copytree(ASSETS_DIR, OUT_DIR / "assets")
+    shutil.copy2(SITE_ICON_SOURCE, OUT_DIR / "assets" / SITE_ICON_SOURCE.name)
 
     parts = parse_parts()
     pages = discover_pages()
