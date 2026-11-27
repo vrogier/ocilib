@@ -220,8 +220,43 @@ ocilib_exit_label:                  \
 #define OCILIB_LOG_API_EXIT_VOID() \
         OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE"))
 
-#define OCILIB_LOG_API_EXIT_FUNC() \
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE (ret=%p)"), (void *) (OCI_Size) (ocilib_call_retval))
+/* Type-aware rendering of a return value for trace logging, using C11 _Generic.
+   The controlling expression has the real static type of the value, so the
+   branch matching that type is selected at compile time. Every branch casts
+   through OCI_Size so that all branch expressions compile no matter what the
+   actual type of the value is (only the selected branch is ever evaluated).
+   Integer types print as decimal numbers, strings as quoted text, and all
+   unlisted types (pointers, enums) fall into the default branch, which renders
+   them as an address-sized value - equivalent to the former generic %p output.
+   Note: floating-point types cannot be listed here because casting a pointer
+   to double is illegal in C, which would break compilation of the branches in
+   functions returning pointers (all branch expressions must be valid for the
+   fixed type of the controlling expression). No OCILIB function returns a
+   floating-point type anyway. */
+
+#define LOG_RETVAL(buffer, count, value)                                                                                 \
+        _Generic((value),                                                                                                \
+                 short              : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
+                 unsigned short     : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
+                 int                : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
+                 unsigned int       : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
+                 long               : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
+                 unsigned long      : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
+                 long long          : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
+                 unsigned long long : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
+                 OCI_Char *         : OcilibLogFormatString  ((buffer), (count), (const OCI_Char *) (const void *) (OCI_Size) (value)), \
+                 const OCI_Char *   : OcilibLogFormatString  ((buffer), (count), (const OCI_Char *) (const void *) (OCI_Size) (value)), \
+                 default            : OcilibLogFormatPointer ((buffer), (count), (const void *) (OCI_Size) (value)))
+
+#define OCILIB_LOG_API_EXIT_FUNC()                                                            \
+        do                                                                                    \
+        {                                                                                     \
+            OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                               \
+            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE (ret=%s)"),            \
+                       LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE,                  \
+                                  ocilib_call_retval));                                       \
+        }                                                                                     \
+        while (0)
 
 #define FAILURE (ocilib_call_status == FALSE)
 
@@ -645,19 +680,21 @@ ocilib_exit_label:                  \
 
 #define IS_STRING_VALID(s) ((s) && ((s)[0]))
 
-#define OCI_CALL(ret, func, ...)                                                 \
-                                                                                 \
-        do                                                                       \
-        {                                                                        \
-            CHECK_NULL(ocilib_call_context.env);                                 \
-            CHECK_NULL(ocilib_call_context.env->api);                            \
-            OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,        \
-                                OCI_LOG_TRACE, #func, OCI_TEXT("ENTER"));           \
-            (ret) = ocilib_call_context.env->api->func(__VA_ARGS__);             \
-            OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,        \
-                                OCI_LOG_TRACE, #func,                            \
-                                OCI_TEXT("LEAVE (ret=%p)"), (void *)(size_t)(ret)); \
-        }                                                                        \
+#define OCI_CALL(ret, func, ...)                                                            \
+                                                                                            \
+        do                                                                                  \
+        {                                                                                   \
+            OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                             \
+            CHECK_NULL(ocilib_call_context.env);                                            \
+            CHECK_NULL(ocilib_call_context.env->api);                                       \
+            OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,                   \
+                                OCI_LOG_TRACE, #func, OCI_TEXT("ENTER"));                   \
+            (ret) = ocilib_call_context.env->api->func(__VA_ARGS__);                        \
+            OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,                   \
+                                OCI_LOG_TRACE, #func,                                       \
+                                OCI_TEXT("LEAVE (ret=%s)"),                                 \
+                                LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE, (ret))); \
+        }                                                                                   \
         while (0)
 
 #define OCI_ERROR_GET(errhp, code, buf, buflen)                                                                         \

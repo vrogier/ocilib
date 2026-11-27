@@ -518,3 +518,98 @@ void OcilibLogWrite
 
     OcilibLogUnlock();
 }
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibLogFormatSigned
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Char * OcilibLogFormatSigned
+(
+    OCI_Char *buffer,
+    OCI_Size  count,
+    long long value
+)
+{
+    if (buffer && count > 0)
+    {
+        OcilibLogSnprintf(buffer, count - 1, OCI_TEXT("%lld"), value);
+        buffer[count - 1] = 0;
+    }
+
+    return buffer;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibLogFormatUnsigned
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Char * OcilibLogFormatUnsigned
+(
+    OCI_Char         *buffer,
+    OCI_Size          count,
+    unsigned long long value
+)
+{
+    if (buffer && count > 0)
+    {
+        OcilibLogSnprintf(buffer, count - 1, OCI_TEXT("%llu"), value);
+        buffer[count - 1] = 0;
+    }
+
+    return buffer;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibLogFormatPointer
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Char * OcilibLogFormatPointer
+(
+    OCI_Char   *buffer,
+    OCI_Size    count,
+    const void *value
+)
+{
+    if (buffer && count > 0)
+    {
+        OcilibLogSnprintf(buffer, count - 1, OCI_TEXT("%p"), value);
+        buffer[count - 1] = 0;
+    }
+
+    return buffer;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibLogFormatString
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Char * OcilibLogFormatString
+(
+    OCI_Char       *buffer,
+    OCI_Size        count,
+    const OCI_Char *value
+)
+{
+    if (buffer && count > 0)
+    {
+        OCI_Size i = 0;
+
+        if (NULL == value)
+        {
+            value = OCI_TEXT("(null)");
+        }
+
+        buffer[i++] = OCI_TEXT('"');
+
+        while (i + 2 < count && value[i - 1])
+        {
+            buffer[i] = value[i - 1];
+            i++;
+        }
+
+        buffer[i++] = OCI_TEXT('"');
+        buffer[i]   = 0;
+    }
+
+    return buffer;
+}
