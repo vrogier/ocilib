@@ -35,7 +35,7 @@ OCI_Transaction *tx = OCI_TransactionCreate(
     cn,                 /* connection          */
     60,                 /* timeout (seconds)   */
     OCI_TRS_NEW,        /* mode                */
-    NULL);              /* reserved — pass NULL              */
+    NULL);              /* XID — NULL = local transaction    */
 ```
 
 ```cpp
@@ -50,7 +50,7 @@ ocilib::Transaction tx(con, 60, Transaction::New);
 | `OCI_TransactionPrepare` | `Prepare()` | 2-phase commit: prepare phase |
 | `OCI_TransactionForget` | `Forget()` | forget a prepared branch |
 | `OCI_TransactionResume` | `Resume()` | re-attach a suspended tx |
-| `OCI_TransactionGetMode` | `GetMode()` | current mode |
+| `OCI_TransactionGetMode` | `GetFlags()` | current mode flags |
 | `OCI_TransactionGetTimeout` | `GetTimeout()` | configured timeout |
 | `OCI_ConnectionSetTransaction` | `Connection::SetTransaction` | make it the connection's current tx |
 | `OCI_ConnectionGetTransaction` | `Connection::GetTransaction` | current tx |
@@ -76,7 +76,8 @@ OCI_TransactionStart(tx);
 
 OCI_StatementExecute(st, OCI_TEXT("update employees set sal = sal * 1.1 where deptno = 20"));
 
-OCI_TransactionStop(tx);      /* commit through the transaction */
+OCI_ConnectionCommit(cn);     /* commit the work explicitly — see warning */
+OCI_TransactionStop(tx);      /* end the transaction                */
 OCI_TransactionFree(tx);
 ```
 
@@ -87,9 +88,18 @@ tx.Start();
 
 st.Execute("update employees set sal = sal * 1.1 where deptno = 20");
 
-tx.Stop();                    /* commit through the transaction */
+con.Commit();                 // commit the work explicitly — see warning
+tx.Stop();                    // end the transaction
 ```
 :::
+
+!!! warning "`Stop()` is not "commit""
+    For a **local** transaction (XID `NULL`), `OCI_TransactionStop` ends the
+    transaction by committing when the connection's autocommit mode is **on** and
+    **rolling back** when it is off — and off is the default. Commit (or roll back)
+    through the connection first when the outcome matters. `Prepare`/`Forget`/
+    `Resume` and two-phase commit concern **global** (XA) transaction branches —
+    pass an `OCI_XID` at creation for those.
 
 ## When you actually need this
 
@@ -102,7 +112,7 @@ tx.Stop();                    /* commit through the transaction */
 Explicit `OCI_Transaction` handles are for when implicit isn't enough:
 
 1. **Create** — `OCI_TransactionCreate` with the flags that pick the type
-   (`OCI_TRS_NEW`, `OCI_TRS_READ_ONLY`, …).
+   (`OCI_TRS_NEW`, `OCI_TRS_READONLY`, …).
 2. **Start it** — `OCI_TransactionStart` attaches the transaction to the
    connection's current work.
 3. **Do the work** — statements between start and commit are inside it.
@@ -111,7 +121,7 @@ Explicit `OCI_Transaction` handles are for when implicit isn't enough:
 
 !!! tip "Hints"
     Explicit transactions are mostly for flagged work — plain
-    commit/rollback doesn't need them; `OCI_TRS_READ_ONLY` enforces consistency
+    commit/rollback doesn't need them; `OCI_TRS_READONLY` enforces consistency
     across multiple statements — the repeatable-read use case; and a transaction
     handle is separate from the connection's implicit one — don't mix the two on
     the same unit of work.

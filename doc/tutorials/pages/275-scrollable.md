@@ -35,8 +35,19 @@ auto rs = st.GetResultset();
 
 | C enum | C++ enum | Meaning |
 |--------|----------|---------|
-| `OCI_SFM_DEFAULT` | `Statement::FetchDefault` | forward-only fetch |
+| `OCI_SFM_DEFAULT` | `Statement::FetchForward` | forward-only fetch |
 | `OCI_SFM_SCROLLABLE` | `Statement::FetchScrollable` | bidirectional, seekable resultset |
+
+!!! warning "Scrollable is slower and costs more — use it only when you need it"
+    Forward-only resultsets *stream*: rows cross the network once and the server
+    forgets them. A scrollable resultset must stay **random-access**, so the server
+    keeps the whole result addressable in temporary storage for the life of the
+    cursor — more server memory and temp I/O, more client bookkeeping, and extra
+    round-trips when you jump around (seeking backwards can force the server to
+    re-send rows it already sent). For plain top-to-bottom reads — the overwhelming
+    majority of queries — forward-only is strictly faster and cheaper. Enable
+    scrollable only when you truly navigate backwards, jump to positions, or need
+    `Last()`/total-count-upfront behavior.
 
 ## The fetch verbs
 

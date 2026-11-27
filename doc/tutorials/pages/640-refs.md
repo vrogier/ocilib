@@ -31,14 +31,14 @@ alter table sales add (vend_ref ref t_vendor scope is vendors);
 |------------|------------|---------|
 | `OCI_ReferenceCreate` | `Reference` ctor (`ti`) | lifecycle |
 | `OCI_ReferenceFree` | — (RAII) | release |
-| `OCI_ResultsetGetReference` | `Get<Ref>(i)` / `Get<Reference>` | fetch REF columns |
+| `OCI_ResultsetGetReference` | `Get<Reference>(i)` | fetch REF columns |
 | `OCI_StatementBindReference` | `Bind(":r", ref)` | bind REF columns |
 | `OCI_ReferenceGetObject` | `GetObject()` | deref → pinned `Object` |
-| `OCI_ReferenceIsNull` | `IsNull()` | NULL REFs |
-| `OCI_ReferenceSetNull` | `SetNull()` | NULL REFs |
+| `OCI_ReferenceIsNull` | `IsReferenceNull()` | NULL REFs |
+| `OCI_ReferenceSetNull` | `SetReferenceNull()` | NULL REFs |
 | `OCI_ReferenceAssign` | `Assign` | duplicate REF (same target) |
 | `OCI_ReferenceGetTypeInfo` | `GetTypeInfo()` | describe target type |
-| `OCI_ReferenceToText` | `ToText()` | debug the ref bytes |
+| `OCI_ReferenceToText` | `ToString()` | debug the ref bytes |
 | `OCI_ReferenceGetHexSize` | `GetHexSize()` | ref byte size |
 
 ## Deref walk
@@ -65,8 +65,8 @@ while (OCI_ResultsetFetchNext(rs))
 st.Execute("select vend_ref from sales");
 for (auto &&row : st.GetResultset().Rows())
 {
-    Ref r = row.Get<Ref>(0);
-    if (!r.IsNull())
+    Reference r = row.Get<Reference>(0);
+    if (!r.IsReferenceNull())   // IsNull() would test the wrapper handle, not the REF value
     {
         Object v = r.GetObject();                /* follow the pointer */
         std::cout << "vendor " << v.Get<int>("CODE") << ": "
@@ -91,8 +91,8 @@ OCI_ReferenceFree(r);
 ```
 
 ```cpp
-Ref r = vendor_obj.GetSelfRef();
-sale_obj.Set<Ref>("VEND_REF", r);
+Reference r = vendor_obj.GetReference();      // the self-REF operation
+sale_obj.Set<Reference>("VEND_REF", r);
 ```
 :::
 

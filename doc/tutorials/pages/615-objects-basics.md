@@ -65,7 +65,7 @@ vendor.Set<String>("NAME", "JOHN SMITH");
 
 Object sale(TypeInfo(con, "t_sale", TypeInfo::Type));
 sale.Set<int>("CODE", 1);
-sale.Set<double>("PRICE", 12.99);
+sale.Set<Double>("PRICE", 12.99);
 sale.Set<Object>("VENDOR", vendor);
 st.Bind(":s", sale, BindInfo::In);
 ```
@@ -97,7 +97,7 @@ for (auto &&row : st.GetResultset().Rows())
     Object s = row.Get<Object>(0);                 /* borrowed */
     std::cout << s.Get<int>("CODE") << " "
               << s.Get<String>("NAME") << " "
-              << s.Get<double>("PRICE") << "\n";
+              << s.Get<Double>("PRICE") << "\n";
 }
 ```
 :::

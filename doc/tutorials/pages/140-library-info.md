@@ -91,18 +91,18 @@ OCI_Environment *env = OCI_HandleGetEnvironment(cn);
 
 Version introspection answers "what am I running on" at two levels:
 
-1. **Client side**: `OCI_GetCompileVersion` / `OCI_GetRuntimeVersion` — what
-   OCILIB was built as vs what OCI is loaded; `OCI_GetVersionConnection`
+1. **Client side**: `OCI_EnvironmentGetOCICompileVersion` / `OCI_EnvironmentGetOCIRuntimeVersion` — what
+   OCILIB was built as vs what OCI is loaded; `OCI_ConnectionGetVersion`
    reports what a connection sees.
 2. **Server side**: `OCI_ConnectionGetServerVersion*` and
    `GetServerVersionString` — the banner-level answer.
-3. **Feature gates**: `OCILIB_HAS_*` / version comparisons let you decide at
-   runtime whether to offer sharding, SODA, or vectors — the pages in Part 9
-   all hang off these calls.
+3. **Feature gates**: `OCI_VER_MAJ`/`OCI_VER_MAKE` comparisons against the
+   runtime version let you decide at runtime whether to offer sharding, SODA,
+   or vectors — the pages in Part 9 all hang off these calls.
 
 !!! tip "Hints"
     Mismatched client/server versions are the #1 source of "works on my
-    machine" — print both in your startup banner; `OCI_GetRuntimeVersion` catches
+    machine" — print both in your startup banner; `OCI_EnvironmentGetOCIRuntimeVersion` catches
     the case where someone deployed the wrong `oci.dll`; and version-gate at
     startup, not deep in your feature code — it's cheaper to refuse early.
 

@@ -46,7 +46,7 @@ Operations are chunked I/O over it:
 
 | C function | C++ method | Purpose |
 |------------|------------|---------|
-| `OCI_LobCreate` | `Lob` ctor (`con`, `Lob::Blob`/`Clob`/`NClob`) | locator |
+| `OCI_LobCreate` | `Clob`/`NClob`/`Blob` ctor (`con`) | locator |
 | `OCI_LobFree` | — (RAII) | release |
 | `OCI_LobWrite` | `Write` | write chunk (CLOB chars / BLOB bytes) |
 | `OCI_LobRead` | `Read` | read chunk — `len` in/out |
@@ -71,11 +71,11 @@ OCI_LobFree(clob);
 ```
 
 ```cpp
-Lob clob(con, Lob::Clob);
-clob.Write(text, len);                  /* OCI_Char data for CLOB */
+Clob clob(con);                       // C++ uses the Clob/NClob/Blob typedefs
+clob.Write(text);                     /* one argument — length comes from the String */
 
 st.Prepare("insert into articles(id, body) values(:i, :b)");
-st.Bind(":b", clob);
+st.Bind(":b", clob, BindInfo::In);
 st.ExecutePrepared();
 ```
 :::
@@ -91,17 +91,18 @@ OCI_Lob *clob = OCI_ResultsetGetLob(rs, 0);      /* borrowed locator */
 OCI_Char buf[4096];
 OCI_UInt32 nch = sizeof(buf) / sizeof(OCI_Char);
 OCI_UInt32 nby = sizeof(buf);
-while (OCI_LobRead(clob, buf, &nch, &nby))      /* n = chars/bytes actually read */
+while (OCI_LobRead(clob, buf, &nch, &nby) && nch > 0)
 {
-    /* consume n units of buf */
-    n = sizeof(buf);
+    /* consume nch chars / nby bytes of buf */
+    nch = sizeof(buf) / sizeof(OCI_Char);   /* refill capacities */
+    nby = sizeof(buf);
 }
 ```
 
 ```cpp
 st.Execute("select body from articles where id = :i");
 /* bind :i, execute, fetch */
-Lob clob = st.GetResultset().Get<Lob>(0); /* borrowed locator */
+Clob clob = st.GetResultset().Get<Clob>(0);  /* borrowed locator */
 
 /* C++ Read(n) reads n units at the current offset — loop for chunks  */
 String body = clob.Read(clob.GetLength());    /* whole content        */
@@ -124,7 +125,7 @@ for (; off < clob.GetLength(); off += 4096)
 `OCI_LobCreate`d locators are *temporary* — they live until freed. You bind them like
 column values; persistent LOBs come back from `OCI_ResultsetGetLob` and are borrowed.
 
-C++: `Lob l(con, Lob::Clob)` / `rs.Get<Lob>(i)`; `l.Write(buf)`, `l.Read(buf)`,
+C++: `Clob l(con)` / `rs.Get<Clob>(i)`; `l.Write(buf)`, `l.Read(len)`,
 `l.GetLength()`.
 
 ## Scenario — the three basic writes
@@ -147,7 +148,7 @@ OCI_LobWrite(lob, patch, &n, &n);             /* overwrites 1024..     */
 ```
 
 ```cpp
-Lob lob(con, Lob::Blob);
+Blob lob(con);
 Raw chunk{ /* … */ }, tail_bytes{ /* … */ }, patch{ /* … */ };
 
 /* 1. sequential build — write chunk after chunk                      */
@@ -186,7 +187,7 @@ printf("streamed %llu of %u chars\n",
 ```
 
 ```cpp
-Lob body = st.GetResultset().Get<Lob>(0);        /* borrowed           */
+Clob body = st.GetResultset().Get<Clob>(0);       /* borrowed           */
 
 UInt64 total = 0;
 for (UInt64 off = 0; off < body.GetLength(); )

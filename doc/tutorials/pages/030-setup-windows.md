@@ -58,9 +58,10 @@ Plus `ocilib.dll` (or `ocilibw.dll`) next to your `.exe` — that's the whole se
 
 ## Option C — build from source (uncommon)
 
-You only need this to patch/debug the library itself: open
-`proj\dll\ocilib_dll.sln` and build `Release - MBCS|WIDE` × `Win32|x64`, or build
-from a developer prompt with `VsDevCmd.bat` + `msbuild`:
+You only need this to patch/debug the library itself. The easiest way is to open
+the solution `proj\dll\ocilib_dll.sln` in Visual Studio and build
+`Release - MBCS|WIDE` × `Win32|x64`. Alternatively, build from a developer prompt
+with `VsDevCmd.bat` + `msbuild`:
 
 ```powershell
 # Visual Studio 2026 (v145 toolset)

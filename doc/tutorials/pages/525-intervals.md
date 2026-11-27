@@ -84,7 +84,7 @@ ds.SetDaySecond(15, 4, 30, 0, 500000000);              /* 15d 4:30:00.5         
 ds.GetDaySecond(days, hours, mins, secs, fsecs);
 
 ym.GetType();                                          /* Interval::YearMonth    */
-ds.Check();                                            /* validity               */
+ds.IsValid();                                          /* validity               */
 ```
 :::
 
@@ -104,12 +104,11 @@ OCI_IntervalToText (ym, 3, 0, sizeof(buf), buf);
 
 ```cpp
 ds2 = ds;
-ds.Add(ds2);            /* ds += ds2     (same kind only) */
-ds.Subtract(ds2);       /* ds -= ds2                      */
-ds.Compare(ds2);        /* -1/0/1                         */
+// interval +=/-= methods are C-only; C++ exposes Compare and text conversion
+ds.Compare(ds2);        // -1/0/1
 
-ds.FromText("15 04:30:00.5", "DD HH24:MI:SS.FF");
-String s = ym.ToText("YYYY-MM");
+ds.FromString("15 04:30:00.5");      // no format parameter on intervals
+String s = ym.ToString(3, 0);        // leading/fractional precision, not a format model
 ```
 :::
 
@@ -144,9 +143,9 @@ printf("elapsed: %dd %02d:%02d:%02d\n", d, h, m, s);   /* 0d 08:45:30   */
 Timestamp t1(env, Timestamp::NoTimeZone), t2(env, Timestamp::NoTimeZone);
 Interval  iv(env, Interval::DaySecond);
 
-t1.Construct(2026, 11, 6,  9, 0,  0, 0);   /* start                     */
-t2.Construct(2026, 11, 6, 17, 45, 30, 0);  /* end                       */
-t2.Subtract(t1, iv);                       /* iv = t2 - t1              */
+t1.SetDateTime(2026, 11, 6,  9, 0,  0, 0);   /* start                   */
+t2.SetDateTime(2026, 11, 6, 17, 45, 30, 0);  /* end                     */
+iv = Timestamp::Substract(t2, t1, Interval::DaySecond);  // static — note the spelling
 
 Int32 d, h, m, s, f;
 iv.GetDaySecond(d, h, m, s, f);
@@ -179,10 +178,10 @@ Timestamp deadline = Timestamp::SysTimestamp(env);
 
 Interval grace(env, Interval::DaySecond);
 grace.SetDaySecond(0, 1, 30, 0, 0);              /* +1h30              */
-deadline.IntervalAdd(grace);                     /* deadline += 1h30   */
+deadline += grace;                               /* operator += takes an Interval */
 
 Interval remaining(env, Interval::DaySecond);
-deadline.Subtract(Timestamp::SysTimestamp(env), remaining);
+remaining = Timestamp::Substract(deadline, Timestamp::SysTimestamp(env), Interval::DaySecond);
 ```
 :::
 
@@ -198,7 +197,7 @@ OCI_IntervalGetDaySecond(iv, &d, &h, &m, &s, &f);  /* 0d +02:00:00      */
 ```
 
 ```cpp
-iv.FromTimeZone("+02:00");
+iv.UpdateTimeZone("+02:00");
 iv.GetDaySecond(d, h, m, s, f);                  /* 0d +02:00:00      */
 ```
 :::
@@ -226,8 +225,8 @@ Interval ym(env, Interval::YearMonth);
 ym.SetYearMonth(2, 6);                           /* 2 years 6 months   */
 
 st.Prepare("insert into contracts(id, duration) values(:i, :d)");
-st.Bind(":i", id);
-st.Bind(":d", ym);
+st.Bind(":i", id, BindInfo::In);
+st.Bind(":d", ym, BindInfo::In);
 st.ExecutePrepared();
 
 /* fetch back — borrowed handle */
@@ -244,7 +243,7 @@ Intervals are short-lived objects — build, use, discard:
    picking wrong is a type error, not a rounding error.
 2. **Fill the parts**: `SetYearMonth` / `SetDaySecond` for programmatic values,
    `FromText` for `"3-6"`-style literals.
-3. **`Check` it when the input is untrusted** — a bad part set silently gives a
+3. **`Check`/`IsValid` it when the input is untrusted** — a bad part set silently gives a
    nonsense interval that only surfaces at bind time.
 4. **Use it**: `TimestampIntervalAdd`/`Sub` to shift a timestamp, or bind into
    an `INTERVAL` column. To *get* an interval, `TimestampSubtract` two
@@ -275,4 +274,4 @@ Intervals are short-lived objects — build, use, discard:
 - `OCI_INTERVAL_YM` (y/m) and `OCI_INTERVAL_DS` (d/h/m/s/f) — set/get parts, add,
   subtract, compare, to/from text; the glue for timestamp arithmetic.
 
-**Next:** `OCI_Number` — exact decimal math when `double` isn't enough.
+**Next:** `OCI_Number` — exact decimal math when binary floating point isn't enough.

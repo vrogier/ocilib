@@ -63,22 +63,23 @@ for (UInt32 i = 0; i < rs.GetColumnCount(); ++i)
 
 ## Putting it together — the typical sequence
 
-Describing asks the server "what is this object" — the schema-introspection
-path:
+Describing asks the server "what shape would this query return" — without
+running it:
 
-1. **Call `OCI_Describe`** with the object name — table, view, procedure,
-   sequence, type.
+1. **Call `OCI_StatementDescribe`** with the SQL text — the server parses it and
+   produces the column metadata, but no rows are ever fetched. (Describing
+   *schema objects* — tables, types, procedures — is a different call:
+   `OCI_TypeInfoGet`, see [describing schema objects](describe-schema.html).)
 2. **Walk the returned metadata**: column list, types, sizes, nullability —
    the same `OCI_Column` attributes as a resultset describe.
 3. **Use it for code generation** or dynamic SQL — any tool that adapts to
    schema at runtime starts here.
 
 !!! tip "Hints"
-    Describe hits the data dictionary — cache the result if you call it in
-    a loop; `OCI_TIF_TABLE` vs `OCI_TIF_TYPE` selects table-vs-type — the same
-    function describes both; and describe answers "what the schema says", while
-    resultset metadata answers "what this query returned" — pick the right one
-    for the question you're asking.
+    Describe costs a server round-trip — cache the result if you call it in
+    a loop; describe answers "what shape this SQL would return", while
+    `OCI_TypeInfoGet` answers "what the schema says about this object" — pick
+    the right one for the question you're asking.
 
 ## Try it yourself
 

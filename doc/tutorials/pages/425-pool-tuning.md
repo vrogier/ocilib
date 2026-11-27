@@ -14,30 +14,30 @@ level: intermediate
 
 ## The tuning surface
 
-The pool carries four knobs — how long checkout waits, whether it fails fast, the
-shared statement cache, and the sizing you set at creation:
+The pool carries four knobs — how long idle sessions survive, whether a saturated
+pool fails fast, the shared statement cache, and the sizing you set at creation:
 
 | C function | C++ method | Meaning |
 |------------|------------|---------|
-| `OCI_PoolSetTimeout` | `SetTimeout` | max seconds to wait for a free connection |
+| `OCI_PoolSetTimeout` | `SetTimeout` | idle seconds after which a pooled session is terminated |
 | `OCI_PoolGetTimeout` | `GetTimeout()` | read it |
 | `OCI_PoolSetNoWait` | `SetNoWait` | fail instantly instead of waiting |
 | `OCI_PoolGetNoWait` | `GetNoWait()` | read it |
 | `OCI_PoolSetStatementCacheSize` | `SetStatementCacheSize` | statement cache shared by pooled connections |
 | `OCI_PoolGetStatementCacheSize` | `GetStatementCacheSize()` | read it |
-| `OCI_PoolGetMin` | `GetMin()` | minimum sessions |
-| `OCI_PoolGetMax` | `GetMax()` | maximum sessions |
+| `OCI_PoolGetMin` | `GetMinSize()` | minimum sessions |
+| `OCI_PoolGetMax` | `GetMaxSize()` | maximum sessions |
 | `OCI_PoolGetIncrement` | `GetIncrement()` | growth step |
 
 :::sample
 ```c
-OCI_PoolSetTimeout(pool, 10);        /* wait up to 10 s for a free conn   */
-OCI_PoolSetNoWait(pool, FALSE);      /* block rather than fail            */
+OCI_PoolSetTimeout(pool, 10);        /* terminate sessions idle > 10 s    */
+OCI_PoolSetNoWait(pool, FALSE);      /* block rather than fail when full  */
 OCI_PoolSetStatementCacheSize(pool, 20);
 ```
 
 ```cpp
-pool.SetTimeout(10);
+pool.SetTimeout(10);      // idle-session lifetime, not a checkout wait
 pool.SetNoWait(false);
 pool.SetStatementCacheSize(20);
 ```
@@ -50,11 +50,11 @@ are checked out:
 
 | C function | C++ method | Meaning |
 |------------|------------|---------|
-| `OCI_PoolGetOpenedCount` | `GetOpenedCount()` | physical sessions created |
-| `OCI_PoolGetBusyCount` | `GetBusyCount()` | currently checked out |
+| `OCI_PoolGetOpenedCount` | `GetOpenedConnectionsCount()` | physical sessions created |
+| `OCI_PoolGetBusyCount` | `GetBusyConnectionsCount()` | currently checked out |
 
-- `opened` grows toward `max` under load and (implementation permitting) shrinks on
-  idle.
+- `opened` grows toward `max` under load; when an idle timeout is set, idle sessions
+  are terminated and `opened` shrinks back.
 - `busy > opened` should never happen; `busy == opened == max` means contention —
   either raise `max` or find the connection-hogging code.
 
@@ -66,7 +66,8 @@ are checked out:
 
 ## Failure semantics
 
-- Timeout/NoWait exhausted → checkout returns NULL/throws — always check.
+- With `NoWait` on, a saturated pool fails the checkout immediately — NULL in C,
+  exception in C++ — always check. Otherwise checkout waits for a release.
 - Dead pooled session → OCI drops it transparently; ping on checkout if you want
   certainty.
 
@@ -78,19 +79,21 @@ Pool tuning is matching the pool's growth curve to your load:
 2. **Max connections** — the cap; beyond it `PoolGetConnection` blocks or
    errors.
 3. **Increment** — how many to add per growth step.
-4. **`OCI_PoolSetTimeout`** — how long a borrower waits before failing.
+4. **`OCI_PoolSetTimeout`** — how long an idle pooled session survives before the
+   pool terminates it.
 5. **`OCI_PoolSetNoWait`** — fail immediately instead of blocking when full.
 
 !!! tip "Hints"
     Min = your average concurrency, max = your spike; a pool that grows
     and shrinks constantly is worse than a static one — set min to your working
     set; `NoWait` is for latency-sensitive paths that prefer an error over a wait;
-    and pool exhaustion shows as `PoolGetConnection` timeout — monitor it before
-    raising max blindly.
+    and pool exhaustion shows as checkout failures once `NoWait` is set — monitor
+    busy/opened counts before raising max blindly.
 
 ## Try it yourself
 
-1. Set `min=1 max=2`, check out 3 with `SetNoWait(TRUE)` — observe the failure.
+1. Set `min=1 max=2`, check out 3 with `SetNoWait(TRUE)` — observe the failure
+   (no timeout rescues you: the timeout knob governs idle-session lifetime).
 2. Loop checkouts while printing `opened`/`busy` — watch it grow then cap.
 3. Compare a prepare-heavy loop on pooled vs fresh connections with cache size 0 vs 20.
 

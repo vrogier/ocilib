@@ -67,14 +67,14 @@ Date d(env);                                    /* RAII — no free            *
 
 | C function | C++ method | Role |
 |------------|------------|------|
-| `OCI_DateSysDate` | `SysDate()` | set to server "now" |
+| `OCI_DateSysDate` | `Date::SysDate(env)` (static) | set to server "now" |
 | `OCI_DateSetDate` | `SetDate(y,m,d)` | set y/m/d |
 | `OCI_DateSetTime` | `SetTime(h,mi,s)` | set h/m/s |
 | `OCI_DateSetDateTime` | `SetDateTime(...)` | set all parts |
 | `OCI_DateGetDate` | `GetDate(&y,&m,&d)` | read y/m/d |
 | `OCI_DateGetTime` | `GetTime(&h,&mi,&s)` | read h/m/s |
 | `OCI_DateGetDateTime` | `GetDateTime(...)` | read all parts |
-| `OCI_DateCheck` | `Check()` | sanity-check the parts |
+| `OCI_DateCheck` | `IsValid()` | sanity-check the parts |
 
 ## Arithmetic & comparison
 
@@ -87,16 +87,16 @@ Date d(env);                                    /* RAII — no free            *
 | `OCI_DateDaysBetween` | `DaysBetween` | signed day delta |
 | `OCI_DateNextDay` | `NextDay(day)` | next weekday |
 | `OCI_DateLastDay` | `LastDay()` | last day of month |
-| `OCI_DateZoneToZone` | `ZoneToZone` | move between time zones |
+| `OCI_DateZoneToZone` | `ChangeTimeZone` | move between time zones |
 
 ## Text & C time conversion
 
 | C function | C++ method | Role |
 |------------|------------|------|
-| `OCI_DateFromText` | `FromText` | parse with a format model |
-| `OCI_DateToText` | `ToText` | format with a model |
-| `OCI_DateToCTime` | `ToCTime()` | → `time_t` |
-| `OCI_DateFromCTime` | `FromCTime` | ← `time_t` |
+| `OCI_DateFromText` | `FromString` | parse with a format model |
+| `OCI_DateToText` | `ToString` | format with a model |
+| `OCI_DateToCTime` | — (C only) | → `time_t` |
+| `OCI_DateFromCTime` | — (C only) | ← `time_t` |
 
 ## Scenario — set, shift and inspect a date
 
@@ -124,7 +124,7 @@ Int32 y, m, day, h, mi, s;
 d.GetDateTime(y, m, day, h, mi, s);
 std::cout << y << '-' << m << '-' << day << '\n';
 
-if (d.Check())
+if (d.IsValid())
     std::cout << "valid date\n";
 ```
 :::
@@ -152,14 +152,14 @@ OCI_DateFree(today);
 ```cpp
 Date today = Date::SysDate(env);
 Date hire(env);
-hire.FromText("2015-03-17", "YYYY-MM-DD");
+hire.FromString("2015-03-17", "YYYY-MM-DD");
 
 std::cout << "tenure: " << today.DaysBetween(hire) << " days\n";
 std::cout << "cmp   : " << today.Compare(hire)    << '\n';  /* >0 */
 
 hire = today;                           /* copy                       */
-hire = hire.NextDay("FRIDAY");            /* next Friday                */
-hire.LastDay();                           /* month end                  */
+hire = hire.NextDay("FRIDAY");            /* NextDay/LastDay return a   */
+hire = hire.LastDay();                    /* NEW Date — assign the result */
 ```
 :::
 
@@ -172,18 +172,17 @@ struct tm tmv;
 time_t    t;
 
 OCI_DateFromText(d, OCI_TEXT("2026-11-06 14:30"), OCI_TEXT("YYYY-MM-DD HH24:MI"));
-OCI_DateToText  (d, OCI_TEXT("DD-MON-YYYY"), sizeof(buf), buf);
+OCI_DateToText  (d, OCI_TEXT("DD-MON-YYYY"), sizeof(buf)/sizeof(OCI_Char), buf);
 
 OCI_DateToCTime (d, &tmv, &t);            /* out: broken-down + epoch   */
 OCI_DateFromCTime(d, &tmv, t);            /* in: both forms             */
 ```
 
 ```cpp
-d.FromText("2026-11-06 14:30", "YYYY-MM-DD HH24:MI");
-String s = d.ToText("DD-MON-YYYY");
+d.FromString("2026-11-06 14:30", "YYYY-MM-DD HH24:MI");
+String s = d.ToString("DD-MON-YYYY");
 
-time_t t = d.ToCTime();                   /* → epoch                    */
-d.FromCTime(t);                           /* ← epoch                    */
+// the time_t conversions (OCI_DateToCTime/OCI_DateFromCTime) are C-only
 ```
 :::
 
@@ -203,8 +202,8 @@ OCI_StatementExecutePrepared(st);
 
 ```cpp
 st.Prepare("update employees set hiredate = :d where empno = :e");
-st.Bind(":d", d);
-st.Bind(":e", empno);
+st.Bind(":d", d, BindInfo::In);
+st.Bind(":e", empno, BindInfo::In);
 st.ExecutePrepared();
 ```
 :::

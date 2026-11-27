@@ -36,14 +36,14 @@ credentials come from `OCILIB_DEMO_*`, SQL setups from the matching `.sql`.
 | `json.c/.cpp` | 570–575 JSON |
 | `desc.c`, `meta.c` | 610 TypeInfo |
 | `object.c/.cpp` (+`object.sql`) | 615–620 objects |
-| `coll.c/.cpp` (+`collections.sql`) | 630–635 collections |
-| `ref.c` (+`ref.sql`) | 640 REFs |
+| `collection.c/.cpp` (+`collections.sql`) | 630–635 collections |
+| `reference.c` (+`reference.sql`) | 640 REFs |
 | `super_types.c/.cpp` (+`suber_types.sql`) | 625 inheritance |
 | `geometry.c/.cpp` (+`geometry.sql`) | 645 case study |
 | `queue.c`, `queue_async.c` (+`queue.sql`) | 710–725 AQ |
 | `notification.c/.cpp` | 730 CQN |
-| `dirpath.c`, `dirpath_complete.c` (+`dirpath.sql`) | 815 direct path |
-| `hash.c` | 825 hash tables |
+| `directpath.c`, `directpath_complete.c` (+`directpath.sql`) | 815 direct path |
+| `hashtable.c` | 825 hash tables |
 | `sharding.c/.cpp` (+`sharding.sql`) | 850 sharding |
 | `soda.c/.cpp` | 855–860 SODA |
 | `ocilib_demo.c/.cpp` (+`Makefile_demo`) | whole-API driver |

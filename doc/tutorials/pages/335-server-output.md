@@ -60,6 +60,16 @@ con.DisableServerOutput();
 ```
 :::
 
+Running it prints the lines in FIFO order, exactly as the server buffered them:
+
+```
+First  line
+Second line
+```
+
+Note that `put_line` preserves the text verbatim — the double space in
+`'First  line'` survives the round-trip through the buffer.
+
 ## Flow
 
 1. **Enable** output *before* executing the PL/SQL that prints.
@@ -78,12 +88,12 @@ con.DisableServerOutput();
 
 `DBMS_OUTPUT` is PL/SQL's print — OCILIB drains it like this:
 
-1. **Enable it** — `OCI_ServerEnableOutput(con, size, bufsize, linesize)`
+1. **Enable it** — `OCI_ConnectionEnableServerOutput(cn, bufsize, arrsize, linesize)`
    allocates the server-side buffer for the session.
 2. **Run the PL/SQL** — any `DBMS_OUTPUT.PUT_LINE` inside lands in the buffer.
-3. **Drain it** — `OCI_ServerGetOutput` returns the buffered text as one
-   `OCI_Char*` (or empty when there's nothing).
-4. **Disable** — `OCI_ServerDisableOutput` frees the buffer.
+3. **Drain it** — `OCI_ConnectionGetServerOutput` pops one buffered line per call,
+   returning NULL when the buffer is empty.
+4. **Disable** — `OCI_ConnectionDisableServerOutput` frees the buffer.
 
 !!! tip "Hints"
     Enable *before* execute — output buffered while disabled is lost

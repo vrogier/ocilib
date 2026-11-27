@@ -34,9 +34,10 @@ OCI_Pool *pool = OCI_PoolCreate(
 
 ```cpp
 ocilib::Pool pool(env, db, usr, pwd,
-                  Pool::ConnectionPool, /* pool type   */
-                  Environment::SessionDefault,
-                  2, 10, 1);            /* min, max, + */
+                  Pool::ConnectionPool, /* pool type       */
+                  2, 10, 1);            /* min, max, +     */
+// optional trailing args: increment position then
+// Environment::SessionDefault session flags
 ```
 :::
 
@@ -76,8 +77,8 @@ An empty tag means "any free session".
 - Freeing a pooled connection = **release**, not close. The same session can come
   back on the next checkout.
 - Statements/resultsets die with the checkout as usual.
-- The pool reports occupancy: `OCI_PoolGetBusyCount`/`GetOpenedCount` /
-  `GetBusyCount()`/`GetOpenedCount()`.
+- The pool reports occupancy: `OCI_PoolGetBusyCount`/`OCI_PoolGetOpenedCount` /
+  `GetBusyConnectionsCount()`/`GetOpenedConnectionsCount()`.
 
 ## Putting it together — the typical sequence
 
@@ -103,7 +104,7 @@ return":
 
 ## Try it yourself
 
-1. Check out 3 connections, print `GetBusyCount`/`GetOpenedCount` after each.
+1. Check out 3 connections, print `GetBusyConnectionsCount`/`GetOpenedConnectionsCount` after each.
 2. Set a session tag, release, re-checkout with the tag — prove state persisted.
 3. Compare 100 sequential `OCI_ConnectionCreate` vs 100 `PoolGetConnection` timings.
 

@@ -99,8 +99,10 @@ Object obj(tt);                              /* new t_vendor instance */
 
 Schema describe is the dictionary-introspection entry point:
 
-1. **Call `OCI_Describe`** on the object name — table, type, procedure.
-2. **Get the `OCI_TypeInfo`** — the dictionary-level description.
+1. **Call `OCI_TypeInfoGet(con, name, kind)`** — table, view or object type.
+   (`OCI_StatementDescribe` is a different call — it describes a statement's
+   result set, not schema objects.)
+2. **Receive the `OCI_TypeInfo`** — the dictionary-level description.
 3. **Walk it** — `TypeInfoGet*` gives column/type lists, `ColumnCount`,
    per-attribute info.
 4. **Use it to drive code** — describe-once, generate or adapt at runtime.
@@ -123,7 +125,7 @@ Schema describe is the dictionary-introspection entry point:
 
 - **`Type` kind on a table** — returns NULL; match the kind flag to the object.
 - **Forgetting to free the handle** — owned, not borrowed (C++ RAII covers it).
-- **Assuming attribute order matches declaration** — use `GetColumn` indexes 1..N.
+- **Off-by-one on columns** — `GetColumn` indexes are **0-based** (`0..count-1`), like all OCILIB indexes.
 
 ## Recap
 

@@ -67,7 +67,7 @@ printf("connected as %s to %s (server %s)\n",
 ```
 
 ```cpp
-std::cout << "connected as " << con.GetUserName() << " to " << con.GetDbName()
+std::cout << "connected as " << con.GetUserName() << " to " << con.GetConnectionString()
           << " (server " << con.GetServerVersion() << ")\n";
 ```
 :::

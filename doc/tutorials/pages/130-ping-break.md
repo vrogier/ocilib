@@ -101,13 +101,15 @@ breaking one.
 
 Liveness and interruption are the two sides of "what if the connection dies":
 
-1. **Probe cheaply**: `OCI_Ping` is the lightweight "still there?" check — a
+1. **Probe cheaply**: `OCI_ConnectionPing` is the lightweight "still there?" check — a
    single round-trip, far cheaper than a dummy `select 1 from dual`.
-2. **Interrupt deliberately**: `OCI_Break` aborts an in-flight call *from
+2. **Interrupt deliberately**: `OCI_ConnectionBreak` aborts an in-flight call *from
    another thread* — it's how you implement a cancel button or a watchdog
    timeout on a long query.
-3. **Reconnect on failure**: `OCI_Reconnect` re-establishes a dead session
-   without rebuilding your statements from scratch.
+3. **Reconnect yourself**: there is no automatic reconnect API — when the
+   session is dead, free the connection and create a new one with
+   `OCI_ConnectionCreate`. Statements belong to their connection, so they must
+   be recreated as well — structure recovery code around that.
 
 !!! tip "Hints"
     `Ping` costs a round-trip — don't call it inside a fetch loop, call it

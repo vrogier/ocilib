@@ -71,9 +71,9 @@ st.Bind(":empno", empno, BindInfo::In);       // bound by reference — keep it 
 
 st.ExecutePrepared();
 Resultset rs = st.GetResultset();
-while (rs++)
+while (rs.Next())
 {
-    std::cout << rs.Get<String>(0) << " " << rs.Get<double>(1) << "\n";
+    std::cout << rs.Get<String>(0) << " " << rs.Get<Double>(1) << "\n";
 }
 
 empno = 7839;
@@ -84,7 +84,7 @@ st.ExecutePrepared();                         // re-reads empno — no re-bind
 ## The scalar bind family
 
 In C there's one bind call per host type; in C++ a single templated `Bind` covers
-them all — the direction argument defaults to input:
+them all — the direction argument is mandatory (`BindInfo::In` here):
 
 | C function | Bound type | C++ equivalent |
 |------------|-----------|----------------|
@@ -96,8 +96,8 @@ them all — the direction argument defaults to input:
 | `OCI_StatementBindUInt64` | `OCI_UInt64*` | `Bind(":n", v, BindInfo::In)` |
 | `OCI_StatementBindFloat` | `OCI_Float*` | `Bind(":n", v, BindInfo::In)` |
 | `OCI_StatementBindDouble` | `OCI_Double*` | `Bind(":n", v, BindInfo::In)` |
-| `OCI_StatementBindString` | `OCI_Char*` buffer + size | `Bind(":n", str)` |
-| `OCI_StatementBindRaw` | `unsigned char*` + size | `Bind(":n", raw)` |
+| `OCI_StatementBindString` | `OCI_Char*` buffer + size | `Bind(":n", str, cap, BindInfo::In)` |
+| `OCI_StatementBindRaw` | `unsigned char*` + size | `Bind<Raw, UInt32>(":n", raw, cap, BindInfo::In)` |
 | `OCI_StatementBindBoolean` | `OCI_Boolean*` (23ai SQL BOOLEAN) | `Bind(":n", v, BindInfo::In)` |
 
 The string bind takes your buffer's max size — Oracle uses it to bound OUT values

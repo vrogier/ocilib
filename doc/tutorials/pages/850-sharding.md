@@ -12,54 +12,71 @@ sql: sharding.sql
 
 **Objectives** — by the end of this page you will be able to:
 
-- build sharding keys from typed columns
-- connect to a specific shard
-- check out sharded connections from a pool
+- build sharding keys from typed column values
+- connect with sharding keys, with or without a pool
+- reuse and inspect key objects correctly
 
 ## The ShardingKey
 
-Oracle Sharding splits one logical table across many physical databases (**shards**).
+Oracle Sharding splits one logical table across multiple physical databases
+(**shards**). When a connection is established, the Oracle client can use a
+sharding key — and optionally a super-sharding key in composite deployments —
+to route the session to the shard holding the requested data.
 
-A `ShardingKey` tells the client which shard holds your data — an ordered list of typed column values built on the environment, in the same order as the sharded table's key definition.
-
-A *super-sharding key* adds a second level for composite shards.
+An `OCI_ShardingKey` is **not** a connection string or opaque text key. It is a
+structured, ordered list of typed column values. Append values in the declaration
+order of the sharding key:
 
 :::sample
 ```c
 OCI_ShardingKey *skey = OCI_ShardingKeyCreate(env);
-OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD"));              /* cust class   */
 OCI_Number *num = OCI_NumberCreate(env);
 OCI_NumberSetValue(num, OCI_NUM_INT32, &(int){42});
-OCI_ShardingKeyAddNumber(skey, num);                        /* cust_id      */
 
-/* optional super-sharding key for composite shards */
+OCI_ShardingKeyAddNumber(skey, num);                        /* first key column  */
+OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD"));            /* second key column */
+
+/* optional super-sharding key for composite sharding */
 OCI_ShardingKey *sskey = OCI_ShardingKeyCreate(env);
 OCI_ShardingKeyAddString(sskey, OCI_TEXT("EUROPE"));
 ```
 
 ```cpp
+Number num(env, 42);
+
 ShardingKey skey(env);
-skey.AddColumn<String>("GOLD");             /* cust class  */
-Number num(env);
-num.SetValue<int>(42);
-skey.AddColumn<Number>(num);                /* cust_id     */
+skey.AddColumn(num);                              /* first key column  */
+skey.AddColumn(String(OCI_TEXT("GOLD")));          /* second key column */
+
 ShardingKey sskey(env);
-sskey.AddColumn<String>("EUROPE");
+sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 ```
 :::
 
 | C function | C++ method | Purpose |
 |------------|------------|---------|
-| `OCI_ShardingKeyCreate` | `ShardingKey` ctor (`env`) | lifecycle |
-| `OCI_ShardingKeyFree` | — (RAII) | release |
-| `OCI_ShardingKeyReset` | `Reset()` | clear the key values |
-| `OCI_ShardingKeyAdd{String,Number,Date,Timestamp,Raw}` | `AddColumn<T>` | append key columns, in order |
-| `OCI_ShardingKeyToText` | `ToText()` | base64 debug rendering |
+| `OCI_ShardingKeyCreate` | `ShardingKey(env)` | create a key object on the environment (caller-owned handle in C) |
+| `OCI_ShardingKeyFree` | — (RAII) | release the key object |
+| `OCI_ShardingKeyReset` | `Reset()` | discard all appended column values so the key can be reused |
+| `OCI_ShardingKeyAddString` / `AddNumber` / `AddDate` / `AddTimestamp` / `AddRaw` | `AddColumn<T>` | append a typed key column in order |
+| `OCI_ShardingKeyToText` | `ToString()` | base64 rendering of the encoded key values, useful for diagnostics |
 
-## Connecting to a shard
+C++ `AddColumn<T>` supports `String`, `Number`, `Date`, `Timestamp`, and
+`std::vector<unsigned char>` for RAW values. `ToText`/`ToString` is a rendering
+of the already-encoded structured key; it is not how applications normally pass
+the key to Oracle.
 
-The connect goes to the **shard catalog/GSM endpoint** — Oracle routes you to the
-right shard based on the key. From then on, it's an ordinary connection:
+!!! note "Returned text lifetime"
+    In C, the pointer returned by `OCI_ShardingKeyToText` belongs to the key
+    object. It remains valid only until the next `ToText`, `Reset`, or `Free`
+    call on that same key.
+
+## Connecting with a shard key
+
+The routing decision happens **during connection establishment**. Use a
+shard-aware connect string for the topology (typically the shard director/GSM
+global service); Oracle performs the actual routing. Once established, the
+result is an ordinary `OCI_Connection`:
 
 :::sample
 ```c
@@ -72,10 +89,15 @@ Connection cn(env, db, usr, pwd, Environment::SessionDefault, skey, sskey);
 ```
 :::
 
+Ad-hoc sharded connections do exist — `OCI_ConnectionCreateSharded` is not a
+pool-only API. Passing NULL for both keys is equivalent to the ordinary
+`OCI_ConnectionCreate` path. Conversely, on a non-sharded database the keys are
+accepted and the connection is established normally.
+
 ## Pool variant
 
-Same checkout as a normal pool but routed by key — the pool keeps sessions per
-shard transparently:
+The pool checkout variant passes the same structured keys. The optional tag
+argument follows the usual pool tagging rules (tagging is session-pool-only):
 
 :::sample
 ```c
@@ -83,42 +105,48 @@ OCI_Connection *cn = OCI_PoolGetConnectionSharded(env, pool, NULL, skey, sskey);
 ```
 
 ```cpp
-auto cn = pool.GetConnection("", skey, sskey);
+Connection cn = pool.GetConnection("", skey, sskey);
 ```
 :::
 
+As with regular pool checkouts, release the connection with
+`OCI_ConnectionFree` (or C++ RAII) to return it to the pool.
+
 ## Putting it together — the typical sequence
 
-Sharding adds a routing key to the connect story:
+Sharding adds routing values to the connection story:
 
-1. **Create the pool or connection** with shard awareness — sharded pools
-   route by key.
-2. **Get a sharded connection** — `OCI_PoolGetConnectionSharded` with the
-   shard key string.
-3. **Work normally** — the routed session goes to the right shard
-   transparently.
-
-!!! tip "Hints"
-    The shard key is opaque to OCILIB — a string the server interprets;
-    `Sharded` connect is a pool feature — ad-hoc sharded connects don't exist
-    the same way; and version-gate this hard — sharding is 12.2+ client and a
-    sharded topology server-side.
+1. **Create a key object** on the environment.
+2. **Append typed column values** in the sharding-key declaration order; add a
+   super-sharding key only when the topology uses composite sharding.
+3. **Create or check out the connection** with `ConnectionCreateSharded` or
+   `PoolGetConnectionSharded`.
+4. **Work normally** — routing has already happened when the session was established.
+5. **Reset and reuse** key objects for subsequent connections when convenient.
 
 ## Try it yourself
 
-1. On a sharded sandbox, connect with a `skey` and verify which shard answered
-   (`select sys_context('USERENV','SHARD_ID') from dual`-style check).
-2. `ShardingKeyToText` a key and decode it.
+1. On a sharded sandbox, connect with a key and verify which shard answered
+   (for example with the shard-aware session context/views documented for your
+   Oracle release).
+2. Call `ToText`/`ToString` before and after `Reset` and compare the base64 output.
+3. Connect with NULL keys against the same database and compare behavior.
 
 ## Common pitfalls
 
-- **Column order** — key columns must match the sharded table's key definition,
-  in order.
-- **Pre-12.2 server** — sharding needs 12cR2+; gate it.
+- **Wrong column order or type** — append exactly the key columns, in declaration
+  order. Numeric key column types are all supplied through `OCI_Number`/`Number`.
+- **Treating the key as text** — the base64 rendering is diagnostic output, not
+  the input form expected by the connect calls.
+- **Expecting mid-session rerouting** — keys influence connection establishment,
+  not subsequent statements on an already established session.
+- **Ignoring version requirements** — sharding requires Oracle client 12.2+ and
+  a sharded database topology server-side.
 
 ## Recap
 
-- `ShardingKey` = ordered typed key values → `ConnectionCreateSharded` /
-  `PoolGetConnectionSharded` route to the right shard.
+- `ShardingKey` = ordered typed key values, optionally plus a super-sharding key.
+- Both ad-hoc connections and pool checkouts can be routed with keys.
+- Routing happens at connect time; after that, use the connection exactly as usual.
 
 **Next:** SODA — documents without SQL.

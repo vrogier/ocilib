@@ -33,7 +33,25 @@ sql: long.sql
 
 `LONG` (up to 2 GB text) and `LONG RAW` predate LOBs and don't fit normal row buffers — they arrive **piecewise**.
 
-The `Long` object is a streaming buffer around one such value: on fetch it gives you a read cursor over the column's bytes, and on binding it collects the chunks you push before execute.
+!!! important "The whole value lands in memory — before you read a single byte"
+    The "piecewise" in `OCI_LongRead` is a **read cursor over memory, not
+    streaming from the server**. During the fetch itself, OCILIB's piecewise
+    callback accumulates every chunk of the column into a client-side buffer
+    that grows (by reallocation) until it holds the **entire LONG content**.
+    By the time `OCI_ResultsetFetchNext` returns, the value is fully
+    materialized in your process — reading it in chunks afterwards changes
+    nothing about memory.
+
+    And it multiplies: with a fetch size of N rows, **N complete LONG values**
+    sit in memory at once. A worst-case 2 GB `LONG` means gigabytes of client
+    RAM per row — this is not a large-object API you can scale.
+
+    This is a fundamental difference from LOBs: a `CLOB`/`BLOB` fetch transfers
+    only a lightweight *locator*, and bytes cross into memory solely when you
+    read them — in the amounts you choose. One more reason, beyond deprecation,
+    to migrate legacy `LONG` columns to LOBs.
+
+The `Long` object is a chunked-access buffer around one such value: on fetch it gives you a read cursor over the column's bytes (already fully buffered in memory — see the warning above), and on binding it collects the chunks you push before execute.
 
 | C function | C++ method | Purpose |
 |------------|------------|---------|

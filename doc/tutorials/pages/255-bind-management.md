@@ -27,7 +27,7 @@ Every bind has a direction, chosen when the bind is created:
 !!! important "DML `RETURNING` is different"
     `insert … returning col into :v` does **not** use direction flags — it uses
     `OCI_StatementRegister*` output placeholders whose values come back as a resultset.
-    See [ROWID & RETURNING](rowid-returning.html); keep `OUT` for PL/SQL parameters.
+    See [DML RETURNING](returning.html); keep `OUT` for PL/SQL parameters.
 
 :::sample
 ```c
@@ -38,7 +38,7 @@ OCI_Double *out = OCI_BindGetData(b);        /* the returned value */
 ```
 
 ```cpp
-double new_sal = 0;
+Double new_sal = 0;
 BindInfo b = st.Bind(":new_sal", new_sal, BindInfo::Out);
 /* …after Execute… */                        /* new_sal now holds the value */
 ```
@@ -105,15 +105,14 @@ Bind management covers the bookkeeping around a bound statement:
    `GetBindIndex` — asking "what placeholders are live?".
 2. **Adjust** — `BindSetDataSize`, `BindSetCharsetForm` —
    per-bind tweaks after creation.
-3. **Rebind** — `OCI_StatementBindAgain` re-binds a different variable to the
-   same placeholder — cheaper than unbind+rebind when the loop variable
-   changes.
+3. **Rebind** — call the typed bind again on the same `:name` (with rebinding
+   allowed, see above) to attach a different variable.
 4. **Clean** — binds die with the statement; `OCI_StatementFree` releases them
    all.
 
 !!! tip "Hints"
-    `BindSetDataSize` matters for `OUT` binds — the server needs to know
-    your buffer's capacity before it writes into it; `GetBindIndex` is the
+    OUT string capacity comes from the bind call's size argument — `BindSetDataSize`
+    is documented for RAW binds only, not as a general OUT-capacity knob; `GetBindIndex` is the
     debugging tool for "which bind is the third `:x`?"; and direction (`IN`/`OUT`/
     `IN OUT`) is a bind-time hint the server checks at execute — get it right
     there, not in your app code.

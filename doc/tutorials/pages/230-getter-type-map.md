@@ -23,7 +23,7 @@ level: beginner
 | `NUMBER` (unsigned int) | `OCI_ResultsetGetUInt32` | `Get<UInt32>` |
 | `NUMBER` (big int) | `OCI_ResultsetGetInt64` | `Get<Int64>` |
 | `NUMBER` (big unsigned) | `OCI_ResultsetGetUInt64` | `Get<UInt64>` |
-| `NUMBER` (float) | `OCI_ResultsetGetFloat` | `Get<Float>` |
+| `NUMBER` (floating point) | `OCI_ResultsetGetFloat` | `Get<Float>` |
 | `NUMBER` / `FLOAT` | `OCI_ResultsetGetDouble` | `Get<Double>` |
 | `NUMBER` (exact) | `OCI_ResultsetGetNumber` | `Get<Number>` |
 | `BOOLEAN` (23ai) | `OCI_ResultsetGetBoolean` | `Get<bool>` |
@@ -37,9 +37,9 @@ level: beginner
 | `DATE` | `OCI_ResultsetGetDate` | `Get<Date>` | `OCI_Date` / `Date` → Part 2 |
 | `TIMESTAMP*` / `WITH [LOCAL] TZ` | `OCI_ResultsetGetTimestamp` | `Get<Timestamp>` | `OCI_Timestamp` / `Timestamp` |
 | `INTERVAL YM/DS` | `OCI_ResultsetGetInterval` | `Get<Interval>` | `OCI_Interval` / `Interval` |
-| `BLOB/CLOB/NCLOB` | `OCI_ResultsetGetLob` | `Get<Lob>` | `OCI_Lob` / `Lob` |
+| `BLOB/CLOB/NCLOB` | `OCI_ResultsetGetLob` | `Get<Clob>`/`Get<Blob>`/`Get<NClob>` | `OCI_Lob` / `Clob`/`Blob`/`NClob` |
 | `BFILE` | `OCI_ResultsetGetFile` | `Get<File>` | `OCI_File` / `File` |
-| `LONG`, `LONG RAW` | `OCI_ResultsetGetLong` | `Get<Long>` | `OCI_Long` / `Long` |
+| `LONG`, `LONG RAW` | `OCI_ResultsetGetLong` | `Get<Clong>`/`Get<Blong>` | `OCI_Long` / `Clong`/`Blong` |
 | object types | `OCI_ResultsetGetObject` | `Get<Object>` | `OCI_Object` / `Object` |
 | `VARRAY` / nested table | `OCI_ResultsetGetColl` | `Get<Collection<T>>` | `OCI_Collection` / `Collection` |
 | `REF` | `OCI_ResultsetGetReference` | `Get<Reference>` | `OCI_Reference` / `Reference` |
@@ -59,13 +59,13 @@ Every getter also exists in a `*ByName` variant that resolves the column name.
 
 ## In C++
 
-`rs.Get<T>(i)` dispatches on `T` via type traits — the table above is literally the `Get<T>` specialization list (`Get<Number>`, `Get<Lob>`, `Get<Object>`, `Get<Collection<T>>`, `Get<Json>`, `Get<Vector>`…).
+`rs.Get<T>(i)` dispatches on `T` via type traits — the table above is literally the `Get<T>` specialization list (`Get<Number>`, `Get<Clob>`, `Get<Object>`, `Get<Collection<T>>`, `Get<Json>`, `Get<Vector>`…).
 
 `GetOptional<T>` wraps any of them in `std::optional` for NULL-safety.
 
 ```cpp
 auto name  = rs.Get<String>(1);
-auto photo = rs.GetOptional<Lob>(5);      // std::optional<Lob>
+auto photo = rs.GetOptional<Blob>(5);     // std::optional<Blob>
 auto doc   = rs.Get<Json>(5);
 ```
 
@@ -75,7 +75,7 @@ Choosing the right getter is a two-step lookup:
 
 1. **Know the column's SQL type** — from `describe`, `GetColumn`, or the
    schema you wrote.
-2. **Map it**: `NUMBER` int → `GetInt32`/`Get<Int32>`, `NUMBER` float →
+2. **Map it**: `NUMBER` int → `GetInt32`/`Get<Int32>`, `NUMBER` floating point →
    `GetDouble`, `VARCHAR2`/`CHAR` → `GetString`, `DATE` → `GetDate`,
    `TIMESTAMP` → `GetTimestamp`, `CLOB`/`BLOB` → `GetLob`, `RAW` → `GetRaw`,
    `JSON` → `GetJson`, `XMLTYPE` → `GetXmlType`, object → `Get<Object>`.
@@ -86,8 +86,8 @@ Choosing the right getter is a two-step lookup:
     `GetString` is the universal fallback — it converts any column to text;
     BOOLEAN columns (23ai) have their own `OCI_ResultsetGetBoolean` / `Get<bool>`; and
     the C++ `Get<T>` accepts the same set of types as the C getters — `Raw`,
-    `Date`, `Timestamp`, `Lob`, `Json`, `Number`, `XmlType`, `Object`, `Interval`,
-    `Vector`, `Long` all work.
+    `Date`, `Timestamp`, `Clob`/`Blob`/`NClob`, `Json`, `Number`, `XmlType`, `Object`,
+    `Interval`, `Vector`, `Clong`/`Blong` all work.
 
 ## Try it yourself
 

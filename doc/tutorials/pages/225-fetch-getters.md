@@ -26,7 +26,7 @@ that drive it:
 
 | C function | C++ method | Role |
 |------------|------------|------|
-| `OCI_ResultsetFetchNext` | `Next()` / `operator++` | advance to the next row; `FALSE`/`false` at the end |
+| `OCI_ResultsetFetchNext` | `Next()` | advance to the next row; `FALSE`/`false` at the end |
 | `OCI_ResultsetGetCurrentRow` | `GetCurrentRow()` | 0-based index of the row you're on |
 | `OCI_ResultsetGetRowCount` | `GetCount()` | rows fetched so far |
 | `OCI_ResultsetGetColumnCount` | `GetColumnCount()` | how many columns the row has |
@@ -53,7 +53,7 @@ for (auto &&row : rs.Rows())
 {
     std::cout << row.Get<int>(0) << ' '
               << row.Get<String>(1) << ' '
-              << row.Get<double>("sal") << '\n';     // by name
+              << row.Get<Double>("sal") << '\n';     // by name
 }
 ```
 :::
@@ -65,8 +65,8 @@ loops.
 
 | C function | C++ method | Role |
 |------------|------------|------|
-| `OCI_ResultsetIsColumnNull` | `IsNull` | test the column **before** reading |
-| `OCI_ResultsetIsColumnNullByName` | `IsNull` (by name) | same, resolved by column name |
+| `OCI_ResultsetIsColumnNull` | `IsColumnNull(i)` | test the column **before** reading |
+| `OCI_ResultsetIsColumnNullByName` | `IsColumnNull(name)` | same, resolved by column name |
 | — | `GetOptional<T>` | returns `std::optional<T>` — `nullopt` when NULL |
 
 Getting a NULL numeric returns `0`; a NULL string returns `NULL` — never rely on it,
@@ -74,7 +74,7 @@ test first. In C++, `GetOptional<T>` is the idiomatic NULL story — it wraps an
 getter:
 
 ```cpp
-if (auto comm = row.GetOptional<double>(4))
+if (auto comm = row.GetOptional<Double>(4))
 {
     std::cout << *comm;
 }

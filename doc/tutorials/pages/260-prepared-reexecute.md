@@ -44,14 +44,14 @@ st.Prepare("insert into employees(empno, ename, deptno) values(:n, :e, :d)");
 int empno;
 std::string ename;
 int deptno = 20;
-st.Bind(":n", empno);
-st.Bind(":e", ename);
-st.Bind(":d", deptno);
+st.Bind(":n", empno, BindInfo::In);
+st.Bind(":e", ename, 31, BindInfo::In);   // strings need a max-size extra-info
+st.Bind(":d", deptno, BindInfo::In);
 
 for (int i = 1000, j = 0; names[j]; i++, j++)
 {
-    empno = i;
-ename = names[j];
+    empno  = i;
+    ename = names[j];
     st.ExecutePrepared();              /* binds re-read in place */
 }
 ```
@@ -95,15 +95,15 @@ time — the antipattern this page exists to prevent.
 
 !!! tip "Hints"
     Bound variables are read *at execute* — updating `var` between runs is
-    the point, not a workaround; re-binding to a *new* variable mid-loop calls for
-    `BindAgain`, not `Prepare` again; and for bulk work the array binds (Part 8)
+    the point, not a workaround; re-binding to a *new* variable mid-loop is just calling the same bind again
+    on the same `:name` — no `Prepare` needed; and for bulk work the array binds (Part 8)
     are faster than one-by-one re-execution — same shape, more rows per call.
 
 ## Try it yourself
 
 1. Time 500 inserts done with `OCI_StatementExecute` vs `Prepare`+`Execute` loop.
 2. Change `deptno` inside the loop without rebinding; verify in SQL*Plus.
-3. Insert a NULL `comm` for every third row via `OCI_BindSetNullAtPos`.
+3. Insert a NULL `comm` for every third row via `OCI_BindSetNull` (and reset it after).
 
 ## Common pitfalls
 

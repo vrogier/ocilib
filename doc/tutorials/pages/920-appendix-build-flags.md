@@ -10,7 +10,7 @@ part: 10
 
 | Option | Effect |
 |--------|--------|
-| `--with-oracle-import=(linkage\|runtime)` | link `-lclntsh` vs `dlopen` at run time |
+| `--with-oracle-import=(linkage\|runtime)` | link `-lclntsh` at build time vs load it dynamically at run time |
 | `--with-oracle-headers-path=` / `--with-oracle-lib-path=` | OCI headers/library paths (linkage mode) |
 | `--enable-static` / `--enable-shared` | library flavor(s) |
 | `--enable-warnings=(no\|yes\|paranoid)` | dev diagnostics level |
@@ -41,8 +41,9 @@ part: 10
 
 ## Session modes (`OCI_ConnectionCreate` mode)
 
-`OCI_SESSION_DEFAULT`, `SYSDBA`, `SYSOPER`, `SYSASM`, `SYSBKP`, `SYSDGD`, `SYSKMT`,
-`SYSRAC`, `PRELIM_AUTH`.
+`OCI_SESSION_DEFAULT`, `OCI_SESSION_SYSDBA`, `OCI_SESSION_SYSOPER` — mutually
+exclusive. (The other administrative modes raw OCI supports — SYSASM, SYSRAC, … —
+are not exposed by OCILIB.)
 
 ## Diagnostics env vars
 

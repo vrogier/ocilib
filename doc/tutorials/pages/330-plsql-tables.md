@@ -55,11 +55,13 @@ OCI_StatementExecutePrepared(st);        /* tab_out[][] now holds the combined s
 ```
 
 ```cpp
-std::vector<std::string> names, values, out(COUNT);
+std::vector<String> names(COUNT), values(COUNT), out(COUNT);
+/* … fill names[]/values[] before binding — vector size = table size … */
+
 st.Prepare("begin test_plsqltables.combine_values(:tab_names, :tab_values, :tab_out); end;");
-st.Bind(":tab_names",  names,  BindInfo::In,  BindInfo::AsPlSqlTable);
-st.Bind(":tab_values", values, BindInfo::In,  BindInfo::AsPlSqlTable);
-st.Bind(":tab_out",    out,    BindInfo::Out, BindInfo::AsPlSqlTable);
+st.Bind(":tab_names",  names,  SIZE_NAME,  BindInfo::In,  BindInfo::AsPlSqlTable);
+st.Bind(":tab_values", values, SIZE_VALUE, BindInfo::In,  BindInfo::AsPlSqlTable);
+st.Bind(":tab_out",    out,    SIZE_VALUE, BindInfo::Out, BindInfo::AsPlSqlTable);
 st.ExecutePrepared();
 ```
 :::

@@ -89,7 +89,7 @@ OCI_ResultsetFetchNext(rs);
 OCI_Json *got = OCI_ResultsetGetJson(rs, 0);                /* borrowed */
 
 OCI_Char buf[2048];
-OCI_UInt32 n = sizeof(buf);
+OCI_UInt32 n = sizeof(buf)/sizeof(OCI_Char);   /* length is in characters */
 OCI_JsonToText(got, buf, &n, OCI_JTP_PRETTY);
 ```
 
@@ -98,7 +98,7 @@ Json doc(con);
 doc.SetMutable(true);
 doc.LoadText("{\"name\":\"SMITH\",\"skills\":[\"SQL\",\"C\"]}");
 st.Bind(":j", doc, BindInfo::In);
-/* fetch: Json got = rs.Get<Json>(0); String s = got.ToText(Json::Pretty); */
+/* fetch: Json got = rs.Get<Json>(0); String s = got.ToString(Json::Pretty); */
 ```
 :::
 
@@ -147,12 +147,10 @@ OCI_JsonLoadBinary(copy, oson, n);         /* bytes → doc (no parse)   */
 ```
 
 ```cpp
-std::vector<unsigned char> oson(8192);
-UInt32 n = (UInt32) oson.size();
-doc.ToBinary(oson.data(), n);              /* doc → OSON bytes         */
+Raw oson = doc.ToBinary();               /* doc → OSON bytes         */
 
 Json copy(con);
-copy.LoadBinary(oson.data(), n);           /* bytes → doc (no parse)   */
+copy.LoadBinary(oson);                     /* bytes → doc (no parse)   */
 ```
 :::
 

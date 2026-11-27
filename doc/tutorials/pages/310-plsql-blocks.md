@@ -76,7 +76,7 @@ OCI_StatementExecutePrepared(st);
 ```cpp
 int days = 30, result = 0;
 st.Prepare("begin :out := :days * 2; end;");
-st.Bind(":days", days);
+st.Bind(":days", days,  BindInfo::In);
 st.Bind(":out",  result, BindInfo::Out);     /* written by the block */
 st.ExecutePrepared();
 ```

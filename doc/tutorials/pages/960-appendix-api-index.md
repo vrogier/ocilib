@@ -30,7 +30,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Collection* — Collection` → [collections-advanced](collections-advanced.html)
 
-`OCI_CollectionAppend`, `OCI_CollectionArrayCreate`, `OCI_CollectionArrayFree`, `OCI_CollectionCopy`, `OCI_CollectionClear`, `OCI_CollectionCreate`, `OCI_CollectionDeleteElementByIndex`, `OCI_CollectionFree`, `OCI_CollectionGetCount`, `OCI_CollectionGetElementByIndex`, `OCI_CollectionGetMax`, `OCI_CollectionGetSize`, `OCI_CollectionGetType`, `OCI_CollectionGetTypeInfo`, `OCI_CollectionSetElementByIndex`, `OCI_CollectionToText`, `OCI_CollectionTrim`, `OCI_CollectionGetKeyType`, `OCI_CollectionKeyExists`, `OCI_CollectionGetElementByKey`, `OCI_CollectionSetElementByKey`, `OCI_CollectionDeleteElementByKey`, `OCI_CollectionGetFirstKey`, `OCI_CollectionGetLastKey`, `OCI_CollectionGetNextKey`, `OCI_CollectionGetPrevKey`
+`OCI_CollectionAppend`, `OCI_CollectionArrayCreate`, `OCI_CollectionArrayFree`, `OCI_CollectionCopy`, `OCI_CollectionClear`, `OCI_CollectionCreate`, `OCI_CollectionDeleteElementByIndex`, `OCI_CollectionFree`, `OCI_CollectionGetCount`, `OCI_CollectionGetElementByIndex`, `OCI_CollectionGetMax`, `OCI_CollectionGetSize`, `OCI_CollectionGetType`, `OCI_CollectionGetTypeInfo`, `OCI_CollectionSetElementByIndex`, `OCI_CollectionToText`, `OCI_CollectionTrim`, `OCI_CollectionGetKeyType`, `OCI_CollectionKeyExists`, `OCI_CollectionGetElementByKey`, `OCI_CollectionSetElementByKey`, `OCI_CollectionDeleteElementByKey`
 
 ## `OCI_Column* — Column` → [column-metadata](column-metadata.html)
 
@@ -184,7 +184,7 @@ Each family links to the tutorial page that teaches it.
 
 `OCI_ReferenceArrayCreate`, `OCI_ReferenceArrayFree`, `OCI_ReferenceAssign`, `OCI_ReferenceCreate`, `OCI_ReferenceFree`, `OCI_ReferenceGetHexSize`, `OCI_ReferenceGetObject`, `OCI_ReferenceGetTypeInfo`, `OCI_ReferenceIsNull`, `OCI_ReferenceSetNull`, `OCI_ReferenceToText`
 
-## `OCI_StatementRegister* — Register` → [rowid-returning](rowid-returning.html)
+## `OCI_StatementRegister* — Register` → [returning](returning.html)
 
 `OCI_StatementRegisterInt64`, `OCI_StatementRegisterDate`, `OCI_StatementRegisterDouble`, `OCI_StatementRegisterFile`, `OCI_StatementRegisterFloat`, `OCI_StatementRegisterInt32`, `OCI_StatementRegisterInterval`, `OCI_StatementRegisterJson`, `OCI_StatementRegisterLob`, `OCI_StatementRegisterNumber`, `OCI_StatementRegisterObject`, `OCI_StatementRegisterRaw`, `OCI_StatementRegisterReference`, `OCI_StatementRegisterInt16`, `OCI_StatementRegisterString`, `OCI_StatementRegisterTimestamp`, `OCI_StatementRegisterUInt64`, `OCI_StatementRegisterUInt32`, `OCI_StatementRegisterUInt16`, `OCI_StatementRegisterVector`, `OCI_StatementRegisterBoolean`
 
@@ -206,7 +206,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_*Set*`
 
-`OCI_ConnectionSetAutoCommit`, `OCI_StatementSetBindAllocation`, `OCI_StatementSetBindMode`, `OCI_ConnectionSetDefaultLobPrefetchSize`, `OCI_EnvironmentSetErrorHandler`, `OCI_StatementSetFetchMode`, `OCI_StatementSetFetchSize`, `OCI_EnvironmentSetFormat`, `OCI_EnvironmentSetHAHandler`, `OCI_StatementSetLongMode`, `OCI_ConnectionSetPassword`, `OCI_StatementSetPieceSize`, `OCI_StatementSetPrefetchMemory`, `OCI_StatementSetPrefetchSize`, `OCI_ConnectionSetSessionTag`, `OCI_ConnectionSetStatementCacheSize`, `OCI_ResultsetSetStructNumericType`, `OCI_ResultsetSetStructNumericTypeByName`, `OCI_EnvironmentSetSubscriptionPort`, `OCI_ConnectionSetTAFHandler`, `OCI_ConnectionSetTimeout`, `OCI_ConnectionSetTrace`, `OCI_ConnectionSetTransaction`, `OCI_HandleSetUserData`, `OCI_EnvironmentSetUserPassword`
+`OCI_ConnectionSetAutoCommit`, `OCI_StatementSetBindAllocation`, `OCI_StatementSetBindMode`, `OCI_ConnectionSetDefaultLobPrefetchSize`, `OCI_EnvironmentSetErrorHandler`, `OCI_StatementSetFetchMode`, `OCI_StatementSetFetchSize`, `OCI_EnvironmentSetFormat`, `OCI_EnvironmentSetHAHandler`, `OCI_StatementSetLongMode`, `OCI_ConnectionSetPassword`, `OCI_StatementSetPieceSize`, `OCI_StatementSetPrefetchMemory`, `OCI_StatementSetPrefetchSize`, `OCI_ConnectionSetSessionTag`, `OCI_ConnectionSetStatementCacheSize`, `OCI_ResultsetSetStructNumericType`, `OCI_ResultsetSetStructNumericTypeByName`, `OCI_EnvironmentSetSubscriptionPort`, `OCI_EnvironmentSetSubscriptionAddress`, `OCI_ConnectionSetTAFHandler`, `OCI_ConnectionSetTimeout`, `OCI_ConnectionSetTrace`, `OCI_ConnectionSetTransaction`, `OCI_HandleSetUserData`, `OCI_EnvironmentSetUserPassword`
 
 ## `OCI_ShardingKey* — ShardingKey` → [sharding](sharding.html)
 

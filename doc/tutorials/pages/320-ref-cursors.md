@@ -24,9 +24,8 @@ Two different API calls feed you cursors, and confusing them is the classic mist
 
 | C function | C++ equivalent | Source |
 |------------|----------------|--------|
-| `OCI_StatementBindCursor` | `Bind(":n", stmt)` | binds a statement as an OUT cursor parameter |
+| `OCI_StatementBindCursor` | `Bind(":n", stmt, BindInfo::Out)` | binds a statement as an OUT cursor parameter |
 | `OCI_ResultsetGetCursor` | `Get<Statement>(i)` | fetches a `CURSOR` **column** as a nested statement |
-| `OCI_BindGetStatement` | `BindInfo::GetStatement()` | recovers the bound statement from a bind object |
 
 ## Setup
 
@@ -65,7 +64,7 @@ OCI_StatementFree(cur_st);
 Statement cur(con);
 st.Prepare("begin get_emps(:d, :cur); end;");
 st.Bind(":d", deptno, BindInfo::In);
-st.BindStatement(":cur", cur);                     /* OUT cursor */
+st.Bind(":cur", cur, BindInfo::Out);              /* OUT cursor — templated Bind dispatches Statement */
 st.ExecutePrepared();
 for (auto &&row : cur.GetResultset().Rows())
 {
@@ -116,7 +115,7 @@ Ref cursors are PL/SQL's way of returning a resultset:
 
 1. **Declare a `SYS_REFCURSOR` OUT param** in the PL/SQL signature — the
    stored proc opens it, you fetch it.
-2. **Bind the placeholder** — `StatementBindStatement` binds an `OCI_Statement`
+2. **Bind the placeholder** — `OCI_StatementBindCursor` binds an `OCI_Statement`
    as the cursor slot (yes, a statement bound into another statement).
 3. **Execute** — the block opens the cursor; your bound statement now holds
    the resultset.

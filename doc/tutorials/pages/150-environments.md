@@ -83,8 +83,10 @@ Environment setup happens once, at process start, before anything else:
 
 !!! tip "Hints"
     The environment is the *root* of the ownership tree — freeing it frees
-    the children, so order matters; `OCI_ENV_THREADED` is required before
-    `OCI_Thread*` APIs work; and the error handler is C-only — C++ translates the
+    the children, so order matters; pass `OCI_ENV_THREADED` whenever more than
+    one thread will touch the API — it enables OCI-level thread safety (the old
+    v4 `OCI_Thread*` helper API was removed in v5: use C11 `<threads.h>` or
+    C++ `<thread>` instead); and the error handler is C-only — C++ translates the
     same failures into `ocilib::Exception` throws.
 
 ## Try it yourself

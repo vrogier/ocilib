@@ -64,28 +64,28 @@ Formats select the element type:
 
 | C enum | Element type |
 |--------|--------------|
-| `OCI_VEC_FLOAT32` | 32-bit float |
-| `OCI_VEC_FLOAT64` | 64-bit float |
+| `OCI_VEC_FLOAT32` | 32-bit floating point |
+| `OCI_VEC_FLOAT64` | 64-bit floating point |
 | `OCI_VEC_INT8` | 8-bit int |
 | `OCI_VEC_BINARY` | binary-packed (23.5+) |
 | `OCI_VEC_FLEX` | server-decided (describe-only) |
 
 :::sample
 ```c
-float emb[3] = {0.12f, -0.44f, 0.87f};
+OCI_Float emb[3] = {0.12f, -0.44f, 0.87f};
 
 OCI_Vector *v = OCI_VectorCreate(cn);
 OCI_VectorSetValues(v, OCI_VEC_FLOAT32, 3, emb);
 
 /* or from text: */
-OCI_VectorFromText(v, OCI_TEXT("[0.1, 0.2, 0.3]"), 12, OCI_VEC_FLOAT32, 3);
+OCI_VectorFromText(v, OCI_TEXT("[0.1, 0.2, 0.3]"), 15, OCI_VEC_FLOAT32, 3);
 ```
 
 ```cpp
-std::vector<float> emb{0.12f, -0.44f, 0.87f};
+std::vector<Float> emb{0.12f, -0.44f, 0.87f};
 
 Vector v(con);
-v.Set<float>(emb);                                /* std::vector<T> → vector  */
+v.Set<Float>(emb);                                /* std::vector<T> → vector  */
 
 /* or from text: */
 v.FromString("[0.1, 0.2, 0.3]", Vector::Float32, 3);
@@ -112,21 +112,21 @@ OCI_Vector *got = OCI_ResultsetGetVector(rs, 0);            /* borrowed */
 OCI_VectorFormat fmt;
 OCI_UInt32 dims;
 OCI_VectorGetInfo(got, &fmt, &dims);
-float vals[768];
+OCI_Float vals[768];
 OCI_VectorGetValues(got, vals);                    /* buffer ≥ dims floats */
 ```
 
 ```cpp
 st.Prepare("insert into docs(id, embedding) values(1, :v)");
-st.Bind(":v", v);
+st.Bind(":v", v, BindInfo::In);
 st.ExecutePrepared();
 
 st.Execute("select embedding from docs where id = 1");
 if (st.GetResultset().Next())
 {
     Vector got = st.GetResultset().Get<Vector>(0); /* borrowed */
-    std::vector<float> vals(got.GetDimensionCount());
-    got.Get<float>(vals.data());
+    std::vector<Float> vals(got.GetDimensionCount());
+    got.Get<Float>(vals.data());
 }
 ```
 :::
@@ -162,12 +162,12 @@ while (OCI_ResultsetFetchNext(rs))
 
 ```cpp
 Vector q(con);
-q.Set<float>(query_embedding);
+q.Set<Float>(query_embedding);
 
 st.Prepare(
     "select id, title, vector_distance(embedding, :q, COSINE) as dist"
     "  from docs order by dist fetch first 10 rows only");
-st.Bind(":q", q);
+st.Bind(":q", q, BindInfo::In);
 st.ExecutePrepared();
 
 Resultset rs = st.GetResultset();
@@ -196,19 +196,19 @@ switch (fmt)
 {
     case OCI_VEC_FLOAT32:
         {
-            float f[4096];
+            OCI_Float f[4096];
             OCI_VectorGetValues(v, f);
             break;
         }
     case OCI_VEC_FLOAT64:
         {
-            double d[2048];
+            OCI_Double d[2048];
             OCI_VectorGetValues(v, d);
             break;
         }
     case OCI_VEC_INT8:
         {
-            OCI_Int8 i[2048];
+            signed char i[2048];
             OCI_VectorGetValues(v, i);
             break;
         }
@@ -224,14 +224,14 @@ switch (v.GetFormat())
 {
     case Vector::Float32:
         {
-            std::vector<float> f(v.GetDimensionCount());
-            v.Get<float>(f.data());
+            std::vector<Float> f(v.GetDimensionCount());
+            v.Get<Float>(f.data());
             break;
         }
     case Vector::Float64:
         {
-            std::vector<double> d(v.GetDimensionCount());
-            v.Get<double>(d.data());
+            std::vector<Double> d(v.GetDimensionCount());
+            v.Get<Double>(d.data());
             break;
         }
     case Vector::Int8:
@@ -291,7 +291,7 @@ dimension count and the non-zero list in one shot:
 :::sample
 ```c
 OCI_UInt32 idx[2] = { 2, 4 };            /* 1-based positions */
-float      val[2] = { 1.5f, 2.5f };
+OCI_Float  val[2] = { 1.5f, 2.5f };
 
 OCI_Vector *v = OCI_VectorCreate(cn);
 OCI_VectorSetSparseValues(v, OCI_VEC_FLOAT32, 5, 2, idx, val);
@@ -299,7 +299,7 @@ OCI_VectorSetSparseValues(v, OCI_VEC_FLOAT32, 5, 2, idx, val);
 /* read back: count goes in as buffer capacity, out as actual count */
 
 OCI_UInt32 idx_out[8];
-float      val_out[8];
+OCI_Float  val_out[8];
 OCI_UInt32 count = 8;
 
 OCI_VectorGetSparseValues(v, idx_out, val_out, &count);   /* count == 2 */
@@ -309,14 +309,14 @@ if (OCI_VectorIsSparse(v)) { /* stored sparsely */ }
 
 ```cpp
 std::vector<UInt32> idx{ 2, 4 };          /* 1-based positions */
-std::vector<float>  val{ 1.5f, 2.5f };
+std::vector<Float>  val{ 1.5f, 2.5f };
 
 Vector v(con);
-v.SetSparse<float>(idx, val, 5);
+v.SetSparse<Float>(idx, val, 5);
 
 std::vector<UInt32> idx_out;
-std::vector<float>  val_out;
-v.GetSparse<float>(idx_out, val_out);     /* resized to actual count */
+std::vector<Float>  val_out;
+v.GetSparse<Float>(idx_out, val_out);     /* resized to actual count */
 
 bool sparse = v.IsSparse();
 ```
@@ -336,7 +336,7 @@ full SQL type name reports `VECTOR(8, FLOAT32, SPARSE)`.
 A vector round-trip has four stages, and each has its own pitfall to avoid:
 
 1. **Build the vector**: `Create` on the connection, then `SetValues` with the
-   format tag that matches your C array (`OCI_VEC_FLOAT32` for `float[]`) — or
+   format tag that matches your C array (`OCI_VEC_FLOAT32` for `OCI_Float[]`) — or
    `FromText` for `'[0.1, 0.2, …]'` strings.
 2. **Bind for insert** — the dimension count must match the column declaration;
    `VECTOR(*)` accepts anything, `VECTOR(384)` does not.

@@ -129,7 +129,7 @@ OCI_StatementExecutePrepared(st);
 
 ```cpp
 st.Prepare("insert into documents(id, content) values(:i, :f)");
-st.Bind(":f", f);                                 /* stores dir+name pointer */
+st.Bind(":f", f, BindInfo::In);                   /* stores dir+name pointer */
 st.ExecutePrepared();
 ```
 :::

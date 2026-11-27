@@ -33,7 +33,7 @@ not in the standard locations.
 
 | Option | Values | Notes |
 |--------|--------|-------|
-| `--with-oracle-import` | `linkage` \| `runtime` | **`linkage` is the default** (needs Instant Client + SDK at build time). `runtime` is opt-in: OCILIB `dlopen`s `libclntsh.so` itself — builds with **no Oracle SDK** (headers vendored in `src/oci/`). |
+| `--with-oracle-import` | `linkage` \| `runtime` | **`linkage` is the default** (needs Instant Client + SDK at build time). `runtime` is opt-in: OCILIB loads `libclntsh.so` dynamically at run time — builds with **no Oracle SDK** (headers vendored in `src/oci/`). |
 | `--with-oci-include` / `--with-oci-lib` | paths | for `linkage` in non-standard locations |
 | `--enable-static` / `--enable-shared` | yes/no | shared is default |
 | `--enable-warnings` | `no`/`yes`/`paranoid` | dev diagnostics |

@@ -25,7 +25,6 @@ Gate version-dependent features with `OCI_VER_MAJ(OCI_EnvironmentGetOCIRuntimeVe
 | `OCI_JsonValidate` schema validation | 23ai | 575 |
 | `OCI_ColumnHasJsonSchema` constraint | 23ai | 240 |
 | SQL `BOOLEAN` column type (23ai) — binds/getters/`RETURNING` | 23ai | 230/245/280/578 |
-| Admin session modes `SYSRAC` etc. | 11gR1–12cR2 | 110 |
 | `OCISoda*` multi-key fast path | 21c+ client | 860 |
 
 ## Version helpers
@@ -40,14 +39,18 @@ if (OCI_VER_MAJ(rt) >= 23 && OCI_VER_MAJ(cv) >= 23) { /* VECTOR ok */ }
 ```
 
 ```cpp
-UInt32 rt = Environment::GetOCIRuntimeVersion();    /* client MMmmRR    */
-UInt32 cv = con.GetVersionConnection();             /* negotiated       */
-String sv = con.GetServerVersion();                 /* "23.5.0.0"       */
+OracleVersion rt = env.GetRuntimeVersion();  /* client  */
+OracleVersion cv = con.GetVersion();         /* server  */
+String sv = con.GetServerVersion();          /* "23.5.0.0" */
+
+if (rt >= OCI_23_5 && cv >= OCI_23_5) { /* VECTOR ok */ }
 ```
 :::
 
 Macros: `OCI_VER_MAJ/MIN/REV(v)`, `OCI_VER_MAKE(x,y,z)`, `OCI_12_2`, `OCI_21_1`,
-`OCI_23_5`…
+`OCI_23_5`… In C++, `OracleVersion` enum constants exist up to `Oracle21cR3`
+and convert to the same encoded integers, so compare directly against the
+`OCI_*` version macros for newer releases (`rt >= OCI_23_5`).
 
 ## Client-side limitations
 

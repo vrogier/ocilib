@@ -10,15 +10,15 @@ demos: [number.c]
 
 **Objectives** — by the end of this page you will be able to:
 
-- decide when `double` isn't good enough and `Number` is
+- decide when `OCI_Double` isn't good enough and `Number` is
 - convert between `Number` and C types/text
 - do exact decimal arithmetic
 
-## In context — why NUMBER is not a double
+## In context — why NUMBER is not binary floating point
 
 Oracle `NUMBER` is packed decimal, not binary floating point: up to 38
 significant decimal digits stored digit-by-digit, which means `0.1 + 0.2`
-returns exactly `0.3` and money computations never drift. A C `double` holds ~15
+returns exactly `0.3` and money computations never drift. An `OCI_Double` holds ~15
 significant digits in binary — the moment you fetch a 38-digit NUMBER into one,
 you have silently rounded. That is the gap `OCI_Number` exists to fill: it is a
 descriptor holding the exact decimal, with conversions to/from C scalars and
@@ -41,7 +41,7 @@ scalar-vs-object in C++ is identical, it just reads more idiomatically.
 
 ## The Number object
 
-Oracle `NUMBER` stores up to **38 significant decimal digits** — `double` holds ~15.
+Oracle `NUMBER` stores up to **38 significant decimal digits** — `OCI_Double` holds ~15.
 
 Money, high-precision measurements, big counters: that's what `Number` keeps exact.
 
@@ -70,8 +70,8 @@ It's an environment-created datatype handle like `Date`, carrying one exact deci
 | `OCI_NumberArrayCreate` / `OCI_NumberArrayFree` | — | bulk arrays |
 | `OCI_NumberCopy` | `operator=` | copy |
 | `OCI_NumberCompare` | `Compare` | exact compare |
-| `OCI_NumberFromText` | `FromText` | parse with format model |
-| `OCI_NumberToText` | `ToText` | render with format model |
+| `OCI_NumberFromText` | `FromString` | parse with format model |
+| `OCI_NumberToText` | `ToString` | render with format model |
 | `OCI_NumberSetValue` | `SetValue<T>` | C numeric → Number |
 | `OCI_NumberGetValue` | `GetValue<T>` | Number → C numeric |
 | `OCI_NumberAdd` | `Add` | exact arithmetic |
@@ -91,20 +91,26 @@ OCI_NumberSetValue(n, OCI_NUM_DOUBLE, &dval);       /* C → Number   */
 OCI_NumberGetValue(n, OCI_NUM_INT64, &bval);       /* Number → C   */
 
 OCI_Char buf[64];
-OCI_NumberToText(n, OCI_TEXT("999999999.999999999"), sizeof(buf), buf);
+OCI_NumberToText(n, OCI_TEXT("999999999.999999999"), sizeof(buf)/sizeof(OCI_Char), buf);
 ```
 
 ```cpp
 Number n(env);
 
-n.FromText("123456789.123456789", "999999999.999999999");
+n.FromString("123456789.123456789", "999999999.999999999");
 
 n.SetValue(dval);                                /* C → Number   */
 Int64 bval = n.GetValue<Int64>();                /* Number → C   */
 
-String s = n.ToText("999999999.999999999");
+String s = n.ToString("999999999.999999999");
 ```
 :::
+
+A `Number` is never a dead end — you can always get a plain scalar back out:
+in C, `OCI_NumberGetValue` converts to any C numeric type (`OCI_NUM_INT32`,
+`OCI_NUM_DOUBLE`, …); in C++, either call `GetValue<T>()` explicitly or use the
+implicit conversion operator — `Double d = n;` or `Int64 i = n;` just work,
+and arithmetic operators accept plain numerics too (`n + 1.5`).
 
 ## Arithmetic
 
@@ -137,7 +143,7 @@ r.Sub     (n5);
 
 ## Scenario — exact money arithmetic
 
-`double` money drifts; `Number` doesn't. Compute `total = qty * price` with full
+`OCI_Double` money drifts; `Number` doesn't. Compute `total = qty * price` with full
 decimal precision:
 
 :::sample
@@ -152,18 +158,18 @@ OCI_NumberCopy  (total, qty);
 OCI_NumberMultiply(total, OCI_NUM_NUMBER, price);   /* 59.97 exact */
 
 OCI_Char buf[64];
-OCI_NumberToText(total, OCI_TEXT("999D99"), sizeof(buf), buf);   /* "59.97" */
+OCI_NumberToText(total, OCI_TEXT("999D99"), sizeof(buf)/sizeof(OCI_Char), buf);   /* "59.97" */
 ```
 
 ```cpp
 Number qty(env), price(env), total(env);
 
-qty.FromText("3", "9");
-price.FromText("19.99", "99D99");
+qty.FromString("3", "9");
+price.FromString("19.99", "99D99");
 total = qty;
 total.Multiply(price);                                   /* 59.97 exact */
 
-String s = total.ToText("999D99");                       /* "59.97"      */
+String s = total.ToString("999D99");                     /* "59.97"      */
 ```
 :::
 
@@ -188,9 +194,9 @@ Int32  qty   = 3;
 Double rate = 0.075;
 
 st.Prepare("update invoices set qty = :q, tax = :r where id = :i");
-st.Bind(":q", qty);
-st.Bind(":r", rate);
-st.Bind(":i", inv_id);
+st.Bind(":q", qty,    BindInfo::In);
+st.Bind(":r", rate,   BindInfo::In);
+st.Bind(":i", inv_id, BindInfo::In);
 ```
 :::
 
@@ -252,16 +258,16 @@ Number handling starts with a fork in the road:
 
 ## Try it yourself
 
-1. Sum `sal` over all employees in `OCI_Number` vs `double` — print both, watch
-   float drift on big values.
-2. Round-trip `123456789012345678901234567890.123` through C `double` — it breaks;
+1. Sum `sal` over all employees in `OCI_Number` vs `OCI_Double` — print both, watch
+   the floating-point drift on big values.
+2. Round-trip `123456789012345678901234567890.123` through an `OCI_Double` — it breaks;
    through `OCI_Number` — it survives.
 3. Compute `(sal * 1.075)` exactly and insert the result.
 
 ## Common pitfalls
 
-- **`GetValue` overflow** — converting a 38-digit NUMBER to `OCI_NUM_INT32` truncates;
-  use `BIGINT`/`NUMBER`.
+- **`GetValue` overflow** — converting a 38-digit NUMBER to `OCI_NUM_INT32` *fails*
+  (FALSE/exception) rather than truncate — always check.
 - **Forgetting format for `ToText`** — format model controls digits/decimal sep.
 - **Using Number for simple ints** — overkill; `OCI_ResultsetGetInt32` is fine for normal ranges.
 

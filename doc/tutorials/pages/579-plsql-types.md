@@ -64,9 +64,9 @@ OCI_StatementExecutePrepared(st);          /* ok now holds the result */
 bool ok = false;
 
 st.Prepare("begin :b := check_employee(:e); end;");
-st.Bind(":b", ok, BindInfo::Out);
-st.Bind(":e", empno);
-st.ExecutePrepared();                      /* ok now holds the result */
+st.Bind(":b", ok,    BindInfo::Out);
+st.Bind(":e", empno, BindInfo::In);       // direction is mandatory in C++ Bind
+st.ExecutePrepared();                      // ok now holds the result
 ```
 :::
 
@@ -119,9 +119,10 @@ UDT's attributes.
 ## And user-defined types?
 
 `CREATE TYPE` objects (UDTs) are schema-level named types — SQL columns *can*
-hold them. They share the same `OCI_Object` machinery as records: see
-[user-defined types](user-defined-types.html) next, then Part 6 for
-collections and REFs.
+hold them. They share the same `OCI_Object` machinery as records, introduced on
+the [previous page](user-defined-types.html) — if you jumped straight here, read
+it first: everything said there about describing types and attribute access
+applies to records verbatim.
 
 ## Putting it together — the typical sequence
 
@@ -131,8 +132,9 @@ PL/SQL types follow the bind path, not the fetch path:
    OUT, and IN OUT traffic. Set the variable before `Execute` for IN, read it
    after for OUT.
 2. **BOOLEAN column (23ai)**: fetch with the dedicated getter —
-   `OCI_ResultsetGetBoolean` / `Get<bool>`. Requires client *and* server
-   ≥ 23ai (`OCI_FEATURE_SQL_BOOLEAN`); a `RETURNING` boolean uses
+   `OCI_ResultsetGetBoolean` / `Get<bool>`. Requires Oracle Database 23ai
+   or later — the type does not exist at all on older servers, so
+   statements using it fail there at parse time; a `RETURNING` boolean uses
    `OCI_StatementRegisterBoolean` / `Register<bool>`.
 3. **RECORD parameter**: describe the package type with `TypeInfoGet` —
    *fully qualified* (`schema.pkg.t_rec`) — create an `Object`, `Set` its
@@ -143,7 +145,7 @@ PL/SQL types follow the bind path, not the fetch path:
     The `TypeInfoGet` call must be qualified — `pkg.type`, not just `type`;
     a `BindBoolean` bound to a non-BOOLEAN param fails at execute time, not bind
     time; and remember `RECORD` is package-scoped — a top-level `CREATE TYPE`
-    that's a *record* is a UDT, and belongs to the next page.
+    that's a *record* is a UDT, and belongs to the previous page.
 
 ## Try it yourself
 
@@ -157,8 +159,10 @@ PL/SQL types follow the bind path, not the fetch path:
 
 - **Describing `pkg.type` without the schema** — `OCI_TypeInfoGet` resolves
   `schema.object`, so `"pkg.t_rec"` misses; pass `"schema.pkg.t_rec"`.
-- **`OCI_StatementBindBoolean` in plain SQL** — `BOOLEAN` binds are for PL/SQL
-  parameters; a `BOOLEAN` *column* in a SELECT needs `OCI_ResultsetGetBoolean`.
+- **Confusing binds and getters** — `OCI_StatementBindBoolean` covers both PL/SQL
+  parameters *and* SQL `BOOLEAN` columns in DML on 23ai (`insert into t values(:b)`);
+  but *reading* a `BOOLEAN` column from a resultset is always the getter's job —
+  `OCI_ResultsetGetBoolean` / `Get<bool>`.
 - **Expecting `OCI_ResultsetGetRecord`** — records never appear as columns;
   they arrive as `OCI_Object` via binds, ref-cursor attrs, or OUT params.
 
@@ -168,6 +172,7 @@ PL/SQL types follow the bind path, not the fetch path:
   (23ai) read via `OCI_ResultsetGetBoolean` / `Get<bool>`.
 - PL/SQL `RECORD` = an `OCI_Object` described by `OCI_TypeInfoGet` on
   `schema.pkg.type`, filled by attribute, bound with `OCI_StatementBindObject`.
-- UDTs share the same object machinery — covered in Part 6.
+- UDTs share the same object machinery — covered on the previous page;
+  collections and REFs build on it in Part 6.
 
 **Next:** checkpoint — a schema that exercises every type from Part 2.

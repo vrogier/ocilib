@@ -53,7 +53,8 @@ printf("new salary: %.2f\n", new_sal);
 ```
 
 ```cpp
-double pct = 10, new_sal = 0;
+int empno = 7566;
+Double pct = 10, new_sal = 0;
 st.Prepare("begin raise_sal(:empno, :pct, :new_sal); end;");
 st.Bind(":empno",   empno,   BindInfo::In);
 st.Bind(":pct",     pct,     BindInfo::In);
@@ -84,7 +85,7 @@ OCI_StatementExecutePrepared(st);
 int n = 0;
 st.Prepare("begin :n := dept_headcount(:d); end;");
 st.Bind(":n", n, BindInfo::Out);
-st.Bind(":d", deptno);
+st.Bind(":d", deptno, BindInfo::In);
 st.ExecutePrepared();
 ```
 :::
@@ -102,14 +103,17 @@ directions:
 4. **Read the variable** — it's now filled with whatever the PL/SQL assigned.
 
 `IN OUT` is the same with a pre-seeded value: set before execute, read after.
-The buffer rules matter most on OUT string/raw binds — pass capacity in via
-`BindSetDataSize`, the server refuses to write more than you declared.
+The buffer rules matter most on OUT string/raw binds — capacity is declared in
+the bind call itself (the `len` argument of `OCI_StatementBindString`, the
+extra-info argument of the C++ `Bind`), and the server refuses to write more
+than you declared.
 
 !!! tip "Hints"
     An OUT bind's variable must outlive the execute — stack-allocate it
-    before the call; `OUT VARCHAR2` needs `BindSetDataSize` or the server truncates
-    to a default; and `IN OUT` params are just `IN` + `OUT` on the same slot —
-    read the value after `Execute` exactly like an `OUT`.
+    before the call; an `OUT VARCHAR2` needs its capacity declared at bind time
+    or the server truncates to what you offered; and `IN OUT` params are just
+    `IN` + `OUT` on the same slot — read the value after `Execute` exactly like
+    an `OUT`.
 
 ## Try it yourself
 

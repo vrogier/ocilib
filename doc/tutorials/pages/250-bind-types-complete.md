@@ -17,7 +17,7 @@ level: intermediate
 
 Every bind links a `:name` placeholder to a host value — scalars bind raw pointers, everything else binds an OCILIB datatype handle (Part 2 covers creating them).
 
-In C++ one templated `Bind(":n", value)` dispatches on the bound type — subtypes come from the object itself, so no subtype argument is needed there.
+In C++ one templated `Bind(":n", value, BindInfo::In)` dispatches on the bound type — the direction argument is mandatory; subtypes come from the object itself, so no subtype argument is needed there. (The C++ column below omits the direction for readability — it is always required.)
 
 | C function | Bound type | C++ equivalent | Extra args / notes |
 |------------|-----------|----------------|--------------------|
@@ -74,14 +74,14 @@ OCI_DateFree(d);
 
 ```cpp
 Date d(env);
-d.FromText("1981-04-02", "YYYY-MM-DD");
+d.FromString("1981-04-02", "YYYY-MM-DD");
 
 st.Prepare("insert into employees(empno, ename, hiredate, deptno) "
            "values(:n, :e, :h, :d)");
-st.Bind(":n", empno);
-st.Bind(":e", ename);
-st.Bind(":h", d);
-st.Bind(":d", deptno);
+st.Bind(":n", empno, BindInfo::In);
+st.Bind(":e", ename, 0, BindInfo::In);   // string binds carry a max-size extra-info (0 = current length)
+st.Bind(":h", d, BindInfo::In);
+st.Bind(":d", deptno, BindInfo::In);
 st.ExecutePrepared();
 ```
 :::
@@ -113,13 +113,13 @@ Choosing the bind flavor mirrors the getter choice, with one addition:
     The bind name must include the colon — `":id"` not `"id"`; type
     mismatches between bind and column are the top silent-failure source — a
     `GetInt32` column bound as string returns text, and OCILIB doesn't warn; and
-    C++ `Bind(":x", obj)` infers the type from the C++ argument, removing the tag
+    C++ `Bind(":x", obj, BindInfo::In)` infers the type from the C++ argument, removing the tag
     entirely.
 
 ## Try it yourself
 
 1. Bind a `TIMESTAMP WITH TIME ZONE` (subtype!) into an insert.
-2. Bind a `NUMBER` via `OCI_Number` and compare precision vs a `double` bind.
+2. Bind a `NUMBER` via `OCI_Number` and compare precision vs an `OCI_Double` bind.
 3. Print `OCI_StatementGetBindCount` after binding a query with three placeholders.
 
 ## Recap

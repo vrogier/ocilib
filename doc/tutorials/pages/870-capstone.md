@@ -15,11 +15,11 @@ application — one program that uses a bit of everything.
 A single-file CLI that already exists in spirit across the checkpoints:
 
 ```
-empdir list [--dept N] [--json]
+empdir list [--dept N]
 empdir get <empno>
 empdir add <empno> <name> <job> <sal> <deptno>
 empdir raise <deptno> <pct>
-empdir import <csv> [--mode=array|dirpath]
+empdir import <csv>
 empdir watch                      (CQN on employees)
 empdir jobs submit|work           (AQ)
 empdir profile <empno>            (JSON doc ops)
@@ -29,10 +29,10 @@ empdir profile <empno>            (JSON doc ops)
 
 | Command | API in play | Pages |
 |---------|-------------|-------|
-| `list`/`get` | statements, binds, resultset getters, scrollable | 210–275 |
+| `list`/`get` | statements, binds, resultset getters | 210–270 |
 | `add` | prepared binds, transactions | 245/410 |
-| `raise` | PL/SQL proc + OUT param, RETURNING | 315/280 |
-| `import` | array binds or `OCI_DirectPath` | 810/815 |
+| `raise` | DML RETURNING into a registered bind | 282 |
+| `import` | array binds (`OCI_DirectPath` as a stretch goal) | 810/815 |
 | `watch` | `OCI_ENV_EVENTS` + `OCI_Subscription` | 730 |
 | `jobs` | AQ enqueue/dequeue, `job_t` payload | 710–725 |
 | `profile` | `OCI_Json`/`JsonNode` DOM | 570/575 |

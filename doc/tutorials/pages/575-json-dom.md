@@ -21,17 +21,18 @@ demos: [json.c, json.cpp]
 The previous page treated a JSON document as one opaque value you load, bind,
 and validate. `OCI_JsonNode` opens it up: every node in the parsed tree —
 objects, arrays, strings, numbers, booleans, nulls — is a node you can inspect,
-navigate (`Parent`, `GetObjectByName`, `GetArrayItem`), and, on a mutable
-document, rewrite (`Set*` family, `AddObject`, `AppendArrayItem`).
+navigate (`GetParent`, `GetFieldByName`, `GetItem`), and, on a mutable
+document, rewrite (`Set*` family, `SetField`, `AppendItem`).
 
 The model matches the JSON spec exactly, which makes the mental mapping easy:
 `JSON_VALUE` in SQL extracts a scalar the way `GetInt32`/`GetString` do on a
 node; `JSON_QUERY` returns a fragment the way `GetObject`/`GetArray` return a
 subtree. The difference is *where* the work happens — SQL filters rows
 server-side, while the DOM API operates on the one document you already fetched,
-with no round-trip. OCILIB keeps the DOM strictly client-side: nodes are
-borrowed children of their document — you never `Free` a `JsonNode` — and the
-document's mutability flag gates every setter. The edit workflow is therefore
+with no round-trip. OCILIB keeps the DOM strictly client-side. Every node handle the API hands
+you in C — root included — is a caller-owned wrapper you release with
+`OCI_JsonNodeFree` (freeing a wrapper never alters the tree; in C++ RAII does
+it for you) — and the document's mutability flag gates every setter. The edit workflow is therefore
 always: clone the fetched doc → `SetMutable` → navigate and modify → bind back.
 
 ## The JsonNode
@@ -50,7 +51,8 @@ OCI_JsonNode *name = OCI_JsonNodeGetFieldByName(emp,  OCI_TEXT("name"));
 
 printf("%s\n", OCI_JsonNodeGetString(name, NULL));
 OCI_JsonNodeFree(name);
-OCI_JsonNodeFree(emp);   /* root belongs to the doc */
+OCI_JsonNodeFree(emp);
+OCI_JsonNodeFree(root);  /* every node handle is caller-owned, root included */
 ```
 
 ```cpp
@@ -64,16 +66,20 @@ std::cout << name.GetString() << "\n";            /* RAII — nothing to free   
 
 ## Scalars — get & set
 
-| Type | Get | Set |
-|------|-----|-----|
-| ints | `GetShort/UShort/Int/UInt/BigInt/BigUInt` | `SetShort/…/SetBigUInt` |
-| decimals | `GetFloat`/`GetDouble` | `SetFloat`/`SetDouble` |
-| exact | `GetNumber` (`OCI_Number*`) | `SetNumber` |
-| string | `GetString` | `SetString` |
-| bool | `GetBoolean` | `SetBoolean` |
-| date/time | `GetDate`/`GetTimestamp`/`GetInterval` | `SetDate`/`…` |
-| binary | `GetBinary` | `SetBinary` |
-| null | `IsNull` | `SetNull` |
+| Type | C | C++ |
+|------|---|-----|
+| ints | `OCI_JsonNodeGetInt16/UInt16/Int32/UInt32/Int64/UInt64` + `Set…` | `GetNumeric<T>()` / `SetNumeric<T>()` |
+| decimals | `OCI_JsonNodeGetFloat`/`GetDouble` + `SetFloat`/`SetDouble` | `GetNumeric<Float/Double>()` / `SetNumeric` |
+| exact | `OCI_JsonNodeGetNumber` (`OCI_Number*`) / `SetNumber` | `GetNumeric<Number>()` / `SetNumeric` |
+| string | `OCI_JsonNodeGetString` / `SetString` | `GetString()` / `SetString` |
+| bool | `OCI_JsonNodeGetBoolean` / `SetBoolean` | `GetBoolean()` / `SetBoolean` |
+| date/time | `OCI_JsonNodeGetDate`/`GetTimestamp`/`GetInterval` + `Set…` | `GetDate()`/`GetTimestamp()`/`GetInterval()` + `Set…` |
+| binary | `OCI_JsonNodeGetBinary` / `SetBinary` | `GetBinary()` / `SetBinary` |
+| null | `OCI_JsonNodeIsNull` / `SetNull` | `IsNullValue()` / `SetNull` |
+
+The C integer/decimal getters are conversion wrappers over the number value:
+they return `TRUE`/`FALSE` and write the converted value through an output
+parameter.
 
 ## Objects & arrays
 
@@ -127,12 +133,12 @@ node.RemoveItems(start, count);                 /* range delete             */
 ```c
 OCI_JsonNode *s = OCI_JsonNodeCreateString(json, OCI_TEXT("plsql"), 0);
 OCI_JsonNodeAppendItem(skills, s);
-OCI_JsonNodeFree(s);            /* appended a copy — free your ref */
+OCI_JsonNodeFree(s);            /* tree keeps the node — free your wrapper */
 ```
 
 ```cpp
 JsonNode s = doc.CreateString("plsql");
-skills.AppendItem(s);           /* appended a copy — RAII frees your ref    */
+skills.AppendItem(s);           // tree keeps the node — RAII drops your wrapper
 ```
 :::
 
@@ -144,7 +150,7 @@ Object,Array}` — build detached nodes then attach them to the tree.
 | C function | C++ method | Purpose |
 |------------|------------|---------|
 | `OCI_JsonNodeGetParent` | `GetParent()` | walk up |
-| `OCI_JsonNodeGetByPath` | `GetByPath` / `node["key"]`/`node[i]` | `employee.skills[0]`-style lookup |
+| `OCI_JsonNodeGetByPath` | `GetByPath` | JSONPath lookup (`$.employee.skills[0]`; `node["key"]`/`node[i]` are single hops) |
 | `OCI_JsonNodeGetJson` | `GetJson()` | owning document |
 | `OCI_JsonNodeCopy` | `CopyFrom` | deep copy node → node |
 | `OCI_JsonNodeEquals` | `Equals` | deep compare |
@@ -175,31 +181,34 @@ DOM work always starts from a document, then navigates down:
 1. **Get the root** — `OCI_JsonGetRoot` on a document (yours, or a fetched one).
 2. **Ask the node's type first** — `GetType` tells you object, array, string,
    number, boolean, or null. Every getter below depends on getting this right.
-3. **Navigate**: `GetObjectByName` for named fields, `GetArrayItem` for
-   positional access, `GetObjectCount`/`GetArrayCount` to loop, `Parent` to
-   climb back up. The returned nodes are *borrowed* children of the document.
+3. **Navigate**: `GetFieldByName` for named fields, `GetItem` for
+   positional access, `GetFieldCount`/`GetItemCount` to loop, `GetParent` to
+   climb back up. In C every returned node handle is yours to free with
+   `OCI_JsonNodeFree` — the tree never notices.
 4. **Read scalars** with `GetString`/`GetInt32`/`GetBoolean`/… — or `GetNumeric`
    for a `Number` when precision matters.
-5. **Edit — only on a mutable document**: `Set*` replaces values, `AddObject`/
-   `AppendArrayItem` grow containers. The workflow is always clone →
+5. **Edit — only on a mutable document**: `Set*` replaces values, `SetField`/
+   `AppendItem` grow containers. The workflow is always clone →
    `SetMutable` → modify → bind back.
 
 !!! tip "Hints"
-    A `JsonNode` is never freed — it lives and dies with its document;
-    asking a node for the wrong type fails cleanly (FALSE / exception), so
-    `GetType` first when the schema isn't fully trusted; and use `GetByName`
-    defensively — a missing key returns NULL, not an empty node.
+    In C a `JsonNode` handle is a small caller-owned wrapper — freeing it
+    detaches nothing, but *not* freeing it leaks; the tree data itself lives
+    and dies with its document; asking a node for the wrong type fails cleanly
+    (FALSE / exception), so `GetType` first when the schema isn't fully
+    trusted; and use `GetFieldByName` defensively — a missing key returns NULL,
+    not an empty node.
 
 ## Try it yourself
 
 1. Parse the employee doc; print every field name via `GetFieldName`/`GetFieldByIndex`.
-2. `GetByPath("employee.skills[1]")` vs manual `GetFieldByName`+`GetItem` — same node?
+2. `GetByPath("$.employee.skills[1]")` vs manual `GetFieldByName`+`GetItem` — same node?
 3. Build a fresh object node, append it into an array, `ToText` the result.
 
 ## Common pitfalls
 
-- **Leaking extracted nodes** — extracted/created nodes are owned refs; free them
-  (root is doc-owned). C++ RAII covers this.
+- **Leaking extracted nodes** — every node handle you extract or create, root
+  included, is caller-owned in C; free them all. C++ RAII covers this.
 - **Editing immutable docs** — mark the document mutable first.
 - **Indexing** — `node[i]`, iterators and all index-taking methods
   (`GetItem`, `GetFieldByIndex`) are 0-based uniformly.
@@ -209,4 +218,4 @@ DOM work always starts from a document, then navigates down:
 - `GetRoot` → typed node tree; scalar get/set, object field ops, array item ops,
   `GetByPath`, `CopyFrom`/`Equals`.
 
-**Next:** Checkpoint 4 — JSON profiles + LOB photos on the employee schema.
+**Next:** user-defined types — `OCI_Object` and the object machinery.

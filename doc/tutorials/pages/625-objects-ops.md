@@ -13,7 +13,7 @@ sql: suber_types.sql
 
 - copy and compare objects
 - work with type hierarchies (`under`, `not final`)
-- use `GetSelfRef` and `ObjectToText` for identity and debugging
+- use `GetReference` and `ObjectToText` for identity and debugging
 
 ## Copy & compare
 
@@ -46,7 +46,7 @@ OCI_ObjectGetSelfReference(obj, self);   /* a REF pointing at obj */
 ```
 
 ```cpp
-Reference self = obj.GetSelfRef();
+Reference self = obj.GetReference();
 ```
 :::
 
@@ -89,7 +89,7 @@ printf("%s\n", buf);
 ```
 
 ```cpp
-std::cout << obj.ToText() << "\n";
+std::cout << obj.ToString() << "\n";
 ```
 :::
 
@@ -107,7 +107,7 @@ Object operations beyond plain get/set:
     `GetSelfReference` fills a `OCI_Reference` you created first — caller
     provides the output handle; assigning copies *values*, not identity — two
     objects, one REF each; and a NULL object attribute reads as
-    `IsNullAttribute` TRUE — distinguish from a zeroed attribute, which is a real
+    `IsAttributeNull` TRUE — distinguish from a zeroed attribute, which is a real
     value.
 
 ## Try it yourself
@@ -121,14 +121,14 @@ Object operations beyond plain get/set:
 ## Common pitfalls
 
 - **Assuming shallow copy** — object copying replicates structured content; see the LOB/REF caveats in [copying and cloning](copy-clone.html).
-- **`GetSelfRef` on un-fetched objects** — a created-not-yet-inserted object has no
+- **`GetReference` on un-fetched objects** — a created-not-yet-inserted object has no
   persistent REF.
 - **Subtype attr not found** — inherited attrs are fetched through the *declared*
   column type; check `GetSuperType` when an attr looks missing.
 
 ## Recap
 
-- `Assign`/`Clone()` copies object content; `GetSelfRef` yields the REF; `GetSuperType`/`IsFinalType`
+- `Assign`/`Clone()` copies object content; `GetReference` yields the REF; `GetSuperType`/`IsFinalType`
   walk inheritance; `ToText` dumps everything.
 
 **Next:** collections — VARRAYs and nested tables.

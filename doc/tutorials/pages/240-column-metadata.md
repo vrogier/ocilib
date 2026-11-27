@@ -52,8 +52,8 @@ for (UInt32 i = 0; i < rs.GetColumnCount(); ++i)
 | `OCI_ColumnGetScale` | `GetScale()` | NUMBER scale |
 | `OCI_ColumnGetLeadingPrecision` | `GetLeadingPrecision()` | INTERVAL leading precision |
 | `OCI_ColumnGetFractionalPrecision` | `GetFractionalPrecision()` | TIMESTAMP fractional precision |
-| `OCI_ColumnGetNullable` | `GetNullable()` | can it be NULL |
-| `OCI_ColumnGetCharUsed` | `GetCharUsed()` | char vs byte length semantics |
+| `OCI_ColumnGetNullable` | `IsNullable()` | can it be NULL |
+| `OCI_ColumnGetCharUsed` | — (C only) | char vs byte length semantics |
 | `OCI_ColumnGetCharsetForm` | `GetCharsetForm()` | NLS charset form |
 | `OCI_ColumnGetCollationID` | `GetCollationID()` | collation id |
 | `OCI_ColumnGetPropertyFlags` | `GetPropertyFlags()` | PK / identity / hidden-column flags |
@@ -91,14 +91,14 @@ static void describe_resultset(Resultset &rs)
         std::cout << "#" << i << " " << col.GetName() << " " << col.GetSQLType()
                   << " size=" << col.GetSize() << " prec=" << col.GetPrecision()
                   << " scale=" << col.GetScale()
-                  << (col.GetNullable() ? " NULL" : " NOT NULL") << "\n";
+                  << (col.IsNullable() ? " NULL" : " NOT NULL") << "\n";
     }
 }
 ```
 :::
 
 C++ equivalent: `rs.GetColumn(i)` → `Column` object with the same getters
-(`col.GetName()`, `col.GetSQLType()`, `col.GetNullable()`, `col.HasJsonSchema()`…).
+(`col.GetName()`, `col.GetSQLType()`, `col.IsNullable()`, `col.HasJsonSchema()`…).
 
 ## Putting it together — the typical sequence
 

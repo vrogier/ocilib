@@ -11,24 +11,24 @@ demos: [soda.c, soda.cpp]
 
 **Objectives** — by the end of this page you will be able to:
 
-- open `OCI_SodaDatabase`, create collections and documents
+- open an `OCI_SodaDatabase`, create collections and documents
 - insert, find and count documents
-- read document metadata (key, version, timestamps)
+- read document metadata (key, version, timestamps) and manage ownership correctly
 
 ## Concepts
 
-**Simple Oracle Document Access** is Oracle's NoSQL-style API over `JSON` columns:
-collections of documents, queried by example — no SQL needed.
+**Simple Oracle Document Access** is Oracle's NoSQL-style API over document
+collections backed by database tables: create, insert, query-by-example,
+replace, and remove documents without writing SQL.
 
-OCILIB exposes the full native surface since v5.
-
-The object chain is short: a `SodaDatabase` session on your
-connection → `SodaCollection` collections → `SodaDocument` documents, with `SodaOptions` for
-query modifiers:
+SODA requires Oracle client **and** database 18.1 or newer. OCILIB exposes it
+through a short object chain: a `SodaDatabase` bound to your connection →
+`SodaCollection` collections → `SodaDocument` documents, with `SodaOptions`
+for query modifiers:
 
 :::sample
 ```c
-OCI_SodaDatabase *sdb = OCI_SodaDatabaseCreate(cn);                    /* SODA session    */
+OCI_SodaDatabase *sdb = OCI_SodaDatabaseCreate(cn);
 OCI_SodaCollection *coll = OCI_SodaDatabaseCreateCollection(sdb,
                        OCI_TEXT("soda_employees"), NULL);     /* metadata = NULL */
 
@@ -43,18 +43,24 @@ OCI_SodaDocumentFree(doc);
 ```
 
 ```cpp
-SodaDatabase sdb(con);                                 /* SODA session    */
+SodaDatabase sdb(con);
 SodaCollection coll = sdb.CreateCollection("soda_employees");
 
-SodaDocument doc(sdb, "{\"name\":\"Fred\",\"age\":42}");
-coll.InsertDoc(doc);
+SodaDocument doc = sdb.CreateDocumentFromText("{\"name\":\"Fred\",\"age\":42}");
+coll.Insert(doc);
 std::cout << doc.GetKey() << " " << doc.GetVersion() << "\n";
 ```
 :::
 
+A single-document insert is an **insert-and-get** operation in OCILIB: on
+success the same document handle is refreshed with the server-assigned key,
+version, and timestamps. No separate refresh flag or re-read is needed for
+`OCI_SodaCollectionInsertDocument` / `SodaCollection::Insert`.
+
 ## Reading documents
 
-A find yields a **cursor** — each pulled document is owned (free it in C):
+A find yields a **cursor**. In C, every document pulled from the cursor is
+caller-owned and must be freed:
 
 :::sample
 ```c
@@ -75,15 +81,23 @@ for (auto &&doc : coll.Find())              /* cursor → range-for, RAII   */
 ```
 :::
 
+`Find` with `NULL` options (or the no-argument C++ overload) enumerates all
+documents. `FindOne` returns `NULL` in C, or a null wrapper in C++, when no
+document matches.
+
 ## The object map
 
-| Object | C/C++ role |
-|--------|------------|
-| `SodaDatabase` | SODA session (`CreateColl`, `OpenColl`, `GetCollectionNames`, `GetColls`) |
-| `SodaCollection` | a collection (`InsertDoc`, `InsertMany`, `Save`, `ReplaceOne{,ByKey}`, `Find`, `FindOne{,ByKey}`, `DocCount{,WithFilter}`, `Remove{,OneByKey}`, `Truncate`, `Drop`, `GetMetadata`, `GetDataGuide`, index ops) |
-| `SodaDocument` | a document (`GetContent`/`GetText`/`GetJson`, `GetKey`, `GetVersion`, `GetCreatedOn`, `GetLastModified`, `GetMediaType`, `GetIsJson`) |
-| `SodaOptions` | query modifiers (`SetFilter` QBE, `SetKey`/`SetKeys`, `SetLimit`, `SetSkip`, `SetLock`, `SetHint`, `SetFetchArraySize`, `SetVersion`) |
-| `SodaDocumentCursor` / `SodaCollectionCursor` | doc/collection iterators — C++ range-for |
+| Object | C++ operations |
+|--------|----------------|
+| `SodaDatabase` | `CreateCollection`, `OpenCollection`, `GetCollections`, `GetCollectionNames`, `CreateDocumentFromText`, `CreateDocumentFromJson` |
+| `SodaCollection` | `Insert`, `InsertMany`, `Save`, `ReplaceOne`, `ReplaceOneByKey`, `Find`, `FindOne` (options or key overloads), `GetCount` (options or filter overloads), `Remove`, `RemoveOne`, `Truncate`, `Drop`, `GetMetadata`, `GetDataGuide`, index operations |
+| `SodaDocument` | `GetText`, `GetJson`, `GetKey`, `GetVersion`, `GetCreatedOn`, `GetLastModified`, `GetMediaType`, `IsJson` |
+| `SodaOptions` | `SetFilter` (QBE), `SetKey`, `SetKeys`, `SetLimit`, `SetSkip`, `SetLock`, `SetHint`, `SetFetchArraySize`, `SetVersion` |
+| `SodaDocumentCursor` / `SodaCollectionCursor` | `GetNext` plus C++ input iterators/range-for |
+
+The C functions use the same capabilities with `OCI_Soda*` names — for example
+`OCI_SodaDatabaseCreateCollection`, `OCI_SodaCollectionFindOneByKey`,
+`OCI_SodaCollectionDocumentCount`, and `OCI_SodaCollectionRemoveOneByKey`.
 
 ## Find one + count
 
@@ -100,7 +114,7 @@ OCI_SodaOptionsFree(opt);
 SodaOptions opt(sdb);
 opt.SetFilter("{\"name\":\"Jane\"}");            /* QBE filter */
 SodaDocument jane = coll.FindOne(opt);
-ULong64 n = coll.DocCount(opt);
+UInt64 n = coll.GetCount(opt);
 ```
 :::
 
@@ -109,33 +123,39 @@ ULong64 n = coll.DocCount(opt);
 SODA is the document-store view of the same database:
 
 1. **Get the SODA database** — `OCI_SodaDatabase` from a connection.
-2. **Get or create a collection** — `SodaCollection` is a JSON-document bucket.
-3. **Insert documents** — `SodaDocument` wraps each JSON doc; `Insert` puts
-   them in.
-4. **Find them** — `Find` with a filter or `FindKeys` for a cursor over keys.
-5. **Fetch documents** — the cursor's `Next` yields `SodaDocument`s.
+2. **Get or create a collection** — a document bucket backed by database storage.
+3. **Create and insert documents** — `OCI_SodaDocument` wraps content and optional keys.
+4. **Find them** — `Find` with QBE/key options, or the key-specific find (`FindOne(key)` in C++, `OCI_SodaCollectionFindOneByKey` in C).
+5. **Fetch documents** — pull each owned `OCI_SodaDocument` from the cursor.
 
-!!! tip "Hints"
-    SODA collections are just tables underneath — `select * from
-    "soda_coll"` still works; documents are JSON — the same OSON storage as the
-    JSON columns page; and `SodaDb` → `SodaDatabase` is the C++ name — the C API
-    was `OCI_SodaDatabase*` all along.
+!!! tip "Storage and JSON"
+    Collections are backed by database tables, but their table/column layout is
+    controlled by SODA metadata and Oracle — inspect `GetMetadata` rather than
+    assuming a particular backing-table shape. JSON content may be stored as
+    text/binary JSON or as native JSON/OSON depending on versions and metadata.
+    `GetText` abstracts that difference; `GetJson` requires a native JSON
+    document descriptor and Oracle client 23.4+.
 
 ## Try it yourself
 
-1. Insert 10 docs; `DocCount` them; `FindOne` by a QBE filter.
-2. Insert with an explicit key arg and `FindOneByKey` it.
-3. `GetCollectionNames`/`GetColls` to list what's in your schema.
+1. Insert 10 docs; `GetCount` them; `FindOne` by a QBE filter.
+2. Insert with an explicit key argument and find it with the key overload /
+   `OCI_SodaCollectionFindOneByKey`.
+3. Use `GetCollectionNames` or `GetCollections` to list what is in your schema.
 
 ## Common pitfalls
 
-- **Documents are owned** — every `SodaDocCursorGetNext`/`FindOne` doc needs
-  `SodaDocFree`.
-- **Forgetting `OCI_ConnectionCommit`** — SODA writes are transactional.
-- **`InsertDoc` vs `Save`** — insert fails on existing key; save upserts.
+- **Documents are owned** — in C, every document returned by
+  `OCI_SodaDocumentCursorGetNext`, `OCI_SodaCollectionFindOne`, or
+  `OCI_SodaCollectionFindOneByKey` needs `OCI_SodaDocumentFree`.
+- **Forgetting `OCI_ConnectionCommit`** — document writes are transactional.
+- **Dropping with pending writes** — `OCI_SodaCollectionDrop` does not implicitly
+  commit; commit or roll back pending changes first or the drop can fail with ORA-40626.
+- **`Insert` vs `Save`** — insert is for a new key; save upserts (inserts or replaces by key).
 
 ## Recap
 
-- `SodaDatabase` → `Coll` → `Doc` + `Options` → `Find`/cursors — full CRUD without SQL.
+- `SodaDatabase` → `SodaCollection` → `SodaDocument` + `SodaOptions` → `Find`/cursors — CRUD without SQL.
+- Single-document insert refreshes server-assigned metadata in place; cursor results are owned documents in C.
 
 **Next:** SODA advanced — bulk ops, indexes, data guide, the refresh flag.

@@ -49,15 +49,16 @@ The surface is deliberately small:
 |------------|------------|---------|
 | `OCI_ResultsetGetXmlType` | `Get<XmlType>(i)` | fetch → borrowed `XmlType` |
 | `OCI_ResultsetGetXmlTypeByName` | `Get<XmlType>("col")` | fetch by name |
-| `OCI_XmlTypeGetContent` | `GetContent()` | content as text |
-| `OCI_XmlTypeGetContentSize` | `GetContentSize()` | content length |
+| `OCI_XmlTypeGetContent` | `ToString()` | content as text |
+| `OCI_XmlTypeGetContentSize` | — (use `ToString().size()`) | content length |
 
 ## Scenario — reading an XML column
 
 :::sample
 ```c
-OCI_StatementExecute(st, OCI_TEXT("select id, xmldoc from orders where dept = :d"));
+OCI_StatementPrepare(st, OCI_TEXT("select id, xmldoc from orders where dept = :d"));
 OCI_StatementBindInt32(st, OCI_TEXT(":d"), &deptno, OCI_BDM_IN);
+OCI_StatementExecutePrepared(st);
 
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 while (OCI_ResultsetFetchNext(rs))
@@ -72,17 +73,19 @@ while (OCI_ResultsetFetchNext(rs))
 ```
 
 ```cpp
-st.Execute("select id, xmldoc from orders where dept = :d");
-st.Bind(":d", deptno);
+st.Prepare("select id, xmldoc from orders where dept = :d");
+st.Bind(":d", deptno, BindInfo::In);
+st.ExecutePrepared();
 
 Resultset rs = st.GetResultset();
 while (rs.Next())
 {
-    XmlType x = rs.Get<XmlType>(1);                    /* borrowed */
+    XmlType x = rs.Get<XmlType>(1);                    // borrowed
 
+    String content = x.ToString();                     // the C++ XmlType surface is ToString()
     std::cout << "order " << rs.Get<Int32>(0)
-              << ": " << x.GetContentSize() << " bytes\n"
-              << x.GetContent() << "\n";
+              << ": " << content.size() << " bytes\n"
+              << content << "\n";
 }
 ```
 :::
@@ -134,8 +137,8 @@ OCI_StatementExecutePrepared(st);
 String xml = "<order id=\"42\"><item>USB-C cable</item></order>";
 
 st.Prepare("insert into orders(id, xmldoc) values(:i, xmltype(:x))");
-st.Bind(":i", order_id);
-st.Bind(":x", xml);
+st.Bind(":i", order_id, BindInfo::In);
+st.Bind(":x", xml, 0, BindInfo::In);   // max-size 0 = current length
 st.ExecutePrepared();
 ```
 :::

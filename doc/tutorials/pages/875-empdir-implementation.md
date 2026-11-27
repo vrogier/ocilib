@@ -35,6 +35,10 @@ end;
 /
 ```
 
+The `json` column type requires Oracle 21c or later, and the queue creation
+block requires `execute` privilege on `dbms_aqadm` (plus AQ enqueue/dequeue
+privileges on the queue for non-owner users).
+
 ## The C implementation
 
 :::sample
@@ -121,7 +125,7 @@ static int cmd_get(int empno)
 /* -------------------------------------------------------------------- add */
 
 static int cmd_add(int empno, const OCI_Char *name, const OCI_Char *job,
-                   double sal, int deptno)
+                   OCI_Double sal, int deptno)
 {
     OCI_Connection *cn = checkout();
     OCI_Statement  *st = OCI_StatementCreate(cn);
@@ -145,7 +149,7 @@ static int cmd_add(int empno, const OCI_Char *name, const OCI_Char *job,
 
 /* ------------------------------------------------------------------ raise */
 
-static int cmd_raise(int deptno, double pct)
+static int cmd_raise(int deptno, OCI_Double pct)
 {
     OCI_Connection *cn = checkout();
     OCI_Statement  *st = OCI_StatementCreate(cn);
@@ -185,8 +189,9 @@ static int cmd_import(const char *csv)
     const int BATCH = 64;
     int      empno[64];
     OCI_Char    ename[64][31];
-    double   sal[64];
+    OCI_Double sal[64];
     int      count = 0;
+    unsigned int total = 0;
 
     OCI_StatementBindArraySetSize(st, BATCH);
     OCI_StatementBindInt32Array(st, ":e", empno, 0, OCI_BDM_IN);
@@ -201,6 +206,7 @@ static int cmd_import(const char *csv)
         {
             OCI_StatementBindArraySetSize(st, count);
             OCI_StatementExecutePrepared(st);
+            total += OCI_StatementGetAffectedRows(st);
             count = 0;
         }
     }
@@ -208,9 +214,10 @@ static int cmd_import(const char *csv)
     {
         OCI_StatementBindArraySetSize(st, count);
         OCI_StatementExecutePrepared(st);
+        total += OCI_StatementGetAffectedRows(st);
     }
 
-    printf("%u row(s) imported\n", OCI_StatementGetAffectedRows(st));
+    printf("%u row(s) imported\n", total);
     OCI_ConnectionCommit(cn);
 
     OCI_StatementFree(st);
@@ -223,9 +230,14 @@ static int cmd_import(const char *csv)
 
 static void on_change(OCI_Event *event)
 {
-    printf("[cqn] type=%u object=%s rowid=%s\n",
-           OCI_EventGetType(event), OCI_EventGetObject(event),
-           OCI_EventGetRowid(event));
+    const OCI_Char *rowid = OCI_EventGetRowid(event);
+
+    printf("[cqn] type=%u object=%s\n",
+           OCI_EventGetType(event), OCI_EventGetObject(event));
+    if (rowid)
+    {
+        printf("[cqn] rowid=%s\n", rowid);
+    }
 }
 
 static int cmd_watch(void)
@@ -236,8 +248,7 @@ static int cmd_watch(void)
         cn, OCI_TEXT("empdir-watch"), OCI_CNT_ALL, on_change, OCI_SRM_DEFAULT, 0);
 
     OCI_StatementPrepare(st, "select empno from employees");
-    OCI_SubscriptionAddStatement(sub, st);     /* watch objects this stmt touches */
-    OCI_StatementExecutePrepared(st);
+    OCI_SubscriptionAddStatement(sub, st);  /* registers AND executes the statement */
     printf("watching employees — run DML in another session, Ctrl+C to stop\n");
 
     getchar();   /* stay subscribed until the user stops the program */
@@ -279,6 +290,8 @@ static int cmd_jobs_work(void)
     OCI_Dequeue  *deq = OCI_DequeueCreate(inf, OCI_TEXT("job_queue"));
     OCI_Message      *msg;
 
+    OCI_DequeueSetWaitTime(deq, 0);   /* do not block once the queue is empty */
+
     while ((msg = OCI_DequeueGet(deq)) != NULL)
     {
         OCI_Object *job = OCI_MessageGetObject(msg);
@@ -306,21 +319,27 @@ static int cmd_profile(int empno)
     OCI_StatementExecutePrepared(st);
 
     OCI_Resultset *rs = OCI_StatementGetResultset(st);
-    if (OCI_ResultsetFetchNext(rs) && !OCI_ResultsetIsColumnNull(rs, 1))
+    if (OCI_ResultsetFetchNext(rs) && !OCI_ResultsetIsColumnNull(rs, 0))
     {
-        OCI_Json *doc = OCI_ResultsetGetJson(rs, 0);
-        OCI_JsonNode *root = OCI_JsonGetRoot(doc);
+        OCI_Json *doc = OCI_ResultsetGetJson(rs, 0);   /* borrowed - never free */
+        OCI_JsonNode *root = OCI_JsonGetRoot(doc);     /* owned - free it */
+        OCI_JsonNode *skills = NULL;
+        OCI_JsonNode *first  = NULL;
 
-        const OCI_Char *skill = OCI_TEXT("<none>");
-        OCI_JsonNode *skills = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("skills"));
+        skills = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("skills"));
         if (skills && OCI_JsonNodeGetItemCount(skills))
         {
-            skill = OCI_JsonNodeGetString(OCI_JsonNodeGetItem(skills, 0), NULL);
+            first = OCI_JsonNodeGetItem(skills, 0);    /* items are 0-based */
         }
 
         printf("emp %d — %u field(s), first skill: %s\n",
-               empno, OCI_JsonNodeGetFieldCount(root), skill);
-        OCI_JsonFree(doc);          /* frees root & children with it */
+               empno, OCI_JsonNodeGetFieldCount(root),
+               first ? OCI_JsonNodeGetString(first, NULL) : OCI_TEXT("<none>"));
+
+        /* every node wrapper returned by the DOM API is caller-owned */
+        if (first)  OCI_JsonNodeFree(first);
+        if (skills) OCI_JsonNodeFree(skills);
+        OCI_JsonNodeFree(root);
     }
     else
     {
@@ -381,7 +400,8 @@ int main(int argc, char **argv)
 #include <cstring>
 #include <iostream>
 #include <fstream>
-#include <array>
+#include <cstdio>
+#include <vector>
 
 using namespace ocilib;
 
@@ -400,18 +420,18 @@ static int cmd_list(int dept)
     {
         st.Prepare("select empno, ename, job, sal from employees "
                    "where deptno = :d order by empno");
-        st.Bind(":d", dept);
+        st.Bind(":d", dept, BindInfo::In);
     }
     else
     {
         st.Prepare("select empno, ename, job, sal from employees order by empno");
     }
 
-    st.Execute();
+    st.ExecutePrepared();
     for (auto &&row : st.GetResultset().Rows())
     {
         std::cout << row.Get<int>(0) << "  " << row.Get<String>(1) << "  "
-                  << row.Get<String>(2) << "  " << row.Get<double>(3) << "\n";
+                  << row.Get<String>(2) << "  " << row.Get<Double>(3) << "\n";
     }
     return 0;
 }
@@ -424,14 +444,14 @@ static int cmd_get(int empno)
     Statement  st(con);
 
     st.Prepare("select ename, job, sal, hiredate from employees where empno = :e");
-    st.Bind(":e", empno);
-    st.Execute();
+    st.Bind(":e", empno, BindInfo::In);
+    st.ExecutePrepared();
 
     Resultset rs = st.GetResultset();
-    if (rs.FetchNext())
+    if (rs.Next())
     {
         std::cout << rs.Get<String>(0) << "  " << rs.Get<String>(1) << "  "
-                  << rs.Get<double>(2) << "  " << rs.Get<Date>(3).ToString() << "\n";
+                  << rs.Get<Double>(2) << "  " << rs.Get<Date>(3).ToString() << "\n";
     }
     else
     {
@@ -443,19 +463,19 @@ static int cmd_get(int empno)
 /* -------------------------------------------------------------------- add */
 
 static int cmd_add(int empno, const String &name, const String &job,
-                   double sal, int deptno)
+                   OCI_Double sal, int deptno)
 {
     Connection con = checkout();
     Statement  st(con);
 
     st.Prepare("insert into employees (empno, ename, job, sal, deptno) "
                "values (:e, :n, :j, :s, :d)");
-    st.Bind(":e", empno);
-    st.Bind(":n", name, 30);
-    st.Bind(":j", job, 20);
-    st.Bind(":s", sal);
-    st.Bind(":d", deptno);
-    st.Execute();
+    st.Bind(":e", empno, BindInfo::In);
+    st.Bind(":n", name, 30, BindInfo::In);
+    st.Bind(":j", job, 20, BindInfo::In);
+    st.Bind(":s", sal, BindInfo::In);
+    st.Bind(":d", deptno, BindInfo::In);
+    st.ExecutePrepared();
 
     std::cout << st.GetAffectedRows() << " row(s) inserted\n";
     con.Commit();
@@ -464,17 +484,17 @@ static int cmd_add(int empno, const String &name, const String &job,
 
 /* ------------------------------------------------------------------ raise */
 
-static int cmd_raise(int deptno, double pct)
+static int cmd_raise(int deptno, OCI_Double pct)
 {
     Connection con = checkout();
     Statement  st(con);
 
     st.Prepare("update employees set sal = sal * (1 + :p / 100) "
                "where deptno = :d returning empno into :e");
-    st.Bind(":p", pct);
-    st.Bind(":d", deptno);
-    st.Register<int>(":e");
-    st.Execute();
+    st.Bind(":p", pct, BindInfo::In);
+    st.Bind(":d", deptno, BindInfo::In);
+    st.Register<int>(":e");   // RETURNING target
+    st.ExecutePrepared();
 
     std::cout << st.GetAffectedRows() << " salary update(s)\n";
     con.Commit();
@@ -498,15 +518,16 @@ static int cmd_import(const char *csv)
     st.Prepare("insert into employees (empno, ename, sal) values (:e, :n, :s)");
 
     const size_t BATCH = 64;
-    std::array<int, 64>    empno{};
-    std::array<String, 64> ename;
-    std::array<double, 64> sal{};
+    std::vector<int>    empno(BATCH);
+    std::vector<String> ename(BATCH);
+    std::vector<Double> sal(BATCH);
     size_t count = 0;
+    UInt32 total = 0;
 
-    st.SetBindArraySize(BATCH);
-    st.Bind(":e", empno);
-    st.Bind(":n", ename);
-    st.Bind(":s", sal);
+    st.SetBindArraySize(static_cast<UInt32>(BATCH));
+    st.Bind(":e", empno, BindInfo::In);
+    st.Bind(":n", ename, 30, BindInfo::In);   // capacity per string element
+    st.Bind(":s", sal, BindInfo::In);
 
     std::string line;
     while (std::getline(f, line))
@@ -514,22 +535,24 @@ static int cmd_import(const char *csv)
         char name[31];
         if (sscanf(line.c_str(), "%d,%30[^,],%lf", &empno[count], name, &sal[count]) == 3)
         {
-            ename[count] = name;
+            ename[count] = name;   // MBCS build: narrow string converts to String
             if (++count == BATCH)
             {
-                st.SetBindArraySize(count);
-                st.Execute();
+                st.SetBindArraySize(static_cast<UInt32>(count));
+                st.ExecutePrepared();
+                total += st.GetAffectedRows();
                 count = 0;
             }
         }
     }
     if (count)
     {
-        st.SetBindArraySize(count);
-        st.Execute();
+        st.SetBindArraySize(static_cast<UInt32>(count));
+        st.ExecutePrepared();
+        total += st.GetAffectedRows();
     }
 
-    std::cout << st.GetAffectedRows() << " row(s) imported\n";
+    std::cout << total << " row(s) imported\n";
     con.Commit();
     return 0;
 }
@@ -538,21 +561,23 @@ static int cmd_import(const char *csv)
 
 static void on_change(Event &event)
 {
-    std::cout << "[cqn] type=" << event.GetType() << " object=" << event.GetObject()
-              << " rowid=" << event.GetRowid() << "\n";
+    std::cout << "[cqn] type=" << static_cast<UInt32>(event.GetType())
+              << " object=" << event.GetObjectName() << "\n";
+
+    if (event.GetType() == Event::ObjectChanged)
+    {
+        std::cout << "[cqn] rowid=" << event.GetRowID() << "\n";
+    }
 }
 
 static int cmd_watch()
 {
     Connection con = checkout();
-    Statement  st(con);
 
-    Subscription sub = con.Subscribe("empdir-watch", Subscription::NotifyAll,
-                                     on_change, Subscription::SecureNone);
-    st.Prepare("select empno from employees");
-    sub.Register(st);
-    st.Execute();
-    std::cout << "watching employees — Ctrl+C to stop\n";
+    Subscription sub;
+    sub.Register(con, "empdir-watch", Subscription::AllChanges, on_change);
+    sub.Watch("select empno from employees");   // registers and executes the query
+    std::cout << "watching employees — run DML in another session, Ctrl+C to stop\n";
 
     std::cin.get();
 
@@ -572,7 +597,7 @@ static int cmd_jobs_submit(const String &title, const String &content)
 
     job.Set("title",   title);
     job.Set("content", content);
-    msg.SetObject(job);
+    msg.SetPayload<Object>(job);
     enq.Put(msg);
     con.Commit();
     return 0;
@@ -583,10 +608,11 @@ static int cmd_jobs_work()
     Connection con = checkout();
     TypeInfo  inf(con, "job_t", TypeInfo::Type);
     Dequeue   deq(inf, "job_queue");
+    deq.SetWaitTime(0);   // do not block once the queue is empty
 
     while (Message msg = deq.Get())
     {
-        Object job = msg.GetObject();
+        Object job = msg.GetPayload<Object>();
         std::cout << "job: " << job.Get<String>("title") << " — "
                   << job.Get<String>("content") << "\n";
     }
@@ -602,11 +628,11 @@ static int cmd_profile(int empno)
     Statement  st(con);
 
     st.Prepare("select profile from employees where empno = :e");
-    st.Bind(":e", empno);
-    st.Execute();
+    st.Bind(":e", empno, BindInfo::In);
+    st.ExecutePrepared();
 
     Resultset rs = st.GetResultset();
-    if (rs.FetchNext() && !rs.IsNull(1))
+    if (rs.Next() && !rs.IsColumnNull(0))
     {
         Json doc = rs.Get<Json>(0);
         JsonNode root = doc.GetRoot();
@@ -684,8 +710,9 @@ int main(int argc, char **argv)
 - **Same objects, two grammars** — statement → resultset → row getters, bind by
   name, commit on the connection. The C++ version is shorter only because RAII
   removes the `Free` calls and `Get<T>` removes the getter table.
-- **`OCI_ENV_EVENTS` + port** are required before any subscription works — that's
-  why they live next to `OCI_PoolCreate` in `main`.
+- **`OCI_ENV_EVENTS`** is required before any subscription works — that's why it
+  lives next to `OCI_PoolCreate` in `main`. The fixed subscription port is
+  optional: without it, the client picks a random port (see [notifications](notifications.html)).
 
 ## Try it yourself
 

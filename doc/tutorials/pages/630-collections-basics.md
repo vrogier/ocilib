@@ -21,7 +21,7 @@ Oracle has two collection flavors: bounded `VARRAY(n)` and unbounded nested tabl
 
 On the client, a `Coll` is the container — created *from* the collection's `TypeInfo` — and an `Elem` is a **slot for one element**: you create an element, fill it (scalar setters, or an Object/Coll for structured elements), and append it into the collection.
 
-Elements pulled out of a collection are owned refs to free; the collection itself is borrowed when fetched.
+Elements pulled out of a collection are **borrowed** — the iterator even reuses a single internal element handle across steps; only `OCI_ElementCreate`d elements are ever freed. The collection itself is borrowed when fetched.
 
 ## Setup
 
@@ -55,11 +55,10 @@ OCI_StatementExecutePrepared(st);
 TypeInfo ti(con, "product_varray_t", TypeInfo::Type);
 Collection<Object> coll(ti);                  /* element type from the TypeInfo */
 
-Elem e(ti);                                   /* a product_t element slot      */
-Object p = e.Get<Object>();                   /* object element → set attrs    */
+Object p(TypeInfo(con, "product_t", TypeInfo::Type));  /* the element value itself */
 p.Set<int>   ("CODE", 123);
 p.Set<String>("NAME", "usb key");
-coll.Append(e);
+coll.Append(p);                               /* Append takes the T value — no element slot */
 
 st.Prepare("insert into vendors values(1, :c)");
 st.Bind(":c", coll);
@@ -76,8 +75,7 @@ OCI_CollectionAppend(coll, e);
 ```
 
 ```cpp
-e.Set<String>("hello");
-coll.Append(e);
+coll.Append(String("hello"));               /* scalar collections append values directly */
 ```
 :::
 
@@ -90,13 +88,13 @@ coll.Append(e);
 | `OCI_CollectionGetCount` | `GetCount()` | same as size for most cases |
 | `OCI_CollectionGetType` | `GetType()` | element/collection type info |
 | `OCI_CollectionGetTypeInfo` | `GetTypeInfo()` | describing TypeInfo |
-| `OCI_CollectionGetElementByIndex` | `Get<Elem>(i)` / typed `Get(i)` | element at index `i` (0-based) |
+| `OCI_CollectionGetElementByIndex` | `coll[i]` / `Get(i)` | element at index `i` (0-based) |
 | `OCI_CollectionSetElementByIndex` | `Set` | replace element `i` |
 | `OCI_CollectionClear` | `Clear()` | empty it |
-| `OCI_CollectionTrim` | `Trim(n)` | drop trailing elements |
-| `OCI_CollectionDeleteElementByIndex` | `DeleteElem(i)` | remove element `i` |
+| `OCI_CollectionTrim` | `Truncate(n)` | drop trailing elements |
+| `OCI_CollectionDeleteElementByIndex` | `Delete(i)` | remove element `i` |
 | `OCI_CollectionCopy` | `Clone()` | copy collection content |
-| `OCI_CollectionToText` | `ToText()` | debug dump |
+| `OCI_CollectionToText` | `ToString()` | debug dump |
 
 ## Fetching
 
@@ -105,18 +103,16 @@ coll.Append(e);
 OCI_Collection *c = OCI_ResultsetGetColl(rs, 0);                 /* borrowed */
 for (OCI_UInt32 i = 0; i < OCI_CollectionGetSize(c); ++i)
 {
-    OCI_Element *e = OCI_CollectionGetElementByIndex(c, i);
+    OCI_Element *e = OCI_CollectionGetElementByIndex(c, i);   /* borrowed — do not free */
     printf("%s\n", OCI_ElementGetString(e));
-    OCI_ElementFree(e);
 }
 ```
 
 ```cpp
-Coll c = row.Get<Coll>(0);                          /* borrowed */
+Collection<String> c = row.Get<Collection<String>>(0);   /* borrowed */
 for (UInt32 i = 0; i < c.GetSize(); ++i)
 {
-    Elem e = c.GetElem(i);                          /* owned — RAII frees */
-    std::cout << e.Get<String>() << "\n";
+    std::cout << c[i] << "\n";                    /* operator[] yields the T value */
 }
 ```
 :::
@@ -169,7 +165,7 @@ Collections are array-typed columns — VARRAYs and nested tables:
 ## Common pitfalls
 
 - **`CollGetElem`/`GetElem` indexes** — 0-based, like everything OCILIB.
-- **Forgetting `ElemFree`** — elements pulled from a coll are owned refs.
+- **Freeing pulled elements** — only `OCI_ElementCreate`d elements are freed; iterator/index-pulled ones are borrowed (the iterator reuses one internal handle — freeing it corrupts the iteration).
 - **Nested-table vs VARRAY max** — `GetMax` is 0 for unbounded nested tables.
 
 ## Recap

@@ -40,8 +40,8 @@ the handle: binds and fetches check it, and `OCI_TimestampConvert` is the
 explicit bridge when you need to move a value from one flavor to another —
 normalizing a TSTZ into the session zone is exactly the `Convert` call, not
 implicit magic. Interval arithmetic (`TimestampIntervalAdd`/`Subtract`) uses the
-`OCI_Interval` values of the previous page, which is why the datatype section
-introduces them in this order.
+`OCI_Interval` values introduced on the next page — feel free to read ahead if
+you need interval math right away.
 
 ## The Timestamp object
 
@@ -79,14 +79,14 @@ OCI_TimestampGetType                               /* which subtype             
 
 ```cpp
 Timestamp ts(env, Timestamp::WithTimeZone);
-ts.SysTimestamp();                                /* now, with fraction + tz   */
+ts = Timestamp::SysTimestamp(env, Timestamp::WithTimeZone);   // static — now w/ tz
 
 ts.SetDateTime(2026, 11, 6, 14, 30, 15, 123456789);
-ts.Construct(2026, 11, 6, 14, 30, 15, 123456789, "+02:00");
+ts.SetDateTime(2026, 11, 6, 14, 30, 15, 123456789, "+02:00");   // explicit tz
 
 ts.GetDateTime(y, mo, d, h, mi, s, fsec);
-ts.GetTimeZoneName();
-ts.GetTimeZoneOffset();
+ts.GetTimeZone();
+ts.GetTimeZoneOffset(tzh, tzm);
 ts.GetDate();
 ts.GetTime();                       /* parts only                */
 ts.GetType();                                     /* which subtype             */
@@ -118,13 +118,12 @@ ts2.Convert(ts);                          /* change subtype (TZ → no-TZ etc.) 
 ts2 = ts;                               /* copy                             */
 ts.Compare(ts2);                          /* -1/0/1                           */
 
-ts.IntervalAdd(itv);                      /* ts += Interval                   */
-ts.IntervalSub(itv);
-ts.Subtract(ts2, itv);                    /* itv = ts - ts2 (day-second)      */
+ts += itv;                                // operator +=/-= take an Interval
+ts -= itv;
+itv = Timestamp::Substract(ts, ts2, Interval::DaySecond);   // static — note the spelling
 
-ts.FromText("2026-11-06 14:30:15.123 +02:00", "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM");
-time_t t = ts.ToCTime();
-ts.FromCTime(t);
+ts.FromString("2026-11-06 14:30:15.123 +02:00", "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM");
+// the time_t conversions (OCI_TimestampToCTime/FromCTime) are C-only
 ```
 :::
 
@@ -152,7 +151,7 @@ OCI_Timestamp *got = OCI_ResultsetGetTimestamp(rs, 0);
 ```
 
 ```cpp
-Timestamp ts(env, Timestamp::LocalTimeZone);
+Timestamp ts(env, Timestamp::WithLocalTimeZone);
 ts.SysTimestamp();
 
 st.Prepare("insert into events(id, at) values(:i, :t)");
@@ -218,7 +217,7 @@ OCI_TimestampConvert(ltz, tz);                /* normalized to session   */
 
 ```cpp
 Timestamp tz (env, Timestamp::WithTimeZone);
-Timestamp ltz(env, Timestamp::LocalTimeZone);
+Timestamp ltz(env, Timestamp::WithLocalTimeZone);
 tz.Construct(2026, 6, 15, 14, 0, 0, 0, "+05:30");
 ltz.Convert(tz);                              /* normalized to session   */
 ```

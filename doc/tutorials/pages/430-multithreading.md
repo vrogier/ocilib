@@ -74,7 +74,7 @@ st.Execute("update …");
 
 Last-error is **thread-local** — each thread sees its own.
 
-The error handler callback also fires on the calling thread. v5 internals use ISO C11 `<threads.h>` primitives (see `demo/abort.c` for a threaded break example).
+The error handler callback also fires on the calling thread.
 
 !!! important "Serialized is not parallel"
     Two threads executing on the *same* connection don't run in parallel — OCI
@@ -88,18 +88,18 @@ Threads + OCI is mostly about what's safe to share:
    `EnvironmentCreate` is non-negotiable for multi-threaded use.
 2. **One connection per thread** — connections are *not* thread-safe;
    share a pool, not a session.
-3. **Use the OCILIB primitives** — `OCI_ThreadCreate`, `OCI_Mutex*`,
-   `OCI_Condition*` for portable threading, or C++ `std::thread` + the same
-   rules.
-4. **`OCI_ThreadJoin`** for the join; `OCI_MutexAcquire`/`Release` for the
-   shared state.
+3. **Use standard threading primitives** — v5 removed the v4 `OCI_Thread*` /
+   `OCI_Mutex*` / `OCI_ThreadKey*` helpers: use ISO C11 `<threads.h>`
+   (`thrd_create`/`thrd_join`, `mtx_lock`/`mtx_unlock`) or C++ `<thread>` +
+   `<mutex>`. The OCI side doesn't care *how* you thread — only that the
+   environment was created threaded.
 
 !!! tip "Hints"
     Sharing a connection across threads serializes *and* corrupts — one
     per thread, always; `OCI_ENV_THREADED` is checked at environment creation —
-    forgetting it is the classic crash-under-load bug; and OCILIB's own mutex/
-    condition are thin wrappers — `std::mutex` in C++ or `pthread` directly is
-    equally fine, the OCI side only cares about the environment flag.
+    forgetting it is the classic crash-under-load bug. Any standard threading
+    library works — `std::mutex` in C++, C11 `mtx_t`, or `pthread` directly —
+    the OCI side only cares about the environment flag.
 
 ## Try it yourself
 

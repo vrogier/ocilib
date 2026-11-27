@@ -37,7 +37,7 @@ always worth checking before assuming a copy stays server-side.
 | C function | C++ method | Purpose |
 |------------|------------|---------|
 | `OCI_LobAppend` | `Append` | append data at the end |
-| `OCI_LobAppendLob` | `AppendLob` | append one LOB to another server-side |
+| `OCI_LobAppendLob` | `Append(otherLob)` | append one LOB to another server-side |
 | `OCI_LobCopy` | `Copy` | copy content |
 | `OCI_LobCopyFromFile` | — (C only) | copy content from a `File` |
 | `OCI_LobErase` | `Erase` | punch a hole |
@@ -66,9 +66,9 @@ OCI_LobAppendLob(b, a);                    /* a's content → b   */
 ```
 
 ```cpp
-Lob a = st.GetResultset().Get<Lob>(0);     /* source row's lob  */
-Lob b(con, Lob::Clob);                     /* new temp lob      */
-b.AppendLob(a);                            /* a's content → b   */
+Clob a = st.GetResultset().Get<Clob>(0);   /* source row's lob  */
+Clob b(con);                               /* new temp lob      */
+b.Append(a);                               /* a's content → b — the Lob overload of Append */
 ```
 :::
 
@@ -127,8 +127,8 @@ OCI_LobFlush(lob);                     /* one flush           */
 ```
 
 ```cpp
-lob.EnableBuffering();
-for (…) lob.Write(chunk, n);           /* batched client-side */
+lob.EnableBuffering(true);
+for (…) lob.Write(chunk);              /* batched client-side */
 lob.Flush();                           /* one flush           */
 ```
 :::

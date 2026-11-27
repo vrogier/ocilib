@@ -21,9 +21,9 @@ Round-Trips* appendix (OCI Programmer's Guide); the tables below map those
 counts onto the OCILIB surface.
 
 The mental model: **creating, configuring, binding and reading back are local;
-asking the server to do something is a round-trip.** The few surprises are worth
-memorizing — `Prepare` is local while `Parse` is not, and `FetchNext` only
-crosses the wire when its buffers run dry.
+asking the server to do something is a round-trip.** The surprises are worth
+memorizing — `Prepare` already parses on the server (it only pays off when
+re-executed), and `FetchNext` only crosses the wire when its buffers run dry.
 
 ## Environment, connections, sessions
 
@@ -42,24 +42,25 @@ crosses the wire when its buffers run dry.
 | Call | Round-trips | Note |
 |------|-------------|------|
 | `OCI_StatementCreate` | 0 | local handle |
-| `OCI_StatementPrepare` | **0** | registers the SQL client-side — the real parse is deferred to execute |
+| `OCI_StatementPrepare` | **1** | parses the SQL on the server immediately (`OCIStmtPrepare2`) — the parsed context is then reused by every execute |
 | `OCI_StatementParse` | **1** | asks the server to parse without executing |
 | `OCI_StatementDescribe` | 1 | select-list description without executing |
 | `OCI_StatementExecutePrepared`, `OCI_StatementExecute`, `OCI_ConnectionImmediate*` | 1 | parse + execute bundled into one trip |
 | `OCI_Bind*`, `OCI_Register*`, `OCI_StatementSetFetchSize` and friends | 0 | all setters are local — bound data ships with the execute |
 
-The asymmetry that catches people: `Prepare` is a *local* call — it stores the
-SQL text and allocates the context without contacting the server, and the parse
-rides along inside the first execute round-trip. `Parse` exists for the
-opposite need: it *forces* a server round-trip to validate the SQL (or warm the
-server's cursor cache) without running it.
+What catches people: `Prepare` is **not** a local call — it parses on the server
+right away, so `Prepare` + first `ExecutePrepared` costs two round-trips versus
+one for a one-shot `Execute`. The payoff is strictly in repetition: every
+execute after the first reuses the parsed context. `Parse` exists for a
+different need: it validates the SQL (or warms the server's cursor cache)
+*without* any intent to run it.
 
 ## Resultsets and fetches
 
 | Call | Round-trips | Note |
 |------|-------------|------|
 | `OCI_StatementGetResultset`, `OCI_StatementGetNextResultset` | 0 | resultsets materialized during execute |
-| `OCI_FetchNext` | 0 while the row buffer lasts, 1 per refill | the refill serves `OCI_StatementSetFetchSize` rows plus prefetched ones — see [fetch tuning](fetch-tuning.html) |
+| `OCI_ResultsetFetchNext` | 0 while the row buffer lasts, 1 per refill | the refill serves `OCI_StatementSetFetchSize` rows plus prefetched ones — see [fetch tuning](fetch-tuning.html) |
 | `OCI_ResultsetFetchPrev`/`First`/`Last`/`Seek` | 0 | scrollable cursors fetch the whole set client-side |
 | all resultset getters | 0 | read client buffers |
 
@@ -67,7 +68,7 @@ server's cursor cache) without running it.
 
 | Call | Round-trips | Note |
 |------|-------------|------|
-| `OCI_Commit`, `OCI_Rollback` | 1 | — `OCI_ConnectionSetAutoCommit` folds the commit into the execute trip instead |
+| `OCI_ConnectionCommit`, `OCI_ConnectionRollback` | 1 | — `OCI_ConnectionSetAutoCommit` folds the commit into the execute trip instead |
 | `OCI_TransactionStart`, `OCI_TransactionStop`, `OCI_TransactionResume`, `OCI_TransactionPrepare`, `OCI_TransactionForget` | 1 each | local/global transaction verbs |
 | `OCI_TransactionCreate` | 0 | local object |
 
@@ -79,7 +80,7 @@ piece adds up:
 | Call | Round-trips | Note |
 |------|-------------|------|
 | `OCI_LobGetLength`, `OCI_LobGetChunkSize` | 1 | |
-| `OCI_LobOpen`, `OCI_LobClose`, `OCI_LobIsOpen` | 1 | |
+| `OCI_LobOpen`, `OCI_LobClose` | 1 | |
 | `OCI_LobRead`, `OCI_LobWrite`, `OCI_LobAppend` | 0 or 1 | 0 while data stays in the client-side LOB buffer; `OCI_LobFlush` pushes modified pages (1 per page) |
 | `OCI_LobTruncate`, `OCI_LobErase`, `OCI_LobCopy` | 1 | |
 | `OCI_LobIsTemporary`, `OCI_LobGetType`, `OCI_LobGetOffset` | 0 | locator state is client-side |
@@ -145,8 +146,7 @@ notifications themselves are pushed.
 
 These never reach the server: all resultset getters, `OCI_GetLastError` and the
 whole `OCI_Error*` surface, every `OCI_*Free` (and C++ destructor), all datatype
-manipulation — `OCI_Date*`, `OCI_Interval*`, `OCI_Timestamp*`, `OCI_Number*`,
-`OCI_String*` — handle attribute getters/setters, and `OCI_Statement*` setters
+manipulation — `OCI_Date*`, `OCI_Interval*`, `OCI_Timestamp*`, `OCI_Number*` — handle attribute getters/setters, and `OCI_Statement*` setters
 of all kinds.
 
 ## Cutting round-trips
@@ -159,7 +159,7 @@ The levers, in order of payoff:
    parse ride inside the execute. See [prepare once, execute many](prepared-reexecute.html).
 3. **Array binding** — N rows of DML in one execute round-trip. See
    [array binding](array-binding.html).
-4. **`OCI_ConnectionSetAutoCommit` / `OCI_COMMIT_ON_SUCCESS`** — the commit
+4. **`OCI_ConnectionSetAutoCommit`** — the commit
    shares the execute trip instead of adding its own.
 5. **Pool connections** — session-establishment trips are paid once at pool
    creation, not per use. See [connection pools](pooling-basics.html).

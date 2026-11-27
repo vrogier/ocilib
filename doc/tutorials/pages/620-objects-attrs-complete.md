@@ -23,7 +23,7 @@ type (the C calls shown; C++ templated `Get<T>`/`Set<T>` cover them all, see bel
 | NUMBER small | `OCI_ObjectSetInt16`/`SetUInt16` — `OCI_ObjectGetInt16`/`GetUInt16` | `Set<Int16>`/`Get<Int16>`, `Set<UInt16>`/`Get<UInt16>` |
 | NUMBER int | `OCI_ObjectSetInt32`/`SetUInt32` — `OCI_ObjectGetInt32`/`GetUInt32` | `Set<Int32>`/`Get<Int32>`, `Set<UInt32>`/`Get<UInt32>` |
 | NUMBER big | `OCI_ObjectSetInt64`/`SetUInt64` — `OCI_ObjectGetInt64`/`GetUInt64` | `Set<Int64>`/`Get<Int64>`, `Set<UInt64>`/`Get<UInt64>` |
-| NUMBER float | `OCI_ObjectSetFloat`/`SetDouble` — `OCI_ObjectGetFloat`/`GetDouble` | `Set<Float>`/`Get<Float>`, `Set<Double>`/`Get<Double>` |
+| NUMBER floating point | `OCI_ObjectSetFloat`/`SetDouble` — `OCI_ObjectGetFloat`/`GetDouble` | `Set<Float>`/`Get<Float>`, `Set<Double>`/`Get<Double>` |
 | NUMBER exact | `OCI_ObjectSetNumber` — `OCI_ObjectGetNumber` | `Set<Number>`/`Get<Number>` |
 | BOOLEAN | `OCI_ObjectSetBoolean` — `OCI_ObjectGetBoolean` | `Set<bool>`/`Get<bool>` |
 | CHAR/VARCHAR2 | `OCI_ObjectSetString` — `OCI_ObjectGetString` | `Set<String>`/`Get<String>` |
@@ -67,7 +67,7 @@ Object vendor = sale.Get<Object>("VENDOR");       /* owned ref — RAII frees it
 std::cout << "vendor: " << vendor.Get<String>("NAME") << "\n";
 
 Collection<Object> tags = sale.Get<Collection<Object>>("TAGS");   /* collection attribute */
-Ref r = sale.Get<Ref>("MANAGER_REF");                             /* REF attribute */
+Reference r = sale.Get<Reference>("MANAGER_REF");                             /* REF attribute */
 ```
 :::
 
@@ -112,13 +112,13 @@ Object s = row.Get<Object>(0);
 
 int code    = s.Get<int>("CODE");
 String name = s.Get<String>("NAME");
-double p    = s.Get<double>("PRICE");
+Double p    = s.Get<Double>("PRICE");
 
 s.Set<int>("CODE", 2);
 s.Set<String>("NAME", "NEW");
 
 /* nullable attribute — no separate NULL-flag dance: */
-auto price = s.GetOptional<double>("PRICE");   /* std::optional<double> */
+auto price = s.GetOptional<Double>("PRICE");   /* std::optional<Double> */
 if (price)  std::cout << *price << "\n";
 
 /* nested handle — a typed Get yields the right wrapper, RAII-freed: */
@@ -139,7 +139,7 @@ Attribute access is a name+type lookup per field:
    match the attribute's declared type.
 3. **Write attrs** — `ObjectSet<Type>(obj, "attr", val)` — same name, same
    type-match rule.
-4. **NULL attrs** — `ObjectSetNull`/`IsNullAttribute` handle the not-set case.
+4. **NULL attrs** — `ObjectSetNull`/`IsAttributeNull` handle the not-set case.
 
 !!! tip "Hints"
     The getter/setter type must match the attribute's SQL type — a NUMBER
@@ -152,7 +152,7 @@ Attribute access is a name+type lookup per field:
 
 1. Add a `RAW(16)` and a `CLOB` attribute to `t_sale`; get/set them.
 2. Write the generic dumper and run it on a fetched `t_sale`.
-3. Use `GetOptional<double>` (C++) on a nullable `PRICE`.
+3. Use `GetOptional<Double>` (C++) on a nullable `PRICE`.
 
 ## Common pitfalls
 

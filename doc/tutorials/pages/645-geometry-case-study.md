@@ -40,21 +40,18 @@ while (OCI_ResultsetFetchNext(rs))
            OCI_ObjectGetInt32(poly, OCI_TEXT("ID")),
            OCI_ObjectGetString(poly, OCI_TEXT("NAME")));
 
-    OCI_Collection *pts = OCI_ObjectGetColl(poly, OCI_TEXT("POINTS"));   /* owned */
+    OCI_Collection *pts = OCI_ObjectGetColl(poly, OCI_TEXT("POINTS")); /* borrowed — cached in the parent object */
     OCI_Iterator *it  = OCI_IteratorCreate(pts);
     OCI_Element *e;
-    while ((e = OCI_IteratorGetNext(it)))
+    while ((e = OCI_IteratorGetNext(it)))      /* borrowed — the iterator reuses ONE element handle */
     {
-        OCI_Object *pt = OCI_ElementGetObject(e);                  /* owned */
+        OCI_Object *pt = OCI_ElementGetObject(e);                /* borrowed */
         printf("   (%d, %d)\n",
                OCI_ObjectGetInt32(pt, OCI_TEXT("X")),
                OCI_ObjectGetInt32(pt, OCI_TEXT("Y")));
-        OCI_ObjectFree(pt);
-        OCI_ElementFree(e);
+        /* nothing to free here: poly, pts, pt and e are all parent-owned */
     }
-    OCI_IteratorFree(it);
-    OCI_CollectionFree(pts);
-    OCI_ObjectFree(poly);
+    OCI_IteratorFree(it);   /* only the iterator itself is yours — you created it */
 }
 ```
 
@@ -66,10 +63,9 @@ for (auto &&row : st.GetResultset().Rows())
     std::cout << "polygon " << poly.Get<int>("ID") << " ("
               << poly.Get<String>("NAME") << "):\n";
 
-    Coll pts = poly.Get<Coll>("POINTS");            /* owned — RAII */
-    for (auto &&e : pts)                            /* CollectionIterator  */
+    Collection<Object> pts = poly.Get<Collection<Object>>("POINTS");
+    for (auto &&pt : pts)                           /* iteration yields the Object values directly */
     {
-        Object pt = e.Get<Object>();
         std::cout << "   (" << pt.Get<int>("X") << ", "
                   << pt.Get<int>("Y") << ")\n";
     }
@@ -103,9 +99,9 @@ poly.Set<int>   ("ID", 1);
 poly.Set<String>("NAME", "triangle");
 
 TypeInfo cti(con, "points_t", TypeInfo::Type);
-Coll pts(cti);
-/* append point_t elems built via Elem + e.Get<Object>() + pt.Set<int> */
-poly.Set<Coll>("POINTS", pts);
+Collection<Object> pts(cti);
+/* build point_t objects, fill their X/Y attrs, pts.Append(pt) per point */
+poly.Set("POINTS", pts);
 
 st.Prepare("insert into shapes values(:i, :p)");
 st.Bind(":p", poly);
@@ -122,7 +118,9 @@ TypeInfo (describe) → ObjectCreate / CollCreate / ElemCreate
 ```
 
 And on the way back: `GetObject` → `ObjectGetColl` → `IterGetNext` →
-`ElemGetObject` → `ObjectGet*` — owned handles freed as you go.
+`ElemGetObject` → `ObjectGet*` — every one of those handles is borrowed
+(resultset-, parent- or iterator-owned); only handles you `Create` are yours
+to free.
 
 ## Putting it together — the typical sequence
 

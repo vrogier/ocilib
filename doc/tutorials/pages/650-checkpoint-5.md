@@ -31,7 +31,8 @@ create table dept_obj  of dept_t;
 2. Build one `dept_t` programmatically: `Deptno=20`, `Members` = a `emp_list_t`
    collection with two `emp_t` elements; bind it into `dept_obj`.
 3. Fetch it back and walk `MEMBERS` with `OCI_Iterator`, printing each `ENAME`/`SAL`.
-4. For one member, set `mgr = OCI_ObjectGetSelfReference(other_emp_obj)` and update.
+4. For one member, mint a self-ref into a created `OCI_Reference` with
+   `OCI_ObjectGetSelfReference(other_emp_obj, ref)`, set it as `mgr`, and update.
 5. Dump everything once with `OCI_ObjectToText` for comparison.
 
 ## Acceptance checks
@@ -39,7 +40,7 @@ create table dept_obj  of dept_t;
 - `select * from dept_obj` shows the row; `select value(m) from dept_obj d,
    table(d.members) m` lists member attrs.
 - Your program prints the same tree it inserted.
-- No handle leaks: every `Get*` that yields a handle is freed.
+- No handle leaks: handles you **created** (`TypeInfo`/`Object`/`Collection`/`Element`/`Iterator`/`Reference` Create calls) are freed — while fetched rows, object attributes and iterator/index-pulled elements are borrowed and must NOT be freed.
 
 ## What it exercises
 

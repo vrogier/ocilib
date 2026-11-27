@@ -71,6 +71,16 @@ Three rules cover every case:
    connections are handed to you by the object that owns them. Use them, don't
    free them. In C++ these are acquired *transiently* and release their parent
    automatically.
+
+!!! note "OCILIB knows what is freeable — mistakes are harmless"
+    Every handle records internally whether it was *created* by you or *fetched/
+    borrowed* from a parent. When you call an `OCI_<Type>Free()` function on a
+    borrowed handle, OCILIB detects the borrowed state and never releases the
+    underlying server resource: no crash, no corruption — for an unmodified
+    fetched handle the call is simply a no-op. So you never have to track
+    ownership perfectly to stay safe: the rule "free what you created, don't
+    free what you were lent" is about writing *clean* code, not about avoiding
+    segmentation faults.
 3. **The C++ layer removes rule 1 entirely.** A `Connection` object frees its
    handle when it goes out of scope — and exceptions unwind everything correctly.
 
@@ -171,7 +181,7 @@ or **wide**, using `wchar_t`:
 | Import | Compile define | Meaning |
 |--------|----------------|---------|
 | Linkage | `OCI_IMPORT_LINKAGE` | link against `oci.lib`/`libclntsh` at build time |
-| Runtime | `OCI_IMPORT_RUNTIME` | OCILIB `dlopen`s the Oracle client itself — no Oracle SDK needed to build |
+| Runtime | `OCI_IMPORT_RUNTIME` | OCILIB loads the Oracle client library dynamically at run time — no Oracle SDK needed to build |
 
 Both pairs are chosen when **OCILIB** is built; your application code stays identical
 thanks to the `OCI_Char`/`OCI_TEXT()` abstraction you will see in every sample.

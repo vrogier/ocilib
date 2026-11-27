@@ -77,7 +77,7 @@ int main(void)
         printf("%5i %-10s %8.2f", OCI_ResultsetGetInt32(rs, 0), OCI_ResultsetGetString(rs, 1),
                OCI_ResultsetGetDouble(rs, 2));
 
-        if (!OCI_ResultsetIsColumnNull(rs, 4))                 /* comm is nullable */
+        if (!OCI_ResultsetIsColumnNull(rs, 3))                 /* comm is nullable */
         {
             printf("  comm=%.2f", OCI_ResultsetGetDouble(rs, 3));
         }
@@ -116,9 +116,9 @@ int main()
         for (auto &&row : rs.Rows())                   /* v5: range-for iterator */
         {
             std::cout << row.Get<int>(0) << " " << row.Get<String>(1)
-                      << " " << row.Get<double>(2);
+                      << " " << row.Get<Double>(2);
 
-            auto comm = row.GetOptional<double>(4);   /* std::optional — NULL-safe */
+            auto comm = row.GetOptional<Double>(3);   /* std::optional — NULL-safe */
             if (comm)
             {
                 std::cout << "  comm=" << *comm;
@@ -159,7 +159,8 @@ Your first SELECT is the template every query follows:
    or by name.
 6. **Free** — the statement owns the resultset; freeing it kills both.
 
-The one-call variants (`ExecuteStmt`, `ImmediateFormat`) collapse steps 1–4 for
+The one-call variants (`OCI_StatementExecute` — what the sample uses — and
+`OCI_ConnectionImmediateFormat` for scalars) collapse steps 1–4 for
 queries you run once — reach for them when you don't need to re-execute.
 
 !!! tip "Hints"
@@ -173,7 +174,6 @@ queries you run once — reach for them when you don't need to re-execute.
    getters accept names too (`rs.Get<String>("ename")` in C++).
 2. Add `dname` via `join departments d using (deptno)` and print it.
 3. Print `OCI_ResultsetGetColumnCount(rs)` and loop columns generically by index.
-4. In C++, try `while (rs++)` instead of the range-`for`.
 
 ## Common pitfalls
 
@@ -187,7 +187,7 @@ queries you run once — reach for them when you don't need to re-execute.
 
 ## Recap
 
-- `ExecuteStmt` → `GetResultset` → `FetchNext` → typed getters is *the* OCILIB loop.
+- `Execute` → `GetResultset` → `FetchNext` → typed getters is *the* OCILIB loop.
 - Columns are 0-based; getters accept index or name.
 - C++ adds `Get<T>` type inference, `GetOptional<T>` for NULLs, and iterators.
 

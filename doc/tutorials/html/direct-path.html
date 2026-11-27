@@ -31,90 +31,131 @@
   </div>
 </header>
 <div class="layout">
-  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid-returning.html">ROWID and DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8" open><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li class="active"><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8" open><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li class="active"><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
-    <div class="badges"><span class="badge badge-level badge-advanced">Advanced</span><span class="badge badge-demo">demo/dirpath.c</span><span class="badge badge-demo">demo/dirpath_complete.c</span><a class="badge badge-demo" href="assets/sql/dirpath.sql">dirpath.sql</a></div>
+    <div class="badges"><span class="badge badge-level badge-advanced">Advanced</span><span class="badge badge-demo">demo/directpath.c</span><span class="badge badge-demo">demo/directpath_complete.c</span><a class="badge badge-demo" href="assets/sql/directpath.sql">directpath.sql</a></div>
     <h1 id="direct-path-loading-the-directpath-loader">Direct path loading — the <code>DirectPath</code> loader</h1>
 <p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
 <ul>
-<li>bulk-load rows faster than any INSERT via direct path</li>
+<li>bulk-load rows faster than conventional INSERTs via direct path</li>
 <li>run the set-column → prepare → convert → load cycle</li>
-<li>handle conversion errors and tune buffers</li>
+<li>handle conversion/load errors and tune buffers</li>
 </ul>
 <h2 id="the-directpath">The DirectPath</h2>
 <p>A <code>DirectPath</code> bypasses the SQL engine and writes blocks directly into the table segment — the same path <code>SQL*Loader</code> uses.</p>
-<p>It's the fastest ingest in Oracle, at the cost of a stricter workflow: it's created <strong>from the table's TypeInfo</strong> (a table, not a query), describes its columns, fills a server row buffer in batches, converts and loads.</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_TypeInfo</span><span class="w"> </span><span class="o">*</span><span class="n">tbl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TypeInfoGet</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"dirpath_data"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TIF_TABLE</span><span class="p">);</span>
-<span class="n">OCI_DirectPath</span><span class="w">  </span><span class="o">*</span><span class="n">dp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathCreate</span><span class="p">(</span><span class="n">tbl</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">NUM_COLS</span><span class="p">,</span><span class="w"> </span><span class="n">MAX_ROWS</span><span class="p">);</span>
+<p>It's created <strong>from the table's TypeInfo</strong> (a table or partition, not a query). You describe the input columns, prepare the server-side arrays, fill them with input text/binary values, convert them to the direct-path stream, load the stream, and finish the operation.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_TypeInfo</span><span class="w">   </span><span class="o">*</span><span class="n">tbl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TypeInfoGet</span><span class="p">(</span><span class="n">cn</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"dirpath_data"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TIF_TABLE</span><span class="p">);</span>
+<span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="n">dp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathCreate</span><span class="p">(</span><span class="n">tbl</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">NUM_COLS</span><span class="p">,</span><span class="w"> </span><span class="n">MAX_ROWS</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">TypeInfo</span><span class="w"> </span><span class="n">tbl</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"dirpath_data"</span><span class="p">,</span><span class="w"> </span><span class="n">TypeInfo</span><span class="o">::</span><span class="n">Table</span><span class="p">);</span>
 <span class="n">DirectPath</span><span class="w"> </span><span class="nf">dp</span><span class="p">(</span><span class="n">tbl</span><span class="p">,</span><span class="w"> </span><span class="n">NUM_COLS</span><span class="p">,</span><span class="w"> </span><span class="n">MAX_ROWS</span><span class="p">);</span>
 </pre></div>
 </div></div>
+<p>Optional load attributes — buffer size, date cache, parallel mode, logging mode, conversion mode, default date format — must be set before <code>Prepare</code>.</p>
 <h2 id="the-cycle">The cycle</h2>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* 1. describe columns */</span>
+<p>Row and column indexes are <strong>zero-based</strong> in both C and C++. Input values for scalar columns are normally text: Oracle/OCILIB converts them using the column format or the default date format. In C++, <code>SetEntry</code> takes a <code>String</code> or <code>Raw</code> object rather than a raw pointer/length pair.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* optional attributes, before prepare */</span>
+<span class="n">OCI_DirectPathSetBufferSize</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">64000</span><span class="p">);</span>
+<span class="n">OCI_DirectPathSetConvertMode</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_DCM_DEFAULT</span><span class="p">);</span>
+
+<span class="cm">/* 1. describe input columns: zero-based positions */</span>
 <span class="n">OCI_DirectPathSetColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"val_int"</span><span class="p">),</span><span class="w">  </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
 <span class="n">OCI_DirectPathSetColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"val_str"</span><span class="p">),</span><span class="w">  </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
 <span class="n">OCI_DirectPathSetColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"val_date"</span><span class="p">),</span><span class="w">  </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"YYYYMMDD"</span><span class="p">));</span>
 
-<span class="cm">/* 2. prepare → server allocates the row buffer */</span>
+<span class="cm">/* 2. prepare → OCI allocates the row array and may adjust row capacity */</span>
 <span class="n">OCI_DirectPathPrepare</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
-<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetMaxRows</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span><span class="w">        </span><span class="cm">/* capacity for this buffer */</span>
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetMaxRows</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
 
-<span class="cm">/* 3. fill + convert + load, looping over your data */</span>
+<span class="cm">/* 3. fill one batch, convert it, then load it */</span>
 <span class="n">OCI_DirectPathReset</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">more_data</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="o">++</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ival</span><span class="p">,</span><span class="w">  </span><span class="k">sizeof</span><span class="p">(</span><span class="n">ival</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
-<span class="w">    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">sval</span><span class="p">,</span><span class="w">   </span><span class="n">strlen</span><span class="p">(</span><span class="n">sval</span><span class="p">),</span><span class="w">  </span><span class="n">TRUE</span><span class="p">);</span>
-<span class="w">    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">dval</span><span class="p">,</span><span class="w">   </span><span class="n">strlen</span><span class="p">(</span><span class="n">dval</span><span class="p">),</span><span class="w">  </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">    </span><span class="cm">/* sizes are character counts for text input, bytes for binary input */</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">ival</span><span class="p">,</span><span class="w"> </span><span class="n">len1</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">sval</span><span class="p">,</span><span class="w"> </span><span class="n">len2</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">dval</span><span class="p">,</span><span class="w"> </span><span class="n">len3</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
 <span class="p">}</span>
-<span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_DirectPathConvert</span><span class="p">(</span><span class="n">dp</span><span class="p">))</span>
+
+<span class="n">OCI_DirPathResult</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathConvert</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_ERROR</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_DPR_FULL</span><span class="p">:</span><span class="w">      </span><span class="cm">/* buffer full — load and continue */</span>
-<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_DPR_COMPLETE</span><span class="p">:</span><span class="w">  </span><span class="cm">/* data done — load and finish      */</span>
-<span class="w">        </span><span class="n">OCI_DirectPathLoad</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
-<span class="w">    </span><span class="k">break</span><span class="p">;</span>
-<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_DPR_ERROR</span><span class="p">:</span><span class="w">     </span><span class="cm">/* conversion errors — see below    */</span>
-<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">bad_row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorRow</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">bad_col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="w">    </span><span class="cm">/* correct the input row and convert again, or abort */</span>
 <span class="p">}</span>
-<span class="cm">/* 4. wrap up */</span>
-<span class="n">OCI_DirectPathFinish</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_FULL</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Load the converted stream, then re-present the rows not yet converted.</span>
+<span class="cm">       Continuation is application-visible bookkeeping: use GetAffectedRows()</span>
+<span class="cm">       and the complete demo rather than assuming the whole array was consumed. */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_DirectPathLoad</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_ERROR</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* enumerate OCI_DirectPathGetErrorRow(dp) until it returns -1 */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_COMPLETE</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_DirectPathLoad</span><span class="p">(</span><span class="n">dp</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_ERROR</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* enumerate OCI_DirectPathGetErrorRow(dp) until it returns -1 */</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="cm">/* 4. terminate the operation */</span>
+<span class="n">OCI_DirectPathFinish</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span><span class="w">         </span><span class="cm">/* commit the load */</span>
 <span class="n">OCI_DirectPathFree</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="cm">/* 1. describe columns */</span>
-<span class="n">dp</span><span class="p">.</span><span class="n">SetColumn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"val_int"</span><span class="p">,</span><span class="w">  </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
-<span class="n">dp</span><span class="p">.</span><span class="n">SetColumn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"val_str"</span><span class="p">,</span><span class="w">  </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
-<span class="n">dp</span><span class="p">.</span><span class="n">SetColumn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="s">"val_date"</span><span class="p">,</span><span class="w">  </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="s">"YYYYMMDD"</span><span class="p">);</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="cm">/* optional attributes, before prepare */</span>
+<span class="n">dp</span><span class="p">.</span><span class="n">SetBufferSize</span><span class="p">(</span><span class="mi">64000</span><span class="p">);</span>
+<span class="n">dp</span><span class="p">.</span><span class="n">SetConversionMode</span><span class="p">(</span><span class="n">DirectPath</span><span class="o">::</span><span class="n">Default</span><span class="p">);</span>
 
-<span class="cm">/* 2. prepare → server allocates the row buffer */</span>
+<span class="cm">/* 1. describe input columns: zero-based positions */</span>
+<span class="n">dp</span><span class="p">.</span><span class="n">SetColumn</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"val_int"</span><span class="p">,</span><span class="w">  </span><span class="mi">20</span><span class="p">);</span>
+<span class="n">dp</span><span class="p">.</span><span class="n">SetColumn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"val_str"</span><span class="p">,</span><span class="w">  </span><span class="mi">30</span><span class="p">);</span>
+<span class="n">dp</span><span class="p">.</span><span class="n">SetColumn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"val_date"</span><span class="p">,</span><span class="w">  </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="s">"YYYYMMDD"</span><span class="p">);</span>
+
+<span class="cm">/* 2. prepare → OCI allocates the row array and may adjust row capacity */</span>
 <span class="n">dp</span><span class="p">.</span><span class="n">Prepare</span><span class="p">();</span>
-<span class="n">UInt32</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dp</span><span class="p">.</span><span class="n">GetMaxRows</span><span class="p">();</span><span class="w">                  </span><span class="cm">/* capacity for this buffer */</span>
+<span class="n">UInt32</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dp</span><span class="p">.</span><span class="n">GetMaxRows</span><span class="p">();</span>
 
-<span class="cm">/* 3. fill + convert + load, looping over your data */</span>
+<span class="cm">/* 3. fill one batch, convert it, then load it */</span>
 <span class="n">dp</span><span class="p">.</span><span class="n">Reset</span><span class="p">();</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">more_data</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="o">++</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">SetEntry</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ival</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">ival</span><span class="p">),</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
-<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">SetEntry</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">sval</span><span class="p">,</span><span class="w">  </span><span class="n">strlen</span><span class="p">(</span><span class="n">sval</span><span class="p">),</span><span class="w">  </span><span class="nb">true</span><span class="p">);</span>
-<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">SetEntry</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">dval</span><span class="p">,</span><span class="w">  </span><span class="n">strlen</span><span class="p">(</span><span class="n">dval</span><span class="p">),</span><span class="w">  </span><span class="nb">true</span><span class="p">);</span>
+<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">SetEntry</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">ival</span><span class="p">);</span><span class="w">    </span><span class="cm">/* ival/sval/dval are ocilib::String values */</span>
+<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">SetEntry</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">sval</span><span class="p">);</span>
+<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">SetEntry</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">dval</span><span class="p">);</span>
 <span class="p">}</span>
-<span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">dp</span><span class="p">.</span><span class="n">Convert</span><span class="p">())</span>
+
+<span class="n">DirectPath</span><span class="o">::</span><span class="n">Result</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dp</span><span class="p">.</span><span class="n">Convert</span><span class="p">();</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">DirectPath</span><span class="o">::</span><span class="n">ResultError</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">DirectPath</span><span class="o">::</span><span class="no">ResFull</span><span class="p">:</span><span class="w">      </span><span class="cm">/* buffer full — load and continue */</span>
-<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">DirectPath</span><span class="o">::</span><span class="no">ResComplete</span><span class="p">:</span><span class="w">  </span><span class="cm">/* data done — load and finish      */</span>
-<span class="w">        </span><span class="n">dp</span><span class="p">.</span><span class="n">Load</span><span class="p">();</span>
-<span class="w">    </span><span class="k">break</span><span class="p">;</span>
-<span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">DirectPath</span><span class="o">::</span><span class="no">ResError</span><span class="p">:</span><span class="w">     </span><span class="cm">/* conversion errors — see below    */</span>
-<span class="w">        </span><span class="k">break</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Int32</span><span class="w"> </span><span class="n">bad_row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dp</span><span class="p">.</span><span class="n">GetErrorRow</span><span class="p">();</span>
+<span class="w">    </span><span class="n">Int32</span><span class="w"> </span><span class="n">bad_col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dp</span><span class="p">.</span><span class="n">GetErrorColumn</span><span class="p">();</span>
+<span class="w">    </span><span class="cm">/* correct the input row and convert again, or abort */</span>
 <span class="p">}</span>
-<span class="cm">/* 4. wrap up */</span>
-<span class="n">dp</span><span class="p">.</span><span class="n">Finish</span><span class="p">();</span><span class="w">                                   </span><span class="cm">/* RAII frees the handle */</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">DirectPath</span><span class="o">::</span><span class="n">ResultFull</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* Load the converted stream, then re-present the rows not yet converted.</span>
+<span class="cm">       Continuation is application-visible bookkeeping: use GetAffectedRows()</span>
+<span class="cm">       and the complete demo rather than assuming the whole array was consumed. */</span>
+<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">Load</span><span class="p">();</span>
+<span class="p">}</span>
+<span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">DirectPath</span><span class="o">::</span><span class="n">ResultComplete</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">dp</span><span class="p">.</span><span class="n">Load</span><span class="p">();</span><span class="w">                    </span><span class="cm">/* conversion/load errors raise Exception */</span>
+<span class="p">}</span>
+
+<span class="cm">/* 4. terminate the operation */</span>
+<span class="n">dp</span><span class="p">.</span><span class="n">Finish</span><span class="p">();</span><span class="w">                      </span><span class="cm">/* RAII frees the handle */</span>
 </pre></div>
 </div></div>
-<p><code>SetEntry</code> args: (row, col, data, len, complete-flag) — FALSE marks the entry
-incomplete for piecewise/long values.</p>
+<p>Always pass <code>TRUE</code>/<code>true</code> for the complete flag. Piecewise LONG/LOB input was part of the original design but is <strong>not implemented</strong> by the current OCILIB direct-path layer.</p>
+<p><code>OCI_DPR_FULL</code> means the internal stream is full, not necessarily that all input rows were consumed. Do not treat it as completion and do not blindly convert the same array again: load the converted stream, use <code>GetAffectedRows()</code> to determine how much was consumed, and re-present the remaining rows. <code>demo/directpath_complete.c</code> exercises this continuation path.</p>
 <h2 id="tuning-errors">Tuning &amp; errors</h2>
 <table>
 <thead>
@@ -128,90 +169,101 @@ incomplete for piecewise/long values.</p>
 <tr>
 <td><code>OCI_DirectPathSetBufferSize</code></td>
 <td><code>SetBufferSize</code></td>
-<td>I/O buffer</td>
+<td>internal stream transfer buffer, default 64 KB</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSetCacheSize</code></td>
 <td><code>SetCacheSize</code></td>
-<td>stream cache</td>
+<td>date conversion cache size</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSetNoLog</code></td>
 <td><code>SetNoLog</code></td>
-<td><code>NOLOGGING</code> load (speed vs recoverability!)</td>
+<td>request <code>NOLOGGING</code> load (speed vs recoverability!)</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSetParallel</code></td>
 <td><code>SetParallel</code></td>
-<td>parallel load</td>
+<td>allow parallel direct-path sessions</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSetDateFormat</code></td>
 <td><code>SetDateFormat</code></td>
-<td>default date format for text→date columns</td>
+<td>default date format for text→date conversion</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSetConvertMode</code></td>
-<td><code>SetConvertMode</code></td>
-<td>conversion behavior</td>
+<td><code>SetConversionMode</code></td>
+<td>stop on conversion error or force/discard erred rows</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSetCurrentRows</code></td>
 <td><code>SetCurrentRows</code></td>
-<td>partial-row fill</td>
+<td>rows to process in the current array, ≤ max rows</td>
+</tr>
+<tr>
+<td><code>OCI_DirectPathGetCurrentRows</code></td>
+<td><code>GetCurrentRows()</code></td>
+<td>read the current row count</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSetEntry</code></td>
 <td><code>SetEntry</code></td>
-<td>one cell (row, col, data, len, complete-flag)</td>
+<td>one zero-based row/column cell</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathFlushRow</code></td>
 <td><code>FlushRow</code></td>
-<td>flush a partial row</td>
+<td>flush a partially loaded server row</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathSave</code></td>
 <td><code>Save</code></td>
-<td>savepoint</td>
+<td>server-side data savepoint (not for LOBs)</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathGetRowCount</code></td>
 <td><code>GetRowCount()</code></td>
-<td>progress</td>
+<td>total rows successfully loaded so far</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathGetAffectedRows</code></td>
 <td><code>GetAffectedRows()</code></td>
-<td>rows committed so far</td>
+<td>rows converted/loaded by the last convert/load call</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathGetErrorRow</code></td>
 <td><code>GetErrorRow()</code></td>
-<td>failing row on <code>DPR_ERROR</code></td>
+<td>next zero-based faulting row, or -1 when exhausted</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathGetErrorColumn</code></td>
 <td><code>GetErrorColumn()</code></td>
-<td>failing column on <code>DPR_ERROR</code></td>
+<td>next zero-based faulting column, or -1 when exhausted</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathReset</code></td>
 <td><code>Reset</code></td>
-<td>buffer reset</td>
+<td>reset arrays/streams for another batch</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathAbort</code></td>
 <td><code>Abort</code></td>
-<td>abort the stream</td>
+<td>terminate without committing pending loaded data</td>
 </tr>
 <tr>
 <td><code>OCI_DirectPathFinish</code></td>
 <td><code>Finish</code></td>
-<td>commit the load</td>
+<td>terminate and commit the load</td>
 </tr>
 </tbody>
 </table>
+<p>Conversion modes matter:</p>
+<ul>
+<li><code>OCI_DCM_DEFAULT</code> / <code>DirectPath::Default</code> — conversion stops at the first error and returns <code>OCI_DPR_ERROR</code>. Correct that row and call <code>Convert</code> again, or abort.</li>
+<li><code>OCI_DCM_FORCE</code> / <code>DirectPath::Force</code> — conversion discards erred rows and can still return <code>OCI_DPR_COMPLETE</code>. Enumerate all conversion errors by calling <code>GetErrorRow</code>/<code>GetErrorColumn</code> until they return -1.</li>
+<li>Load errors are also enumerated with repeated <code>GetErrorRow</code> calls until -1.</li>
+</ul>
 <h2 id="direct-path-vs-array-bind">Direct path vs array bind</h2>
 <table>
 <thead>
@@ -228,19 +280,24 @@ incomplete for piecewise/long values.</p>
 <td>fast (round-trip batching)</td>
 </tr>
 <tr>
-<td>Constraints</td>
-<td>limited checking during load</td>
-<td>full constraint evaluation</td>
+<td>SQL engine</td>
+<td>bypassed</td>
+<td>used</td>
 </tr>
 <tr>
 <td>Triggers</td>
-<td>mostly bypassed</td>
+<td>not supported/fired</td>
 <td>fired</td>
 </tr>
 <tr>
+<td>Constraints</td>
+<td>check and referential constraints unsupported; other validation/index maintenance still applies</td>
+<td>full constraint evaluation</td>
+</tr>
+<tr>
 <td>Logging</td>
-<td>optional <code>NOLOGGING</code></td>
-<td>always logged</td>
+<td>optional <code>NOLOGGING</code> request</td>
+<td>normal redo generation</td>
 </tr>
 <tr>
 <td>Best for</td>
@@ -249,40 +306,42 @@ incomplete for piecewise/long values.</p>
 </tr>
 </tbody>
 </table>
+<p>Direct path also inherits SQL*Loader-style restrictions: no object tables, nested tables, user-defined types, remote objects, or clustered tables; LOB columns must come after scalar columns, and LONG columns last.</p>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Direct path bypasses SQL entirely — the SQL*Loader fast lane:</p>
 <ol>
-<li><strong>Describe the target</strong> — <code>OCI_DirectPathCreate(con, "table", part, ncols)</code>.</li>
-<li><strong>Bind columns</strong> — <code>OCI_DirectPathSetColumn</code> per column position.</li>
-<li><strong>Load rows</strong> — <code>OCI_DirectPathSetEntry</code> per row of your arrays, then
-   <code>OCI_DirectPathLoad</code> pushes a chunk.</li>
-<li><strong>Finish</strong> — <code>OCI_DirectPathFinish</code> commits the stream, <code>OCI_DirectPathFree</code>
-   cleans up.</li>
+<li><strong>Describe the target</strong> — <code>OCI_TypeInfoGet</code> + <code>OCI_DirectPathCreate</code>.</li>
+<li><strong>Set load options</strong> — buffer/cache/logging/parallel/conversion mode before prepare.</li>
+<li><strong>Describe input columns</strong> — <code>OCI_DirectPathSetColumn</code> at zero-based positions.</li>
+<li><strong>Prepare</strong> — allocate server arrays and read back the final <code>GetMaxRows</code> capacity.</li>
+<li><strong>Fill, convert, load</strong> — <code>Reset</code>, <code>SetEntry</code>, <code>Convert</code>, <code>Load</code> for each batch.</li>
+<li><strong>Finish</strong> — commit the stream; <code>Abort</code> instead to terminate without committing pending data.</li>
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Hints</p>
-<p>Direct path skips constraints/triggers — the data arrives raw, so
-validate before you load; <code>Convert</code>/<code>Load</code> is the streaming pair — call them
-per batch, not per row; and <code>Abort</code> cancels mid-load — the partial data
-never lands.</p>
+<p>The requested row capacity is only a hint — the OCI client can adjust it, so always use <code>GetMaxRows()</code> after <code>Prepare</code>; conversion input is generally text plus a format, even for numeric and date columns; and <code>Finish</code> is the commit point, not each individual <code>Load</code> call.</p>
 </div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li>Load 100k rows via direct path vs array bind — time both.</li>
 <li>Deliberately convert a bad date → read <code>GetErrorRow</code>/<code>GetErrorColumn</code>.</li>
-<li>Load into a partitioned table passing a partition name to <code>DirPathCreate</code>.</li>
+<li>Repeat in force mode and enumerate every discarded row.</li>
+<li>Load into a partitioned table passing a partition name to <code>OCI_DirectPathCreate</code> / the <code>DirectPath</code> constructor.</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Skipping <code>Prepare</code></strong> — <code>SetEntry</code> fails until <code>GetMaxRows</code> is known.</li>
-<li><strong>Forgetting <code>Finish</code></strong> — data stays uncommitted in the load stream.</li>
-<li><strong>Indexes during massive loads</strong> — unusable-index strategy is faster than
-  loading onto maintained indexes.</li>
+<li><strong>Using one-based column positions</strong> — direct-path row and column indexes are zero-based in both APIs.</li>
+<li><strong>Calling C++ <code>SetEntry</code> with a pointer and length</strong> — the wrapper overload takes a <code>String</code> or <code>Raw</code> object and derives the size itself.</li>
+<li><strong>Skipping <code>Prepare</code></strong> — entries cannot be set until the direct-path arrays exist.</li>
+<li><strong>Setting options too late</strong> — load attributes are rejected after <code>Prepare</code>.</li>
+<li><strong>Forgetting <code>Finish</code></strong> — loaded data remains uncommitted in the direct-path operation.</li>
+<li><strong>Treating <code>Abort</code> as a normal transaction rollback</strong> — it terminates the direct-path operation without committing pending loaded data and skips completion work such as index maintenance.</li>
+<li><strong>Expecting piecewise LONG/LOB input</strong> — the current implementation requires the complete flag to be true.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
-<li><code>TypeInfo</code> → <code>DirPathCreate</code> → <code>SetColumn</code> → <code>Prepare</code> → <code>SetEntry</code> loop →
-  <code>Convert</code> → <code>Load</code> → <code>Finish</code>.</li>
+<li><code>TypeInfo</code> → <code>DirectPathCreate</code> → options → <code>SetColumn</code> → <code>Prepare</code> → <code>Reset</code>/<code>SetEntry</code> → <code>Convert</code> → <code>Load</code> → <code>Finish</code>.</li>
+<li>Use zero-based positions, string/raw input values, and enumerate conversion/load error rows until -1.</li>
 </ul>
 <p><strong>Next:</strong> database administration — startup/shutdown and instance info.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="array-binding.html"><span class="pn-dir">← Previous</span>Array binding</a><a class="pn-link pn-next" href="database-admin.html"><span class="pn-dir">Next →</span>Database admin</a></nav>

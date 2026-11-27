@@ -19,7 +19,7 @@ demos: [object.c]
 Oracle gives you two ways to build a composite type, and they land on different
 OCILIB paths. A **UDT** (`CREATE TYPE … AS OBJECT`) is a *schema-level* object —
 it lives in the data dictionary, can be a column type in any table, and can be
-returned by SQL functions. A **PL/SQL RECORD** (previous page) is anonymous and
+returned by SQL functions. A **PL/SQL RECORD** (next page) is anonymous and
 package-scoped — it exists only inside PL/SQL execution. Both map to
 `OCI_Object`, but only the UDT can appear in a SELECT list or a column
 definition.
@@ -38,7 +38,7 @@ structured row of named attributes, stored as a table column or passed to
 PL/SQL.
 
 OCILIB represents every UDT instance as **`OCI_Object`** (C) / **`Object`**
-(C++) — the same handle that backs PL/SQL `RECORD`s (previous page). Describe
+(C++) — the same handle that will back PL/SQL `RECORD`s on the next page. Describe
 the type once, then create instances, get/set attributes by name, and bind them
 into statements.
 
@@ -160,4 +160,4 @@ UDT work always starts with the dictionary, not the data:
 - fetched objects are borrowed; created ones you free
 - collections/REFs/describe → Part 6
 
-**Next:** checkpoint — put every type from Part 2 to work.
+**Next:** PL/SQL types — `BOOLEAN` and `RECORD`, the package-scoped companions.

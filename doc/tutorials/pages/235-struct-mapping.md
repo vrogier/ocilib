@@ -19,14 +19,18 @@ Struct mapping is a **C-only** convenience (the C++ side has `Get<T>` instead): 
 call copies the whole current row into *your* `struct`. Two companion structs do
 the work:
 
-1. **Row struct** — one member per result-set column; **member names must match the
-   column names** (as Oracle returns them — usually upper case… keep reading for the
-   practical trick). Member types:
+1. **Row struct** — one member per result-set column, **in the same order as the
+   SELECT list**. The mapping is purely positional: OCILIB walks your struct
+   sequentially, computing each member's offset from the column types using standard
+   C layout rules (member sizes + natural alignment padding). **Member names are
+   irrelevant** — OCILIB never looks at them, only at order, types and layout. Member types:
    - character columns → `OCI_Char*` (a borrowed pointer — copy if you keep it)
    - numeric columns → the C type you declare via `OCI_ResultsetSetStructNumericType`
    - DATE/TIMESTAMP/LOB/OBJECT… → the matching `OCI_*` handle pointer
 2. **Indicator struct** — one `OCI_Boolean` member per column, same order;
-   `TRUE` = the value is NOT NULL. Mandatory — this is how NULLs are reported.
+   `TRUE` = the value is NOT NULL. Technically optional (you may pass `NULL`),
+   but without it a NULL column is indistinguishable from a real zero/empty value —
+   pass it whenever the schema has nullable columns.
 
 ## Example — employee row → struct
 
@@ -54,9 +58,9 @@ OCI_StatementExecute(st,
 OCI_Resultset *rs = OCI_StatementGetResultset(st);
 
 /* tell OCILIB how NUMBER maps to the C members */
-OCI_ResultsetSetStructNumericType(rs, 1, OCI_NUM_INT32);
-OCI_ResultsetSetStructNumericType(rs, 3, OCI_NUM_FLOAT);
-OCI_ResultsetSetStructNumericType(rs, 4, OCI_NUM_FLOAT);
+OCI_ResultsetSetStructNumericType(rs, 0, OCI_NUM_INT32);   /* empno — 0-based indexes */
+OCI_ResultsetSetStructNumericType(rs, 2, OCI_NUM_FLOAT);     /* sal   */
+OCI_ResultsetSetStructNumericType(rs, 3, OCI_NUM_FLOAT);     /* comm  */
 /* …or by name: OCI_ResultsetSetStructNumericTypeByName(rs, OCI_TEXT("SAL"), OCI_NUM_FLOAT); */
 
 employee_t     e;
@@ -85,10 +89,13 @@ while (OCI_ResultsetFetchNext(rs))
 
 Call `OCI_ResultsetSetStructNumericType` once per numeric column **before** the fetch loop.
 
-!!! important "Member names vs column names"
-    OCILIB matches struct members to columns **by name**. Since Oracle upper-cases
-    unquoted identifiers, either name your members `EMPNO`-style or alias the columns
-    to match (`select empno "empno" …`).
+!!! warning "The layout must match exactly"
+    OCILIB reproduces standard C struct layout: it places each member at the offset
+    the compiler would, based on the **column** types and natural alignment. If your
+    member types don't match the expected mapping table exactly — wrong size, wrong
+    order, missing member — every subsequent write lands at the wrong offset and
+    **silently corrupts memory**. There is no type check possible at runtime; the
+    struct is just a memory layout to the library.
 
 ## When to use it
 
@@ -100,18 +107,22 @@ Call `OCI_ResultsetSetStructNumericType` once per numeric column **before** the 
 
 Struct mapping turns a row into a C struct — the workflow:
 
-1. **Define the struct** to mirror the SELECT list, field for field.
-2. **Call `OCI_GetStruct`** (C only) with the resultset and the struct —
-   OCILIB fills it by column position, using the type map implicitly.
-3. **Handle NULLs** — an indicator array tells you which fields came back NULL
+1. **Define the struct** to mirror the SELECT list — same member count, same
+   order, exact mapping types.
+2. **Declare the numeric mapping** — `OCI_ResultsetSetStructNumericType` per
+   numeric column before the fetch loop (default is `OCI_Int64` otherwise).
+3. **Call `OCI_ResultsetGetStruct(rs, &row, &ind)`** inside the fetch loop —
+   OCILIB walks the struct positionally and fills each member.
+4. **Check the indicator struct** — it tells you which fields came back NULL
    vs actually filled.
 
 !!! tip "Hints"
-    The struct must match column *order and count* — OCILIB can't verify
-    your layout; `GetStruct` is C-only because C++ uses `Get<T>` + a struct
-    constructor instead — don't look for a `GetStruct` method on `Resultset`; and
-    indicator variables matter most when the schema has nullable columns —
-    `GetStruct` without indicators can't tell a real zero from a NULL.
+    The struct must match column *order, count and types* — OCILIB can't verify
+    your layout, it just walks memory with C alignment rules; member *names* mean
+    nothing — position is everything; `GetStruct` is C-only because C++ uses
+    `Get<T>` + a struct constructor instead — don't look for a `GetStruct` method
+    on `Resultset`; and indicator variables matter most when the schema has nullable
+    columns — `GetStruct` without indicators can't tell a real zero from a NULL.
 
 ## Try it yourself
 
@@ -123,9 +134,11 @@ Struct mapping turns a row into a C struct — the workflow:
 
 - **Dangling `ename` pointers** — string members point into the row buffer; copy with
   your string function if you store them.
-- **Forgetting the indicator struct** — it is mandatory; NULL members are only
-  reported there.
-- **Wrong member count** — every column needs a struct member, in any order but by name.
+- **Skipping the indicator struct** — legal, but NULL numerics then read as real
+  zeros and NULL strings as null pointers, indistinguishable from real values.
+- **Wrong member count, order or types** — members are positional: every column needs
+  its struct member **in SELECT order** with the exact expected type. Padding differs
+  per type mix — get it wrong and the write offsets shift silently.
 
 ## Recap
 

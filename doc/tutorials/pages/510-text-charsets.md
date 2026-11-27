@@ -59,7 +59,7 @@ Rules for portable code:
 ```c
 OCI_Char name[64];
 OCI_ConnectionImmediate(cn, OCI_TEXT("select ename from employees where empno = 7839"),
-              OCI_ARG_TEXT, name);
+              OCI_ARG_TEXT_N, name, 64);   /* sized variant — plain OCI_ARG_TEXT carries no capacity */
 ```
 
 ```cpp
@@ -75,7 +75,7 @@ if (st.GetResultset().Next())
 ## Conversion formats — your to-string rules
 
 When the library converts a DATE or NUMBER to text, it uses per-type formats you can
-override on the connection:
+override on the environment:
 
 | C enum | C++ enum | Controls |
 |--------|----------|----------|
@@ -120,7 +120,7 @@ OCI_BindSetCharsetForm(b, OCI_CSF_NATIONAL);      /* force NCHAR semantics */
 
 ```cpp
 st.Prepare("insert into labels(id, utf16_name) values(:i, :n)");
-st.Bind(":n", name);    /* charset form is inferred from the column   */
+st.Bind(":n", name, BindInfo::In);   /* charset form is inferred from the column */
 ```
 :::
 

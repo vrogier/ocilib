@@ -18,7 +18,7 @@ demos: [queue.c]
 
 The `Dequeue` is the consuming endpoint — bound to the queue's TypeInfo+name like `Enqueue`, it pulls `Msg` objects off the queue.
 
-Pulls are transactional: consuming a message marks it removed *inside your transaction* — commit to make it stick, rollback puts it back.
+Pulls are transactional by default: consuming a message marks it removed *inside your transaction* — commit to make it stick, rollback puts it back. With `OCI_AMV_IMMEDIATE`, a remove-mode dequeue is an independent transaction; browse mode never consumes the message.
 
 :::sample
 ```c
@@ -28,17 +28,20 @@ if (msg)
 {
     OCI_Object *obj = OCI_MessageGetObject(msg);      /* payload as object */
     printf("%s\n", OCI_ObjectGetString(obj, OCI_TEXT("TITLE")));
-    OCI_MessageFree(msg);
+    /* msg belongs to deq: it is reset/reused by the next OCI_DequeueGet() */
+    OCI_ConnectionCommit(con);          /* finalize removal with default visibility */
 }
-OCI_ConnectionCommit(con);                                  /* dequeue is transactional too */
 ```
 
 ```cpp
 Dequeue deq(inf, "message_queue");
 Message msg = deq.Get();                          /* blocks per wait settings */
-Object obj = msg.GetObject();
-std::cout << obj.Get<String>("TITLE") << "\n";
-con.Commit();
+if (msg)
+{
+    Object obj = msg.GetPayload<Object>();
+    std::cout << obj.Get<String>("TITLE") << "\n";
+    con.Commit();                      /* finalize removal with default visibility */
+}
 ```
 :::
 
@@ -48,38 +51,49 @@ con.Commit();
 |------------|------------|---------|
 | `OCI_DequeueSetWaitTime` | `SetWaitTime` | block this long for a message (0 = don't wait, -1 = forever) |
 | `OCI_DequeueGetWaitTime` | `GetWaitTime()` | read it |
-| `OCI_DequeueSetNavigation` | `SetNavigation` | `FIRST_MSG`/`NEXT_MSG`/`NEXT_TRANSACTION` — cursor behavior |
+| `OCI_DequeueSetNavigation` | `SetNavigation` | `OCI_ADN_FIRST_MSG`/`OCI_ADN_NEXT_MSG`/`OCI_ADN_NEXT_TRANSACTION` — cursor behavior |
 | `OCI_DequeueGetNavigation` | `GetNavigation()` | read it |
-| `OCI_DequeueSetMode` | `SetMode` | remove vs browse (peek without consuming) |
+| `OCI_DequeueSetMode` | `SetMode` | remove, browse, lock, or remove-without-data |
 | `OCI_DequeueGetMode` | `GetMode()` | read it |
-| `OCI_DequeueSetVisibility` | `SetVisibility` | within-transaction vs immediate |
+| `OCI_DequeueSetVisibility` | `SetVisibility` | on-commit transaction vs immediate independent transaction |
 | `OCI_DequeueGetVisibility` | `GetVisibility()` | read it |
 | `OCI_DequeueSetConsumer` | `SetConsumer` | named consumer on multi-consumer queues |
 | `OCI_DequeueGetConsumer` | `GetConsumer()` | read it |
-| `OCI_DequeueSetCorrelation` | `SetCorrelation` | only msgs with this correlation id |
-| `OCI_DequeueSetRelativeMsgID` | `SetRelativeMsgID` | relative positioning |
-| `OCI_DequeueSetAgentList` | `SetAgentList` | candidate consumers |
+| `OCI_DequeueSetCorrelation` | `SetCorrelation` | correlation pattern (`%`/`_` wildcards) |
+| `OCI_DequeueSetRelativeMsgID` | `SetRelativeMsgID` | dequeue a specific message id |
+| `OCI_DequeueSetAgentList` | `SetAgents` | candidate consumers for `Listen` |
 | `OCI_DequeueListen` | `Listen` | which agent should dequeue (multi-consumer) |
-| `OCI_DequeueSubscribe` | `Connection::DequeueSubscribe` | async callback (next page) |
+| `OCI_DequeueSubscribe` | `Dequeue::Subscribe` | async callback (next page) |
 
 ## Which agent — `Listen`
 
-For multi-consumer queues, listen tells you *which* agent should dequeue:
+For multi-consumer queues, first give the dequeue an agent list. `Listen` then waits for a message addressed to any of those agents and tells you *which* agent matched. Set that agent's name as the consumer before calling `Get`:
 
 :::sample
 ```c
+OCI_Agent *agents[2] = { c1, c2 };
+OCI_DequeueSetAgentList(deq, agents, 2);
+
 OCI_Agent *a = OCI_DequeueListen(deq, 5);   /* wait ≤5s for an agent signal */
-if (a) printf("message for consumer %s\n", OCI_AgentGetName(a));
+if (a)
+{
+    OCI_DequeueSetConsumer(deq, OCI_AgentGetName(a));
+}
 ```
 
 ```cpp
+std::vector<Agent> agents{c1, c2};
+deq.SetAgents(agents);
+
 Agent a = deq.Listen(5);                    /* wait ≤5s for an agent signal */
 if (a)
 {
-    std::cout << "message for consumer " << a.GetName() << "\n";
+    deq.SetConsumer(a.GetName());
 }
 ```
 :::
+
+The returned agent is owned by the dequeue. Do not free it or keep it across the next `Listen` call.
 
 ## Message metadata on the way out
 
@@ -91,36 +105,43 @@ poison-message handling and routing logic — see the [message properties table]
 
 Dequeueing pulls a message — the read side:
 
-1. **Dequeue** — `OCI_DequeueGet(queue)` blocks for the next message (or
-   times out per `DequeueSetWaitTime`).
-2. **Read the `OCI_Msg`** — `MsgGet` attributes: payload, sender, dequeue
-   count.
-3. **Acknowledge** — dequeue modes (`OCI_DM_*`) decide whether the message is
-   consumed or just browsed.
+1. **Dequeue** — `OCI_DequeueGet(deq)` blocks for the next message (or
+   times out per `OCI_DequeueSetWaitTime`).
+2. **Read the `OCI_Message`** — `OCI_MessageGet*` attributes: payload, sender,
+   attempt count. The message belongs to the dequeue and is reused by the next
+   `Get`; never call `OCI_MessageFree` on it.
+3. **Acknowledge** — dequeue modes (`OCI_ADM_*`) decide whether the message is
+   consumed, locked, confirmed without data, or just browsed.
 4. **Repeat** — the dequeue loop is the consumer's heartbeat.
 
 !!! tip "Hints"
-    `DM_REMOVE` deletes on dequeue (default), `DM_BROWSE` peeks — choose
-    per consumer role; `DequeueSetWaitTime` keeps the call from blocking forever —
-    `OCI_NOWAIT` returns immediately; and high `deq_count` means repeated
+    `OCI_ADM_REMOVE` marks the message removed (default), `OCI_ADM_BROWSE` peeks — choose
+    per consumer role; `OCI_DequeueSetWaitTime` keeps the call from blocking forever —
+    a zero wait returns immediately; and a high attempt count means repeated
     delivery — the poison-message signal to watch.
 
 ## Try it yourself
 
-1. Dequeue with `WaitTime(0)` on an empty queue vs `WaitTime(-1)` after a enqueue.
+1. Dequeue with `SetWaitTime(0)` on an empty queue vs `SetWaitTime(-1)` after an enqueue.
 2. Browse (peek) the same message twice with browse mode, then remove-mode get it.
 3. Filter by correlation: enqueue two messages with different correlation ids and
    dequeue only one.
 
 ## Common pitfalls
 
-- **Consumed message not committed** — rollback puts it back on the queue.
-- **`FIRST_MSG` each call** — restarts the scan; use `NEXT_MSG` to walk forward.
+- **Freeing the dequeued message** — it belongs to the dequeue, which reuses it
+  on the next `OCI_DequeueGet` and releases it in `OCI_DequeueFree`.
+- **Consumed message not committed** — with default on-commit visibility,
+  rollback puts it back on the queue.
+- **Misusing navigation** — `OCI_ADN_FIRST_MSG` positions retrieval at the
+  first matching message and is required to start multi-consumer retrieval;
+  `OCI_ADN_NEXT_MSG` is the default forward-cursor behavior.
 - **Multi-consumer without consumer name** — no message is delivered.
 
 ## Recap
 
-- `DequeueGet` pulls (respecting wait/navigation/mode/visibility/consumer);
-  `Commit` removes for good; `DequeueListen` routes named consumers.
+- `OCI_DequeueGet` pulls (respecting wait/navigation/mode/visibility/consumer);
+  commit finalizes removal with default visibility; `OCI_DequeueListen` routes
+  named consumers.
 
 **Next:** async dequeue callbacks and `OCI_Agent` publish/subscribe.

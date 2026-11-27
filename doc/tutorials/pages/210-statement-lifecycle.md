@@ -16,7 +16,7 @@ demos: [exec.c]
 
 ## The statement
 
-A **statement** is the work slot where SQL happens.
+A **statement** is the work slot where SQL — and PL/SQL — happens: queries, DML, DDL and anonymous blocks or stored-procedure calls are all executed through a statement.
 
 Every statement lives on a connection and carries three things: the **SQL text** (and its server-side parse context — that's why reusing a statement is fast), the **bind slots** for its variables, and one **current resultset** at a time — the rows your last `SELECT` produced (a queue of further resultsets can sit behind it — see *several resultsets* below).
 
@@ -41,7 +41,7 @@ There are three ways to run SQL — plus a scalar shortcut:
 | C function | C++ method | What it does | Use when |
 |------------|------------|--------------|----------|
 | `OCI_StatementParse` | `Parse` | asks the **server** to parse without executing — one round-trip | syntax-check or describe without running |
-| `OCI_StatementPrepare` | `Prepare` | registers the SQL **locally** — no round-trip; the server parse is deferred to execute | you will execute **repeatedly** or bind |
+| `OCI_StatementPrepare` | `Prepare` | parses the SQL on the **server** — one round-trip; the parsed context is then reused by every execute | you will execute **repeatedly** or bind |
 | `OCI_StatementExecutePrepared` | `ExecutePrepared` | runs the prepared statement | after `Prepare` |
 | `OCI_StatementExecute` | `Execute` | prepare + execute in one shot | one-off statements, DDL |
 | `OCI_StatementExecuteAndGetResultset` | `ExecuteAndGetResultset` | execute + return the resultset directly | SELECT shortcuts |
@@ -49,8 +49,16 @@ There are three ways to run SQL — plus a scalar shortcut:
 
 :::sample
 ```c
+OCI_Statement *st = OCI_StatementCreate(cn);
 OCI_UInt32 n = 0;
-OCI_ConnectionImmediate(cn, OCI_TEXT("select count(*) from employees"), OCI_ARG_UINT32, &n);
+
+OCI_StatementExecute(st, OCI_TEXT("select count(*) from employees"));
+OCI_Resultset *rs = OCI_StatementGetResultset(st);
+if (OCI_ResultsetFetchNext(rs))
+{
+    n = OCI_ResultsetGetUInt32(rs, 0);
+}
+OCI_StatementFree(st);
 ```
 
 ```cpp
@@ -63,6 +71,12 @@ if (st.GetResultset().Next())
 }
 ```
 :::
+
+!!! tip "`OCI_ConnectionImmediate` — scalar shortcut"
+    For a one-shot scalar, `OCI_ConnectionImmediate(cn, OCI_TEXT("select count(*) from employees"), OCI_ARG_UINT32, &n)`
+    runs the SQL *without* a visible statement handle and copies the first column of
+    the first row straight into your variable. Convenient — but it hides the statement
+    object, so reach for explicit statements while learning the lifecycle.
 
 !!! tip "`*Fmt` variants — printf-style SQL"
     `OCI_StatementPrepareFormat`, `OCI_StatementExecuteFormat`, `OCI_ConnectionImmediateFormat`, `OCI_StatementParseFormat` and
@@ -99,9 +113,10 @@ std::cout << st.GetSQLVerb() << " -> " << st.GetAffectedRows() << " row(s)\n";
 
 ## Which calls reach the server?
 
-The verbs differ mostly in round-trips: `Prepare` is local, `Parse`/`Describe`/
-`Execute` each cost one, and `FetchNext` only crosses the wire when its buffers
-run dry. For the full map across the API — connections, transactions, LOBs,
+The verbs differ mostly in round-trips: `Prepare`, `Parse`, `Describe` and
+`Execute` each cost one — `Prepare` parses on the server immediately and only
+pays off when re-executed — and `FetchNext` only crosses the wire when its
+buffers run dry. For the full map across the API — connections, transactions, LOBs,
 describes — see [server round-trips](round-trips.html).
 
 ## One statement, several resultsets
@@ -114,7 +129,7 @@ Two cases generate that queue:
 
 | Case | How it happens | Details |
 |------|----------------|---------|
-| `DML … RETURNING INTO` + array binds | Oracle runs one iteration per array element — each iteration yields a resultset holding that iteration's returned values (scalar binds → a single resultset) | [ROWID & RETURNING](rowid-returning.html) |
+| `DML … RETURNING INTO` + array binds | Oracle runs one iteration per array element — each iteration yields a resultset holding that iteration's returned values (scalar binds → a single resultset) | [DML RETURNING](returning.html) |
 | Implicit resultsets (12c+) | a PL/SQL block calls `DBMS_SQL.RETURN_RESULT` — every pushed cursor arrives as another resultset on the same statement | [implicit resultsets](implicit-resultsets.html) |
 
 Not to be confused with `REF CURSOR` out-params or `CURSOR` columns: those
@@ -129,7 +144,7 @@ for (OCI_Resultset *rs = OCI_StatementGetResultset(st);
      NULL != rs;
      rs = OCI_StatementGetNextResultset(st))
 {
-    while (OCI_FetchNext(rs))
+    while (OCI_ResultsetFetchNext(rs))
     {
         /* rows of this resultset */
     }
@@ -154,9 +169,9 @@ every later page clicks:
 
 1. **Create** — `OCI_StatementCreate(cn)` gives an empty handle; `Statement
    st(con)` in C++.
-2. **Prepare** — `OCI_StatementPrepare(st, sql)` registers the SQL on the
-   client — no round-trip yet; the server parse is deferred and bundled into
-   the first execute.
+2. **Prepare** — `OCI_StatementPrepare(st, sql)` parses the SQL on the
+   server — one round-trip — and keeps the parsed context on the handle;
+   executes after that reuse it.
 3. **Bind** (if placeholders) — `StatementBind*` by `:name`; bind variables
    exist between prepare and execute.
 4. **Execute** — `ExecutePrepared` for already-prepared statements; fetch
@@ -164,7 +179,7 @@ every later page clicks:
 5. **Free** — `OCI_StatementFree` in C; RAII in C++.
 
 Shortcuts exist at each phase (`OCI_StatementExecute` = prepare+execute,
-`OCI_ExecuteFormat`/`ImmediateFormat` = the whole pipeline) — but the long
+`OCI_StatementExecuteFormat`/`OCI_ConnectionImmediateFormat` = the whole pipeline) — but the long
 form is what you reach for when a statement runs more than once, because the
 prepare cost is paid exactly once.
 

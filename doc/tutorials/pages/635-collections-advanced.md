@@ -59,7 +59,7 @@ type — C++ `ElemGet`/typed `Get<T>` dispatch on the element type):
 | `ElemGetDate` / `Timestamp` / `Interval` / `Number` | `ElemSet…` | temporals/decimal |
 | `ElemGetLob` / `ElemGetFile` | `ElemSetLob` / `SetFile` | large data |
 | `ElemGetObject` | `ElemSetObject` | object elements |
-| `ElemGetColl` | `ElemSetColl` | **nested collections** |
+| `ElemGetCollection` | `ElemSetCollection` | **nested collections** |
 | `ElemGetRef` | `ElemSetRef` | REF elements |
 | `ElemIsNull` | `ElemSetNull` | NULL elements |
 
@@ -71,7 +71,7 @@ OCI_Collection *inner = OCI_ElementGetCollection(e);        /* e is element of t
 
 ```cpp
 /* nested collection: a coll inside a coll element */
-Coll inner = e.Get<Coll>();                  /* e is element of the outer coll */
+auto inner = outer[i];                        /* Collection<X> element — indexing yields it directly */
 ```
 :::
 
@@ -87,20 +87,22 @@ Coll inner = e.Get<Coll>();                  /* e is element of the outer coll *
 
 Advanced collection work adds ordering, trimming, and nested shapes:
 
-1. **Insert at position** — `CollectionInsert`/`InsertElem` puts a value at an
-   index, shifting the rest.
+1. **Replace in place** — `OCI_CollectionSetElementByIndex` overwrites the element
+   at an index; there is no insert-and-shift call — positional changes go
+   through PL/SQL or rebuild-and-append.
 2. **Trim from the tail** — `CollectionTrim` removes the last N elements —
    nested-table style, since VARRAYs can't have holes.
-3. **Iterate by value** — `CollGetElem` per index for reads, `CollSetElem`
-   for writes.
+3. **Iterate by value** — `CollectionGetElementByIndex` per index for reads,
+   `CollectionSetElementByIndex` for writes.
 4. **Nested collections** — an element can itself be a collection;
    `CollGetElem` on it returns another `OCI_Collection`.
 
 !!! tip "Hints"
     `Delete` (nested tables) leaves holes — `Trim` doesn't; iterating
     holes returns NULL indicators — handle them or `SetElem` over them; and
-    collections of objects use the same API — `GetElem` returns an `OCI_Object*`
-    when the element type is object.
+    collections of objects use the same API — `CollectionGetElementByIndex` always
+    returns an `OCI_Element*`; for object elements you then call `ElementGetObject`
+    on it.
 
 ## Try it yourself
 

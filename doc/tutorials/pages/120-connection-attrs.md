@@ -61,6 +61,23 @@ con.SetTrace(ocilib::Connection::TraceIdentity, "vince");
 Set `MODULE`/`ACTION` around logical operations — it makes `V$SQL` and AWR reports
 infinitely more readable.
 
+!!! note "OCILIB identifies itself as the driver"
+    Beyond these five trace fields, OCILIB automatically registers itself with the
+    database as the OCI driver layer at session creation, in the form
+    `OCILIB : <version>` (e.g. `OCILIB : 5.0.0`). The database exposes it in the
+    `CLIENT_DRIVER` column of `V$SESSION_CONNECT_INFO` — a companion view of
+    `V$SESSION` (join on `SID`/`SERIAL#`):
+
+    ```sql
+    select sid, serial#, client_driver, client_version
+      from v$session_connect_info
+     where sid = sys_context('userenv', 'sid');
+    ```
+
+    `CLIENT_VERSION` in the same view reports the *OCI client library* version —
+    together the two columns let a DBA tell exactly what connects with what,
+    without any instrumentation on your side.
+
 ## Server-side properties
 
 The connection answers what you're attached to — database, instance, service,
