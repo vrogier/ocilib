@@ -21699,10 +21699,15 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetDouble
  *
  * `OCIErrorGet` is deliberately untraced — it runs inside error handling.
  *
+ * MEM allocation diagnostics use stable key/value fields. Allocation and
+ * release lines share the same `ptr=[...] bytes=[...] type=[...]` format
+ * so pairs can be correlated by pointer; realloc lines emit `old_ptr`/`ptr`.
+ *
  * Typical lines:
  *   `[TRC] [LIB] ENTER OcilibConnectionCreate`
  *   `[TRC] [LIB] LEAVE OcilibConnectionCreate (ret=0000000000484510)`
- *   `[DBG] [MEM] OcilibMemoryAlloc: bytes=27 type=7`
+ *   `[DBG] [MEM] OcilibMemoryAlloc: ptr=[0000000000484510] bytes=[27] type=[7]`
+ *   `[DBG] [MEM] OcilibMemoryFree:  ptr=[0000000000484510] bytes=[27] type=[7]`
  *   `[INF] [LIB] OcilibConnectionCreateInternal: handle=[...] connected ...`
  *   `[TRC] [OCI] LEAVE OCIServerAttach (ret=0000000000000000)`
  *

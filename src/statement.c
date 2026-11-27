@@ -1475,7 +1475,7 @@ OCI_Boolean OcilibStatementPrepareInternal
 
     stmt->sql = OcilibStringDuplicate(stmt->con->env, sql);
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("handle=[%p]sql=[%s]"), stmt, sql ? sql : OCI_TEXT(""));
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("handle=[%p] sql=[%s]"), stmt, sql ? sql : OCI_TEXT(""));
 
     dbstr  = (dbtext *) (stmt->sql);
     dbsize = OcilibStringDBSize(stmt->sql);

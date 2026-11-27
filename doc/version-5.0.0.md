@@ -115,12 +115,15 @@ Each log line: `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [step] fn: message` — 3-ch
 | `OCI` | `ENTER`/`LEAVE` of raw `env->api->Xxx` OCI calls |
 | `ALL` | `LIB \| MEM \| OCI` |
 
+`MEM` allocation diagnostics use stable key/value fields. `OcilibMemoryAlloc` and `OcilibMemoryFree` emit the same `ptr=[...] bytes=[...] type=[...]` format so allocation pairs can be correlated by pointer; `OcilibMemoryRealloc` emits `old_ptr`/`ptr` when a block is resized.
+
 Typical lines:
 
 ```
 [TRC] [LIB] ENTER OcilibConnectionCreate
 [TRC] [LIB] LEAVE OcilibConnectionCreate (ret=0000000000484510)
-[DBG] [MEM] OcilibMemoryAlloc: bytes=27 type=7
+[DBG] [MEM] OcilibMemoryAlloc: ptr=[0000000000484510] bytes=[27] type=[7]
+[DBG] [MEM] OcilibMemoryFree:  ptr=[0000000000484510] bytes=[27] type=[7]
 [INF] [LIB] OcilibConnectionCreateInternal: handle=[...] connected db=[...] user=[usr]
 [TRC] [OCI] LEAVE OCIServerAttach (ret=0000000000000000)
 ```

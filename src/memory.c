@@ -145,9 +145,13 @@ void * OcilibMemoryAlloc
 
     OcilibMemoryUpdateBytes(env, block->type, (OCI_Int64) block->size);
 
-    OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("bytes=%zu type=%d"), size, (OCI_Int32) block->type);
+    void *ptr_mem = ((unsigned char*)block) + sizeof(*block);
 
-    SET_RETVAL(((unsigned char*)block) + sizeof(*block));
+    OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+               OCI_TEXT("ptr=[%p] bytes=[%zu] type=[%d]"),
+               ptr_mem, size, (OCI_Int32) block->type);
+
+    SET_RETVAL(ptr_mem);
 
     EXIT_FUNC();
 }
@@ -187,6 +191,7 @@ void * OcilibMemoryRealloc
         if (block->size < size)
         {
             const OCI_Size old_size = block->size;
+            void *old_ptr_mem = ptr_mem;
 
             void* ptr_new = realloc(block, size);
 
@@ -212,6 +217,12 @@ void * OcilibMemoryRealloc
             }
 
             OcilibMemoryUpdateBytes(env, block->type, (OCI_Int64) (size - old_size));
+
+            void *new_ptr_mem = ((unsigned char*)block) + sizeof(*block);
+
+            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+                       OCI_TEXT("old_ptr=[%p] ptr=[%p] old_bytes=[%zu] bytes=[%zu] type=[%d]"),
+                       old_ptr_mem, new_ptr_mem, old_size, size, (OCI_Int32) block->type);
         }
 
         ptr_mem = ((unsigned char*)block) + sizeof(*block);
@@ -249,8 +260,8 @@ void OcilibMemoryFree
             OcilibMemoryUpdateBytes(env, block->type, -(OCI_Int64) block->size);
 
             OCILIB_LOG_WITH_ENV(env, OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, __func__,
-                                OCI_TEXT("freed %zu bytes of type %d"),
-                                block->size, (OCI_Int32) block->type);
+                                OCI_TEXT("ptr=[%p] bytes=[%zu] type=[%d]"),
+                                ptr_mem, block->size, (OCI_Int32) block->type);
 
             free(block);
         }
@@ -288,7 +299,7 @@ OCI_Boolean OcilibMemoryAllocHandle
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, env->nb_hndlp++);
-        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("OCI handle allocated (type=%u)"), (OCI_UInt32) type);
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), *hndlpp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -321,7 +332,7 @@ OCI_Boolean OcilibMemoryFreeHandle
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, { if (env->nb_hndlp > 0) env->nb_hndlp--;});
-        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("OCI handle freed (type=%u)"), (OCI_UInt32) type);
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), hndlp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -355,6 +366,7 @@ OCI_Boolean OcilibMemoryAllocDescriptor
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, {env->nb_descp++;});
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), *descpp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -405,6 +417,14 @@ OCI_Boolean OcilibMemoryAllocDescriptorArray
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, env->nb_descp += nb_elem);
+
+        for (ub4 i = 0; i < nb_elem; i++)
+        {
+            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+                       OCI_TEXT("ptr=[%p] type=[%u] index=[%u] count=[%u]"),
+                       descpp[i], (OCI_UInt32) type, (OCI_UInt32) i, (OCI_UInt32) nb_elem);
+        }
+
         SET_SUCCESS();
     }
 
@@ -437,6 +457,7 @@ OCI_Boolean OcilibMemoryFreeDescriptor
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, { if (env->nb_descp > 0) env->nb_descp--;});
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), descp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -489,6 +510,14 @@ OCI_Boolean OcilibMemoryFreeDescriptorArray
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, { if (env->nb_descp >= nb_elem) env->nb_descp -= nb_elem;});
+
+        for (ub4 i = 0; i < nb_elem; i++)
+        {
+            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+                       OCI_TEXT("ptr=[%p] type=[%u] index=[%u] count=[%u]"),
+                       descp[i], (OCI_UInt32) type, (OCI_UInt32) i, (OCI_UInt32) nb_elem);
+        }
+
         SET_SUCCESS();
     }
 
