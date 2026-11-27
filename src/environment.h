@@ -31,10 +31,10 @@ OCI_SYM_LOCAL char* OcilibEnvironmentGetVariable
 
 OCI_SYM_LOCAL OCI_Environment * OcilibEnvironmentCreate
 (
-    OCI_ErrorHandler   err_handler,
-    const OCI_Char *lib_path,
-    OCI_EnvMode  mode,
-    OCI_UInt32   version
+    OCI_ErrorHandler err_handler,
+    const OCI_Char  *lib_path,
+    OCI_EnvMode      mode,
+    OCI_UInt32       version
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentFree
@@ -77,13 +77,13 @@ OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentEnableWarnings
 OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetErrorHandler
 (
     OCI_Environment *env,
-    OCI_ErrorHandler       handler
+    OCI_ErrorHandler handler
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetHAHandler
 (
     OCI_Environment *env,
-    OCI_HAHandler  handler
+    OCI_HAHandler    handler
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetSubscriptionPort
@@ -95,7 +95,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetSubscriptionPort
 OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetSubscriptionAddress
 (
     OCI_Environment *env,
-    const OCI_Char    * address
+    const OCI_Char * address
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibEnvironmentGetSubscriptionPort
@@ -113,7 +113,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetFormat
 (
     OCI_Environment *env,
     OCI_FormatType   type,
-    const OCI_Char    * format
+    const OCI_Char * format
 );
 
 OCI_SYM_LOCAL const OCI_Char* OcilibEnvironmentGetFormat

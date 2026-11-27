@@ -47,8 +47,8 @@ namespace ocilib
     inline Object Object::Clone() const
     {
         Object result;
-        auto typeInfo = GetTypeInfo();
-        auto connection = typeInfo.GetConnection();
+        auto   typeInfo = GetTypeInfo();
+        auto   connection = typeInfo.GetConnection();
         result.AcquireAllocated
         (
             core::Check(OCI_ObjectCreate(typeInfo)),

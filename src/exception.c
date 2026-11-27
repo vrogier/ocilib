@@ -207,7 +207,7 @@ static const OCI_Char * OracleFeatures[OCI_FEATURE_COUNT] =
 
 typedef struct StatementState
 {
-    OCI_Int32    state;
+    OCI_Int32       state;
     const OCI_Char *name;
 } StatementState;
 
@@ -240,7 +240,7 @@ static const OCI_Char * HandleNames[OCI_HDLE_COUNT] =
         OCI_Error *err = OcilibExceptionGetError(ctx->env); \
         if (err)                                            \
         {                                                   \
-            OCI_Char message[512];                             \
+            OCI_Char message[512];                          \
             OcilibStringFormat                              \
             (                                               \
     message, osizeof(message) - (OCI_Size)1,                \
@@ -270,12 +270,12 @@ static const OCI_Char * HandleNames[OCI_HDLE_COUNT] =
         OCI_Error *err = OcilibExceptionGetError(ctx->env); \
         if (err)                                            \
         {                                                   \
-            OCI_Char message[512];                             \
+            OCI_Char message[512];                          \
             OcilibStringFormat                              \
             (                                               \
     message,                                                \
     osizeof(message) - (OCI_Size)1,                         \
-    OCI_TEXT("%s"),                                            \
+    OCI_TEXT("%s"),                                         \
     ErrorMessages[err_code]                                 \
             );                                              \
                                                             \
@@ -321,8 +321,8 @@ static void OcilibExceptionCallHandler
     {
         OCI_LogCategory log_cat = OCI_LOG_CAT_LIB;
         OCI_LogLevel    level   = OCI_LOG_ERROR;
-        const OCI_Char    *label   = OCI_TEXT("OCILIB");
-        const OCI_Char    *type    = OCI_TEXT("error");
+        const OCI_Char *label   = OCI_TEXT("OCILIB");
+        const OCI_Char *type    = OCI_TEXT("error");
 
         switch (err->category)
         {
@@ -354,11 +354,11 @@ static void OcilibExceptionCallHandler
         }
 
         OCILIB_LOG_WITH_FUNC(__func__, log_cat, level,
-                            OCI_TEXT("%s: %s %s %d: %s"),
-                            err->location ? err->location : OCI_TEXT(""),
-                            label, type,
-                            (OCI_Int32) err->code,
-                            err->message ? err->message : OCI_TEXT(""));
+                             OCI_TEXT("%s: %s %s %d: %s"),
+                             err->location ? err->location : OCI_TEXT(""),
+                             label, type,
+                             (OCI_Int32) err->code,
+                             err->message ? err->message : OCI_TEXT(""));
 
         err->active = TRUE;
 
@@ -384,8 +384,8 @@ void OcilibExceptionJson
     OCI_Error *err = OcilibExceptionGetError(ctx->env);
     if (err && jdoc)
     {
-        sword jerr                    = 0;
-        char *msg                     = NULL;
+        sword    jerr                    = 0;
+        char    *msg                     = NULL;
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 
         if (jdoc->mthds_jznDomDoc && jdoc->mthds_jznDomDoc->jznDomGetError)
@@ -423,7 +423,7 @@ void OcilibExceptionOCI
     if (err)
     {
         sb4               err_code                = 0;
-        OCI_Char             buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
+        OCI_Char          buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         OCI_Int32         err_size                = (OCI_Int32)OCI_SIZE_BUFFER* (OCI_Int32)sizeof(OCI_Char);
         const OCI_Boolean warning                 = OCI_SUCCESS_WITH_INFO == call_ret;
 
@@ -615,7 +615,7 @@ void OcilibExceptionDatatypeNotSupported
 void OcilibExceptionParsingToken
 (
     OCI_Context* ctx,
-    OCI_Char        token
+    OCI_Char     token
 )
 {
     EXCEPTION_IMPL(OCI_ERR_PARSE_TOKEN, token);
@@ -692,7 +692,7 @@ void OcilibExceptionMaxBind
 
 void OcilibExceptionAttributeNotFound
 (
-    OCI_Context* ctx,
+    OCI_Context   * ctx,
     const OCI_Char *attr
 )
 {
@@ -766,7 +766,7 @@ void OcilibExceptionStatementNotScrollable
 
 void OcilibExceptionBindAlreadyUsed
 (
-    OCI_Context * ctx,
+    OCI_Context    * ctx,
     const OCI_Char * bind
 )
 {
@@ -794,7 +794,7 @@ void OcilibExceptionBindArraySize
 
 void OcilibExceptionDirPathColNotFound
 (
-    OCI_Context * ctx,
+    OCI_Context    * ctx,
     const OCI_Char * column,
     const OCI_Char  *table
 )
@@ -833,7 +833,7 @@ void OcilibExceptionOCIEnvironment
 
 void OcilibExceptionRebindBadDatatype
 (
-    OCI_Context * ctx,
+    OCI_Context    * ctx,
     const OCI_Char * bind
 )
 {
@@ -846,7 +846,7 @@ void OcilibExceptionRebindBadDatatype
 
 void OcilibExceptionTypeInfoWrongType
 (
-    OCI_Context * ctx,
+    OCI_Context    * ctx,
     const OCI_Char * name
 )
 {
@@ -860,7 +860,7 @@ void OcilibExceptionTypeInfoWrongType
 void OcilibExceptionItemNotFound
 (
     OCI_Context   * ctx,
-    const OCI_Char    *name,
+    const OCI_Char *name,
     OCI_PointerType type
 )
 {
@@ -873,9 +873,9 @@ void OcilibExceptionItemNotFound
 
 void OcilibExceptionArgInvalidValue
 (
-    OCI_Context* ctx,
+    OCI_Context   * ctx,
     const OCI_Char *name,
-    OCI_UInt32   value
+    OCI_UInt32      value
 )
 {
     EXCEPTION_IMPL(OCI_ERR_ARG_INVALID_VALUE, name, value);
@@ -887,7 +887,7 @@ void OcilibExceptionArgInvalidValue
 
 void OcilibExceptionExternalBindingNotAllowed
 (
-    OCI_Context* ctx,
+    OCI_Context   * ctx,
     const OCI_Char *bind
 )
 {

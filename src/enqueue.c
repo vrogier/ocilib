@@ -42,8 +42,8 @@ static const OCI_UInt32 EnqueueModeValues[] =
 
 OCI_Enqueue * OcilibEnqueueCreate
 (
-    OCI_TypeInfo *typinf,
-    const OCI_Char  *name
+    OCI_TypeInfo   *typinf,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC

@@ -27,8 +27,8 @@
 
 typedef struct MagicNumber
 {
-    unsigned char number[3];
-    const OCI_Char  *name;
+    unsigned char   number[3];
+    const OCI_Char *name;
 } MagicNumber;
 
 static const MagicNumber MagicNumbers[] =
@@ -283,8 +283,8 @@ OCI_Boolean OcilibNumberFromStringInternal
     OCI_Environment *env,
     void            *out_value,
     uword            type,
-    const OCI_Char     *in_value,
-    const OCI_Char    * fmt
+    const OCI_Char  *in_value,
+    const OCI_Char * fmt
 )
 {
     ENTER_FUNC
@@ -407,9 +407,9 @@ OCI_Boolean OcilibNumberToStringInternal
     OCI_Environment *env,
     void            *number,
     OCI_NumericType  type,
-    OCI_Char           *out_value,
+    OCI_Char        *out_value,
     OCI_Int32        out_value_size,
-    const OCI_Char    * fmt
+    const OCI_Char * fmt
 )
 {
     ENTER_FUNC
@@ -749,9 +749,9 @@ OCI_Boolean OcilibNumberCopy
 
 OCI_Boolean OcilibNumberToString
 (
-    OCI_Number  *number,
+    OCI_Number     *number,
     const OCI_Char *fmt,
-    OCI_Int32    size,
+    OCI_Int32       size,
     OCI_Char       *str
 )
 {
@@ -775,7 +775,7 @@ OCI_Boolean OcilibNumberToString
 
 OCI_Boolean OcilibNumberFromString
 (
-    OCI_Number  *number,
+    OCI_Number     *number,
     const OCI_Char *str,
     const OCI_Char *fmt
 )

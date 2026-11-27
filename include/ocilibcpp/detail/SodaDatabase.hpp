@@ -102,7 +102,7 @@ namespace ocilib
 
     inline std::vector<String> SodaDatabase::GetCollectionNames()
     {
-        UInt32  count = 0;
+        UInt32     count = 0;
         OCI_Char** names = core::Check(OCI_SodaDatabaseGetCollectionNames(*this, &count));
 
         std::vector<String> result;

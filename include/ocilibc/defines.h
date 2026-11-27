@@ -319,28 +319,28 @@
 #ifndef __cplusplus
 #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
 
-#define OCI_ARG_OF(ptr) _Generic((ptr),                                        \
-                                 OCI_Int16           * : OCI_ARG_INT16,        \
-                                 OCI_UInt16  * : OCI_ARG_UINT16,               \
-                                 OCI_Int32             * : OCI_ARG_INT32,      \
-                                 OCI_UInt32    * : OCI_ARG_UINT32,             \
-                                 OCI_Int64         * : OCI_ARG_INT64,          \
-                                 OCI_UInt64        * : OCI_ARG_UINT64,         \
-                                 OCI_Double          * : OCI_ARG_DOUBLE,       \
-                                 OCI_Float           * : OCI_ARG_FLOAT,        \
-                                 OCI_Char           * : OCI_ARG_TEXT,             \
-                                 void            * : OCI_ARG_RAW,              \
-                                 unsigned char   * : OCI_ARG_RAW,              \
-                                 OCI_Number      * : OCI_ARG_NUMBER,           \
-                                 OCI_Date        * : OCI_ARG_DATETIME,         \
-                                 OCI_Lob         * : OCI_ARG_LOB,              \
-                                 OCI_File        * : OCI_ARG_FILE,             \
-                                 OCI_Timestamp   * : OCI_ARG_TIMESTAMP,        \
-                                 OCI_Interval    * : OCI_ARG_INTERVAL,         \
-                                 OCI_Object      * : OCI_ARG_OBJECT,           \
-                                 OCI_Collection        * : OCI_ARG_COLLECTION, \
-                                 OCI_Reference         * : OCI_ARG_REF,        \
-                                 OCI_Vector      * : OCI_ARG_VECTOR,           \
+#define OCI_ARG_OF(ptr) _Generic((ptr),                                  \
+                                 OCI_Int16       * : OCI_ARG_INT16,      \
+                                 OCI_UInt16      * : OCI_ARG_UINT16,     \
+                                 OCI_Int32       * : OCI_ARG_INT32,      \
+                                 OCI_UInt32      * : OCI_ARG_UINT32,     \
+                                 OCI_Int64       * : OCI_ARG_INT64,      \
+                                 OCI_UInt64      * : OCI_ARG_UINT64,     \
+                                 OCI_Double      * : OCI_ARG_DOUBLE,     \
+                                 OCI_Float       * : OCI_ARG_FLOAT,      \
+                                 OCI_Char        * : OCI_ARG_TEXT,       \
+                                 void            * : OCI_ARG_RAW,        \
+                                 unsigned char   * : OCI_ARG_RAW,        \
+                                 OCI_Number      * : OCI_ARG_NUMBER,     \
+                                 OCI_Date        * : OCI_ARG_DATETIME,   \
+                                 OCI_Lob         * : OCI_ARG_LOB,        \
+                                 OCI_File        * : OCI_ARG_FILE,       \
+                                 OCI_Timestamp   * : OCI_ARG_TIMESTAMP,  \
+                                 OCI_Interval    * : OCI_ARG_INTERVAL,   \
+                                 OCI_Object      * : OCI_ARG_OBJECT,     \
+                                 OCI_Collection  * : OCI_ARG_COLLECTION, \
+                                 OCI_Reference   * : OCI_ARG_REF,        \
+                                 OCI_Vector      * : OCI_ARG_VECTOR,     \
                                  OCI_Json        * : OCI_ARG_JSON), (ptr)
 
 #endif /* __STDC_VERSION__ >= 201112L */

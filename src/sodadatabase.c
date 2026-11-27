@@ -117,8 +117,8 @@ OCI_Connection * OcilibSodaDatabaseGetConnection
 OCI_SodaCollection * OcilibSodaDatabaseCreateCollection
 (
     OCI_SodaDatabase *sdb,
-    const OCI_Char      *name,
-    const OCI_Char      *metadata
+    const OCI_Char   *name,
+    const OCI_Char   *metadata
 )
 {
     ENTER_FUNC
@@ -171,7 +171,7 @@ OCI_SodaCollection * OcilibSodaDatabaseCreateCollection
 OCI_SodaCollection * OcilibSodaDatabaseOpenCollection
 (
     OCI_SodaDatabase *sdb,
-    const OCI_Char      *name
+    const OCI_Char   *name
 )
 {
     ENTER_FUNC
@@ -232,7 +232,7 @@ OCI_SodaCollection * OcilibSodaDatabaseOpenCollection
 OCI_SodaCollectionCursor * OcilibSodaDatabaseGetCollections
 (
     OCI_SodaDatabase *sdb,
-    const OCI_Char      *startName
+    const OCI_Char   *startName
 )
 {
     ENTER_FUNC
@@ -301,7 +301,7 @@ OCI_Char** OcilibSodaDatabaseGetCollectionNames
 
     OCI_SodaCollectionCursor *cursor = NULL;
     OCI_SodaCollection       *coll   = NULL;
-    OCI_Char                   **names  = NULL;
+    OCI_Char                **names  = NULL;
     OCI_UInt32                cap    = 8;
     OCI_UInt32                found  = 0;
 
@@ -328,7 +328,7 @@ OCI_Char** OcilibSodaDatabaseGetCollectionNames
             if (found == cap)
             {
                 OCI_Char **grown = OcilibMemoryAlloc(sdb->env, OCI_IPC_VOID,
-                                                  sizeof(*grown), cap * 2, TRUE);
+                                                     sizeof(*grown), cap * 2, TRUE);
                 CHECK_NULL(grown);
 
                 memcpy(grown, names, cap * sizeof(*names));
@@ -387,7 +387,7 @@ OCI_Char** OcilibSodaDatabaseGetCollectionNames
 OCI_Boolean OcilibSodaDatabaseFreeCollectionNames
 (
     OCI_SodaDatabase * sdb,
-    OCI_Char           ** names,
+    OCI_Char        ** names,
     OCI_UInt32         count
 )
 {

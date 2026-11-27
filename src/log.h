@@ -46,7 +46,7 @@ OCI_SYM_LOCAL void OcilibLogWrite
     OCI_LogCategory category,
     OCI_LogLevel    level,
     const char     *function,
-    const OCI_Char    *format,
+    const OCI_Char *format,
     ...
 ) OCI_ATTR_FORMAT(4, 5);
 
@@ -82,8 +82,8 @@ OCI_SYM_LOCAL OCI_Char * OcilibLogFormatSigned
 
 OCI_SYM_LOCAL OCI_Char * OcilibLogFormatUnsigned
 (
-    OCI_Char         *buffer,
-    OCI_Size          count,
+    OCI_Char          *buffer,
+    OCI_Size           count,
     unsigned long long value
 );
 

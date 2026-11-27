@@ -439,10 +439,10 @@ typedef OCI_UInt16 dbtext;
     OCI_CDT_RAW     != (type) &&           \
     OCI_CDT_BOOLEAN != (type)))
 
-#define IS_XMLTYPE(typinf)                          \
-        ( NULL != (typinf) &&                       \
-    NULL != (typinf)->name &&                       \
-    SQLT_OPAQUE_TYPE == (typinf)->typecode &&       \
+#define IS_XMLTYPE(typinf)                             \
+        ( NULL != (typinf) &&                          \
+    NULL != (typinf)->name &&                          \
+    SQLT_OPAQUE_TYPE == (typinf)->typecode &&          \
     0 == ostrcmp((typinf)->name, OCI_TEXT("XMLTYPE"))) \
 
 #define IS_XMLTYPE_COL(col)                \

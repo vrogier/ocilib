@@ -67,7 +67,7 @@ namespace ocilib
     {
         if (IsNull())
         {
-            auto typeInfo  = src.GetTypeInfo();
+            auto typeInfo = src.GetTypeInfo();
             auto connection = typeInfo.GetConnection();
 
             AcquireAllocated

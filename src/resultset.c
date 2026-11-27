@@ -1105,8 +1105,8 @@ OCI_Column * OcilibResultsetGetColumn
 
 OCI_Column * OcilibResultsetGetColumnByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -1132,8 +1132,8 @@ OCI_Column * OcilibResultsetGetColumnByName
 
 OCI_Int32 OcilibResultsetGetColumnIndex
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -1185,7 +1185,7 @@ OCI_Boolean OcilibResultsetSetStructNumericType
 OCI_Boolean OcilibResultsetSetStructNumericTypeByName
 (
     OCI_Resultset  *rs,
-    const OCI_Char    *name,
+    const OCI_Char *name,
     OCI_NumericType type
 )
 {
@@ -1407,8 +1407,8 @@ OCI_Number * OcilibResultsetGetNumber
 
 OCI_Number * OcilibResultsetGetNumberByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetNumber, OCI_Number *, NULL);
@@ -1433,8 +1433,8 @@ OCI_Int16 OcilibResultsetGetInt16
 
 OCI_Int16 OcilibResultsetGetInt16ByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetInt16, OCI_Int16, 0);
@@ -1459,8 +1459,8 @@ OCI_UInt16 OcilibResultsetGetUInt16
 
 OCI_UInt16 OcilibResultsetGetUInt16ByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetUInt16, OCI_UInt16, 0);
@@ -1485,8 +1485,8 @@ OCI_Int32 OcilibResultsetGetInt32
 
 OCI_Int32 OcilibResultsetGetInt32ByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetInt32, OCI_Int32, 0);
@@ -1511,8 +1511,8 @@ OCI_UInt32 OcilibResultsetGetUInt32
 
 OCI_UInt32 OcilibResultsetGetUInt32ByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetUInt32, OCI_UInt32, 0);
@@ -1537,8 +1537,8 @@ OCI_Int64 OcilibResultsetGetInt64
 
 OCI_Int64 OcilibResultsetGetInt64ByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetInt64, OCI_Int64, 0);
@@ -1563,8 +1563,8 @@ OCI_UInt64 OcilibResultsetGetUInt64
 
 OCI_UInt64 OcilibResultsetGetUInt64ByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetUInt64, OCI_UInt64, 0);
@@ -1613,8 +1613,8 @@ OCI_Boolean OcilibResultsetGetBoolean
 
 OCI_Boolean OcilibResultsetGetBooleanByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetBoolean, OCI_Boolean, FALSE);
@@ -1919,8 +1919,8 @@ const OCI_Char * OcilibResultsetGetString
 
 const OCI_Char * OcilibResultsetGetStringByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetString, const OCI_Char *, NULL);
@@ -1955,8 +1955,8 @@ OCI_Json * OcilibResultsetGetJson
 
 OCI_Json * OcilibResultsetGetJsonByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetJson, OCI_Json*, NULL);
@@ -2012,10 +2012,10 @@ OCI_UInt32 OcilibResultsetGetRaw
 
 OCI_UInt32 OcilibResultsetGetRawByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name,
-    void          *buffer,
-    OCI_UInt32     len
+    OCI_Resultset  *rs,
+    const OCI_Char *name,
+    void           *buffer,
+    OCI_UInt32      len
 )
 {
     ENTER_FUNC
@@ -2072,8 +2072,8 @@ OCI_Double OcilibResultsetGetDouble
 
 OCI_Double OcilibResultsetGetDoubleByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetDouble, OCI_Double, 0.0);
@@ -2098,8 +2098,8 @@ OCI_Float OcilibResultsetGetFloat
 
 OCI_Float OcilibResultsetGetFloatByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetFloat, OCI_Float, 0.0f);
@@ -2131,8 +2131,8 @@ OCI_Date * OcilibResultsetGetDate
 
 OCI_Date * OcilibResultsetGetDateByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetDate, OCI_Date *, NULL);
@@ -2163,8 +2163,8 @@ OCI_Timestamp * OcilibResultsetGetTimestamp
 
 OCI_Timestamp * OcilibResultsetGetTimestampByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetTimestamp, OCI_Timestamp*, NULL);
@@ -2195,8 +2195,8 @@ OCI_Interval * OcilibResultsetGetInterval
 
 OCI_Interval * OcilibResultsetGetIntervalByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetInterval, OCI_Interval*, NULL);
@@ -2228,8 +2228,8 @@ OCI_Object * OcilibResultsetGetObject
 
 OCI_Object * OcilibResultsetGetObjectByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetObject, OCI_Object*, NULL);
@@ -2260,8 +2260,8 @@ OCI_Collection * OcilibResultsetGetColl
 
 OCI_Collection * OcilibResultsetGetCollByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetColl, OCI_Collection*, NULL);
@@ -2292,8 +2292,8 @@ OCI_Reference * OcilibResultsetGetReference
 
 OCI_Reference * OcilibResultsetGetReferenceByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetReference, OCI_Reference*, NULL);
@@ -2323,8 +2323,8 @@ OCI_XmlType * OcilibResultsetGetXmlType
 
 OCI_XmlType * OcilibResultsetGetXmlTypeByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetXmlType, OCI_XmlType*, NULL);
@@ -2355,8 +2355,8 @@ OCI_Vector * OcilibResultsetGetVector
 
 OCI_Vector * OcilibResultsetGetVectorByName
 (
-    OCI_Resultset* rs,
-    const OCI_Char  * name
+    OCI_Resultset  * rs,
+    const OCI_Char * name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetVector, OCI_Vector*, NULL);
@@ -2393,8 +2393,8 @@ OCI_Statement * OcilibResultsetGetCursor
 
 OCI_Statement * OcilibResultsetGetCursorByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetCursor, OCI_Statement*, NULL);
@@ -2430,8 +2430,8 @@ OCI_Lob * OcilibResultsetGetLob
 
 OCI_Lob * OcilibResultsetGetLobByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetLob, OCI_Lob*, NULL);
@@ -2467,8 +2467,8 @@ OCI_File * OcilibResultsetGetFile
 
 OCI_File * OcilibResultsetGetFileByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetFile, OCI_File*, NULL);
@@ -2498,8 +2498,8 @@ OCI_Long * OcilibResultsetGetLong
 
 OCI_Long * OcilibResultsetGetLongByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     GET_BY_NAME(rs, name, OcilibResultsetGetLong, OCI_Long*, NULL);
@@ -2557,8 +2557,8 @@ OCI_UInt32 OcilibResultsetGetDataSize
 
 OCI_UInt32 OcilibResultsetGetDataSizeByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -2611,8 +2611,8 @@ OCI_Boolean OcilibResultsetIsColumnNull
 
 OCI_Boolean OcilibResultsetIsColumnNullByName
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC

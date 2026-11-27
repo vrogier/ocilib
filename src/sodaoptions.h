@@ -36,32 +36,32 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsFree
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetKey
 (
     OCI_SodaOptions *options,
-    const OCI_Char     *key
+    const OCI_Char  *key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetKeys
 (
     OCI_SodaOptions *options,
-    const OCI_Char    **keys,
+    const OCI_Char **keys,
     OCI_UInt32       count
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetKeyAttr
 (
     OCI_SodaOptions *options,
-    const OCI_Char     *key
+    const OCI_Char  *key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetVersion
 (
     OCI_SodaOptions *options,
-    const OCI_Char     *version
+    const OCI_Char  *version
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetFilter
 (
     OCI_SodaOptions *options,
-    const OCI_Char     *filterSpec
+    const OCI_Char  *filterSpec
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetSkip
@@ -79,7 +79,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetFetchArraySize
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetHint
 (
     OCI_SodaOptions *options,
-    const OCI_Char     *hint
+    const OCI_Char  *hint
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetLock

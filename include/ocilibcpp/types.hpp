@@ -3588,7 +3588,7 @@ namespace ocilib
         void Allocate(OCI_Environment* env, IntervalTypeValues type, core::Handle* parent);
 
         Interval(OCI_Environment* env, IntervalTypeValues type);
-      
+
         Interval(OCI_Interval* pInterval, core::Handle* parent = nullptr);
     };
 
@@ -6588,9 +6588,9 @@ namespace ocilib
             /** Collection is not an associative array or key type is unknown */
             KeyTypeUnknown = OCI_CKT_UNKNOWN,
             /** Associative array indexed by strings (IBVC) */
-            KeyTypeString = OCI_CKT_STRING,
+            KeyTypeString  = OCI_CKT_STRING,
             /** Associative array indexed by numbers */
-            KeyTypeNumber = OCI_CKT_NUMBER
+            KeyTypeNumber  = OCI_CKT_NUMBER
         };
 
         /**
@@ -10611,7 +10611,8 @@ namespace ocilib
          */
         static void Create(const Connection& connection, const String& table, const String& payloadType, bool multipleConsumers,
                            const String& storageClause = OCI_TEXT(""), const String& sortList = OCI_TEXT(""),GroupingMode groupingMode = None,
-                           const String& comment = OCI_TEXT(""),UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0,const String& compatible = OCI_TEXT(""));
+                           const String& comment = OCI_TEXT(""),UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0,
+                           const String& compatible = OCI_TEXT(""));
 
         /**
         * @brief

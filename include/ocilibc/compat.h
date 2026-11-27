@@ -34,8 +34,8 @@
 
 /* renamed integer aliases */
 
-typedef OCI_Int64   big_int;
-typedef OCI_UInt64  big_uint;
+typedef OCI_Int64 big_int;
+typedef OCI_UInt64 big_uint;
 
 /* renamed portable character type and string literal macro */
 

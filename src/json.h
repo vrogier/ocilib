@@ -64,7 +64,7 @@ OCI_SYM_LOCAL OCI_Connection * OcilibJsonGetConnection
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonLoadText
 (
     OCI_Json          *json,
-    const OCI_Char       *text,
+    const OCI_Char    *text,
     OCI_UInt32         length,
     OCI_JsonValidation validation,
     OCI_JsonEncoding   encoding
@@ -80,7 +80,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonLoadBinary
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonToText
 (
     OCI_Json     *json,
-    OCI_Char        *buffer,
+    OCI_Char     *buffer,
     OCI_UInt32   *length,
     OCI_JsonPrint print
 );

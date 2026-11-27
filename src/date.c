@@ -404,7 +404,7 @@ OCI_Int32 OcilibDateDaysBetween
 
 OCI_Boolean OcilibDateFromString
 (
-    OCI_Date    *date,
+    OCI_Date       *date,
     const OCI_Char *str,
     const OCI_Char *fmt
 )
@@ -570,7 +570,7 @@ OCI_Boolean OcilibDateLastDay
 
 OCI_Boolean OcilibDateNextDay
 (
-    OCI_Date    *date,
+    OCI_Date       *date,
     const OCI_Char *day
 )
 {
@@ -704,9 +704,9 @@ OCI_Boolean OcilibDateSysDate
 
 OCI_Boolean OcilibDateToString
 (
-    OCI_Date    *date,
+    OCI_Date       *date,
     const OCI_Char *fmt,
-    OCI_Int32    size,
+    OCI_Int32       size,
     OCI_Char       *str
 )
 {
@@ -758,7 +758,7 @@ OCI_Boolean OcilibDateToString
 
 OCI_Boolean OcilibDateZoneToZone
 (
-    OCI_Date    *date,
+    OCI_Date       *date,
     const OCI_Char *zone1,
     const OCI_Char *zone2
 )

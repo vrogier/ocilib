@@ -207,7 +207,7 @@ OCI_Boolean OcilibJsonFree
     if (OCI_OBJECT_ALLOCATED == json->hstate && NULL != json->handle)
     {
         /* json->jdoc is owned by the OCIJson descriptor */
-    
+
         OcilibMemoryFreeDescriptor(json->con->env, (dvoid *) json->handle, OCI_DTYPE_JSON);
         json->handle = NULL;
         json->jdoc   = NULL;
@@ -273,7 +273,7 @@ OCI_Connection * OcilibJsonGetConnection
 OCI_Boolean OcilibJsonLoadText
 (
     OCI_Json          *json,
-    const OCI_Char       *json_text,
+    const OCI_Char    *json_text,
     OCI_UInt32         length,
     OCI_JsonValidation validation,
     OCI_JsonEncoding   encoding
@@ -400,7 +400,7 @@ OCI_Boolean OcilibJsonLoadBinary
 OCI_Boolean OcilibJsonToText
 (
     OCI_Json     *json,
-    OCI_Char        *buffer,
+    OCI_Char     *buffer,
     OCI_UInt32   *length,
     OCI_JsonPrint print
 )

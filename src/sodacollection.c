@@ -36,7 +36,7 @@ static OCI_Char* OcilibSodaCollectionGetStringAttribute
 (
     OCI_SodaCollection* coll,
     OCI_Int32           attr,
-    OCI_Char            ** str
+    OCI_Char         ** str
 )
 {
     ENTER_FUNC
@@ -45,8 +45,8 @@ static OCI_Char* OcilibSodaCollectionGetStringAttribute
         /* context */ OCI_IPC_SODA_COLL, coll
     );
 
-    dbtext* dbval  = NULL;
-    ub4     dbsize = 0;
+    dbtext   * dbval  = NULL;
+    ub4        dbsize = 0;
     OCI_Char * value  = NULL;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
@@ -232,7 +232,7 @@ OCI_Boolean OcilibSodaCollectionIsMapped
     );
 
     OCI_Boolean mapped = FALSE;
-    OCI_Char     * view   = NULL;
+    OCI_Char  * view   = NULL;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
 
@@ -715,7 +715,7 @@ OCI_SodaDocument* OcilibSodaCollectionFindOne
 OCI_SodaDocument* OcilibSodaCollectionFindOneByKey
 (
     OCI_SodaCollection* coll,
-    const OCI_Char       * key
+    const OCI_Char    * key
 )
 {
     ENTER_FUNC
@@ -857,7 +857,7 @@ OCI_UInt64 OcilibSodaCollectionDocumentCount
 OCI_UInt64 OcilibSodaCollectionDocumentCountWithFilter
 (
     OCI_SodaCollection* coll,
-    const OCI_Char       * filterSpec
+    const OCI_Char    * filterSpec
 )
 {
     ENTER_FUNC
@@ -1013,7 +1013,7 @@ OCI_Boolean OcilibSodaCollectionReplaceOne
 OCI_Boolean OcilibSodaCollectionReplaceOneByKey
 (
     OCI_SodaCollection* coll,
-    const OCI_Char       * key,
+    const OCI_Char    * key,
     OCI_SodaDocument  * doc,
     OCI_Boolean         refresh
 )
@@ -1176,7 +1176,7 @@ OCI_Boolean OcilibSodaCollectionRemove
 OCI_Boolean OcilibSodaCollectionRemoveOneByKey
 (
     OCI_SodaCollection* coll,
-    const OCI_Char       * key
+    const OCI_Char    * key
 )
 {
     ENTER_FUNC
@@ -1320,7 +1320,7 @@ OCI_Boolean OcilibSodaCollectionInsertMany
 OCI_Boolean OcilibSodaCollectionCreateIndex
 (
     OCI_SodaCollection * coll,
-    const OCI_Char        * indexSpec
+    const OCI_Char     * indexSpec
 )
 {
     ENTER_FUNC
@@ -1358,7 +1358,7 @@ OCI_Boolean OcilibSodaCollectionCreateIndex
 OCI_Boolean OcilibSodaCollectionDropIndex
 (
     OCI_SodaCollection * coll,
-    const OCI_Char        * name
+    const OCI_Char     * name
 )
 {
     ENTER_FUNC
@@ -1484,7 +1484,7 @@ OCI_Boolean OcilibSodaCollectionSave
             OCI_DEFAULT
         );
 
-        const OCI_Char      *key   = OcilibSodaDocumentGetKey(doc);
+        const OCI_Char   *key   = OcilibSodaDocumentGetKey(doc);
         OCI_SodaDocument *found = NULL;
 
         CHECK(NULL != key);
@@ -1554,7 +1554,7 @@ OCI_Char** OcilibSodaCollectionListIndexes
     );
 
     OCIColl   *list  = NULL;
-    OCI_Char    **names = NULL;
+    OCI_Char **names = NULL;
     sb4        size  = 0;
     sb4        i     = 0;
     OCI_UInt32 found = 0;
@@ -1664,7 +1664,7 @@ OCI_Char** OcilibSodaCollectionListIndexes
 OCI_Boolean OcilibSodaCollectionFreeIndexNames
 (
     OCI_SodaCollection * coll,
-    OCI_Char             ** names,
+    OCI_Char          ** names,
     OCI_UInt32           count
 )
 {

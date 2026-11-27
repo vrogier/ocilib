@@ -27,13 +27,13 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibStringBinaryToString
 (
     const unsigned char* binary,
     OCI_UInt32           binary_size,
-    OCI_Char              * buffer
+    OCI_Char           * buffer
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibStringRequestBuffer
 (
     OCI_Environment *env,
-    OCI_Char          **buffer,
+    OCI_Char       **buffer,
     OCI_UInt32      *buffer_size,
     OCI_UInt32       request_size
 );
@@ -62,15 +62,15 @@ OCI_SYM_LOCAL void OcilibStringCopyOracleToNative
 OCI_SYM_LOCAL OCI_Size OcilibStringMbcsToNative
 (
     const char* src,
-    OCI_Char     * dst,
+    OCI_Char  * dst,
     OCI_Size    count
 );
 
 OCI_SYM_LOCAL OCI_Size OcilibStringNativeToMbcs
 (
     const OCI_Char* src,
-    char       * dst,
-    OCI_Size     count
+    char          * dst,
+    OCI_Size        count
 );
 
 /* OcilibStringUTF8ToNative / OcilibStringNativeToUTF8
@@ -90,16 +90,16 @@ OCI_SYM_LOCAL OCI_Size OcilibStringUTF8ToNative
 (
     const char* src,
     OCI_Size    src_len,
-    OCI_Char     * dst,
+    OCI_Char  * dst,
     OCI_Size    dst_cap
 );
 
 OCI_SYM_LOCAL OCI_Size OcilibStringNativeToUTF8
 (
     const OCI_Char* src,
-    OCI_Size     src_len,
-    char       * dst,
-    OCI_Size     dst_cap
+    OCI_Size        src_len,
+    char          * dst,
+    OCI_Size        dst_cap
 );
 
 OCI_SYM_LOCAL OCI_Int32 OcilibStringDBSize
@@ -110,7 +110,7 @@ OCI_SYM_LOCAL OCI_Int32 OcilibStringDBSize
 OCI_SYM_LOCAL char* OcilibStringGetDBMbcsString
 (
     OCI_Environment* env,
-    const OCI_Char    * src,
+    const OCI_Char * src,
     OCI_Int32      * size
 );
 
@@ -139,7 +139,7 @@ OCI_SYM_LOCAL OCI_Char * OcilibStringFromStringPtr
     OCI_Environment *libenv,
     OCIEnv          *envh,
     OCIString       *str,
-    OCI_Char          **buffer,
+    OCI_Char       **buffer,
     OCI_UInt32      *buffer_size
 );
 
@@ -149,7 +149,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStringToStringPtr
     OCIEnv          *envh,
     OCIString      **str,
     OCIError        *err,
-    const OCI_Char     *value
+    const OCI_Char  *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibStringFreeStringPtr
@@ -166,7 +166,7 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibStringGetFromType
     OCI_Column    * col,
     void          * data,
     OCI_UInt32      data_size,
-    OCI_Char         * buffer,
+    OCI_Char      * buffer,
     OCI_UInt32      buffer_size,
     OCI_Boolean     quote
 );
@@ -174,17 +174,17 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibStringGetFromType
 OCI_SYM_LOCAL OCI_UInt32 OcilibStringAddToBuffer
 (
     OCI_Char      * buffer,
-    OCI_UInt32   offset,
+    OCI_UInt32      offset,
     const OCI_Char* str,
-    OCI_UInt32   length,
-    OCI_Boolean  check_quote
+    OCI_UInt32      length,
+    OCI_Boolean     check_quote
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibStringGetTypeName
 (
     const OCI_Char* source,
     OCI_Char      * dest,
-    OCI_UInt32   length
+    OCI_UInt32      length
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibStringGetFullTypeName
@@ -194,7 +194,7 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibStringGetFullTypeName
     const OCI_Char* type,
     const OCI_Char* link,
     OCI_Char      * name,
-    OCI_UInt32   length
+    OCI_UInt32      length
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibStringGetAttribute
@@ -203,24 +203,24 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStringGetAttribute
     void          * handle,
     OCI_UInt32      type,
     OCI_UInt32      attr,
-    OCI_Char        ** str,
+    OCI_Char     ** str,
     OCI_UInt32    * size
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibStringSetAttribute
 (
-    OCI_Connection* con,
-    void          * handle,
-    OCI_UInt32      type,
-    OCI_UInt32      attr,
-    OCI_Char        ** str,
-    const OCI_Char   * value
+    OCI_Connection * con,
+    void           * handle,
+    OCI_UInt32       type,
+    OCI_UInt32       attr,
+    OCI_Char      ** str,
+    const OCI_Char * value
 );
 
 OCI_SYM_LOCAL OCI_Char * OcilibStringDuplicate
 (
     OCI_Environment *env,
-    const OCI_Char    * src
+    const OCI_Char * src
 );
 
 OCI_SYM_LOCAL char * OcilibStringMbcsDuplicate
@@ -244,7 +244,7 @@ OCI_SYM_LOCAL OCI_Int32 OcilibStringMbcsCaseCompare
 OCI_SYM_LOCAL OCI_Int32 OcilibStringFormat
 (
     OCI_Char       * str,
-    OCI_Int32     size,
+    OCI_Int32        size,
     const OCI_Char * format,
     ...
 ) OCI_ATTR_FORMAT(3, 4);

@@ -439,15 +439,15 @@ OCI_Int32 OcilibTimestampCompare
 
 OCI_Boolean OcilibTimestampConstruct
 (
-    OCI_Timestamp *tmsp,
-    OCI_Int32      year,
-    OCI_Int32      month,
-    OCI_Int32      day,
-    OCI_Int32      hour,
-    OCI_Int32      min,
-    OCI_Int32      sec,
-    OCI_Int32      fsec,
-    const OCI_Char   *time_zone
+    OCI_Timestamp  *tmsp,
+    OCI_Int32       year,
+    OCI_Int32       month,
+    OCI_Int32       day,
+    OCI_Int32       hour,
+    OCI_Int32       min,
+    OCI_Int32       sec,
+    OCI_Int32       fsec,
+    const OCI_Char *time_zone
 )
 {
     ENTER_FUNC
@@ -534,9 +534,9 @@ OCI_Boolean OcilibTimestampConvert
 
 OCI_Boolean OcilibTimestampFromString
 (
-    OCI_Timestamp *tmsp,
-    const OCI_Char   *str,
-    const OCI_Char   *fmt
+    OCI_Timestamp  *tmsp,
+    const OCI_Char *str,
+    const OCI_Char *fmt
 )
 {
     ENTER_FUNC
@@ -598,11 +598,11 @@ OCI_Boolean OcilibTimestampFromString
 
 OCI_Boolean OcilibTimestampToString
 (
-    OCI_Timestamp *tmsp,
-    const OCI_Char   *fmt,
-    OCI_Int32      size,
-    OCI_Char         *str,
-    OCI_Int32      precision
+    OCI_Timestamp  *tmsp,
+    const OCI_Char *fmt,
+    OCI_Int32       size,
+    OCI_Char       *str,
+    OCI_Int32       precision
 )
 {
     ENTER_FUNC
@@ -821,7 +821,7 @@ OCI_Boolean OcilibTimestampGetTimeZoneName
 (
     OCI_Timestamp *tmsp,
     OCI_Int32      size,
-    OCI_Char         *str
+    OCI_Char      *str
 )
 {
     ENTER_FUNC

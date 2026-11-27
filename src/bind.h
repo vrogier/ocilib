@@ -25,16 +25,16 @@
 
 OCI_SYM_LOCAL OCI_Bind* OcilibBindCreate
 (
-    OCI_Statement* stmt,
-    void         * data,
+    OCI_Statement   * stmt,
+    void            * data,
     const OCI_Char  * name,
-    OCI_UInt32     mode,
-    ub4            size,
-    ub1            type,
-    OCI_SqlType    code,
-    OCI_SubType    subtype,
-    OCI_TypeInfo * typinf,
-    OCI_UInt32     nbelem,
+    OCI_UInt32        mode,
+    ub4               size,
+    ub1               type,
+    OCI_SqlType       code,
+    OCI_SubType       subtype,
+    OCI_TypeInfo    * typinf,
+    OCI_UInt32        nbelem,
     OCI_BindDirection direction
 );
 
@@ -45,8 +45,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibBindFree
 
 OCI_SYM_LOCAL OCI_Int32 OcilibBindGetIndex
 (
-    OCI_Statement* stmt,
-    const OCI_Char  * name
+    OCI_Statement  * stmt,
+    const OCI_Char * name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibBindSetNullIndicator

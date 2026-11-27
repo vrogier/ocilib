@@ -168,7 +168,7 @@ namespace ocilib
 
     inline std::vector<String> SodaCollection::ListIndexes()
     {
-        UInt32  count = 0;
+        UInt32     count = 0;
         OCI_Char** names = core::Check(OCI_SodaCollectionListIndexes(*this, &count));
 
         std::vector<String> result;

@@ -383,7 +383,7 @@ OCI_Int32 OcilibIntervalCompare
 
 OCI_Boolean OcilibIntervalFromString
 (
-    OCI_Interval* itv,
+    OCI_Interval   * itv,
     const OCI_Char * str
 )
 {
@@ -424,7 +424,7 @@ OCI_Boolean OcilibIntervalToString
     OCI_Int32     leading_prec,
     OCI_Int32     fraction_prec,
     OCI_Int32     size,
-    OCI_Char        *str
+    OCI_Char     *str
 )
 {
     ENTER_FUNC
@@ -485,7 +485,7 @@ OCI_Boolean OcilibIntervalToString
 
 OCI_Boolean OcilibIntervalFromTimeZone
 (
-    OCI_Interval *itv,
+    OCI_Interval    *itv,
     const OCI_Char * str
 )
 {

@@ -36,10 +36,10 @@
 
 OCI_Int32 OcilibFormatParseSql
 (
-    OCI_Statement *stmt,
-    OCI_Char         *buf,
-    const OCI_Char   *format,
-    va_list       *pargs
+    OCI_Statement  *stmt,
+    OCI_Char       *buf,
+    const OCI_Char *format,
+    va_list        *pargs
 )
 {
     ENTER_FUNC
@@ -48,9 +48,9 @@ OCI_Int32 OcilibFormatParseSql
         /* context */ OCI_IPC_STATEMENT, stmt
     );
 
-    OCI_Int32    size  = 0;
-    OCI_Int32    len   = 0;
-    OCI_Boolean  quote = FALSE;
+    OCI_Int32       size  = 0;
+    OCI_Int32       len   = 0;
+    OCI_Boolean     quote = FALSE;
     OCI_Char       *pb    = buf;
     const OCI_Char *pf    = format;
 
@@ -175,7 +175,7 @@ OCI_Int32 OcilibFormatParseSql
                 {
                     if (tmsp)
                     {
-                        OCI_Char     str_ff[12];
+                        OCI_Char  str_ff[12];
                         OCI_Int32 yy = 0, mm = 0, dd = 0, hh = 0, mi = 0, ss = 0, ff = 0;
 
                         CHECK(OcilibTimestampGetDateTime(tmsp, &yy, &mm, &dd,  &hh, &mi, &ss, &ff));

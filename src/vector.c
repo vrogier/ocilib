@@ -666,7 +666,7 @@ OCI_Boolean OcilibVectorSetSparseValues
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
 (
     OCI_Vector      *vect,
-    const OCI_Char    * str,
+    const OCI_Char * str,
     OCI_UInt32       size,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions
@@ -750,7 +750,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
 (
     OCI_Vector * vect,
     OCI_UInt32 * size,
-    OCI_Char      * str
+    OCI_Char   * str
 
 )
 {
@@ -881,8 +881,8 @@ OCI_Boolean OcilibVectorAssign
     );
 
     OCI_Char *str    = NULL;
-    ub4   *indarr = NULL;
-    void  *buffer = NULL;
+    ub4      *indarr = NULL;
+    void     *buffer = NULL;
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
     CHECK_PTR(OCI_IPC_VECTOR, vect_src);
@@ -976,7 +976,7 @@ OCI_Boolean OcilibVectorAssign
         CHECK(OcilibVectorToString(vect_src, &size, NULL));
 
         str = (OCI_Char *) OcilibMemoryAlloc(vect->env, OCI_IPC_STRING,
-                                          sizeof(OCI_Char), (OCI_Size) size + 1, TRUE);
+                                             sizeof(OCI_Char), (OCI_Size) size + 1, TRUE);
         CHECK_NULL(str);
 
         CHECK(OcilibVectorToString(vect_src, &size, str));

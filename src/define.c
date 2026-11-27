@@ -63,8 +63,8 @@ OCI_Define * OcilibDefineGet
 
 OCI_Int32 OcilibDefineGetIndex
 (
-    OCI_Resultset *rs,
-    const OCI_Char   *name
+    OCI_Resultset  *rs,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC

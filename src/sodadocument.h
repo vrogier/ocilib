@@ -30,23 +30,23 @@ OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaDocumentInitialize
     OCISodaDoc        *handle,
     const void        *content,
     OCI_UInt32         contentSize,
-    const OCI_Char       *key,
+    const OCI_Char    *key,
     ub4                docFlags
 );
 
 OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaDocumentCreateFromText
 (
     OCI_SodaDatabase *sdb,
-    const OCI_Char      *content,
+    const OCI_Char   *content,
     OCI_UInt32        contentSize,
-    const OCI_Char      *key
+    const OCI_Char   *key
 );
 
 OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaDocumentCreateFromJson
 (
     OCI_SodaDatabase *sdb,
     OCI_Json         *json,
-    const OCI_Char      *key
+    const OCI_Char   *key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaDocumentRefreshMetadata

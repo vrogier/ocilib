@@ -162,7 +162,7 @@ OCI_Boolean OcilibShardingKeyReset
 OCI_Boolean OcilibShardingKeyAddString
 (
     OCI_ShardingKey *skey,
-    const OCI_Char     *value
+    const OCI_Char  *value
 )
 {
     ENTER_FUNC

@@ -139,7 +139,6 @@ OCI_Boolean OcilibCollectionFree
         coll->elem = NULL;
     }
 
-
     /* free collection for local object */
 
     if ((OCI_OBJECT_ALLOCATED == coll->hstate) || (OCI_OBJECT_ALLOCATED_ARRAY == coll->hstate))
@@ -398,7 +397,6 @@ OCI_Element * OcilibCollectionGetElementByIndex
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
 
-
     /* reject string-indexed associative arrays: index semantics are
        undefined for them (use the ByKey API instead) */
 
@@ -448,7 +446,6 @@ OCI_Boolean OcilibCollectionSetElementByIndex
     );
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
-
 
     /* reject string-indexed associative arrays: index semantics are
        undefined for them (use the ByKey API instead) */
@@ -563,7 +560,6 @@ OCI_Boolean OcilibCollectionDeleteElementByIndex
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
 
-
     /* reject string-indexed associative arrays: index semantics are
        undefined for them (use the ByKey API instead) */
 
@@ -657,7 +653,7 @@ OCI_CollKeyType OcilibCollectionGetKeyType
 OCI_Boolean OcilibCollectionKeyExists
 (
     OCI_Collection *coll,
-    const OCI_Char    *key
+    const OCI_Char *key
 )
 {
     ENTER_FUNC
@@ -697,7 +693,7 @@ OCI_Boolean OcilibCollectionKeyExists
 OCI_Element * OcilibCollectionGetElementByKey
 (
     OCI_Collection *coll,
-    const OCI_Char    *key
+    const OCI_Char *key
 )
 {
     ENTER_FUNC
@@ -706,9 +702,9 @@ OCI_Element * OcilibCollectionGetElementByKey
         /* context */ OCI_IPC_COLLECTION, coll
     );
 
-    void   *data  = NULL;
-    OCIInd  ind   = OCI_IND_NULL;
-    void   *pind  = &ind;
+    void  *data = NULL;
+    OCIInd ind  = OCI_IND_NULL;
+    void  *pind = &ind;
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
     CHECK_PTR(OCI_IPC_STRING,     key);
@@ -753,7 +749,7 @@ OCI_Element * OcilibCollectionGetElementByKey
 OCI_Boolean OcilibCollectionSetElementByKey
 (
     OCI_Collection *coll,
-    const OCI_Char    *key,
+    const OCI_Char *key,
     OCI_Element    *elem
 )
 {
@@ -794,7 +790,7 @@ OCI_Boolean OcilibCollectionSetElementByKey
 OCI_Boolean OcilibCollectionDeleteElementByKey
 (
     OCI_Collection *coll,
-    const OCI_Char    *key
+    const OCI_Char *key
 )
 {
     ENTER_FUNC
@@ -824,13 +820,6 @@ OCI_Boolean OcilibCollectionDeleteElementByKey
 
     EXIT_FUNC();
 }
-
-
-
-
-
-
-
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibCollectionGetCount
@@ -885,7 +874,7 @@ OCI_Boolean OcilibCollectionToText
 (
     OCI_Collection *coll,
     OCI_UInt32     *size,
-    OCI_Char          *str
+    OCI_Char       *str
 )
 {
     ENTER_FUNC

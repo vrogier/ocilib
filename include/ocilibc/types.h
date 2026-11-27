@@ -842,7 +842,7 @@ typedef union OCI_Variant
     OCI_Int32 * p_int;
     OCI_Float * p_float;
     OCI_Double *p_double;
-    OCI_Char     * p_text;
+    OCI_Char  * p_text;
 
     /* ocilib object types */
     OCI_Date       * p_date;
@@ -885,7 +885,7 @@ typedef struct OCI_HashValue
 
 typedef struct OCI_HashEntry
 {
-    OCI_Char               * key;
+    OCI_Char            * key;
     struct OCI_HashValue *values;
     struct OCI_HashEntry *next;
 } OCI_HashEntry;

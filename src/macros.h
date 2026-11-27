@@ -234,28 +234,28 @@ ocilib_exit_label:                  \
    fixed type of the controlling expression). No OCILIB function returns a
    floating-point type anyway. */
 
-#define LOG_RETVAL(buffer, count, value)                                                                                 \
-        _Generic((value),                                                                                                \
-                 short              : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
-                 unsigned short     : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
-                 int                : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
-                 unsigned int       : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
-                 long               : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
-                 unsigned long      : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
-                 long long          : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),        \
-                 unsigned long long : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)), \
+#define LOG_RETVAL(buffer, count, value)                                                                                                \
+        _Generic((value),                                                                                                               \
+                 short              : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),                       \
+                 unsigned short     : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)),              \
+                 int                : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),                       \
+                 unsigned int       : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)),              \
+                 long               : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),                       \
+                 unsigned long      : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)),              \
+                 long long          : OcilibLogFormatSigned  ((buffer), (count), (long long) (OCI_Size) (value)),                       \
+                 unsigned long long : OcilibLogFormatUnsigned((buffer), (count), (unsigned long long) (OCI_Size) (value)),              \
                  OCI_Char *         : OcilibLogFormatString  ((buffer), (count), (const OCI_Char *) (const void *) (OCI_Size) (value)), \
                  const OCI_Char *   : OcilibLogFormatString  ((buffer), (count), (const OCI_Char *) (const void *) (OCI_Size) (value)), \
-                 default            : OcilibLogFormatPointer ((buffer), (count), (const void *) (OCI_Size) (value)))
+                     default: OcilibLogFormatPointer ((buffer), (count), (const void *) (OCI_Size) (value)))
 
-#define OCILIB_LOG_API_EXIT_FUNC()                                                            \
-        do                                                                                    \
-        {                                                                                     \
-            OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                               \
-            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE (ret=%s)"),            \
-                       LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE,                  \
-                                  ocilib_call_retval));                                       \
-        }                                                                                     \
+#define OCILIB_LOG_API_EXIT_FUNC()                                                 \
+        do                                                                         \
+        {                                                                          \
+            OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                    \
+            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE (ret=%s)"), \
+                       LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE,       \
+                                  ocilib_call_retval));                            \
+        }                                                                          \
         while (0)
 
 #define FAILURE (ocilib_call_status == FALSE)
@@ -309,15 +309,15 @@ ocilib_exit_label:                  \
         }                                                          \
         while (0)
 
-#define CHECK_INDEX(v, n)                                       \
-                                                                \
-        do                                                      \
-        {                                                       \
-            if ((v) >= (n))                                     \
-            {                                                   \
+#define CHECK_INDEX(v, n)                                          \
+                                                                   \
+        do                                                         \
+        {                                                          \
+            if ((v) >= (n))                                        \
+            {                                                      \
                 THROW(OcilibExceptionOutOfBounds, (OCI_Int32)(v)); \
-            }                                                   \
-        }                                                       \
+            }                                                      \
+        }                                                          \
         while (0)
 
 #define CHECK_MIN(v, m)                                  \
@@ -688,21 +688,21 @@ ocilib_exit_label:                  \
 
 #define IS_STRING_VALID(s) ((s) && ((s)[0]))
 
-#define OCI_CALL(ret, func, ...)                                                            \
-                                                                                            \
-        do                                                                                  \
-        {                                                                                   \
-            OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                             \
-            CHECK_NULL(ocilib_call_context.env);                                            \
-            CHECK_NULL(ocilib_call_context.env->api);                                       \
-            OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                    \
-                                OCI_LOG_TRACE, OCI_TEXT("ENTER"));                          \
-            (ret) = ocilib_call_context.env->api->func(__VA_ARGS__);                        \
-            OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                    \
-                                OCI_LOG_TRACE,                                              \
-                                OCI_TEXT("LEAVE (ret=%s)"),                                 \
-                                LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE, (ret))); \
-        }                                                                                   \
+#define OCI_CALL(ret, func, ...)                                                                \
+                                                                                                \
+        do                                                                                      \
+        {                                                                                       \
+            OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                                 \
+            CHECK_NULL(ocilib_call_context.env);                                                \
+            CHECK_NULL(ocilib_call_context.env->api);                                           \
+            OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                        \
+                                 OCI_LOG_TRACE, OCI_TEXT("ENTER"));                             \
+            (ret) = ocilib_call_context.env->api->func(__VA_ARGS__);                            \
+            OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                        \
+                                 OCI_LOG_TRACE,                                                 \
+                                 OCI_TEXT("LEAVE (ret=%s)"),                                    \
+                                 LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE, (ret))); \
+        }                                                                                       \
         while (0)
 
 #define OCI_ERROR_GET(errhp, code, buf, buflen)                                                                         \
@@ -837,26 +837,26 @@ ocilib_exit_label:                  \
     }                                                 \
         )
 
-#define LIST_ATOMIC_REMOVE(list, item, cb)                      \
-                                                                \
-        do                                                      \
-        {                                                       \
-            OCI_Boolean ocilib_dispose_ok = TRUE;               \
-            LIST_ATOMIC_OPERATION                               \
-            (                                                   \
-    list,                                                       \
-    {                                                           \
-        OcilibListRemove(list, item);                           \
-    }                                                           \
-            );                                                  \
-            ocilib_dispose_ok = (cb(item));                     \
-            if (!ocilib_dispose_ok)                             \
-            {                                                   \
-                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,       \
+#define LIST_ATOMIC_REMOVE(list, item, cb)                         \
+                                                                   \
+        do                                                         \
+        {                                                          \
+            OCI_Boolean ocilib_dispose_ok = TRUE;                  \
+            LIST_ATOMIC_OPERATION                                  \
+            (                                                      \
+    list,                                                          \
+    {                                                              \
+        OcilibListRemove(list, item);                              \
+    }                                                              \
+            );                                                     \
+            ocilib_dispose_ok = (cb(item));                        \
+            if (!ocilib_dispose_ok)                                \
+            {                                                      \
+                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,          \
                            OCI_TEXT("dispose failed for item %p"), \
-                           (void*) item);                       \
-            }                                                   \
-        }                                                       \
+                           (void*) item);                          \
+            }                                                      \
+        }                                                          \
         while (0)
 
 #define LIST_ATOMIC_FIND_AND_REMOVE(list, cb, data, item) \

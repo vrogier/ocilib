@@ -58,8 +58,8 @@ static OCI_Float JsonNodeDecodeCanonicalFloat
     const ub1 *src
 )
 {
-    ub1 bytes[4];
-    ub4 bits = 0;
+    ub1       bytes[4];
+    ub4       bits  = 0;
     OCI_Float value = 0.0f;
 
     const boolean positive = (0 != (src[0] & 0x80));
@@ -89,8 +89,8 @@ static OCI_Double JsonNodeDecodeCanonicalDouble
     const ub1 *src
 )
 {
-    ub1 bytes[8];
-    ub8 bits = 0;
+    ub1        bytes[8];
+    ub8        bits  = 0;
     OCI_Double value = 0.0;
 
     const boolean positive = (0 != (src[0] & 0x80));
@@ -154,7 +154,7 @@ static void JsonNodeCacheStr
     node->str = NULL;
 
     node->str = (OCI_Char *) OcilibMemoryAlloc(node->json->env, OCI_IPC_VOID,
-                                            src_len + 1, sizeof(OCI_Char), TRUE);
+                                               src_len + 1, sizeof(OCI_Char), TRUE);
     if (NULL != node->str)
     {
         /* JZN oratext payloads are UTF-8 bytes whatever the environment
@@ -179,7 +179,7 @@ static void JsonNodeDropCachedStr
 static oratext * JsonNodeGetMbcsString
 (
     OCI_Environment *env,
-    const OCI_Char     *value,
+    const OCI_Char  *value,
     OCI_UInt32       length,
     OCI_Size        *ora_len
 )
@@ -859,8 +859,8 @@ const OCI_Char * OcilibJsonNodeGetFieldName
 
 OCI_JsonNode * OcilibJsonNodeGetFieldByName
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *name
+    OCI_JsonNode   *node,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -1101,7 +1101,7 @@ OCI_Number * OcilibJsonNodeGetNumber
     jznScalarVal sval;
     JsonOCIVal   aux;
     sword        res   = 0;
-    OCI_Char       *otstr = NULL;
+    OCI_Char    *otstr = NULL;
     dbtext      *dbstr = NULL;
     dbtext      *dbfmt = NULL;
 
@@ -1218,8 +1218,8 @@ OCI_Number * OcilibJsonNodeGetNumber
     else if (sval.type_jznScalarVal == JZNVAL_NUMBER)
     {
         const OCI_Char *fmt     = OcilibEnvironmentGetFormat(node->json->env, OCI_FMT_NUMERIC);
-        OCI_Int32    dbsize  = -1;
-        OCI_Int32    fmtsize = -1;
+        OCI_Int32       dbsize  = -1;
+        OCI_Int32       fmtsize = -1;
 
         CHECK_NULL(fmt);
 
@@ -1227,7 +1227,7 @@ OCI_Number * OcilibJsonNodeGetNumber
            expects both the value and the format in the environment charset */
 
         otstr = (OCI_Char *) OcilibMemoryAlloc(node->json->env, OCI_IPC_VOID,
-                                            (OCI_Size) sval.len_jznScalarVal + 1, sizeof(OCI_Char), FALSE);
+                                               (OCI_Size) sval.len_jznScalarVal + 1, sizeof(OCI_Char), FALSE);
         CHECK_NULL(otstr);
         OcilibStringMbcsToNative((const char *) sval.val_jznScalarVal, otstr,
                                  (OCI_Size) sval.len_jznScalarVal);
@@ -1505,7 +1505,7 @@ OCI_Timestamp * OcilibJsonNodeGetTimestamp
 
     signed char tz_hour   = (signed char) aux.dt_JsonOCIVal.tzHourOffset_JsonDateTime;
     signed char tz_minute = (signed char) aux.dt_JsonOCIVal.tzMinuteOffset_JsonDateTime;
-    OCI_Char       tz[8]     = { 0 };
+    OCI_Char    tz[8]     = { 0 };
     OraText    *tzp       = (OraText *)NULL;
     OCI_Size    tz_len    = 0;
 
@@ -1822,9 +1822,9 @@ OCI_JsonNode * OcilibJsonNodeCreateNull
 
 OCI_JsonNode * OcilibJsonNodeCreateString
 (
-    OCI_Json    *json,
+    OCI_Json       *json,
     const OCI_Char *value,
-    OCI_UInt32   length
+    OCI_UInt32      length
 )
 {
     ENTER_FUNC
@@ -2063,9 +2063,9 @@ OCI_JsonNode * OcilibJsonNodeCreateBinary
 
 OCI_Boolean OcilibJsonNodeSetString
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *value,
-    OCI_UInt32    length
+    OCI_JsonNode   *node,
+    const OCI_Char *value,
+    OCI_UInt32      length
 )
 {
     ENTER_FUNC
@@ -2324,9 +2324,9 @@ OCI_Boolean OcilibJsonNodeSetNull
 
 OCI_Boolean OcilibJsonNodeSetField
 (
-    OCI_JsonNode *obj,
-    const OCI_Char  *name,
-    OCI_JsonNode *value
+    OCI_JsonNode   *obj,
+    const OCI_Char *name,
+    OCI_JsonNode   *value
 )
 {
     ENTER_FUNC
@@ -2830,8 +2830,8 @@ OCI_Boolean OcilibJsonNodeRemoveItem
 
 OCI_Boolean OcilibJsonNodeHasField
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *name
+    OCI_JsonNode   *node,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -2884,8 +2884,8 @@ OCI_Boolean OcilibJsonNodeHasField
 
 OCI_Boolean OcilibJsonNodeRemoveField
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *name
+    OCI_JsonNode   *node,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -3167,8 +3167,8 @@ OCI_Boolean OcilibJsonNodeSetValue
 
 OCI_JsonNode * OcilibJsonNodeGetByPath
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *path
+    OCI_JsonNode   *node,
+    const OCI_Char *path
 )
 {
     ENTER_FUNC
@@ -3179,7 +3179,7 @@ OCI_JsonNode * OcilibJsonNodeGetByPath
 
     OCI_JsonNode *cur  = NULL;
     OCI_JsonNode *next = NULL;
-    OCI_Char        *seg  = NULL;
+    OCI_Char     *seg  = NULL;
 
 #if OCI_VERSION_COMPILE >= OCI_21_1
 
@@ -3718,9 +3718,9 @@ OCI_UInt32 OcilibJsonNodeRemoveItems
 
 OCI_Boolean OcilibJsonNodeRenameField
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *old_name,
-    const OCI_Char  *new_name
+    OCI_JsonNode   *node,
+    const OCI_Char *old_name,
+    const OCI_Char *new_name
 )
 {
     ENTER_FUNC

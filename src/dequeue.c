@@ -55,8 +55,8 @@ static const OCI_UInt32 OcilibDequeueModeValues[]=
 
 OCI_Dequeue * OcilibDequeueCreate
 (
-    OCI_TypeInfo *typinf,
-    const OCI_Char  *name
+    OCI_TypeInfo   *typinf,
+    const OCI_Char *name
 )
 {
     ENTER_FUNC
@@ -399,7 +399,7 @@ const OCI_Char * OcilibDequeueGetConsumer
 
 OCI_Boolean OcilibDequeueSetConsumer
 (
-    OCI_Dequeue *dequeue,
+    OCI_Dequeue    *dequeue,
     const OCI_Char *consumer
 )
 {
@@ -459,7 +459,7 @@ const OCI_Char * OcilibDequeueGetCorrelation
 
 OCI_Boolean OcilibDequeueSetCorrelation
 (
-    OCI_Dequeue *dequeue,
+    OCI_Dequeue    *dequeue,
     const OCI_Char *pattern
 )
 {
@@ -880,11 +880,11 @@ OCI_Boolean OcilibDequeueSetAgentList
 
 OCI_Boolean OcilibDequeueSubscribe
 (
-    OCI_Connection* con,
-    OCI_Dequeue  ** dequeues,
-    OCI_UInt32      count,
-    OCI_UInt32      timeout,
-    OCI_AQNotifyHandler  callback
+    OCI_Connection    * con,
+    OCI_Dequeue      ** dequeues,
+    OCI_UInt32          count,
+    OCI_UInt32          timeout,
+    OCI_AQNotifyHandler callback
 )
 {
     OCISubscription** subs   = NULL;

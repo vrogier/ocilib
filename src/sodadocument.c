@@ -34,7 +34,7 @@ static OCI_Char* OcilibSodaDocumentGetStringAttribute
 (
     OCI_SodaDocument* doc,
     OCI_Int32         attr,
-    OCI_Char          ** str
+    OCI_Char       ** str
 )
 {
     ENTER_FUNC
@@ -43,8 +43,8 @@ static OCI_Char* OcilibSodaDocumentGetStringAttribute
         /* context */ OCI_IPC_SODA_DOC, doc
     );
 
-    dbtext* dbval  = NULL;
-    ub4     dbsize = 0;
+    dbtext   * dbval  = NULL;
+    ub4        dbsize = 0;
     OCI_Char * value  = NULL;
 
     CHECK_PTR(OCI_IPC_SODA_DOC, doc);
@@ -144,7 +144,7 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
     OCISodaDoc       * handle,
     const void       * content,
     OCI_UInt32         contentSize,
-    const OCI_Char      * key,
+    const OCI_Char   * key,
     ub4                docFlags
 )
 {
@@ -295,9 +295,9 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
 OCI_SodaDocument* OcilibSodaDocumentCreateFromText
 (
     OCI_SodaDatabase * sdb,
-    const OCI_Char      * content,
+    const OCI_Char   * content,
     OCI_UInt32         contentSize,
-    const OCI_Char      * key
+    const OCI_Char   * key
 )
 {
     ENTER_FUNC
@@ -323,7 +323,7 @@ OCI_SodaDocument* OcilibSodaDocumentCreateFromJson
 (
     OCI_SodaDatabase * sdb,
     OCI_Json         * json,
-    const OCI_Char      * key
+    const OCI_Char   * key
 )
 {
     ENTER_FUNC
@@ -561,7 +561,7 @@ const OCI_Char* OcilibSodaDocumentGetText
             if (NULL == doc->content || 0 == content_len)
             {
                 doc->content_text = (OCI_Char*)OcilibMemoryAlloc(doc->sdb->env, OCI_IPC_STRING,
-                                                              sizeof(OCI_Char), 1, TRUE);
+                                                                 sizeof(OCI_Char), 1, TRUE);
                 CHECK(NULL != doc->content_text);
                 doc->content_text_size = 0;
             }

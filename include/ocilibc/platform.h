@@ -348,16 +348,16 @@ typedef wchar_t OCI_Char;
  *
  */
 
-typedef short               OCI_Int16;
-typedef unsigned short      OCI_UInt16;
-typedef int                 OCI_Int32;
-typedef unsigned int        OCI_UInt32;
-typedef long long           OCI_Int64;
-typedef unsigned long long  OCI_UInt64;
-typedef size_t              OCI_Size;
-typedef float               OCI_Float;
-typedef double              OCI_Double;
-typedef int                 OCI_Boolean;
+typedef short OCI_Int16;
+typedef unsigned short OCI_UInt16;
+typedef int OCI_Int32;
+typedef unsigned int OCI_UInt32;
+typedef long long OCI_Int64;
+typedef unsigned long long OCI_UInt64;
+typedef size_t OCI_Size;
+typedef float OCI_Float;
+typedef double OCI_Double;
+typedef int OCI_Boolean;
 
 #define OCI_BIG_UINT_ENABLED
 

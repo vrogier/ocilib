@@ -301,7 +301,7 @@ namespace ocilib
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                }
+            }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -437,7 +437,7 @@ namespace ocilib
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                }
+            }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -466,7 +466,7 @@ namespace ocilib
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                }
+            }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -600,7 +600,7 @@ namespace ocilib
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                }
+            }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -623,7 +623,7 @@ namespace ocilib
             {
                 support::BindsHolder* bindsHolder = GetBindsHolder(true);
                 bindsHolder->AddBindObject(bnd);
-                }
+            }
             else
             {
                 delete core::OnDeallocate(bnd);
@@ -878,7 +878,7 @@ namespace ocilib
 
     inline std::vector<String> Statement::GetParseBindNames() const
     {
-        UInt32        count = 0;
+        UInt32           count = 0;
         const OCI_Char** names = nullptr;
 
         core::Check(OCI_StatementGetParseBindNames(*this, &count, &names));

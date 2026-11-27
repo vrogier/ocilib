@@ -163,7 +163,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
 (
     OCI_Connection *con,
     void           *param,
-    OCI_Char          *package_name
+    OCI_Char       *package_name
 )
 {
     ENTER_FUNC
@@ -1691,7 +1691,7 @@ const OCI_Char * OcilibColumnGetSqlType
 OCI_UInt32 OcilibColumnGetFullSqlType
 (
     OCI_Column *col,
-    OCI_Char      *buffer,
+    OCI_Char   *buffer,
     OCI_UInt32  len
 )
 {
@@ -1968,7 +1968,7 @@ OCI_UInt32 OcilibColumnGetFullSqlType
             }
 
             const OCI_Char *fmt = (col->vec_props & OCI_ATTR_VECTOR_COL_PROPERTY_IS_SPARSE) ?
-                               OCI_TEXT("VECTOR(%s, %s, SPARSE)") : OCI_TEXT("VECTOR(%s, %s)");
+                                  OCI_TEXT("VECTOR(%s, %s, SPARSE)") : OCI_TEXT("VECTOR(%s, %s)");
 
             size = (OCI_UInt32) OcilibStringFormat(buffer, (OCI_Int32)len, fmt, str_dim, str_fmt);
 

@@ -44,8 +44,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibNumberFromStringInternal
     OCI_Environment* env,
     void           * out_value,
     uword            type,
-    const OCI_Char    * in_value,
-    const OCI_Char    * fmt
+    const OCI_Char * in_value,
+    const OCI_Char * fmt
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberToStringInternal
@@ -53,9 +53,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibNumberToStringInternal
     OCI_Environment* env,
     void           * number,
     OCI_NumericType  type,
-    OCI_Char          * out_value,
+    OCI_Char       * out_value,
     OCI_Int32        out_value_size,
-    const OCI_Char    * fmt
+    const OCI_Char * fmt
 );
 
 OCI_SYM_LOCAL OCI_Number * OcilibNumberCreate
@@ -87,15 +87,15 @@ OCI_SYM_LOCAL OCI_Boolean OcilibNumberCopy
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberToString
 (
-    OCI_Number * number,
+    OCI_Number    * number,
     const OCI_Char* fmt,
-    OCI_Int32    size,
+    OCI_Int32       size,
     OCI_Char      * str
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberFromString
 (
-    OCI_Number * number,
+    OCI_Number    * number,
     const OCI_Char* str,
     const OCI_Char* fmt
 );

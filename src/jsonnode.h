@@ -38,9 +38,9 @@ OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeCreate
 
 OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeCreateString
 (
-    OCI_Json    *json,
+    OCI_Json       *json,
     const OCI_Char *value,
-    OCI_UInt32   length
+    OCI_UInt32      length
 );
 
 OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeCreateNumber
@@ -117,8 +117,8 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibJsonNodeGetFieldCount
 
 OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeGetFieldByName
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *name
+    OCI_JsonNode   *node,
+    const OCI_Char *name
 );
 
 OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeGetFieldByIndex
@@ -183,9 +183,9 @@ OCI_SYM_LOCAL OCI_Interval * OcilibJsonNodeGetInterval
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeSetString
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *value,
-    OCI_UInt32    length
+    OCI_JsonNode   *node,
+    const OCI_Char *value,
+    OCI_UInt32      length
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeSetNumber
@@ -232,9 +232,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeSetNull
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeSetField
 (
-    OCI_JsonNode *obj,
-    const OCI_Char  *name,
-    OCI_JsonNode *value
+    OCI_JsonNode   *obj,
+    const OCI_Char *name,
+    OCI_JsonNode   *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeAppendItem
@@ -265,9 +265,9 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibJsonNodeRemoveItems
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeRenameField
 (
-    OCI_JsonNode * node,
-    const OCI_Char  * old_name,
-    const OCI_Char  * new_name
+    OCI_JsonNode   * node,
+    const OCI_Char * old_name,
+    const OCI_Char * new_name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeEquals
@@ -289,14 +289,14 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeCopy
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeHasField
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *name
+    OCI_JsonNode   *node,
+    const OCI_Char *name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeRemoveField
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *name
+    OCI_JsonNode   *node,
+    const OCI_Char *name
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeClear
@@ -306,8 +306,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeClear
 
 OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeGetByPath
 (
-    OCI_JsonNode *node,
-    const OCI_Char  *path
+    OCI_JsonNode   *node,
+    const OCI_Char *path
 );
 
 OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeGetParent

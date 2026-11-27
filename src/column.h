@@ -132,7 +132,7 @@ OCI_SYM_LOCAL const OCI_Char* OcilibColumnGetSqlType
 OCI_SYM_LOCAL OCI_UInt32 OcilibColumnGetFullSqlType
 (
     OCI_Column * col,
-    OCI_Char      * buffer,
+    OCI_Char   * buffer,
     OCI_UInt32   len
 );
 

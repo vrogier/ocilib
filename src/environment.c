@@ -1484,10 +1484,10 @@ static void OcilibEnvironmentReleaseCreateFailure
 
 OCI_Environment * OcilibEnvironmentCreate
 (
-    OCI_ErrorHandler   err_handler,
-    const OCI_Char *lib_path,
-    OCI_EnvMode  mode,
-    OCI_UInt32   version
+    OCI_ErrorHandler err_handler,
+    const OCI_Char  *lib_path,
+    OCI_EnvMode      mode,
+    OCI_UInt32       version
 )
 {
     OCI_Environment *env = (OCI_Environment *) calloc(1, sizeof(*env));
@@ -2090,7 +2090,7 @@ OCI_Boolean OcilibEnvironmentEnableWarnings
 OCI_Boolean OcilibEnvironmentSetErrorHandler
 (
     OCI_Environment *env,
-    OCI_ErrorHandler       handler
+    OCI_ErrorHandler handler
 )
 {
     SET_LIB_PROP
@@ -2108,7 +2108,7 @@ OCI_Boolean OcilibEnvironmentSetErrorHandler
 OCI_Boolean OcilibEnvironmentSetHAHandler
 (
     OCI_Environment *env,
-    OCI_HAHandler  handler
+    OCI_HAHandler    handler
 )
 {
     ENTER_FUNC
@@ -2204,7 +2204,7 @@ OCI_Boolean OcilibEnvironmentSetSubscriptionPort
 OCI_Boolean OcilibEnvironmentSetSubscriptionAddress
 (
     OCI_Environment *env,
-    const OCI_Char     *address
+    const OCI_Char  *address
 )
 {
     ENTER_FUNC
@@ -2301,7 +2301,7 @@ const OCI_Char* OcilibEnvironmentGetLocaleString
     dbtext   *dbstr  = NULL;
     OCI_Int32 dbsize = OCI_SIZE_BUFFER_LSI;
 
-    OCI_Char      *lsi_str    = NULL;
+    OCI_Char   *lsi_str    = NULL;
     OCI_Boolean mtx_locked = FALSE;
 
     CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
@@ -2397,7 +2397,7 @@ OCI_Boolean OcilibEnvironmentSetFormat
 (
     OCI_Environment *env,
     OCI_FormatType   type,
-    const OCI_Char     *format
+    const OCI_Char  *format
 )
 {
     ENTER_FUNC

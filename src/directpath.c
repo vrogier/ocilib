@@ -303,10 +303,10 @@ static OCI_DirPathResult OcilibDirectPathLoadStream
 
 OCI_DirectPath * OcilibDirectPathCreate
 (
-    OCI_TypeInfo *typinf,
-    const OCI_Char  *partition,
-    OCI_UInt32    nb_cols,
-    OCI_UInt32    nb_rows
+    OCI_TypeInfo   *typinf,
+    const OCI_Char *partition,
+    OCI_UInt32      nb_cols,
+    OCI_UInt32      nb_rows
 )
 {
     ENTER_FUNC
@@ -475,9 +475,9 @@ OCI_Boolean OcilibDirectPathSetColumn
 (
     OCI_DirectPath *dp,
     OCI_UInt32      index,
-    const OCI_Char    *name,
+    const OCI_Char *name,
     OCI_UInt32      maxsize,
-    const OCI_Char    *format
+    const OCI_Char *format
 )
 {
     ENTER_FUNC
@@ -1317,7 +1317,7 @@ OCI_UInt32 OcilibDirectPathGetMaxRows
 OCI_Boolean OcilibDirectPathSetDateFormat
 (
     OCI_DirectPath *dp,
-    const OCI_Char    *format
+    const OCI_Char *format
 )
 {
     ENTER_FUNC

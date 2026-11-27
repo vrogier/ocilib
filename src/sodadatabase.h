@@ -41,14 +41,14 @@ OCI_SYM_LOCAL OCI_Connection * OcilibSodaDatabaseGetConnection
 OCI_SYM_LOCAL OCI_SodaCollection * OcilibSodaDatabaseCreateCollection
 (
     OCI_SodaDatabase *sdb,
-    const OCI_Char      *name,
-    const OCI_Char      *metadata
+    const OCI_Char   *name,
+    const OCI_Char   *metadata
 );
 
 OCI_SYM_LOCAL OCI_SodaCollection * OcilibSodaDatabaseOpenCollection
 (
     OCI_SodaDatabase *sdb,
-    const OCI_Char      *name
+    const OCI_Char   *name
 );
 
 OCI_SYM_LOCAL OCI_Char ** OcilibSodaDatabaseGetCollectionNames
@@ -60,14 +60,14 @@ OCI_SYM_LOCAL OCI_Char ** OcilibSodaDatabaseGetCollectionNames
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaDatabaseFreeCollectionNames
 (
     OCI_SodaDatabase * sdb,
-    OCI_Char           ** names,
+    OCI_Char        ** names,
     OCI_UInt32         count
 );
 
 OCI_SYM_LOCAL OCI_SodaCollectionCursor * OcilibSodaDatabaseGetCollections
 (
     OCI_SodaDatabase *sdb,
-    const OCI_Char      *startName
+    const OCI_Char   *startName
 );
 
 #endif /* OCILIB_SODADB_H_INCLUDED */

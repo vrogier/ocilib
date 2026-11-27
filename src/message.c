@@ -842,7 +842,7 @@ const OCI_Char * OcilibMessageGetCorrelation
 
 OCI_Boolean OcilibMessageSetCorrelation
 (
-    OCI_Message *msg,
+    OCI_Message    *msg,
     const OCI_Char *correlation
 )
 {
@@ -906,7 +906,7 @@ const OCI_Char * OcilibMessageGetExceptionQueue
 
 OCI_Boolean OcilibMessageSetExceptionQueue
 (
-    OCI_Message *msg,
+    OCI_Message    *msg,
     const OCI_Char *queue
 )
 {

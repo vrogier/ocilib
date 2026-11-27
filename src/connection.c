@@ -65,18 +65,18 @@ static const OCI_UInt32 TimeoutTypeValues[] =
 /* run a fallible teardown step: accumulate the status and log a warning on
    failure, but keep disposing the remaining resources */
 
-#define CONN_DISPOSE_STEP(expr, name)                             \
-                                                                  \
-        do                                                        \
-        {                                                         \
-            if (!(expr))                                          \
-            {                                                     \
-                res = FALSE;                                      \
-                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,         \
+#define CONN_DISPOSE_STEP(expr, name)                                \
+                                                                     \
+        do                                                           \
+        {                                                            \
+            if (!(expr))                                             \
+            {                                                        \
+                res = FALSE;                                         \
+                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,            \
                            OCI_TEXT("OCI_Connection %p: %s failed"), \
-                           (void *)con, name);                    \
-            }                                                     \
-        }                                                         \
+                           (void *)con, name);                       \
+            }                                                        \
+        }                                                            \
         while (0)
 
 /* --------------------------------------------------------------------------------------------- *
@@ -117,9 +117,9 @@ OCI_Connection * OcilibConnectionAllocate
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
-    const OCI_Char     *db,
-    const OCI_Char     *user,
-    const OCI_Char     *pwd,
+    const OCI_Char  *db,
+    const OCI_Char  *user,
+    const OCI_Char  *pwd,
     OCI_ShardingKey* skey,
     OCI_ShardingKey* sskey,
     OCI_SessionMode  mode
@@ -385,7 +385,7 @@ static OCI_Boolean OcilibConnectionDetach
 static OCI_Boolean OcilibConnectionLogonRegular
 (
     OCI_Connection *con,
-    const OCI_Char    *new_pwd
+    const OCI_Char *new_pwd
 )
 {
     ENTER_FUNC
@@ -617,7 +617,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
     OCI_Connection  *con,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey,
-    const OCI_Char     *tag
+    const OCI_Char  *tag
 )
 {
     ENTER_FUNC
@@ -801,8 +801,8 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 OCI_Boolean OcilibConnectionLogon
 (
     OCI_Connection  *con,
-    const OCI_Char     *new_pwd,
-    const OCI_Char     *tag,
+    const OCI_Char  *new_pwd,
+    const OCI_Char  *tag,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
 )
@@ -1132,11 +1132,11 @@ OCI_Connection * OcilibConnectionCreateInternal
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
-    const OCI_Char     *db,
-    const OCI_Char     *user,
-    const OCI_Char     *pwd,
+    const OCI_Char  *db,
+    const OCI_Char  *user,
+    const OCI_Char  *pwd,
     OCI_SessionMode  mode,
-    const OCI_Char     *tag,
+    const OCI_Char  *tag,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
 )
@@ -1216,9 +1216,9 @@ OCI_Boolean OcilibConnectionIsVersionSupported
 OCI_Connection * OcilibConnectionCreate
 (
     OCI_Environment *env,
-    const OCI_Char     *db,
-    const OCI_Char     *user,
-    const OCI_Char     *pwd,
+    const OCI_Char  *db,
+    const OCI_Char  *user,
+    const OCI_Char  *pwd,
     OCI_SessionMode  mode
 )
 {
@@ -1242,9 +1242,9 @@ OCI_Connection * OcilibConnectionCreate
 OCI_Connection * OcilibConnectionCreateSharded
 (
     OCI_Environment *env,
-    const OCI_Char     *db,
-    const OCI_Char     *user,
-    const OCI_Char     *pwd,
+    const OCI_Char  *db,
+    const OCI_Char  *user,
+    const OCI_Char  *pwd,
     OCI_SessionMode  mode,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
@@ -1425,7 +1425,7 @@ OCI_Boolean OcilibConnectionIsAlive
 OCI_Boolean OcilibConnectionSetSessionTag
 (
     OCI_Connection *con,
-    const OCI_Char    *tag
+    const OCI_Char *tag
 )
 {
     ENTER_FUNC
@@ -1532,7 +1532,7 @@ const OCI_Char * OcilibConnectionGetPassword
 OCI_Boolean OcilibConnectionSetPassword
 (
     OCI_Connection *con,
-    const OCI_Char    *password
+    const OCI_Char *password
 )
 {
     ENTER_FUNC
@@ -2083,7 +2083,7 @@ OCI_Boolean OcilibConnectionSetTrace
 (
     OCI_Connection *con,
     OCI_TraceType   trace,
-    const OCI_Char    *value
+    const OCI_Char *value
 )
 {
     ENTER_FUNC
@@ -2686,8 +2686,8 @@ OCI_Boolean OcilibConnectionIsTAFCapable
 
 OCI_Boolean OcilibConnectionSetTAFHandler
 (
-    OCI_Connection  *con,
-    OCI_TAFHandler handler
+    OCI_Connection *con,
+    OCI_TAFHandler  handler
 )
 {
     ENTER_FUNC
@@ -2942,7 +2942,7 @@ OCI_UInt32 OcilibConnectionGetMaxCursors
 OCI_Boolean OcilibConnectionImmediate
 (
     OCI_Connection *con,
-    const OCI_Char    *sql,
+    const OCI_Char *sql,
     va_list         args
 )
 {
@@ -2991,7 +2991,7 @@ OCI_Boolean OcilibConnectionImmediate
 OCI_Boolean OcilibConnectionImmediateFormat
 (
     OCI_Connection *con,
-    const OCI_Char    *sql,
+    const OCI_Char *sql,
     va_list         args
 )
 {
@@ -3002,7 +3002,7 @@ OCI_Boolean OcilibConnectionImmediateFormat
     );
 
     OCI_Statement *stmt    = NULL;
-    OCI_Char        * sql_fmt = NULL;
+    OCI_Char     * sql_fmt = NULL;
 
     va_list first_pass_args;
     va_list second_pass_args;

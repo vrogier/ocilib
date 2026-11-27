@@ -49,8 +49,9 @@ namespace ocilib
     template<>
     inline String Lob<String, LobCharacter>::Read(UInt32 length)
     {
-        std::vector<OCI_Char> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(static_cast<Environment::CharsetMode::Type>(core::Check(
-            OCI_EnvironmentGetCharset(GetEnvironment()))))) * (length + 1)));
+        std::vector<OCI_Char> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(
+            static_cast<Environment::CharsetMode::Type>(core::Check(
+                OCI_EnvironmentGetCharset(GetEnvironment()))))) * (length + 1)));
 
         UInt32 charCount = length;
         UInt32 byteCount = 0;
@@ -66,8 +67,9 @@ namespace ocilib
     template<>
     inline String Lob<String, LobNationalCharacter>::Read(UInt32 length)
     {
-        std::vector<OCI_Char> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(static_cast<Environment::CharsetMode::Type>(core::Check(
-            OCI_EnvironmentGetCharset(GetEnvironment()))))) * (length + 1)));
+        std::vector<OCI_Char> buffer(static_cast<Size>(core::ComputeCharMaxSize(Environment::CharsetMode(
+            static_cast<Environment::CharsetMode::Type>(core::Check(
+                OCI_EnvironmentGetCharset(GetEnvironment()))))) * (length + 1)));
 
         UInt32 charCount = length;
         UInt32 byteCount = 0;

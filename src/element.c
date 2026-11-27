@@ -1032,7 +1032,7 @@ OCI_Boolean OcilibElementSetFloat
 
 OCI_Boolean OcilibElementSetString
 (
-    OCI_Element *elem,
+    OCI_Element    *elem,
     const OCI_Char *value
 )
 {

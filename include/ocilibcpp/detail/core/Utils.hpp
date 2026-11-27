@@ -99,7 +99,9 @@ namespace ocilib
                     std::string nlsLang = str;
 
                     std::transform(nlsLang.begin(), nlsLang.end(), nlsLang.begin(),
-                                   [](char c) { return static_cast<std::string::value_type>(toupper(c)); });
+                                   [](char c) {
+                                       return static_cast<std::string::value_type>(toupper(c));
+                                   });
 
                     if (String::npos != nlsLang.find("UTF8"))
                     {

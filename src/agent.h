@@ -28,15 +28,15 @@ OCI_SYM_LOCAL OCI_Agent * OcilibAgentInitialize
     OCI_Connection *con,
     OCI_Agent      *agent,
     OCIAQAgent     *handle,
-    const OCI_Char    *name,
-    const OCI_Char    *address
+    const OCI_Char *name,
+    const OCI_Char *address
 );
 
 OCI_SYM_LOCAL OCI_Agent* OcilibAgentCreate
 (
-    OCI_Connection* con,
-    const OCI_Char   * name,
-    const OCI_Char   * address
+    OCI_Connection * con,
+    const OCI_Char * name,
+    const OCI_Char * address
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibAgentFree
@@ -51,7 +51,7 @@ OCI_SYM_LOCAL const OCI_Char* OcilibAgentGetName
 
 OCI_SYM_LOCAL OCI_Boolean OcilibAgentSetName
 (
-    OCI_Agent  * agent,
+    OCI_Agent     * agent,
     const OCI_Char* name
 );
 
@@ -62,7 +62,7 @@ OCI_SYM_LOCAL const OCI_Char* OcilibAgentGetAddress
 
 OCI_SYM_LOCAL OCI_Boolean OcilibAgentSetAddress
 (
-    OCI_Agent  * agent,
+    OCI_Agent     * agent,
     const OCI_Char* address
 );
 

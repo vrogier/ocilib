@@ -416,7 +416,7 @@ OCI_Boolean OcilibReferenceToText
 (
     OCI_Reference *ref,
     OCI_UInt32     size,
-    OCI_Char         *str
+    OCI_Char      *str
 )
 {
     ENTER_FUNC

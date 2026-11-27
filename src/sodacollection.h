@@ -69,7 +69,7 @@ OCI_SYM_LOCAL OCI_Char ** OcilibSodaCollectionListIndexes
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionFreeIndexNames
 (
     OCI_SodaCollection * coll,
-    OCI_Char             ** names,
+    OCI_Char          ** names,
     OCI_UInt32           count
 );
 
@@ -99,7 +99,7 @@ OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaCollectionFindOne
 OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaCollectionFindOneByKey
 (
     OCI_SodaCollection *coll,
-    const OCI_Char        *key
+    const OCI_Char     *key
 );
 
 OCI_SYM_LOCAL OCI_UInt64 OcilibSodaCollectionDocumentCount
@@ -111,7 +111,7 @@ OCI_SYM_LOCAL OCI_UInt64 OcilibSodaCollectionDocumentCount
 OCI_SYM_LOCAL OCI_UInt64 OcilibSodaCollectionDocumentCountWithFilter
 (
     OCI_SodaCollection *coll,
-    const OCI_Char        *filterSpec
+    const OCI_Char     *filterSpec
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionReplaceOne
@@ -125,7 +125,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionReplaceOne
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionReplaceOneByKey
 (
     OCI_SodaCollection *coll,
-    const OCI_Char        *key,
+    const OCI_Char     *key,
     OCI_SodaDocument   *doc,
     OCI_Boolean         refresh
 );
@@ -140,7 +140,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionRemove
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionRemoveOneByKey
 (
     OCI_SodaCollection *coll,
-    const OCI_Char        *key
+    const OCI_Char     *key
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionInsertMany
@@ -154,13 +154,13 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionInsertMany
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionCreateIndex
 (
     OCI_SodaCollection *coll,
-    const OCI_Char        *indexSpec
+    const OCI_Char     *indexSpec
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionDropIndex
 (
     OCI_SodaCollection *coll,
-    const OCI_Char        *name
+    const OCI_Char     *name
 );
 
 OCI_SYM_LOCAL OCI_SodaDocument * OcilibSodaCollectionGetDataGuide

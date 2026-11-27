@@ -190,8 +190,8 @@ void * OcilibMemoryRealloc
 
         if (block->size < size)
         {
-            const OCI_Size old_size = block->size;
-            void *old_ptr_mem = ptr_mem;
+            const OCI_Size old_size    = block->size;
+            void          *old_ptr_mem = ptr_mem;
 
             void* ptr_new = realloc(block, size);
 
@@ -260,8 +260,8 @@ void OcilibMemoryFree
             OcilibMemoryUpdateBytes(env, block->type, -(OCI_Int64) block->size);
 
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
-                                OCI_TEXT("ptr=[%p] bytes=[%zu] type=[%d]"),
-                                ptr_mem, block->size, (OCI_Int32) block->type);
+                                 OCI_TEXT("ptr=[%p] bytes=[%zu] type=[%d]"),
+                                 ptr_mem, block->size, (OCI_Int32) block->type);
 
             free(block);
         }

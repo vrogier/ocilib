@@ -31,7 +31,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTypeInfoDispose
 OCI_SYM_LOCAL OCI_TypeInfo * OcilibTypeInfoGet
 (
     OCI_Connection  *con,
-    const OCI_Char     *name,
+    const OCI_Char  *name,
     OCI_TypeInfoType type
 );
 

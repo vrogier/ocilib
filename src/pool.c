@@ -130,9 +130,9 @@ OCI_Boolean OcilibPoolDispose
 OCI_Pool * OcilibPoolCreate
 (
     OCI_Environment *env,
-    const OCI_Char     *db,
-    const OCI_Char     *user,
-    const OCI_Char     *pwd,
+    const OCI_Char  *db,
+    const OCI_Char  *user,
+    const OCI_Char  *pwd,
     OCI_PoolType     type,
     OCI_SessionMode  mode,
     OCI_UInt32       min_con,
@@ -409,7 +409,7 @@ OCI_Connection * OcilibPoolGetConnection
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
-    const OCI_Char     *tag,
+    const OCI_Char  *tag,
     OCI_ShardingKey *skey,
     OCI_ShardingKey *sskey
 )

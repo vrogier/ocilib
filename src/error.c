@@ -216,7 +216,7 @@ void OcilibErrorSet
     void            * source_ptr,
     OCI_PointerType   source_type,
     const char      * location,
-    OCI_Char           * message,
+    OCI_Char        * message,
     OCI_UInt32        row
 )
 {

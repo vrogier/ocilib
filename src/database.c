@@ -35,13 +35,13 @@
 OCI_Boolean OcilibDatabaseStartup
 (
     OCI_Environment      *env,
-    const OCI_Char          *db,
-    const OCI_Char          *user,
-    const OCI_Char          *pwd,
+    const OCI_Char       *db,
+    const OCI_Char       *user,
+    const OCI_Char       *pwd,
     OCI_SessionMode       sess_mode,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
-    const OCI_Char          *spfile
+    const OCI_Char       *spfile
 )
 {
     ENTER_FUNC
@@ -174,9 +174,9 @@ OCI_Boolean OcilibDatabaseStartup
 OCI_Boolean OcilibDatabaseShutdown
 (
     OCI_Environment         *env,
-    const OCI_Char             *db,
-    const OCI_Char             *user,
-    const OCI_Char             *pwd,
+    const OCI_Char          *db,
+    const OCI_Char          *user,
+    const OCI_Char          *pwd,
     OCI_SessionMode          sess_mode,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -308,10 +308,10 @@ OCI_Boolean OcilibDatabaseShutdown
 OCI_Boolean OcilibEnvironmentSetUserPassword
 (
     OCI_Environment *env,
-    const OCI_Char    * db,
-    const OCI_Char    * user,
-    const OCI_Char    * pwd,
-    const OCI_Char    * new_pwd
+    const OCI_Char * db,
+    const OCI_Char * user,
+    const OCI_Char * pwd,
+    const OCI_Char * new_pwd
 )
 {
     ENTER_FUNC

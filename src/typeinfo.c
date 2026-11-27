@@ -36,8 +36,8 @@ static OCI_UInt32 TypeInfoTypeValues[] =
 typedef struct TypeInfoFindParams
 {
     OCI_TypeInfoType type;
-    OCI_Char          * schema;
-    OCI_Char          * name;
+    OCI_Char       * schema;
+    OCI_Char       * name;
 } TypeInfoFindParams;
 
 /* --------------------------------------------------------------------------------------------- *
@@ -127,7 +127,7 @@ OCI_Boolean OcilibTypeInfoDispose
 OCI_TypeInfo * OcilibTypeInfoGet
 (
     OCI_Connection  *con,
-    const OCI_Char     *name,
+    const OCI_Char  *name,
     OCI_TypeInfoType type
 )
 {
@@ -146,7 +146,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
     OCIParam     *param_type = NULL;
     OCIParam     *param_cols = NULL;
     OCIParam     *param_list = NULL;
-    OCI_Char        *str        = NULL;
+    OCI_Char     *str        = NULL;
     OCI_Int32     ptype      = 0;
     ub1           desc_type  = 0;
     ub4           attr_type  = 0;

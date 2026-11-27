@@ -555,7 +555,7 @@ OCI_Boolean OcilibFileExists
 
 OCI_Boolean OcilibFileSetName
 (
-    OCI_File    *file,
+    OCI_File       *file,
     const OCI_Char *dir,
     const OCI_Char *name
 )

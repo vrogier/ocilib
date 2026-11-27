@@ -48,7 +48,7 @@ OCI_UInt32 OcilibStringBinaryToString
 (
     const unsigned char* binary,
     OCI_UInt32           binary_size,
-    OCI_Char              * buffer
+    OCI_Char           * buffer
 )
 {
     char hex_str[] = "0123456789ABCDEF";
@@ -124,7 +124,7 @@ OCI_Boolean OcilibStringCharsToBytes
 OCI_Boolean OcilibStringRequestBuffer
 (
     OCI_Environment* env,
-    OCI_Char         ** buffer,
+    OCI_Char      ** buffer,
     OCI_UInt32     * buffer_size,
     OCI_UInt32       request_size
 )
@@ -143,12 +143,12 @@ OCI_Boolean OcilibStringRequestBuffer
     if (!*buffer)
     {
         *buffer = (OCI_Char*)OcilibMemoryAlloc(env, OCI_IPC_STRING, (OCI_Size)request_size,
-                                            (OCI_Size)1, TRUE);
+                                               (OCI_Size)1, TRUE);
     }
     else if (*buffer_size < request_size)
     {
         *buffer = (OCI_Char*)OcilibMemoryRealloc(env, *buffer, OCI_IPC_STRING, (OCI_Size)request_size,
-                                              (OCI_Size)1, TRUE);
+                                                 (OCI_Size)1, TRUE);
     }
 
     if (*buffer)
@@ -192,7 +192,7 @@ void OcilibStringCopyOracleToNative
 OCI_Size OcilibStringMbcsToNative
 (
     const char* src,
-    OCI_Char     * dst,
+    OCI_Char  * dst,
     OCI_Size    count
 )
 {
@@ -241,8 +241,8 @@ OCI_Size OcilibStringMbcsToNative
 OCI_Size OcilibStringNativeToMbcs
 (
     const OCI_Char* src,
-    char       * dst,
-    OCI_Size     count
+    char          * dst,
+    OCI_Size        count
 )
 {
     /* Mirrors OcilibStringMbcsToNative: narrows up to 'count' OCI_Char elements
@@ -345,7 +345,7 @@ OCI_Size OcilibStringUTF8ToNative
 (
     const char* src,
     OCI_Size    src_len,
-    OCI_Char     * dst,
+    OCI_Char  * dst,
     OCI_Size    dst_cap
 )
 {
@@ -465,9 +465,9 @@ OCI_Size OcilibStringUTF8ToNative
 OCI_Size OcilibStringNativeToUTF8
 (
     const OCI_Char* src,
-    OCI_Size     src_len,
-    char       * dst,
-    OCI_Size     dst_cap
+    OCI_Size        src_len,
+    char          * dst,
+    OCI_Size        dst_cap
 )
 {
     /* Converts src_len OCI_Char elements (src_len == (OCI_Size)-1 for
@@ -576,7 +576,7 @@ OCI_Int32 OcilibStringDBSize
 char* OcilibStringGetDBMbcsString
 (
     OCI_Environment* env,
-    const OCI_Char    * src,
+    const OCI_Char * src,
     OCI_Int32      * size
 )
 {
@@ -676,7 +676,7 @@ OCI_Char* OcilibStringFromStringPtr
     OCI_Environment* libenv,
     OCIEnv         * envh,
     OCIString      * str,
-    OCI_Char         ** buffer,
+    OCI_Char      ** buffer,
     OCI_UInt32     * buffer_size
 )
 {
@@ -722,7 +722,7 @@ OCI_Boolean OcilibStringToStringPtr
     OCIEnv         * envh,
     OCIString     ** str,
     OCIError       * err,
-    const OCI_Char    * value
+    const OCI_Char * value
 )
 {
     ENTER_FUNC
@@ -787,7 +787,7 @@ OCI_Boolean OcilibStringGetAttribute
     void          * handle,
     OCI_UInt32      type,
     OCI_UInt32      attr,
-    OCI_Char        ** str,
+    OCI_Char     ** str,
     OCI_UInt32    * size
 )
 {
@@ -872,12 +872,12 @@ OCI_Boolean OcilibStringGetAttribute
 
 OCI_Boolean OcilibStringSetAttribute
 (
-    OCI_Connection* con,
-    void          * handle,
-    OCI_UInt32      type,
-    OCI_UInt32      attr,
-    OCI_Char        ** str,
-    const OCI_Char   * value
+    OCI_Connection * con,
+    void           * handle,
+    OCI_UInt32       type,
+    OCI_UInt32       attr,
+    OCI_Char      ** str,
+    const OCI_Char * value
 )
 {
     ENTER_FUNC
@@ -929,7 +929,7 @@ OCI_UInt32 OcilibStringGetFromType
     OCI_Column    * col,
     void          * data,
     OCI_UInt32      data_size,
-    OCI_Char         * buffer,
+    OCI_Char      * buffer,
     OCI_UInt32      buffer_size,
     OCI_Boolean     quote
 )
@@ -1003,7 +1003,7 @@ OCI_UInt32 OcilibStringGetFromType
 
             if (ptr)
             {
-                OCI_Date   * date = (OCI_Date*)data;
+                OCI_Date      * date = (OCI_Date*)data;
                 const OCI_Char* fmt  = date ? OcilibEnvironmentGetFormat(date->env, OCI_FMT_DATE) : NULL;
 
                 res = date ? OcilibDateToString(date, fmt, (OCI_Int32)buffer_size, ptr) : FALSE;
@@ -1302,10 +1302,10 @@ OCI_UInt32 OcilibStringGetFromType
 OCI_UInt32 OcilibStringAddToBuffer
 (
     OCI_Char      * buffer,
-    OCI_UInt32   offset,
+    OCI_UInt32      offset,
     const OCI_Char* str,
-    OCI_UInt32   length,
-    OCI_Boolean  check_quote
+    OCI_UInt32      length,
+    OCI_Boolean     check_quote
 )
 {
     const OCI_UInt32 len_in = length;
@@ -1393,10 +1393,10 @@ OCI_UInt32 OcilibStringAddToBuffer
 static OCI_UInt32 OcilibStringAppendChecked
 (
     OCI_Char      * dest,
-    OCI_UInt32   limit,
-    OCI_UInt32   offset,
+    OCI_UInt32      limit,
+    OCI_UInt32      offset,
     const OCI_Char* src,
-    OCI_Size     count
+    OCI_Size        count
 )
 {
     if (NULL == dest)
@@ -1435,7 +1435,7 @@ OCI_UInt32 OcilibStringGetTypeName
 (
     const OCI_Char* source,
     OCI_Char      * dest,
-    OCI_UInt32   length
+    OCI_UInt32      length
 )
 {
     OCI_Boolean quote  = FALSE;
@@ -1490,7 +1490,7 @@ OCI_UInt32 OcilibStringGetFullTypeName
     const OCI_Char* type,
     const OCI_Char* link,
     OCI_Char      * name,
-    OCI_UInt32   length
+    OCI_UInt32      length
 )
 {
     OCI_UInt32 offset = 0;
@@ -1550,18 +1550,18 @@ OCI_UInt32 OcilibStringGetFullTypeName
 OCI_Char* OcilibStringDuplicate
 (
     OCI_Environment* env,
-    const OCI_Char    * src
+    const OCI_Char * src
 )
 {
     if (NULL == src) return (NULL);
 
     OCI_Char* dst = (OCI_Char*)OcilibMemoryAlloc
-                 (
-                     env,
-                     OCI_IPC_STRING,
-                     sizeof(OCI_Char),
-                     ostrlen(src) + 1,
-                     0);
+                    (
+                        env,
+                        OCI_IPC_STRING,
+                        sizeof(OCI_Char),
+                        ostrlen(src) + 1,
+                        0);
 
     if (NULL != dst)
     {
@@ -1674,7 +1674,7 @@ OCI_Int32 OcilibStringMbcsCaseCompare
 OCI_Int32 OcilibStringFormat
 (
     OCI_Char      * str,
-    OCI_Int32    size,
+    OCI_Int32       size,
     const OCI_Char* format,
     ...
 )
