@@ -7732,7 +7732,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionArrayFree
 
 /**
  * @brief
- * Assign a collection to another one
+ * Copy a collection to another one
  *
  * @param coll     - Destination Collection handle
  * @param coll_src - Source Collection handle
@@ -7745,7 +7745,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionArrayFree
  *
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionAssign
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionCopy
 (
     OCI_Collection* coll,
     OCI_Collection* coll_src
@@ -10584,6 +10584,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobIsEqual
  * @param lob     - Destination Lob handle
  * @param lob_src - Source Lob handle
  *
+ * @note
+ * This operation assigns the LOB locator, not the LOB content.
+ * After a successful call, both locators refer to the same LOB value.
+ * Use OCI_LobCopy() or OCI_LobAppendLob() to copy LOB content.
+ *
  * @return
  * TRUE on success, otherwise FALSE.
  *
@@ -11081,6 +11086,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_FileIsEqual
  * @param file     - Destination File handle
  * @param file_src - Source File handle
  *
+ * @note
+ * This operation assigns the file locator, not the file content.
+ * After a successful call, both locators refer to the same directory object
+ * and file name.
+ *
  * @return
  * TRUE on success, otherwise FALSE.
  *
@@ -11390,7 +11400,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberArrayFree
 
 /**
 * @brief
-* Assign the value of a number handle to another one
+* Copy the value of a number handle to another one
 *
 * @param number     - Destination number handle
 * @param number_src - Source number handle
@@ -11400,7 +11410,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberArrayFree
 *
  */
 
-OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_NumberAssign
+OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_NumberCopy
 (
     OCI_Number* number,
     OCI_Number* number_src
@@ -11802,7 +11812,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateAddMonths
 
 /**
  * @brief
- * Assign the value of a date handle to another one
+ * Copy the value of a date handle to another one
  *
  * @param date     - Destination Date handle
  * @param date_src - Source Date handle
@@ -11812,7 +11822,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateAddMonths
  *
  */
 
-OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_DateAssign
+OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_DateCopy
 (
     OCI_Date* date,
     OCI_Date* date_src
@@ -12312,7 +12322,7 @@ OCI_SYM_PUBLIC OCI_TimestampType OCI_API OCI_TimestampGetType
 
 /**
  * @brief
- * Assign the value of a timestamp handle to another one
+ * Copy the value of a timestamp handle to another one
  *
  * @param tmsp     - Destination Timestamp handle
  * @param tmsp_src - Source Timestamp handle
@@ -12325,7 +12335,7 @@ OCI_SYM_PUBLIC OCI_TimestampType OCI_API OCI_TimestampGetType
  *
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampAssign
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampCopy
 (
     OCI_Timestamp* tmsp,
     OCI_Timestamp* tmsp_src
@@ -12813,7 +12823,7 @@ OCI_SYM_PUBLIC OCI_IntervalType OCI_API OCI_IntervalGetType
 
 /**
  * @brief
- * Assign the value of an Interval handle to another one
+ * Copy the value of an Interval handle to another one
  *
  * @param itv     - Destination Interval handle
  * @param itv_src - Source Interval handle
@@ -12823,7 +12833,7 @@ OCI_SYM_PUBLIC OCI_IntervalType OCI_API OCI_IntervalGetType
  *
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalAssign
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalCopy
 (
     OCI_Interval* itv,
     OCI_Interval* itv_src
@@ -13184,13 +13194,16 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectArrayFree
 
 /**
  * @brief
- * Assign an object to another one
+ * Copy an object to another one
  *
  * @param obj     - Destination Object handle
  * @param obj_src - Source Object handle
  *
  * @note
  * Oracle proceeds to a deep copy of the object content.
+ * Internal LOB attributes are copied as locators: before the target object is
+ * flushed, source and target locators refer to the same LOB value.
+ * Copied REF attributes continue to identify the same target objects.
  *
  * @note
  * The two object handles must have the same type, otherwise an exception is thrown.
@@ -13200,7 +13213,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectArrayFree
  *
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectAssign
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectCopy
 (
     OCI_Object* obj,
     OCI_Object* obj_src
@@ -14388,6 +14401,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ReferenceArrayFree
  *
  * @note
  * The two Ref handles must have the same type, otherwise an exception is thrown.
+ *
+ * @note
+ * This operation copies the REF value. It does not copy the referenced object;
+ * both REFs identify the same target object.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -20295,7 +20312,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionSave
  * @par JSON DOM manipulation
  * - OCI_JsonLoadText() and OCI_JsonLoadBinary() parse JSON text or OSON
  *   binary data into an OCI_Json document; OCI_JsonToText() and
- *   OCI_JsonToBinary() serialize it back. OCI_JsonClone() deep-copies a
+ *   OCI_JsonToBinary() serialize it back. OCI_JsonCopy() deep-copies a
  *   document.
  * - OCI_JsonGetRoot() materializes the in-memory DOM tree of the document
  *   as an OCI_JsonNode: objects, arrays and scalars (string, number,
@@ -20505,18 +20522,18 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonToBinary
 
 /**
  * @brief
- * Clone a JSON document
+ * Copy a JSON document
  *
- * @param src  - Source JSON document
  * @param dest - Destination JSON document
+ * @param src  - Source JSON document
  *
  * @return TRUE on success, FALSE otherwise
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonClone
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonCopy
 (
-    OCI_Json *src,
-    OCI_Json *dest
+    OCI_Json *dest,
+    OCI_Json *src
 );
 
 /**
@@ -21334,7 +21351,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeEquals
 
 /**
  * @brief
- * Assign the content of a JSON node to another node
+ * Copy the content of a JSON node to another node
  *
  * @param node - Target JSON node handle (receives a deep copy of \p src)
  * @param src  - Source JSON node handle (may belong to a different document)
@@ -21346,7 +21363,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeEquals
  * @return TRUE on success, FALSE on error.
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeAssign
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeCopy
 (
     OCI_JsonNode* node,
     OCI_JsonNode* src

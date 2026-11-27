@@ -92,7 +92,7 @@ ds.Check();                                            /* validity              
 
 :::sample
 ```c
-OCI_IntervalAssign(ds2, ds);
+OCI_IntervalCopy(ds2, ds);
 OCI_IntervalAdd(ds, ds2);          /* ds += ds2     (same kind only) */
 OCI_IntervalSubtract(ds, ds2);     /* ds -= ds2                      */
 OCI_IntervalCompare(ds, ds2);      /* -1/0/1                         */

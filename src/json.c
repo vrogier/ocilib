@@ -591,13 +591,13 @@ OCI_Boolean OcilibJsonToBinary
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibJsonClone
+ * OcilibJsonCopy
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibJsonClone
+OCI_Boolean OcilibJsonCopy
 (
-    OCI_Json *src,
-    OCI_Json *dest
+    OCI_Json *dest,
+    OCI_Json *src
 )
 {
     ENTER_FUNC
@@ -647,30 +647,6 @@ OCI_Boolean OcilibJsonClone
             bin = NULL;
         }
     );
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibJsonAssign
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibJsonAssign
-(
-    OCI_Json *json,
-    OCI_Json *json_src
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_JSON, json
-    );
-
-    CHECK_PTR(OCI_IPC_JSON, json);
-    CHECK_PTR(OCI_IPC_JSON, json_src);
-
-    SET_RETVAL(OcilibJsonClone(json_src, json));
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *

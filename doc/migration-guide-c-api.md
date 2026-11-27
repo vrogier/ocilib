@@ -50,6 +50,7 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 17 | `OCI_CHARSET_WIDE` is now **Windows-only** — it is a compile-time error on Unix/macOS, and `configure --with-oracle-charset` is removed (Unix builds are always MBCS) | High if you built OCILIB wide on Unix (switch to MBCS + `NLS_LANG=…AL32UTF8`) |
 | 18 | `otext` → `OCI_Char`; `OTEXT(x)` → `OCI_TEXT(x)` | Trivial (mechanical; old names still work via `compat.h`) |
 | 19 | Callback typedefs renamed: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` | Trivial (mechanical; old names still work via `compat.h`) |
+| 20 | Copy semantics: `*{Type}*Assign` value/content copies renamed `*{Type}*Copy` (date, timestamp, interval, number, object, collection) — `Assign` is now reserved for locator/reference assignment | None (source-compatible via `compat.h`) |
 
 **Overall estimate:** a typical application (connect → statement → fetch) migrates in
 **under an hour** — mostly mechanical edits caught by the compiler. Applications that
@@ -781,6 +782,16 @@ The OCI-client-side figure is no longer exposed.
   void my_ha(OCI_Connection *con, OCI_HAEventSource src, OCI_HAEventType evt, OCI_Timestamp *t);
   ```
 
+- **Copy-semantics renames** — value/content copies now use the `Copy` verb:
+  `OCI_DateCopy`, `OCI_TimestampCopy`, `OCI_IntervalCopy`, `OCI_NumberCopy`,
+  `OCI_ObjectCopy`, `OCI_CollectionCopy` (and the new `OCI_JsonCopy` /
+  `OCI_JsonNodeCopy` for JSON). The old `*Assign` names still compile through
+  `compat.h`. `Assign` is now reserved for locator/reference assignment:
+  `OCI_LobAssign`, `OCI_FileAssign` and `OCI_ReferenceAssign` make the
+  destination refer to the *same* LOB content, file or target object — they
+  never copy content. This split finally matches the pre-existing
+  `OCI_LobCopy` (content) vs `OCI_LobAssign` (locator) distinction.
+
 - **New convenience helpers** (pure additions, adopt if useful):
 
   ```c
@@ -1043,7 +1054,7 @@ grouped by the family the function belongs to.
 | `OCI_CollAppend` | `OCI_CollectionAppend` |
 | `OCI_CollArrayCreate` | `OCI_CollectionArrayCreate` |
 | `OCI_CollArrayFree` | `OCI_CollectionArrayFree` |
-| `OCI_CollAssign` | `OCI_CollectionAssign` |
+| `OCI_CollAssign` | `OCI_CollectionCopy` |
 | `OCI_CollClear` | `OCI_CollectionClear` |
 | `OCI_CollCreate` | `OCI_CollectionCreate` |
 | `OCI_CollDeleteElem` | `OCI_CollectionDeleteElementByIndex` |
@@ -1057,6 +1068,24 @@ grouped by the family the function belongs to.
 | `OCI_CollSetElem` | `OCI_CollectionSetElementByIndex` |
 | `OCI_CollToText` | `OCI_CollectionToText` |
 | `OCI_CollTrim` | `OCI_CollectionTrim` |
+
+### Copy-semantics renames (all types)
+
+In v5 the verb carries the meaning: `Copy` duplicates value/content, `Assign`
+assigns a locator/reference to the same target. The following v4 names are
+aliased in `compat.h`:
+
+| v4 name | v5 name |
+|---------|---------|
+| `OCI_DateAssign` | `OCI_DateCopy` |
+| `OCI_TimestampAssign` | `OCI_TimestampCopy` |
+| `OCI_IntervalAssign` | `OCI_IntervalCopy` |
+| `OCI_NumberAssign` | `OCI_NumberCopy` |
+| `OCI_ObjectAssign` | `OCI_ObjectCopy` |
+| `OCI_CollectionAssign` | `OCI_CollectionCopy` |
+
+`OCI_LobAssign()`, `OCI_FileAssign()` and `OCI_ReferenceAssign()` keep their
+names — they were already locator/reference assignments, never content copies.
 
 ### Column
 

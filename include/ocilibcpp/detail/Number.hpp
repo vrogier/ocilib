@@ -58,7 +58,7 @@ namespace ocilib
                 Allocate(other.GetEnvironment(), other.GetParent());
             }
 
-            core::Check(OCI_NumberAssign(*this, other));
+            core::Check(OCI_NumberCopy(*this, other));
         }
 
         return *this;
@@ -134,7 +134,7 @@ namespace ocilib
             GetParent()
         );
 
-        core::Check(OCI_NumberAssign(result, *this));
+        core::Check(OCI_NumberCopy(result, *this));
 
         return result;
     }

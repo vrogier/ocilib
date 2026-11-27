@@ -183,7 +183,7 @@ namespace TestCApi
         OCI_Int32 value_in = 13, value_out = 0;
 
         ASSERT_TRUE(OCI_NumberSetValue(number1, OCI_NUM_INT32, &value_in));
-        ASSERT_TRUE(OCI_NumberAssign(number2, number1));
+        ASSERT_TRUE(OCI_NumberCopy(number2, number1));
         ASSERT_TRUE(OCI_NumberGetValue(number2, OCI_NUM_INT32, &value_out));
         ASSERT_EQ(value_in, value_out);
 
@@ -770,7 +770,7 @@ namespace TestCApi
 
         int32_t v = 0;
         ASSERT_FALSE(OCI_NumberFree(nullptr));
-        ASSERT_FALSE(OCI_NumberAssign(nullptr, nullptr));
+        ASSERT_FALSE(OCI_NumberCopy(nullptr, nullptr));
         ASSERT_FALSE(OCI_NumberToText(nullptr, nullptr, 0, nullptr));
         ASSERT_FALSE(OCI_NumberFromText(nullptr, nullptr, nullptr));
         ASSERT_EQ(nullptr, OCI_NumberGetContent(nullptr));
@@ -793,7 +793,7 @@ namespace TestCApi
             { "NumberAdd", [] { return !OCI_NumberAdd(nullptr, 1, NullArgBuffer()); } },
             { "NumberArrayCreate", [] { return nullptr == OCI_NumberArrayCreate(nullptr, 1); } },
             { "NumberArrayFree", [] { return !OCI_NumberArrayFree(nullptr); } },
-            { "NumberAssign", [] { return !OCI_NumberAssign(nullptr, nullptr); } },
+            { "NumberAssign", [] { return !OCI_NumberCopy(nullptr, nullptr); } },
             { "NumberCompare", [] { return -1 == OCI_NumberCompare(nullptr, nullptr); } },
             { "NumberCreate", [] { return nullptr == OCI_NumberCreate(nullptr); } },
             { "NumberDivide", [] { return !OCI_NumberDivide(nullptr, 1, NullArgBuffer()); } },

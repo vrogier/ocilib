@@ -263,7 +263,7 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
         dest = OcilibJsonInitialize(sdb->con, dest, (OCIJson*)doc->content);
         CHECK_NULL(dest);
 
-        CHECK(OcilibJsonClone(src, dest));
+        CHECK(OcilibJsonCopy(dest, src));
     }
 
     SET_RETVAL(doc);

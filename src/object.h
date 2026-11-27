@@ -62,7 +62,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibObjectFreeArray
     OCI_Object **objs
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibObjectAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibObjectCopy
 (
     OCI_Object *obj,
     OCI_Object *obj_src

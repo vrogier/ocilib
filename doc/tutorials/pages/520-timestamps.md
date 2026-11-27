@@ -98,7 +98,7 @@ ts.GetType();                                     /* which subtype             *
 :::sample
 ```c
 OCI_TimestampConvert(ts2, ts);            /* change subtype (TZ → no-TZ etc.) */
-OCI_TimestampAssign(ts2, ts);             /* copy                             */
+OCI_TimestampCopy(ts2, ts);             /* copy                             */
 OCI_TimestampCompare(ts, ts2);            /* -1/0/1                           */
 
 OCI_TimestampIntervalAdd(ts, itv);        /* ts += OCI_Interval               */

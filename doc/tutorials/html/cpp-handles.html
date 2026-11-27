@@ -176,9 +176,10 @@ reads as false in <code>if (wrapper)</code> and can be re-<code>Open</code>ed/re
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
 <li><strong>"Copies are deep"</strong> — they aren't: <code>ocilib::Connection b = a</code> shares the
-  session; <code>b</code>'s use affects <code>a</code> (same transactions, same state). Even for
-  types that have <code>Clone()</code>, only some clones duplicate content — LOB, BFILE,
-  and REF clones duplicate locators/references instead.</li>
+  session; <code>b</code>'s use affects <code>a</code> (same transactions, same state). Use <code>Clone()</code>
+  on value/content types for an independent copy — LOB, BFILE, and REF types
+  have no <code>Clone()</code> at all; their <code>Assign()</code> method duplicates only the
+  locator/reference, never the target.</li>
 <li><strong>Wrapping a C-made environment's handles</strong> — the store only exists under
   <code>ocilib::Environment</code>; mixed C/C++ ownership is unsupported.</li>
 <li><strong>Keeping children after freeing the parent</strong> — the cascade frees them for

@@ -146,7 +146,7 @@ Object,Array}` — build detached nodes then attach them to the tree.
 | `OCI_JsonNodeGetParent` | `GetParent()` | walk up |
 | `OCI_JsonNodeGetByPath` | `GetByPath` / `node["key"]`/`node[i]` | `employee.skills[0]`-style lookup |
 | `OCI_JsonNodeGetJson` | `GetJson()` | owning document |
-| `OCI_JsonNodeAssign` | `Assign` | deep copy node → node |
+| `OCI_JsonNodeCopy` | `CopyFrom` | deep copy node → node |
 | `OCI_JsonNodeEquals` | `Equals` | deep compare |
 | `OCI_JsonNodeClear` | `Clear()` | empty object/array in place |
 
@@ -207,6 +207,6 @@ DOM work always starts from a document, then navigates down:
 ## Recap
 
 - `GetRoot` → typed node tree; scalar get/set, object field ops, array item ops,
-  `GetByPath`, `Assign`/`Equals`.
+  `GetByPath`, `CopyFrom`/`Equals`.
 
 **Next:** Checkpoint 4 — JSON profiles + LOB photos on the employee schema.

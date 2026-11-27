@@ -79,7 +79,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibNumberFreeArray
     OCI_Number** numbmers
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibNumberAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibNumberCopy
 (
     OCI_Number* number,
     OCI_Number* number_src

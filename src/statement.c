@@ -1066,12 +1066,12 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
                 }
                 case OCI_ARG_NUMBER:
                 {
-                    SET_ARG_HANDLE(OCI_Number, OcilibResultsetGetNumber, OcilibNumberAssign);
+                    SET_ARG_HANDLE(OCI_Number, OcilibResultsetGetNumber, OcilibNumberCopy);
                     break;
                 }
                 case OCI_ARG_DATETIME:
                 {
-                    SET_ARG_HANDLE(OCI_Date, OcilibResultsetGetDate, OcilibDateAssign);
+                    SET_ARG_HANDLE(OCI_Date, OcilibResultsetGetDate, OcilibDateCopy);
                     break;
                 }
                 case OCI_ARG_RAW:
@@ -1091,22 +1091,22 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
                 }
                 case OCI_ARG_TIMESTAMP:
                 {
-                    SET_ARG_HANDLE(OCI_Timestamp, OcilibResultsetGetTimestamp, OcilibTimestampAssign);
+                    SET_ARG_HANDLE(OCI_Timestamp, OcilibResultsetGetTimestamp, OcilibTimestampCopy);
                     break;
                 }
                 case OCI_ARG_INTERVAL:
                 {
-                    SET_ARG_HANDLE(OCI_Interval, OcilibResultsetGetInterval, OcilibIntervalAssign);
+                    SET_ARG_HANDLE(OCI_Interval, OcilibResultsetGetInterval, OcilibIntervalCopy);
                     break;
                 }
                 case OCI_ARG_OBJECT:
                 {
-                    SET_ARG_HANDLE(OCI_Object, OcilibResultsetGetObject, OcilibObjectAssign);
+                    SET_ARG_HANDLE(OCI_Object, OcilibResultsetGetObject, OcilibObjectCopy);
                     break;
                 }
                 case OCI_ARG_COLLECTION:
                 {
-                    SET_ARG_HANDLE(OCI_Collection, OcilibResultsetGetColl, OcilibCollectionAssign);
+                    SET_ARG_HANDLE(OCI_Collection, OcilibResultsetGetColl, OcilibCollectionCopy);
                     break;
                 }
                 case OCI_ARG_REF:
@@ -1121,7 +1121,7 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
                 }
                 case OCI_ARG_JSON:
                 {
-                    SET_ARG_HANDLE(OCI_Json, OcilibResultsetGetJson, OcilibJsonAssign);
+                    SET_ARG_HANDLE(OCI_Json, OcilibResultsetGetJson, OcilibJsonCopy);
                     break;
                 }
                 default:

@@ -58,7 +58,7 @@ namespace TestCApi
         const auto itv2 = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
 
         ASSERT_TRUE(OCI_IntervalSetDaySecond(itv1, 1, 1, 1, 1, 1));
-        ASSERT_TRUE(OCI_IntervalAssign(itv2, itv1));
+        ASSERT_TRUE(OCI_IntervalCopy(itv2, itv1));
         ASSERT_EQ(0, OCI_IntervalCompare(itv1, itv2));
 
         ASSERT_TRUE(OCI_IntervalFree(itv1));
@@ -76,7 +76,7 @@ namespace TestCApi
         const auto itv2 = OCI_IntervalCreate(env, OCI_INTERVAL_YM);
 
         ASSERT_TRUE(OCI_IntervalSetYearMonth(itv1, 1, 1));
-        ASSERT_TRUE(OCI_IntervalAssign(itv2, itv1));
+        ASSERT_TRUE(OCI_IntervalCopy(itv2, itv1));
         ASSERT_EQ(0, OCI_IntervalCompare(itv1, itv2));
 
         ASSERT_TRUE(OCI_IntervalFree(itv1));
@@ -492,7 +492,7 @@ namespace TestCApi
             { "IntervalAdd", [] { return !OCI_IntervalAdd(nullptr, nullptr); } },
             { "IntervalArrayCreate", [] { return nullptr == OCI_IntervalArrayCreate(nullptr, 1, 1); } },
             { "IntervalArrayFree", [] { return !OCI_IntervalArrayFree(nullptr); } },
-            { "IntervalAssign", [] { return !OCI_IntervalAssign(nullptr, nullptr); } },
+            { "IntervalAssign", [] { return !OCI_IntervalCopy(nullptr, nullptr); } },
             { "IntervalCheck", [] { return -1 == OCI_IntervalCheck(nullptr); } },
             { "IntervalCompare", [] { return 0 == OCI_IntervalCompare(nullptr, nullptr); } },
             { "IntervalCreate", [] { return nullptr == OCI_IntervalCreate(nullptr, 1); } },

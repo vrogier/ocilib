@@ -27,7 +27,8 @@ namespace TestCppApi
         Raw read = lob.Read(static_cast<OCI_UInt32>(content.size()));
         ASSERT_EQ(content, read);
 
-        Blob lob2 = lob.Clone();
+        Blob lob2(conn);
+        lob2.Assign(lob);
         ASSERT_TRUE(lob == lob2);
         ASSERT_FALSE(lob != lob2);
 
@@ -71,7 +72,8 @@ namespace TestCppApi
         auto read = lob.Read(static_cast<OCI_UInt32>(content.size()));
         ASSERT_EQ(content, read);
 
-        Clob lob2 = lob.Clone();
+        Clob lob2(conn);
+        lob2.Assign(lob);
         ASSERT_TRUE(lob == lob2);
 
         lob2 += lob;

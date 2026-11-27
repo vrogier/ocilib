@@ -147,7 +147,7 @@ namespace TestCApi
             {
                 tab_int[i] = i + 1;
                 osprintf(tab_str + (i * (STRING_SIZE + 1)), OCI_TEXT("Name %d"), i + 1);
-                ASSERT_TRUE(OCI_DateAssign(tab_date[i], sysdate));
+                ASSERT_TRUE(OCI_DateCopy(tab_date[i], sysdate));
             }
         }
     };

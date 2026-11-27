@@ -124,7 +124,7 @@ namespace ocilib
 
         result.AcquireAllocated(core::Check(OCI_JsonCreate(core::Check(OCI_JsonGetConnection(*this)))), GetParent());
 
-        core::Check(OCI_JsonClone(*this, result));
+        core::Check(OCI_JsonCopy(result, *this));
 
         return result;
     }

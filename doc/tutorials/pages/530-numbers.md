@@ -68,7 +68,7 @@ It's an environment-created datatype handle like `Date`, carrying one exact deci
 | `OCI_NumberCreate` | `Number` ctor (`env`) | lifecycle |
 | `OCI_NumberFree` | — (RAII) | release |
 | `OCI_NumberArrayCreate` / `OCI_NumberArrayFree` | — | bulk arrays |
-| `OCI_NumberAssign` | `operator=` | copy |
+| `OCI_NumberCopy` | `operator=` | copy |
 | `OCI_NumberCompare` | `Compare` | exact compare |
 | `OCI_NumberFromText` | `FromText` | parse with format model |
 | `OCI_NumberToText` | `ToText` | render with format model |
@@ -111,7 +111,7 @@ String s = n.ToText("999999999.999999999");
 :::sample
 ```c
 OCI_Number *r = OCI_NumberCreate(env);
-OCI_NumberAssign(r, n1);
+OCI_NumberCopy(r, n1);
 OCI_NumberAdd     (r, OCI_NUM_NUMBER, n2);          /* r += n2 — exact, no float error */
 OCI_NumberMultiply(r, OCI_NUM_NUMBER, n3);
 OCI_NumberDivide  (r, OCI_NUM_NUMBER, n4);
@@ -148,7 +148,7 @@ OCI_Number *total = OCI_NumberCreate(env);
 
 OCI_NumberFromText(qty,   OCI_TEXT("3"),        OCI_TEXT("9"));
 OCI_NumberFromText(price, OCI_TEXT("19.99"),    OCI_TEXT("99D99"));
-OCI_NumberAssign  (total, qty);
+OCI_NumberCopy  (total, qty);
 OCI_NumberMultiply(total, OCI_NUM_NUMBER, price);   /* 59.97 exact */
 
 OCI_Char buf[64];

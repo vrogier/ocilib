@@ -218,15 +218,15 @@ namespace ocilib
         return (core::Check(OCI_JsonNodeEquals(*this, other)) == TRUE);
     }
 
-    inline void JsonNode::Assign(const JsonNode& src)
+    inline void JsonNode::CopyFrom(const JsonNode& src)
     {
-        core::Check(OCI_JsonNodeAssign(*this, src));
+        core::Check(OCI_JsonNodeCopy(*this, src));
     }
 
     inline JsonNode JsonNode::Clone() const
     {
         auto result = JsonNode(GetJson().CreateNull(), GetJson().GetHandle());
-        result.Assign(*this);
+        result.CopyFrom(*this);
         return result;
     }
 

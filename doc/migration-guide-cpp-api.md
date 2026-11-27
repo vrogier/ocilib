@@ -44,6 +44,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 13 | `OTEXT(x)` → `OCI_TEXT(x)`; underlying `otext` type → `OCI_Char` | Trivial (mechanical; old names still work via `compat.h`) |
 | 14 | C callback typedefs renamed (`POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`) | Trivial (mechanical; old names still work via `compat.h`) |
 | 15 | `Timestamp::Substract()` returns the `Interval` by value (interval type passed as argument) instead of filling a pre-allocated out-param | Trivial |
+| 16 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()`; `JsonNode::Assign()` renamed `CopyFrom()` | Low (compile-time) |
 
 **Overall estimate:** a typical app migrates in **under an hour**; the work is
 mechanical and compiler-driven. The real risk is **Step 4 (0-based indexes)** —
@@ -589,7 +590,52 @@ Pick `Interval::DaySecond` to keep full precision (days, hours, minutes, seconds
 
 ---
 
-## 13. Non-breaking details
+## 13. Step 12 — Copy semantics: shallow `Clone()` methods removed
+
+In v4, `Lob::Clone()`, `File::Clone()` and `Reference::Clone()` suggested a deep
+copy but duplicated only the locator/reference — both instances kept addressing
+the **same** LOB content, file, or target object. In v5 these methods are
+**removed** and replaced by an explicit `Assign()` method whose name says what
+it does:
+
+### v4
+
+```cpp
+Blob copy = lob.Clone();      // looks deep — actually shares the LOB content
+File copy = file.Clone();     // same file locator
+Reference copy = ref.Clone(); // same target object
+```
+
+### v5
+
+```cpp
+Blob copy(con);               // construct a destination first
+copy.Assign(lob);             // locator assignment — same LOB content
+
+File copy2;                   // or default-construct:
+copy2.Assign(file);           // Assign allocates the locator for null wrappers
+```
+
+### Exact rules
+
+| v4 | v5 |
+|----|----|
+| `Lob<T,U>::Clone()` | removed — construct + `Lob::Assign(const Lob&)` |
+| `File::Clone()` | removed — construct + `File::Assign(const File&)` |
+| `Reference::Clone()` | removed — construct + `Reference::Assign(const Reference&)` |
+| `JsonNode::Assign(src)` | renamed `JsonNode::CopyFrom(src)` (it deep-copies content — not a reference assignment) |
+
+`Assign()` allocates the destination handle first when called on a
+default-constructed (null) wrapper, using the source connection/type
+information — so `Blob b; b.Assign(src);` works.
+
+Value/content types are unaffected: `Date`, `Timestamp`, `Interval`, `Number`,
+`Object`, `Collection<T>`, `Json` and `JsonNode` keep their `Clone()` methods,
+which genuinely return independent copies.
+
+---
+
+## 14. Non-breaking details
 
 - **`ocilib::Exception`** still derives from `std::exception` and is thrown on C API
   failures — `try`/`catch` structure is unchanged, but the error accessors were
@@ -668,7 +714,7 @@ Pick `Interval::DaySecond` to keep full precision (days, hours, minutes, seconds
 
 ---
 
-## 14. Migration checklist (agent-friendly order)
+## 15. Migration checklist (agent-friendly order)
 
 ```
 1.  [ ] Create `ocilib::Environment env(flags)` at program start; store it
@@ -704,7 +750,7 @@ Pick `Interval::DaySecond` to keep full precision (days, hours, minutes, seconds
 
 ---
 
-## 15. Worked example — before / after
+## 16. Worked example — before / after
 
 ```cpp
 /* --------------------------- v4 --------------------------- */

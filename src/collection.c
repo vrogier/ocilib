@@ -216,10 +216,10 @@ OCI_Boolean OcilibCollectionArrayFree
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibCollectionAssign
+ * OcilibCollectionCopy
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibCollectionAssign
+OCI_Boolean OcilibCollectionCopy
 (
     OCI_Collection *coll,
     OCI_Collection *coll_src

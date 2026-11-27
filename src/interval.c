@@ -267,10 +267,10 @@ OCI_IntervalType OcilibIntervalGetType
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibIntervalAssign
+ * OcilibIntervalCopy
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibIntervalAssign
+OCI_Boolean OcilibIntervalCopy
 (
     OCI_Interval *itv,
     OCI_Interval *itv_src

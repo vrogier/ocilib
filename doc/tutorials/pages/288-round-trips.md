@@ -131,7 +131,7 @@ creation and tree manipulation don't touch the server:
 |------|-------------|------|
 | `OCI_JsonLoadText`, `OCI_JsonLoadBinary` | 0 | parsing is local |
 | `OCI_JsonNodeCreate*`, `OCI_JsonNodeGet*`/`Set*`, `OCI_JsonSetRoot` | 0 | pure DOM work |
-| `OCI_JsonToText`, `OCI_JsonToBinary`, `OCI_JsonClone` | 0 or 1 | usually local — a trip can occur when the document is bound to server state |
+| `OCI_JsonToText`, `OCI_JsonToBinary`, `OCI_JsonCopy` | 0 or 1 | usually local — a trip can occur when the document is bound to server state |
 
 ## Queues and notifications
 

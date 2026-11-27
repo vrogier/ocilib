@@ -91,7 +91,7 @@ typedef OCI_UInt64  big_uint;
 #define OCI_CollAppend                   OCI_CollectionAppend
 #define OCI_CollArrayCreate              OCI_CollectionArrayCreate
 #define OCI_CollArrayFree                OCI_CollectionArrayFree
-#define OCI_CollAssign                   OCI_CollectionAssign
+#define OCI_CollAssign                   OCI_CollectionCopy
 #define OCI_CollClear                    OCI_CollectionClear
 #define OCI_CollCreate                   OCI_CollectionCreate
 #define OCI_CollDeleteElem               OCI_CollectionDeleteElementByIndex
@@ -594,6 +594,16 @@ typedef OCI_UInt64  big_uint;
 /* Subscription */
 
 #define OCI_SubscriptionRegister         OCI_SubscriptionCreate
+
+/* renamed copy functions - value/content copies use Copy,            */
+/* Assign is now reserved for locator/reference assignment semantics   */
+
+#define OCI_DateAssign                   OCI_DateCopy
+#define OCI_TimestampAssign              OCI_TimestampCopy
+#define OCI_IntervalAssign               OCI_IntervalCopy
+#define OCI_NumberAssign                 OCI_NumberCopy
+#define OCI_ObjectAssign                 OCI_ObjectCopy
+#define OCI_CollectionAssign             OCI_CollectionCopy
 
 #endif /* OCI_NO_COMPAT */
 

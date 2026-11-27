@@ -63,20 +63,21 @@ namespace ocilib
         return Object(core::Check(OCI_ReferenceGetObject(*this)), GetHandle());
     }
 
-    inline Reference Reference::Clone() const
+    inline void Reference::Assign(const Reference& src)
     {
-        Reference  result;
-        auto typeInfo = GetTypeInfo();
-        auto connection = typeInfo.GetConnection();
-        result.AcquireAllocated
-        (
-            core::Check(OCI_ReferenceCreate(typeInfo)),
-            connection.GetHandle()
-        );
+        if (IsNull())
+        {
+            auto typeInfo  = src.GetTypeInfo();
+            auto connection = typeInfo.GetConnection();
 
-        core::Check(OCI_ReferenceAssign(result, *this));
+            AcquireAllocated
+            (
+                core::Check(OCI_ReferenceCreate(typeInfo)),
+                connection.GetHandle()
+            );
+        }
 
-        return result;
+        core::Check(OCI_ReferenceAssign(*this, src));
     }
 
     inline bool Reference::IsReferenceNull() const

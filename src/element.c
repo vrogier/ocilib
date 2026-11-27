@@ -918,7 +918,7 @@ OCI_Boolean OcilibElementSetNumber
         OCI_CDT_NUMERIC,
         OCI_Number*,
         OcilibNumberInitialize(elem->typinf->con->env, (OCI_Number *) elem->obj, (OCINumber *) elem->handle),
-        OcilibNumberAssign((OCI_Number *) elem->obj, value)
+        OcilibNumberCopy((OCI_Number *) elem->obj, value)
     );
 }
 
@@ -1125,7 +1125,7 @@ OCI_Boolean OcilibElementSetDate
         OcilibDateInitialize(elem->typinf->con ? elem->typinf->con->env : NULL,
                              (OCI_Date *) elem->obj,
                              (OCIDate *) elem->handle, TRUE, FALSE),
-        OcilibDateAssign((OCI_Date *) elem->obj, value)
+        OcilibDateCopy((OCI_Date *) elem->obj, value)
     );
 }
 
@@ -1148,7 +1148,7 @@ OCI_Boolean OcilibElementSetTimestamp
         OcilibTimestampInitialize(elem->typinf->con->env, elem->typinf->con, (OCI_Timestamp *) elem->obj,
                                   (OCIDateTime *) elem->handle,
                                   elem->typinf->cols[0].subtype),
-        OcilibTimestampAssign((OCI_Timestamp *) elem->obj, value)
+        OcilibTimestampCopy((OCI_Timestamp *) elem->obj, value)
     );
 
 #else
@@ -1186,7 +1186,7 @@ OCI_Boolean OcilibElementSetInterval
         OcilibIntervalInitialize(elem->typinf->con->env, elem->typinf->con, (OCI_Interval *) elem->obj,
                                  (OCIInterval *) elem->handle,
                                  elem->typinf->cols[0].subtype),
-        OcilibIntervalAssign((OCI_Interval *) elem->obj, value)
+        OcilibIntervalCopy((OCI_Interval *) elem->obj, value)
     );
 
 #else
@@ -1220,7 +1220,7 @@ OCI_Boolean OcilibElementSetCollection
         OCI_Collection*,
         OcilibCollectionInitialize(elem->typinf->con, (OCI_Collection *) elem->obj, (OCIColl *) elem->handle,
                                    elem->typinf->cols[0].typinf),
-        OcilibCollectionAssign((OCI_Collection *) elem->obj, value)
+        OcilibCollectionCopy((OCI_Collection *) elem->obj, value)
     );
 }
 
@@ -1240,7 +1240,7 @@ OCI_Boolean OcilibElementSetObject
         OCI_Object*,
         OcilibObjectInitialize(elem->typinf->con, (OCI_Object *) elem->obj, elem->handle,
                                elem->typinf->cols[0].typinf, NULL, -1, TRUE),
-        OcilibObjectAssign((OCI_Object *) elem->obj, value)
+        OcilibObjectCopy((OCI_Object *) elem->obj, value)
     );
 }
 

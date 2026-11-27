@@ -60,7 +60,7 @@ OCI_SYM_LOCAL OCI_TimestampType OcilibTimestampGetType
     OCI_Timestamp *tmsp
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibTimestampAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibTimestampCopy
 (
     OCI_Timestamp *tmsp,
     OCI_Timestamp *tmsp_src

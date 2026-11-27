@@ -40,7 +40,7 @@ type (the C calls shown; C++ templated `Get<T>`/`Set<T>` cover them all, see bel
 
 Plus utilities: `OCI_ObjectGetStruct` (whole object → C struct, following the
 [struct mapping rules](struct-mapping.html)), `OCI_ObjectGetSelfReference` (a REF pointing at the object),
-`OCI_ObjectToText` (debug dump), `OCI_ObjectAssign`, `OCI_ObjectGetType`/`GetTypeInfo`.
+`OCI_ObjectToText` (debug dump), `OCI_ObjectCopy`, `OCI_ObjectGetType`/`GetTypeInfo`.
 
 ## Nested structures
 

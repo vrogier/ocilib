@@ -62,5 +62,6 @@ namespace TestCppApi
         const auto dest = src.Clone();
         ASSERT_FALSE(dest.IsNull());
         ASSERT_EQ(src.ToString(), dest.ToString());
+        ASSERT_NE(String::npos, dest.ToString().find(OCI_TEXT("clone")));
     }
 }

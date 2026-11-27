@@ -59,7 +59,7 @@ namespace ocilib
             connection.GetHandle()
         );
 
-        core::Check(OCI_CollectionAssign(result, *this));
+        core::Check(OCI_CollectionCopy(result, *this));
 
         return result;
     }

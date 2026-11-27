@@ -2610,7 +2610,7 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Clone the current instance into a new one with an independent copy of its numeric value
         *
         */
         Number Clone() const;
@@ -3039,7 +3039,7 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Clone the current instance into a new one with an independent copy of its date value
         *
         */
         Date Clone() const;
@@ -3505,7 +3505,7 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Clone the current instance into a new one with an independent copy of its interval value
         *
         */
         Interval Clone() const;
@@ -3979,7 +3979,7 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Clone the current instance into a new one with an independent copy of its timestamp value
         *
         */
         Timestamp Clone() const;
@@ -4381,10 +4381,19 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Assign a locator to this instance: it then refers to the same LOB content
+        * as the source, without copying any LOB data
+        *
+        * @param src - Source Lob instance
+        *
+        * @note
+        * This is a locator assignment, not a content copy. Both locators refer
+        * to the same LOB value afterwards. Use Copy() to copy LOB content.
+        * If this instance is null, its locator is allocated first using the
+        * source connection.
         *
         */
-        Lob Clone() const;
+        void Assign(const Lob& src);
 
         /**
         * @brief
@@ -4612,10 +4621,18 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Assign a file locator to this instance: it then names the same directory
+        * object and file as the source, without copying any file content
+        *
+        * @param src - Source File instance
+        *
+        * @note
+        * This is a locator assignment, not a content copy. Both locators refer
+        * to the same file afterwards. If this instance is null, its locator is
+        * allocated first using the source connection.
         *
         */
-        File Clone() const;
+        void Assign(const File& src);
 
         /**
         * @brief
@@ -4990,7 +5007,7 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Clone the current instance into a new one by copying its object content
         *
         */
         Object Clone() const;
@@ -5077,10 +5094,18 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Assign a reference to this instance: it then identifies the same target
+        * object as the source, without copying the referenced object
+        *
+        * @param src - Source Reference instance
+        *
+        * @note
+        * This copies the REF value only; both REFs identify the same target
+        * object afterwards. If this instance is null, its handle is allocated
+        * first using the source type information.
         *
         */
-        Reference Clone() const;
+        void Assign(const Reference& src);
 
         /**
         * @brief
@@ -5583,7 +5608,7 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current Json object into a new one performing a deep copy
+        * Clone the current Json object into a new one by deep-copying its document content
         *
         * @return A copy of the current Json object, bound to the same connection
         *
@@ -6167,17 +6192,15 @@ namespace ocilib
 
         /**
         * @brief
-        * Deep-copy this node within the same document
+        * Copy another node's content into this node (deep copy)
         *
-        * @return A JsonNode holding the deep copy; owned by the same Json
-        */
-        /**
-        * @brief
-        * Assign another node's content to this node (deep copy)
+        * The source node is deep-copied into this node's document and this node
+        * is repointed at the copy, preserving its position in the tree
+        * (object field, array slot or document root).
         *
         * @param src - Node to copy content from (may belong to another Json)
         */
-        void Assign(const JsonNode& src);
+        void CopyFrom(const JsonNode& src);
 
         /**
         * @brief
@@ -6697,7 +6720,7 @@ namespace ocilib
 
         /**
         * @brief
-        * Clone the current instance to a new one performing deep copy
+        * Clone the current instance into a new one by copying its collection content
         *
         */
         Collection Clone() const;

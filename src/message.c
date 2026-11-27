@@ -262,7 +262,7 @@ OCI_Boolean OcilibMessageSetObject
     {
         /* assign the given object to the message internal object */
 
-        CHECK(OcilibObjectAssign((OCI_Object *) msg->obj, obj));
+        CHECK(OcilibObjectCopy((OCI_Object *) msg->obj, obj));
 
         msg->ind = OCI_IND_NOTNULL;
     }

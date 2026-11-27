@@ -64,7 +64,7 @@ namespace ocilib
                 Allocate(other.GetEnvironment(), other.GetType(), other.GetParent());
             }
 
-            core::Check(OCI_TimestampAssign(*this, other));
+            core::Check(OCI_TimestampCopy(*this, other));
         }
 
         return *this;
@@ -88,7 +88,7 @@ namespace ocilib
             GetParent()
         );
 
-        core::Check(OCI_TimestampAssign(result, *this));
+        core::Check(OCI_TimestampCopy(result, *this));
 
         return result;
     }

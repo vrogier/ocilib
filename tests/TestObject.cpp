@@ -372,7 +372,7 @@ namespace TestCApi
         const auto assigned = OCI_ObjectCreate(fullType);
         ASSERT_NE(nullptr, assigned);
 
-        ASSERT_TRUE(OCI_ObjectAssign(assigned, obj));
+        ASSERT_TRUE(OCI_ObjectCopy(assigned, obj));
 
         EXPECT_EQ(99, OCI_ObjectGetInt32(assigned, OCI_TEXT("I")));
 
@@ -1112,7 +1112,7 @@ namespace TestCApi
         {
             { "ObjectArrayCreate", [] { return nullptr == OCI_ObjectArrayCreate(nullptr, 1); } },
             { "ObjectArrayFree", [] { return !OCI_ObjectArrayFree(nullptr); } },
-            { "ObjectAssign", [] { return !OCI_ObjectAssign(nullptr, nullptr); } },
+            { "ObjectAssign", [] { return !OCI_ObjectCopy(nullptr, nullptr); } },
             { "ObjectCreate", [] { return nullptr == OCI_ObjectCreate(nullptr); } },
             { "ObjectFree", [] { return !OCI_ObjectFree(nullptr); } },
             { "ObjectGetBigInt", [] { return 0 == OCI_ObjectGetInt64(nullptr, OCI_TEXT("x")); } },

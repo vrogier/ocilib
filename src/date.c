@@ -267,10 +267,10 @@ OCI_Boolean OcilibDateAddMonths
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibDateAssign
+ * OcilibDateCopy
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibDateAssign
+OCI_Boolean OcilibDateCopy
 (
     OCI_Date *date,
     OCI_Date *date_src

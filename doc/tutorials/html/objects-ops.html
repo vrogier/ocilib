@@ -42,10 +42,10 @@
 <li>work with type hierarchies (<code>under</code>, <code>not final</code>)</li>
 <li>use <code>GetSelfRef</code> and <code>ObjectToText</code> for identity and debugging</li>
 </ul>
-<h2 id="assign-compare">Assign &amp; compare</h2>
-<p>Assign copies object content deeply — nested objects and collections included — subject to the LOB and REF caveats in <a href="copy-clone.html">copying and cloning</a>:</p>
+<h2 id="copy-compare">Copy &amp; compare</h2>
+<p>Copying replicates object content deeply — nested objects and collections included — subject to the LOB and REF caveats in <a href="copy-clone.html">copying and cloning</a>:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Object</span><span class="w"> </span><span class="o">*</span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ObjectCreate</span><span class="p">(</span><span class="n">OCI_ObjectGetTypeInfo</span><span class="p">(</span><span class="n">obj</span><span class="p">));</span>
-<span class="n">OCI_ObjectAssign</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="n">obj</span><span class="p">);</span><span class="w">          </span><span class="cm">/* copy object content              */</span>
+<span class="n">OCI_ObjectCopy</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="n">obj</span><span class="p">);</span><span class="w">          </span><span class="cm">/* copy object content              */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Object</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">obj</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">             </span><span class="cm">/* explicit copy of object content  */</span>
 </pre></div>
@@ -115,7 +115,7 @@ value.</p>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Assuming shallow assign</strong> — object assignment copies structured content; see the LOB/REF caveats in <a href="copy-clone.html">copying and cloning</a>.</li>
+<li><strong>Assuming shallow copy</strong> — object copying replicates structured content; see the LOB/REF caveats in <a href="copy-clone.html">copying and cloning</a>.</li>
 <li><strong><code>GetSelfRef</code> on un-fetched objects</strong> — a created-not-yet-inserted object has no
   persistent REF.</li>
 <li><strong>Subtype attr not found</strong> — inherited attrs are fetched through the <em>declared</em>

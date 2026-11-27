@@ -38,11 +38,11 @@ always worth checking before assuming a copy stays server-side.
 |------------|------------|---------|
 | `OCI_LobAppend` | `Append` | append data at the end |
 | `OCI_LobAppendLob` | `AppendLob` | append one LOB to another server-side |
-| `OCI_LobCopy` | `Copy` | clone content |
+| `OCI_LobCopy` | `Copy` | copy content |
 | `OCI_LobCopyFromFile` | — (C only) | copy content from a `File` |
 | `OCI_LobErase` | `Erase` | punch a hole |
 | `OCI_LobTruncate` | `Truncate` | shrink |
-| `OCI_LobAssign` | `Clone()` | duplicate locator (same content) |
+| `OCI_LobAssign` | `Assign` | duplicate locator (same content) |
 | `OCI_LobIsEqual` | `Equals` | compare locators |
 | `OCI_LobOpen` | `Open` | explicit open mode for read/write cycles |
 | `OCI_LobClose` | `Close` | close |

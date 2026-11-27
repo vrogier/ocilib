@@ -42,7 +42,7 @@ namespace TestCApi
         const auto date2 = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSysDate(date1));
-        ASSERT_TRUE(OCI_DateAssign(date2, date1));
+        ASSERT_TRUE(OCI_DateCopy(date2, date1));
         ASSERT_EQ(0, OCI_DateCompare(date1, date2));
 
         ASSERT_TRUE(OCI_DateFree(date1));
@@ -60,7 +60,7 @@ namespace TestCApi
         const auto date2 = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSysDate(date1));
-        ASSERT_TRUE(OCI_DateAssign(date2, date1));
+        ASSERT_TRUE(OCI_DateCopy(date2, date1));
         ASSERT_TRUE(OCI_DateAddDays(date2, 3));
         ASSERT_TRUE(OCI_DateAddDays(date2, -3));
         ASSERT_EQ(0, OCI_DateCompare(date1, date2));
@@ -80,7 +80,7 @@ namespace TestCApi
         const auto date2 = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSysDate(date1));
-        ASSERT_TRUE(OCI_DateAssign(date2, date1));
+        ASSERT_TRUE(OCI_DateCopy(date2, date1));
         ASSERT_TRUE(OCI_DateAddMonths(date2, 5));
         ASSERT_TRUE(OCI_DateAddMonths(date2, -5));
         ASSERT_EQ(0, OCI_DateCompare(date1, date2));
@@ -100,7 +100,7 @@ namespace TestCApi
         const auto date2 = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSysDate(date1));
-        ASSERT_TRUE(OCI_DateAssign(date2, date1));
+        ASSERT_TRUE(OCI_DateCopy(date2, date1));
         ASSERT_TRUE(OCI_DateAddDays(date2, 3));
         ASSERT_EQ(-1, OCI_DateCompare(date1, date2));
 
@@ -119,7 +119,7 @@ namespace TestCApi
         const auto date2 = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSysDate(date1));
-        ASSERT_TRUE(OCI_DateAssign(date2, date1));
+        ASSERT_TRUE(OCI_DateCopy(date2, date1));
         ASSERT_TRUE(OCI_DateAddDays(date2, -3));
         ASSERT_EQ(1, OCI_DateCompare(date1, date2));
 
@@ -138,7 +138,7 @@ namespace TestCApi
         const auto date2 = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSysDate(date1));
-        ASSERT_TRUE(OCI_DateAssign(date2, date1));
+        ASSERT_TRUE(OCI_DateCopy(date2, date1));
         ASSERT_EQ(0, OCI_DateCompare(date1, date2));
 
         ASSERT_TRUE(OCI_DateFree(date1));
@@ -156,7 +156,7 @@ namespace TestCApi
         const auto date2 = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSysDate(date1));
-        ASSERT_TRUE(OCI_DateAssign(date2, date1));
+        ASSERT_TRUE(OCI_DateCopy(date2, date1));
         ASSERT_TRUE(OCI_DateAddDays(date2, 14));
         ASSERT_EQ(14, OCI_DateDaysBetween(date2, date1));
 
@@ -505,7 +505,7 @@ namespace TestCApi
             { "DateAddMonths", [] { return !OCI_DateAddMonths(nullptr, 1); } },
             { "DateArrayCreate", [] { return nullptr == OCI_DateArrayCreate(nullptr, 1); } },
             { "DateArrayFree", [] { return !OCI_DateArrayFree(nullptr); } },
-            { "DateAssign", [] { return !OCI_DateAssign(nullptr, nullptr); } },
+            { "DateAssign", [] { return !OCI_DateCopy(nullptr, nullptr); } },
             { "DateCheck", [] { return -1 == OCI_DateCheck(nullptr); } },
             { "DateCompare", [] { return 0 == OCI_DateCompare(nullptr, nullptr); } },
             { "DateCreate", [] { return nullptr == OCI_DateCreate(nullptr); } },

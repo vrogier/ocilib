@@ -68,21 +68,20 @@ namespace ocilib
         return (core::Check(OCI_FileSeek(*this, offset, seekMode)) == TRUE);
     }
 
-    inline File File::Clone() const
+    inline void File::Assign(const File& src)
     {
-        auto connection = GetConnection();
+        if (IsNull())
+        {
+            auto connection = src.GetConnection();
 
-        File result;
+            AcquireAllocated
+            (
+                core::Check(OCI_FileCreate(connection, OCI_BFILE)),
+                connection.GetHandle()
+            );
+        }
 
-        result.AcquireAllocated
-        (
-            core::Check(OCI_FileCreate(connection, OCI_BFILE)),
-            connection.GetHandle()
-        );
-
-        core::Check(OCI_FileAssign(result, *this));
-
-        return result;
+        core::Check(OCI_FileAssign(*this, src));
     }
 
     inline bool File::Equals(const File& other) const

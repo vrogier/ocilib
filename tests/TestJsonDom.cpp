@@ -890,7 +890,7 @@ namespace TestCApi
 
         OCI_JsonNode* copy = OCI_JsonNodeCreate(json, OCI_JNT_OBJECT);
         ASSERT_TRUE(NULL != copy);
-        ASSERT_TRUE(OCI_JsonNodeAssign(copy, root));
+        ASSERT_TRUE(OCI_JsonNodeCopy(copy, root));
         ASSERT_TRUE(OCI_JsonNodeEquals(copy, root));
 
         OCI_JsonNode* arr = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("arr"));

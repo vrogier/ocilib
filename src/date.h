@@ -65,7 +65,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDateAddMonths
     OCI_Int32 nb
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibDateAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibDateCopy
 (
     OCI_Date* date,
     OCI_Date* date_src

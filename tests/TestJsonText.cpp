@@ -113,9 +113,10 @@ namespace TestCApi
 
         const auto dest = OCI_JsonCreate(conn);
         ASSERT_NE(nullptr, dest);
-        ASSERT_TRUE(OCI_JsonClone(src, dest));
+        ASSERT_TRUE(OCI_JsonCopy(dest, src));
 
         ASSERT_EQ(GetJsonText(src), GetJsonText(dest));
+        ASSERT_NE(String::npos, GetJsonText(dest).find(OCI_TEXT("clone")));
 
         ASSERT_TRUE(OCI_JsonFree(dest));
         ASSERT_TRUE(OCI_JsonFree(src));

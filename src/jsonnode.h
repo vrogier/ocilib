@@ -281,7 +281,7 @@ OCI_SYM_LOCAL OCI_Json * OcilibJsonNodeGetJson
     OCI_JsonNode * node
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeCopy
 (
     OCI_JsonNode * node,
     OCI_JsonNode * src

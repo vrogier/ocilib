@@ -53,7 +53,7 @@ namespace ocilib
                 Allocate(other.GetEnvironment(), static_cast<IntervalTypeValues>(other.GetType()), other.GetParent());
             }
 
-            core::Check(OCI_IntervalAssign(*this, other));
+            core::Check(OCI_IntervalCopy(*this, other));
         }
 
         return *this;
@@ -93,7 +93,7 @@ namespace ocilib
             GetParent()
         );
 
-        core::Check(OCI_IntervalAssign(result, *this));
+        core::Check(OCI_IntervalCopy(result, *this));
 
         return result;
     }

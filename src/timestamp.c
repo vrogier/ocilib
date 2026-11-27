@@ -278,10 +278,10 @@ OCI_TimestampType OcilibTimestampGetType
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibTimestampAssign
+ * OcilibTimestampCopy
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibTimestampAssign
+OCI_Boolean OcilibTimestampCopy
 (
     OCI_Timestamp *tmsp,
     OCI_Timestamp *tmsp_src

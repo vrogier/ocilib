@@ -45,7 +45,7 @@ namespace TestCApi
         const auto tmsp2 = OCI_TimestampCreate(env, GetParam());
 
         ASSERT_TRUE(OCI_TimestampSysTimestamp(tmsp1));
-        ASSERT_TRUE(OCI_TimestampAssign(tmsp2, tmsp1));
+        ASSERT_TRUE(OCI_TimestampCopy(tmsp2, tmsp1));
         ASSERT_EQ(0, OCI_TimestampCompare(tmsp1, tmsp2));
 
         ASSERT_TRUE(OCI_TimestampFree(tmsp1));
@@ -81,7 +81,7 @@ namespace TestCApi
         const auto tmsp2 = OCI_TimestampCreate(env, GetParam());
 
         ASSERT_TRUE(OCI_TimestampSysTimestamp(tmsp1));
-        ASSERT_TRUE(OCI_TimestampAssign(tmsp2, tmsp1));
+        ASSERT_TRUE(OCI_TimestampCopy(tmsp2, tmsp1));
         ASSERT_EQ(0, OCI_TimestampCompare(tmsp1, tmsp2));
 
         ASSERT_TRUE(OCI_TimestampFree(tmsp1));
@@ -484,7 +484,7 @@ namespace TestCApi
         {
             { "TimestampArrayCreate", [] { return nullptr == OCI_TimestampArrayCreate(nullptr, 1, 1); } },
             { "TimestampArrayFree", [] { return !OCI_TimestampArrayFree(nullptr); } },
-            { "TimestampAssign", [] { return !OCI_TimestampAssign(nullptr, nullptr); } },
+            { "TimestampAssign", [] { return !OCI_TimestampCopy(nullptr, nullptr); } },
             { "TimestampCheck", [] { return 0 == OCI_TimestampCheck(nullptr); } },
             { "TimestampCompare", [] { return -1 == OCI_TimestampCompare(nullptr, nullptr); } },
             { "TimestampConstruct", [] { return !OCI_TimestampConstruct(nullptr, 1, 1, 1, 1, 1, 1, 1, OCI_TEXT("x")); } },

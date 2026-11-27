@@ -52,7 +52,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibCollectionArrayFree
     OCI_Collection** colls
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibCollectionAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibCollectionCopy
 (
     OCI_Collection* coll,
     OCI_Collection* coll_src

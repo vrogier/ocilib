@@ -95,7 +95,7 @@ coll.Append(e);
 | `OCI_CollectionClear` | `Clear()` | empty it |
 | `OCI_CollectionTrim` | `Trim(n)` | drop trailing elements |
 | `OCI_CollectionDeleteElementByIndex` | `DeleteElem(i)` | remove element `i` |
-| `OCI_CollectionAssign` | `Clone()` | copy collection content |
+| `OCI_CollectionCopy` | `Clone()` | copy collection content |
 | `OCI_CollectionToText` | `ToText()` | debug dump |
 
 ## Fetching

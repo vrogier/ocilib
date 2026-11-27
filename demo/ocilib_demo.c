@@ -913,7 +913,7 @@ void test_dates(void)
     OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), SIZE_STR, str);
     print_text("\nDate + 5 days + 2 months : "); print_ostr(str);
 
-    OCI_DateAssign(date2, date);
+    OCI_DateCopy(date2, date);
     OCI_DateLastDay(date);
     OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD"), SIZE_STR, str);
     print_text("\nLast day of the month    : "); print_ostr(str);

@@ -3556,7 +3556,7 @@ OCI_Boolean OcilibJsonNodeEquals
  * OcilibJsonNodeClone
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibJsonNodeAssign
+OCI_Boolean OcilibJsonNodeCopy
 (
     OCI_JsonNode *node,
     OCI_JsonNode *src

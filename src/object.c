@@ -1010,10 +1010,10 @@ OCI_Boolean OcilibObjectFreeArray
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibObjectAssign
+ * OcilibObjectCopy
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibObjectAssign
+OCI_Boolean OcilibObjectCopy
 (
     OCI_Object *obj,
     OCI_Object *obj_src

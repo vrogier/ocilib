@@ -60,7 +60,7 @@ OCI_SYM_LOCAL OCI_IntervalType OcilibIntervalGetType
     OCI_Interval *itv
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibIntervalAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibIntervalCopy
 (
     OCI_Interval *itv,
     OCI_Interval *itv_src

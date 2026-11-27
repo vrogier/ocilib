@@ -54,7 +54,7 @@ ownership rules show up most visibly. A document can be <strong>immutable</stron
 (read-only, as fetched from a column) or <strong>mutable</strong> (editable through the DOM
 API of the next page) — <code>OCI_JsonIsMutable</code>/<code>SetMutable</code> gate the DOM setters.
 A fetched <code>Json</code> is <em>borrowed and immutable</em>: to edit it you clone it into an
-owned, mutable document (<code>OCI_JsonClone</code> + <code>SetMutable</code>), modify the copy, and
+owned, mutable document (<code>OCI_JsonCopy</code> + <code>SetMutable</code>), modify the copy, and
 bind it back. Loading goes through <code>LoadText</code> (with <code>OCI_JTV_*</code> parse-strictness
 flags and <code>OCI_JTE_*</code> input encodings) or <code>LoadBinary</code> for OSON; output is
 <code>ToText</code> (with <code>OCI_JTP_*</code> formatting flags) or <code>ToBinary</code>. The binary path
@@ -110,7 +110,7 @@ mutable one.</p>
 <td>serialize to OSON</td>
 </tr>
 <tr>
-<td><code>OCI_JsonClone</code></td>
+<td><code>OCI_JsonCopy</code></td>
 <td><code>Clone</code></td>
 <td>deep copy</td>
 </tr>
@@ -228,7 +228,7 @@ parse/serialize cost when shuttling docs between services:</p>
 <p>A fetched <code>Json</code> is borrowed <em>and</em> immutable. Clone → set mutable → edit:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="n">fetched</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetJson</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">        </span><span class="cm">/* borrowed, immutable */</span>
 <span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="n">edit</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
-<span class="n">OCI_JsonClone</span><span class="p">(</span><span class="n">fetched</span><span class="p">,</span><span class="w"> </span><span class="n">edit</span><span class="p">);</span>
+<span class="n">OCI_JsonCopy</span><span class="p">(</span><span class="n">edit</span><span class="p">,</span><span class="w"> </span><span class="n">fetched</span><span class="p">);</span>
 <span class="n">OCI_JsonSetMutable</span><span class="p">(</span><span class="n">edit</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span><span class="w">                          </span><span class="cm">/* now DOM-editable    */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Json</span><span class="w"> </span><span class="n">fetched</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Json</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w">                         </span><span class="cm">/* borrowed, immutable */</span>

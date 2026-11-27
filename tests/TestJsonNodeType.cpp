@@ -747,7 +747,7 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestJsonNodeTypeNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "JsonNodeAssign", [] { return !OCI_JsonNodeAssign(nullptr, nullptr); } },
+            { "JsonNodeAssign", [] { return !OCI_JsonNodeCopy(nullptr, nullptr); } },
             { "JsonNodeCreate", [] { return nullptr == OCI_JsonNodeCreate(nullptr, 1); } },
             { "JsonNodeCreateArray", [] { return nullptr == OCI_JsonNodeCreateArray(nullptr); } },
             { "JsonNodeCreateBinary", [] { return nullptr == OCI_JsonNodeCreateBinary(nullptr, NullArgBuffer(), 1); } },

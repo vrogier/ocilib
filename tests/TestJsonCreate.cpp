@@ -99,7 +99,7 @@ namespace TestCApi
         {
             { "JsonArrayCreate", [] { return nullptr == OCI_JsonArrayCreate(nullptr, 1); } },
             { "JsonArrayFree", [] { return !OCI_JsonArrayFree(nullptr); } },
-            { "JsonClone", [] { return !OCI_JsonClone(nullptr, nullptr); } },
+            { "JsonClone", [] { return !OCI_JsonCopy(nullptr, nullptr); } },
             { "JsonCreate", [] { return nullptr == OCI_JsonCreate(nullptr); } },
             { "JsonFree", [] { return !OCI_JsonFree(nullptr); } },
             { "JsonGetConnection", [] { return nullptr == OCI_JsonGetConnection(nullptr); } },

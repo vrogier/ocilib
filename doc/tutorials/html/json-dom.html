@@ -208,8 +208,8 @@ Object,Array}</code> — build detached nodes then attach them to the tree.</p>
 <td>owning document</td>
 </tr>
 <tr>
-<td><code>OCI_JsonNodeAssign</code></td>
-<td><code>Assign</code></td>
+<td><code>OCI_JsonNodeCopy</code></td>
+<td><code>CopyFrom</code></td>
 <td>deep copy node → node</td>
 </tr>
 <tr>
@@ -278,7 +278,7 @@ defensively — a missing key returns NULL, not an empty node.</p>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><code>GetRoot</code> → typed node tree; scalar get/set, object field ops, array item ops,
-  <code>GetByPath</code>, <code>Assign</code>/<code>Equals</code>.</li>
+  <code>GetByPath</code>, <code>CopyFrom</code>/<code>Equals</code>.</li>
 </ul>
 <p><strong>Next:</strong> Checkpoint 4 — JSON profiles + LOB photos on the employee schema.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="json-columns.html"><span class="pn-dir">← Previous</span>JSON columns</a><a class="pn-link pn-next" href="plsql-types.html"><span class="pn-dir">Next →</span>PL/SQL types</a></nav>

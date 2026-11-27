@@ -134,7 +134,7 @@ of the time.</p>
 <td>bulk arrays</td>
 </tr>
 <tr>
-<td><code>OCI_NumberAssign</code></td>
+<td><code>OCI_NumberCopy</code></td>
 <td><code>operator=</code></td>
 <td>copy</td>
 </tr>
@@ -208,7 +208,7 @@ of the time.</p>
 </div></div>
 <h2 id="arithmetic">Arithmetic</h2>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Number</span><span class="w"> </span><span class="o">*</span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_NumberCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
-<span class="n">OCI_NumberAssign</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">n1</span><span class="p">);</span>
+<span class="n">OCI_NumberCopy</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">n1</span><span class="p">);</span>
 <span class="n">OCI_NumberAdd</span><span class="w">     </span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_NUMBER</span><span class="p">,</span><span class="w"> </span><span class="n">n2</span><span class="p">);</span><span class="w">          </span><span class="cm">/* r += n2 — exact, no float error */</span>
 <span class="n">OCI_NumberMultiply</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_NUMBER</span><span class="p">,</span><span class="w"> </span><span class="n">n3</span><span class="p">);</span>
 <span class="n">OCI_NumberDivide</span><span class="w">  </span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_NUMBER</span><span class="p">,</span><span class="w"> </span><span class="n">n4</span><span class="p">);</span>
@@ -238,7 +238,7 @@ decimal precision:</p>
 
 <span class="n">OCI_NumberFromText</span><span class="p">(</span><span class="n">qty</span><span class="p">,</span><span class="w">   </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"3"</span><span class="p">),</span><span class="w">        </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"9"</span><span class="p">));</span>
 <span class="n">OCI_NumberFromText</span><span class="p">(</span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"19.99"</span><span class="p">),</span><span class="w">    </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"99D99"</span><span class="p">));</span>
-<span class="n">OCI_NumberAssign</span><span class="w">  </span><span class="p">(</span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="p">);</span>
+<span class="n">OCI_NumberCopy</span><span class="w">  </span><span class="p">(</span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="n">qty</span><span class="p">);</span>
 <span class="n">OCI_NumberMultiply</span><span class="p">(</span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_NUMBER</span><span class="p">,</span><span class="w"> </span><span class="n">price</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 59.97 exact */</span>
 
 <span class="n">OCI_Char</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">64</span><span class="p">];</span>

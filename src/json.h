@@ -92,16 +92,10 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonToBinary
     OCI_UInt32 *length
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibJsonClone
+OCI_SYM_LOCAL OCI_Boolean OcilibJsonCopy
 (
-    OCI_Json *src,
-    OCI_Json *dest
-);
-
-OCI_SYM_LOCAL OCI_Boolean OcilibJsonAssign
-(
-    OCI_Json *json,
-    OCI_Json *json_src
+    OCI_Json *dest,
+    OCI_Json *src
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonSetMutable

@@ -36,7 +36,7 @@ alter table sales add (vend_ref ref t_vendor scope is vendors);
 | `OCI_ReferenceGetObject` | `GetObject()` | deref → pinned `Object` |
 | `OCI_ReferenceIsNull` | `IsNull()` | NULL REFs |
 | `OCI_ReferenceSetNull` | `SetNull()` | NULL REFs |
-| `OCI_ReferenceAssign` | `Clone()` | duplicate REF (same target) |
+| `OCI_ReferenceAssign` | `Assign` | duplicate REF (same target) |
 | `OCI_ReferenceGetTypeInfo` | `GetTypeInfo()` | describe target type |
 | `OCI_ReferenceToText` | `ToText()` | debug the ref bytes |
 | `OCI_ReferenceGetHexSize` | `GetHexSize()` | ref byte size |

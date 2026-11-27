@@ -38,7 +38,7 @@ int main(void)
     OCI_DateToText(d1, "DD/MM/YYYY HH24:MI:SS", SIZE_STR, str);
     printf("\nDate + 5 days and 2 months is %s\n", str);
 
-    OCI_DateAssign(d2, d1);
+    OCI_DateCopy(d2, d1);
     OCI_DateLastDay(d1);
     OCI_DateToText(d1, "DD/MM/YYYY HH24:MI:SS", SIZE_STR, str);
     printf("\nLast day of the month : %s\n", str);

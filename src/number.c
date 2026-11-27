@@ -625,7 +625,7 @@ OCI_Number * OcilibNumberCreate
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibNumberAssign
+ * OcilibNumberCopy
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibNumberFree
@@ -712,10 +712,10 @@ OCI_Boolean OcilibNumberFreeArray
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibNumberAssign
+ * OcilibNumberCopy
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibNumberAssign
+OCI_Boolean OcilibNumberCopy
 (
     OCI_Number *number,
     OCI_Number *number_src

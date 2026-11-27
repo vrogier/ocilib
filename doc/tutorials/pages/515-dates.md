@@ -80,7 +80,7 @@ Date d(env);                                    /* RAII — no free            *
 
 | C function | C++ method | Role |
 |------------|------------|------|
-| `OCI_DateAssign` | `operator=` | `d2 = d` |
+| `OCI_DateCopy` | `operator=` | `d2 = d` |
 | `OCI_DateAddDays` | `AddDays(n)` | add days |
 | `OCI_DateAddMonths` | `AddMonths(n)` | add months |
 | `OCI_DateCompare` | `Compare` | `<0 / 0 / >0` |
@@ -141,7 +141,7 @@ OCI_DateFromText(hire, OCI_TEXT("2015-03-17"), OCI_TEXT("YYYY-MM-DD"));
 printf("tenure: %d days\n", OCI_DateDaysBetween(today, hire));
 printf("cmp   : %d\n",     OCI_DateCompare(today, hire));   /* >0 */
 
-OCI_DateAssign(hire, today);              /* copy                       */
+OCI_DateCopy(hire, today);              /* copy                       */
 OCI_DateNextDay(hire, OCI_TEXT("FRIDAY"));   /* next Friday                */
 OCI_DateLastDay(hire);                    /* month end                  */
 

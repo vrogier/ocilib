@@ -362,13 +362,13 @@ OCI_Boolean OCI_API OCI_CollectionArrayFree
     CALL_IMPL(OcilibCollectionArrayFree, colls);
 }
 
-OCI_Boolean OCI_API OCI_CollectionAssign
+OCI_Boolean OCI_API OCI_CollectionCopy
 (
     OCI_Collection *coll,
     OCI_Collection *coll_src
 )
 {
-    CALL_IMPL(OcilibCollectionAssign, coll, coll_src);
+    CALL_IMPL(OcilibCollectionCopy, coll, coll_src);
 }
 
 OCI_CollType OCI_API OCI_CollectionGetType
@@ -1249,13 +1249,13 @@ OCI_Boolean OCI_API OCI_DateAddMonths
     CALL_IMPL(OcilibDateAddMonths, date, nb);
 }
 
-OCI_Boolean OCI_API OCI_DateAssign
+OCI_Boolean OCI_API OCI_DateCopy
 (
     OCI_Date* date,
     OCI_Date* date_src
 )
 {
-    CALL_IMPL(OcilibDateAssign, date, date_src);
+    CALL_IMPL(OcilibDateCopy, date, date_src);
 }
 
 OCI_Int32 OCI_API OCI_DateCheck
@@ -2784,13 +2784,13 @@ OCI_IntervalType OCI_API OCI_IntervalGetType
     CALL_IMPL(OcilibIntervalGetType, itv);
 }
 
-OCI_Boolean OCI_API OCI_IntervalAssign
+OCI_Boolean OCI_API OCI_IntervalCopy
 (
     OCI_Interval* itv,
     OCI_Interval* itv_src
 )
 {
-    CALL_IMPL(OcilibIntervalAssign, itv, itv_src);
+    CALL_IMPL(OcilibIntervalCopy, itv, itv_src);
 }
 
 OCI_Int32 OCI_API OCI_IntervalCheck
@@ -3735,13 +3735,13 @@ OCI_Boolean OCI_API OCI_NumberArrayFree
     CALL_IMPL(OcilibNumberFreeArray, numbmers);
 }
 
-OCI_Boolean OCI_API OCI_NumberAssign
+OCI_Boolean OCI_API OCI_NumberCopy
 (
     OCI_Number* number,
     OCI_Number* number_src
 )
 {
-    CALL_IMPL(OcilibNumberAssign, number, number_src);
+    CALL_IMPL(OcilibNumberCopy, number, number_src);
 }
 
 OCI_Boolean OCI_API OCI_NumberToText
@@ -3888,13 +3888,13 @@ OCI_Boolean OCI_API OCI_ObjectArrayFree
     CALL_IMPL(OcilibObjectFreeArray, objs);
 }
 
-OCI_Boolean OCI_API OCI_ObjectAssign
+OCI_Boolean OCI_API OCI_ObjectCopy
 (
     OCI_Object* obj,
     OCI_Object* obj_src
 )
 {
-    CALL_IMPL(OcilibObjectAssign, obj, obj_src);
+    CALL_IMPL(OcilibObjectCopy, obj, obj_src);
 }
 
 OCI_ObjectType OCI_API OCI_ObjectGetType
@@ -6792,13 +6792,13 @@ OCI_TimestampType OCI_API OCI_TimestampGetType
     CALL_IMPL(OcilibTimestampGetType, tmsp);
 }
 
-OCI_Boolean OCI_API OCI_TimestampAssign
+OCI_Boolean OCI_API OCI_TimestampCopy
 (
     OCI_Timestamp* tmsp,
     OCI_Timestamp* tmsp_src
 )
 {
-    CALL_IMPL(OcilibTimestampAssign, tmsp, tmsp_src);
+    CALL_IMPL(OcilibTimestampCopy, tmsp, tmsp_src);
 }
 
 OCI_Int32 OCI_API OCI_TimestampCheck
@@ -7766,13 +7766,13 @@ OCI_Boolean OCI_API OCI_JsonToBinary
     CALL_IMPL(OcilibJsonToBinary, json, buffer, length);
 }
 
-OCI_Boolean OCI_API OCI_JsonClone
+OCI_Boolean OCI_API OCI_JsonCopy
 (
-    OCI_Json *src,
-    OCI_Json *dest
+    OCI_Json *dest,
+    OCI_Json *src
 )
 {
-    CALL_IMPL(OcilibJsonClone, src, dest);
+    CALL_IMPL(OcilibJsonCopy, dest, src);
 }
 
 OCI_Boolean OCI_API OCI_JsonSetMutable
@@ -8208,13 +8208,13 @@ OCI_Json * OCI_API OCI_JsonNodeGetJson
     CALL_IMPL(OcilibJsonNodeGetJson, node);
 }
 
-OCI_Boolean OCI_API OCI_JsonNodeAssign
+OCI_Boolean OCI_API OCI_JsonNodeCopy
 (
     OCI_JsonNode * node,
     OCI_JsonNode * src
 )
 {
-    CALL_IMPL(OcilibJsonNodeAssign, node, src);
+    CALL_IMPL(OcilibJsonNodeCopy, node, src);
 }
 
 OCI_Boolean OCI_API OCI_JsonNodeRemoveField

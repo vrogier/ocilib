@@ -146,9 +146,10 @@ reads as false in `if (wrapper)` and can be re-`Open`ed/re-acquired.
 ## Common pitfalls
 
 - **"Copies are deep"** — they aren't: `ocilib::Connection b = a` shares the
-  session; `b`'s use affects `a` (same transactions, same state). Even for
-  types that have `Clone()`, only some clones duplicate content — LOB, BFILE,
-  and REF clones duplicate locators/references instead.
+  session; `b`'s use affects `a` (same transactions, same state). Use `Clone()`
+  on value/content types for an independent copy — LOB, BFILE, and REF types
+  have no `Clone()` at all; their `Assign()` method duplicates only the
+  locator/reference, never the target.
 - **Wrapping a C-made environment's handles** — the store only exists under
   `ocilib::Environment`; mixed C/C++ ownership is unsupported.
 - **Keeping children after freeing the parent** — the cascade frees them for

@@ -12,6 +12,7 @@
   - Added typedefs for each enum type used by the public API: `OCI_SessionMode`, `OCI_PoolType`, `OCI_LobType`, `OCI_TimestampType`, `OCI_IntervalType`, `OCI_TypeInfoType`, `OCI_EnvMode`, `OCI_ImportMode`, `OCI_Charset`, `OCI_ErrorCode`, etc.
   - Renamed the portable character type `otext` to `OCI_Char` and the string literal macro `OTEXT(x)` to `OCI_TEXT(x)`; both old names are aliased in `include/ocilibc/compat.h` (`#define otext OCI_Char`, `#define OTEXT(x) OCI_TEXT(x)`) unless `OCI_NO_COMPAT` is defined
   - Renamed the callback typedefs to match the public naming model: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`; old names are aliased in `include/ocilibc/compat.h` unless `OCI_NO_COMPAT` is defined
+  - Renamed value/content copy functions to use the `Copy` verb, reserving `Assign` for locator/reference assignment semantics: `OCI_DateAssign()` → `OCI_DateCopy()`, `OCI_TimestampAssign()` → `OCI_TimestampCopy()`, `OCI_IntervalAssign()` → `OCI_IntervalCopy()`, `OCI_NumberAssign()` → `OCI_NumberCopy()`, `OCI_ObjectAssign()` → `OCI_ObjectCopy()`, `OCI_CollectionAssign()` → `OCI_CollectionCopy()`; old names are aliased in `include/ocilibc/compat.h` unless `OCI_NO_COMPAT` is defined. `OCI_LobAssign()`, `OCI_FileAssign()` and `OCI_ReferenceAssign()` are unchanged — they assign a locator/reference to the same target, they do not copy content
 
 - `OCI_Environment` is now a public, first-class handle
   - Added `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`, replacing `OCI_Initialize()` and `OCI_Cleanup()`
@@ -21,7 +22,7 @@
 
 - Oracle JSON type support (requires Oracle 21c client and database)
   - Added `OCI_Json*` data type (`OCI_CDT_JSON`)
-  - Added JSON document lifecycle and serialization APIs: `OCI_JsonCreate()`, `OCI_JsonArrayCreate()`, `OCI_JsonFree()`, `OCI_JsonArrayFree()`, `OCI_JsonLoadText()`, `OCI_JsonLoadBinary()`, `OCI_JsonToText()`, `OCI_JsonToBinary()`, `OCI_JsonClone()`, `OCI_JsonSetMutable()`, `OCI_JsonIsMutable()`
+  - Added JSON document lifecycle and serialization APIs: `OCI_JsonCreate()`, `OCI_JsonArrayCreate()`, `OCI_JsonFree()`, `OCI_JsonArrayFree()`, `OCI_JsonLoadText()`, `OCI_JsonLoadBinary()`, `OCI_JsonToText()`, `OCI_JsonToBinary()`, `OCI_JsonCopy()`, `OCI_JsonSetMutable()`, `OCI_JsonIsMutable()`
   - Added `OCI_JsonNode*` DOM-style APIs for creating, navigating, and modifying JSON nodes
     - Typed scalar getters/setters for every C numeric type plus `OCI_Number`, string, boolean, binary, date, timestamp, interval, and null
     - Object field operations: `OCI_JsonNodeSetField()`, `OCI_JsonNodeGetFieldByName()`, `OCI_JsonNodeGetFieldByIndex()`, `OCI_JsonNodeGetFieldName()`, `OCI_JsonNodeGetFieldCount()`, `OCI_JsonNodeHasField()`, `OCI_JsonNodeRemoveField()`
@@ -47,7 +48,7 @@
   - Oracle 23ai JSON/SODA additions
     - `OCI_JsonValidate()` — validate a JSON document against a JSON schema; returns FALSE on failure with an error-report document via the `errors` out-parameter
     - `OCI_ColumnHasJsonSchema()` — report whether a column has a JSON schema constraint
-    - New `OCI_JsonNode` operations: `OCI_JsonNodeRemoveItems()` (range delete), `OCI_JsonNodeRenameField()`, `OCI_JsonNodeEquals()` (deep compare), `OCI_JsonNodeAssign()` (deep copy into a node), `OCI_JsonNodeGetJson()` (owning document)
+    - New `OCI_JsonNode` operations: `OCI_JsonNodeRemoveItems()` (range delete), `OCI_JsonNodeRenameField()`, `OCI_JsonNodeEquals()` (deep compare), `OCI_JsonNodeCopy()` (deep copy into a node), `OCI_JsonNodeGetJson()` (owning document)
     - `OCI_SodaCollectionFind()` uses the native `OCISodaOperKeysSet` multi-key path when the client supports it
 
 - Oracle Sharding support (requires Oracle 12cR2 client and database)
@@ -109,7 +110,10 @@
   - Oracle 23ai JSON/SODA additions
     - `Json::Validate()` — validate against a JSON schema; returns `false` on failure, with an overload filling an error-report `Json`
     - `Column::HasJsonSchema()` — JSON schema constraint check
-    - New `JsonNode` operations: `RemoveItems()` (range delete), `RenameField()`, `Equals()` (deep compare), `Assign()` (deep copy into a node), `Clone()` (same-doc copy), `GetJson()` (owning document)
+    - New `JsonNode` operations: `RemoveItems()` (range delete), `RenameField()`, `Equals()` (deep compare), `CopyFrom()` (deep copy into a node), `Clone()` (same-doc copy), `GetJson()` (owning document)
+- Copy semantics cleanup
+  - `Lob::Clone()`, `File::Clone()` and `Reference::Clone()` are removed: they duplicated only the locator/reference, never the target content. Use explicit construction plus the new `Assign()` method instead — e.g. `Blob copy(connection); copy.Assign(source);` — which also allocates the destination when invoked on a default-constructed instance
+  - `JsonNode::Assign()` is renamed `JsonNode::CopyFrom()` since it performs a deep content copy, not a reference assignment
 - C++17 API modernization
   - Added `std::optional` support: `Resultset::GetOptional<T>(index|name)`, `Object::GetOptional<T>(name)` and `Row::GetOptional<T>(index|name)` return `std::nullopt` on SQL NULL
   - Added `[[nodiscard]]` to all value-returning getters and factories

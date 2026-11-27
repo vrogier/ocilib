@@ -30,7 +30,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Collection* — Collection` → [collections-advanced](collections-advanced.html)
 
-`OCI_CollectionAppend`, `OCI_CollectionArrayCreate`, `OCI_CollectionArrayFree`, `OCI_CollectionAssign`, `OCI_CollectionClear`, `OCI_CollectionCreate`, `OCI_CollectionDeleteElementByIndex`, `OCI_CollectionFree`, `OCI_CollectionGetCount`, `OCI_CollectionGetElementByIndex`, `OCI_CollectionGetMax`, `OCI_CollectionGetSize`, `OCI_CollectionGetType`, `OCI_CollectionGetTypeInfo`, `OCI_CollectionSetElementByIndex`, `OCI_CollectionToText`, `OCI_CollectionTrim`, `OCI_CollectionGetKeyType`, `OCI_CollectionKeyExists`, `OCI_CollectionGetElementByKey`, `OCI_CollectionSetElementByKey`, `OCI_CollectionDeleteElementByKey`, `OCI_CollectionGetFirstKey`, `OCI_CollectionGetLastKey`, `OCI_CollectionGetNextKey`, `OCI_CollectionGetPrevKey`
+`OCI_CollectionAppend`, `OCI_CollectionArrayCreate`, `OCI_CollectionArrayFree`, `OCI_CollectionCopy`, `OCI_CollectionClear`, `OCI_CollectionCreate`, `OCI_CollectionDeleteElementByIndex`, `OCI_CollectionFree`, `OCI_CollectionGetCount`, `OCI_CollectionGetElementByIndex`, `OCI_CollectionGetMax`, `OCI_CollectionGetSize`, `OCI_CollectionGetType`, `OCI_CollectionGetTypeInfo`, `OCI_CollectionSetElementByIndex`, `OCI_CollectionToText`, `OCI_CollectionTrim`, `OCI_CollectionGetKeyType`, `OCI_CollectionKeyExists`, `OCI_CollectionGetElementByKey`, `OCI_CollectionSetElementByKey`, `OCI_CollectionDeleteElementByKey`, `OCI_CollectionGetFirstKey`, `OCI_CollectionGetLastKey`, `OCI_CollectionGetNextKey`, `OCI_CollectionGetPrevKey`
 
 ## `OCI_Column* — Column` → [column-metadata](column-metadata.html)
 
@@ -50,7 +50,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Date* — Date` → [dates](dates.html)
 
-`OCI_DateAddDays`, `OCI_DateAddMonths`, `OCI_DateArrayCreate`, `OCI_DateArrayFree`, `OCI_DateAssign`, `OCI_DateCheck`, `OCI_DateCompare`, `OCI_DateCreate`, `OCI_DateDaysBetween`, `OCI_DateFree`, `OCI_DateFromCTime`, `OCI_DateFromText`, `OCI_DateGetDate`, `OCI_DateGetDateTime`, `OCI_DateGetTime`, `OCI_DateLastDay`, `OCI_DateNextDay`, `OCI_DateSetDate`, `OCI_DateSetDateTime`, `OCI_DateSetTime`, `OCI_DateSysDate`, `OCI_DateToCTime`, `OCI_DateToText`, `OCI_DateZoneToZone`
+`OCI_DateAddDays`, `OCI_DateAddMonths`, `OCI_DateArrayCreate`, `OCI_DateArrayFree`, `OCI_DateCopy`, `OCI_DateCheck`, `OCI_DateCompare`, `OCI_DateCreate`, `OCI_DateDaysBetween`, `OCI_DateFree`, `OCI_DateFromCTime`, `OCI_DateFromText`, `OCI_DateGetDate`, `OCI_DateGetDateTime`, `OCI_DateGetTime`, `OCI_DateLastDay`, `OCI_DateNextDay`, `OCI_DateSetDate`, `OCI_DateSetDateTime`, `OCI_DateSetTime`, `OCI_DateSysDate`, `OCI_DateToCTime`, `OCI_DateToText`, `OCI_DateZoneToZone`
 
 ## `OCI_Dequeue* — Dequeue` → [aq-dequeue](aq-dequeue.html)
 
@@ -118,7 +118,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Interval* — Interval` → [intervals](intervals.html)
 
-`OCI_IntervalAdd`, `OCI_IntervalArrayCreate`, `OCI_IntervalArrayFree`, `OCI_IntervalAssign`, `OCI_IntervalCheck`, `OCI_IntervalCompare`, `OCI_IntervalCreate`, `OCI_IntervalFree`, `OCI_IntervalFromText`, `OCI_IntervalFromTimeZone`, `OCI_IntervalGetDaySecond`, `OCI_IntervalGetType`, `OCI_IntervalGetYearMonth`, `OCI_IntervalSetDaySecond`, `OCI_IntervalSetYearMonth`, `OCI_IntervalSubtract`, `OCI_IntervalToText`
+`OCI_IntervalAdd`, `OCI_IntervalArrayCreate`, `OCI_IntervalArrayFree`, `OCI_IntervalCopy`, `OCI_IntervalCheck`, `OCI_IntervalCompare`, `OCI_IntervalCreate`, `OCI_IntervalFree`, `OCI_IntervalFromText`, `OCI_IntervalFromTimeZone`, `OCI_IntervalGetDaySecond`, `OCI_IntervalGetType`, `OCI_IntervalGetYearMonth`, `OCI_IntervalSetDaySecond`, `OCI_IntervalSetYearMonth`, `OCI_IntervalSubtract`, `OCI_IntervalToText`
 
 ## `OCI_*Is*`
 
@@ -130,11 +130,11 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Json* — Json` → [json-columns](json-columns.html)
 
-`OCI_JsonArrayCreate`, `OCI_JsonArrayFree`, `OCI_JsonClone`, `OCI_JsonCreate`, `OCI_JsonFree`, `OCI_JsonGetConnection`, `OCI_JsonGetRoot`, `OCI_JsonIsMutable`, `OCI_JsonLoadBinary`, `OCI_JsonLoadText`, `OCI_JsonSetMutable`, `OCI_JsonSetRoot`, `OCI_JsonToBinary`, `OCI_JsonToText`, `OCI_JsonValidate`
+`OCI_JsonArrayCreate`, `OCI_JsonArrayFree`, `OCI_JsonCopy`, `OCI_JsonCreate`, `OCI_JsonFree`, `OCI_JsonGetConnection`, `OCI_JsonGetRoot`, `OCI_JsonIsMutable`, `OCI_JsonLoadBinary`, `OCI_JsonLoadText`, `OCI_JsonSetMutable`, `OCI_JsonSetRoot`, `OCI_JsonToBinary`, `OCI_JsonToText`, `OCI_JsonValidate`
 
 ## `OCI_JsonNode* — JsonNode` → [json-dom](json-dom.html)
 
-`OCI_JsonNodeAppendItem`, `OCI_JsonNodeAssign`, `OCI_JsonNodeClear`, `OCI_JsonNodeCreate`, `OCI_JsonNodeCreateArray`, `OCI_JsonNodeCreateBinary`, `OCI_JsonNodeCreateBoolean`, `OCI_JsonNodeCreateDate`, `OCI_JsonNodeCreateInterval`, `OCI_JsonNodeCreateNull`, `OCI_JsonNodeCreateNumber`, `OCI_JsonNodeCreateObject`, `OCI_JsonNodeCreateString`, `OCI_JsonNodeCreateTimestamp`, `OCI_JsonNodeEquals`, `OCI_JsonNodeFree`, `OCI_JsonNodeGetInt64`, `OCI_JsonNodeGetUInt64`, `OCI_JsonNodeGetBinary`, `OCI_JsonNodeGetBoolean`, `OCI_JsonNodeGetByPath`, `OCI_JsonNodeGetDate`, `OCI_JsonNodeGetDouble`, `OCI_JsonNodeGetFieldByIndex`, `OCI_JsonNodeGetFieldByName`, `OCI_JsonNodeGetFieldCount`, `OCI_JsonNodeGetFieldName`, `OCI_JsonNodeGetFloat`, `OCI_JsonNodeGetInt32`, `OCI_JsonNodeGetInterval`, `OCI_JsonNodeGetItem`, `OCI_JsonNodeGetItemCount`, `OCI_JsonNodeGetJson`, `OCI_JsonNodeGetNumber`, `OCI_JsonNodeGetParent`, `OCI_JsonNodeGetInt16`, `OCI_JsonNodeGetString`, `OCI_JsonNodeGetTimestamp`, `OCI_JsonNodeGetType`, `OCI_JsonNodeGetUInt32`, `OCI_JsonNodeGetUInt16`, `OCI_JsonNodeHasField`, `OCI_JsonNodeInsertItem`, `OCI_JsonNodeIsNull`, `OCI_JsonNodeRemoveField`, `OCI_JsonNodeRemoveItem`, `OCI_JsonNodeRemoveItems`, `OCI_JsonNodeRenameField`, `OCI_JsonNodeSetInt64`, `OCI_JsonNodeSetUInt64`, `OCI_JsonNodeSetBinary`, `OCI_JsonNodeSetBoolean`, `OCI_JsonNodeSetDate`, `OCI_JsonNodeSetDouble`, `OCI_JsonNodeSetField`, `OCI_JsonNodeSetFloat`, `OCI_JsonNodeSetInt32`, `OCI_JsonNodeSetInterval`, `OCI_JsonNodeSetItem`, `OCI_JsonNodeSetNull`, `OCI_JsonNodeSetNumber`, `OCI_JsonNodeSetInt16`, `OCI_JsonNodeSetString`, `OCI_JsonNodeSetTimestamp`, `OCI_JsonNodeSetUInt32`, `OCI_JsonNodeSetUInt16`
+`OCI_JsonNodeAppendItem`, `OCI_JsonNodeCopy`, `OCI_JsonNodeClear`, `OCI_JsonNodeCreate`, `OCI_JsonNodeCreateArray`, `OCI_JsonNodeCreateBinary`, `OCI_JsonNodeCreateBoolean`, `OCI_JsonNodeCreateDate`, `OCI_JsonNodeCreateInterval`, `OCI_JsonNodeCreateNull`, `OCI_JsonNodeCreateNumber`, `OCI_JsonNodeCreateObject`, `OCI_JsonNodeCreateString`, `OCI_JsonNodeCreateTimestamp`, `OCI_JsonNodeEquals`, `OCI_JsonNodeFree`, `OCI_JsonNodeGetInt64`, `OCI_JsonNodeGetUInt64`, `OCI_JsonNodeGetBinary`, `OCI_JsonNodeGetBoolean`, `OCI_JsonNodeGetByPath`, `OCI_JsonNodeGetDate`, `OCI_JsonNodeGetDouble`, `OCI_JsonNodeGetFieldByIndex`, `OCI_JsonNodeGetFieldByName`, `OCI_JsonNodeGetFieldCount`, `OCI_JsonNodeGetFieldName`, `OCI_JsonNodeGetFloat`, `OCI_JsonNodeGetInt32`, `OCI_JsonNodeGetInterval`, `OCI_JsonNodeGetItem`, `OCI_JsonNodeGetItemCount`, `OCI_JsonNodeGetJson`, `OCI_JsonNodeGetNumber`, `OCI_JsonNodeGetParent`, `OCI_JsonNodeGetInt16`, `OCI_JsonNodeGetString`, `OCI_JsonNodeGetTimestamp`, `OCI_JsonNodeGetType`, `OCI_JsonNodeGetUInt32`, `OCI_JsonNodeGetUInt16`, `OCI_JsonNodeHasField`, `OCI_JsonNodeInsertItem`, `OCI_JsonNodeIsNull`, `OCI_JsonNodeRemoveField`, `OCI_JsonNodeRemoveItem`, `OCI_JsonNodeRemoveItems`, `OCI_JsonNodeRenameField`, `OCI_JsonNodeSetInt64`, `OCI_JsonNodeSetUInt64`, `OCI_JsonNodeSetBinary`, `OCI_JsonNodeSetBoolean`, `OCI_JsonNodeSetDate`, `OCI_JsonNodeSetDouble`, `OCI_JsonNodeSetField`, `OCI_JsonNodeSetFloat`, `OCI_JsonNodeSetInt32`, `OCI_JsonNodeSetInterval`, `OCI_JsonNodeSetItem`, `OCI_JsonNodeSetNull`, `OCI_JsonNodeSetNumber`, `OCI_JsonNodeSetInt16`, `OCI_JsonNodeSetString`, `OCI_JsonNodeSetTimestamp`, `OCI_JsonNodeSetUInt32`, `OCI_JsonNodeSetUInt16`
 
 ## `OCI_Lob* — Lob` → [lobs-basics](lobs-basics.html)
 
@@ -150,11 +150,11 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Number* — Number` → [numbers](numbers.html)
 
-`OCI_NumberAdd`, `OCI_NumberArrayCreate`, `OCI_NumberArrayFree`, `OCI_NumberAssign`, `OCI_NumberCompare`, `OCI_NumberCreate`, `OCI_NumberDivide`, `OCI_NumberFree`, `OCI_NumberFromText`, `OCI_NumberGetContent`, `OCI_NumberGetValue`, `OCI_NumberMultiply`, `OCI_NumberSetContent`, `OCI_NumberSetValue`, `OCI_NumberSub`, `OCI_NumberToText`
+`OCI_NumberAdd`, `OCI_NumberArrayCreate`, `OCI_NumberArrayFree`, `OCI_NumberCopy`, `OCI_NumberCompare`, `OCI_NumberCreate`, `OCI_NumberDivide`, `OCI_NumberFree`, `OCI_NumberFromText`, `OCI_NumberGetContent`, `OCI_NumberGetValue`, `OCI_NumberMultiply`, `OCI_NumberSetContent`, `OCI_NumberSetValue`, `OCI_NumberSub`, `OCI_NumberToText`
 
 ## `OCI_Object* — Object` → [objects-attrs-complete](objects-attrs-complete.html)
 
-`OCI_ObjectArrayCreate`, `OCI_ObjectArrayFree`, `OCI_ObjectAssign`, `OCI_ObjectCreate`, `OCI_ObjectFree`, `OCI_ObjectGetInt64`, `OCI_ObjectGetBoolean`, `OCI_ObjectGetColl`, `OCI_ObjectGetDate`, `OCI_ObjectGetDouble`, `OCI_ObjectGetFile`, `OCI_ObjectGetFloat`, `OCI_ObjectGetInt32`, `OCI_ObjectGetInterval`, `OCI_ObjectGetLob`, `OCI_ObjectGetNumber`, `OCI_ObjectGetObject`, `OCI_ObjectGetRaw`, `OCI_ObjectGetRawSize`, `OCI_ObjectGetReference`, `OCI_ObjectGetSelfReference`, `OCI_ObjectGetInt16`, `OCI_ObjectGetString`, `OCI_ObjectGetStruct`, `OCI_ObjectGetTimestamp`, `OCI_ObjectGetType`, `OCI_ObjectGetTypeInfo`, `OCI_ObjectGetUInt64`, `OCI_ObjectGetUInt32`, `OCI_ObjectGetUInt16`, `OCI_ObjectIsNull`, `OCI_ObjectSetInt64`, `OCI_ObjectSetBoolean`, `OCI_ObjectSetColl`, `OCI_ObjectSetDate`, `OCI_ObjectSetDouble`, `OCI_ObjectSetFile`, `OCI_ObjectSetFloat`, `OCI_ObjectSetInt32`, `OCI_ObjectSetInterval`, `OCI_ObjectSetLob`, `OCI_ObjectSetNull`, `OCI_ObjectSetNumber`, `OCI_ObjectSetObject`, `OCI_ObjectSetRaw`, `OCI_ObjectSetReference`, `OCI_ObjectSetInt16`, `OCI_ObjectSetString`, `OCI_ObjectSetTimestamp`, `OCI_ObjectSetUInt64`, `OCI_ObjectSetUInt32`, `OCI_ObjectSetUInt16`, `OCI_ObjectToText`
+`OCI_ObjectArrayCreate`, `OCI_ObjectArrayFree`, `OCI_ObjectCopy`, `OCI_ObjectCreate`, `OCI_ObjectFree`, `OCI_ObjectGetInt64`, `OCI_ObjectGetBoolean`, `OCI_ObjectGetColl`, `OCI_ObjectGetDate`, `OCI_ObjectGetDouble`, `OCI_ObjectGetFile`, `OCI_ObjectGetFloat`, `OCI_ObjectGetInt32`, `OCI_ObjectGetInterval`, `OCI_ObjectGetLob`, `OCI_ObjectGetNumber`, `OCI_ObjectGetObject`, `OCI_ObjectGetRaw`, `OCI_ObjectGetRawSize`, `OCI_ObjectGetReference`, `OCI_ObjectGetSelfReference`, `OCI_ObjectGetInt16`, `OCI_ObjectGetString`, `OCI_ObjectGetStruct`, `OCI_ObjectGetTimestamp`, `OCI_ObjectGetType`, `OCI_ObjectGetTypeInfo`, `OCI_ObjectGetUInt64`, `OCI_ObjectGetUInt32`, `OCI_ObjectGetUInt16`, `OCI_ObjectIsNull`, `OCI_ObjectSetInt64`, `OCI_ObjectSetBoolean`, `OCI_ObjectSetColl`, `OCI_ObjectSetDate`, `OCI_ObjectSetDouble`, `OCI_ObjectSetFile`, `OCI_ObjectSetFloat`, `OCI_ObjectSetInt32`, `OCI_ObjectSetInterval`, `OCI_ObjectSetLob`, `OCI_ObjectSetNull`, `OCI_ObjectSetNumber`, `OCI_ObjectSetObject`, `OCI_ObjectSetRaw`, `OCI_ObjectSetReference`, `OCI_ObjectSetInt16`, `OCI_ObjectSetString`, `OCI_ObjectSetTimestamp`, `OCI_ObjectSetUInt64`, `OCI_ObjectSetUInt32`, `OCI_ObjectSetUInt16`, `OCI_ObjectToText`
 
 ## `OCI_StatementParse*`
 
@@ -246,7 +246,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Timestamp* — Timestamp` → [timestamps](timestamps.html)
 
-`OCI_TimestampArrayCreate`, `OCI_TimestampArrayFree`, `OCI_TimestampAssign`, `OCI_TimestampCheck`, `OCI_TimestampCompare`, `OCI_TimestampConstruct`, `OCI_TimestampConvert`, `OCI_TimestampCreate`, `OCI_TimestampFree`, `OCI_TimestampFromCTime`, `OCI_TimestampFromText`, `OCI_TimestampGetDate`, `OCI_TimestampGetDateTime`, `OCI_TimestampGetTime`, `OCI_TimestampGetTimeZoneName`, `OCI_TimestampGetTimeZoneOffset`, `OCI_TimestampGetType`, `OCI_TimestampIntervalAdd`, `OCI_TimestampIntervalSub`, `OCI_TimestampSubtract`, `OCI_TimestampSysTimestamp`, `OCI_TimestampToCTime`, `OCI_TimestampToText`
+`OCI_TimestampArrayCreate`, `OCI_TimestampArrayFree`, `OCI_TimestampCopy`, `OCI_TimestampCheck`, `OCI_TimestampCompare`, `OCI_TimestampConstruct`, `OCI_TimestampConvert`, `OCI_TimestampCreate`, `OCI_TimestampFree`, `OCI_TimestampFromCTime`, `OCI_TimestampFromText`, `OCI_TimestampGetDate`, `OCI_TimestampGetDateTime`, `OCI_TimestampGetTime`, `OCI_TimestampGetTimeZoneName`, `OCI_TimestampGetTimeZoneOffset`, `OCI_TimestampGetType`, `OCI_TimestampIntervalAdd`, `OCI_TimestampIntervalSub`, `OCI_TimestampSubtract`, `OCI_TimestampSysTimestamp`, `OCI_TimestampToCTime`, `OCI_TimestampToText`
 
 ## `OCI_Transaction* — Transaction` → [transaction-objects](transaction-objects.html)
 

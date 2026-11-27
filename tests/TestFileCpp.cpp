@@ -21,7 +21,8 @@ namespace TestCppApi
         ASSERT_TRUE(file == file2);
         ASSERT_FALSE(file != file2);
 
-        auto file3 = file2.Clone();
+        File file3;
+        file3.Assign(file2);
         ASSERT_TRUE(file3 == file2);
         ASSERT_EQ(String(OCI_TEXT("test.txt")), file3.GetName());
     }

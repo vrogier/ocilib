@@ -77,7 +77,7 @@ namespace TestCppApi
         ASSERT_FALSE(clone.GetJson().IsNull());
 
         auto other = json.CreateObject();
-        other.Assign(root);
+        other.CopyFrom(root);
         ASSERT_TRUE(other.Equals(root));
 
         /* same shape, one different value — proves Equals detects a real diff

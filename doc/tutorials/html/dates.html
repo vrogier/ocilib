@@ -141,7 +141,7 @@ by the row; a <code>Date</code> you <code>Create</code> is yours to fill and fre
 </thead>
 <tbody>
 <tr>
-<td><code>OCI_DateAssign</code></td>
+<td><code>OCI_DateCopy</code></td>
 <td><code>operator=</code></td>
 <td><code>d2 = d</code></td>
 </tr>
@@ -248,7 +248,7 @@ by the row; a <code>Date</code> you <code>Create</code> is yours to fill and fre
 <span class="n">printf</span><span class="p">(</span><span class="s">"tenure: %d days</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_DateDaysBetween</span><span class="p">(</span><span class="n">today</span><span class="p">,</span><span class="w"> </span><span class="n">hire</span><span class="p">));</span>
 <span class="n">printf</span><span class="p">(</span><span class="s">"cmp   : %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w">     </span><span class="n">OCI_DateCompare</span><span class="p">(</span><span class="n">today</span><span class="p">,</span><span class="w"> </span><span class="n">hire</span><span class="p">));</span><span class="w">   </span><span class="cm">/* &gt;0 */</span>
 
-<span class="n">OCI_DateAssign</span><span class="p">(</span><span class="n">hire</span><span class="p">,</span><span class="w"> </span><span class="n">today</span><span class="p">);</span><span class="w">              </span><span class="cm">/* copy                       */</span>
+<span class="n">OCI_DateCopy</span><span class="p">(</span><span class="n">hire</span><span class="p">,</span><span class="w"> </span><span class="n">today</span><span class="p">);</span><span class="w">              </span><span class="cm">/* copy                       */</span>
 <span class="n">OCI_DateNextDay</span><span class="p">(</span><span class="n">hire</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"FRIDAY"</span><span class="p">));</span><span class="w">   </span><span class="cm">/* next Friday                */</span>
 <span class="n">OCI_DateLastDay</span><span class="p">(</span><span class="n">hire</span><span class="p">);</span><span class="w">                    </span><span class="cm">/* month end                  */</span>
 

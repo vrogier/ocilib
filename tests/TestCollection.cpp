@@ -401,7 +401,7 @@ namespace TestCApi
         const auto coll2 = OCI_CollectionCreate(typinf);
         ASSERT_NE(nullptr, coll2);
 
-        ASSERT_TRUE(OCI_CollectionAssign(coll2, coll));
+        ASSERT_TRUE(OCI_CollectionCopy(coll2, coll));
 
         EXPECT_EQ(2u, OCI_CollectionGetCount(coll2));
         EXPECT_EQ(20, OCI_ElementGetInt32(OCI_CollectionGetElementByIndex(coll2, 1)));
@@ -900,7 +900,7 @@ namespace TestCApi
             { "CollAppend", [] { return !OCI_CollectionAppend(nullptr, nullptr); } },
             { "CollArrayCreate", [] { return nullptr == OCI_CollectionArrayCreate(nullptr, 1); } },
             { "CollArrayFree", [] { return !OCI_CollectionArrayFree(nullptr); } },
-            { "CollAssign", [] { return !OCI_CollectionAssign(nullptr, nullptr); } },
+            { "CollAssign", [] { return !OCI_CollectionCopy(nullptr, nullptr); } },
             { "CollClear", [] { return !OCI_CollectionClear(nullptr); } },
             { "CollCreate", [] { return nullptr == OCI_CollectionCreate(nullptr); } },
             { "CollDeleteElem", [] { return !OCI_CollectionDeleteElementByIndex(nullptr, 1); } },

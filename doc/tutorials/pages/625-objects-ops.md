@@ -15,14 +15,14 @@ sql: suber_types.sql
 - work with type hierarchies (`under`, `not final`)
 - use `GetSelfRef` and `ObjectToText` for identity and debugging
 
-## Assign & compare
+## Copy & compare
 
-Assign copies object content deeply — nested objects and collections included — subject to the LOB and REF caveats in [copying and cloning](copy-clone.html):
+Copying replicates object content deeply — nested objects and collections included — subject to the LOB and REF caveats in [copying and cloning](copy-clone.html):
 
 :::sample
 ```c
 OCI_Object *copy = OCI_ObjectCreate(OCI_ObjectGetTypeInfo(obj));
-OCI_ObjectAssign(copy, obj);          /* copy object content              */
+OCI_ObjectCopy(copy, obj);          /* copy object content              */
 ```
 
 ```cpp
@@ -120,7 +120,7 @@ Object operations beyond plain get/set:
 
 ## Common pitfalls
 
-- **Assuming shallow assign** — object assignment copies structured content; see the LOB/REF caveats in [copying and cloning](copy-clone.html).
+- **Assuming shallow copy** — object copying replicates structured content; see the LOB/REF caveats in [copying and cloning](copy-clone.html).
 - **`GetSelfRef` on un-fetched objects** — a created-not-yet-inserted object has no
   persistent REF.
 - **Subtype attr not found** — inherited attrs are fetched through the *declared*

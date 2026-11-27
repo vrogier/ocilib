@@ -28,7 +28,7 @@ ownership rules show up most visibly. A document can be **immutable**
 (read-only, as fetched from a column) or **mutable** (editable through the DOM
 API of the next page) — `OCI_JsonIsMutable`/`SetMutable` gate the DOM setters.
 A fetched `Json` is *borrowed and immutable*: to edit it you clone it into an
-owned, mutable document (`OCI_JsonClone` + `SetMutable`), modify the copy, and
+owned, mutable document (`OCI_JsonCopy` + `SetMutable`), modify the copy, and
 bind it back. Loading goes through `LoadText` (with `OCI_JTV_*` parse-strictness
 flags and `OCI_JTE_*` input encodings) or `LoadBinary` for OSON; output is
 `ToText` (with `OCI_JTP_*` formatting flags) or `ToBinary`. The binary path
@@ -56,7 +56,7 @@ mutable one.
 | `OCI_JsonLoadBinary` | `LoadBinary` | build from OSON bytes |
 | `OCI_JsonToText` | `ToText` | render out |
 | `OCI_JsonToBinary` | `ToBinary` | serialize to OSON |
-| `OCI_JsonClone` | `Clone` | deep copy |
+| `OCI_JsonCopy` | `Clone` | deep copy |
 | `OCI_JsonGetRoot` | `GetRoot()` | DOM entry point |
 | `OCI_JsonSetRoot` | `SetRoot` | set DOM root |
 | `OCI_JsonSetMutable` | `SetMutable` | writable vs read-only |
@@ -164,7 +164,7 @@ A fetched `Json` is borrowed *and* immutable. Clone → set mutable → edit:
 ```c
 OCI_Json *fetched = OCI_ResultsetGetJson(rs, 0);        /* borrowed, immutable */
 OCI_Json *edit    = OCI_JsonCreate(cn);
-OCI_JsonClone(fetched, edit);
+OCI_JsonCopy(edit, fetched);
 OCI_JsonSetMutable(edit, TRUE);                          /* now DOM-editable    */
 ```
 

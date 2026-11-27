@@ -63,12 +63,12 @@
 </tr>
 <tr>
 <td><strong>Copy a value or content</strong></td>
-<td>scalar/object/collection/JSON assignment or cloning</td>
+<td>scalar/object/collection/JSON copying or cloning</td>
 <td>destination has its own value or content</td>
 </tr>
 <tr>
 <td><strong>Duplicate a locator/reference</strong></td>
-<td>LOB/BFILE/REF assignment or cloning</td>
+<td>LOB/BFILE/REF assignment</td>
 <td>destination is a separate client handle, but still points at the same target</td>
 </tr>
 </tbody>
@@ -77,7 +77,12 @@
 <p>You create a destination handle first, then copy into it.</p>
 <p>The C++ API adds one more distinction because copying a wrapper normally shares ownership of the existing handle instead of creating another one.</p>
 <h2 id="copying-in-the-c-api">Copying in the C API</h2>
-<p>Most C copying calls use destination first.</p>
+<p>C copying calls use destination first.</p>
+<p>The verb tells you what kind of copy you get:</p>
+<ul>
+<li><strong><code>Copy</code></strong> copies the source <strong>value or content</strong> into the destination — the destination owns an independent copy;</li>
+<li><strong><code>Assign</code></strong> assigns a <strong>locator or reference</strong> — the destination handle is yours, but it still refers to the same underlying LOB content, file, or target object.</li>
+</ul>
 <table>
 <thead>
 <tr>
@@ -90,49 +95,49 @@
 <tbody>
 <tr>
 <td><code>OCI_Date</code></td>
-<td><code>OCI_DateAssign(dest, src)</code></td>
+<td><code>OCI_DateCopy(dest, src)</code></td>
 <td>the complete date value</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>OCI_Timestamp</code></td>
-<td><code>OCI_TimestampAssign(dest, src)</code></td>
+<td><code>OCI_TimestampCopy(dest, src)</code></td>
 <td>the complete timestamp value</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>OCI_Interval</code></td>
-<td><code>OCI_IntervalAssign(dest, src)</code></td>
+<td><code>OCI_IntervalCopy(dest, src)</code></td>
 <td>the complete interval value</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>OCI_Number</code></td>
-<td><code>OCI_NumberAssign(dest, src)</code></td>
+<td><code>OCI_NumberCopy(dest, src)</code></td>
 <td>the complete numeric value</td>
 <td>—</td>
 </tr>
 <tr>
 <td><code>OCI_Object</code></td>
-<td><code>OCI_ObjectAssign(dest, src)</code></td>
+<td><code>OCI_ObjectCopy(dest, src)</code></td>
 <td>object attribute content</td>
 <td>internal LOB attributes initially share their locator/content until flush; REF attributes still identify the same target object</td>
 </tr>
 <tr>
 <td><code>OCI_Collection</code></td>
-<td><code>OCI_CollectionAssign(dest, src)</code></td>
+<td><code>OCI_CollectionCopy(dest, src)</code></td>
 <td>collection structure and element values</td>
 <td>element values keep the semantics of their type; LOB/REF-like elements are not magically independent targets</td>
 </tr>
 <tr>
 <td><code>OCI_Json</code></td>
-<td><code>OCI_JsonClone(src, dest)</code></td>
+<td><code>OCI_JsonCopy(dest, src)</code></td>
 <td>the complete JSON document</td>
-<td><strong>argument order is source first</strong></td>
+<td>—</td>
 </tr>
 <tr>
 <td><code>OCI_JsonNode</code></td>
-<td><code>OCI_JsonNodeAssign(dest, src)</code></td>
+<td><code>OCI_JsonNodeCopy(dest, src)</code></td>
 <td>the node content inside the destination document</td>
 <td><code>dest</code> is repointed to the copied node</td>
 </tr>
@@ -156,14 +161,6 @@
 </tr>
 </tbody>
 </table>
-<div class="admonition important">
-<p class="admonition-title">JSON clone argument order</p>
-<p>The JSON document clone call is different from the assign functions: its
-first parameter is the <strong>source</strong> and its second parameter is the
-<strong>destination</strong>:</p>
-<p><code>c
-OCI_JsonClone(src, dest);</code></p>
-</div>
 <p>Scalar copying is the simplest case.</p>
 <p>After copying a date, the two handles contain equal but independent values.</p>
 <p>Changing one does not change the other:</p>
@@ -171,7 +168,7 @@ OCI_JsonClone(src, dest);</code></p>
 <span class="n">OCI_Date</span><span class="w"> </span><span class="o">*</span><span class="n">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
 
 <span class="n">OCI_DateSetDate</span><span class="p">(</span><span class="n">d1</span><span class="p">,</span><span class="w"> </span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
-<span class="n">OCI_DateAssign</span><span class="p">(</span><span class="n">d2</span><span class="p">,</span><span class="w"> </span><span class="n">d1</span><span class="p">);</span><span class="w">       </span><span class="cm">/* destination first */</span>
+<span class="n">OCI_DateCopy</span><span class="p">(</span><span class="n">d2</span><span class="p">,</span><span class="w"> </span><span class="n">d1</span><span class="p">);</span><span class="w">       </span><span class="cm">/* destination first */</span>
 <span class="n">OCI_DateAddDays</span><span class="p">(</span><span class="n">d2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">       </span><span class="cm">/* d1 is unchanged   */</span>
 
 <span class="n">OCI_DateFree</span><span class="p">(</span><span class="n">d1</span><span class="p">);</span>
@@ -187,9 +184,9 @@ OCI_JsonClone(src, dest);</code></p>
 <h2 id="copying-in-the-c-api_1">Copying in the C++ API</h2>
 <p>Copying a normal C++ wrapper copies shared ownership of the same underlying OCILIB handle.</p>
 <p>It does <strong>not</strong> generally duplicate server-side or client-side content.</p>
-<p>Use explicit cloning when the type supports it and you need another underlying value, object, document, or locator:</p>
+<p>Use explicit cloning when the type supports it and you need another underlying value, object, or document — or explicit assignment when you need another locator or reference to the same target:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonCreate</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
-<span class="n">OCI_JsonClone</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">copy</span><span class="p">);</span><span class="w">   </span><span class="cm">/* source first, destination second */</span>
+<span class="n">OCI_JsonCopy</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="n">original</span><span class="p">);</span><span class="w">   </span><span class="cm">/* destination first */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Json</span><span class="w"> </span><span class="n">alias</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">;</span><span class="w">           </span><span class="cm">/* same underlying OCI_Json document */</span>
 <span class="n">Json</span><span class="w"> </span><span class="n">copy</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">   </span><span class="cm">/* distinct JSON document content    */</span>
@@ -203,8 +200,8 @@ OCI_JsonClone(src, dest);</code></p>
 <li><code>Number</code></li>
 </ul>
 <p>For all other handle wrappers, including <code>Object</code>, <code>Collection</code>, <code>Lob</code>, <code>File</code>, <code>Reference</code>, and <code>Json</code>, a copy constructor or copy assignment shares the underlying handle unless the type explicitly documents different behavior.</p>
-<h2 id="the-exact-c-clone-list">The exact C++ clone list</h2>
-<p>Explicit cloning exists only for these types:</p>
+<h2 id="the-exact-c-clone-and-assign-lists">The exact C++ clone and assign lists</h2>
+<p>Explicit cloning exists only for value/content types:</p>
 <table>
 <thead>
 <tr>
@@ -254,23 +251,42 @@ OCI_JsonClone(src, dest);</code></p>
 <td>new node inside the same JSON document, containing copied node content</td>
 <td><strong>Yes for the node content</strong>, but it is not a separate document</td>
 </tr>
+</tbody>
+</table>
+<p>Locator and reference types have <strong>no</strong> <code>Clone()</code> — cloning would falsely suggest their target is duplicated.</p>
+<p>Instead they provide <code>Assign()</code>, which makes an existing instance refer to the same target:</p>
+<table>
+<thead>
+<tr>
+<th>C++ type</th>
+<th>Assignment call</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><code>Lob&lt;T, U&gt;</code> (<code>Blob</code>, <code>Clob</code>, <code>NClob</code>)</td>
-<td>new LOB locator for the same LOB content</td>
-<td><strong>No</strong> — both locators address the same bytes/characters</td>
+<td><code>lob2.Assign(lob1)</code></td>
+<td>another locator for the <strong>same</strong> LOB content</td>
 </tr>
 <tr>
 <td><code>File</code></td>
-<td>new BFILE locator naming the same directory/file</td>
-<td><strong>No</strong> — file contents are never copied</td>
+<td><code>file2.Assign(file1)</code></td>
+<td>another locator naming the <strong>same</strong> directory/file</td>
 </tr>
 <tr>
 <td><code>Reference</code></td>
-<td>new REF value for the same target object</td>
-<td><strong>No</strong> — the referenced object is not duplicated</td>
+<td><code>ref2.Assign(ref1)</code></td>
+<td>another REF identifying the <strong>same</strong> target object</td>
 </tr>
 </tbody>
 </table>
+<div class="code-sample" data-langs="cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="cpp"><div class="highlight"><pre><span></span><span class="n">Blob</span><span class="w"> </span><span class="nf">blob2</span><span class="p">(</span><span class="n">connection</span><span class="p">);</span><span class="w">   </span><span class="c1">// construct a destination first</span>
+<span class="n">blob2</span><span class="p">.</span><span class="n">Assign</span><span class="p">(</span><span class="n">blob1</span><span class="p">);</span><span class="w">      </span><span class="c1">// then assign the locator</span>
+</pre></div>
+</div></div>
+<p>If the destination is a default-constructed null wrapper, <code>Assign()</code> allocates its handle first using the source connection or type information.</p>
+<p><code>JsonNode</code> also offers <code>CopyFrom(src)</code>: it deep-copies another node's content into the existing node, preserving its position in the document tree — including across documents, which <code>Clone()</code> cannot do.</p>
 <p>No general cloning operation exists for connection-oriented or execution-oriented objects such as <code>Environment</code>, <code>Connection</code>, <code>Statement</code>, <code>Resultset</code>, <code>Transaction</code>, or <code>Pool</code>.</p>
 <p>Copying those wrappers, where copying is available, shares the underlying handle rather than creating a second session or cursor.</p>
 <h2 id="full-example-independent-scalar-copies">Full example — independent scalar copies</h2>
@@ -304,7 +320,7 @@ OCI_JsonClone(src, dest);</code></p>
 <span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">original</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
 
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateSetDate</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateAssign</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="n">original</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateCopy</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="n">original</span><span class="p">);</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateAddDays</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
 
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span>
@@ -380,7 +396,8 @@ OCI_JsonClone(src, dest);</code></p>
 <p>Duplicating the locator does not duplicate the bytes or characters it addresses:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_LobAssign</span><span class="p">(</span><span class="n">second</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">);</span><span class="w">   </span><span class="cm">/* two locators, same LOB content */</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Blob</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">    </span><span class="cm">/* two locators, same LOB content */</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Blob</span><span class="w"> </span><span class="nf">second</span><span class="p">(</span><span class="n">connection</span><span class="p">);</span>
+<span class="n">second</span><span class="p">.</span><span class="n">Assign</span><span class="p">(</span><span class="n">first</span><span class="p">);</span><span class="w">           </span><span class="c1">// two locators, same LOB content</span>
 </pre></div>
 </div></div>
 <p>To copy bytes or characters into another LOB, use the content-copy operation instead:</p>
@@ -408,7 +425,7 @@ OCI_JsonClone(src, dest);</code></p>
 <p>The result is a real independent document.</p>
 <p>This is also the standard way to turn a fetched, immutable document into an editable one:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
-<span class="n">OCI_JsonClone</span><span class="p">(</span><span class="n">fetched</span><span class="p">,</span><span class="w"> </span><span class="n">edit</span><span class="p">);</span><span class="w">       </span><span class="cm">/* source first */</span>
+<span class="n">OCI_JsonCopy</span><span class="p">(</span><span class="n">edit</span><span class="p">,</span><span class="w"> </span><span class="n">fetched</span><span class="p">);</span><span class="w">       </span><span class="cm">/* destination first */</span>
 <span class="n">OCI_JsonSetMutable</span><span class="p">(</span><span class="n">edit</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Json</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetched</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">        </span><span class="cm">/* owned deep copy */</span>
@@ -426,7 +443,7 @@ OCI_JsonClone(src, dest);</code></p>
 <li><strong>For a scalar value</strong>, copying or cloning gives an independent value for <code>Date</code>, <code>Timestamp</code>, <code>Interval</code>, and <code>Number</code>.</li>
 <li><strong>For JSON</strong>, clone the document for an independent document; clone a node only when the copy should remain inside the same document.</li>
 <li><strong>For an object or collection</strong>, use the explicit copy operation for copied structured content, remembering the LOB and REF caveats.</li>
-<li><strong>For a LOB, BFILE, or REF</strong>, treat cloning as locator/reference duplication. Use a content-copy operation for LOB bytes or characters; no clone operation copies an operating-system file or the target object of a REF.</li>
+<li><strong>For a LOB, BFILE, or REF</strong>, use <code>Assign</code> for locator/reference duplication — never expect the target to be duplicated. Use a content-copy operation for LOB bytes or characters; no operation copies an operating-system file or the target object of a REF.</li>
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Hints</p>
@@ -437,24 +454,24 @@ the server-side target. In OCILIB those are deliberately different operations.</
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li>Extend the full example: after printing the two dates, change the original and confirm that the copy does not move.</li>
-<li>Fetch a LOB, clone its locator, modify through one locator, and read through the other. Explain why the change is visible through both.</li>
+<li>Fetch a LOB, assign its locator to a second instance, modify through one locator, and read through the other. Explain why the change is visible through both.</li>
 <li>Fetch a JSON document, clone it, edit only the clone, and compare the original and cloned text.</li>
 <li>If you use object types, clone an object containing a REF and explain which object the copied REF identifies.</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
 <li><strong>Assuming <code>Object copy = obj;</code> clones the object</strong> — for objects it copies the wrapper and shares the same underlying handle; use explicit cloning for copied object content.</li>
-<li><strong>Assuming LOB cloning copies bytes</strong> — it copies the locator. Editing through either locator can affect the same LOB content.</li>
+<li><strong>Assuming LOB assignment copies bytes</strong> — <code>OCI_LobAssign()</code> and <code>Lob::Assign()</code> copy the locator only. Editing through either locator can affect the same LOB content.</li>
 <li><strong>Using node cloning as a document clone</strong> — clone the JSON document when you need a separate document.</li>
-<li><strong>Reversing the JSON clone arguments</strong> — unlike the assign functions, the order is <code>OCI_JsonClone(src, dest)</code>.</li>
 <li><strong>Expecting a copied REF to clone a row object</strong> — both REFs still identify the same object.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
 <li>C++ wrapper copies normally <strong>share</strong> the underlying handle.</li>
 <li>Independent C++ value copying is built in for <code>Date</code>, <code>Timestamp</code>, <code>Interval</code>, and <code>Number</code>.</li>
-<li>Explicit cloning exists only for the scalar value types, object/collection types, JSON types, LOB/File locators, and references listed above.</li>
-<li>LOB/File/Reference clones duplicate locators or references — not their server-side contents or targets.</li>
+<li>In C, <code>Copy</code> means value/content copying and <code>Assign</code> means locator/reference assignment.</li>
+<li>Explicit C++ cloning exists only for the scalar value types, object/collection types, and JSON types listed above.</li>
+<li>LOB/File/Reference types have no <code>Clone()</code> — use their <code>Assign()</code> method for locator/reference duplication, never expecting the target to be copied.</li>
 <li>Object, collection, and JSON cloning are deep in different senses; check the table before relying on independence.</li>
 </ul>
 <p><strong>Next:</strong> when things go wrong — the <a href="error-handling.html">error handling page</a>.</p>

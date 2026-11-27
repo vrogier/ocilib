@@ -63,7 +63,7 @@ grant read on directory media_dir to scott;
 | `OCI_FileGetSize` | `GetLength()` | byte length |
 | `OCI_FileOpen` / `OCI_FileClose` / `OCI_FileIsOpen` | `Open` / `Close` / `IsOpened()` | I/O session |
 | `OCI_FileRead(f, buf, len)` → n / `OCI_FileSeek` / `OCI_FileGetOffset` | `Read` / `Seek` / `GetOffset()` | read bytes |
-| `OCI_FileAssign` / `OCI_FileIsEqual` | `Clone()` / `Equals` | duplicate / compare locators |
+| `OCI_FileAssign` / `OCI_FileIsEqual` | `Assign` / `Equals` | duplicate / compare locators |
 | `OCI_StatementBindFile` / `OCI_ResultsetGetFile` | `Bind` / `Get<File>` | bind / fetch |
 
 ## Pointing at a file
