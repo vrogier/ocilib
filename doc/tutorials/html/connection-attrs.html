@@ -142,12 +142,12 @@ limits and timeouts:</p>
 <tbody>
 <tr>
 <td><code>OCI_ConnectionGetDatabaseName</code></td>
-<td><code>GetDbName()</code></td>
+<td><code>GetDatabaseName()</code></td>
 <td>database name</td>
 </tr>
 <tr>
 <td><code>OCI_ConnectionGetConnectionString</code></td>
-<td><code>GetDbName()</code></td>
+<td><code>GetConnectionString()</code></td>
 <td>database/service used at connect</td>
 </tr>
 <tr>
@@ -303,7 +303,7 @@ cache</strong> keeps recently used statement handles warm:</p>
 <ol>
 <li><strong>Connect first</strong> — attributes live on an open connection, not the
    environment.</li>
-<li><strong>Read what you got</strong>: <code>GetServerVersion</code>, <code>GetDBName</code>, <code>GetSessionTag</code>,
+<li><strong>Read what you got</strong>: <code>GetServerVersion</code>, <code>GetDatabaseName</code>, <code>GetSessionTag</code>,
    <code>GetStatementCacheSize</code> — the diagnostics calls that answer "what am I
    actually talking to?".</li>
 <li><strong>Set what the server should know</strong>: <code>SetSessionTag</code> (for DRP/FCF routing),

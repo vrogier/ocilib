@@ -2124,7 +2124,7 @@ namespace ocilib
          * This call is supported from Oracle 10gR2.
          *
          */
-        [[nodiscard]] String GetDatabase() const;
+        [[nodiscard]] String GetDatabaseName() const;
 
         /**
          * @brief

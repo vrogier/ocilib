@@ -190,6 +190,7 @@
 - `Environment::Initialize()`, `Environment::Cleanup()`, and `Environment::Initialized()` are removed; construct an `Environment` object.
 - `Environment` static accessors are now instance methods.
 - Constructors for `Connection`, `Pool`, `Number`, `Date`, `Interval`, `Timestamp`, and `Vector` now take a `const Environment&` first argument.
+- `Connection::GetDatabase()` has been renamed `Connection::GetDatabaseName()` to match `OCI_ConnectionGetDatabaseName()` and avoid confusion with `GetConnectionString()`
 - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` have been removed.
 - `ocilib::Exception` follows the new error model: `GetType()` returns `Exception::Error`/`Exception::Warning`, `GetCategory()` returns `Exception::OracleError`/`OcilibError`/`JsonError`, and `GetCode()` returns the unified category-specific code; `GetOracleErrorCode()` and `GetInternalErrorCode()` are removed.
 - `Environment::GetAllocatedBytes()` has been removed; use `GetStats(OCI_UST_BYTES)`.

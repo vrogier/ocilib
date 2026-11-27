@@ -18,10 +18,11 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 
 > **The big renaming:** v5 normalizes the entire public **C** API on the
 > `OCI_<Type><Action>` handle model (~460 functions, 11 typedefs, 12 constants —
-> see `migration-guide-c-api.md`, Appendix A). On the **C++** side there is
-> nothing to do: class and method names already match the model and are
-> unchanged. If your code mixes `ocilib` wrappers with raw `OCI_*` calls,
-> check the C guide for the functions you call directly.
+> see `migration-guide-c-api.md`, Appendix A). On the **C++** side, class and
+> method names are essentially unchanged, with one clarity rename:
+> `Connection::GetDatabase()` → `Connection::GetDatabaseName()`. If your code
+> mixes `ocilib` wrappers with raw `OCI_*` calls, check the C guide for the
+> functions you call directly.
 
 ---
 
@@ -45,6 +46,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 14 | C callback typedefs renamed (`POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`) | Trivial (mechanical; old names still work via `compat.h`) |
 | 15 | `Timestamp::Substract()` returns the `Interval` by value (interval type passed as argument) instead of filling a pre-allocated out-param | Trivial |
 | 16 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()`; `JsonNode::Assign()` renamed `CopyFrom()` | Low (compile-time) |
+| 17 | `Connection::GetDatabase()` renamed `Connection::GetDatabaseName()` | Trivial (mechanical) |
 
 **Overall estimate:** a typical app migrates in **under an hour**; the work is
 mechanical and compiler-driven. The real risk is **Step 4 (0-based indexes)** —

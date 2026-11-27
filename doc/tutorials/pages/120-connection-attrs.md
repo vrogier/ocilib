@@ -85,8 +85,8 @@ limits and timeouts:
 
 | C function | C++ method | Returns |
 |------------|------------|---------|
-| `OCI_ConnectionGetDatabaseName` | `GetDbName()` | database name |
-| `OCI_ConnectionGetConnectionString` | `GetDbName()` | database/service used at connect |
+| `OCI_ConnectionGetDatabaseName` | `GetDatabaseName()` | database name |
+| `OCI_ConnectionGetConnectionString` | `GetConnectionString()` | database/service used at connect |
 | `OCI_ConnectionGetInstanceName` | `GetInstanceName()` | instance name |
 | `OCI_ConnectionGetInstanceStartTime` | `GetInstanceStartTime()` | instance start time (`Timestamp` in C++) |
 | `OCI_ConnectionGetServiceName` | `GetService()` | service name |
@@ -147,7 +147,7 @@ Session attributes are mostly set-once-then-use:
 
 1. **Connect first** — attributes live on an open connection, not the
    environment.
-2. **Read what you got**: `GetServerVersion`, `GetDBName`, `GetSessionTag`,
+2. **Read what you got**: `GetServerVersion`, `GetDatabaseName`, `GetSessionTag`,
    `GetStatementCacheSize` — the diagnostics calls that answer "what am I
    actually talking to?".
 3. **Set what the server should know**: `SetSessionTag` (for DRP/FCF routing),

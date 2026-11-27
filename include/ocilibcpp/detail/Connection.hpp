@@ -217,7 +217,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_ConnectionGetTrace(*this, trace)));
     }
 
-    inline String Connection::GetDatabase() const
+    inline String Connection::GetDatabaseName() const
     {
         return core::MakeString(core::Check(OCI_ConnectionGetDatabaseName(*this)));
     }

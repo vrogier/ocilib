@@ -27,7 +27,7 @@ namespace TestCppApi
         ASSERT_GE(conn.GetServerMinorVersion(), 0u);
         ASSERT_GE(conn.GetServerRevisionVersion(), 0u);
 
-        ASSERT_FALSE(conn.GetDatabase().empty());
+        ASSERT_FALSE(conn.GetDatabaseName().empty());
         ASSERT_FALSE(conn.GetInstance().empty());
         ASSERT_FALSE(conn.GetService().empty());
         ASSERT_FALSE(conn.GetServer().empty());
