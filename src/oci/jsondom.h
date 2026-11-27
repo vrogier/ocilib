@@ -257,8 +257,8 @@ struct jznDomNameValuePair
    method pointer. */
 typedef struct jznDomAPI
 {
-    void *(*jznDomLoadFromInputEventSrc)(jznDomDoc *jdoc, void *evtsrc);
-    void *(*jznDomLoadFromInputOSON)(jznDomDoc *jdoc, void *octbsrc);
+    jznDomNode *(*jznDomLoadFromInputEventSrc)(jznDomDoc *jdoc, void *evtsrc);
+    jznDomNode *(*jznDomLoadFromInputOSON)(jznDomDoc *jdoc, void *octbsrc);
 
     jznnodetype (*jznDomGetNodeType)(jznDomDoc *jdoc, jznDomNode *node);
     sword       (*jznDomGetScalarInfo)(jznDomDoc *jdoc, jznDomScalar *nd,
@@ -286,7 +286,9 @@ typedef struct jznDomAPI
 
 
 
-    sword       (*jznDomSetRootNode)(jznDomDoc *jdoc, jznDomNode *root);
+    /* 21c declares this as void, 23c as jsonerr - the vendored form follows
+       23c; callers must not rely on the return value anyway */
+    jsonerr     (*jznDomSetRootNode)(jznDomDoc *jdoc, jznDomNode *root);
     sword       (*jznDomPutFieldValue)(jznDomDoc *jdoc, jznDomObject *obj,
                                        oratext *key, ub2 keylen,
                                        jznDomNode *val);
@@ -301,7 +303,7 @@ typedef struct jznDomAPI
                                      jznDomObjFieldName *nmkey);
     jznDomNode *(*jznDomUnlinkField)(jznDomDoc *jdoc, jznDomObject *obj,
                                      jznDomObjFieldName *nmkey);
-    ub4         (*jznDomRenameField)(jznDomDoc *jdoc, jznDomObject *obj,
+    jsonerr     (*jznDomRenameField)(jznDomDoc *jdoc, jznDomObject *obj,
                                      oratext *oldName, ub2 oldNameLen,
                                      oratext *newName, ub2 newNameLen);
     boolean     (*jznDomDeleteItem)(jznDomDoc *jdoc, jznDomArray *arr, ub4 idx);
@@ -339,7 +341,7 @@ typedef struct jznDomAPI
         jznDomNode *(*jznDomUnlinkFieldByName)(jznDomDoc *jdoc, jznDomObject *obj, oratext *name, ub2 namelen);
 
 
-    void          (*jznDomFreeNode)(jznDomDoc *jdoc, jznDomNode *node);
+    boolean       (*jznDomFreeNode)(jznDomDoc *jdoc, jznDomNode *node);
     sword         (*jznDomGetScalarInfoOci)(jznDomDoc *jdoc, jznDomScalar *nd,
                                             jznScalarVal *val,
                                             JsonOCIVal *aux);
@@ -433,6 +435,9 @@ struct jznDomDoc
 
 #define JsonDomAppendItem(jdoc, ary, val) \
     ((jdoc)->mthds_jznDomDoc->jznDomAppendItem((jdoc),(ary),(val)))
+
+#define JsonDomReplaceItem(jdoc, ary, val, index) \
+    ((jdoc)->mthds_jznDomDoc->jznDomReplaceItem((jdoc),(ary),(val),(index)))
 
 #define JsonDomDeleteField(jdoc, obj, nmkey) \
     ((jdoc)->mthds_jznDomDoc->jznDomDeleteField((jdoc),(obj),(nmkey)))

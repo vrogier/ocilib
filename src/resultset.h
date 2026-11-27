@@ -448,7 +448,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibResultsetIsColumnNullByName
     const OCI_Char  * name
 );
 
-OCI_SYM_LOCAL OCI_Statement * OcilibResultsetResultsetGetStatement
+OCI_SYM_LOCAL OCI_Statement * OcilibResultsetGetStatement
 (
     OCI_Resultset* rs
 );

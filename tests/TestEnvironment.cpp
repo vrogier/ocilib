@@ -5,6 +5,9 @@
 #include <windows.h>
 #endif
 
+#include <atomic>
+#include <thread>
+
 using namespace ocilib;
 
 namespace TestCApi
@@ -279,6 +282,64 @@ namespace TestCApi
         ASSERT_TRUE(OCI_EnvironmentFree(env));
     }
 
+    TEST(TestEnvironment, ConcurrentFormatUpdatesWithThreadedEnvironment_Succeeds)
+    {
+        const auto env = OCI_EnvironmentCreate(nullptr, HOME, OCI_ENV_DEFAULT | OCI_ENV_THREADED);
+        ASSERT_NE(nullptr, env);
+
+        static constexpr OCI_FormatType format_types[] =
+        {
+            OCI_FMT_DATE,
+            OCI_FMT_TIMESTAMP,
+            OCI_FMT_NUMERIC,
+            OCI_FMT_BINARY_DOUBLE,
+            OCI_FMT_BINARY_FLOAT,
+            OCI_FMT_TIMESTAMP_TZ
+        };
+
+        constexpr int iteration_count = 250;
+
+        std::atomic<bool> start{ false };
+        std::atomic<int>  failures{ 0 };
+        std::vector<std::thread> workers;
+
+        workers.reserve(sizeof(format_types) / sizeof(format_types[0]));
+
+        for (const auto format_type : format_types)
+        {
+            workers.emplace_back([&start, &failures, env, format_type, iteration_count]
+            {
+                while (!start.load(std::memory_order_acquire))
+                {
+                    std::this_thread::yield();
+                }
+
+                for (int iteration = 0; iteration < iteration_count; iteration++)
+                {
+                    /* each worker owns a distinct format slot; every update
+                       allocates and frees memory through the public API, which
+                       exercises the environment mutex in threaded mode */
+
+                    if (!OCI_EnvironmentSetFormat(env, format_type, OCI_TEXT("YYYY/MM/DD")) ||
+                        nullptr == OCI_EnvironmentGetFormat(env, format_type))
+                    {
+                        failures.fetch_add(1, std::memory_order_relaxed);
+                    }
+                }
+            });
+        }
+
+        start.store(true, std::memory_order_release);
+
+        for (auto& worker : workers)
+        {
+            worker.join();
+        }
+
+        ASSERT_EQ(0, failures.load(std::memory_order_relaxed));
+        ASSERT_TRUE(OCI_EnvironmentFree(env));
+    }
+
     TEST(TestEnvironment, SetFormatWithDateFormat_RoundTripsFormat)
     {
         const auto env = GetEnvironment(nullptr);
@@ -335,6 +396,26 @@ namespace TestCApi
             /* path ignored: only possible in a linkage build */
             ASSERT_EQ(OCI_IMPORT_MODE_LINKAGE, OCI_EnvironmentGetImportMode(env));
             ASSERT_TRUE(OCI_EnvironmentFree(env));
+        }
+    }
+
+    TEST(TestEnvironment, EnvironmentCreateFailureWithThreadedMode_CleansUpRepeatedly)
+    {
+        /* regression coverage for partial-initialization teardown: each failed
+           creation must release formats, the mutex, the library handle and the
+           logging/error references acquired along the way without crashing or
+           corrupting the next attempt */
+
+        for (int i = 0; i < 20; i++)
+        {
+            const auto env = OCI_EnvironmentCreate(nullptr, OCI_TEXT("Z:\no_such_dir_42"), OCI_ENV_DEFAULT | OCI_ENV_THREADED);
+
+            if (env)
+            {
+                /* path ignored: only possible in a linkage build */
+                ASSERT_EQ(OCI_IMPORT_MODE_LINKAGE, OCI_EnvironmentGetImportMode(env));
+                ASSERT_TRUE(OCI_EnvironmentFree(env));
+            }
         }
     }
 

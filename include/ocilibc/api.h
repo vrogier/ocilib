@@ -11410,7 +11410,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberArrayFree
 *
  */
 
-OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_NumberCopy
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberCopy
 (
     OCI_Number* number,
     OCI_Number* number_src
@@ -11822,7 +11822,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateAddMonths
  *
  */
 
-OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_DateCopy
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateCopy
 (
     OCI_Date* date,
     OCI_Date* date_src
@@ -19329,8 +19329,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaDatabaseFreeCollectionNames
  *
  * @param sdb         - SODA database handle
  * @param content     - Document content text
- * @param contentSize - Length of the content text (0 = length computed
- *                      internally for a NUL-terminated string)
+ * @param contentSize - Length of the content text in bytes (0 = length
+ *                      computed internally for a NUL-terminated string as
+ *                      ostrlen(content) * sizeof(OCI_Char))
  * @param key         - Document key, or NULL to let the server assign it
  *
  * @return
@@ -21249,7 +21250,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeAppendItem
  *
  * @param arr   - JSON array node handle
  * @param index - Position at which to insert the item (0-based). Index may
- *                be equal to item count + 1 to append at the end
+ *                be equal to the item count to append at the end
  * @param value - JSON node handle to insert; it must belong to the same
  *                JSON document and must not already be linked to a parent
  *
@@ -21453,12 +21454,12 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeGetParent
  *               '$' is optional and object fields and array indexes are
  *               separated with '.' and '[n]'
  *
- * @warning
+ * @note
  * Array indices inside the path string are 0-BASED, following the JSONPath
  * convention used by Oracle's JSON_VALUE()/json_query() '$.arr[0]' is the
- * FIRST item of 'arr'. This differs from the programmatic index arguments of
+ * FIRST item of 'arr'. Programmatic index arguments of
  * OCI_JsonNodeGetItem()/OCI_JsonNodeSetItem()/OCI_JsonNodeInsertItem()/
- * OCI_JsonNodeRemoveItem(), which are 1-BASED API indices.
+ * OCI_JsonNodeRemoveItem() use the same 0-based convention.
  *
  * @note
  * The path is resolved client-side by walking the DOM. A missing field or
@@ -21664,7 +21665,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetDouble
  * @{
  *
  * OCILIB emits structured, opt-in logging configured through environment
- * variables at `OCI_EnvironmentCreate()` time - no code changes needed.
+ * variables - no code changes needed. The logger is process-wide state shared
+ * by all OCI_Environment instances: the variables are read once, when the
+ * first environment of the process is created, and apply to every
+ * environment. There is no per-environment logging configuration.
  *
  * Configuration:
  *

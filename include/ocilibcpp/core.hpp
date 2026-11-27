@@ -259,6 +259,7 @@ namespace ocilib
 
             void Free() override;
             T GetHandle() const;
+            bool IsAllocated() const;
             OCI_Environment* GetEnvironment() const override;
 
         private:

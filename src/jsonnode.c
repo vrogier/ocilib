@@ -53,6 +53,72 @@
 
 #if OCI_VERSION_COMPILE >= OCI_21_1
 
+static OCI_Float JsonNodeDecodeCanonicalFloat
+(
+    const ub1 *src
+)
+{
+    ub1 bytes[4];
+    ub4 bits = 0;
+    OCI_Float value = 0.0f;
+
+    const boolean positive = (0 != (src[0] & 0x80));
+
+    for (int i = 0; i < 4; i++)
+    {
+        bytes[i] = positive ? src[i] : (ub1) ~src[i];
+    }
+
+    if (positive)
+    {
+        bytes[0] &= 0x7f;
+    }
+
+    bits = ((ub4) bytes[0] << 24) |
+           ((ub4) bytes[1] << 16) |
+           ((ub4) bytes[2] << 8)  |
+           ((ub4) bytes[3]);
+
+    memcpy(&value, &bits, sizeof(value));
+
+    return value;
+}
+
+static OCI_Double JsonNodeDecodeCanonicalDouble
+(
+    const ub1 *src
+)
+{
+    ub1 bytes[8];
+    ub8 bits = 0;
+    OCI_Double value = 0.0;
+
+    const boolean positive = (0 != (src[0] & 0x80));
+
+    for (int i = 0; i < 8; i++)
+    {
+        bytes[i] = positive ? src[i] : (ub1) ~src[i];
+    }
+
+    if (positive)
+    {
+        bytes[0] &= 0x7f;
+    }
+
+    bits = ((ub8) bytes[0] << 56) |
+           ((ub8) bytes[1] << 48) |
+           ((ub8) bytes[2] << 40) |
+           ((ub8) bytes[3] << 32) |
+           ((ub8) bytes[4] << 24) |
+           ((ub8) bytes[5] << 16) |
+           ((ub8) bytes[6] << 8)  |
+           ((ub8) bytes[7]);
+
+    memcpy(&value, &bits, sizeof(value));
+
+    return value;
+}
+
 /* jzn calls whose NULL/absent result is legitimate (missing field, node without
    parent) still record an error in the DOM document. Left in place, that stale
    error makes the next mutating JZN call fail spuriously. */
@@ -129,6 +195,70 @@ static oratext * JsonNodeGetMbcsString
     return (oratext *) mbstr;
 }
 
+#if OCI_VERSION_COMPILE >= OCI_21_1
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibJsonNodeSpliceInObject
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Boolean OcilibJsonNodeSpliceInObject
+(
+    jznDomDoc    *jdoc,
+    jznDomObject *parent,
+    jznDomNode   *old_node,
+    jznDomNode   *new_node
+)
+{
+    const ub4 count = JsonDomGetNumFields(jdoc, parent);
+
+    for (ub4 pos = 0; pos < count; pos++)
+    {
+        jznDomNameValuePair nvp;
+
+        memset(&nvp, 0, sizeof(nvp));
+
+        if (1 != JsonDomGetFields(jdoc, parent, pos, 1, &nvp))
+        {
+            return FALSE;
+        }
+
+        if (nvp.node_jznDomNameValuePair == old_node)
+        {
+            return (0 == JsonDomPutFieldValue(jdoc, parent,
+                                              nvp.name_jznDomNameValuePair.fnm_jznDomObjFieldName,
+                                              (ub2) nvp.name_jznDomNameValuePair.len_jznDomObjFieldName,
+                                              new_node));
+        }
+    }
+
+    return FALSE;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibJsonNodeSpliceInArray
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Boolean OcilibJsonNodeSpliceInArray
+(
+    jznDomDoc   *jdoc,
+    jznDomArray *parent,
+    jznDomNode  *old_node,
+    jznDomNode  *new_node
+)
+{
+    const ub4 count = JsonDomGetArraySize(jdoc, parent);
+
+    for (ub4 pos = 0; pos < count; pos++)
+    {
+        if (JsonDomGetArrayElement(jdoc, parent, pos) == old_node)
+        {
+            return (0 != JsonDomReplaceItem(jdoc, parent, new_node, pos));
+        }
+    }
+
+    return FALSE;
+}
+
 /* --------------------------------------------------------------------------------------------- *
  * OcilibJsonNodeSplice
  * --------------------------------------------------------------------------------------------- */
@@ -139,51 +269,94 @@ static OCI_Boolean OcilibJsonNodeSplice
     jznDomNode   *hnd
 )
 {
+    /* Repoint an attached node at a new DOM node: the parent (object field,
+       array slot or document root) is updated so the document actually
+       references the new content. Parent positions are resolved when the
+       mutation occurs because inserting or removing sibling items invalidates
+       any positional information cached by node accessors. Detached nodes are
+       orphans and must be explicitly returned to the DOM allocator. */
 
-/* Repoint an attached node at a new DOM node: the parent (object field, array
-   slot or document root) is updated so the document actually references the
-   new content. Detached nodes have nothing to splice.*/
+    jznDomDoc  *jdoc   = node->json ? node->json->jdoc : NULL;
+    jznDomNode *parent = NULL;
+    OCI_Boolean ok     = FALSE;
 
-#if OCI_VERSION_COMPILE >= OCI_21_1
-
-    jznDomDoc  *jdoc = node->json ? node->json->jdoc : NULL;
-    OCI_Boolean ok   = TRUE;
-
-    if (NULL != node->domparent && NULL != node->domkey)      /* object field */
+    if (NULL == jdoc || NULL == node->handle || NULL == hnd)
     {
-        ok = (0 == JsonDomPutFieldValue(jdoc, (jznDomObject *) node->domparent,
-                                        node->domkey, node->domkeylen, hnd));
+        return FALSE;
     }
-    else if (NULL != node->domparent)                         /* array element */
-    {
-        /* jznDomPutItem inserts at pos — delete first for replace semantics */
 
-        ok = (0 != JsonDomDeleteItem(jdoc, (jznDomArray *) node->domparent, node->domidx)) &&
-             (0 != JsonDomPutItem(jdoc, (jznDomArray *) node->domparent, node->domidx, hnd));
-    }
-    else if (NULL != jdoc && NULL != node->handle &&
-             node->handle == JsonDomGetRoot(jdoc))            /* document root */
+    parent = JsonDomGetParent(jdoc, (jznDomNode *) node->handle);
+
+    if (NULL != parent)
     {
-        ok = (0 == JsonDomSetRoot(jdoc, hnd));
+        switch (JsonDomGetNodeType(jdoc, parent))
+        {
+            case JZNDOM_OBJECT:
+            {
+                ok = OcilibJsonNodeSpliceInObject(jdoc, (jznDomObject *) parent,
+                                                  (jznDomNode *) node->handle, hnd);
+                break;
+            }
+            case JZNDOM_ARRAY:
+            {
+                ok = OcilibJsonNodeSpliceInArray(jdoc, (jznDomArray *) parent,
+                                                 (jznDomNode *) node->handle, hnd);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+    else if (node->handle == JsonDomGetRoot(jdoc))
+    {
+        /* getting the parent of a root node is a legitimate NULL result that
+           can still leave a DOM error behind */
+
+        JsonNodeDrainDomError(jdoc);
+
+        /* Oracle 21 implements jznDomSetRootNode as void while later clients
+           return jsonerr. Do not rely on the return value; verify the root. */
+
+        JsonDomSetRoot(jdoc, hnd);
+        ok = (JsonDomGetRoot(jdoc) == hnd);
+    }
+    else
+    {
+        /* getting the parent/root of an orphan node is a legitimate NULL
+           result that can still leave a DOM error behind */
+
+        JsonNodeDrainDomError(jdoc);
+
+        ok = (0 != JsonDomFreeNode(jdoc, (jznDomNode *) node->handle));
     }
 
     if (!ok)
     {
+        JsonDomFreeNode(jdoc, hnd);
         return FALSE;
     }
 
     JsonNodeDropCachedStr(node);
 
     return TRUE;
+}
 
 #else
 
+static OCI_Boolean OcilibJsonNodeSplice
+(
+    OCI_JsonNode *node,
+    jznDomNode   *hnd
+)
+{
     OCI_NOT_USED(node);
     OCI_NOT_USED(hnd);
     return FALSE;
+}
 
 #endif
-}
 
 static OCI_Boolean OcilibJsonNodeSetTemporal
 (
@@ -255,14 +428,10 @@ OCI_JsonNode * OcilibJsonNodeInitialize
 
     ALLOC_HANDLE(OCI_IPC_JSON_NODE, node);
 
-    node->json      = json;
-    node->handle    = handle;
-    node->type      = type;
-    node->str       = NULL;
-    node->domparent = NULL;
-    node->domkey    = NULL;
-    node->domkeylen = 0;
-    node->domidx    = 0;
+    node->json   = json;
+    node->handle = handle;
+    node->type   = type;
+    node->str    = NULL;
 
     if (NULL != json->jdoc && NULL != handle)
     {
@@ -326,9 +495,42 @@ OCI_Boolean OcilibJsonNodeFree
 
     OcilibErrorResetSource(NULL, node);
 
-    JsonNodeDropCachedStr(node);
+#if OCI_VERSION_COMPILE >= OCI_21_1
 
-    FREE(node->domkey);
+    /* Nodes attached to the document (or its root) are owned by the DOM and
+       must not be freed here. Orphan nodes - created nodes never attached to
+       the tree, or copies not yet spliced - are only reachable through this
+       wrapper and would otherwise accumulate in the document arena until the
+       whole document is freed. */
+
+    if (NULL != node->handle && NULL != node->json && NULL != node->json->jdoc)
+    {
+        jznDomDoc *jdoc = node->json->jdoc;
+
+        /* the root check must come first: querying the parent of the root is a
+           legitimate NULL result that still records a DOM error, and a pending
+           DOM error makes subsequent DOM calls fail spuriously. Any stale error
+           is drained first so that the lookups themselves start from a clean
+           state - a spurious failure here would free a node still attached to
+           the document */
+
+        JsonNodeDrainDomError(jdoc);
+
+        if (node->handle != JsonDomGetRoot(jdoc) &&
+            NULL == JsonDomGetParent(jdoc, (jznDomNode *) node->handle))
+        {
+            /* orphan lookups are legitimate NULL results that can still leave
+               a DOM error behind */
+
+            JsonNodeDrainDomError(jdoc);
+
+            JsonDomFreeNode(jdoc, (jznDomNode *) node->handle);
+        }
+    }
+
+#endif
+
+    JsonNodeDropCachedStr(node);
 
     FREE(node);
 
@@ -698,14 +900,6 @@ OCI_JsonNode * OcilibJsonNodeGetFieldByName
         field = OcilibJsonNodeInitialize(node->json, hnd, OCI_JNT_NULL);
 
         CHECK_NULL(field);
-
-        field->domparent = node->handle;
-
-        ALLOC_BUFFER(OCI_IPC_VOID, field->domkey, ora_len + 1, 1);
-
-        memcpy(field->domkey, orakey, ora_len);
-
-        field->domkeylen = (ub2) ora_len;
     }
 
     SET_RETVAL(field);
@@ -772,15 +966,6 @@ OCI_JsonNode * OcilibJsonNodeGetFieldByIndex
     field = OcilibJsonNodeInitialize(node->json, nvp.node_jznDomNameValuePair, OCI_JNT_NULL);
 
     CHECK_NULL(field);
-
-    field->domparent = node->handle;
-
-    ALLOC_BUFFER(OCI_IPC_VOID, field->domkey, nvp.name_jznDomNameValuePair.len_jznDomObjFieldName + 1, 1);
-
-    memcpy(field->domkey, nvp.name_jznDomNameValuePair.fnm_jznDomObjFieldName,
-           nvp.name_jznDomNameValuePair.len_jznDomObjFieldName);
-
-    field->domkeylen = (ub2) nvp.name_jznDomNameValuePair.len_jznDomObjFieldName;
 
     SET_RETVAL(field);
 
@@ -877,9 +1062,6 @@ OCI_JsonNode * OcilibJsonNodeGetItem
 
     CHECK_NULL(item);
 
-    item->domparent = node->handle;
-    item->domidx    = index;
-
     SET_RETVAL(item);
 
 #else
@@ -943,7 +1125,11 @@ OCI_Number * OcilibJsonNodeGetNumber
           (sval.type_jznScalarVal == JZNVAL_SINT) ||
           (sval.type_jznScalarVal == JZNVAL_SLONG) ||
           (sval.type_jznScalarVal == JZNVAL_UINT) ||
-          (sval.type_jznScalarVal == JZNVAL_ULONG));
+          (sval.type_jznScalarVal == JZNVAL_ULONG) ||
+          (sval.type_jznScalarVal == JZNVAL_FLOAT) ||
+          (sval.type_jznScalarVal == JZNVAL_DOUBLE) ||
+          (sval.type_jznScalarVal == JZNVAL_CANONICAL_FLOAT) ||
+          (sval.type_jznScalarVal == JZNVAL_CANONICAL_DOUBLE));
 
     value = OcilibNumberCreate(node->json->env);
 
@@ -954,7 +1140,11 @@ OCI_Number * OcilibJsonNodeGetNumber
     {
         memset(value->handle, 0, (OCI_Size) OCI_NUMBER_SIZE);
 
-        if (sval.oranumlen_jznScalarVal == (ub4) OCI_NUMBER_SIZE)
+        if (aux.num_JsonOCIVal[0] > 0 && aux.num_JsonOCIVal[0] < OCI_NUMBER_SIZE)
+        {
+            memcpy(value->handle, aux.num_JsonOCIVal, (OCI_Size) OCI_NUMBER_SIZE);
+        }
+        else if (sval.oranumlen_jznScalarVal == (ub4) OCI_NUMBER_SIZE)
         {
             memcpy(value->handle, sval.oranumval_jznScalarVal, (OCI_Size) sval.oranumlen_jznScalarVal);
         }
@@ -965,7 +1155,67 @@ OCI_Number * OcilibJsonNodeGetNumber
                    (OCI_Size) sval.oranumlen_jznScalarVal);
         }
     }
-    else
+    else if (sval.type_jznScalarVal == JZNVAL_SINT)
+    {
+        OCI_Int32 num = (OCI_Int32) sval.sb4val_jznScalarVal;
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_INT32,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_SLONG)
+    {
+        OCI_Int64 num = (OCI_Int64) sval.sb8val_jznScalarVal;
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_INT64,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_UINT)
+    {
+        OCI_UInt32 num = (OCI_UInt32) sval.ub4val_jznScalarVal;
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_UINT32,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_ULONG)
+    {
+        OCI_UInt64 num = (OCI_UInt64) sval.ub8val_jznScalarVal;
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_UINT64,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_FLOAT)
+    {
+        OCI_Float num = (OCI_Float) sval.flt_jznScalarVal;
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_FLOAT,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_DOUBLE)
+    {
+        OCI_Double num = (OCI_Double) sval.db_jznScalarVal;
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_DOUBLE,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_CANONICAL_FLOAT)
+    {
+        CHECK(sval.oranumlen_jznScalarVal == 4);
+
+        OCI_Float num = JsonNodeDecodeCanonicalFloat(sval.oranumval_jznScalarVal);
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_FLOAT,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_CANONICAL_DOUBLE)
+    {
+        CHECK(sval.oranumlen_jznScalarVal == 8);
+
+        OCI_Double num = JsonNodeDecodeCanonicalDouble(sval.oranumval_jznScalarVal);
+
+        CHECK(OcilibNumberTranslateValue(node->json->env, &num, OCI_NUM_DOUBLE,
+                                         value->handle, OCI_NUM_NUMBER));
+    }
+    else if (sval.type_jznScalarVal == JZNVAL_NUMBER)
     {
         const OCI_Char *fmt     = OcilibEnvironmentGetFormat(node->json->env, OCI_FMT_NUMERIC);
         OCI_Int32    dbsize  = -1;
@@ -998,6 +1248,10 @@ OCI_Number * OcilibJsonNodeGetNumber
             node->json->env->err, (oratext *) dbstr, (ub4) dbsize,
             (oratext *) dbfmt, (ub4) fmtsize, (oratext *) NULL, (ub4) 0, value->handle
         );
+    }
+    else
+    {
+        CHECK(FALSE);
     }
 
     SET_RETVAL(value);
@@ -2146,11 +2400,11 @@ OCI_Boolean OcilibJsonNodeSetItem
     CHECK_JSON_DOC(arr->json);
     if (arr->type != OCI_JNT_ARRAY) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
     CHECK_COMPAT(value->json == arr->json);
-    if (index > JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle)) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
+    if (index >= JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle)) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
 
     CHECK_JSON(arr->json->jdoc,
-               JsonDomPutItem(arr->json->jdoc, (jznDomArray *)arr->handle,
-                              (ub4)index, value->handle) != 0);
+               JsonDomReplaceItem(arr->json->jdoc, (jznDomArray *)arr->handle,
+                                  value->handle, (ub4)index) != 0);
 
     SET_SUCCESS();
 
@@ -2512,7 +2766,7 @@ OCI_Boolean OcilibJsonNodeInsertItem
     CHECK_JSON_DOC(arr->json);
     if (arr->type != OCI_JNT_ARRAY) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
     CHECK_COMPAT(value->json == arr->json);
-    if (index > JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle) + 1) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
+    if (index > JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle)) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
 
     hnd = value->handle;
 
@@ -2555,7 +2809,7 @@ OCI_Boolean OcilibJsonNodeRemoveItem
     CHECK_FEATURE(arr->json->con, OCI_FEATURE_JSON, OCI_21_1);
     CHECK_JSON_DOC(arr->json);
     if (arr->type != OCI_JNT_ARRAY) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
-    if (index > JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle)) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
+    if (index >= JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle)) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
 
     CHECK_JSON(arr->json->jdoc,
                JsonDomDeleteItem(arr->json->jdoc, (jznDomArray *)arr->handle, (ub4) index) != 0);
@@ -2923,10 +3177,9 @@ OCI_JsonNode * OcilibJsonNodeGetByPath
         /* context */ OCI_IPC_JSON_NODE, node
     );
 
-    OCI_JsonNode *cur   = NULL;
-    OCI_JsonNode *next  = NULL;
-    OCI_Char        *seg   = NULL;
-    OCI_Boolean   found = FALSE;
+    OCI_JsonNode *cur  = NULL;
+    OCI_JsonNode *next = NULL;
+    OCI_Char        *seg  = NULL;
 
 #if OCI_VERSION_COMPILE >= OCI_21_1
 
@@ -2957,20 +3210,37 @@ OCI_JsonNode * OcilibJsonNodeGetByPath
 
         if (OCI_TEXT('[') == *p)
         {
-            OCI_UInt32 idx = 0;
+            OCI_UInt32  idx      = 0;
+            OCI_Boolean overflow = FALSE;
 
             p++;
 
             while (*p >= OCI_TEXT('0') && *p <= OCI_TEXT('9'))
             {
-                idx = idx * 10 + (OCI_UInt32)(*p - OCI_TEXT('0'));
+                const OCI_UInt32 digit = (OCI_UInt32)(*p - OCI_TEXT('0'));
+
+                if (!overflow)
+                {
+                    if (idx > ((((OCI_UInt32) -1) - digit) / 10))
+                    {
+                        overflow = TRUE;
+                    }
+                    else
+                    {
+                        idx = idx * 10 + digit;
+                    }
+                }
+
                 p++;
             }
 
             if (OCI_TEXT(']') != *p) { THROW(OcilibExceptionParsingToken, *p); }
             p++;
 
-            if (cur->type != OCI_JNT_ARRAY ||
+            /* an overflowing index can never be within array bounds */
+
+            if (overflow ||
+                cur->type != OCI_JNT_ARRAY ||
                 idx >= OcilibJsonNodeGetItemCount(cur))
             {
                 goto not_found;
@@ -3024,7 +3294,6 @@ OCI_JsonNode * OcilibJsonNodeGetByPath
 
     if (cur != node)
     {
-        found = TRUE;
         SET_RETVAL(cur);
         cur = NULL;
     }
@@ -3035,12 +3304,9 @@ OCI_JsonNode * OcilibJsonNodeGetByPath
 
         CHECK_NULL(cur);
 
-        found = TRUE;
         SET_RETVAL(cur);
         cur = NULL;
     }
-
-    (void)found;
 
 not_found:
 
@@ -3422,16 +3688,15 @@ OCI_UInt32 OcilibJsonNodeRemoveItems
     {
         const ub4 size = JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle);
 
-        CHECK_MIN(start, 1);
         CHECK_MIN(count, 1);
 
-        if (start > size || start - 1 + count > size)
+        if (start >= size || count > size - start)
         {
             THROW(OcilibExceptionOutOfBounds, (OCI_Int32) start);
         }
 
         deleted = JsonDomDeleteItems(arr->json->jdoc, (jznDomArray *)arr->handle,
-                                     (ub4) start-1, (ub4) count);
+                                     (ub4) start, (ub4) count);
 
         CHECK_JSON(arr->json->jdoc, deleted == count);
     }
@@ -3582,7 +3847,7 @@ OCI_Boolean OcilibJsonNodeCopy
     CHECK_JSON_DOC(src->json);
 
     /* deep-copy src into node's document, then repoint the node at the copy
-       — the previous DOM node is orphaned and reclaimed with the document */
+       — the DOM frees the previous node itself when the splice replaces it */
 
     copied = JsonDomCopy(src->json->jdoc, (jznDomNode *)src->handle, node->json->jdoc);
 

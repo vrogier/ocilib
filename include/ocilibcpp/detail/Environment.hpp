@@ -223,7 +223,7 @@ namespace ocilib
 
         if (cb)
         {
-            auto connection = Connection(pConnection, self->GetEnvironmentHandle(), true);
+            auto connection = Connection(pConnection, self->GetEnvironmentHandle(), false);
             auto timestamp = Timestamp(pTimestamp, self->GetEnvironmentHandle());
 
             cb(connection, HAEventSource(static_cast<HAEventSourceValues>(source)), HAEventType(static_cast<HAEventTypeValues>(event)), timestamp);
@@ -244,7 +244,7 @@ namespace ocilib
 
         if (cb)
         {
-            auto con = Connection(pConnection, self->GetEnvironmentHandle(), true);
+            auto con = Connection(pConnection, self->GetEnvironmentHandle(), false);
 
             return static_cast<UInt32>(cb(con, Connection::FailoverRequest(static_cast<Connection::FailoverRequestValues>(type)),
                                           Connection::FailoverEvent(static_cast<Connection::FailoverEventValues>(event))));

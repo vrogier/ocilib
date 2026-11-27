@@ -135,35 +135,6 @@ OCI_Boolean OcilibSodaOptionsFree
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibSodaOptionsFreeKeysArray
- * --------------------------------------------------------------------------------------------- */
-
-static void OcilibSodaOptionsFreeKeysArray
-(
-    OCI_Environment *env,
-    OraText        **keys,
-    ub4             *lengths,
-    OCI_UInt32       count
-)
-{
-    OCI_UInt32 i;
-
-    if (NULL != keys)
-    {
-        for (i = 0; i < count; i++)
-        {
-        }
-
-        OcilibMemoryFree(env, keys);
-    }
-
-    if (NULL != lengths)
-    {
-        OcilibMemoryFree(env, lengths);
-    }
-}
-
-/* --------------------------------------------------------------------------------------------- *
  * OcilibSodaOptionsSetKeyAttr
  * --------------------------------------------------------------------------------------------- */
 
@@ -245,9 +216,7 @@ OCI_Boolean OcilibSodaOptionsSetKeys
         /* context */ OCI_IPC_SODA_OPTIONS, options
     );
 
-    OCI_UInt32 i         = 0;
-    OraText  **dbkeys    = NULL;
-    ub4       *dblengths = NULL;
+    OCI_UInt32 i = 0;
 
     CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
     CHECK_PTR(OCI_IPC_VOID, keys);
@@ -282,14 +251,6 @@ OCI_Boolean OcilibSodaOptionsSetKeys
 
     CLEANUP_AND_EXIT_FUNC
     (
-        OcilibSodaOptionsFreeKeysArray
-        (
-            options->sdb->env,
-            dbkeys,
-            dblengths,
-            count
-        );
-
         if (FAILURE)
         {
             OcilibSodaOptionsClearKeys(options);

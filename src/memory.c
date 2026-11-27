@@ -259,7 +259,7 @@ void OcilibMemoryFree
 
             OcilibMemoryUpdateBytes(env, block->type, -(OCI_Int64) block->size);
 
-            OCILIB_LOG_WITH_ENV(env, OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, __func__,
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
                                 OCI_TEXT("ptr=[%p] bytes=[%zu] type=[%d]"),
                                 ptr_mem, block->size, (OCI_Int32) block->type);
 

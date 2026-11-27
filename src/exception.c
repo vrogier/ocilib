@@ -353,8 +353,7 @@ static void OcilibExceptionCallHandler
             type  = OCI_TEXT("warning");
         }
 
-        OCILIB_LOG_WITH_ENV(err->env, log_cat, level,
-                            __func__,
+        OCILIB_LOG_WITH_FUNC(__func__, log_cat, level,
                             OCI_TEXT("%s: %s %s %d: %s"),
                             err->location ? err->location : OCI_TEXT(""),
                             label, type,
@@ -385,7 +384,7 @@ void OcilibExceptionJson
     OCI_Error *err = OcilibExceptionGetError(ctx->env);
     if (err && jdoc)
     {
-        sword jerr                    = jdoc->errcode_jznDomDoc;
+        sword jerr                    = 0;
         char *msg                     = NULL;
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
 

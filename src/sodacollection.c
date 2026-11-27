@@ -492,7 +492,7 @@ OCI_SodaDocumentCursor* OcilibSodaCollectionFind
                          OCI_DEFAULT
                          );
 
-                if (OCI_NO_DATA == oci_ret || NULL == dh)
+                if (OCI_NO_DATA == oci_ret)
                 {
                     break;
                 }
@@ -501,6 +501,12 @@ OCI_SodaDocumentCursor* OcilibSodaCollectionFind
                 {
                     OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)oci_cur, OCI_HTYPE_SODA_DOC_CURSOR);
                     THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
+                }
+
+                if (NULL == dh)
+                {
+                    OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)oci_cur, OCI_HTYPE_SODA_DOC_CURSOR);
+                    CHECK(FALSE);
                 }
 
                 if (mat_count >= mat_cap)
@@ -663,12 +669,17 @@ OCI_SodaDocument* OcilibSodaCollectionFindOne
                  OCI_DEFAULT
                  );
 
-        if (OCI_NO_DATA == oci_ret || NULL == doc->handle)
+        if (OCI_NO_DATA == oci_ret)
         {
             continue;
         }
 
-        CHECK(OCI_SUCCESS == oci_ret || OCI_SUCCESS_WITH_INFO == oci_ret);
+        if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
+        {
+            THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
+        }
+
+        CHECK(NULL != doc->handle);
         break;
     }
 
@@ -737,10 +748,12 @@ OCI_SodaDocument* OcilibSodaCollectionFindOneByKey
         JUMP_CLEANUP();
     }
 
-    if (OCI_FAILURE(oci_ret) && (OCI_NO_DATA != oci_ret))
+    if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
     {
         THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
     }
+
+    CHECK(NULL != handle);
 
     doc = OcilibSodaDocumentInitialize(coll->sdb, NULL, handle, NULL, 0, NULL, 0);
 
@@ -1414,12 +1427,14 @@ OCI_SodaDocument * OcilibSodaCollectionGetDataGuide
         OcilibErrorResetSource(NULL, coll);
         SET_RETVAL(NULL);
     }
-    else if (OCI_FAILURE(oci_ret))
+    else if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
     {
         THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
     }
     else
     {
+        CHECK(NULL != handle);
+
         doc = OcilibSodaDocumentInitialize(coll->sdb, NULL, handle, NULL, 0, NULL, 0);
 
         SET_RETVAL(doc);

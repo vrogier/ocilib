@@ -102,14 +102,19 @@ OCI_SodaCollection * OcilibSodaCollectionCursorGetNext
                   OCI_DEFAULT
               );
 
-    if (OCI_NO_DATA == oci_ret || NULL == coll->handle)
+    if (OCI_NO_DATA == oci_ret)
     {
         OcilibSodaCollectionFree(coll);
         coll = NULL;
         JUMP_CLEANUP();
     }
 
-    CHECK(OCI_SUCCESS == oci_ret || OCI_SUCCESS_WITH_INFO == oci_ret);
+    if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
+    {
+        THROW(OcilibExceptionOCI, cursor->sdb->con->err, oci_ret);
+    }
+
+    CHECK(NULL != coll->handle);
 
     CHECK(NULL != OcilibSodaCollectionInitialize(coll, cursor->sdb, coll->handle));
 

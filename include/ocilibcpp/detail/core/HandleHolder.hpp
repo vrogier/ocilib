@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <cassert>
+
 #include "ocilibcpp/detail/core/HandleStore.hpp"
 #include "ocilibcpp/detail/core/SmartHandle.hpp"
 
@@ -133,6 +135,26 @@ namespace ocilib
 
             if (_control)
             {
+                /* The first registration of a C handle defines its canonical
+                   ownership. Claiming ownership of a handle already registered
+                   as transient is always a usage error (the reverse - a
+                   transient wrapper around an owned handle - is legitimate and
+                   safely shares the owning control, e.g. HA/TAF callbacks). */
+
+                assert(!(allocated && !_control->IsAllocated()) &&
+                       "OCI handle ownership conflict: handle already registered as transient");
+
+                /* The deduplicated control may predate any parent registration
+                   (first wrapper created without a parent). Register it now so
+                   that cascade destruction still reaches the object. An
+                   existing different parent is canonical and kept: a control
+                   has a single parent by design. */
+
+                if (parent && !_control->GetParent())
+                {
+                    parent->AddChild(_control);
+                }
+
                 return;
             }
 

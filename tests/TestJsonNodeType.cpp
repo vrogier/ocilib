@@ -288,6 +288,151 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
+    TEST(TestJsonNodeType, GetDoubleOnFetchedBinaryDoubleField_ReturnsExactValue)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        ASSERT_NE(nullptr, conn);
+
+        const auto stmt = OCI_StatementCreate(conn);
+        ASSERT_NE(nullptr, stmt);
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("SELECT JSON_OBJECT('d' VALUE CAST(0.1 AS BINARY_DOUBLE) RETURNING JSON) FROM dual")));
+        ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
+
+        const auto rs = OCI_StatementGetResultset(stmt);
+        ASSERT_NE(nullptr, rs);
+        ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
+
+        const auto json = OCI_ResultsetGetJson(rs, 0);
+        ASSERT_NE(nullptr, json);
+
+        OCI_JsonNode* root = OCI_JsonGetRoot(json);
+        ASSERT_NE(nullptr, root);
+
+        OCI_JsonNode* field = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("d"));
+        ASSERT_NE(nullptr, field);
+        ASSERT_EQ(OCI_JNT_NUMBER, OCI_JsonNodeGetType(field));
+
+        OCI_Double value = 0.0;
+        ASSERT_TRUE(OCI_JsonNodeGetDouble(field, &value));
+        EXPECT_DOUBLE_EQ(0.1, value);
+
+        OCI_JsonNodeFree(field);
+        OCI_JsonNodeFree(root);
+
+        ASSERT_TRUE(OCI_StatementFree(stmt));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+    TEST(TestJsonNodeType, GetFloatOnFetchedBinaryFloatField_ReturnsExactValue)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        ASSERT_NE(nullptr, conn);
+
+        const auto stmt = OCI_StatementCreate(conn);
+        ASSERT_NE(nullptr, stmt);
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("SELECT JSON_OBJECT('f' VALUE CAST(0.5 AS BINARY_FLOAT) RETURNING JSON) FROM dual")));
+        ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
+
+        const auto rs = OCI_StatementGetResultset(stmt);
+        ASSERT_NE(nullptr, rs);
+        ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
+
+        const auto json = OCI_ResultsetGetJson(rs, 0);
+        ASSERT_NE(nullptr, json);
+
+        OCI_JsonNode* root = OCI_JsonGetRoot(json);
+        ASSERT_NE(nullptr, root);
+
+        OCI_JsonNode* field = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("f"));
+        ASSERT_NE(nullptr, field);
+        ASSERT_EQ(OCI_JNT_NUMBER, OCI_JsonNodeGetType(field));
+
+        OCI_Float value = 0.0f;
+        ASSERT_TRUE(OCI_JsonNodeGetFloat(field, &value));
+        EXPECT_FLOAT_EQ(0.5f, value);
+
+        OCI_JsonNodeFree(field);
+        OCI_JsonNodeFree(root);
+
+        ASSERT_TRUE(OCI_StatementFree(stmt));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+    TEST(TestJsonNodeType, GetInt64OnParsedLargeInteger_PreservesPrecision)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        ASSERT_NE(nullptr, conn);
+
+        const auto json = OCI_JsonCreate(conn);
+        ASSERT_NE(nullptr, json);
+        ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"n\": 9007199254740993}"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+
+        OCI_JsonNode* root = OCI_JsonGetRoot(json);
+        ASSERT_NE(nullptr, root);
+
+        OCI_JsonNode* field = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("n"));
+        ASSERT_NE(nullptr, field);
+        ASSERT_EQ(OCI_JNT_NUMBER, OCI_JsonNodeGetType(field));
+
+        OCI_Int64 value = 0;
+        ASSERT_TRUE(OCI_JsonNodeGetInt64(field, &value));
+        EXPECT_EQ(9007199254740993LL, value);
+
+        OCI_JsonNodeFree(field);
+        OCI_JsonNodeFree(root);
+
+        ASSERT_TRUE(OCI_JsonFree(json));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+    TEST(TestJsonNodeType, GetDoubleOnNegativeFetchedBinaryDouble_ReturnsExactValue)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        ASSERT_NE(nullptr, conn);
+
+        const auto stmt = OCI_StatementCreate(conn);
+        ASSERT_NE(nullptr, stmt);
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("SELECT JSON_OBJECT('d' VALUE CAST(-2.75 AS BINARY_DOUBLE) RETURNING JSON) FROM dual")));
+        ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
+
+        const auto rs = OCI_StatementGetResultset(stmt);
+        ASSERT_NE(nullptr, rs);
+        ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
+
+        const auto json = OCI_ResultsetGetJson(rs, 0);
+        ASSERT_NE(nullptr, json);
+
+        OCI_JsonNode* root = OCI_JsonGetRoot(json);
+        ASSERT_NE(nullptr, root);
+
+        OCI_JsonNode* field = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("d"));
+        ASSERT_NE(nullptr, field);
+        ASSERT_EQ(OCI_JNT_NUMBER, OCI_JsonNodeGetType(field));
+
+        OCI_Double value = 0.0;
+        ASSERT_TRUE(OCI_JsonNodeGetDouble(field, &value));
+        EXPECT_DOUBLE_EQ(-2.75, value);
+
+        OCI_JsonNodeFree(field);
+        OCI_JsonNodeFree(root);
+
+        ASSERT_TRUE(OCI_StatementFree(stmt));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
     TEST(TestJsonNodeType, GetIntervalDaySecondOnNode_ReturnsInterval)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);

@@ -278,6 +278,8 @@ struct OCI_Environment
     OCI_HashTable * sql_funcs;                    /* hash table handle for sql function names */
     mtx_t           mutex;                        /* per-environment recursive mutex (memory
                                                    * counters, locale cache) */
+    OCI_Boolean mutex_initialized;                /* mutex successfully initialized - gates
+                                                   * mtx_destroy in creation failure teardown */
     OCI_Char          *formats[OCI_FMT_COUNT];       /* string conversion default formats */
     OCI_LocaleInfo  locale_strings[OCI_LSI_COUNT]; /* per-environment locale string cache */
     OCI_ErrorHandler      error_handler;                /* user defined error handler */
@@ -698,10 +700,6 @@ struct OCI_JsonNode
     OCI_Json    *json;       /* parent document; keeps the DOM alive */
     OCI_JsonType type;        /* cached node type */
     OCI_Char       *str;         /* cached OCI_Char conversion of DOM string/field name */
-    void        *domparent;   /* DOM parent (object/array) when attached, else NULL */
-    oratext     *domkey;      /* MBCS field name when parent is an object, else NULL */
-    ub2          domkeylen;   /* length of domkey (without terminator) */
-    ub4          domidx;      /* element index when parent is an array */
 };
 
 /*

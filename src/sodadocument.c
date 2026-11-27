@@ -178,7 +178,7 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
 
     if (NULL != newContent && 0 == newContentSize)
     {
-        newContentSize = (OCI_UInt32) ostrlen((const OCI_Char *) newContent);
+        newContentSize = (OCI_UInt32) (ostrlen((const OCI_Char *) newContent) * sizeof(OCI_Char));
     }
 
     if (NULL == newHandle)

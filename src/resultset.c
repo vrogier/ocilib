@@ -2633,10 +2633,10 @@ OCI_Boolean OcilibResultsetIsColumnNullByName
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibResultsetResultsetGetStatement
+ * OcilibResultsetGetStatement
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Statement * OcilibResultsetResultsetGetStatement
+OCI_Statement * OcilibResultsetGetStatement
 (
     OCI_Resultset *rs
 )

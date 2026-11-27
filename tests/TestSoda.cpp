@@ -115,6 +115,36 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
+    TEST(TestSoda, DocumentCreateFromTextWithAutoLength_PreservesUnicodeContent)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        ASSERT_NE(nullptr, conn);
+
+        const auto sdb = OCI_SodaDatabaseCreate(conn);
+        ASSERT_NE(nullptr, sdb);
+
+#ifdef OCI_CHARSET_WIDE
+        const String content = OCI_TEXT("{\"text\":\"caf\x00E9\"}");
+#else
+        const String content = OCI_TEXT("{\"text\":\"caf\xC3\xA9\"}");
+#endif
+
+        const auto doc = OCI_SodaDocumentCreateFromText(sdb, content.c_str(), 0, NULL);
+        ASSERT_NE(nullptr, doc);
+
+        const auto text = OCI_SodaDocumentGetText(doc);
+        ASSERT_NE(nullptr, text);
+        ASSERT_EQ(content, String(text));
+
+        ASSERT_TRUE(OCI_SodaDocumentFree(doc));
+        ASSERT_TRUE(OCI_SodaDatabaseFree(sdb));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
     TEST(TestSoda, FindDocThenGetJson_ReturnsJsonHandle)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);

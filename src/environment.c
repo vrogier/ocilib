@@ -1390,6 +1390,95 @@ char * OcilibEnvironmentGetVariable
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibEnvironmentReleaseCreateFailure
+ *
+ * Partial-initialization teardown for OcilibEnvironmentCreate(). Every member
+ * is released in the reverse order of its acquisition and only if it was
+ * actually created, mirroring the tail of OcilibEnvironmentFree(). Locale
+ * strings are not handled here: they are lazily allocated on first use, which
+ * cannot have happened when creation fails.
+ * --------------------------------------------------------------------------------------------- */
+
+static void OcilibEnvironmentReleaseCreateFailure
+(
+    OCI_Environment *env
+)
+{
+    if (NULL == env)
+    {
+        return;
+    }
+
+    /* the internal lists cannot hold any user object at this stage */
+
+    if (NULL != env->arrs)
+    {
+        OcilibListFree(env->arrs);
+    }
+
+#if OCI_VERSION_COMPILE >= OCI_10_2
+
+    if (NULL != env->subs)
+    {
+        OcilibListFree(env->subs);
+    }
+
+#endif
+
+    if (NULL != env->cons)
+    {
+        OcilibListFree(env->cons);
+    }
+
+    if (NULL != env->pools)
+    {
+        OcilibListFree(env->pools);
+    }
+
+    for (int i = 0; i < OCI_FMT_COUNT; i++)
+    {
+        if (NULL != env->formats[i])
+        {
+            OcilibMemoryFree(env, env->formats[i]);
+        }
+    }
+
+    /* OCI handles are released before the mutex because both the error handle
+       accounting and the Oracle memory callbacks lock it in threaded mode */
+
+    if (NULL != env->err)
+    {
+        OcilibMemoryFreeHandle(env, env->err, OCI_HTYPE_ERROR);
+    }
+
+    if (NULL != env->handle && NULL != env->api->OCIHandleFree)
+    {
+        env->api->OCIHandleFree(env->handle, OCI_HTYPE_ENV);
+    }
+
+#ifdef OCI_IMPORT_RUNTIME
+
+    if (NULL != env->lib_handle)
+    {
+        LIB_CLOSE(env->lib_handle);
+    }
+
+#endif
+
+    if (env->mutex_initialized)
+    {
+        mtx_destroy(&env->mutex);
+    }
+
+    free(env->api);
+
+    OcilibLogCleanup();
+    OcilibErrorCleanup();
+
+    free(env);
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibEnvironmentCreate
  * --------------------------------------------------------------------------------------------- */
 
@@ -1412,25 +1501,6 @@ OCI_Environment * OcilibEnvironmentCreate
     env->htype = OCI_IPC_ENVIRONMENT;
 
     memcpy(env->locale_strings, LocaleStringDefaults, sizeof(env->locale_strings));
-
-    env->api = (OCI_Symbols *) calloc(1, sizeof(OCI_Symbols));
-
-    if (env->api == NULL)
-    {
-        free(env);
-        return NULL;
-    }
-
-    /* Initialize logging and error thread-local storage from environment
-       variables before any OCI or memory helper call. */
-    OcilibLogInitialize();
-
-    if (!OcilibErrorInitialize())
-    {
-        free(env->api);
-        free(env);
-        return NULL;
-    }
 
     ENTER_FUNC
     (
@@ -1460,10 +1530,38 @@ OCI_Environment * OcilibEnvironmentCreate
 
 #endif
 
+    /* Initialize logging and error thread-local storage before any OCI or
+       memory helper call. Both are reference-counted and the failure teardown
+       balances them unconditionally. */
+
+    OcilibLogInitialize();
+
+    CHECK(OcilibErrorInitialize());
+
+    /* Create the mutex before the runtime version becomes known: LIB_THREADED
+       stays FALSE while version_runtime is zero, so no memory/handle
+       accounting can lock the mutex before this point. It is recursive
+       because guarded sections (e.g. the locale string lazy fill) call back
+       into the memory layer, which locks it again through MUTEXED_CALL. */
+
+    if (mode & OCI_ENV_THREADED)
+    {
+        CHECK(mtx_init(&env->mutex, mtx_recursive) == thrd_success);
+
+        env->mutex_initialized = TRUE;
+    }
+
     env->error_handler   = err_handler;
     env->version_compile = OCI_VERSION_COMPILE;
     env->env_mode        = mode;
     env->charset         = (sizeof(OCI_Char) == sizeof(wchar_t)) ? OCI_CHAR_WIDE : OCI_CHAR_MBCS;
+
+    /* The dispatch table uses plain calloc because memory accounting is not
+       operational yet. */
+
+    env->api = (OCI_Symbols *) calloc(1, sizeof(OCI_Symbols));
+
+    CHECK_NULL(env->api);
 
     for (i = 0; i < OCI_FMT_COUNT; i++)
     {
@@ -1555,12 +1653,6 @@ OCI_Environment * OcilibEnvironmentCreate
 
     if (OCI_UNKNOWN == env->version_runtime)
     {
-#ifdef OCI_IMPORT_RUNTIME
-        if (env->lib_handle)
-        {
-            LIB_CLOSE(env->lib_handle);
-        }
-#endif
         THROW_NO_ARGS(OcilibExceptionLoadingSymbols);
     }
 
@@ -1680,19 +1772,6 @@ OCI_Environment * OcilibEnvironmentCreate
         THROW_NO_ARGS(OcilibExceptionOCIEnvironment);
     }
 
-    /* create the environment mutex when running in threaded mode.
-       It is recursive because guarded sections (e.g. the locale string
-       lazy fill) call back into the memory layer, which locks it again
-       through MUTEXED_CALL. */
-
-    if (env->env_mode & OCI_ENV_THREADED)
-    {
-        if (mtx_init(&env->mutex, mtx_recursive) != thrd_success)
-        {
-            THROW(OcilibExceptionMemory, OCI_IPC_ENVIRONMENT, 0);
-        }
-    }
-
     /* allocate connections internal list */
 
     env->cons = OcilibListCreate(env, OCI_IPC_CONNECTION);
@@ -1723,8 +1802,7 @@ OCI_Environment * OcilibEnvironmentCreate
     (
         if (!ocilib_call_status && env)
         {
-            free(env->api);
-            free(env);
+            OcilibEnvironmentReleaseCreateFailure(env);
         }
     );
 }
@@ -1792,13 +1870,6 @@ OCI_Boolean OcilibEnvironmentFree
         FREE(env->locale_strings[i].str);
     }
 
-    /* free the environment mutex */
-
-    if (env->env_mode & OCI_ENV_THREADED)
-    {
-        mtx_destroy(&env->mutex);
-    }
-
     /* close error handle */
 
     if (NULL != env->err)
@@ -1852,6 +1923,13 @@ OCI_Boolean OcilibEnvironmentFree
     {
         OcilibExceptionUnfreedBytes(&ocilib_call_context, env->mem_bytes_lib);
         success = FALSE;
+    }
+
+    /* destroy the mutex only after all memory and handle accounting has stopped */
+
+    if (env->mutex_initialized)
+    {
+        mtx_destroy(&env->mutex);
     }
 
     /* reset environment object */

@@ -120,14 +120,19 @@ OCI_SodaDocument * OcilibSodaDocumentCursorGetNext
                       OCI_DEFAULT
                   );
 
-        if (OCI_NO_DATA == oci_ret || NULL == doc->handle)
+        if (OCI_NO_DATA == oci_ret)
         {
             OcilibSodaDocumentFree(doc);
             doc = NULL;
             JUMP_CLEANUP();
         }
 
-        CHECK(OCI_SUCCESS == oci_ret || OCI_SUCCESS_WITH_INFO == oci_ret);
+        if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
+        {
+            THROW(OcilibExceptionOCI, cursor->coll->sdb->con->err, oci_ret);
+        }
+
+        CHECK(NULL != doc->handle);
     }
 
     CHECK(NULL != OcilibSodaDocumentInitialize(doc->sdb, doc, doc->handle, NULL, 0, NULL, 0));

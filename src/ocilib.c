@@ -79,28 +79,28 @@ static void OcilibCheckContext
 
 #define CALL_IMPL(impl, ...)                                                                     \
         do {                                                                                     \
-            OCILIB_LOG_WITH_ENV(NULL, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                \
             return impl(__VA_ARGS__);                                                            \
         } while(0);
 
 #define CALL_IMPL_NO_ARGS(impl)                                                                  \
         do {                                                                                     \
-            OCILIB_LOG_WITH_ENV(NULL, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                \
             return impl();                                                                       \
         } while(0);
 
 #define CALL_IMPL_E(impl, env, ...)                                                               \
         do {                                                                                      \
-            OCILIB_LOG_WITH_ENV((env), OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                 \
             return impl(env, __VA_ARGS__);                                                        \
         } while(0);
 
 #define CALL_IMPL_NO_ARGS_E(impl, env)                                                            \
         do {                                                                                      \
-            OCILIB_LOG_WITH_ENV((env), OCI_LOG_CAT_LIB, OCI_LOG_TRACE, __func__, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
             OcilibCheckContext();                                                                 \
             return impl(env);                                                                     \
         } while(0);
@@ -1570,8 +1570,8 @@ OCI_DequeueMode OCI_API OCI_DequeueGetMode
 
 OCI_Boolean OCI_API OCI_DequeueSetNavigation
 (
-    OCI_Dequeue *dequeue,
-    OCI_UInt32   position
+    OCI_Dequeue   *dequeue,
+    OCI_DequeueNav position
 )
 {
     CALL_IMPL(OcilibDequeueSetNavigation, dequeue, position);
@@ -1670,7 +1670,7 @@ OCI_Boolean OCI_API OCI_DirectPathSetEntry
     OCI_UInt32      row,
     OCI_UInt32      index,
     const void    * value,
-    unsigned        size,
+    OCI_UInt32      size,
     OCI_Boolean     complete
 )
 {
@@ -2870,10 +2870,10 @@ OCI_Boolean OCI_API OCI_IntervalSetDaySecond
     OCI_Int32     hour,
     OCI_Int32     min,
     OCI_Int32     sec,
-    OCI_Int32     nsec
+    OCI_Int32     fsec
 )
 {
-    CALL_IMPL(OcilibIntervalSetDaySecond, itv, day, hour, min, sec, nsec);
+    CALL_IMPL(OcilibIntervalSetDaySecond, itv, day, hour, min, sec, fsec);
 }
 
 OCI_Boolean OCI_API OCI_IntervalSetYearMonth
@@ -3729,10 +3729,10 @@ OCI_Number** OCI_API OCI_NumberArrayCreate
 
 OCI_Boolean OCI_API OCI_NumberArrayFree
 (
-    OCI_Number** numbmers
+    OCI_Number** numbers
 )
 {
-    CALL_IMPL(OcilibNumberFreeArray, numbmers);
+    CALL_IMPL(OcilibNumberFreeArray, numbers);
 }
 
 OCI_Boolean OCI_API OCI_NumberCopy
@@ -4778,8 +4778,8 @@ OCI_Boolean OCI_API OCI_VectorArrayFree
 
 OCI_Boolean OCI_API OCI_VectorGetInfo
 (
-    OCI_Vector *vect,
-    OCI_UInt32 *format,
+    OCI_Vector       *vect,
+    OCI_VectorFormat *format,
     OCI_UInt32 *dimensions
 )
 {
@@ -5498,7 +5498,7 @@ OCI_Statement* OCI_API OCI_ResultsetGetStatement
     OCI_Resultset* rs
 )
 {
-    CALL_IMPL(OcilibResultsetResultsetGetStatement, rs);
+    CALL_IMPL(OcilibResultsetGetStatement, rs);
 }
 
 OCI_UInt32 OCI_API OCI_ResultsetGetDataLength
@@ -7726,13 +7726,13 @@ OCI_Boolean OCI_API OCI_JsonValidate
 OCI_Boolean OCI_API OCI_JsonLoadText
 (
     OCI_Json          *json,
-    const OCI_Char       *json_text,
+    const OCI_Char       *text,
     OCI_UInt32         length,
     OCI_JsonValidation validation,
     OCI_JsonEncoding   encoding
 )
 {
-    CALL_IMPL(OcilibJsonLoadText, json, json_text, length, validation, encoding);
+    CALL_IMPL(OcilibJsonLoadText, json, text, length, validation, encoding);
 }
 
 OCI_Boolean OCI_API OCI_JsonLoadBinary

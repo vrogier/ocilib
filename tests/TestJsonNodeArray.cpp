@@ -143,6 +143,86 @@ namespace TestCApi
 
 
 
+    TEST(TestJsonNodeArray, ArrayIndexOperations_UseZeroBasedPositions)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        const auto env = GetEnvironment(nullptr);
+        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto json = OCI_JsonCreate(conn);
+        ASSERT_NE(nullptr, json);
+        ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+
+        OCI_JsonNode* arr = OCI_JsonNodeCreateArray(json);
+        ASSERT_NE(nullptr, arr);
+
+        OCI_JsonNode* zero = OCI_JsonNodeCreateString(json, OCI_TEXT("zero"), 0);
+        OCI_JsonNode* one = OCI_JsonNodeCreateString(json, OCI_TEXT("one"), 0);
+        OCI_JsonNode* two = OCI_JsonNodeCreateString(json, OCI_TEXT("two"), 0);
+        ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, zero));
+        ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, one));
+        ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, two));
+
+        OCI_JsonNode* three = OCI_JsonNodeCreateString(json, OCI_TEXT("three"), 0);
+        ASSERT_TRUE(OCI_JsonNodeInsertItem(arr, 3, three));
+        ASSERT_EQ(4u, OCI_JsonNodeGetItemCount(arr));
+
+        OCI_JsonNode* first = OCI_JsonNodeCreateString(json, OCI_TEXT("first"), 0);
+        ASSERT_TRUE(OCI_JsonNodeInsertItem(arr, 0, first));
+        ASSERT_EQ(5u, OCI_JsonNodeGetItemCount(arr));
+
+        OCI_JsonNode* item = OCI_JsonNodeGetItem(arr, 0);
+        ASSERT_NE(nullptr, item);
+        ASSERT_EQ(String(OCI_TEXT("first")), String(OCI_JsonNodeGetString(item, nullptr)));
+        OCI_JsonNodeFree(item);
+
+        OCI_JsonNode* replacement = OCI_JsonNodeCreateString(json, OCI_TEXT("replacement"), 0);
+        ASSERT_TRUE(OCI_JsonNodeSetItem(arr, 1, replacement));
+        ASSERT_EQ(5u, OCI_JsonNodeGetItemCount(arr));
+
+        item = OCI_JsonNodeGetItem(arr, 1);
+        ASSERT_NE(nullptr, item);
+        ASSERT_EQ(String(OCI_TEXT("replacement")), String(OCI_JsonNodeGetString(item, nullptr)));
+        OCI_JsonNodeFree(item);
+
+        item = OCI_JsonNodeGetItem(arr, 2);
+        ASSERT_NE(nullptr, item);
+        ASSERT_EQ(String(OCI_TEXT("one")), String(OCI_JsonNodeGetString(item, nullptr)));
+        OCI_JsonNodeFree(item);
+
+        ASSERT_TRUE(OCI_JsonNodeRemoveItem(arr, 4));
+        ASSERT_EQ(4u, OCI_JsonNodeGetItemCount(arr));
+        ASSERT_FALSE(OCI_JsonNodeRemoveItem(arr, 4));
+
+        OCI_JsonNode* invalid = OCI_JsonNodeCreateString(json, OCI_TEXT("invalid"), 0);
+        ASSERT_FALSE(OCI_JsonNodeInsertItem(arr, 5, invalid));
+        OCI_JsonNodeFree(invalid);
+
+        ASSERT_EQ(2u, OCI_JsonNodeRemoveItems(arr, 0, 2));
+        ASSERT_EQ(2u, OCI_JsonNodeGetItemCount(arr));
+
+        item = OCI_JsonNodeGetItem(arr, 0);
+        ASSERT_NE(nullptr, item);
+        ASSERT_EQ(String(OCI_TEXT("one")), String(OCI_JsonNodeGetString(item, nullptr)));
+        OCI_JsonNodeFree(item);
+
+        item = OCI_JsonNodeGetItem(arr, 1);
+        ASSERT_NE(nullptr, item);
+        ASSERT_EQ(String(OCI_TEXT("two")), String(OCI_JsonNodeGetString(item, nullptr)));
+        OCI_JsonNodeFree(item);
+
+        OCI_JsonNodeFree(zero);
+        OCI_JsonNodeFree(one);
+        OCI_JsonNodeFree(two);
+        OCI_JsonNodeFree(three);
+        OCI_JsonNodeFree(first);
+        OCI_JsonNodeFree(replacement);
+        OCI_JsonNodeFree(arr);
+
+        ASSERT_TRUE(OCI_JsonFree(json));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
     TEST(TestJsonNodeArray, GetItem_OutOfRangeIndex_ReturnsNull)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);

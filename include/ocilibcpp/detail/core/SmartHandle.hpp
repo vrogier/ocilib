@@ -148,6 +148,12 @@ namespace ocilib
         }
 
         template<class T>
+        inline bool HandleControl<T>::IsAllocated() const
+        {
+            return _allocated;
+        }
+
+        template<class T>
         inline OCI_Environment* HandleControl<T>::GetEnvironment() const
         {
             T h = _handle.load();

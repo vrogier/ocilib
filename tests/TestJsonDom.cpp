@@ -403,7 +403,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, item2));
         ASSERT_TRUE(OCI_JsonNodeSetItem(arr, 1, item3));
 
-        EXPECT_EQ(3u, OCI_JsonNodeGetItemCount(arr));
+        EXPECT_EQ(2u, OCI_JsonNodeGetItemCount(arr));
         OCI_JsonNode* chk = OCI_JsonNodeGetItem(arr, 1);
         ASSERT_NE(nullptr, chk);
         EXPECT_EQ(OCI_JNT_STRING, OCI_JsonNodeGetType(chk));
@@ -513,6 +513,60 @@ namespace TestCApi
         EXPECT_EQ(nullptr, OCI_GetLastError());
     }
 
+    TEST_F(TestJsonDomOps, GetByPathWithOverflowingIndex_ReturnsNull)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+
+        /* 2^32+1 wraps to array index 1 when the decimal conversion overflows;
+           the path must not match any node instead of returning the wrong one */
+
+        EXPECT_EQ(nullptr, OCI_JsonNodeGetByPath(obj, OCI_TEXT("$.arr[4294967297]")));
+        EXPECT_EQ(nullptr, OCI_JsonNodeGetByPath(obj, OCI_TEXT("$.arr[99999999999999999999]")));
+    }
+
+    TEST_F(TestJsonDomOps, FreeNodeOnOrphanedCreatedNode_DoesNotCorruptDocument)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+
+        /* a created node never attached to the tree is an orphan owned by the
+           document arena; freeing its wrapper must reclaim it without touching
+           the document content */
+
+        OCI_JsonNode* orphan = OCI_JsonNodeCreateString(json, OCI_TEXT("dangling"), 0);
+        ASSERT_NE(nullptr, orphan);
+        ASSERT_TRUE(OCI_JsonNodeFree(orphan));
+
+        OCI_Char   buffer[512];
+        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+
+        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"name\":\"test\"")));
+    }
+
+    TEST_F(TestJsonDomOps, FreeRootWrapperThenMutateAttachedField_Succeeds)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+
+        /* regression: freeing the root wrapper must not release any DOM node;
+           the field fetched beforehand must stay mutable afterwards */
+
+        OCI_JsonNode* name = OCI_JsonNodeGetFieldByName(obj, OCI_TEXT("name"));
+        ASSERT_NE(nullptr, name);
+
+        ASSERT_TRUE(OCI_JsonNodeFree(obj));
+        obj = nullptr;
+
+        ASSERT_TRUE(OCI_JsonNodeSetString(name, OCI_TEXT("changed"), 0));
+
+        OCI_Char   buffer[512];
+        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+
+        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"name\":\"changed\"")));
+
+        OCI_JsonNodeFree(name);
+    }
+
     TEST_F(TestJsonDomOps, SetStringOnAttachedField_UpdatesDocument)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
@@ -548,6 +602,35 @@ namespace TestCApi
 
         OCI_JsonNodeFree(item);
         OCI_JsonNodeFree(arr);
+    }
+
+    TEST_F(TestJsonDomOps, SetStringOnNewlyAttachedNodes_UpdatesDocument)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+
+        OCI_JsonNode* field = OCI_JsonNodeCreateString(json, OCI_TEXT("before"), 0);
+        ASSERT_NE(nullptr, field);
+        ASSERT_TRUE(OCI_JsonNodeSetField(obj, OCI_TEXT("added"), field));
+        ASSERT_TRUE(OCI_JsonNodeSetString(field, OCI_TEXT("after"), 0));
+
+        OCI_JsonNode* arr = GetArr();
+        ASSERT_NE(nullptr, arr);
+
+        OCI_JsonNode* item = OCI_JsonNodeCreateString(json, OCI_TEXT("before"), 0);
+        ASSERT_NE(nullptr, item);
+        ASSERT_TRUE(OCI_JsonNodeAppendItem(arr, item));
+        ASSERT_TRUE(OCI_JsonNodeSetString(item, OCI_TEXT("replaced"), 0));
+
+        OCI_Char   buffer[512];
+        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+
+        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"added\":\"after\"")));
+        EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"arr\":[\"one\",\"two\",\"replaced\"]")));
+
+        OCI_JsonNodeFree(item);
+        OCI_JsonNodeFree(arr);
+        OCI_JsonNodeFree(field);
     }
 
     TEST_F(TestJsonDomOps, SetStringOnDetachedNode_StillWorks)
@@ -921,13 +1004,12 @@ namespace TestCApi
         ASSERT_EQ(3u, OCI_JsonNodeGetItemCount(root));
 
         /* start past the end */
-        ASSERT_EQ(0u, OCI_JsonNodeRemoveItems(root, 4, 1));
+        ASSERT_EQ(0u, OCI_JsonNodeRemoveItems(root, 3, 1));
 
         /* count overruns the end */
-        ASSERT_EQ(0u, OCI_JsonNodeRemoveItems(root, 2, 3));
+        ASSERT_EQ(0u, OCI_JsonNodeRemoveItems(root, 1, 3));
 
-        /* zero start / zero count */
-        ASSERT_EQ(0u, OCI_JsonNodeRemoveItems(root, 0, 1));
+        /* zero count */
         ASSERT_EQ(0u, OCI_JsonNodeRemoveItems(root, 1, 0));
 
         /* the array is unchanged after the failures */

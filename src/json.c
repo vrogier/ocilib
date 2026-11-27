@@ -206,19 +206,16 @@ OCI_Boolean OcilibJsonFree
 
     if (OCI_OBJECT_ALLOCATED == json->hstate && NULL != json->handle)
     {
+        /* json->jdoc is owned by the OCIJson descriptor */
+    
         OcilibMemoryFreeDescriptor(json->con->env, (dvoid *) json->handle, OCI_DTYPE_JSON);
         json->handle = NULL;
+        json->jdoc   = NULL;
     }
 
     if (OCI_OBJECT_ALLOCATED_ARRAY != json->hstate)
     {
         OcilibErrorResetSource(NULL, json);
-
-        if (NULL != json->jdoc)
-        {
-            JsonDomDocFree(json->jdoc);
-            json->jdoc = NULL;
-        }
 
         FREE(json);
     }
@@ -858,9 +855,12 @@ OCI_Boolean OcilibJsonSetRoot
 
     CHECK_JSON_DOC(json);
 
-    sword res = JsonDomSetRoot(json->jdoc, node->handle);
+    /* Oracle 21 implements jznDomSetRootNode as void while later clients
+       return jsonerr. Do not rely on the return value; verify the root. */
 
-    CHECK_JSON(json->jdoc, res == 0);
+    JsonDomSetRoot(json->jdoc, node->handle);
+
+    CHECK_JSON(json->jdoc, JsonDomGetRoot(json->jdoc) == node->handle);
 
     SET_SUCCESS();
 

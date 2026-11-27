@@ -303,7 +303,7 @@ namespace TestCppApi
         arr.AppendItem(item2);
         arr.SetItem(1, item3);
 
-        EXPECT_EQ(3u, arr.GetItemCount());
+        EXPECT_EQ(2u, arr.GetItemCount());
         auto chk = arr.GetItem(1);
         EXPECT_EQ(Json::NodeString, chk.GetType());
         EXPECT_EQ(String(OCI_TEXT("three")), chk.GetString());
@@ -360,6 +360,23 @@ namespace TestCppApi
         obj.RemoveField(OCI_TEXT("name"));
 
         EXPECT_EQ(0u, obj.GetFieldCount());
+    }
+
+    TEST_F(TestJsonDomCppOps, SetStringOnNewlyAttachedNodes_UpdatesContainers)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+
+        auto obj = json.CreateObject();
+        auto field = json.CreateString(OCI_TEXT("before"));
+        obj.SetField(OCI_TEXT("added"), field);
+        field.SetString(OCI_TEXT("after"));
+        EXPECT_EQ(String(OCI_TEXT("after")), obj.GetField(OCI_TEXT("added")).GetString());
+
+        auto arr = json.CreateArray();
+        auto item = json.CreateString(OCI_TEXT("before"));
+        arr.AppendItem(item);
+        item.SetString(OCI_TEXT("after"));
+        EXPECT_EQ(String(OCI_TEXT("after")), arr.GetItem(0).GetString());
     }
 
     TEST_F(TestJsonDomCppOps, AppendItemOnArray_AddsItemAtEnd)

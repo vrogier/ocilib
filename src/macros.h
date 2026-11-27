@@ -208,11 +208,11 @@ ocilib_exit_label:                  \
 #define LOG_ENABLED(cat, lvl) \
         OcilibLogIsEnabled((cat), (lvl))
 
-#define OCILIB_LOG_WITH_ENV(env, cat, lvl, func, ...) \
+#define OCILIB_LOG_WITH_FUNC(func, cat, lvl, ...) \
         do { if (LOG_ENABLED(cat, lvl)) { OcilibLogWrite((cat), (lvl), (func), __VA_ARGS__); } } while(0)
 
 #define OCILIB_LOG(cat, lvl, ...) \
-        OCILIB_LOG_WITH_ENV(ocilib_call_context.env, (cat), (lvl), __func__, __VA_ARGS__)
+        OCILIB_LOG_WITH_FUNC(__func__, (cat), (lvl), __VA_ARGS__)
 
 #define OCILIB_LOG_API_ENTRY() \
         OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER"))
@@ -695,11 +695,11 @@ ocilib_exit_label:                  \
             OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                             \
             CHECK_NULL(ocilib_call_context.env);                                            \
             CHECK_NULL(ocilib_call_context.env->api);                                       \
-            OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,                   \
-                                OCI_LOG_TRACE, #func, OCI_TEXT("ENTER"));                   \
+            OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                    \
+                                OCI_LOG_TRACE, OCI_TEXT("ENTER"));                          \
             (ret) = ocilib_call_context.env->api->func(__VA_ARGS__);                        \
-            OCILIB_LOG_WITH_ENV(ocilib_call_context.env, OCI_LOG_CAT_OCI,                   \
-                                OCI_LOG_TRACE, #func,                                       \
+            OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                    \
+                                OCI_LOG_TRACE,                                              \
                                 OCI_TEXT("LEAVE (ret=%s)"),                                 \
                                 LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE, (ret))); \
         }                                                                                   \

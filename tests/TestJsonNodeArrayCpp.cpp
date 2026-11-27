@@ -97,6 +97,53 @@ namespace TestCppApi
         ASSERT_THROW((void)(obj2.GetFieldName(100)), Exception);
     }
 
+    TEST(TestJsonNodeArrayCpp, ArrayIndexOperations_UseZeroBasedPositions)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(env, DBS, USR, PWD);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto json = Json(con);
+        json.SetMutable(true);
+        json.LoadText(OCI_TEXT("null"));
+
+        auto arr = json.CreateArray();
+
+        auto zero = json.CreateString(OCI_TEXT("zero"));
+        auto one = json.CreateString(OCI_TEXT("one"));
+        auto two = json.CreateString(OCI_TEXT("two"));
+        arr.AppendItem(zero);
+        arr.AppendItem(one);
+        arr.AppendItem(two);
+
+        auto three = json.CreateString(OCI_TEXT("three"));
+        arr.InsertItem(3, three);
+        ASSERT_EQ(4u, arr.GetItemCount());
+
+        auto first = json.CreateString(OCI_TEXT("first"));
+        arr.InsertItem(0, first);
+        ASSERT_EQ(5u, arr.GetItemCount());
+        ASSERT_EQ(String(OCI_TEXT("first")), arr.GetItem(0).GetString());
+
+        auto replacement = json.CreateString(OCI_TEXT("replacement"));
+        arr.SetItem(1, replacement);
+        ASSERT_EQ(5u, arr.GetItemCount());
+        ASSERT_EQ(String(OCI_TEXT("replacement")), arr.GetItem(1).GetString());
+        ASSERT_EQ(String(OCI_TEXT("one")), arr.GetItem(2).GetString());
+
+        arr.RemoveItem(4);
+        ASSERT_EQ(4u, arr.GetItemCount());
+        ASSERT_THROW((void)(arr.RemoveItem(4)), Exception);
+
+        auto invalid = json.CreateString(OCI_TEXT("invalid"));
+        ASSERT_THROW((void)(arr.InsertItem(5, invalid)), Exception);
+
+        ASSERT_EQ(2u, arr.RemoveItems(0, 2));
+        ASSERT_EQ(2u, arr.GetItemCount());
+        ASSERT_EQ(String(OCI_TEXT("one")), arr.GetItem(0).GetString());
+        ASSERT_EQ(String(OCI_TEXT("two")), arr.GetItem(1).GetString());
+    }
+
     TEST(TestJsonNodeArrayCpp, RemoveItemsOnArray_ShrinksArray)
     {
         Environment& env = GetEnvironmentCpp();
@@ -115,7 +162,7 @@ namespace TestCppApi
         arr.AppendItem(json.CreateString(OCI_TEXT("d")));
         ASSERT_EQ(4u, arr.GetItemCount());
 
-        UInt32 removed = arr.RemoveItems(2, 2);
+        UInt32 removed = arr.RemoveItems(1, 2);
         ASSERT_EQ(2u, removed);
         ASSERT_EQ(2u, arr.GetItemCount());
         ASSERT_EQ(String(OCI_TEXT("a")), arr.GetItem(0).GetString());
@@ -139,13 +186,12 @@ namespace TestCppApi
         arr.AppendItem(json.CreateString(OCI_TEXT("c")));
 
         /* start past the end */
-        ASSERT_THROW((void)(arr.RemoveItems(4, 1)), Exception);
+        ASSERT_THROW((void)(arr.RemoveItems(3, 1)), Exception);
 
         /* count overruns the end */
-        ASSERT_THROW((void)(arr.RemoveItems(2, 3)), Exception);
+        ASSERT_THROW((void)(arr.RemoveItems(1, 3)), Exception);
 
-        /* zero start / zero count */
-        ASSERT_THROW((void)(arr.RemoveItems(0, 1)), Exception);
+        /* zero count */
         ASSERT_THROW((void)(arr.RemoveItems(1, 0)), Exception);
 
         /* the array is unchanged after the failures */
