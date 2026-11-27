@@ -86,7 +86,7 @@ st.Bind(":ids", ids, BindInfo::In, BindInfo::AsPlSqlTable);
   writes.
 - Direction is per-bind, not per element.
 - C++ binds index-by tables with `BindInfo::AsPlSqlTable` (vs `AsArray` for SQL
-  array binds, page 810) — and `SetBindArraySize` is **not** used for PL/SQL tables.
+  [array binds](array-binding.html)) — and `SetBindArraySize` is **not** used for PL/SQL tables.
 
 ## Putting it together — the typical sequence
 
@@ -100,11 +100,12 @@ in PL/SQL:
 3. **Direction matters** — IN tables send your array in, OUT tables come back
    filled, IN OUT do both.
 
-Hints: the array size must match the table's capacity — Oracle won't resize a
-PL/SQL table for you; `index by binary_integer` tables are the common case —
-`index by varchar2` tables are rarer and bound the same way; and an OUT table
-bind's array comes back *fully populated* — initialize it even though it's
-"output".
+!!! tip "Hints"
+    The array size must match the table's capacity — Oracle won't resize a
+    PL/SQL table for you; `index by binary_integer` tables are the common case —
+    `index by varchar2` tables are rarer and bound the same way; and an OUT table
+    bind's array comes back *fully populated* — initialize it even though it's
+    "output".
 
 ## Try it yourself
 

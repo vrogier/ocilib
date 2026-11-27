@@ -91,10 +91,11 @@ Enqueueing pushes a message into the queue:
 4. **Check the result** — enqueue is transactional — it commits with the
    rest of your work.
 
-Hints: message priority decides dequeue order — same-priority is FIFO;
-correlation IDs are how you route replies — set one if the consumer filters;
-and the payload type must match the queue's declared type — `OCI_Object` for
-ADT queues, `OCI_Raw` for raw queues.
+!!! tip "Hints"
+    Message priority decides dequeue order — same-priority is FIFO;
+    correlation IDs are how you route replies — set one if the consumer filters;
+    and the payload type must match the queue's declared type — `OCI_Object` for
+    ADT queues, `OCI_Raw` for raw queues.
 
 ## Try it yourself
 

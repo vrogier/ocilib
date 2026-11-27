@@ -68,7 +68,7 @@ It's an environment-created datatype handle like `Date`, carrying one exact deci
 | `OCI_NumberCreate` | `Number` ctor (`env`) | lifecycle |
 | `OCI_NumberFree` | — (RAII) | release |
 | `OCI_NumberArrayCreate` / `OCI_NumberArrayFree` | — | bulk arrays |
-| `OCI_NumberAssign` | `Assign` / `operator=` | copy |
+| `OCI_NumberAssign` | `operator=` | copy |
 | `OCI_NumberCompare` | `Compare` | exact compare |
 | `OCI_NumberFromText` | `FromText` | parse with format model |
 | `OCI_NumberToText` | `ToText` | render with format model |
@@ -120,7 +120,7 @@ OCI_NumberSub     (r, OCI_NUM_NUMBER, n5);
 
 ```cpp
 Number r(env);
-r.Assign(n1);
+r = n1;
 r.Add     (n2);                     /* r += n2 — exact, no float error */
 r.Multiply(n3);
 r.Divide  (n4);
@@ -160,7 +160,7 @@ Number qty(env), price(env), total(env);
 
 qty.FromText("3", "9");
 price.FromText("19.99", "99D99");
-total.Assign(qty);
+total = qty;
 total.Multiply(price);                                   /* 59.97 exact */
 
 String s = total.ToText("999D99");                       /* "59.97"      */
@@ -239,15 +239,16 @@ Number handling starts with a fork in the road:
 3. **If `Number`**: create on the environment, then fill from text
    (`FromText` + format model) or from a C scalar (`SetValue` + `OCI_NUM_*` tag).
 4. **Arithmetic mutates in place** — this is the trap: `Add`/`Sub`/`Multiply`/
-   `Divide` modify the *target* descriptor. `Assign` a copy first if you still
+   `Divide` modify the *target* descriptor. Copy it first if you still
    need the original.
 5. **Get the value out** with `GetValue` + a `OCI_NUM_*` tag — and check the
    return: a 38-digit column doesn't fit `OCI_NUM_INT32` and OCILIB fails
    rather than truncate. `ToText` with a format model is the safe last resort.
 
-Hints: `FromText` format models use Oracle number format characters
-(`999D99`, `99G990`), not `printf`; the C++ `Number` does the same through
-operators and templates — the underlying descriptor is identical.
+!!! tip "Hints"
+    `FromText` format models use Oracle number format characters
+    (`999D99`, `99G990`), not `printf`; the C++ `Number` does the same through
+    operators and templates — the underlying descriptor is identical.
 
 ## Try it yourself
 

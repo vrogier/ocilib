@@ -93,11 +93,12 @@ AQ needs server setup before any client call:
    the client.
 3. **Enqueue/dequeue** — the two verbs, detailed on the next pages.
 
-Hints: the queue must be *started* server-side — `START_QUEUE` is the
-commonly-forgotten step; the payload type determines which OCILIB calls
-apply — `OCI_Object` payloads for typed queues, `OCI_Raw`/text for generic;
-and dequeue without a started queue hangs or errors — `GET_QUEUE_STATUS`
-server-side is the health check.
+!!! tip "Hints"
+    The queue must be *started* server-side — `START_QUEUE` is the
+    commonly-forgotten step; the payload type determines which OCILIB calls
+    apply — `OCI_Object` payloads for typed queues, `OCI_Raw`/text for generic;
+    and dequeue without a started queue hangs or errors — `GET_QUEUE_STATUS`
+    server-side is the health check.
 
 ## Try it yourself
 

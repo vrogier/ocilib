@@ -92,7 +92,7 @@ The interrupted call fails with **ORA-01013: user requested cancel of current
 operation** — delivered to the error channel of the *worker* thread, not the
 breaking one.
 
-!!! warning "Break is per-connection, per in-flight call"
+!!! important "Break is per-connection, per in-flight call"
     It cancels the operation *in progress* on that connection — not a general
     "kill session". Use it for UI cancel buttons and watchdogs, and create the
     environment with the threaded flag whenever threads touch the API.
@@ -109,11 +109,12 @@ Liveness and interruption are the two sides of "what if the connection dies":
 3. **Reconnect on failure**: `OCI_Reconnect` re-establishes a dead session
    without rebuilding your statements from scratch.
 
-Hints: `Ping` costs a round-trip — don't call it inside a fetch loop, call it
-before starting real work or when the app goes idle→active; `Break` is for
-*other* threads — calling it from the executing thread does nothing useful;
-and a broken call returns FALSE with `OCI_GetLastError` saying interrupted —
-that's a normal path, not a bug.
+!!! tip "Hints"
+    `Ping` costs a round-trip — don't call it inside a fetch loop, call it
+    before starting real work or when the app goes idle→active; `Break` is for
+    *other* threads — calling it from the executing thread does nothing useful;
+    and a broken call returns FALSE with `OCI_GetLastError` saying interrupted —
+    that's a normal path, not a bug.
 
 ## Try it yourself
 

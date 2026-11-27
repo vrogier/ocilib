@@ -85,7 +85,7 @@ if (a)
 
 Attempt count, enqueue time, state (READY/WAITING/PROCESSED/EXPIRED), id,
 correlation, sender, original id, exception queue — everything needed for
-poison-message handling and routing logic (page 715's table).
+poison-message handling and routing logic — see the [message properties table](aq-enqueue.html).
 
 ## Putting it together — the typical sequence
 
@@ -99,10 +99,11 @@ Dequeueing pulls a message — the read side:
    consumed or just browsed.
 4. **Repeat** — the dequeue loop is the consumer's heartbeat.
 
-Hints: `DM_REMOVE` deletes on dequeue (default), `DM_BROWSE` peeks — choose
-per consumer role; `DequeueSetWaitTime` keeps the call from blocking forever —
-`OCI_NOWAIT` returns immediately; and high `deq_count` means repeated
-delivery — the poison-message signal to watch.
+!!! tip "Hints"
+    `DM_REMOVE` deletes on dequeue (default), `DM_BROWSE` peeks — choose
+    per consumer role; `DequeueSetWaitTime` keeps the call from blocking forever —
+    `OCI_NOWAIT` returns immediately; and high `deq_count` means repeated
+    delivery — the poison-message signal to watch.
 
 ## Try it yourself
 

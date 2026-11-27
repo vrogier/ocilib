@@ -15,7 +15,9 @@ level: beginner
 
 ## Concepts
 
-OCILIB emits **structured, opt-in logging** — turned on and steered entirely through environment variables, read once when the environment is created.
+OCILIB emits **structured, opt-in logging** — turned on and steered entirely through environment variables.
+
+The variables are read when the first live environment initializes the process-global logger.
 
 No code changes, no rebuild, and it applies identically to C and C++ programs (it lives below the language API).
 
@@ -179,28 +181,36 @@ A `LEAVE (ret=…)` showing an error return is where a failure surfaced.
   keeps program output readable while preserving the trace.
 - **Errors appear in context** — the same errors your handler sees show up in the
   `LIB` stream, surrounded by the calls that led to them.
-- **Pair with server-side traces** (page 120) — client-side `ENTER`/`LEAVE` call
+- **Pair with [server-side traces](connection-attrs.html)** — client-side `ENTER`/`LEAVE` call
   flow *and* `V$SESSION` module/action visibility in the same session.
 
-!!! warning "Set them before startup"
-    Logging is environment-variable driven — the variables are read once at
-    environment creation, so set them before the program starts.
+!!! important "Set them before startup"
+    Logging is environment-variable driven.
+    The first live environment initializes the process-global logger from those variables.
+    Set them before the program starts — changing them later has no effect while that
+    logger remains active.
 
 ## Putting it together — the typical sequence
 
-OCILIB logging is a per-environment diagnostic channel:
+OCILIB logging is a process-global diagnostic channel shared by every environment
+in the application:
 
-1. **Enable it** — `OCI_EnableTrace`/`OCI_TraceSet*` on the environment with
-   the flags for what you want traced.
-2. **Run your code** — every OCI call, duration, and SQL gets logged.
-3. **Read it** — log callback or file, per `TraceSetOut`.
-4. **Disable for production** — tracing is verbose and slow; it's a debug
-   tool, not a monitoring feature.
+1. **Configure it before startup** — set `OCILIB_LOG`; optionally narrow
+   `OCILIB_LOG_CATEGORIES` or redirect `OCILIB_LOG_OUTPUT`.
+2. **Create the environment and run your code** — the first live environment
+   reads those variables; matching API, memory and raw OCI events are written
+   as they happen.
+3. **Read the sink** — stderr, stdout or the file selected by
+   `OCILIB_LOG_OUTPUT`; there is no runtime callback or trace-handle API.
+4. **Adjust and rerun** — change the variables and restart the application.
+   Keep verbose tracing out of production: it is a debug tool, not monitoring.
 
-Hints: trace flags compose — OR them for SQL + timing + errors together;
-the output format is designed for diffing — two runs, one flag difference,
-diff the logs; and tracing is the fastest way to see *what OCILIB actually
-sent* — invaluable when your SQL works in SQL*Plus but not here.
+!!! tip "Hints"
+    Levels are cumulative, so start at `INFO` and increase the level only
+    when you need more detail; use categories to choose the kind of evidence —
+    `LIB` for OCILIB flow, `OCI` for raw Oracle calls, `MEM` for allocations; and
+    the SQL text logged at prepare time is often the fastest way to confirm what
+    statement text OCILIB actually sent.
 
 ## Try it yourself
 

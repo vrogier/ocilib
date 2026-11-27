@@ -68,10 +68,11 @@ hash table.
 3. **Query** — `HashTableLookup`/`GetString`/`GetInt`/`GetPointer`.
 4. **Iterate** — `HashTableGetEntry` walks the table.
 
-Hints: hash tables are the library's internals, exposed — use them for your
-own lookups, they're O(1) and standalone; `GetSize`/`GetValue` report count
-and payload; and the type picked at create decides which `Add*`/`Get*`
-variants apply — mixing them fails.
+!!! tip "Hints"
+    Hash tables are the library's internals, exposed — use them for your
+    own lookups, they're O(1) and standalone; `GetSize`/`GetValue` report count
+    and payload; and the type picked at create decides which `Add*`/`Get*`
+    variants apply — mixing them fails.
 
 ## Try it yourself
 

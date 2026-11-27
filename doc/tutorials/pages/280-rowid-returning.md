@@ -108,10 +108,11 @@ Two related "get data back from the DML" features:
 3. **Bind the OUT** — `RETURNING` needs an `OUT` bind like any PL/SQL OUT
    param, filled after `Execute`.
 
-Hints: `RETURNING` beats "insert then select" for generated keys — one trip,
-one value; ROWID is schema-fragile — use it within a session, never across
-transactions or exports; and `RETURNING` with array binds returns *arrays* of
-values — the bulk-DML pattern from Part 8.
+!!! tip "Hints"
+    `RETURNING` beats "insert then select" for generated keys — one trip,
+    one value; ROWID is schema-fragile — use it within a session, never across
+    transactions or exports; and `RETURNING` with array binds returns *arrays* of
+    values — the bulk-DML pattern from Part 8.
 
 ## Try it yourself
 

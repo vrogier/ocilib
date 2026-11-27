@@ -113,11 +113,12 @@ Column metadata answers "what did the SELECT actually return":
 4. **Branch on it** — pick the right getter per column *type* at runtime, the
    basis of generic dump tools.
 
-Hints: `GetColumn` returns a borrowed describe object — freed with the
-resultset; `GetDataSize` on a column gives the *declared* size, while
-`GetDataSize` on a row gives the *actual* bytes — different questions; and
-generic tools (`SELECT *` of unknown shape) always walk columns by type
-before choosing getters.
+!!! tip "Hints"
+    `GetColumn` returns a borrowed describe object — freed with the
+    resultset; `GetDataSize` on a column gives the *declared* size, while
+    `GetDataSize` on a row gives the *actual* bytes — different questions; and
+    generic tools (`SELECT *` of unknown shape) always walk columns by type
+    before choosing getters.
 
 ## Try it yourself
 

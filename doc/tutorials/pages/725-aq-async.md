@@ -103,9 +103,10 @@ Async dequeue is a callback, not a loop:
 4. **`DequeueUnsubscribe`** when done — the subscription dies with the
    connection otherwise.
 
-Hints: callbacks run on an OCILIB notification thread — keep them short and
-thread-aware; subscribe once per queue, not per message; and async is for
-consumers — producers still enqueue the synchronous way.
+!!! tip "Hints"
+    Callbacks run on an OCILIB notification thread — keep them short and
+    thread-aware; subscribe once per queue, not per message; and async is for
+    consumers — producers still enqueue the synchronous way.
 
 ## Try it yourself
 

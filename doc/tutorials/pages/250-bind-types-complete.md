@@ -109,11 +109,12 @@ Choosing the bind flavor mirrors the getter choice, with one addition:
 5. **Named vs positional** — binds are by `:name`; positional `?` is a
    different OCI convention OCILIB doesn't expose.
 
-Hints: the bind name must include the colon — `":id"` not `"id"`; type
-mismatches between bind and column are the top silent-failure source — a
-`GetInt32` column bound as string returns text, and OCILIB doesn't warn; and
-C++ `Bind(":x", obj)` infers the type from the C++ argument, removing the tag
-entirely.
+!!! tip "Hints"
+    The bind name must include the colon — `":id"` not `"id"`; type
+    mismatches between bind and column are the top silent-failure source — a
+    `GetInt32` column bound as string returns text, and OCILIB doesn't warn; and
+    C++ `Bind(":x", obj)` infers the type from the C++ argument, removing the tag
+    entirely.
 
 ## Try it yourself
 

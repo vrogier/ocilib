@@ -65,18 +65,18 @@ variables re-read **in place**.
 - **Same buffer, new value** — just write into the bound variable (as above).
 - **New buffer entirely** — re-call the bind with the new pointer/variable.
 - **NULL in the middle** — flip the bind's null flag for the next execute; reset it
-  after (flags persist — page 255).
+  after — flags persist, as covered in [bind management](bind-management.html).
 
 ## When you *must* rebind
 
 - Different SQL text (prepare again) — binds belong to the prepared statement.
 - Different buffer size (string outgrew the original capacity).
-- Direction changes (page 255).
+- Direction changes — see [bind management](bind-management.html).
 
 ## Measuring the win
 
 Prepare+execute×N vs one-shot×N on 1000 inserts is typically a **3–10×** round-trip
-reduction — and pairs naturally with the statement cache (page 120) so even repeated
+reduction — and pairs naturally with the [statement cache](connection-attrs.html) so even repeated
 prepares stay cheap across statements.
 
 ## Putting it together — the typical sequence
@@ -93,10 +93,11 @@ The savings are real: the server parses once, and each execute is just the
 execution phase. Loop `Prepare`+`Execute` and you pay the parse cost every
 time — the antipattern this page exists to prevent.
 
-Hints: bound variables are read *at execute* — updating `var` between runs is
-the point, not a workaround; re-binding to a *new* variable mid-loop calls for
-`BindAgain`, not `Prepare` again; and for bulk work the array binds (Part 8)
-are faster than one-by-one re-execution — same shape, more rows per call.
+!!! tip "Hints"
+    Bound variables are read *at execute* — updating `var` between runs is
+    the point, not a workaround; re-binding to a *new* variable mid-loop calls for
+    `BindAgain`, not `Prepare` again; and for bulk work the array binds (Part 8)
+    are faster than one-by-one re-execution — same shape, more rows per call.
 
 ## Try it yourself
 

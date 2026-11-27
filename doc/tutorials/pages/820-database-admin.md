@@ -65,7 +65,7 @@ finer modes run stages individually.
 - Requires connecting as `sys`/`system` with `OCI_SESSION_SYSDBA` (or
   `OCI_SESSION_PRELIM_AUTH` + sysdba for the startup-before-connect pattern).
 - Instance inspection meanwhile is for everyone: `OCI_ConnectionGetInstanceName`,
-  `OCI_ConnectionGetInstanceStartTime`, `OCI_ConnectionGetServerVersionString` (page 120).
+  `OCI_ConnectionGetInstanceStartTime`, `OCI_ConnectionGetServerVersionString` (see [connection attributes](connection-attrs.html)).
 
 !!! warning "You can really shut down production"
     `OCI_DB_SDF_ABORT` kills sessions mid-flight. Gate this behind admin workflows.
@@ -82,9 +82,10 @@ DBA work in OCILIB is privileged-connection + specific calls:
 4. **Environment checks** — `OCI_Get*` version and status calls for
    pre-flight.
 
-Hints: `SYSDBA` connections are privileged — guard them like root;
-startup/shutdown need the right mode flags — `OCI_DB_SPF_START` selects the
-parameter file; and admin connections don't pool — create them ad-hoc.
+!!! tip "Hints"
+    `SYSDBA` connections are privileged — guard them like root;
+    startup/shutdown need the right mode flags — `OCI_DB_SPF_START` selects the
+    parameter file; and admin connections don't pool — create them ad-hoc.
 
 ## Try it yourself
 

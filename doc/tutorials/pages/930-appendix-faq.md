@@ -52,4 +52,4 @@ part: 10
 - **WSL**: the WSL checkout builds independently — don't mix Windows-built DLLs
   with WSL `.so`s.
 
-Still stuck? Turn on `OCILIB_LOG=DEBUG` (page 085) and read which call fails.
+Still stuck? Turn on `OCILIB_LOG=DEBUG` as shown in [logging](logging.html) and read which call fails.

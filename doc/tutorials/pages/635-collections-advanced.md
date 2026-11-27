@@ -96,10 +96,11 @@ Advanced collection work adds ordering, trimming, and nested shapes:
 4. **Nested collections** — an element can itself be a collection;
    `CollGetElem` on it returns another `OCI_Collection`.
 
-Hints: `Delete` (nested tables) leaves holes — `Trim` doesn't; iterating
-holes returns NULL indicators — handle them or `SetElem` over them; and
-collections of objects use the same API — `GetElem` returns an `OCI_Object*`
-when the element type is object.
+!!! tip "Hints"
+    `Delete` (nested tables) leaves holes — `Trim` doesn't; iterating
+    holes returns NULL indicators — handle them or `SetElem` over them; and
+    collections of objects use the same API — `GetElem` returns an `OCI_Object*`
+    when the element type is object.
 
 ## Try it yourself
 

@@ -123,10 +123,11 @@ Ref cursors are PL/SQL's way of returning a resultset:
 4. **Fetch it** — `GetResultset` on the *bound* statement walks the rows like
    any SELECT.
 
-Hints: the bound `OCI_Statement` becomes a live cursor after execute — you
-fetch it, you don't prepare it; `SYS_REFCURSOR` is the generic type — a
-typed `REF CURSOR` works the same; and you can chain cursors — one PL/SQL
-call can return several resultsets via several OUT binds.
+!!! tip "Hints"
+    The bound `OCI_Statement` becomes a live cursor after execute — you
+    fetch it, you don't prepare it; `SYS_REFCURSOR` is the generic type — a
+    typed `REF CURSOR` works the same; and you can chain cursors — one PL/SQL
+    call can return several resultsets via several OUT binds.
 
 ## Try it yourself
 

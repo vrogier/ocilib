@@ -164,14 +164,13 @@ A fetched `Json` is borrowed *and* immutable. Clone → set mutable → edit:
 ```c
 OCI_Json *fetched = OCI_ResultsetGetJson(rs, 0);        /* borrowed, immutable */
 OCI_Json *edit    = OCI_JsonCreate(cn);
-OCI_JsonClone(edit, fetched);
+OCI_JsonClone(fetched, edit);
 OCI_JsonSetMutable(edit, TRUE);                          /* now DOM-editable    */
 ```
 
 ```cpp
 Json fetched = rs.Get<Json>(0);                         /* borrowed, immutable */
-Json edit(con);
-edit.Clone(fetched);
+Json edit = fetched.Clone();                            /* owned deep copy       */
 edit.SetMutable(true);                                   /* now DOM-editable    */
 ```
 :::
@@ -193,11 +192,12 @@ validate:
 5. **Validate** against a JSON Schema document with `OCI_JsonValidate` — the
    errors document it fills tells you exactly what failed.
 
-Hints: `ToText`/`ToBinary` use in/out length counters — grow the buffer and
-retry when they return FALSE; to edit a fetched document, clone → `SetMutable`
-→ modify → bind — the fetched handle itself stays immutable; and `VARCHAR2`
-columns holding JSON text are *not* JSON columns — the `BindJson`/`GetJson`
-path doesn't apply to them.
+!!! tip "Hints"
+    `ToText`/`ToBinary` use in/out length counters — grow the buffer and
+    retry when they return FALSE; to edit a fetched document, clone → `SetMutable`
+    → modify → bind — the fetched handle itself stays immutable; and `VARCHAR2`
+    columns holding JSON text are *not* JSON columns — the `BindJson`/`GetJson`
+    path doesn't apply to them.
 
 ## Try it yourself
 

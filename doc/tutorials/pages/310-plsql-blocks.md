@@ -18,7 +18,7 @@ demos: [plsql_block.c]
 An anonymous block is just SQL text to OCILIB — prepare, bind, execute, like
 everything else. The magic is that **bind placeholders work both ways** inside PL/SQL:
 
-!!! note "No `/` at the end — unlike SQL*Plus"
+!!! important "No `/` at the end — unlike SQL*Plus"
     In SQL*Plus you terminate a block with a `/` on its own line so the tool
     knows to send it. OCILIB goes straight to OCI — there is **no `/`**: the
     SQL string ends at `END;`. A trailing `/` in your statement text is an
@@ -113,11 +113,12 @@ Running PL/SQL from OCILIB is the same statement path, different SQL shape:
 4. **No resultset** — unless the block opens a cursor you fetch (next pages),
    `GetResultset` on PL/SQL returns NULL.
 
-Hints: `BEGIN…END` is a statement like any other — the same
-prepare/bind/execute lifecycle applies; named placeholders in the block
-(`:ret_val`) are bound by name, order doesn't matter; and a PL/SQL compile
-error is an *execute-time* failure, not a prepare-time one — `Prepare`
-succeeds, `Execute` reports `ORA-06550`.
+!!! tip "Hints"
+    `BEGIN…END` is a statement like any other — the same
+    prepare/bind/execute lifecycle applies; named placeholders in the block
+    (`:ret_val`) are bound by name, order doesn't matter; and a PL/SQL compile
+    error is an *execute-time* failure, not a prepare-time one — `Prepare`
+    succeeds, `Execute` reports `ORA-06550`.
 
 ## Try it yourself
 

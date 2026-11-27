@@ -141,7 +141,7 @@ st.ExecutePrepared();
 :::
 
 For docs larger than ~32 KB, bind an `OCI_Lob` instead — write the XML into a
-temporary `OCI_CLOB` (page 550) and use the same `xmltype(:x)` call:
+temporary `OCI_CLOB` (see [LOBs basics](lobs-basics.html)) and use the same `xmltype(:x)` call:
 
 :::sample
 ```c
@@ -213,11 +213,12 @@ XmlType work splits cleanly into reading, writing, and shredding:
    attributes into plain columns — then it's just `GetInt32`/`GetString`, no
    `XmlType` at all.
 
-Hints: always `IsColumnNull` before `Get<XmlType>` — NULL XMLType columns
-deref to nothing; if you find yourself parsing the XML text client-side,
-that's usually a sign you should be using `XMLTABLE` or `XQUERY` in the SQL
-instead; and for new schemas, `JSON` columns (next pages) do what XMLType was
-built for, with a much better client API.
+!!! tip "Hints"
+    Always `IsColumnNull` before `Get<XmlType>` — NULL XMLType columns
+    deref to nothing; if you find yourself parsing the XML text client-side,
+    that's usually a sign you should be using `XMLTABLE` or `XQUERY` in the SQL
+    instead; and for new schemas, `JSON` columns (next pages) do what XMLType was
+    built for, with a much better client API.
 
 ## Try it yourself
 

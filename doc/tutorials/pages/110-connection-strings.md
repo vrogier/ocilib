@@ -42,7 +42,7 @@ ocilib::Connection cn(env, db, user, pwd, mode);
 
 The last argument selects the session's **privilege level** — which Oracle role the connection opens with.
 
-Normal work uses the default; admin tasks (page 820) need privileged modes:
+Normal work uses the default; [admin tasks](database-admin.html) need privileged modes:
 
 | C enum | C++ enum | Meaning |
 |--------|----------|---------|
@@ -93,11 +93,12 @@ Connecting is a two-line operation, but the decisions happen before the call:
    `OCI_GetLastError` explains a refused connect (bad service, bad credentials,
    unreachable host).
 
-Hints: the *service* name is not the SID — `/ORCL` and `//host/orcl` mean
-different things on misconfigured servers; connection strings with `@` and `//`
-are the most-quoted source of "connects in SQL*Plus but not here"; and a pooled
-handle is returned by `PoolGetConnection`, not `Connection` — don't mix the
-lifecycles.
+!!! tip "Hints"
+    The *service* name is not the SID — `/ORCL` and `//host/orcl` mean
+    different things on misconfigured servers; connection strings with `@` and `//`
+    are the most-quoted source of "connects in SQL*Plus but not here"; and a pooled
+    handle is returned by `PoolGetConnection`, not `Connection` — don't mix the
+    lifecycles.
 
 ## Try it yourself
 

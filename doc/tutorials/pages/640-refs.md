@@ -36,7 +36,7 @@ alter table sales add (vend_ref ref t_vendor scope is vendors);
 | `OCI_ReferenceGetObject` | `GetObject()` | deref → pinned `Object` |
 | `OCI_ReferenceIsNull` | `IsNull()` | NULL REFs |
 | `OCI_ReferenceSetNull` | `SetNull()` | NULL REFs |
-| `OCI_ReferenceAssign` | `Assign` | copy |
+| `OCI_ReferenceAssign` | `Clone()` | duplicate REF (same target) |
 | `OCI_ReferenceGetTypeInfo` | `GetTypeInfo()` | describe target type |
 | `OCI_ReferenceToText` | `ToText()` | debug the ref bytes |
 | `OCI_ReferenceGetHexSize` | `GetHexSize()` | ref byte size |
@@ -108,10 +108,11 @@ sale_obj.Set<Ref>("VEND_REF", r);
 4. **Make one** — `ObjectGetSelfReference` mints a REF for an object you
    have.
 
-Hints: a REF is a pointer into the object table — dangling REFs happen when
-the target row is deleted; `ReferenceGetObject` is a round-trip per call —
-batch your dereferences; and REF columns in `SELECT` give you the pointer —
-deref lazily, only when you need the attributes.
+!!! tip "Hints"
+    A REF is a pointer into the object table — dangling REFs happen when
+    the target row is deleted; `ReferenceGetObject` is a round-trip per call —
+    batch your dereferences; and REF columns in `SELECT` give you the pointer —
+    deref lazily, only when you need the attributes.
 
 ## Try it yourself
 

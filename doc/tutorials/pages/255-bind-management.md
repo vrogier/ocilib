@@ -24,10 +24,10 @@ Every bind has a direction, chosen when the bind is created:
 | `OCI_BDM_OUT` | `BindInfo::Out` | value comes back | PL/SQL `OUT` parameter |
 | `OCI_BDM_IN_OUT` | `BindInfo::InOut` | both | PL/SQL `IN OUT` parameter |
 
-!!! note "DML `RETURNING` is different"
+!!! important "DML `RETURNING` is different"
     `insert … returning col into :v` does **not** use direction flags — it uses
     `OCI_StatementRegister*` output placeholders whose values come back as a resultset.
-    That's page 280; keep `OUT` for PL/SQL parameters.
+    See [ROWID & RETURNING](rowid-returning.html); keep `OUT` for PL/SQL parameters.
 
 :::sample
 ```c
@@ -50,7 +50,7 @@ placeholder with the new direction.
 ## NULL flags
 
 Oracle NULL travels via an **indicator**, not the value — each bind carries a null
-flag you set and test, with per-position variants because array binds (page 810)
+flag you set and test, with per-position variants because [array binds](array-binding.html)
 have one flag per row:
 
 | C function | C++ method | Role |
@@ -111,11 +111,12 @@ Bind management covers the bookkeeping around a bound statement:
 4. **Clean** — binds die with the statement; `OCI_StatementFree` releases them
    all.
 
-Hints: `BindSetDataSize` matters for `OUT` binds — the server needs to know
-your buffer's capacity before it writes into it; `GetBindIndex` is the
-debugging tool for "which bind is the third `:x`?"; and direction (`IN`/`OUT`/
-`IN OUT`) is a bind-time hint the server checks at execute — get it right
-there, not in your app code.
+!!! tip "Hints"
+    `BindSetDataSize` matters for `OUT` binds — the server needs to know
+    your buffer's capacity before it writes into it; `GetBindIndex` is the
+    debugging tool for "which bind is the third `:x`?"; and direction (`IN`/`OUT`/
+    `IN OUT`) is a bind-time hint the server checks at execute — get it right
+    there, not in your app code.
 
 ## Try it yourself
 

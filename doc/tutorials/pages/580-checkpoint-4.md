@@ -42,7 +42,7 @@ Write a program that:
 - Validate `profile` against a JSON schema (`OCI_JsonValidate`, 23ai).
 - Store a 3-dim "skills vector" per employee (`OCI_Vector`) and rank similarity.
 - Extract `profile.skills` per row via `OCI_JsonNodeGetByPath` and index them in an
-  `OCI_HashTable` name→empno map (bridge to page 825).
+  `OCI_HashTable` name→empno map (bridge to [hash tables](hash-tables.html)).
 
 ## What it exercises
 

@@ -161,10 +161,11 @@ Every OCILIB program — hello-world or production — runs the same five steps:
 4. **Disconnect** — `OCI_ConnectionFree` releases the session.
 5. **Free the environment** — last, after every child handle is gone.
 
-Hints: order matters — environment first, free last, children in between;
-the C++ `Environment` is RAII — the ctor/dtor bracket the same calls; and the
-error handler you register at step 1 is what `OCI_GetLastError` consults
-throughout — write it before you need it.
+!!! tip "Hints"
+    Order matters — environment first, free last, children in between;
+    the C++ `Environment` is RAII — the ctor/dtor bracket the same calls; and the
+    error handler you register at step 1 is what `OCI_GetLastError` consults
+    throughout — write it before you need it.
 
 ## Try it yourself
 

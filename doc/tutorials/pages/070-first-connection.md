@@ -37,7 +37,7 @@ the server. While it's open, it carries real server-side state:
 - **your transaction** — every statement you run through it is part of one in-flight
   transaction until you commit or rollback;
 - **client-side caches and settings** — the statement cache, LOB prefetch size,
-  trace fields, timeouts (all tunable — page 120).
+  trace fields, timeouts — all tunable through [connection attributes](connection-attrs.html).
 
 You create one from the environment plus a connect string, credentials and a session
 mode — `Default` for a normal user:
@@ -171,10 +171,11 @@ Connecting is the first real call — and the first place failures surface:
    credentials, unreachable host. `OCI_GetLastError` tells you which.
 4. **Free it when done** — `OCI_ConnectionFree` drops the session.
 
-Hints: the connection handle is the *parent* of statements, transactions,
-queues — freeing it while children are alive is the classic leak; a refused
-connect is not an exception in C — check the NULL, don't rely on the handler
-firing; and `//host:port/service` is EZCONNECT — no `tnsnames.ora` needed.
+!!! tip "Hints"
+    The connection handle is the *parent* of statements, transactions,
+    queues — freeing it while children are alive is the classic leak; a refused
+    connect is not an exception in C — check the NULL, don't rely on the handler
+    firing; and `//host:port/service` is EZCONNECT — no `tnsnames.ora` needed.
 
 ## Try it yourself
 

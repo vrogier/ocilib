@@ -18,8 +18,8 @@ level: beginner
 OCILIB compiles in two flavors — but where each one *ships* depends on the
 platform:
 
-- **MBCS** (`OCI_CHARSET_MBCS`, `OCI_Char` = `char`) — available **on every
-  platform, Windows included**.
+- **MBCS** (*multi-byte character set*; `OCI_CHARSET_MBCS`, `OCI_Char` = `char`) —
+  available **on every platform, Windows included**.
 - **Wide** (`OCI_CHARSET_WIDE`, `OCI_Char` = `wchar_t`) — an *additional* option
   on **Windows only**, because it relies on `wchar_t` being a 2-byte UTF-16
   unit. Defining it anywhere else is a compile-time error.
@@ -45,15 +45,17 @@ prebuilt DLLs are even named differently (`ocilib.dll` vs `ocilibw.dll`).
 ## The MBCS build — formerly "ANSI"
 
 The old name `OCI_CHARSET_ANSI` was misleading: the build is **not**
-limited to single-byte codepages — "MBCS" says it properly. OCILIB creates the OCI environment in
-Oracle's *default* NLS mode — so the client-side encoding is whatever the
-Oracle client is configured for, driven by `NLS_LANG` (or the Windows registry
-equivalent):
+limited to single-byte codepages. "Multi-byte" means the `char` strings use the
+Oracle client's configured encoding, which may be a single-byte codepage or a
+variable-width multi-byte encoding such as UTF-8. OCILIB creates the OCI
+environment in Oracle's *default* NLS mode — so the client-side encoding is
+whatever the Oracle client is configured for, driven by `NLS_LANG` (or the
+Windows registry equivalent):
 
 - `NLS_LANG=AMERICAN_AMERICA.WE8MSWIN1252` → single-byte ANSI-codepage strings
 - `NLS_LANG=AMERICAN_AMERICA.AL32UTF8` → **full UTF-8** in `char*`
 
-With an UTF-8 Oracle charset in `NLS_LANG`, `char*` strings carry UTF-8 end to
+With a UTF-8 Oracle charset in `NLS_LANG`, `char*` strings carry UTF-8 end to
 end: SQL text, object names, bound values, fetched data. If your app is
 UTF-8-native — most Unix software today — the MBCS build *is* the UTF-8 build.
 You do not need the wide build for UTF-8 data.
@@ -110,11 +112,12 @@ Charset choice happens once, at build time:
 4. **Write portable code** — `OCI_TEXT()` literals in C, `String` in C++, and the
    same source compiles under either flavor.
 
-Hints: you can query the compiled flavor at runtime with
-`OCI_EnvironmentGetCharset` (`OCI_CHAR_MBCS`/`OCI_CHAR_WIDE`); the flavor is
-fixed per process — you cannot switch mid-run; and database *column* charsets
-(`NCHAR`/`NVARCHAR2`, charset forms) are a separate, runtime topic covered by
-the [strings & charsets page](text-charsets.html).
+!!! tip "Hints"
+    You can query the compiled flavor at runtime with
+    `OCI_EnvironmentGetCharset` (`OCI_CHAR_MBCS`/`OCI_CHAR_WIDE`); the flavor is
+    fixed per process — you cannot switch mid-run; and database *column* charsets
+    (`NCHAR`/`NVARCHAR2`, charset forms) are a separate, runtime topic covered by
+    the [strings & charsets page](text-charsets.html).
 
 ## Try it yourself
 

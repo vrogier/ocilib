@@ -85,7 +85,7 @@ while (OCI_ResultsetFetchNext(rs))
 
 Call `OCI_ResultsetSetStructNumericType` once per numeric column **before** the fetch loop.
 
-!!! tip "Member names vs column names"
+!!! important "Member names vs column names"
     OCILIB matches struct members to columns **by name**. Since Oracle upper-cases
     unquoted identifiers, either name your members `EMPNO`-style or alias the columns
     to match (`select empno "empno" …`).
@@ -106,11 +106,12 @@ Struct mapping turns a row into a C struct — the workflow:
 3. **Handle NULLs** — an indicator array tells you which fields came back NULL
    vs actually filled.
 
-Hints: the struct must match column *order and count* — OCILIB can't verify
-your layout; `GetStruct` is C-only because C++ uses `Get<T>` + a struct
-constructor instead — don't look for a `GetStruct` method on `Resultset`; and
-indicator variables matter most when the schema has nullable columns —
-`GetStruct` without indicators can't tell a real zero from a NULL.
+!!! tip "Hints"
+    The struct must match column *order and count* — OCILIB can't verify
+    your layout; `GetStruct` is C-only because C++ uses `Get<T>` + a struct
+    constructor instead — don't look for a `GetStruct` method on `Resultset`; and
+    indicator variables matter most when the schema has nullable columns —
+    `GetStruct` without indicators can't tell a real zero from a NULL.
 
 ## Try it yourself
 

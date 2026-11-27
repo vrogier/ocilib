@@ -184,10 +184,11 @@ DOM work always starts from a document, then navigates down:
    `AppendArrayItem` grow containers. The workflow is always clone →
    `SetMutable` → modify → bind back.
 
-Hints: a `JsonNode` is never freed — it lives and dies with its document;
-asking a node for the wrong type fails cleanly (FALSE / exception), so
-`GetType` first when the schema isn't fully trusted; and use `GetByName`
-defensively — a missing key returns NULL, not an empty node.
+!!! tip "Hints"
+    A `JsonNode` is never freed — it lives and dies with its document;
+    asking a node for the wrong type fails cleanly (FALSE / exception), so
+    `GetType` first when the schema isn't fully trusted; and use `GetByName`
+    defensively — a missing key returns NULL, not an empty node.
 
 ## Try it yourself
 

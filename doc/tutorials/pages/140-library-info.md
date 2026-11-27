@@ -66,7 +66,7 @@ if (env.GetRuntimeMajorVersion() >= 23)
 :::
 
 The same pattern guards SODA (≥18c), sharding (≥12.2), implicit resultsets (≥12c)…
-The appendix collects the whole feature → version matrix (page 925).
+The [Oracle version matrix appendix](appendix-oracle-matrix.html) collects the whole feature → version matrix.
 
 ## Who owns this handle?
 
@@ -100,10 +100,11 @@ Version introspection answers "what am I running on" at two levels:
    runtime whether to offer sharding, SODA, or vectors — the pages in Part 9
    all hang off these calls.
 
-Hints: mismatched client/server versions are the #1 source of "works on my
-machine" — print both in your startup banner; `OCI_GetRuntimeVersion` catches
-the case where someone deployed the wrong `oci.dll`; and version-gate at
-startup, not deep in your feature code — it's cheaper to refuse early.
+!!! tip "Hints"
+    Mismatched client/server versions are the #1 source of "works on my
+    machine" — print both in your startup banner; `OCI_GetRuntimeVersion` catches
+    the case where someone deployed the wrong `oci.dll`; and version-gate at
+    startup, not deep in your feature code — it's cheaper to refuse early.
 
 ## Try it yourself
 

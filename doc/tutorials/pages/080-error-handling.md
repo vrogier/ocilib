@@ -40,19 +40,90 @@ code identifies it — plus context about *where* it occurred.
 | `OCI_ERR_CAT_OCI` | `Exception::OracleError` | the Oracle client/server (`ORA-xxxxx`) |
 | `OCI_ERR_CAT_JZN` | `Exception::JsonError` | the JSON DOM engine (`JZN-xxxxx`) |
 
+**Code** — the numeric identifier inside that category:
+
+`OCI_ErrorGetCode()` / `Exception::GetCode()` returns a number, but the category
+defines what that number means:
+
+| Category | Code namespace | Example |
+|----------|----------------|---------|
+| `OCI_ERR_CAT_OCI` / `Exception::OracleError` | the numeric part of the Oracle error | `1017` for `ORA-01017` |
+| `OCI_ERR_CAT_LIB` / `Exception::OcilibError` | one of the `OCI_ERR_*` constants | compare it with `OCI_ERR_NULL_POINTER` |
+| `OCI_ERR_CAT_JZN` / `Exception::JsonError` | the JZN JSON DOM error code | parser or DOM operation failure |
+
+Never compare codes without checking the category first — the same number has
+unrelated meanings in the Oracle, OCILIB and JZN namespaces.
+
 **Fields** — everything the error object carries:
 
 | C function | C++ method | Returns |
 |------------|------------|---------|
 | `OCI_ErrorGetType` | `GetType()` | severity enum above |
 | `OCI_ErrorGetCategory` | `GetCategory()` | category enum above |
-| `OCI_ErrorGetCode` | `GetCode()` | `ORA-xxxxx` or OCILIB internal code |
+| `OCI_ErrorGetCode` | `GetCode()` | numeric code in the category namespace |
 | `OCI_ErrorGetString` | `GetMessage()` | formatted message text |
 | `OCI_ErrorGetConnection` | `GetConnection()` | handle involved (may be empty) |
 | `OCI_ErrorGetStatement` | `GetStatement()` | statement involved (may be empty) |
 | `OCI_ErrorGetRow` | `GetRow()` | batch/array row index when relevant |
-| `OCI_ErrorGetLocation` | `GetLocation()` | the OCILIB function that raised it |
+| `OCI_ErrorGetLocation` | — | the internal OCILIB function that raised it |
 | — | `what()` | `std::exception` message (same text) |
+
+## Anatomy of an error message
+
+`OCI_ErrorGetString()` does not return only the underlying database or library text.
+
+OCILIB formats every error message as:
+
+```text
+Error occurred at <location>: <source message>
+```
+
+The two parts answer different questions:
+
+- `<location>` is the value also returned by `OCI_ErrorGetLocation()` — the
+  internal OCILIB implementation function that detected or propagated the failure.
+  It is often an `Ocilib...` implementation name rather than the public `OCI_...`
+  wrapper you called.
+- `<source message>` comes from the reporting layer: Oracle's error text for
+  `OCI_ERR_CAT_OCI`, OCILIB's own formatted diagnostic for `OCI_ERR_CAT_LIB`, or
+  the JSON DOM diagnostic for `OCI_ERR_CAT_JZN`.
+
+For example, calling `OCI_StatementExecute(NULL, ...)` after initialization
+produces this OCILIB error string:
+
+```output
+Error occurred at OcilibStatementExecute: A null Statement handle has been provided
+```
+
+That one string corresponds to these structured fields:
+
+| Field | Value |
+|-------|-------|
+| severity | `OCI_ERR_TYPE_ERROR` / `Exception::Error` |
+| category | `OCI_ERR_CAT_LIB` / `Exception::OcilibError` |
+| code | numeric value of `OCI_ERR_NULL_POINTER` |
+| location | `OcilibStatementExecute` |
+| message | the complete formatted string above |
+
+An Oracle failure follows the same outer format; only the source message changes:
+
+```output
+Error occurred at OcilibConnectionLogonRegular: ORA-01017: invalid username/password; logon denied
+```
+
+Here the category is `OCI_ERR_CAT_OCI` / `Exception::OracleError`, and the
+code field is `1017`.
+
+Do not parse the message string to recover structured values.
+
+Use `OCI_ErrorGetCode()`, `OCI_ErrorGetLocation()` and the other accessors in C.
+In C++, use the accessors that `ocilib::Exception` exposes, such as `GetCode()`,
+`GetCategory()` and `GetMessage()`.
+
+The string is for humans and logs.
+
+C++ currently has no `GetLocation()` accessor — the location remains visible inside
+`GetMessage()` / `what()`.
 
 ## Two delivery channels
 
@@ -64,11 +135,12 @@ can swap it at any time on the environment.
 ```c
 static void err_handler(OCI_Error *err)
 {
-    fprintf(stderr, "[%s/%s] %s in %s (code %u)\n",
-        OCI_ErrorGetType(err)     == OCI_ERR_TYPE_WARNING ? "warn" : "err",
-        OCI_ErrorGetCategory(err) == OCI_ERR_CAT_OCI      ? "oci"  : "lib",
-        OCI_ErrorGetString(err), OCI_ErrorGetLocation(err),
-        OCI_ErrorGetCode(err));
+    const OCI_ErrorCategory cat = OCI_ErrorGetCategory(err);
+
+    fprintf(stderr, "[%s/%s] code %u: %s\n",
+        OCI_ErrorGetType(err) == OCI_ERR_TYPE_WARNING ? "warn" : "err",
+        cat == OCI_ERR_CAT_OCI ? "oci" : cat == OCI_ERR_CAT_JZN ? "json" : "lib",
+        OCI_ErrorGetCode(err), OCI_ErrorGetString(err));
 }
 ```
 
@@ -109,8 +181,9 @@ catch (const ocilib::Exception &ex)
 ## Warnings
 
 By default only errors are reported. Enabling warnings on the environment routes
-Oracle *notices* (e.g. `ORA-24347` on aggregation in a rollback) through the same
-handler, tagged with the warning severity so you can tell them apart:
+Oracle *notices* (for example `ORA-28002` when a password is in its grace
+period) through the same handler, tagged with the warning severity so you can
+tell them apart:
 
 :::sample
 ```c
@@ -137,14 +210,15 @@ Error handling is a contract, learned once and applied everywhere:
 2. **Check return codes** — `OCI_Boolean` FALSE means failure; NULL means
    no-handle. *That* is the error signal in C, not an exception.
 3. **Ask `OCI_GetLastError`** for the details — `OCI_ErrorGet*` gives the
-   message, ORA code, SQL statement, row.
+   message, category-specific code, source statement, row.
 4. **In C++ it's different**: failures throw `ocilib::Exception` — the same
    `core::Check` wraps every call. `try`/`catch`, not return codes.
 
-Hints: the handler is *notification*, not prevention — you still must check
-returns; `GetLastError` is per-thread — call it from the thread that failed;
-and the C++ exception carries the same `OCI_Error` fields — `e.GetMessage()`,
-`e.GetOracleErrorCode()` map one-to-one.
+!!! tip "Hints"
+    The handler is *notification*, not prevention — you still must check
+    returns; `GetLastError` is per-thread — call it from the thread that failed;
+    and the C++ exception carries the same `OCI_Error` fields — `e.GetMessage()`,
+    `e.GetCode()` and `e.GetCategory()` map one-to-one.
 
 ## Try it yourself
 
@@ -157,8 +231,8 @@ and the C++ exception carries the same `OCI_Error` fields — `e.GetMessage()`,
 
 - **Testing the wrong return** — most calls return a boolean; getters report
   through the handler, not a magic return value.
-- **Assuming last-error is global** — it is per-environment, per-thread
-  (`OCI_ENV_THREADED` / `Environment::Threaded` gives each thread its own slot).
+- **Assuming last-error is global or per-environment** — it is thread-local:
+  call it from the thread that failed, before another failure on that thread replaces it.
 - **Letting a noisy handler hide logic** — for batch work, check returns at the call
   site; use the handler for logging only.
 

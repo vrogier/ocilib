@@ -82,7 +82,7 @@ catch (...)
 ```
 :::
 
-!!! tip "DDL commits anyway"
+!!! warning "DDL commits anyway"
     `create`/`alter`/`drop` implicitly commit in Oracle — a rollback can't undo them.
 
 ## Putting it together — the typical sequence
@@ -96,11 +96,12 @@ Transaction control is two calls and a mental model:
 4. **Set the mode** — `SetAutoCommit` when you want per-statement commits
    (rare in real apps; it kills batching).
 
-Hints: OCILIB defaults to *manual* commit — forgetting `Commit` loses work
-silently on disconnect; `AutoCommit` on is the demo convenience that becomes
-a production footgun — one DML per commit is fine for a config table, a
-disaster for a bulk load; and `Rollback` undoes *everything* pending — you
-can't partially commit mid-transaction.
+!!! tip "Hints"
+    OCILIB defaults to *manual* commit — forgetting `Commit` loses work
+    silently on disconnect; `AutoCommit` on is the demo convenience that becomes
+    a production footgun — one DML per commit is fine for a config table, a
+    disaster for a bulk load; and `Rollback` undoes *everything* pending — you
+    can't partially commit mid-transaction.
 
 ## Try it yourself
 

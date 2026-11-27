@@ -53,18 +53,18 @@ grant read on directory media_dir to scott;
 
 | C function | C++ method | Purpose |
 |------------|------------|---------|
-| `OCI_FileCreate` | `File` ctor (`con`, `File::BFile`) | lifecycle |
+| `OCI_FileCreate` | `File` ctor (`con`) | lifecycle |
 | `OCI_FileFree` | — (RAII) | release |
 | `OCI_FileArrayCreate` | — | bulk arrays |
-| `OCI_FileSetName` | `SetInfos` / `SetName` | DIRECTORY + filename |
+| `OCI_FileSetName` | `SetInfos` | DIRECTORY + filename |
 | `OCI_FileGetName` | `GetName()` | filename |
 | `OCI_FileGetDirectory` | `GetDirectory()` | DIRECTORY |
 | `OCI_FileExists` | `Exists()` | presence |
 | `OCI_FileGetSize` | `GetLength()` | byte length |
-| `OCI_FileOpen` / `OCI_FileClose` / `OCI_FileIsOpen` | I/O session |
-| `OCI_FileRead(f, buf, len)` → n / `OCI_FileSeek` / `OCI_FileGetOffset` | read bytes |
-| `OCI_FileAssign` / `OCI_FileIsEqual` | copy / compare locators |
-| `OCI_StatementBindFile` / `OCI_ResultsetGetFile` | bind / fetch |
+| `OCI_FileOpen` / `OCI_FileClose` / `OCI_FileIsOpen` | `Open` / `Close` / `IsOpened()` | I/O session |
+| `OCI_FileRead(f, buf, len)` → n / `OCI_FileSeek` / `OCI_FileGetOffset` | `Read` / `Seek` / `GetOffset()` | read bytes |
+| `OCI_FileAssign` / `OCI_FileIsEqual` | `Clone()` / `Equals` | duplicate / compare locators |
+| `OCI_StatementBindFile` / `OCI_ResultsetGetFile` | `Bind` / `Get<File>` | bind / fetch |
 
 ## Pointing at a file
 
@@ -80,8 +80,8 @@ if (OCI_FileExists(f))
 ```
 
 ```cpp
-File f(con, File::BFile);
-f.SetName("MEDIA_DIR", "report.pdf");          /* DIRECTORY is upper-cased */
+File f(con);
+f.SetInfos("MEDIA_DIR", "report.pdf");          /* DIRECTORY is upper-cased */
 
 if (f.Exists())
 {
@@ -194,10 +194,10 @@ if (OCI_FileExists(f))
 ```
 
 ```cpp
-File f(con, File::BFile);
-f.SetName("MEDIA_DIR", "report.pdf");
+File f(con);
+f.SetInfos("MEDIA_DIR", "report.pdf");
 
-Lob blob(con, Lob::Blob);
+Blob blob(con);
 if (f.Exists())
 {
     f.Open();
@@ -247,9 +247,10 @@ DIRECTORY or grant:
    external pointer, or `LobCopyFromFile` to pull the content into a real LOB
    server-side — the standard migration path.
 
-Hints: never `Free` a fetched `File`; `GetDirectory`/`GetName` read back what
-the locator points at — handy when logging which file a row uses; and a BFILE
-read is a filesystem read on the server, not a network file transfer.
+!!! tip "Hints"
+    Never `Free` a fetched `File`; `GetDirectory`/`GetName` read back what
+    the locator points at — handy when logging which file a row uses; and a BFILE
+    read is a filesystem read on the server, not a network file transfer.
 
 ## Try it yourself
 

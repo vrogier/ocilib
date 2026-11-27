@@ -27,9 +27,9 @@ OCILIB keeps the power and removes the pain:
 - **Full Oracle coverage** — scalar and LOB types, dates/timestamps/intervals, objects,
   collections, REFs, AQ messaging, change notification, direct path loading, JSON DOM,
   SODA document store, sharding, and more.
-- **Cross-platform** — Windows, Linux and Unixes; 32/64-bit; MBCS or wide builds;
-  Oracle client linked at compile time **or loaded at runtime** (no Oracle SDK needed
-  to build).
+- **Cross-platform** — Windows, Linux and Unixes; 32/64-bit; MBCS
+  (*multi-byte character set*) or wide builds; Oracle client linked at compile
+  time **or loaded at runtime** (no Oracle SDK needed to build).
 - **Two APIs, one engine** — a C API for maximum portability and a header-only C++17
   API that adds RAII, exceptions, `std::optional` support and STL-style iterators.
 
@@ -100,7 +100,7 @@ Your choice is remembered across all pages.
 
 | Part | What you will learn |
 |------|---------------------|
-| 0 — Getting started | Install Oracle client + OCILIB on Windows/Linux, MBCS vs wide charset builds, first program, first connection, error handling, diagnostics logging |
+| 0 — Getting started | Install Oracle client + OCILIB on Windows/Linux, MBCS vs wide charset builds, first program, first connection, C++ handle ownership, copying/cloning semantics, error handling, diagnostics logging |
 | 1 — Connections & environments | Connection strings, session modes, ping/break, introspection |
 | 2 — Oracle data types | Charsets, dates, timestamps, intervals, numbers, RAW, vectors, LOBs, BFILEs, XML, JSON, BOOLEAN (SQL 23ai & PL/SQL) & RECORD, user-defined types |
 | 3 — SQL, fetching & binding | Statements, resultsets, every getter, bind variables, scrollable cursors, bulk fetch |
@@ -115,7 +115,7 @@ Your choice is remembered across all pages.
 Ready? Continue to **[Your first connection](first-connection.html)** — or jump to any
 topic in the sidebar.
 
-!!! tip "Prerequisites"
+!!! important "Prerequisites"
     You need an Oracle database to connect to (a free
     [Oracle XE](https://www.oracle.com/database/technologies/appdev/xe.html) or a Docker
     image works fine) and the Oracle Instant Client. Detailed setup instructions for

@@ -108,9 +108,10 @@ Advanced SODA adds query-by-example, bulk ops, and indexes:
 4. **Data guide** — `SodaCollectionGetDataGuide` introspects the collection's
    document shapes.
 
-Hints: QBE filters are documents — `{"field": {"$eq": value}}` syntax, not
-WHERE clauses; `GetDataGuide` returns a `SodaDocument` describing observed
-field paths; and index management is DDL — it commits, unlike document ops.
+!!! tip "Hints"
+    QBE filters are documents — `{"field": {"$eq": value}}` syntax, not
+    WHERE clauses; `GetDataGuide` returns a `SodaDocument` describing observed
+    field paths; and index management is DDL — it commits, unlike document ops.
 
 ## Try it yourself
 

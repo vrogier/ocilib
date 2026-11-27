@@ -19,7 +19,7 @@ sql: object.sql
 
 An `Object` is one **instance of an Oracle object type** — the client-side twin of a `t_sale` or `t_vendor`.
 
-It's created *from a `TypeInfo`* (the type descriptor, page 610), carries one value per named attribute — scalars, nested objects, collections, REFs — and moves through SQL by bind and fetch like any datatype.
+It's created *from a `TypeInfo`* (the type descriptor — see [describing schema objects](describe-schema.html)), carries one value per named attribute — scalars, nested objects, collections, REFs — and moves through SQL by bind and fetch like any datatype.
 
 Objects you create are yours to free; objects fetched from rows are borrowed.
 
@@ -118,17 +118,18 @@ Object work mirrors the datatype pattern, plus a describe step:
 4. **Bind/fetch** — `StatementBindObject` into a column, `Get<Object>` back.
 5. **Free created objects** — fetched ones are borrowed.
 
-Hints: attributes are addressed by *name* — a typo'd name fails at access
-time, not describe time; `ObjectGetColl` is how you reach a nested collection
-attribute — it's still part of the same object; and the fetched Object's
-lifetime is the row's — the attributes you read are pointers into the row's
-buffer.
+!!! tip "Hints"
+    Attributes are addressed by *name* — a typo'd name fails at access
+    time, not describe time; `ObjectGetColl` is how you reach a nested collection
+    attribute — it's still part of the same object; and the fetched Object's
+    lifetime is the row's — the attributes you read are pointers into the row's
+    buffer.
 
 ## Try it yourself
 
 1. Create the types above, insert two sales, fetch and print both.
 2. Set `VENDOR` NULL on one sale and read `ObjectIsNull` on fetch.
-3. Fetch `ref(s)` from the table — a REF column (bridges to page 640).
+3. Fetch `ref(s)` from the table — a REF column (bridges to [REFs](refs.html)).
 
 ## Common pitfalls
 

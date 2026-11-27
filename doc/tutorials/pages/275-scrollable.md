@@ -110,11 +110,12 @@ Scrollable cursors add random access to the forward-only default:
 3. **Pay the cost** — scrollable cursors buffer rows server-side; they're for
    UI grids and jump-around tools, not bulk pipelines.
 
-Hints: forward-only is the default and the fastest — only opt into scrolling
-when you actually need `Prev`/`Seek`; `FetchSeek` takes a 0-based row index —
-jumping past the end returns FALSE, not an error; and scrollable mode is a
-statement property — set it *before* `Execute`, changing it after has no
-effect on the current cursor.
+!!! tip "Hints"
+    Forward-only is the default and the fastest — only opt into scrolling
+    when you actually need `Prev`/`Seek`; `FetchSeek` takes a 0-based row index —
+    jumping past the end returns FALSE, not an error; and scrollable mode is a
+    statement property — set it *before* `Execute`, changing it after has no
+    effect on the current cursor.
 
 ## Try it yourself
 

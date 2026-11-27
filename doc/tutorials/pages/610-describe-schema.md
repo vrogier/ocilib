@@ -47,7 +47,7 @@ TypeInfo ti(con, "employees", TypeInfo::Table);
 | `OCI_TypeInfoGetName` | `GetName()` | object/type name |
 | `OCI_TypeInfoGetType` | `GetType()` | kind detail (varies by kind flag) |
 | `OCI_TypeInfoGetColumnCount` | `GetColumnCount()` | number of columns/attributes |
-| `OCI_TypeInfoGetColumn` | `GetColumn(i)` | column descriptor (page 240) |
+| `OCI_TypeInfoGetColumn` | `GetColumn(i)` | column descriptor — see [column metadata](column-metadata.html) |
 | `OCI_TypeInfoGetSuperType` | `GetSuperType()` | parent type for inherited types |
 | `OCI_TypeInfoIsFinalType` | `IsFinalType()` | whether the type can be extended |
 | `OCI_TypeInfoGetConnection` | `GetConnection()` | owning connection |
@@ -105,11 +105,12 @@ Schema describe is the dictionary-introspection entry point:
    per-attribute info.
 4. **Use it to drive code** — describe-once, generate or adapt at runtime.
 
-Hints: `TypeInfoGet` results are cached per-connection — the second describe
-of the same object is cheap; fully-qualify with `schema.object` when the
-object isn't in your schema — unqualified misses are silent; and describe a
-*type* (`OCI_TIF_TYPE`) when you want the UDT layout, a *table* (`OCI_TIF_TABLE`)
-when you want the column list — easy to mix up.
+!!! tip "Hints"
+    `TypeInfoGet` results are cached per-connection — the second describe
+    of the same object is cheap; fully-qualify with `schema.object` when the
+    object isn't in your schema — unqualified misses are silent; and describe a
+    *type* (`OCI_TIF_TYPE`) when you want the UDT layout, a *table* (`OCI_TIF_TABLE`)
+    when you want the column list — easy to mix up.
 
 ## Try it yourself
 

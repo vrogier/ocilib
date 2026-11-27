@@ -34,7 +34,7 @@ A **bind** is the link between a `:name` placeholder in your SQL and a host vari
 
 When you bind, you hand the statement a *pointer* — it reads (or writes) your variable's current contents at each execute, so the same prepared SQL serves every value you feed it.
 
-Each statement keeps its set of binds; you can enumerate and inspect them (page 255).
+Each statement keeps its set of binds; [bind management](bind-management.html) shows how to enumerate and inspect them.
 
 The pattern is always:
 
@@ -125,10 +125,11 @@ The key mechanics: the bind is **by reference** — OCILIB stores a pointer, not
 a copy. Changing `var` between executes re-sends the new value without
 re-binding, which is exactly what array binds exploit.
 
-Hints: pass the *address* — `&var`, not `var`; the variable must stay alive
-until the last execute (stack variables that go out of scope are the classic
-dangling bind); and `IN` binds need a value *before* execute, `OUT` binds get
-one *after* — the same call handles both.
+!!! tip "Hints"
+    Pass the *address* — `&var`, not `var`; the variable must stay alive
+    until the last execute (stack variables that go out of scope are the classic
+    dangling bind); and `IN` binds need a value *before* execute, `OUT` binds get
+    one *after* — the same call handles both.
 
 ## Try it yourself
 

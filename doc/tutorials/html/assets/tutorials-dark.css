@@ -23,11 +23,12 @@ html[data-theme="dark"] {
   --tut-code-tabs-bg: #20252e;
   --tut-code-border: #2c333e;
 
-  --tut-note: #64a8e8;   --tut-note-bg: #17222e;
-  --tut-tip: #66bb6a;    --tut-tip-bg: #16261a;
-  --tut-warn: #ffa726;   --tut-warn-bg: #2a2013;
-  --tut-demo: #b39ddb;   --tut-demo-bg: #211b30;
-  --tut-oracle: #ef5350; --tut-oracle-bg: #2b1718;
+  --tut-note: #64a8e8;      --tut-note-bg: #17222e;
+  --tut-tip: #66bb6a;       --tut-tip-bg: #16261a;
+  --tut-warn: #ffa726;      --tut-warn-bg: #2a2013;
+  --tut-important: #ef5350; --tut-important-bg: #2b1718;
+  --tut-demo: #b39ddb;      --tut-demo-bg: #211b30;
+  --tut-oracle: #b39ddb;    --tut-oracle-bg: #211b30;
 
   --tut-beginner: #66bb6a;
   --tut-intermediate: #ffa726;

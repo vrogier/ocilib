@@ -76,7 +76,7 @@ Last-error is **thread-local** — each thread sees its own.
 
 The error handler callback also fires on the calling thread. v5 internals use ISO C11 `<threads.h>` primitives (see `demo/abort.c` for a threaded break example).
 
-!!! warning "Serialized is not parallel"
+!!! important "Serialized is not parallel"
     Two threads executing on the *same* connection don't run in parallel — OCI
     serializes them. Parallel work needs parallel connections (the pool).
 
@@ -94,11 +94,12 @@ Threads + OCI is mostly about what's safe to share:
 4. **`OCI_ThreadJoin`** for the join; `OCI_MutexAcquire`/`Release` for the
    shared state.
 
-Hints: sharing a connection across threads serializes *and* corrupts — one
-per thread, always; `OCI_ENV_THREADED` is checked at environment creation —
-forgetting it is the classic crash-under-load bug; and OCILIB's own mutex/
-condition are thin wrappers — `std::mutex` in C++ or `pthread` directly is
-equally fine, the OCI side only cares about the environment flag.
+!!! tip "Hints"
+    Sharing a connection across threads serializes *and* corrupts — one
+    per thread, always; `OCI_ENV_THREADED` is checked at environment creation —
+    forgetting it is the classic crash-under-load bug; and OCILIB's own mutex/
+    condition are thin wrappers — `std::mutex` in C++ or `pthread` directly is
+    equally fine, the OCI side only cares about the environment flag.
 
 ## Try it yourself
 

@@ -46,11 +46,11 @@ second one:
 
 And the hard rule that comes with it:
 
-!!! warning "Handles never cross environments"
+!!! important "Handles never cross environments"
     A connection created on `env1` cannot be used with a statement created under
     `env2`. OCILIB validates the context and fails fast — but design so it never
     happens. When in doubt, ask any handle which environment it belongs to
-    (`OCI_HandleGetEnvironment`, page 140).
+    (`OCI_HandleGetEnvironment` — see [library introspection](library-info.html)).
 
 ## The C++ view
 
@@ -81,10 +81,11 @@ Environment setup happens once, at process start, before anything else:
    under the environment — creating them without one doesn't exist.
 4. **Free it last** — `OCI_EnvironmentFree` tears down every child handle.
 
-Hints: the environment is the *root* of the ownership tree — freeing it frees
-the children, so order matters; `OCI_ENV_THREADED` is required before
-`OCI_Thread*` APIs work; and the error handler is C-only — C++ translates the
-same failures into `ocilib::Exception` throws.
+!!! tip "Hints"
+    The environment is the *root* of the ownership tree — freeing it frees
+    the children, so order matters; `OCI_ENV_THREADED` is required before
+    `OCI_Thread*` APIs work; and the error handler is C-only — C++ translates the
+    same failures into `ocilib::Exception` throws.
 
 ## Try it yourself
 

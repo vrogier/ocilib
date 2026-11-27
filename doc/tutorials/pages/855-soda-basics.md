@@ -115,10 +115,11 @@ SODA is the document-store view of the same database:
 4. **Find them** — `Find` with a filter or `FindKeys` for a cursor over keys.
 5. **Fetch documents** — the cursor's `Next` yields `SodaDocument`s.
 
-Hints: SODA collections are just tables underneath — `select * from
-"soda_coll"` still works; documents are JSON — the same OSON storage as the
-JSON columns page; and `SodaDb` → `SodaDatabase` is the C++ name — the C API
-was `OCI_SodaDatabase*` all along.
+!!! tip "Hints"
+    SODA collections are just tables underneath — `select * from
+    "soda_coll"` still works; documents are JSON — the same OSON storage as the
+    JSON columns page; and `SodaDb` → `SodaDatabase` is the C++ name — the C API
+    was `OCI_SodaDatabase*` all along.
 
 ## Try it yourself
 

@@ -35,7 +35,7 @@ end;
 
 ## Calling a procedure — explicit directions
 
-Params are ordinary binds; the direction argument (page 255) marks which ones the server
+Params are ordinary binds; the [direction argument](bind-management.html) marks which ones the server
 writes back:
 
 :::sample
@@ -105,17 +105,18 @@ directions:
 The buffer rules matter most on OUT string/raw binds — pass capacity in via
 `BindSetDataSize`, the server refuses to write more than you declared.
 
-Hints: an OUT bind's variable must outlive the execute — stack-allocate it
-before the call; `OUT VARCHAR2` needs `BindSetDataSize` or the server truncates
-to a default; and `IN OUT` params are just `IN` + `OUT` on the same slot —
-read the value after `Execute` exactly like an `OUT`.
+!!! tip "Hints"
+    An OUT bind's variable must outlive the execute — stack-allocate it
+    before the call; `OUT VARCHAR2` needs `BindSetDataSize` or the server truncates
+    to a default; and `IN OUT` params are just `IN` + `OUT` on the same slot —
+    read the value after `Execute` exactly like an `OUT`.
 
 ## Try it yourself
 
 1. Add an `IN OUT p_factor` parameter — pass a multiplier in, get the applied
    factor back.
 2. Call `sys.dbms_lock.sleep(1)` through a block — then cancel it with `OCI_ConnectionBreak`
-   from another thread (page 130 synergy).
+   from another thread — see [ping & break](ping-break.html).
 
 ## Common pitfalls
 

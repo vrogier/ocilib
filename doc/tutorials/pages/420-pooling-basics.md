@@ -67,7 +67,7 @@ OCI_PoolFree(env, pool);       /* closes all pooled sessions */
 
 ## Session tags — reuse the right session
 
-Checkout accepts a **tag** — asking for a session *tagged* previously (session tags, page 120) brings back that exact session: temp tables, PL/SQL package state survive the checkout.
+Checkout accepts a **tag** — asking for a session *tagged* previously ([session tags](connection-attrs.html)) brings back that exact session: temp tables, PL/SQL package state survive the checkout.
 
 An empty tag means "any free session".
 
@@ -95,10 +95,11 @@ return":
 5. **Free the pool** — `OCI_PoolFree` at shutdown drains the real
    connections.
 
-Hints: `PoolGetConnection` blocks when the pool is empty — that's backpressure,
-not a bug; returned sessions keep their state — clear session attributes you
-set, or the next borrower inherits them; and pools are per-environment — one
-pool per database service, not per query.
+!!! tip "Hints"
+    `PoolGetConnection` blocks when the pool is empty — that's backpressure,
+    not a bug; returned sessions keep their state — clear session attributes you
+    set, or the next borrower inherits them; and pools are per-environment — one
+    pool per database service, not per query.
 
 ## Try it yourself
 

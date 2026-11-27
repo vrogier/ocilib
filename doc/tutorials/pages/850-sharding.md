@@ -98,10 +98,11 @@ Sharding adds a routing key to the connect story:
 3. **Work normally** — the routed session goes to the right shard
    transparently.
 
-Hints: the shard key is opaque to OCILIB — a string the server interprets;
-`Sharded` connect is a pool feature — ad-hoc sharded connects don't exist
-the same way; and version-gate this hard — sharding is 12.2+ client and a
-sharded topology server-side.
+!!! tip "Hints"
+    The shard key is opaque to OCILIB — a string the server interprets;
+    `Sharded` connect is a pool feature — ad-hoc sharded connects don't exist
+    the same way; and version-gate this hard — sharding is 12.2+ client and a
+    sharded topology server-side.
 
 ## Try it yourself
 

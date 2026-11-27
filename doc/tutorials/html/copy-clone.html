@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copying, assigning, and cloning — OCILIB Tutorials</title>
+<meta name="description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<link rel="canonical" href="https://ocilib.net/doc/tutorials/copy-clone.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OCILIB Tutorials">
+<meta property="og:title" content="Copying, assigning, and cloning — OCILIB Tutorials">
+<meta property="og:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<meta property="og:url" content="https://ocilib.net/doc/tutorials/copy-clone.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Copying, assigning, and cloning — OCILIB Tutorials">
+<meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="stylesheet" href="assets/tutorials.css">
+<link rel="stylesheet" href="assets/tutorials-dark.css">
+<link rel="stylesheet" href="assets/pygments.css">
+<link rel="stylesheet" href="assets/pygments-dark.css">
+<script src="assets/tutorials.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <div class="topbar-actions">
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0" open><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li class="active"><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid-returning.html">ROWID and DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <main class="content">
+    <div class="badges"><span class="badge badge-level badge-intermediate">Intermediate</span></div>
+    <h1 id="copying-assigning-and-cloning">Copying, assigning, and cloning</h1>
+<p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
+<ul>
+<li>distinguish handle sharing, value copying, deep copying, and locator duplication</li>
+<li>choose the correct copy operation in C and C++</li>
+<li>predict exactly what becomes independent after the copy</li>
+<li>avoid the common LOB, REF, object, and JSON copying traps</li>
+</ul>
+<p>"Copy" does not mean one thing in OCILIB.</p>
+<p>It may produce an independent value, another handle to the same underlying object, a deep copy of structured content, or merely another locator pointing at the same server-side bytes.</p>
+<p>The correct answer depends on the type.</p>
+<h2 id="three-different-meanings-of-copy">Three different meanings of copy</h2>
+<table>
+<thead>
+<tr>
+<th>Meaning</th>
+<th>Typical operation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Share a handle</strong></td>
+<td>copy a normal C++ wrapper</td>
+<td>both wrappers control the same underlying OCI handle</td>
+</tr>
+<tr>
+<td><strong>Copy a value or content</strong></td>
+<td>scalar/object/collection/JSON assignment or cloning</td>
+<td>destination has its own value or content</td>
+</tr>
+<tr>
+<td><strong>Duplicate a locator/reference</strong></td>
+<td>LOB/BFILE/REF assignment or cloning</td>
+<td>destination is a separate client handle, but still points at the same target</td>
+</tr>
+</tbody>
+</table>
+<p>The C API makes the operation explicit.</p>
+<p>You create a destination handle first, then copy into it.</p>
+<p>The C++ API adds one more distinction because copying a wrapper normally shares ownership of the existing handle instead of creating another one.</p>
+<h2 id="copying-in-the-c-api">Copying in the C API</h2>
+<p>Most C copying calls use destination first.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Copy call</th>
+<th>What becomes independent?</th>
+<th>Important caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_Date</code></td>
+<td><code>OCI_DateAssign(dest, src)</code></td>
+<td>the complete date value</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>OCI_Timestamp</code></td>
+<td><code>OCI_TimestampAssign(dest, src)</code></td>
+<td>the complete timestamp value</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>OCI_Interval</code></td>
+<td><code>OCI_IntervalAssign(dest, src)</code></td>
+<td>the complete interval value</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>OCI_Number</code></td>
+<td><code>OCI_NumberAssign(dest, src)</code></td>
+<td>the complete numeric value</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>OCI_Object</code></td>
+<td><code>OCI_ObjectAssign(dest, src)</code></td>
+<td>object attribute content</td>
+<td>internal LOB attributes initially share their locator/content until flush; REF attributes still identify the same target object</td>
+</tr>
+<tr>
+<td><code>OCI_Collection</code></td>
+<td><code>OCI_CollectionAssign(dest, src)</code></td>
+<td>collection structure and element values</td>
+<td>element values keep the semantics of their type; LOB/REF-like elements are not magically independent targets</td>
+</tr>
+<tr>
+<td><code>OCI_Json</code></td>
+<td><code>OCI_JsonClone(src, dest)</code></td>
+<td>the complete JSON document</td>
+<td><strong>argument order is source first</strong></td>
+</tr>
+<tr>
+<td><code>OCI_JsonNode</code></td>
+<td><code>OCI_JsonNodeAssign(dest, src)</code></td>
+<td>the node content inside the destination document</td>
+<td><code>dest</code> is repointed to the copied node</td>
+</tr>
+<tr>
+<td><code>OCI_Lob</code></td>
+<td><code>OCI_LobAssign(dest, src)</code></td>
+<td>only the locator handle</td>
+<td>both locators address the same LOB content</td>
+</tr>
+<tr>
+<td><code>OCI_File</code></td>
+<td><code>OCI_FileAssign(dest, src)</code></td>
+<td>only the BFILE locator handle</td>
+<td>both locators name the same directory/file</td>
+</tr>
+<tr>
+<td><code>OCI_Reference</code></td>
+<td><code>OCI_ReferenceAssign(dest, src)</code></td>
+<td>only the REF value/handle</td>
+<td>both REFs point at the same object</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition important">
+<p class="admonition-title">JSON clone argument order</p>
+<p>The JSON document clone call is different from the assign functions: its
+first parameter is the <strong>source</strong> and its second parameter is the
+<strong>destination</strong>:</p>
+<p><code>c
+OCI_JsonClone(src, dest);</code></p>
+</div>
+<p>Scalar copying is the simplest case.</p>
+<p>After copying a date, the two handles contain equal but independent values.</p>
+<p>Changing one does not change the other:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Date</span><span class="w"> </span><span class="o">*</span><span class="n">d1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_Date</span><span class="w"> </span><span class="o">*</span><span class="n">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="n">OCI_DateSetDate</span><span class="p">(</span><span class="n">d1</span><span class="p">,</span><span class="w"> </span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
+<span class="n">OCI_DateAssign</span><span class="p">(</span><span class="n">d2</span><span class="p">,</span><span class="w"> </span><span class="n">d1</span><span class="p">);</span><span class="w">       </span><span class="cm">/* destination first */</span>
+<span class="n">OCI_DateAddDays</span><span class="p">(</span><span class="n">d2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">       </span><span class="cm">/* d1 is unchanged   */</span>
+
+<span class="n">OCI_DateFree</span><span class="p">(</span><span class="n">d1</span><span class="p">);</span>
+<span class="n">OCI_DateFree</span><span class="p">(</span><span class="n">d2</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Date</span><span class="w"> </span><span class="nf">d1</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="n">d1</span><span class="p">.</span><span class="n">SetDate</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
+
+<span class="n">Date</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d1</span><span class="p">;</span><span class="w">                 </span><span class="cm">/* independent value */</span>
+<span class="n">d2</span><span class="p">.</span><span class="n">AddDays</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w">                </span><span class="cm">/* d1 is unchanged   */</span>
+</pre></div>
+</div></div>
+<h2 id="copying-in-the-c-api_1">Copying in the C++ API</h2>
+<p>Copying a normal C++ wrapper copies shared ownership of the same underlying OCILIB handle.</p>
+<p>It does <strong>not</strong> generally duplicate server-side or client-side content.</p>
+<p>Use explicit cloning when the type supports it and you need another underlying value, object, document, or locator:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonCreate</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="n">OCI_JsonClone</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="n">copy</span><span class="p">);</span><span class="w">   </span><span class="cm">/* source first, destination second */</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Json</span><span class="w"> </span><span class="n">alias</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">;</span><span class="w">           </span><span class="cm">/* same underlying OCI_Json document */</span>
+<span class="n">Json</span><span class="w"> </span><span class="n">copy</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">   </span><span class="cm">/* distinct JSON document content    */</span>
+</pre></div>
+</div></div>
+<p>Only these four scalar wrappers override copying to produce an independent value:</p>
+<ul>
+<li><code>Date</code></li>
+<li><code>Timestamp</code></li>
+<li><code>Interval</code></li>
+<li><code>Number</code></li>
+</ul>
+<p>For all other handle wrappers, including <code>Object</code>, <code>Collection</code>, <code>Lob</code>, <code>File</code>, <code>Reference</code>, and <code>Json</code>, a copy constructor or copy assignment shares the underlying handle unless the type explicitly documents different behavior.</p>
+<h2 id="the-exact-c-clone-list">The exact C++ clone list</h2>
+<p>Explicit cloning exists only for these types:</p>
+<table>
+<thead>
+<tr>
+<th>C++ type</th>
+<th>What cloning creates</th>
+<th>Independent content?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Number</code></td>
+<td>new number descriptor with the same numeric value</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td><code>Date</code></td>
+<td>new date descriptor with the same date/time value</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td><code>Interval</code></td>
+<td>new interval descriptor with the same value</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td><code>Timestamp</code></td>
+<td>new timestamp descriptor with the same value</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td><code>Object</code></td>
+<td>new object with copied attribute values</td>
+<td><strong>Mostly yes</strong> — ordinary/nested content is copied, with the Oracle internal-LOB locator caveat and REF caveat described below</td>
+</tr>
+<tr>
+<td><code>Collection&lt;T&gt;</code></td>
+<td>new collection with copied element values</td>
+<td><strong>Mostly yes</strong> — collection content is copied; locator/reference-like elements retain their type semantics</td>
+</tr>
+<tr>
+<td><code>Json</code></td>
+<td>new JSON document with copied content</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td><code>JsonNode</code></td>
+<td>new node inside the same JSON document, containing copied node content</td>
+<td><strong>Yes for the node content</strong>, but it is not a separate document</td>
+</tr>
+<tr>
+<td><code>Lob&lt;T, U&gt;</code> (<code>Blob</code>, <code>Clob</code>, <code>NClob</code>)</td>
+<td>new LOB locator for the same LOB content</td>
+<td><strong>No</strong> — both locators address the same bytes/characters</td>
+</tr>
+<tr>
+<td><code>File</code></td>
+<td>new BFILE locator naming the same directory/file</td>
+<td><strong>No</strong> — file contents are never copied</td>
+</tr>
+<tr>
+<td><code>Reference</code></td>
+<td>new REF value for the same target object</td>
+<td><strong>No</strong> — the referenced object is not duplicated</td>
+</tr>
+</tbody>
+</table>
+<p>No general cloning operation exists for connection-oriented or execution-oriented objects such as <code>Environment</code>, <code>Connection</code>, <code>Statement</code>, <code>Resultset</code>, <code>Transaction</code>, or <code>Pool</code>.</p>
+<p>Copying those wrappers, where copying is available, shares the underlying handle rather than creating a second session or cursor.</p>
+<h2 id="full-example-independent-scalar-copies">Full example — independent scalar copies</h2>
+<p>This complete program uses no database connection.</p>
+<p>It creates one date, copies it, advances only the copy by one day, and prints both values.</p>
+<p>The important observation is that the original remains unchanged:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">"ocilib.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
+
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">err_handler</span><span class="p">(</span><span class="n">OCI_Error</span><span class="w"> </span><span class="o">*</span><span class="n">err</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"[ocilib] %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ErrorGetString</span><span class="p">(</span><span class="n">err</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="n">err_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
+<span class="w">                                                 </span><span class="n">OCI_ENV_DEFAULT</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">env</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"Cannot initialize OCILIB — is the Oracle client on PATH?</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">OCI_Date</span><span class="w"> </span><span class="o">*</span><span class="n">original</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_Date</span><span class="w"> </span><span class="o">*</span><span class="n">copy</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">original</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateSetDate</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateAssign</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="n">original</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateAddDays</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">y1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">m1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">d1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">y2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">m2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateGetDate</span><span class="p">(</span><span class="n">original</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">y1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">m1</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">d1</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DateGetDate</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">y2</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">m2</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">d2</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ok</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"original: %04d-%02d-%02d, copy: %04d-%02d-%02d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">                   </span><span class="n">y1</span><span class="p">,</span><span class="w"> </span><span class="n">m1</span><span class="p">,</span><span class="w"> </span><span class="n">d1</span><span class="p">,</span><span class="w"> </span><span class="n">y2</span><span class="p">,</span><span class="w"> </span><span class="n">m2</span><span class="p">,</span><span class="w"> </span><span class="n">d2</span><span class="p">);</span>
+<span class="w">            </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">EXIT_SUCCESS</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">copy</span><span class="p">)</span><span class="w">     </span><span class="n">OCI_DateFree</span><span class="p">(</span><span class="n">copy</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">original</span><span class="p">)</span><span class="w"> </span><span class="n">OCI_DateFree</span><span class="p">(</span><span class="n">original</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_EnvironmentFree</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">"ocilib.hpp"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdlib&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iomanip&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">ocilib</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">try</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Environment</span><span class="w"> </span><span class="n">env</span><span class="p">(</span><span class="n">Environment</span><span class="o">::</span><span class="n">Default</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Date</span><span class="w"> </span><span class="n">original</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="w">        </span><span class="n">original</span><span class="p">.</span><span class="n">SetDate</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Date</span><span class="w"> </span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">;</span><span class="w">       </span><span class="cm">/* independent scalar value */</span>
+<span class="w">        </span><span class="n">copy</span><span class="p">.</span><span class="n">AddDays</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Int32</span><span class="w"> </span><span class="n">y1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">m1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">d1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="n">Int32</span><span class="w"> </span><span class="n">y2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">m2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">        </span><span class="n">original</span><span class="p">.</span><span class="n">GetDate</span><span class="p">(</span><span class="n">y1</span><span class="p">,</span><span class="w"> </span><span class="n">m1</span><span class="p">,</span><span class="w"> </span><span class="n">d1</span><span class="p">);</span>
+<span class="w">        </span><span class="n">copy</span><span class="p">.</span><span class="n">GetDate</span><span class="p">(</span><span class="n">y2</span><span class="p">,</span><span class="w"> </span><span class="n">m2</span><span class="p">,</span><span class="w"> </span><span class="n">d2</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">setfill</span><span class="p">(</span><span class="sc">'0'</span><span class="p">)</span>
+<span class="w">                  </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"original: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">setw</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">y1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"-"</span>
+<span class="w">                  </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">setw</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">m1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"-"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">setw</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">d1</span>
+<span class="w">                  </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">", copy: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">setw</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">y2</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"-"</span>
+<span class="w">                  </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">setw</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">m2</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"-"</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">setw</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ex</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cerr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"copy example failed: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">what</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_SUCCESS</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<div class="highlight"><pre><span></span><code><span class="go">original: 2026-01-15, copy: 2026-01-16</span>
+</code></pre></div>
+
+<p>The dates themselves are the point: one changed, the other did not.</p>
+<h2 id="lob-cloning-is-not-content-copying">LOB cloning is not content copying</h2>
+<p>This is the most important trap.</p>
+<p>A LOB handle contains a locator — essentially a pointer to content stored in the database or in temporary LOB storage.</p>
+<p>Duplicating the locator does not duplicate the bytes or characters it addresses:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_LobAssign</span><span class="p">(</span><span class="n">second</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">);</span><span class="w">   </span><span class="cm">/* two locators, same LOB content */</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Blob</span><span class="w"> </span><span class="n">second</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">    </span><span class="cm">/* two locators, same LOB content */</span>
+</pre></div>
+</div></div>
+<p>To copy bytes or characters into another LOB, use the content-copy operation instead:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_LobCopy</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_LobGetLength</span><span class="p">(</span><span class="n">src</span><span class="p">));</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">src</span><span class="p">.</span><span class="n">Copy</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">src</span><span class="p">.</span><span class="n">GetLength</span><span class="p">());</span>
+</pre></div>
+</div></div>
+<p>The destination must already be a valid LOB.</p>
+<p>It is commonly a temporary LOB or a locator selected <code>FOR UPDATE</code>.</p>
+<p>The append and file-import operations are related server-side copy operations; see <a href="lobs-advanced.html">advanced LOBs</a>.</p>
+<h2 id="object-and-collection-deep-copy-caveats">Object and collection deep-copy caveats</h2>
+<p>Object assignment and cloning copy object content deeply in the Oracle object-copy sense.</p>
+<p>Scalar attributes, nested objects, and nested collections are copied rather than merely copying a top-level struct.</p>
+<p>Collection assignment and cloning similarly copy collection structure and element values.</p>
+<p>Two caveats remain:</p>
+<ul>
+<li>internal LOB attributes copy the <strong>locator</strong> initially; before the object is flushed, source and copied object can refer to the same LOB content;</li>
+<li>a copied REF value still points to the same referenced object — copying a REF never clones the object it references.</li>
+</ul>
+<p>So "deep copy" is correct for object/collection structure.</p>
+<p>It does not mean "every reachable server resource becomes independent."</p>
+<h2 id="json-documents-and-nodes">JSON documents and nodes</h2>
+<p>Document cloning serializes and reloads the JSON content.</p>
+<p>The result is a real independent document.</p>
+<p>This is also the standard way to turn a fetched, immutable document into an editable one:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="n">OCI_JsonClone</span><span class="p">(</span><span class="n">fetched</span><span class="p">,</span><span class="w"> </span><span class="n">edit</span><span class="p">);</span><span class="w">       </span><span class="cm">/* source first */</span>
+<span class="n">OCI_JsonSetMutable</span><span class="p">(</span><span class="n">edit</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Json</span><span class="w"> </span><span class="n">edit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetched</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">        </span><span class="cm">/* owned deep copy */</span>
+<span class="n">edit</span><span class="p">.</span><span class="n">SetMutable</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+</pre></div>
+</div></div>
+<p>Node cloning is more specialized.</p>
+<p>It deep-copies the node content inside the <strong>same JSON document</strong> and returns a node pointing at that copy.</p>
+<p>It is not a way to create another JSON document.</p>
+<p>Clone the owning document first if that is what you need.</p>
+<h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
+<ol>
+<li><strong>Ask what you need.</strong> Another variable for the same handle, another value, another structured object, or another server-side resource are different requirements.</li>
+<li><strong>For a normal C++ wrapper copy</strong>, expect shared ownership. This is usually the right choice when passing objects around.</li>
+<li><strong>For a scalar value</strong>, copying or cloning gives an independent value for <code>Date</code>, <code>Timestamp</code>, <code>Interval</code>, and <code>Number</code>.</li>
+<li><strong>For JSON</strong>, clone the document for an independent document; clone a node only when the copy should remain inside the same document.</li>
+<li><strong>For an object or collection</strong>, use the explicit copy operation for copied structured content, remembering the LOB and REF caveats.</li>
+<li><strong>For a LOB, BFILE, or REF</strong>, treat cloning as locator/reference duplication. Use a content-copy operation for LOB bytes or characters; no clone operation copies an operating-system file or the target object of a REF.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Hints</p>
+<p>Read copy APIs as answers to the question “what exactly becomes
+independent?” — the client handle, the value, the structured content, or
+the server-side target. In OCILIB those are deliberately different operations.</p>
+</div>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<ol>
+<li>Extend the full example: after printing the two dates, change the original and confirm that the copy does not move.</li>
+<li>Fetch a LOB, clone its locator, modify through one locator, and read through the other. Explain why the change is visible through both.</li>
+<li>Fetch a JSON document, clone it, edit only the clone, and compare the original and cloned text.</li>
+<li>If you use object types, clone an object containing a REF and explain which object the copied REF identifies.</li>
+</ol>
+<h2 id="common-pitfalls">Common pitfalls</h2>
+<ul>
+<li><strong>Assuming <code>Object copy = obj;</code> clones the object</strong> — for objects it copies the wrapper and shares the same underlying handle; use explicit cloning for copied object content.</li>
+<li><strong>Assuming LOB cloning copies bytes</strong> — it copies the locator. Editing through either locator can affect the same LOB content.</li>
+<li><strong>Using node cloning as a document clone</strong> — clone the JSON document when you need a separate document.</li>
+<li><strong>Reversing the JSON clone arguments</strong> — unlike the assign functions, the order is <code>OCI_JsonClone(src, dest)</code>.</li>
+<li><strong>Expecting a copied REF to clone a row object</strong> — both REFs still identify the same object.</li>
+</ul>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>C++ wrapper copies normally <strong>share</strong> the underlying handle.</li>
+<li>Independent C++ value copying is built in for <code>Date</code>, <code>Timestamp</code>, <code>Interval</code>, and <code>Number</code>.</li>
+<li>Explicit cloning exists only for the scalar value types, object/collection types, JSON types, LOB/File locators, and references listed above.</li>
+<li>LOB/File/Reference clones duplicate locators or references — not their server-side contents or targets.</li>
+<li>Object, collection, and JSON cloning are deep in different senses; check the table before relying on independence.</li>
+</ul>
+<p><strong>Next:</strong> when things go wrong — the <a href="error-handling.html">error handling page</a>.</p>
+    <nav class="prev-next"><a class="pn-link pn-prev" href="cpp-handles.html"><span class="pn-dir">← Previous</span>C++ handle management</a><a class="pn-link pn-next" href="error-handling.html"><span class="pn-dir">Next →</span>Error handling in depth</a></nav>
+    <footer class="page-footer">OCILIB v5.0.0 — C/C++ driver for Oracle —
+    generated from <code>doc/tutorials/pages</code></footer>
+  </main>
+</div>
+</body>
+</html>

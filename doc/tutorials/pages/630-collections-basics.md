@@ -95,7 +95,7 @@ coll.Append(e);
 | `OCI_CollectionClear` | `Clear()` | empty it |
 | `OCI_CollectionTrim` | `Trim(n)` | drop trailing elements |
 | `OCI_CollectionDeleteElementByIndex` | `DeleteElem(i)` | remove element `i` |
-| `OCI_CollectionAssign` | `Assign` | copy |
+| `OCI_CollectionAssign` | `Clone()` | copy collection content |
 | `OCI_CollectionToText` | `ToText()` | debug dump |
 
 ## Fetching
@@ -154,10 +154,11 @@ Collections are array-typed columns — VARRAYs and nested tables:
    collections are borrowed.
 5. **Bind** — `StatementBindColl` for passing a collection as a parameter.
 
-Hints: `GetElem` returns a borrowed element — `GetElem2` gives one you can
-modify; `CollectionNext` is the iteration idiom — `Reset` rewinds it; and
-VARRAYs are bounded (max size in the type), nested tables aren't —
-`CollectionGetMax` reports the bound or 0 for unbounded.
+!!! tip "Hints"
+    `GetElem` returns a borrowed element — `GetElem2` gives one you can
+    modify; `CollectionNext` is the iteration idiom — `Reset` rewinds it; and
+    VARRAYs are bounded (max size in the type), nested tables aren't —
+    `CollectionGetMax` reports the bound or 0 for unbounded.
 
 ## Try it yourself
 

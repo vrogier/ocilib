@@ -39,10 +39,10 @@ always worth checking before assuming a copy stays server-side.
 | `OCI_LobAppend` | `Append` | append data at the end |
 | `OCI_LobAppendLob` | `AppendLob` | append one LOB to another server-side |
 | `OCI_LobCopy` | `Copy` | clone content |
-| `OCI_LobCopyFromFile` | — (C only) | clone from a `File` |
+| `OCI_LobCopyFromFile` | — (C only) | copy content from a `File` |
 | `OCI_LobErase` | `Erase` | punch a hole |
 | `OCI_LobTruncate` | `Truncate` | shrink |
-| `OCI_LobAssign` | `Assign` | copy locator |
+| `OCI_LobAssign` | `Clone()` | duplicate locator (same content) |
 | `OCI_LobIsEqual` | `Equals` | compare locators |
 | `OCI_LobOpen` | `Open` | explicit open mode for read/write cycles |
 | `OCI_LobClose` | `Close` | close |
@@ -166,9 +166,10 @@ Advanced LOB work is a decision tree, and the decisions come first:
 5. **Crossing a database link?** `IsRemote` tells you — and several of these
    paths are restricted remotely, so check before assuming.
 
-Hints: `Erase` punches a hole (length unchanged) while `Truncate` shortens —
-different operations, easy to confuse; `GetMaxSize` reports the platform cap
-(~TB range), useful sanity check before streaming unknown sources.
+!!! tip "Hints"
+    `Erase` punches a hole (length unchanged) while `Truncate` shortens —
+    different operations, easy to confuse; `GetMaxSize` reports the platform cap
+    (~TB range), useful sanity check before streaming unknown sources.
 
 ## Try it yourself
 

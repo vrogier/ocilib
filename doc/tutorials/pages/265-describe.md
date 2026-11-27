@@ -73,11 +73,12 @@ path:
 3. **Use it for code generation** or dynamic SQL — any tool that adapts to
    schema at runtime starts here.
 
-Hints: describe hits the data dictionary — cache the result if you call it in
-a loop; `OCI_TIF_TABLE` vs `OCI_TIF_TYPE` selects table-vs-type — the same
-function describes both; and describe answers "what the schema says", while
-resultset metadata answers "what this query returned" — pick the right one
-for the question you're asking.
+!!! tip "Hints"
+    Describe hits the data dictionary — cache the result if you call it in
+    a loop; `OCI_TIF_TABLE` vs `OCI_TIF_TYPE` selects table-vs-type — the same
+    function describes both; and describe answers "what the schema says", while
+    resultset metadata answers "what this query returned" — pick the right one
+    for the question you're asking.
 
 ## Try it yourself
 

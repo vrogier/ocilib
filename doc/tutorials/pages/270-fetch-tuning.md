@@ -62,7 +62,7 @@ statement materializes them:
 
 | C enum | C++ enum | Meaning |
 |--------|----------|---------|
-| `OCI_LONG_EXPLICIT` | `Statement::LongExplicit` | get a `Long` object via the LONG getter and stream it (page 285) |
+| `OCI_LONG_EXPLICIT` | `Statement::LongExplicit` | get a `Long` object via the LONG getter and [stream it](longs.html) |
 | `OCI_LONG_IMPLICIT` | `Statement::LongImplicit` | LONG columns arrive as strings (LONG RAW can't use this) |
 
 For new schemas prefer LOBs — but `LONG` still lives in `USER_TAB_COLUMNS`, `V$`
@@ -80,10 +80,11 @@ Fetch performance is three tunables, applied in order:
 3. **Bind/output buffer strategy** — reuse buffers across fetches rather than
    reallocating per row.
 
-Hints: array size is a trade-off — too big and you waste memory per fetch, too
-small and every 10 rows costs a round-trip; LOB and LONG columns don't
-prefetch — their content streams regardless; and measure before tuning —
-`OCI_GetLastError`-visible timing in your own wrapper beats guessing.
+!!! tip "Hints"
+    Array size is a trade-off — too big and you waste memory per fetch, too
+    small and every 10 rows costs a round-trip; LOB and LONG columns don't
+    prefetch — their content streams regardless; and measure before tuning —
+    `OCI_GetLastError`-visible timing in your own wrapper beats guessing.
 
 ## Try it yourself
 

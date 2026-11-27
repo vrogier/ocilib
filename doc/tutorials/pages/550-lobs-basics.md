@@ -115,7 +115,7 @@ for (; off < clob.GetLength(); off += 4096)
 ```
 :::
 
-!!! note "Char vs byte semantics"
+!!! important "Char vs byte semantics"
     `CLOB`/`NCLOB` counts are in **characters**; `BLOB` in **bytes**. On wide builds
     CLOB buffers are UTF-16 `OCI_Char`.
 
@@ -219,11 +219,12 @@ LOB code always reduces to the same loop — learn it once:
 5. **Bind the locator** into INSERT/UPDATE; **free only what you created** —
    fetched locators die with their row.
 
-Hints: `EMPTY_CLOB()`/`EMPTY_BLOB()` columns are *not* NULL and *not* data —
-check `GetLength`, not just null-ness; on wide builds a CLOB's byte count and
-char count differ by `sizeof(OCI_Char)`, which is exactly why the API hands you
-both counters; and when writes get chatty, the next page's buffering family is
-the answer.
+!!! tip "Hints"
+    `EMPTY_CLOB()`/`EMPTY_BLOB()` columns are *not* NULL and *not* data —
+    check `GetLength`, not just null-ness; on wide builds a CLOB's byte count and
+    char count differ by `sizeof(OCI_Char)`, which is exactly why the API hands you
+    both counters; and when writes get chatty, the next page's buffering family is
+    the answer.
 
 ## Try it yourself
 

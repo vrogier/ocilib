@@ -146,10 +146,11 @@ Direct path bypasses SQL entirely — the SQL*Loader fast lane:
 4. **Finish** — `OCI_DirectPathFinish` commits the stream, `OCI_DirectPathFree`
    cleans up.
 
-Hints: direct path skips constraints/triggers — the data arrives raw, so
-validate before you load; `Convert`/`Load` is the streaming pair — call them
-per batch, not per row; and `Abort` cancels mid-load — the partial data
-never lands.
+!!! tip "Hints"
+    Direct path skips constraints/triggers — the data arrives raw, so
+    validate before you load; `Convert`/`Load` is the streaming pair — call them
+    per batch, not per row; and `Abort` cancels mid-load — the partial data
+    never lands.
 
 ## Try it yourself
 

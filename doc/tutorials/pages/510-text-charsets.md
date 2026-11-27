@@ -22,10 +22,11 @@ Oracle keeps two character sets per database: the **database charset** (used by
 form* flag saying which world they live in — that is the `OCI_CSF_*` value you
 can read off a column or force on a bind.
 
-On the client side OCILIB compiles in two flavors — MBCS (`ocilib`, `OCI_Char` =
-`char`) and wide (`ocilibw`, `OCI_Char` = `wchar_t`) — and converts to/from the
-server's encoding for you. The `OCI_Char`/`OCI_TEXT()` abstraction is what lets the
-same source build against both: your literal adapts to whichever `OCI_Char` is.
+On the client side OCILIB compiles in two flavors — MBCS
+(*multi-byte character set*; `ocilib`, `OCI_Char` = `char`) and wide
+(`ocilibw`, `OCI_Char` = `wchar_t`) — and converts to/from the server's encoding
+for you. The `OCI_Char`/`OCI_TEXT()` abstraction is what lets the same source
+build against both: your literal adapts to whichever `OCI_Char` is.
 `OCI_EnvironmentGetCharset` reports which mode your build is running, and
 `OCI_EnvironmentSetFormat` shapes how the *string getters* render non-text
 columns (dates, timestamps, numbers) so `GetString` output can follow your
@@ -52,7 +53,7 @@ Rules for portable code:
 - Wrap **every** literal in `OCI_TEXT(…)`.
 - `sizeof(buf)` is bytes; `sizeof(buf)/sizeof(OCI_Char)` is characters — API length
   args are character counts.
-- The environment reports its *runtime* charset flavor (page 140).
+- The environment reports its *runtime* charset flavor — see [library introspection](library-info.html).
 
 :::sample
 ```c

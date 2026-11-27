@@ -59,7 +59,7 @@ unzip instantclient-basic-linux.x64-23.*.zip -d /opt/oracle
 export LD_LIBRARY_PATH=/opt/oracle/instantclient_23_x:$LD_LIBRARY_PATH
 ```
 
-!!! tip "Runtime import needs no SDK"
+!!! note "Runtime import needs no SDK"
     If you build OCILIB with `--with-oracle-import=runtime` (opt-in on Linux),
     it locates `libclntsh.so` / `oci.dll` itself at run time — you do **not** need
     Oracle headers to compile. Without it, the default `linkage` mode needs the

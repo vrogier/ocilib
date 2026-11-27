@@ -96,10 +96,11 @@ Implicit resultsets are the no-cursor-declaration alternative:
    implicit cursors the call produced, one after another.
 3. **Fetch each** — same `FetchNext` + `Get*` loop, repeated per resultset.
 
-Hints: implicit resultsets arrive in the order the PL/SQL returned them;
-`GetNextResultset` returns NULL when they're exhausted — that's the loop
-condition; and unlike ref cursors there's no bind — the resultsets appear on
-the statement after `Execute`, zero declaration needed.
+!!! tip "Hints"
+    Implicit resultsets arrive in the order the PL/SQL returned them;
+    `GetNextResultset` returns NULL when they're exhausted — that's the loop
+    condition; and unlike ref cursors there's no bind — the resultsets appear on
+    the statement after `Execute`, zero declaration needed.
 
 ## Try it yourself
 

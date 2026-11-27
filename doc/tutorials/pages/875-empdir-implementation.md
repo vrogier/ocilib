@@ -691,7 +691,7 @@ int main(int argc, char **argv)
 
 1. Compile the C version (`cl /std:c11` or `gcc -std=c11 -locilib`) and run
    `list`, `get`, `add` against `tutorial-schema.sql`.
-2. Extend `import` with a `--mode=dirpath` switch using `OCI_DirectPath` (page 815).
+2. Extend `import` with a `--mode=dirpath` switch using `OCI_DirectPath` — see [direct-path loading](direct-path.html).
 3. Change `watch` to `OCI_CNT_ROWS` and observe rowids instead of objects.
 4. Add `empdir export <empno>` writing the employee as a JSON document.
 

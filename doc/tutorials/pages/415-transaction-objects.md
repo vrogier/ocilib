@@ -109,11 +109,12 @@ Explicit `OCI_Transaction` handles are for when implicit isn't enough:
 4. **Commit/rollback/stop** — `OCI_TransactionStop` for the explicit end,
    `Free` for the handle.
 
-Hints: explicit transactions are mostly for flagged work — plain
-commit/rollback doesn't need them; `OCI_TRS_READ_ONLY` enforces consistency
-across multiple statements — the repeatable-read use case; and a transaction
-handle is separate from the connection's implicit one — don't mix the two on
-the same unit of work.
+!!! tip "Hints"
+    Explicit transactions are mostly for flagged work — plain
+    commit/rollback doesn't need them; `OCI_TRS_READ_ONLY` enforces consistency
+    across multiple statements — the repeatable-read use case; and a transaction
+    handle is separate from the connection's implicit one — don't mix the two on
+    the same unit of work.
 
 ## Try it yourself
 

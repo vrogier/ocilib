@@ -50,7 +50,7 @@ level: beginner
 
 Every getter also exists in a `*ByName` variant that resolves the column name.
 
-!!! tip "The mental rule"
+!!! important "The mental rule"
     - **Scalars** → copied into your variables; safe after the next fetch.
     - **Handles** → *transient*: they point into the current row. Read them,
       don't free them, and don't keep them across `FetchNext` unless the type
@@ -82,11 +82,12 @@ Choosing the right getter is a two-step lookup:
 3. **C++ `Get<T>` collapses the choice** — the template dispatches on the type
    you ask for; `Get<Int32>(0)` is the same call as `OCI_ResultsetGetInt32`.
 
-Hints: `GetString` is the universal fallback — it converts any column to text;
-BOOLEAN columns (23ai) have their own `OCI_ResultsetGetBoolean` / `Get<bool>`; and
-the C++ `Get<T>` accepts the same set of types as the C getters — `Raw`,
-`Date`, `Timestamp`, `Lob`, `Json`, `Number`, `XmlType`, `Object`, `Interval`,
-`Vector`, `Long` all work.
+!!! tip "Hints"
+    `GetString` is the universal fallback — it converts any column to text;
+    BOOLEAN columns (23ai) have their own `OCI_ResultsetGetBoolean` / `Get<bool>`; and
+    the C++ `Get<T>` accepts the same set of types as the C getters — `Raw`,
+    `Date`, `Timestamp`, `Lob`, `Json`, `Number`, `XmlType`, `Object`, `Interval`,
+    `Vector`, `Long` all work.
 
 ## Try it yourself
 

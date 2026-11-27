@@ -115,7 +115,7 @@ OCI_TimestampFromCTime(ts, &tmv, t); /* in: both forms           */
 
 ```cpp
 ts2.Convert(ts);                          /* change subtype (TZ → no-TZ etc.) */
-ts2.Assign(ts);                           /* copy                             */
+ts2 = ts;                               /* copy                             */
 ts.Compare(ts2);                          /* -1/0/1                           */
 
 ts.IntervalAdd(itv);                      /* ts += Interval                   */
@@ -241,10 +241,11 @@ Timestamp work starts with a schema question, then a mechanical flow:
 5. **Bind** — the subtype travels on the handle, so the bind call itself is
    just `OCI_StatementBindTimestamp(st, name, ts, OCI_BDM_IN)`.
 
-Hints: include `FF` in your format model or fractional seconds are truncated on
-the way out; `GetTimeZoneName`/`GetTimeZoneOffset` only return real data on the
-`_TZ` subtype; on `_LTZ` columns the stored offset is always the *session's* —
-never assume it kept the zone you inserted.
+!!! tip "Hints"
+    Include `FF` in your format model or fractional seconds are truncated on
+    the way out; `GetTimeZoneName`/`GetTimeZoneOffset` only return real data on the
+    `_TZ` subtype; on `_LTZ` columns the stored offset is always the *session's* —
+    never assume it kept the zone you inserted.
 
 ## Try it yourself
 

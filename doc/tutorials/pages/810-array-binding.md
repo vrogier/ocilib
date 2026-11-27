@@ -89,9 +89,10 @@ Array binds batch N rows per round-trip — the biggest DML speedup in OCILIB:
 4. **Check errors** — `OCI_GetBatchError` iterates the per-row failures —
    array ops don't all-or-nothing.
 
-Hints: `GetAffectedRows` reports the total; `GetBatchErrorCount` + loop
-`GetBatchError` gives the per-row story; and arrays must all be the same
-length — the count is shared across the statement's binds.
+!!! tip "Hints"
+    `GetAffectedRows` reports the total; `GetBatchErrorCount` + loop
+    `GetBatchError` gives the per-row story; and arrays must all be the same
+    length — the count is shared across the statement's binds.
 
 ## Try it yourself
 

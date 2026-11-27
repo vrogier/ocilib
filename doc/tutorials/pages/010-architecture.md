@@ -160,6 +160,9 @@ model:
 
 ## The two build flavors
 
+The charset flavor is either **MBCS** (*multi-byte character set*), using `char`,
+or **wide**, using `wchar_t`:
+
 | Flavor | Compile define | Meaning |
 |--------|----------------|---------|
 | MBCS | `OCI_CHARSET_MBCS` | `OCI_Char` = `char`, strings are bytes |

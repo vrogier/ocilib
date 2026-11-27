@@ -103,7 +103,7 @@ OCI_IntervalToText (ym, 3, 0, sizeof(buf), buf);
 ```
 
 ```cpp
-ds2.Assign(ds);
+ds2 = ds;
 ds.Add(ds2);            /* ds += ds2     (same kind only) */
 ds.Subtract(ds2);       /* ds -= ds2                      */
 ds.Compare(ds2);        /* -1/0/1                         */
@@ -252,9 +252,10 @@ Intervals are short-lived objects — build, use, discard:
 5. **Compare like with like** — `IntervalCompare` only accepts two intervals of
    the same subtype.
 
-Hints: negative intervals are legal everywhere OCILIB takes an interval —
-`SetDaySecond(-1, ...)` subtracts days; `IntervalFromTimeZone` turns a
-`"+02:00"` offset into a usable DS interval when you need to normalize zones.
+!!! tip "Hints"
+    Negative intervals are legal everywhere OCILIB takes an interval —
+    `SetDaySecond(-1, ...)` subtracts days; `IntervalFromTimeZone` turns a
+    `"+02:00"` offset into a usable DS interval when you need to normalize zones.
 
 ## Try it yourself
 

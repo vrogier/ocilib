@@ -162,9 +162,10 @@ Your first SELECT is the template every query follows:
 The one-call variants (`ExecuteStmt`, `ImmediateFormat`) collapse steps 1–4 for
 queries you run once — reach for them when you don't need to re-execute.
 
-Hints: indexes are **0-based** — `GetX(rs, 0)` is the *first* column; `IsColumnNull` before
-reading nullable columns, or you'll dereference borrowed NULL; and always
-check `FetchNext` — an empty resultset exits the loop silently.
+!!! tip "Hints"
+    Indexes are **0-based** — `GetX(rs, 0)` is the *first* column; `IsColumnNull` before
+    reading nullable columns, or you'll dereference borrowed NULL; and always
+    check `FetchNext` — an empty resultset exits the loop silently.
 
 ## Try it yourself
 

@@ -12,7 +12,7 @@ properties, consume asynchronously, and react to database change events.
 
 ## The exercise — employee job queue
 
-**Server side:** a `job_t` object payload, queue table + started queue (page 710).
+**Server side:** a `job_t` object payload, queue table + started queue (see [AQ setup](aq-setup.html)).
 
 ```sql
 create type job_t as object (job_id number, action varchar2(20), empno number);

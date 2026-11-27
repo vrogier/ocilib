@@ -139,10 +139,11 @@ PL/SQL types follow the bind path, not the fetch path:
    fields by name, bind it with `BindObject`. Records never appear as
    resultset columns; they only flow through PL/SQL.
 
-Hints: the `TypeInfoGet` call must be qualified — `pkg.type`, not just `type`;
-a `BindBoolean` bound to a non-BOOLEAN param fails at execute time, not bind
-time; and remember `RECORD` is package-scoped — a top-level `CREATE TYPE`
-that's a *record* is a UDT, and belongs to the next page.
+!!! tip "Hints"
+    The `TypeInfoGet` call must be qualified — `pkg.type`, not just `type`;
+    a `BindBoolean` bound to a non-BOOLEAN param fails at execute time, not bind
+    time; and remember `RECORD` is package-scoped — a top-level `CREATE TYPE`
+    that's a *record* is a UDT, and belongs to the next page.
 
 ## Try it yourself
 

@@ -13,6 +13,7 @@ level: beginner
 - tell owned handles from borrowed ones in the C++ API
 - predict when the underlying `OCI_*` handle actually gets freed
 - use `Close()` for early release without breaking the sharing model
+- know which types can really copy or clone their content
 
 ## From manual frees to shared ownership
 
@@ -54,9 +55,13 @@ ocilib::Connection ─┼─ shared_ptr ──► HandleControl ──► OCI_Co
   `OCI_*Free` call), removes it from the handle store, unlinks it from its
   parent — and frees live children first.
 
-**Copying a C++ object copies the share, not the handle.** Two `Connection`
-variables hold one `OCI_Connection`; the handle is freed when the *last* copy
-is released — which is why passing wrappers by value to functions is safe.
+**Copying a C++ object normally copies the share, not the handle.** Two
+`Connection` variables hold one `OCI_Connection`; the handle is freed when the
+*last* copy is released — which is why passing wrappers by value to functions
+is safe. Only `Date`, `Timestamp`, `Interval`, and `Number` override copying
+to produce independent values. Some other types provide an explicit `Clone()`,
+but cloning is neither universal nor always deep — see
+[copying and cloning](copy-clone.html).
 
 ## Owned vs borrowed handles
 
@@ -141,7 +146,9 @@ reads as false in `if (wrapper)` and can be re-`Open`ed/re-acquired.
 ## Common pitfalls
 
 - **"Copies are deep"** — they aren't: `ocilib::Connection b = a` shares the
-  session; `b`'s use affects `a` (same transactions, same state).
+  session; `b`'s use affects `a` (same transactions, same state). Even for
+  types that have `Clone()`, only some clones duplicate content — LOB, BFILE,
+  and REF clones duplicate locators/references instead.
 - **Wrapping a C-made environment's handles** — the store only exists under
   `ocilib::Environment`; mixed C/C++ ownership is unsupported.
 - **Keeping children after freeing the parent** — the cascade frees them for
@@ -153,7 +160,8 @@ reads as false in `if (wrapper)` and can be re-`Open`ed/re-acquired.
 ## Recap
 
 - C++ wrappers share a control block; the last `shared_ptr` out frees the OCI
-  handle — copies share, never duplicate.
+  handle — copies share rather than duplicate, except for the scalar value
+  types documented in [copying and cloning](copy-clone.html).
 - Owned handles are freed on release; borrowed ones (getters, raw-pointer
   constructors) are never freed by the wrapper.
 - The environment's handle store deduplicates wrappers — one control block per
@@ -161,4 +169,5 @@ reads as false in `if (wrapper)` and can be re-`Open`ed/re-acquired.
 - Freeing cascades down the parent/child tree; `Close()` releases your share
   early, safely, thread-safe.
 
-**Next:** when things go wrong — the [error handling page](error-handling.html).
+**Next:** what copying really means for each type —
+[copying, assigning, and cloning](copy-clone.html).

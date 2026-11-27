@@ -51,8 +51,10 @@ Wire them into a `.vcxproj` manually:
 Plus `ocilib.dll` (or `ocilibw.dll`) next to your `.exe` — that's the whole setup.
 
 !!! tip "MBCS or wide?"
-    `ocilib.dll` = `char` strings, `ocilibw.dll` = UTF-16 (`OCI_Char` = `wchar_t`).
-    Pick **MBCS** unless you specifically want wide strings — samples assume MBCS.
+    MBCS means *multi-byte character set*: `ocilib.dll` uses `char` strings in the
+    Oracle client's configured encoding, while `ocilibw.dll` uses UTF-16
+    (`OCI_Char` = `wchar_t`). Pick **MBCS** unless you specifically want wide
+    strings — samples assume MBCS.
 
 ## Option C — build from source (uncommon)
 
@@ -71,7 +73,7 @@ cmd /c '"c:\Program Files\Microsoft Visual Studio\2022\Community\Common7\Tools\V
 For wide: `/p:Configuration="Release - WIDE"`. For 32-bit:
 `VsDevCmd.bat -arch=x86` + `/p:Platform=Win32`.
 
-!!! note "`VsDevCmd.bat`, not `LaunchDevCmd.bat`"
+!!! important "`VsDevCmd.bat`, not `LaunchDevCmd.bat`"
     `LaunchDevCmd.bat` opens a *new* prompt and loses the environment for chained
     commands — always use `VsDevCmd.bat` for one-shot builds like the above.
 

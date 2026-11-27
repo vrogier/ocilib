@@ -122,7 +122,7 @@ Big win on OLTP-style code that loops over a fixed set of queries.
 | `OCI_ConnectionSetTAFHandler` | `SetTAFHandler` | TAF failover callback (RAC) |
 | `OCI_EnvironmentSetHAHandler` | `SetHAHandler` | High-Availability event callback — needs `OCI_ENV_EVENTS` / `Environment::Events` |
 | `OCI_ConnectionGetAutoCommit` | `GetAutoCommit()` | read autocommit state |
-| `OCI_ConnectionSetAutoCommit` | `SetAutoCommit` | enable/disable autocommit (page 410) |
+| `OCI_ConnectionSetAutoCommit` | `SetAutoCommit` | [enable/disable autocommit](transactions-basics.html) |
 
 ## Putting it together — the typical sequence
 
@@ -138,9 +138,10 @@ Session attributes are mostly set-once-then-use:
 4. **Use them**: a bigger statement cache pays off on repeated `Prepare` of the
    same SQL; a session tag lets a DBA trace *your* app in `v$session`.
 
-Hints: `GetVersion` (client) and `GetServerVersion` (remote) answer different
-questions — mismatch them and you'll chase phantom bugs; statement caching is
-free performance on every prepare-heavy path — raise it before profiling.
+!!! tip "Hints"
+    `GetVersion` (client) and `GetServerVersion` (remote) answer different
+    questions — mismatch them and you'll chase phantom bugs; statement caching is
+    free performance on every prepare-heavy path — raise it before profiling.
 
 ## Try it yourself
 

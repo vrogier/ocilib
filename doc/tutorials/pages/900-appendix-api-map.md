@@ -26,8 +26,8 @@ wrapper class.
 | `OCI_Interval*` | `ocilib::Interval` | ctor takes `Environment&` + `IntervalType` |
 | `OCI_Number*` | `ocilib::Number` | templated numeric conversions |
 | `OCI_Vector*` | `ocilib::Vector` | `Get<T>`/`SetValues` typed arrays |
-| `OCI_Lob*` | `ocilib::Lob` | `Lob::Blob/Clob/NClob` subtypes |
-| `OCI_File*` | `ocilib::File` | `File::BFile/CFile` |
+| `OCI_Lob*` | `ocilib::Clob`/`NClob`/`Blob` | typedefs of the `Lob<T, U>` template |
+| `OCI_File*` | `ocilib::File` | BFILE wrapper; the constructor always uses `OCI_BFILE` |
 | `OCI_Long*` | `ocilib::Long` | statement-owned like C |
 | `OCI_XmlType*` | `ocilib::XmlType` | `GetContent` |
 | `OCI_Json*`/`OCI_JsonNode*` | `ocilib::Json`/`JsonNode` | `node["key"]`, `node[i]`, `GetNumeric<T>`, iterators |

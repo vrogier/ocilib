@@ -113,9 +113,10 @@ Database change notification is a subscription + callback model:
    tells you what.
 4. **Unregister** — `SubscriptionUnregister` cleans up server-side.
 
-Hints: the environment needs `OCI_ENV_EVENTS` at creation for notifications
-to work; the callback runs on a notification thread — don't block it; and
-`Register` is per-statement — you watch specific queries, not "the table".
+!!! tip "Hints"
+    The environment needs `OCI_ENV_EVENTS` at creation for notifications
+    to work; the callback runs on a notification thread — don't block it; and
+    `Register` is per-statement — you watch specific queries, not "the table".
 
 ## Try it yourself
 

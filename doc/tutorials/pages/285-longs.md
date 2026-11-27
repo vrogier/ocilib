@@ -143,11 +143,12 @@ st.SetLongMode(Statement::LongImplicit);
 3. **Bind piecewise** — `OCI_StatementBindLong` for writing `LONG` data you
    don't want in a single buffer.
 
-Hints: `LONG`/`LONG RAW` are deprecated in Oracle — new schemas use LOB, and
-so should you; `OCI_CLONG` (character) and `OCI_BLONG` (binary) select which
-flavor — `LONG` has text semantics, `LONG RAW` binary; and the streaming API
-exists precisely because `LONG` can exceed any reasonable buffer — don't try
-to fetch one into a fixed array.
+!!! tip "Hints"
+    `LONG`/`LONG RAW` are deprecated in Oracle — new schemas use LOB, and
+    so should you; `OCI_CLONG` (character) and `OCI_BLONG` (binary) select which
+    flavor — `LONG` has text semantics, `LONG RAW` binary; and the streaming API
+    exists precisely because `LONG` can exceed any reasonable buffer — don't try
+    to fetch one into a fixed array.
 
 ## Try it yourself
 

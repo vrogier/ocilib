@@ -26,7 +26,7 @@ Running a new SQL on the same handle replaces the old text and resultset — sta
 
 Freeing it destroys SQL context, binds and resultset together; freed or not, it dies with its connection.
 
-!!! warning "No `;` at the end — unlike SQL*Plus"
+!!! important "No `;` at the end — unlike SQL*Plus"
     SQL text passed to `Prepare`/`Execute` must **not** end with `;`. In
     SQL*Plus the `;` is a *tool-level* terminator telling the client to send
     the statement — it is not part of the SQL. OCILIB hands your string
@@ -68,7 +68,7 @@ if (st.GetResultset().Next())
     `OCI_StatementPrepareFormat`, `OCI_StatementExecuteFormat`, `OCI_ConnectionImmediateFormat`, `OCI_StatementParseFormat` and
     `OCI_StatementDescribeFormat` accept `printf`-style SQL:
     `OCI_StatementExecuteFormat(st, OCI_TEXT("insert into t values(%d, '%s')"), 1, "x")`.
-    Convenient — but prefer **bind variables** for anything user-supplied (page 245).
+    Convenient — but prefer [bind variables](bind-basics.html) for anything user-supplied.
 
 ## Reading what happened
 
@@ -168,9 +168,10 @@ Shortcuts exist at each phase (`OCI_StatementExecute` = prepare+execute,
 form is what you reach for when a statement runs more than once, because the
 prepare cost is paid exactly once.
 
-Hints: preparing is server-side parse — re-executing a prepared statement is
-cheap, re-preparing isn't; a `SELECT` gives you a resultset *after* execute,
-not before — `GetResultset` on a non-SELECT returns NULL.
+!!! tip "Hints"
+    Preparing is server-side parse — re-executing a prepared statement is
+    cheap, re-preparing isn't; a `SELECT` gives you a resultset *after* execute,
+    not before — `GetResultset` on a non-SELECT returns NULL.
 
 ## Try it yourself
 

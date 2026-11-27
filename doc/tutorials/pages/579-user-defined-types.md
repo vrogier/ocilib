@@ -137,10 +137,11 @@ UDT work always starts with the dictionary, not the data:
    `ObjectGetSelfReference` gives a `REF` you can bind elsewhere — both come
    from the same describe-first machinery.
 
-Hints: `OCI_TIF_TYPE` describes a *type*, `OCI_TIF_TABLE` a *table* — mixing
-them is a common source of "type not found"; describe results are cached per
-connection, so repeating `TypeInfoGet` is cheap; and a `NULL` object attribute
-needs `ObjectSetNull`, not a zeroed `Set`.
+!!! tip "Hints"
+    `OCI_TIF_TYPE` describes a *type*, `OCI_TIF_TABLE` a *table* — mixing
+    them is a common source of "type not found"; describe results are cached per
+    connection, so repeating `TypeInfoGet` is cheap; and a `NULL` object attribute
+    needs `ObjectSetNull`, not a zeroed `Set`.
 
 ## Common pitfalls
 

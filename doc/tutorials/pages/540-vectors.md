@@ -94,7 +94,7 @@ v.FromString("[0.1, 0.2, 0.3]", Vector::Float32, 3);
 
 !!! oracle "Version gate"
     `VECTOR` needs Oracle **23ai** client **and** server — check both
-    (`OCI_EnvironmentGetOCIRuntimeVersion`, `OCI_ConnectionGetServerVersionString`, page 140).
+    (`OCI_EnvironmentGetOCIRuntimeVersion`, `OCI_ConnectionGetServerVersionString` — see [library introspection](library-info.html)).
 
 ## Round-trip
 
@@ -345,10 +345,11 @@ A vector round-trip has four stages, and each has its own pitfall to avoid:
 4. **Fetch and inspect**: `GetInfo` *first* — format + dims — *then*
    `GetValues` into a buffer of the matching element type.
 
-Hints: under-sizing the `GetValues` buffer is the classic crash — read `dims`
-from `GetInfo`, don't guess; on `VECTOR(*)` columns the format can differ row
-to row, so switch on `GetInfo` rather than assuming; and the whole feature is
-23ai-only — check `ServerVersion` before shipping it.
+!!! tip "Hints"
+    Under-sizing the `GetValues` buffer is the classic crash — read `dims`
+    from `GetInfo`, don't guess; on `VECTOR(*)` columns the format can differ row
+    to row, so switch on `GetInfo` rather than assuming; and the whole feature is
+    23ai-only — check `ServerVersion` before shipping it.
 
 ## Try it yourself
 

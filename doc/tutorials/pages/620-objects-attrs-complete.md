@@ -38,11 +38,15 @@ type (the C calls shown; C++ templated `Get<T>`/`Set<T>` cover them all, see bel
 | REF | `SetRef` | `GetRef` |
 | (any) NULL | `SetNull` | `IsNull` |
 
-Plus utilities: `OCI_ObjectGetStruct` (whole object → C struct, same rules as
-`OCI_ResultsetGetStruct` page 235), `OCI_ObjectGetSelfReference` (a REF pointing at the object),
+Plus utilities: `OCI_ObjectGetStruct` (whole object → C struct, following the
+[struct mapping rules](struct-mapping.html)), `OCI_ObjectGetSelfReference` (a REF pointing at the object),
 `OCI_ObjectToText` (debug dump), `OCI_ObjectAssign`, `OCI_ObjectGetType`/`GetTypeInfo`.
 
 ## Nested structures
+
+Nested attributes chain the same ownership rules.
+
+Collections and REFs open bigger topics of their own — [collections](collections-basics.html) and [REFs](refs.html) — so this sample only shows how the attributes are reached.
 
 :::sample
 ```c
@@ -52,8 +56,8 @@ OCI_Object *vendor = OCI_ObjectGetObject(sale, OCI_TEXT("VENDOR"));   /* borrowe
 printf("vendor: %s\n", OCI_ObjectGetString(vendor, OCI_TEXT("NAME")));
 OCI_ObjectFree(vendor);            /* Get* handles on objects are owned → free */
 
-OCI_Collection *tags = OCI_ObjectGetColl(sale, OCI_TEXT("TAGS"));           /* → page 630 */
-OCI_Reference  *r    = OCI_ObjectGetReference (sale, OCI_TEXT("MANAGER_REF"));    /* → page 640 */
+OCI_Collection *tags = OCI_ObjectGetColl(sale, OCI_TEXT("TAGS"));           /* collection attribute */
+OCI_Reference  *r    = OCI_ObjectGetReference (sale, OCI_TEXT("MANAGER_REF"));    /* REF attribute */
 ```
 
 ```cpp
@@ -62,12 +66,12 @@ Object sale = row.Get<Object>(0);
 Object vendor = sale.Get<Object>("VENDOR");       /* owned ref — RAII frees it */
 std::cout << "vendor: " << vendor.Get<String>("NAME") << "\n";
 
-Collection<Object> tags = sale.Get<Collection<Object>>("TAGS");   /* → page 630 */
-Ref r = sale.Get<Ref>("MANAGER_REF");                             /* → page 640 */
+Collection<Object> tags = sale.Get<Collection<Object>>("TAGS");   /* collection attribute */
+Ref r = sale.Get<Ref>("MANAGER_REF");                             /* REF attribute */
 ```
 :::
 
-!!! note "Who frees what"
+!!! important "Who frees what"
     Handles pulled **out of** an object (`GetObject`, `GetColl`, `GetRef`, `GetLob`,
     `GetDate`…) are owned references — free them. The object itself is borrowed when
     it came from `OCI_ResultsetGetObject` on a row.
@@ -137,11 +141,12 @@ Attribute access is a name+type lookup per field:
    type-match rule.
 4. **NULL attrs** — `ObjectSetNull`/`IsNullAttribute` handle the not-set case.
 
-Hints: the getter/setter type must match the attribute's SQL type — a NUMBER
-attr takes `Int32`/`Double`, not `String`; NULL attributes need the `SetNull`
-family, not a zeroed `Set` — a zero isn't NULL; and attribute order in the
-TypeInfo matches the `CREATE TYPE` declaration — index access is faster than
-name lookup when you have the layout.
+!!! tip "Hints"
+    The getter/setter type must match the attribute's SQL type — a NUMBER
+    attr takes `Int32`/`Double`, not `String`; NULL attributes need the `SetNull`
+    family, not a zeroed `Set` — a zero isn't NULL; and attribute order in the
+    TypeInfo matches the `CREATE TYPE` declaration — index access is faster than
+    name lookup when you have the layout.
 
 ## Try it yourself
 

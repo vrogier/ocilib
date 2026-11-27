@@ -80,7 +80,7 @@ Date d(env);                                    /* RAII — no free            *
 
 | C function | C++ method | Role |
 |------------|------------|------|
-| `OCI_DateAssign` | `Assign` / `operator=` | `d2 = d` |
+| `OCI_DateAssign` | `operator=` | `d2 = d` |
 | `OCI_DateAddDays` | `AddDays(n)` | add days |
 | `OCI_DateAddMonths` | `AddMonths(n)` | add months |
 | `OCI_DateCompare` | `Compare` | `<0 / 0 / >0` |
@@ -157,7 +157,7 @@ hire.FromText("2015-03-17", "YYYY-MM-DD");
 std::cout << "tenure: " << today.DaysBetween(hire) << " days\n";
 std::cout << "cmp   : " << today.Compare(hire)    << '\n';  /* >0 */
 
-hire.Assign(today);                       /* copy                       */
+hire = today;                           /* copy                       */
 hire = hire.NextDay("FRIDAY");            /* next Friday                */
 hire.LastDay();                           /* month end                  */
 ```
@@ -224,9 +224,10 @@ Most `Date` code follows the same five steps, in this order:
 5. **Render it with `ToText`** and a format model when you need a string —
    never rely on a default date format.
 
-Hints: check the return of `FromText` — a wrong format model silently produces
-garbage dates; `NextDay` takes the *day name* in the session language; for bulk
-work the `OCI_DateArray*` family allocates a whole array of dates in one call.
+!!! tip "Hints"
+    Check the return of `FromText` — a wrong format model silently produces
+    garbage dates; `NextDay` takes the *day name* in the session language; for bulk
+    work the `OCI_DateArray*` family allocates a whole array of dates in one call.
 
 ## Try it yourself
 

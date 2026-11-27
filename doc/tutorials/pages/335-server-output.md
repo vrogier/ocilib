@@ -85,11 +85,12 @@ con.DisableServerOutput();
    `OCI_Char*` (or empty when there's nothing).
 4. **Disable** — `OCI_ServerDisableOutput` frees the buffer.
 
-Hints: enable *before* execute — output buffered while disabled is lost
-forever, not queued; the buffer is per-connection, not per-statement — two
-PL/SQL calls append to the same drain; and `GetOutput` is how you *read* the
-buffer — calling it mid-run gets whatever's been PUT_LINE'd so far, not the
-whole run's output.
+!!! tip "Hints"
+    Enable *before* execute — output buffered while disabled is lost
+    forever, not queued; the buffer is per-connection, not per-statement — two
+    PL/SQL calls append to the same drain; and `GetOutput` is how you *read* the
+    buffer — calling it mid-run gets whatever's been PUT_LINE'd so far, not the
+    whole run's output.
 
 ## Try it yourself
 

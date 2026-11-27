@@ -81,11 +81,12 @@ Pool tuning is matching the pool's growth curve to your load:
 4. **`OCI_PoolSetTimeout`** — how long a borrower waits before failing.
 5. **`OCI_PoolSetNoWait`** — fail immediately instead of blocking when full.
 
-Hints: min = your average concurrency, max = your spike; a pool that grows
-and shrinks constantly is worse than a static one — set min to your working
-set; `NoWait` is for latency-sensitive paths that prefer an error over a wait;
-and pool exhaustion shows as `PoolGetConnection` timeout — monitor it before
-raising max blindly.
+!!! tip "Hints"
+    Min = your average concurrency, max = your spike; a pool that grows
+    and shrinks constantly is worse than a static one — set min to your working
+    set; `NoWait` is for latency-sensitive paths that prefer an error over a wait;
+    and pool exhaustion shows as `PoolGetConnection` timeout — monitor it before
+    raising max blindly.
 
 ## Try it yourself
 

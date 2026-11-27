@@ -17,27 +17,27 @@ sql: suber_types.sql
 
 ## Assign & compare
 
-Assign deep-copies every attribute — nested objects and collections included:
+Assign copies object content deeply — nested objects and collections included — subject to the LOB and REF caveats in [copying and cloning](copy-clone.html):
 
 :::sample
 ```c
 OCI_Object *copy = OCI_ObjectCreate(OCI_ObjectGetTypeInfo(obj));
-OCI_ObjectAssign(copy, obj);          /* deep copy — all attrs duplicated */
+OCI_ObjectAssign(copy, obj);          /* copy object content              */
 ```
 
 ```cpp
-Object copy = obj;                     /* copy ctor — deep                 */
+Object copy = obj.Clone();             /* explicit copy of object content  */
 ```
 :::
 
-`ObjectGetStruct` copies attributes into a C struct (page 235 rules: member names match attribute names + indicator struct for NULLs).
+`ObjectGetStruct` copies attributes into a C struct following the [struct-mapping rules](struct-mapping.html): member names match attribute names, and NULLs use a separate indicator struct.
 
 Per-attribute `IsNull` checks are the compare primitive.
 
 ## Self references
 
 A fetched object's **self-REF** is what you'd bind into a `REF` column elsewhere —
-the link between object values and object identity (page 640):
+the link between object values and object identity covered in [REFs](refs.html):
 
 :::sample
 ```c
@@ -103,11 +103,12 @@ Object operations beyond plain get/set:
    binding into REF columns.
 4. **`ObjectIsNull`** — NULL objects are legal column values too.
 
-Hints: `GetSelfReference` fills a `OCI_Reference` you created first — caller
-provides the output handle; assigning copies *values*, not identity — two
-objects, one REF each; and a NULL object attribute reads as
-`IsNullAttribute` TRUE — distinguish from a zeroed attribute, which is a real
-value.
+!!! tip "Hints"
+    `GetSelfReference` fills a `OCI_Reference` you created first — caller
+    provides the output handle; assigning copies *values*, not identity — two
+    objects, one REF each; and a NULL object attribute reads as
+    `IsNullAttribute` TRUE — distinguish from a zeroed attribute, which is a real
+    value.
 
 ## Try it yourself
 
@@ -119,7 +120,7 @@ value.
 
 ## Common pitfalls
 
-- **Assuming shallow assign** — `Assign` is deep; edits on copies don't alias.
+- **Assuming shallow assign** — object assignment copies structured content; see the LOB/REF caveats in [copying and cloning](copy-clone.html).
 - **`GetSelfRef` on un-fetched objects** — a created-not-yet-inserted object has no
   persistent REF.
 - **Subtype attr not found** — inherited attrs are fetched through the *declared*
@@ -127,7 +128,7 @@ value.
 
 ## Recap
 
-- `Assign` deep-copies; `GetSelfRef` yields the REF; `GetSuperType`/`IsFinalType`
+- `Assign`/`Clone()` copies object content; `GetSelfRef` yields the REF; `GetSuperType`/`IsFinalType`
   walk inheritance; `ToText` dumps everything.
 
 **Next:** collections — VARRAYs and nested tables.
