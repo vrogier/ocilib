@@ -120,6 +120,25 @@ ocilib::Environment& GetEnvironmentCpp()
     return GetEnvironmentManager().GetEnvironmentCppApi();
 }
 
+OCI_AuthInfo* GetAuthInfo()
+{
+    return GetEnvironmentManager().GetAuthInfo();
+}
+
+OCI_AuthInfo* CreateAuthInfo(OCI_Environment* env)
+{
+    /* local auth handle on a specific (non shared) environment */
+
+    OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+
+    if (NULL != auth)
+    {
+        OCI_AuthInfoSetCredentials(auth, USR, PWD);
+    }
+
+    return auth;
+}
+
 OCI_Environment* GetSpecificEnvironment(OCI_ErrorHandler err_handler, OCI_UInt32 version, OCI_EnvMode mode)
 {
     return OcilibEnvironmentCreate(err_handler, HOME, mode, version);
@@ -250,11 +269,13 @@ static bool ProbeTestCaps()
         return false;
     }
 
-    auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+    auto auth = CreateAuthInfo(env);
+    auto con = OCI_ConnectionCreate(auth, DBS);
 
     if (!con)
     {
         std::fprintf(stderr, "error: capability probe failed to connect to database\n");
+        OCI_AuthInfoFree(auth);
         OCI_EnvironmentFree(env);
         return false;
     }
@@ -283,6 +304,7 @@ static bool ProbeTestCaps()
         g_caps.ctxsys ? 1 : 0, g_caps.shardingkey_ops ? 1 : 0);
 
     OCI_ConnectionFree(con);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
     return true;
 }
@@ -290,7 +312,7 @@ static bool ProbeTestCaps()
 void ExecDML(String dml)
 {
     const auto env = GetEnvironmentManager().GetEnvironmentCApi();
-    const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+    const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
     OCI_ConnectionImmediate(con, dml.data());
     OCI_ConnectionCommit(con);
     OCI_ConnectionFree(con);

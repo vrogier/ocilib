@@ -95,4 +95,11 @@ OCI_SYM_LOCAL sb4 OcilibCallbackDynamicDefine
     ub2      **rcodep
 );
 
+OCI_SYM_LOCAL sword OcilibCallbackTokenRenewal
+(
+    void *ictx,
+    void *authhp,
+    ub4 mode
+);
+
 #endif /* OCILIB_CALLBACK_H_INCLUDED */

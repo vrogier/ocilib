@@ -35,7 +35,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline void ShardingKey::AddColumn(const T& value)
+    inline ShardingKey& ShardingKey::AddColumn(const T& value)
     {
         using U = std::decay_t<T>;
 
@@ -63,11 +63,14 @@ namespace ocilib
         {
             static_assert(!sizeof(U*), "Unsupported sharding key column type");
         }
+
+        return *this;
     }
 
-    inline void ShardingKey::Reset()
+    inline ShardingKey& ShardingKey::Reset()
     {
         core::Check(OCI_ShardingKeyReset(*this));
+        return *this;
     }
 
     inline String ShardingKey::ToString() const

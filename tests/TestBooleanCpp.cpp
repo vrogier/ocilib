@@ -34,7 +34,7 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, GetBoolByIndex_ReturnsTrueFalseAndNull)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         auto stmt = Statement(con);
@@ -60,7 +60,7 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, GetBoolByName_ReturnsTrueFalseAndNull)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         auto stmt = Statement(con);
@@ -84,7 +84,7 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, GetBoolOptional_NullRowReturnsNullopt)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         auto stmt = Statement(con);
@@ -106,7 +106,7 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, BindBoolToSqlColumn_RoundTrips)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         auto stmt = Statement(con);
@@ -129,7 +129,7 @@ namespace TestCppApi
     TEST_F(TestBooleanCpp, RegisterBool_ReturningClause)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
 
         auto stmt = Statement(con);
@@ -146,7 +146,7 @@ namespace TestCppApi
     TEST(TestBooleanCppPlsql, PlsqlBooleanBind_StillWorks)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         bool b = false;

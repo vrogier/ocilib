@@ -283,7 +283,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select to_date('1978-04-13 20:30:15', 'YYYY-MM-DD HH24:MI:SS') from dual")));
@@ -310,7 +310,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto date = OCI_DateCreate(env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("1978-04-12 20:30:15"), OCI_STRING_FORMAT_DATETIME));
@@ -335,7 +335,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("drop table test_date_register"));
@@ -367,7 +367,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_DATE, OCI_TEXT("DD/MM/YYYY")));

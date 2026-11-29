@@ -25,7 +25,7 @@ The C++ API mirrors it 1:1:
 | C pattern | C++ equivalent | Role | Example |
 |-----------|----------------|------|---------|
 | `OCI_<Type>` | `ocilib::<Type>` | handle type / wrapper class | `OCI_Connection` ↔ `ocilib::Connection` |
-| `OCI_<Type>Create…()` | `ocilib::<Type>(…)` | constructor | `OCI_ConnectionCreate(env, …)` ↔ `Connection cn(env, …)` |
+| `OCI_<Type>Create…()` | `ocilib::<Type>(…)` | constructor | `OCI_ConnectionCreate(auth, …)` ↔ `Connection cn(auth, …)` |
 | `OCI_<Type>Free()` | destructor — RAII | end of life | `OCI_ConnectionFree(cn)` ↔ end of `cn`'s scope |
 | `OCI_<Type><Action>()` | `<obj>.<Action>()` | method | `OCI_StatementExecute(st, …)` ↔ `st.Execute(…)` |
 | `OCI_<Type>Get/Set<Prop>()` | `<obj>.Get/Set<Prop>()` | property | `OCI_LobGetLength(lob)` ↔ `lob.GetLength()` |

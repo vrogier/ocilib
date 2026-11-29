@@ -66,10 +66,9 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestEnvironmentNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "ConnectionCreate", [] { return nullptr == OCI_ConnectionCreate(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1); } },
-            { "ConnectionCreateSharded", [] { return nullptr == OCI_ConnectionCreateSharded(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, nullptr, nullptr); } },
-            { "DatabaseShutdown", [] { return !OCI_DatabaseShutdown(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, 1, 1); } },
-            { "DatabaseStartup", [] { return !OCI_DatabaseStartup(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, 1, 1, OCI_TEXT("x")); } },
+            { "ConnectionCreate", [] { return nullptr == OCI_ConnectionCreate(nullptr, OCI_TEXT("x")); } },
+            { "DatabaseShutdown", [] { return !OCI_DatabaseShutdown(nullptr, nullptr, OCI_TEXT("x"), 1, 1); } },
+            { "DatabaseStartup", [] { return !OCI_DatabaseStartup(nullptr, nullptr, OCI_TEXT("x"), 1, 1, OCI_TEXT("x")); } },
             { "EnableWarnings", [] { return !OCI_EnvironmentEnableWarnings(nullptr, FALSE); } },
             { "EnvironmentFree", [] { return !OCI_EnvironmentFree(nullptr); } },
             { "GetCharset", [] { return OCI_UNKNOWN == OCI_EnvironmentGetCharset(nullptr); } },
@@ -166,7 +165,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        ASSERT_TRUE(env.SetFormat(FormatTypeValues::FormatDate, OCI_TEXT("YYYY-MM-DD")));
+        env.SetFormat(FormatTypeValues::FormatDate, OCI_TEXT("YYYY-MM-DD"));
         ASSERT_EQ(String(OCI_TEXT("YYYY-MM-DD")), env.GetFormat(FormatTypeValues::FormatDate));
     }
 
@@ -468,8 +467,11 @@ namespace TestCApi
             *env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
             EXPECT_NE(nullptr, *env);
 
-            const auto conn = OCI_ConnectionCreate(*env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            auto* auth = CreateAuthInfo(*env);
+            EXPECT_NE(nullptr, auth);
+            const auto conn = OCI_ConnectionCreate(auth, DBS);
             EXPECT_NE(nullptr, conn);
+            EXPECT_TRUE(OCI_AuthInfoFree(auth));
 
             return conn;
         }
@@ -574,8 +576,11 @@ namespace TestCApi
         const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         /* env-free with a live connection hits the undisposed-resource arm;
            if it refuses, free the leaked handles ourselves */

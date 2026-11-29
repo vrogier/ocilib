@@ -55,7 +55,7 @@ namespace ocilib
         return Statement(core::Check(OCI_BindGetStatement(*this)));
     }
 
-    inline void BindInfo::SetDataNull(bool value, UInt32 index)
+    inline BindInfo& BindInfo::SetDataNull(bool value, UInt32 index)
     {
         if (value)
         {
@@ -65,6 +65,7 @@ namespace ocilib
         {
             core::Check(OCI_BindSetNotNullAtPos(*this, index));
         }
+        return *this;
     }
 
     inline bool BindInfo::IsDataNull(UInt32 index) const
@@ -72,9 +73,10 @@ namespace ocilib
         return (core::Check(OCI_BindIsNullAtPos(*this, index)) == TRUE);
     }
 
-    inline void BindInfo::SetCharsetForm(CharsetForm value)
+    inline BindInfo& BindInfo::SetCharsetForm(CharsetForm value)
     {
         core::Check(OCI_BindSetCharsetForm(*this, value));
+        return *this;
     }
 
     inline BindInfo::BindDirection BindInfo::GetDirection() const

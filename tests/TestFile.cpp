@@ -8,7 +8,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto file = OCI_FileCreate(conn, OCI_BFILE);
@@ -34,7 +34,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto files = OCI_FileArrayCreate(conn, OCI_BFILE, ARRAY_SIZE);
@@ -55,7 +55,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto file1 = OCI_FileCreate(conn, OCI_BFILE);
@@ -97,7 +97,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             OCI_Char dir[OCI_SIZE_BUFFER] = OCI_TEXT("");
@@ -136,7 +136,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             file = OCI_FileCreate(conn, OCI_BFILE);
@@ -254,7 +254,7 @@ namespace TestCApi
     TEST(TestFile, Read_WithoutOpen_ReturnsZero)
     {
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
         const auto file = OCI_FileCreate(conn, OCI_BFILE);
         ASSERT_NE(nullptr, file);

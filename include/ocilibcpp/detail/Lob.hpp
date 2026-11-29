@@ -118,9 +118,10 @@ namespace ocilib
     }
 
     template<class T, Int32 U>
-    void Lob<T, U>::Append(const Lob& other)
+    Lob<T, U>& Lob<T, U>::Append(const Lob& other)
     {
         core::Check(OCI_LobAppendLob(*this, other));
+        return *this;
     }
 
     template<class T, Int32 U>
@@ -148,7 +149,7 @@ namespace ocilib
     }
 
     template<class T, Int32 U>
-    void Lob<T, U>::Assign(const Lob& src)
+    Lob<T, U>& Lob<T, U>::Assign(const Lob& src)
     {
         if (IsNull())
         {
@@ -162,6 +163,7 @@ namespace ocilib
         }
 
         core::Check(OCI_LobAssign(*this, src));
+        return *this;
     }
 
     template<class T, Int32 U>
@@ -216,9 +218,10 @@ namespace ocilib
     }
 
     template<class T, Int32 U>
-    void Lob<T, U>::Truncate(UInt64 length)
+    Lob<T, U>& Lob<T, U>::Truncate(UInt64 length)
     {
         core::Check(OCI_LobTruncate(*this, length));
+        return *this;
     }
 
     template<class T, Int32 U>

@@ -19,11 +19,9 @@
  */
 
 #include "ocilib.h"
-
-#include "macros.h"
-
 #include "agent.h"
 #include "array.h"
+#include "authinfo.h"
 #include "bind.h"
 #include "collection.h"
 #include "column.h"
@@ -46,6 +44,7 @@
 #include "environment.h"
 #include "lob.h"
 #include "long.h"
+#include "macros.h"
 #include "message.h"
 #include "number.h"
 #include "object.h"
@@ -62,7 +61,6 @@
 #include "sodadocument.h"
 #include "sodadocumentcursor.h"
 #include "sodaoptions.h"
-
 #include "timestamp.h"
 #include "transaction.h"
 #include "typeinfo.h"
@@ -761,33 +759,141 @@ const OCI_Char* OCI_API OCI_ShardingKeyToText
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * authentication information
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_AuthInfo * OCI_API OCI_AuthInfoCreate
+(
+    OCI_Environment *env
+)
+{
+    CALL_IMPL_NO_ARGS_E(OcilibAuthInfoCreate, env);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoFree
+(
+    OCI_AuthInfo *auth
+)
+{
+    CALL_IMPL(OcilibAuthInfoFree, auth);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetCredentials
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *user,
+    const OCI_Char *pwd
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetCredentials, auth, user, pwd);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetSessionMode
+(
+    OCI_AuthInfo   *auth,
+    OCI_SessionMode mode
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetSessionMode, auth, mode);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetProxyClientName
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *name
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetProxyClientName, auth, name);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetProxyDistinguishedName
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *name
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetProxyDistinguishedName, auth, name);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetProxyCertificate
+(
+    OCI_AuthInfo        *auth,
+    const unsigned char *data,
+    OCI_UInt32           size
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetProxyCertificate, auth, data, size);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetProxyInitialRoles
+(
+    OCI_AuthInfo    *auth,
+    const OCI_Char **roles,
+    OCI_UInt32       count
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetProxyInitialRoles, auth, roles, count);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetProxyConnection
+(
+    OCI_AuthInfo   *auth,
+    OCI_Connection *con
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetProxyConnection, auth, con);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetShardingKeys
+(
+    OCI_AuthInfo    *auth,
+    OCI_ShardingKey *skey,
+    OCI_ShardingKey *sskey
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetShardingKeys, auth, skey, sskey);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetBearerToken
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *token
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetBearerToken, auth, token);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetIAMToken
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *token,
+    const OCI_Char *iam_private_key
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetIAMToken, auth, token, iam_private_key);
+}
+
+OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
+(
+    OCI_AuthInfo         *auth,
+    OCI_AuthTokenCallback callback,
+    void                 *ctx
+)
+{
+    CALL_IMPL(OcilibAuthInfoSetTokenCallback, auth, callback, ctx);
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * connection
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Connection * OCI_API OCI_ConnectionCreate
 (
-    OCI_Environment *env,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_SessionMode  mode
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db
 )
 {
-    CALL_IMPL_E(OcilibConnectionCreate, env, db, user, pwd, mode);
-}
-
-OCI_Connection * OCI_API OCI_ConnectionCreateSharded
-(
-    OCI_Environment *env,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_SessionMode  mode,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
-)
-{
-    CALL_IMPL_E(OcilibConnectionCreateSharded, env, db, user, pwd, mode, skey, sskey);
+    CALL_IMPL_E(OcilibConnectionCreate, auth, NULL, db, NULL);
 }
 
 OCI_Boolean OCI_API OCI_ConnectionFree
@@ -3049,30 +3155,26 @@ OCI_Boolean OCI_API OCI_EnvironmentSetErrorHandler
 OCI_Boolean OCI_API OCI_DatabaseStartup
 (
     OCI_Environment      *env,
-    const OCI_Char      * db,
-    const OCI_Char      * user,
-    const OCI_Char      * pwd,
-    OCI_SessionMode       sess_mode,
+    const OCI_AuthInfo   *auth,
+    const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
-    const OCI_Char      * spfile
+    const OCI_Char       *spfile
 )
 {
-    CALL_IMPL_E(OcilibDatabaseStartup, env, db, user, pwd, sess_mode, start_mode, start_flag, spfile);
+    CALL_IMPL_E(OcilibDatabaseStartup, env, auth, db, start_mode, start_flag, spfile);
 }
 
 OCI_Boolean OCI_API OCI_DatabaseShutdown
 (
     OCI_Environment         *env,
-    const OCI_Char         * db,
-    const OCI_Char         * user,
-    const OCI_Char         * pwd,
-    OCI_SessionMode          sess_mode,
+    const OCI_AuthInfo      *auth,
+    const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
 )
 {
-    CALL_IMPL_E(OcilibDatabaseShutdown, env, db, user, pwd, sess_mode, shut_mode, shut_flag);
+    CALL_IMPL_E(OcilibDatabaseShutdown, env, auth, db, shut_mode, shut_flag);
 }
 
 OCI_Boolean OCI_API OCI_EnvironmentSetHAHandler
@@ -4355,49 +4457,33 @@ OCI_Boolean OCI_API OCI_ObjectToText
 
 OCI_Pool* OCI_API OCI_PoolCreate
 (
-    OCI_Environment *env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    OCI_PoolType     type,
-    OCI_SessionMode  mode,
-    OCI_UInt32       min_con,
-    OCI_UInt32       max_con,
-    OCI_UInt32       incr_con
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db,
+    OCI_PoolType        type,
+    OCI_UInt32          min_con,
+    OCI_UInt32          max_con,
+    OCI_UInt32          incr_con
 )
 {
-    CALL_IMPL_E(OcilibPoolCreate, env, db, user, pwd, type, mode, min_con, max_con, incr_con);
+    CALL_IMPL_E(OcilibPoolCreate, auth, db, type, min_con, max_con, incr_con);
 }
 
 OCI_Boolean OCI_API OCI_PoolFree
 (
-    OCI_Environment *env,
-    OCI_Pool       * pool
+    OCI_Pool *pool
 )
 {
-    CALL_IMPL_E(OcilibPoolFree, env, pool);
+    CALL_IMPL(OcilibPoolFree, pool);
 }
 
 OCI_Connection* OCI_API OCI_PoolGetConnection
 (
-    OCI_Environment *env,
-    OCI_Pool       * pool,
-    const OCI_Char * tag
+    OCI_Pool           *pool,
+    const OCI_Char     *tag,
+    const OCI_AuthInfo *auth
 )
 {
-    CALL_IMPL_E(OcilibPoolGetConnection, env, pool, tag, NULL, NULL);
-}
-
-OCI_Connection* OCI_API OCI_PoolGetConnectionSharded
-(
-    OCI_Environment *env,
-    OCI_Pool       * pool,
-    const OCI_Char * tag,
-    OCI_ShardingKey* skey,
-    OCI_ShardingKey* sskey
-)
-{
-    CALL_IMPL_E(OcilibPoolGetConnection, env, pool, tag, skey, sskey);
+    CALL_IMPL(OcilibPoolGetConnection, pool, tag, auth);
 }
 
 OCI_UInt32 OCI_API OCI_PoolGetTimeout

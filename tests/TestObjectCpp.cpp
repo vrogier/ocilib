@@ -10,7 +10,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto typinf = TypeInfo(conn, OCI_TEXT("TestObjectToStringCpp"), TypeInfo::Type);
         auto obj = Object(typinf);
 

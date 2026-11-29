@@ -34,12 +34,13 @@ namespace ocilib
         AcquireAllocated(core::Check(OCI_SodaOptionsCreate(sdb)), sdb.GetHandle());
     }
 
-    inline void SodaOptions::SetKey(const String& key)
+    inline SodaOptions& SodaOptions::SetKey(const String& key)
     {
         core::Check(OCI_SodaOptionsSetKey(*this, key.c_str()));
+        return *this;
     }
 
-    inline void SodaOptions::SetKeys(const std::vector<String>& keys)
+    inline SodaOptions& SodaOptions::SetKeys(const std::vector<String>& keys)
     {
         std::vector<const OCI_Char*> ptrs(keys.size());
 
@@ -49,41 +50,49 @@ namespace ocilib
         }
 
         core::Check(OCI_SodaOptionsSetKeys(*this, ptrs.data(), static_cast<UInt32>(keys.size())));
+        return *this;
     }
 
-    inline void SodaOptions::SetVersion(const String& version)
+    inline SodaOptions& SodaOptions::SetVersion(const String& version)
     {
         core::Check(OCI_SodaOptionsSetVersion(*this, version.c_str()));
+        return *this;
     }
 
-    inline void SodaOptions::SetFilter(const String& filter)
+    inline SodaOptions& SodaOptions::SetFilter(const String& filter)
     {
         core::Check(OCI_SodaOptionsSetFilter(*this, filter.c_str()));
+        return *this;
     }
 
-    inline void SodaOptions::SetSkip(UInt32 count)
+    inline SodaOptions& SodaOptions::SetSkip(UInt32 count)
     {
         core::Check(OCI_SodaOptionsSetSkip(*this, count));
+        return *this;
     }
 
-    inline void SodaOptions::SetLimit(UInt32 count)
+    inline SodaOptions& SodaOptions::SetLimit(UInt32 count)
     {
         core::Check(OCI_SodaOptionsSetLimit(*this, count));
+        return *this;
     }
 
-    inline void SodaOptions::SetFetchArraySize(UInt32 count)
+    inline SodaOptions& SodaOptions::SetFetchArraySize(UInt32 count)
     {
         core::Check(OCI_SodaOptionsSetFetchArraySize(*this, count));
+        return *this;
     }
 
-    inline void SodaOptions::SetHint(const String& hint)
+    inline SodaOptions& SodaOptions::SetHint(const String& hint)
     {
         core::Check(OCI_SodaOptionsSetHint(*this, hint.c_str()));
+        return *this;
     }
 
-    inline void SodaOptions::SetLock(bool lock)
+    inline SodaOptions& SodaOptions::SetLock(bool lock)
     {
         core::Check(OCI_SodaOptionsSetLock(*this, lock ? TRUE : FALSE));
+        return *this;
     }
 
 }

@@ -10,13 +10,13 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
-        Statement st(con);
-        OCI_Int32 code;
+        Connection con(AuthInfo(env, usr, pwd), db);
+        Statement  st(con);
+        OCI_Int32  code;
 
         st.Prepare("delete from products where code = :code");
         st.Bind(":code", code, BindInfo::In);

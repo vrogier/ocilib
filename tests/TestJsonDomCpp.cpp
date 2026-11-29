@@ -18,7 +18,7 @@ namespace TestCppApi
     TEST(TestJsonDomCpp, MutableFlagAndRootNode_ReflectState)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -50,7 +50,7 @@ namespace TestCppApi
     TEST(TestJsonDomCpp, NavigateDomNodes_ReachesExpectedNodes)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
@@ -87,7 +87,7 @@ namespace TestCppApi
     TEST(TestJsonDomCpp, IterateJsonNodes_VisitsAllNodes)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
@@ -249,7 +249,7 @@ namespace TestCppApi
         void SetUp() override
         {
         if (!FeatureAvailableCaps(OCI_FEATURE_JSON)) return;
-            con = Connection(GetEnvironmentCpp(), DBS, USR, PWD);
+            con = Connection(AuthInfo(GetEnvironmentCpp(), USR, PWD), DBS);
             json = Json(con);
             json.SetMutable(true);
             json.LoadText(OCI_TEXT("null"));
@@ -332,7 +332,7 @@ namespace TestCppApi
         void SetUp() override
         {
         if (!FeatureAvailableCaps(OCI_FEATURE_JSON)) return;
-            con = Connection(GetEnvironmentCpp(), DBS, USR, PWD);
+            con = Connection(AuthInfo(GetEnvironmentCpp(), USR, PWD), DBS);
             json = Json(con);
             json.SetMutable(true);
             json.LoadText(OCI_TEXT("{}"));
@@ -468,7 +468,7 @@ namespace TestCppApi
                     "OCIJsonSchemaValidate requires client+server >= 23.4");
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto schema = Json(con);

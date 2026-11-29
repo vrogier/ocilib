@@ -10,7 +10,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestCApiCovType"), OCI_TIF_TYPE);
@@ -41,7 +41,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestCApiCovColl"), OCI_TIF_TYPE);
@@ -66,7 +66,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestCApiCovSyn"), OCI_TIF_TABLE);
@@ -108,7 +108,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, con);
         }
 
@@ -160,7 +160,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("create or replace type TestTiErr_Type as object(code number)"));
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         ASSERT_EQ(nullptr, OCI_TypeInfoGet(conn, OCI_TEXT("TestTiErr_Type"), OCI_TIF_TABLE));
@@ -218,7 +218,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, con);
         }
 

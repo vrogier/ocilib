@@ -11,7 +11,7 @@ namespace TestCppApi
     TEST(TestJsonNodeObjectCpp, ObjectFieldAccess_ReturnsValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -40,7 +40,7 @@ namespace TestCppApi
     TEST(TestJsonNodeObjectCpp, GetFieldNameAtIndex_ReturnsName)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -58,7 +58,7 @@ namespace TestCppApi
     TEST(TestJsonNodeObjectCpp, RenameThenAssignThenClone_PropagatesValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);

@@ -29,7 +29,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -45,7 +45,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -68,7 +68,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -121,7 +121,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -151,7 +151,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -214,7 +214,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -232,7 +232,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -268,7 +268,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -319,7 +319,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -351,7 +351,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -402,7 +402,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -459,7 +459,7 @@ namespace TestCApi
 
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -515,7 +515,7 @@ namespace TestCApi
         void SetUp() override
         {
         if (!FeatureAvailableCaps(OCI_FEATURE_SODA)) return;
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
@@ -608,7 +608,7 @@ namespace TestCApi
         void SetUp() override
         {
         if (!FeatureAvailableCaps(OCI_FEATURE_SODA)) return;
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
@@ -673,7 +673,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -729,7 +729,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -819,7 +819,7 @@ namespace TestCApi
         void SetUp() override
         {
         if (!FeatureAvailableCaps(OCI_FEATURE_SODA)) return;
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
@@ -889,7 +889,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -933,7 +933,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -992,7 +992,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -1039,7 +1039,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             sdb = OCI_SodaDatabaseCreate(conn);
@@ -1174,7 +1174,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -1218,7 +1218,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -1237,7 +1237,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             sdb = OCI_SodaDatabaseCreate(conn);
@@ -1407,7 +1407,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -1441,7 +1441,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -1460,7 +1460,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             sdb = OCI_SodaDatabaseCreate(conn);
@@ -1650,7 +1650,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sdb = OCI_SodaDatabaseCreate(conn);
@@ -1681,7 +1681,7 @@ namespace TestCApi
         void SetUp() override
         {
         if (!FeatureAvailableCaps(OCI_FEATURE_SODA)) return;
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             sdb = OCI_SodaDatabaseCreate(conn);
             ASSERT_NE(nullptr, sdb);
@@ -1876,7 +1876,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         OCI_SodaDatabase* sdb = OCI_SodaDatabaseCreate(conn);
@@ -1920,7 +1920,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
         const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("TestSodaErrDoc"), nullptr);
@@ -1941,7 +1941,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto sdb = OCI_SodaDatabaseCreate(conn);
         ASSERT_NE(nullptr, sdb);
         const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("TestSodaErrIdx"), nullptr);
@@ -1961,8 +1961,11 @@ namespace TestCApi
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_12_1);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_EQ(nullptr, OCI_SodaDatabaseCreate(conn));
 
@@ -1983,7 +1986,7 @@ namespace TestCApi
 
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         ASSERT_EQ(nullptr, OCI_SodaDatabaseCreate(conn));

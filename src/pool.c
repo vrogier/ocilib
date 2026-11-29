@@ -20,6 +20,8 @@
 
 #include "pool.h"
 
+#include "authinfo.h"
+#include "callback.h"
 #include "connection.h"
 #include "list.h"
 #include "macros.h"
@@ -45,6 +47,8 @@ OCI_Boolean OcilibPoolDispose
         /* context */ OCI_IPC_POOL, pool
     );
 
+    OCI_Boolean res = TRUE;
+
     CHECK_PTR(OCI_IPC_POOL, pool);
 
 #if OCI_VERSION_COMPILE >= OCI_9_0
@@ -55,36 +59,56 @@ OCI_Boolean OcilibPoolDispose
 
         if (pool->handle)
         {
-            if (OCI_HTYPE_CPOOL == pool->kind)
+            /* the pool name is only set once the pool is successfully created */
+
+            if (NULL != pool->name)
             {
-                CHECK_OCI
-                (
-                    pool->err,
-                    OCIConnectionPoolDestroy,
-                    (OCICPool *) pool->handle,
-                    pool->err, (ub4) OCI_DEFAULT
-                );
-            }
+                /* a pool destruction failure is reported but must not skip the
+                   remaining resource releases (handles, strings) */
+
+                sword destroy_ret = OCI_SUCCESS;
+
+                if (OCI_HTYPE_CPOOL == pool->kind)
+                {
+                    OCI_CALL
+                    (
+                        destroy_ret,
+                        OCIConnectionPoolDestroy,
+                        (OCICPool *) pool->handle,
+                        pool->err, (ub4) OCI_DEFAULT
+                    );
+                }
 
   #if OCI_VERSION_COMPILE >= OCI_9_2
 
-            else
-            {
-                CHECK_OCI
-                (
-                    pool->err,
-                    OCISessionPoolDestroy,
-                    (OCISPool*)pool->handle,
-                    pool->err, (ub4)OCI_SPD_FORCE
-                );
-            }
+                else
+                {
+                    OCI_CALL
+                    (
+                        destroy_ret,
+                        OCISessionPoolDestroy,
+                        (OCISPool*)pool->handle,
+                        pool->err, (ub4)OCI_SPD_FORCE
+                    );
+                }
 
   #endif
+
+                if (OCI_FAILURE(destroy_ret))
+                {
+                    res = FALSE;
+
+                    OcilibExceptionOCI(&ocilib_call_context, pool->err, destroy_ret);
+
+                    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                               OCI_TEXT("OCI_Pool %p: pool destruction failed"), (void *) pool);
+                }
+            }
 
             OcilibMemoryFreeHandle(pool->env, (void *) pool->handle, (ub4) pool->kind);
         }
 
-  #if OCI_VERSION_COMPILE >= OCI_11_2
+  #if OCI_VERSION_COMPILE >= OCI_11_1
 
         /* close authentication handle */
 
@@ -109,14 +133,100 @@ OCI_Boolean OcilibPoolDispose
     pool->handle = NULL;
     pool->authp  = NULL;
 
+    pool->token_cbk     = NULL;
+    pool->token_cbk_ctx = NULL;
+
     /* free strings */
 
     FREE(pool->name);
     FREE(pool->db);
     FREE(pool->user);
-    FREE(pool->pwd);
+    OcilibStringSecureFree(pool->env, pool->pwd);
 
     OcilibErrorResetSource(NULL, pool);
+
+    SET_RETVAL(res);
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibPoolSetTokenAuth
+ *
+ * Set the token authentication material and the renewal callback on the pool
+ * authentication handle. The pool itself is the callback OCI context
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Boolean OcilibPoolSetTokenAuth
+(
+    OCI_Pool           *pool,
+    const OCI_AuthInfo *auth
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_POOL, pool
+    );
+
+    CHECK_PTR(OCI_IPC_POOL,      pool);
+    CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
+
+#if OCI_VERSION_COMPILE >= OCI_19_13
+
+    if (NULL != auth->token)
+    {
+        CHECK_ATTRIB_SET
+        (
+            OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN,
+            pool->authp, auth->token, OcilibStringDBSize(auth->token),
+            pool->err
+        );
+    }
+
+    if (auth->token_is_bearer)
+    {
+        boolean is_bearer = TRUE;
+
+        CHECK_ATTRIB_SET
+        (
+            OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_ISBEARER,
+            pool->authp, &is_bearer, sizeof(is_bearer),
+            pool->err
+        );
+    }
+
+    if (NULL != auth->token_iam_private_key)
+    {
+        CHECK_ATTRIB_SET
+        (
+            OCI_HTYPE_AUTHINFO, OCI_ATTR_IAM_PRIVKEY,
+            pool->authp, auth->token_iam_private_key, OcilibStringDBSize(auth->token_iam_private_key),
+            pool->err
+        );
+    }
+
+    if (NULL != auth->token_callback)
+    {
+        pool->token_cbk     = auth->token_callback;
+        pool->token_cbk_ctx = auth->token_callback_ctx;
+
+        CHECK_ATTRIB_SET
+        (
+            OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_CBK,
+            pool->authp, (void *) OcilibCallbackTokenRenewal, 0,
+            pool->err
+        );
+
+        CHECK_ATTRIB_SET
+        (
+            OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_CBKCTX,
+            pool->authp, pool, 0,
+            pool->err
+        );
+    }
+
+#endif
 
     SET_SUCCESS();
 
@@ -129,21 +239,18 @@ OCI_Boolean OcilibPoolDispose
 
 OCI_Pool * OcilibPoolCreate
 (
-    OCI_Environment *env,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_PoolType     type,
-    OCI_SessionMode  mode,
-    OCI_UInt32       min_con,
-    OCI_UInt32       max_con,
-    OCI_UInt32       incr_con
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db,
+    OCI_PoolType        type,
+    OCI_UInt32          min_con,
+    OCI_UInt32          max_con,
+    OCI_UInt32          incr_con
 )
 {
     ENTER_FUNC
     (
         /* returns */ OCI_Pool*, NULL,
-        /* context */ OCI_IPC_ENVIRONMENT, env
+        /* context */ OCI_IPC_ENVIRONMENT, NULL != auth ? auth->env : NULL
     );
 
     dbtext* dbstr_name = NULL;
@@ -158,9 +265,60 @@ OCI_Pool * OcilibPoolCreate
 
     OCI_Pool* pool = NULL;
 
+    CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
+
+    /* the environment is owned by the authentication information handle:
+       single source of truth, no mismatch possible */
+
+    OCI_Environment *env = auth->env;
+
     CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
     CHECK_ENUM_VALUE( type, PoolTypeValues, OCI_TEXT("Pool Type"));
     CHECK_MIN(max_con, 1);
+
+    CHECK(OcilibAuthInfoValidate(env, auth));
+
+    {
+        /* sharding keys are routing directives supplied per acquired connection,
+           not pool creation material */
+
+        if (NULL != auth->sharding_key || NULL != auth->sharding_super_key)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("sharding keys cannot be set at pool creation: they are routing directives supplied per acquired connection"));
+        }
+
+        /* session pools must be established through OCISessionGet(): any
+           session mode other than plain SYSDBA forces the legacy
+           OCISessionBegin() logon path, which does not support session pools */
+
+        if (OCI_POOL_SESSION == type && (auth->mode & ~(OCI_UInt32) OCI_SESSION_SYSDBA) != 0)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("session pool modes are limited to OCI_SESSION_DEFAULT and OCI_SESSION_SYSDBA"));
+        }
+
+        /* token authentication pools are homogeneous session pools carrying
+           the token material on the pool authentication handle */
+
+        if (OcilibAuthInfoHasTokenMaterial(auth) && OCI_POOL_SESSION != type)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("token authentication requires a session pool"));
+        }
+
+        /* pool wide proxy client identities are not supported yet;
+           client identity is supplied per acquired connection */
+
+        if (OcilibAuthInfoHasProxyIdentity(auth))
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("proxy client identity cannot be set at pool creation: it is supplied per acquired connection"));
+        }
+    }
+
+    const OCI_Char *user = auth->user;
+    const OCI_Char *pwd  = auth->password;
 
     /* create pool object */
 
@@ -171,14 +329,18 @@ OCI_Pool * OcilibPoolCreate
     pool->env   = env;
     pool->htype = OCI_IPC_POOL;
 
-    pool->mode = mode;
+    pool->mode = auth->mode;
     pool->min  = min_con;
     pool->max  = max_con;
     pool->incr = incr_con;
 
-    pool->db   = OcilibStringDuplicate(pool->env, db   ? db   : OCI_TEXT(""));
-    pool->user = OcilibStringDuplicate(pool->env, user ? user : OCI_TEXT(""));
-    pool->pwd  = OcilibStringDuplicate(pool->env, pwd  ? pwd  : OCI_TEXT(""));
+    pool->homogeneous     = FALSE;
+    pool->token_auth      = OcilibAuthInfoHasTokenMaterial(auth);
+    pool->token_is_bearer = auth->token_is_bearer;
+
+    pool->db   = OcilibStringDuplicate(pool->env, db   ? db   : OCI_TEXT(""), 0);
+    pool->user = OcilibStringDuplicate(pool->env, user ? user : OCI_TEXT(""), 0);
+    pool->pwd  = OcilibStringDuplicate(pool->env, pwd  ? pwd  : OCI_TEXT(""), 0);
 
 #if OCI_VERSION_COMPILE < OCI_9_2
 
@@ -222,19 +384,6 @@ OCI_Pool * OcilibPoolCreate
 
         if ((OCI_HTYPE_SPOOL == pool->kind) && (env->version_runtime >= OCI_11_1))
         {
-            OCI_Char driver_version[OCI_SIZE_FORMAT];
-
-            OcilibStringFormat
-            (
-                driver_version,
-                osizeof(driver_version) - (OCI_Size)1,
-                OCI_TEXT("%s : %d.%d.%d"),
-                OCILIB_DRIVER_NAME,
-                OCILIB_MAJOR_VERSION,
-                OCILIB_MINOR_VERSION,
-                OCILIB_REVISION_VERSION
-            );
-
             /* allocate authentication handle */
 
             CHECK(OcilibMemoryAllocHandle(env, env->handle,
@@ -245,14 +394,17 @@ OCI_Pool * OcilibPoolCreate
                 For standalone connections and connection pool this attribute is set
                 in OCI_ConnectionLogon() */
 
-            CHECK_ATTRIB_SET
-            (
-                OCI_HTYPE_AUTHINFO, OCI_ATTR_DRIVER_NAME,
-                pool->authp, (driver_version), OcilibStringDBSize(driver_version),
-                pool->err
-            );
+            CHECK(OcilibConnectionSetDriverName(env, pool->authp, OCI_HTYPE_AUTHINFO, pool->err));
 
-            /* set authentication handle on the session pool */
+            /* set authentication handle on the session pool.
+
+               Ordering is significant and verified live against 23ai: the
+               token material must be populated AFTER attaching the handle to
+               the pool. Attaching an already populated token authentication
+               handle crashes OCI inside OCISessionGet() when the renewal
+               callback path is exercised — whether OCI copies or references
+               the handle contents at attach time is not documented, and the
+               attach-first ordering is the one reference drivers use */
 
             CHECK_ATTRIB_SET
             (
@@ -261,6 +413,11 @@ OCI_Pool * OcilibPoolCreate
                 sizeof(pool->authp),
                 pool->err
             );
+
+            if (pool->token_auth)
+            {
+                CHECK(OcilibPoolSetTokenAuth(pool, auth));
+            }
         }
 
   #endif
@@ -297,11 +454,13 @@ OCI_Pool * OcilibPoolCreate
         {
             ub4 sess_mode = OCI_DEFAULT;
 
-            if (!(pool->mode & OCI_SESSION_SYSDBA) &&
-                IS_STRING_VALID(pool->user) &&
-                IS_STRING_VALID(pool->pwd))
+            if (pool->token_auth ||
+                (!(pool->mode & OCI_SESSION_SYSDBA) &&
+                 IS_STRING_VALID(pool->user) &&
+                 IS_STRING_VALID(pool->pwd)))
             {
-                sess_mode |= OCI_SPC_HOMOGENEOUS;
+                sess_mode        |= OCI_SPC_HOMOGENEOUS;
+                pool->homogeneous = TRUE;
             }
 
             CHECK_OCI
@@ -353,9 +512,13 @@ OCI_Pool * OcilibPoolCreate
     CLEANUP_AND_EXIT_FUNC
     (
 
-        if (FAILURE)
+        if (FAILURE && NULL != pool)
         {
-            OcilibPoolFree(env, pool);
+            /* pool may be NULL when validation failed before allocation:
+               OcilibPoolFree would raise a null pointer error overwriting
+               the original validation error */
+
+            OcilibPoolFree(pool);
             pool = NULL;
         }
 
@@ -378,8 +541,7 @@ OCI_Pool * OcilibPoolCreate
 
 OCI_Boolean OcilibPoolFree
 (
-    OCI_Environment *env,
-    OCI_Pool        *pool
+    OCI_Pool *pool
 )
 {
     ENTER_FUNC
@@ -390,7 +552,10 @@ OCI_Boolean OcilibPoolFree
 
     CHECK_PTR(OCI_IPC_POOL, pool);
 
-    LIST_ATOMIC_REMOVE(env->pools, pool, OcilibPoolDispose);
+    /* the environment is owned by the pool: single source of truth,
+       no mismatch possible at destruction time */
+
+    LIST_ATOMIC_REMOVE(pool->env->pools, pool, OcilibPoolDispose);
 
     FREE(pool);
 
@@ -407,11 +572,9 @@ OCI_Boolean OcilibPoolFree
 
 OCI_Connection * OcilibPoolGetConnection
 (
-    OCI_Environment *env,
-    OCI_Pool        *pool,
-    const OCI_Char  *tag,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
+    OCI_Pool           *pool,
+    const OCI_Char     *tag,
+    const OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -422,10 +585,118 @@ OCI_Connection * OcilibPoolGetConnection
 
     CHECK_PTR(OCI_IPC_POOL, pool);
 
-    (void) env;
+    CHECK(OcilibAuthInfoValidate(pool->env, auth));
 
-    OCI_Connection *con = OcilibConnectionCreateInternal(pool->env, pool, pool->db, pool->user,
-                                                         pool->pwd, pool->mode, tag, skey, sskey);
+    if (NULL != auth)
+    {
+        /* the authentication handle must belong to the pool environment */
+
+        if (auth->env != pool->env)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("authentication information handle belongs to another environment"));
+        }
+
+#if OCI_VERSION_COMPILE >= OCI_9_2
+
+        /* connection pools are homogeneous: per connection credentials
+           overrides are only meaningful for session pools */
+
+        if (OCI_HTYPE_SPOOL != pool->kind &&
+            (NULL != auth->user || NULL != auth->password))
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("credential overrides cannot be used with connection pools: they are homogeneous, use a session pool for heterogeneous acquisition"));
+        }
+
+        /* pooled sessions share the pool session mode: a per acquisition mode
+           would be silently meaningless */
+
+        if (OCI_SESSION_DEFAULT != auth->mode)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("a session mode cannot be set per acquired connection: it is a pool wide property supplied at pool creation"));
+        }
+
+        /* homogeneous session pools ignore the authentication information of
+           acquired sessions: overriding credentials would silently connect as
+           the pool base user instead of the supplied one. Heterogeneous
+           acquisition requires a pool created without base credentials */
+
+        if (pool->homogeneous &&
+            (NULL != auth->user || NULL != auth->password))
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT(
+                      "credential overrides cannot be used with homogeneous session pools: they are silently ignored, create the pool without base credentials for heterogeneous acquisition"));
+        }
+
+        /* token material is pool wide: supplied at pool creation */
+
+        if (OcilibAuthInfoHasTokenMaterial(auth))
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("token authentication material cannot be supplied per acquired connection: it is set at pool creation"));
+        }
+
+        /* OCI does not support proxy sessions from homogeneous session pools
+           (ORA-24419): proxy acquisition requires a heterogeneous pool and
+           application server credentials per acquisition */
+
+        if (pool->homogeneous && OcilibAuthInfoHasProxyIdentity(auth))
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT(
+                      "proxy client identities cannot be used with homogeneous session pools: create the pool without base credentials and supply application server credentials per acquisition"));
+        }
+
+#endif
+
+        /* shared n-tier client sessions cannot be acquired from a pool:
+           they are multiplexed on their proxy connection physical connection */
+
+        if (NULL != auth->proxy_connection)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("shared sessions cannot be acquired from pools: they are bound to their proxy connection"));
+        }
+    }
+
+    /* merge per connection authentication material over pool credentials */
+
+    OCI_AuthInfo merged;
+    memset(&merged, 0, sizeof(merged));
+
+    if (NULL != auth)
+    {
+        /* shallow copy is safe: the material is only read during the
+           connection creation call below */
+
+        merged = *auth;
+    }
+
+    /* the environment is required even when no per acquisition authentication
+       material is supplied: the zeroed struct carries none otherwise. Set it
+       after the shallow copy as the copy could overwrite it */
+
+    merged.env = pool->env;
+
+    /* pooled sessions share the pool session mode (per acquisition modes
+       are rejected above) */
+
+    merged.mode = pool->mode;
+
+    if (NULL == merged.user && IS_STRING_VALID(pool->user))
+    {
+        merged.user = pool->user;
+    }
+
+    if (NULL == merged.password && IS_STRING_VALID(pool->pwd))
+    {
+        merged.password = pool->pwd;
+    }
+
+    OCI_Connection *con = OcilibConnectionCreate(&merged, pool, pool->db, tag);
     CHECK_NULL(con);
 
     /* for regular connection pool, set the statement cache size to

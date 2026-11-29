@@ -11,7 +11,14 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD_WRONG, OCI_SESSION_DEFAULT);
+        /* the error must be inspected before freeing the auth handle:
+           entering any other API resets the thread error */
+
+        auto* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD_WRONG));
+
+        const auto con = OCI_ConnectionCreate(auth, DBS);
         ASSERT_EQ(nullptr, con);
 
         auto err = OCI_GetLastError();
@@ -25,6 +32,8 @@ namespace TestCApi
         ASSERT_EQ(nullptr, OCI_ErrorGetStatement(err));
         ASSERT_EQ(-1, OCI_ErrorGetRow(err));
 
+        OCI_AuthInfoFree(auth);
+
     }
 
     TEST(TestError, ExecuteInvalidSql_ReportsOciError)
@@ -32,7 +41,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto stmt = OCI_StatementCreate(con);
@@ -61,7 +70,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto stmt = OCI_StatementCreate(con);
@@ -89,10 +98,16 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto pool = OCI_PoolCreate(env, DBS, USR, PWD_WRONG, OCI_POOL_SESSION, OCI_ENV_DEFAULT, 0, 1, 1);
+        auto* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD_WRONG));
+
+        const auto pool = OCI_PoolCreate(auth, DBS, OCI_POOL_SESSION, 0, 1, 1);
         ASSERT_NE(nullptr, pool);
 
-        const auto con = OCI_PoolGetConnection(env, pool, nullptr);
+        OCI_AuthInfoFree(auth);
+
+        const auto con = OCI_PoolGetConnection(pool, nullptr, nullptr);
         ASSERT_EQ(nullptr, con);
 
         auto err = OCI_GetLastError();
@@ -105,7 +120,7 @@ namespace TestCApi
         ASSERT_EQ(nullptr, OCI_ErrorGetStatement(err));
         (void) OCI_HandleGetEnvironment(err);
 
-        ASSERT_TRUE(OCI_PoolFree(env, pool));
+        ASSERT_TRUE(OCI_PoolFree(pool));
 
     }
 
@@ -114,7 +129,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto stmt = OCI_StatementCreate(con);
@@ -140,7 +155,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto date = OCI_DateCreate(env);
@@ -185,7 +200,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto stmt = OCI_StatementCreate(con);
@@ -211,7 +226,7 @@ namespace TestCApi
 
     TEST(TestError, BindError_CarriesConnectionAndStatement)
     {
-        const auto con = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
@@ -234,7 +249,7 @@ namespace TestCApi
 
     TEST(TestError, NumberConversionError_CarriesNoConnection)
     {
-        const auto con = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
         const auto num = OCI_NumberCreate(GetEnvironment(nullptr));
         ASSERT_NE(nullptr, num);
@@ -251,7 +266,7 @@ namespace TestCApi
 
     TEST(TestError, LobError_CarriesConnection)
     {
-        const auto con = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
         const auto lob = OCI_LobCreate(con, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
@@ -345,7 +360,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("create or replace type TestErrDateColl as table of date"));
 
         const auto env = GetEnvironment(nullptr);
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto typinf = OCI_TypeInfoGet(con, OCI_TEXT("TestErrDateColl"), OCI_TIF_TYPE);
@@ -385,7 +400,7 @@ namespace TestCApi
            error source */
 
         const auto env = GetEnvironment(nullptr);
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
         const auto stmt = OCI_StatementCreate(con);
         ASSERT_NE(nullptr, stmt);
@@ -414,8 +429,11 @@ namespace TestCApi
         const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
         ASSERT_TRUE(OCI_EnvironmentSetErrorHandler(env, error_handler));
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
         const auto stmt = OCI_StatementCreate(conn);
         handler_calls = 0;
 

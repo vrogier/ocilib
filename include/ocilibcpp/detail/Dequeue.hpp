@@ -56,9 +56,10 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_DequeueGetConsumer(*this)));
     }
 
-    inline void Dequeue::SetConsumer(const String& value)
+    inline Dequeue& Dequeue::SetConsumer(const String& value)
     {
         core::Check(OCI_DequeueSetConsumer(*this, value.c_str()));
+        return *this;
     }
 
     inline String Dequeue::GetCorrelation() const
@@ -66,9 +67,10 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_DequeueGetCorrelation(*this)));
     }
 
-    inline void Dequeue::SetCorrelation(const String& value)
+    inline Dequeue& Dequeue::SetCorrelation(const String& value)
     {
         core::Check(OCI_DequeueSetCorrelation(*this, value.c_str()));
+        return *this;
     }
 
     inline Raw Dequeue::GetRelativeMsgID() const
@@ -82,11 +84,12 @@ namespace ocilib
         return core::MakeRaw(buffer.data(), size);
     }
 
-    inline void Dequeue::SetRelativeMsgID(const Raw &value)
+    inline Dequeue& Dequeue::SetRelativeMsgID(const Raw &value)
     {
         const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
 
         core::Check(OCI_DequeueSetRelativeMsgID(*this, data, static_cast<UInt32>(value.size())));
+        return *this;
     }
 
     inline Dequeue::DequeueVisibility Dequeue::GetVisibility() const
@@ -94,9 +97,10 @@ namespace ocilib
         return DequeueVisibility(static_cast<DequeueVisibility::Type>(core::Check(OCI_DequeueGetVisibility(*this))));
     }
 
-    inline void Dequeue::SetVisibility(DequeueVisibility value)
+    inline Dequeue& Dequeue::SetVisibility(DequeueVisibility value)
     {
         core::Check(OCI_DequeueSetVisibility(*this, value));
+        return *this;
     }
 
     inline Dequeue::DequeueMode Dequeue::GetMode() const
@@ -104,9 +108,10 @@ namespace ocilib
         return DequeueMode(static_cast<DequeueMode::Type>(core::Check(OCI_DequeueGetMode(*this))));
     }
 
-    inline void Dequeue::SetMode(DequeueMode value)
+    inline Dequeue& Dequeue::SetMode(DequeueMode value)
     {
         core::Check(OCI_DequeueSetMode(*this, value));
+        return *this;
     }
 
     inline Dequeue::NavigationMode Dequeue::GetNavigation() const
@@ -114,9 +119,10 @@ namespace ocilib
         return NavigationMode(static_cast<NavigationMode::Type>(core::Check(OCI_DequeueGetNavigation(*this))));
     }
 
-    inline void Dequeue::SetNavigation(NavigationMode value)
+    inline Dequeue& Dequeue::SetNavigation(NavigationMode value)
     {
         core::Check(OCI_DequeueSetNavigation(*this, value));
+        return *this;
     }
 
     inline Int32 Dequeue::GetWaitTime() const
@@ -124,12 +130,13 @@ namespace ocilib
         return core::Check(OCI_DequeueGetWaitTime(*this));
     }
 
-    inline void Dequeue::SetWaitTime(Int32 value)
+    inline Dequeue& Dequeue::SetWaitTime(Int32 value)
     {
         core::Check(OCI_DequeueSetWaitTime(*this, value));
+        return *this;
     }
 
-    inline void Dequeue::SetAgents(std::vector<Agent> &agents)
+    inline Dequeue& Dequeue::SetAgents(std::vector<Agent> &agents)
     {
         const Size              size = agents.size();
         std::vector<OCI_Agent*> buffer(size);
@@ -140,6 +147,7 @@ namespace ocilib
         }
 
         core::Check(OCI_DequeueSetAgentList(*this, buffer.data(), static_cast<UInt32>(size)));
+        return *this;
     }
     inline void Dequeue::Subscribe(const Connection& connection, std::vector<Dequeue>& dequeues, UInt32 timeout, NotifyAQHandlerProc handler)
     {

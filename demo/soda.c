@@ -20,8 +20,11 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection *cn  = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    OCI_SodaDatabase     *sdb = OCI_SodaDatabaseCreate(cn);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection   *cn  = OCI_ConnectionCreate(auth, db);
+    OCI_SodaDatabase *sdb = OCI_SodaDatabaseCreate(cn);
 
     /* create a collection backed by a new table (default metadata) */
 
@@ -74,6 +77,7 @@ int main(void)
 
     OCI_SodaDatabaseFree(sdb);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

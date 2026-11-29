@@ -19,7 +19,10 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
 
     printf("Server major    version : %i\n", OCI_ConnectionGetServerMajorVersion(cn));
     printf("Server minor    version : %i\n", OCI_ConnectionGetServerMinorVersion(cn));
@@ -27,6 +30,7 @@ int main(void)
     printf("Connection      version : %i\n\n", OCI_ConnectionGetVersion(cn));
 
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

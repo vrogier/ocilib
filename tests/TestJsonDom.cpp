@@ -28,7 +28,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json = OCI_JsonCreate(conn);
@@ -76,7 +76,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json = JsonFromText(conn, OCI_TEXT("{\"name\":\"test\",\"items\":[1,2,3]}"));
@@ -300,7 +300,7 @@ namespace TestCApi
         if (!FeatureAvailableCaps(OCI_FEATURE_JSON)) return;
             env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
@@ -350,7 +350,7 @@ namespace TestCApi
         if (!FeatureAvailableCaps(OCI_FEATURE_JSON)) return;
             env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
@@ -444,7 +444,7 @@ namespace TestCApi
         if (!FeatureAvailableCaps(OCI_FEATURE_JSON)) return;
             env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
@@ -849,7 +849,7 @@ namespace TestCApi
         if (!FeatureAvailableCaps(OCI_FEATURE_JSON)) return;
             env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             json = OCI_JsonCreate(conn);
             ASSERT_NE(nullptr, json);
@@ -899,7 +899,7 @@ namespace TestCApi
                     "OCIJsonSchemaValidate requires client+server >= 23.4");
 
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
 
         auto schema = JsonFromText(conn, OCI_TEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
         ASSERT_TRUE(NULL != schema);
@@ -957,7 +957,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
 
         auto json = JsonFromText(conn, OCI_TEXT("{\"a\":1,\"b\":2,\"arr\":[10,20,30,40]}"));
         ASSERT_TRUE(NULL != json);
@@ -993,7 +993,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
 
         auto json = JsonFromText(conn, OCI_TEXT("[10,20,30]"));
         ASSERT_TRUE(NULL != json);
@@ -1026,7 +1026,7 @@ namespace TestCApi
         /* C1-class guard: repeated Json/node create->use->destroy must not grow env stats */
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         auto cycle = [&]
@@ -1062,7 +1062,7 @@ namespace TestCApi
         /* CHECK_JSON arm: DOM has no root -> OcilibExceptionJson */
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
         const auto json = OCI_JsonCreate(conn);
         ASSERT_NE(nullptr, json);
@@ -1081,7 +1081,7 @@ namespace TestCApi
            CHECK_JSON -> OcilibExceptionJson (OCI_ERR_CAT_JZN) */
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
         const auto json = OCI_JsonCreate(conn);
         ASSERT_NE(nullptr, json);

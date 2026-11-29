@@ -30,15 +30,9 @@ namespace ocilib
 
     }
 
-    inline Connection::Connection(const Environment& env, const String& db, const String& user, const String& pwd, Environment::SessionFlags sessionFlags,
-                                  const ShardingKey& skey, const ShardingKey& sskey)
+    inline Connection::Connection(const AuthInfo& auth, const String& db)
     {
-        Open(env, db, user, pwd, sessionFlags, skey, sskey);
-    }
-
-    inline Connection::Connection(const Environment& env, const String& db, const String& user, const String& pwd, Environment::SessionFlags sessionFlags)
-    {
-        Open(env, db, user, pwd, sessionFlags);
+        Open(auth, db);
     }
 
     inline Connection::Connection(OCI_Connection *con,  core::Handle *parent, bool allocated)
@@ -53,22 +47,12 @@ namespace ocilib
         }
     }
 
-    inline void Connection::Open(const Environment& env, const String& db, const String& user, const String& pwd, Environment::SessionFlags sessionFlags)
+    inline void Connection::Open(const AuthInfo& auth, const String& db)
     {
         AcquireAllocated
         (
-            core::Check(OCI_ConnectionCreate(env.GetHandle(), db.c_str(), user.c_str(), pwd.c_str(), sessionFlags.GetValues())),
-            env.GetEnvironmentHandle()
-        );
-    }
-
-    inline void Connection::Open(const Environment& env, const String& db, const String& user, const String& pwd, Environment::SessionFlags sessionFlags,
-                                 const ShardingKey& skey, const ShardingKey& sskey)
-    {
-        AcquireAllocated
-        (
-            core::Check(OCI_ConnectionCreateSharded(env.GetHandle(), db.c_str(), user.c_str(), pwd.c_str(), sessionFlags.GetValues(), skey, sskey)),
-            env.GetEnvironmentHandle()
+            core::Check(OCI_ConnectionCreate(auth, db.c_str())),
+            auth.GetParent()
         );
     }
 
@@ -92,9 +76,10 @@ namespace ocilib
         core::Check(OCI_ConnectionBreak(*this));
     }
 
-    inline void Connection::SetAutoCommit(bool enabled)
+    inline Connection& Connection::SetAutoCommit(bool enabled)
     {
         core::Check(OCI_ConnectionSetAutoCommit(*this, enabled));
+        return *this;
     }
 
     inline bool Connection::GetAutoCommit() const
@@ -162,9 +147,10 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_ConnectionGetSessionTag(*this)));
     }
 
-    inline void Connection::SetSessionTag(const String& tag)
+    inline Connection& Connection::SetSessionTag(const String& tag)
     {
         core::Check(OCI_ConnectionSetSessionTag(*this, tag.c_str()));
+        return *this;
     }
 
     inline Transaction Connection::GetTransaction() const
@@ -172,9 +158,10 @@ namespace ocilib
         return Transaction(core::Check(OCI_ConnectionGetTransaction(*this)));
     }
 
-    inline void Connection::SetTransaction(const Transaction &transaction)
+    inline Connection& Connection::SetTransaction(const Transaction &transaction)
     {
         core::Check(OCI_ConnectionSetTransaction(*this, transaction));
+        return *this;
     }
 
     inline void Connection::EnableServerOutput(UInt32 bufsize, UInt32 arrsize, UInt32 lnsize)
@@ -207,9 +194,10 @@ namespace ocilib
         }
     }
 
-    inline void Connection::SetTrace(SessionTrace trace, const String& value)
+    inline Connection& Connection::SetTrace(SessionTrace trace, const String& value)
     {
         core::Check(OCI_ConnectionSetTrace(*this, trace, value.c_str()));
+        return *this;
     }
 
     inline String Connection::GetTrace(SessionTrace trace) const
@@ -252,9 +240,10 @@ namespace ocilib
         return core::Check(OCI_ConnectionGetStatementCacheSize(*this));
     }
 
-    inline void Connection::SetStatementCacheSize(UInt32 value)
+    inline Connection& Connection::SetStatementCacheSize(UInt32 value)
     {
         core::Check(OCI_ConnectionSetStatementCacheSize(*this, value));
+        return *this;
     }
 
     inline UInt32 Connection::GetDefaultLobPrefetchSize() const
@@ -262,9 +251,10 @@ namespace ocilib
         return core::Check(OCI_ConnectionGetDefaultLobPrefetchSize(*this));
     }
 
-    inline void Connection::SetDefaultLobPrefetchSize(UInt32 value)
+    inline Connection& Connection::SetDefaultLobPrefetchSize(UInt32 value)
     {
         core::Check(OCI_ConnectionSetDefaultLobPrefetchSize(*this, value));
+        return *this;
     }
 
     inline UInt32 Connection::GetMaxCursors() const
@@ -277,7 +267,7 @@ namespace ocilib
         return (core::Check(OCI_ConnectionIsTAFCapable(*this)) == TRUE);
     }
 
-    inline void Connection::SetTAFHandler(TAFHandlerProc handler)
+    inline Connection& Connection::SetTAFHandler(TAFHandlerProc handler)
     {
         core::Check(OCI_ConnectionSetTAFHandler(*this, static_cast<OCI_TAFHandler>(handler != nullptr ? Environment::TAFHandler : nullptr)));
 
@@ -286,6 +276,7 @@ namespace ocilib
         {
             env->SetUserCallback<Connection::TAFHandlerProc>(static_cast<OCI_Connection*>(*this), handler);
         }
+        return *this;
     }
 
     inline AnyPointer Connection::GetUserData()
@@ -293,9 +284,10 @@ namespace ocilib
         return core::Check(OCI_HandleGetUserData(*this));
     }
 
-    inline void Connection::SetUserData(AnyPointer value)
+    inline Connection& Connection::SetUserData(AnyPointer value)
     {
         core::Check(OCI_HandleSetUserData(*this, value));
+        return *this;
     }
 
     inline UInt32 Connection::GetTimeout(TimeoutType timeout)
@@ -303,9 +295,10 @@ namespace ocilib
         return core::Check(OCI_ConnectionGetTimeout(*this, timeout));
     }
 
-    inline void Connection::SetTimeout(TimeoutType timeout, UInt32 value)
+    inline Connection& Connection::SetTimeout(TimeoutType timeout, UInt32 value)
     {
         core::Check(OCI_ConnectionSetTimeout(*this, timeout, value));
+        return *this;
     }
 
 }

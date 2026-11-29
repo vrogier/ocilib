@@ -11,7 +11,7 @@ namespace TestCppApi
     TEST(TestJsonNodeTypeCpp, TypeGettersAndNullCheck_ReportNodeType)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -62,7 +62,7 @@ namespace TestCppApi
     TEST(TestJsonNodeTypeCpp, SetScalarValuesThenGet_RoundTripsValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);

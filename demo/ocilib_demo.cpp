@@ -113,31 +113,30 @@ const OCI_Int32 DirPathColumnCount = 3;
 
 struct Test
 {
-    void(*proc)(void); /* test procedure */
+    void (*proc)(void); /* test procedure */
     bool execute;      /* do execute the procedure ? */
 };
 
-// User translation of the test_table SQL tables rows
+/* User translation of the test_table SQL tables rows */
 struct Product
 {
-    OCI_Int32 code;
-    String action;
+    OCI_Int32  code;
+    String     action;
     OCI_Double price;
-    Date date;
+    Date       date;
 };
 
-// User translation of the test_array SQL table rows
+/* User translation of the test_array SQL table rows */
 struct TestArray
 {
-    OCI_Int32 val_int;
-    OCI_Float val_flt;
+    OCI_Int32  val_int;
+    OCI_Float  val_flt;
     OCI_Double val_dbl;
-    String val_str;
-    Date val_date;
-    Clob val_lob;
-    File val_file;
+    String     val_str;
+    Date       val_date;
+    Clob       val_lob;
+    File       val_file;
 };
-
 
 /* --------------------------------------------------------------------------------------------- *
 * prototypes
@@ -178,9 +177,9 @@ void test_bigint(void);
 void test_number(void);
 
 Product CreateProductFromQuery(const Resultset &rs);
-bool FillProductFromQuery(const Resultset &rs, Product &p);
-bool PrintProductFromQuery(const Resultset &rs);
-bool PrintProductFromObject(const Product &p);
+bool    FillProductFromQuery(const Resultset &rs, Product &p);
+bool    PrintProductFromQuery(const Resultset &rs);
+bool    PrintProductFromObject(const Product &p);
 
 /* ocilib test functions array */
 
@@ -255,7 +254,7 @@ OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
 
         ocout << OCI_Char("Connecting to ") << usr << OCI_Char("/") << pwd << OCI_Char("@") << dbs << oendl << oendl;
 
-        con.Open(env, dbs, usr, pwd, Environment::SessionDefault);
+        con.Open(AuthInfo(env, usr, pwd), dbs);
 
         print_version();
         create_tables();
@@ -269,7 +268,7 @@ OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
                 test.proc();
             }
         }
-        
+
         drop_tables();
         con.Close();
     }
@@ -286,7 +285,6 @@ OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
     return EXIT_SUCCESS;
 }
 
-
 /* --------------------------------------------------------------------------------------------- *
 * Helpers methods
 * --------------------------------------------------------------------------------------------- */
@@ -297,7 +295,6 @@ bool FillProductFromQuery(const Resultset &rs, Product &p)
     p.action = rs.Get<String>(1);
     p.price = rs.Get<OCI_Double>(2);
     p.date = rs.Get<Date>(3);
-
 
     return true;
 }
@@ -333,7 +330,6 @@ bool PrintProductFromObject(const Product &p)
     ocout << oendl;
     return true;
 }
-
 
 /* --------------------------------------------------------------------------------------------- *
 * print_version
@@ -383,18 +379,18 @@ void execute_ddl(String sql)
     {
         switch (ex.GetCategory().GetValue())
         {
-        case Exception::OracleError:
-            ocout << OCI_Char("Oracle Error => ");
-            break;
-        case Exception::JsonError:
-            ocout << OCI_Char("JSON Error => ");
-            break;
-        case Exception::OcilibError:
-            ocout << OCI_Char("OCILIB Error => ");
-            break;
-        default:
-            ocout << OCI_Char("Unknown Error => ");
-            break;
+            case Exception::OracleError:
+                ocout << OCI_Char("Oracle Error => ");
+                break;
+            case Exception::JsonError:
+                ocout << OCI_Char("JSON Error => ");
+                break;
+            case Exception::OcilibError:
+                ocout << OCI_Char("OCILIB Error => ");
+                break;
+            default:
+                ocout << OCI_Char("Unknown Error => ");
+                break;
         }
 
         ocout << ex.what() << oendl;
@@ -413,17 +409,17 @@ void create_tables(void)
     execute_ddl(OCI_Char("create type type_t as OBJECT (id int, name varchar2(50))"));
 
     execute_ddl(OCI_Char("create type test_t as object ")
-        OCI_Char("( ")
-        OCI_Char("    val_int  number, ")
-        OCI_Char("    val_flt  float, ")
-        OCI_Char("    val_dbl  float, ")
-        OCI_Char("    val_str  varchar2(30), ")
-        OCI_Char("    val_date date, ")
-        OCI_Char("    val_lob  clob, ")
-        OCI_Char("    val_file bfile, ")
-        OCI_Char("    val_obj  type_t, ")
-        OCI_Char("    val_raw  raw(10) ")
-        OCI_Char(")"));
+                OCI_Char("( ")
+                OCI_Char("    val_int  number, ")
+                OCI_Char("    val_flt  float, ")
+                OCI_Char("    val_dbl  float, ")
+                OCI_Char("    val_str  varchar2(30), ")
+                OCI_Char("    val_date date, ")
+                OCI_Char("    val_lob  clob, ")
+                OCI_Char("    val_file bfile, ")
+                OCI_Char("    val_obj  type_t, ")
+                OCI_Char("    val_raw  raw(10) ")
+                OCI_Char(")"));
 
     execute_ddl(OCI_Char("create type t_tab1_emp as VARRAY(100) of varchar2(50)"));
 
@@ -431,7 +427,7 @@ void create_tables(void)
 
     /* create table for the demo */
     execute_ddl(OCI_Char("create table test_fetch(code int, article ")
-        OCI_Char("varchar2(30), price float, creation date)"));
+                OCI_Char("varchar2(30), price float, creation date)"));
 
     execute_ddl(OCI_Char("create table test_long_raw(code int, content long raw)"));
 
@@ -444,33 +440,33 @@ void create_tables(void)
     execute_ddl(OCI_Char("create table test_table_obj of type_t"));
 
     execute_ddl(OCI_Char("create table test_array ")
-        OCI_Char("( ")
-        OCI_Char("    val_int  number, ")
-        OCI_Char("    val_dbl  float, ")
-        OCI_Char("    val_flt  float, ")
-        OCI_Char("    val_str  varchar2(30), ")
-        OCI_Char("    val_date date, ")
-        OCI_Char("    val_lob  clob, ")
-        OCI_Char("    val_file bfile ")
-        OCI_Char(")")
-    );
+                OCI_Char("( ")
+                OCI_Char("    val_int  number, ")
+                OCI_Char("    val_dbl  float, ")
+                OCI_Char("    val_flt  float, ")
+                OCI_Char("    val_str  varchar2(30), ")
+                OCI_Char("    val_date date, ")
+                OCI_Char("    val_lob  clob, ")
+                OCI_Char("    val_file bfile ")
+                OCI_Char(")")
+                );
 
     execute_ddl(OCI_Char("create table test_coll_varray ")
-        OCI_Char("( ")
-        OCI_Char("    departement number, ")
-        OCI_Char("    employees   t_tab1_emp ")
-        OCI_Char(")")
-    );
+                OCI_Char("( ")
+                OCI_Char("    departement number, ")
+                OCI_Char("    employees   t_tab1_emp ")
+                OCI_Char(")")
+                );
 
     execute_ddl(OCI_Char("create table test_coll_nested ")
-        OCI_Char("( ")
-        OCI_Char("    departement number, ")
-        OCI_Char("    employees   t_tab2_emp ")
-        OCI_Char(") nested table employees store as test_table_emp")
-    );
+                OCI_Char("( ")
+                OCI_Char("    departement number, ")
+                OCI_Char("    employees   t_tab2_emp ")
+                OCI_Char(") nested table employees store as test_table_emp")
+                );
 
     execute_ddl(OCI_Char("create table test_directpath(val_int number(8,4), ")
-        OCI_Char(" val_str varchar2(30), val_date date)"));
+                OCI_Char(" val_str varchar2(30), val_date date)"));
 
     execute_ddl(OCI_Char("create type test_num_coll_t as varray(10) of number"));
 
@@ -478,33 +474,32 @@ void create_tables(void)
 
     execute_ddl(OCI_Char("create table test_number (value number)"));
 
-
     /* insert data into the demo tables */
     execute_ddl(OCI_Char("insert into test_fetch ")
-        OCI_Char("(code, article, price, creation) ")
-        OCI_Char("values (1, 'shoes', 3.14, to_date('1978-12-23', 'YYYY-MM-DD'))"));
+                OCI_Char("(code, article, price, creation) ")
+                OCI_Char("values (1, 'shoes', 3.14, to_date('1978-12-23', 'YYYY-MM-DD'))"));
 
     execute_ddl(OCI_Char("insert into test_fetch ")
-        OCI_Char("(code, article, price, creation) ")
-        OCI_Char("values (2, 'shirt', 5.99, to_date('1999-09-12', 'YYYY-MM-DD'))"));
+                OCI_Char("(code, article, price, creation) ")
+                OCI_Char("values (2, 'shirt', 5.99, to_date('1999-09-12', 'YYYY-MM-DD'))"));
 
     execute_ddl(OCI_Char("insert into test_lob(code,content)  ")
-        OCI_Char("values (1, EMPTY_CLOB())"));
+                OCI_Char("values (1, EMPTY_CLOB())"));
 
     execute_ddl(OCI_Char("insert into test_long_str(code,content) ")
-        OCI_Char("values (1, 'Rugby rocks !')"));
+                OCI_Char("values (1, 'Rugby rocks !')"));
 
     execute_ddl(OCI_Char("insert into test_coll_varray(departement,employees) ")
-        OCI_Char("values (1, t_tab1_emp('Peter', 'John', 'Paula', 'Gina'))"));
+                OCI_Char("values (1, t_tab1_emp('Peter', 'John', 'Paula', 'Gina'))"));
 
     execute_ddl(OCI_Char("insert into test_coll_varray(departement,employees) ")
-        OCI_Char("values (2, t_tab1_emp('Ben', 'Alice', 'Joel', 'Maria'))"));
+                OCI_Char("values (2, t_tab1_emp('Ben', 'Alice', 'Joel', 'Maria'))"));
 
     execute_ddl(OCI_Char("insert into test_coll_nested(departement,employees) ")
-        OCI_Char("values (1, t_tab2_emp('Vince', 'Richard', 'Rita', 'Sophia'))"));
+                OCI_Char("values (1, t_tab2_emp('Vince', 'Richard', 'Rita', 'Sophia'))"));
 
     execute_ddl(OCI_Char("insert into test_coll_nested(departement,employees) ")
-        OCI_Char("values (2, t_tab2_emp('Paul', 'Sarah', 'Robert', 'Zoe'))"));
+                OCI_Char("values (2, t_tab2_emp('Paul', 'Sarah', 'Robert', 'Zoe'))"));
 
     execute_ddl(OCI_Char("insert into test_table_obj values(type_t(1, 'shoes'))"));
     execute_ddl(OCI_Char("insert into test_table_obj values(type_t(2, 'pen'))"));
@@ -556,7 +551,7 @@ void test_fetch(void)
     st.Execute(OCI_Char("select * from test_fetch"));
 
     Resultset rs = st.GetResultset();
-    UInt32 colIndex = 0;
+    UInt32    colIndex = 0;
     for (auto&& col : rs.Columns())
     {
         ocout << OCI_Char("> Field : #") << ++colIndex << OCI_Char(" - Name : ") << col.GetName() << oendl;
@@ -654,15 +649,15 @@ void test_bind2(void)
 
     Statement st(con);
     st.Prepare(OCI_Char("insert into test_array ")
-        OCI_Char("( ")
-        OCI_Char("   val_int,  val_dbl, val_flt, val_str, val_date, ")
-        OCI_Char("   val_lob, val_file ")
-        OCI_Char(") ")
-        OCI_Char("values ")
-        OCI_Char("( ")
-        OCI_Char("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
-        OCI_Char("   :val_lob, :val_file ")
-        OCI_Char(") "));
+               OCI_Char("( ")
+               OCI_Char("   val_int,  val_dbl, val_flt, val_str, val_date, ")
+               OCI_Char("   val_lob, val_file ")
+               OCI_Char(") ")
+               OCI_Char("values ")
+               OCI_Char("( ")
+               OCI_Char("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
+               OCI_Char("   :val_lob, :val_file ")
+               OCI_Char(") "));
 
     /* create objects and set values */
 
@@ -716,7 +711,7 @@ void test_piecewise_insert(void)
         ocout << oendl << size << OCI_Char(" bytes to write") << oendl;
 
         Statement st(con);
-        Blong lg(st);
+        Blong     lg(st);
         st.Prepare(OCI_Char("insert into test_long_raw(code, content) values (1, :data)"));
         st.SetPieceSize(static_cast<OCI_UInt32>(size));
         st.Bind(OCI_Char(":data"), lg, static_cast<OCI_UInt32>(size), BindInfo::In);
@@ -878,11 +873,11 @@ void test_plsql(void)
     con.EnableServerOutput(32000, 5, 255);
 
     st.Execute(OCI_Char("begin ")
-        OCI_Char("   dbms_output.put_line('First  line'); ")
-        OCI_Char("   dbms_output.put_line('Second line'); ")
-        OCI_Char("   dbms_output.put_line('Third  line'); ")
-        OCI_Char("end;")
-    );
+               OCI_Char("   dbms_output.put_line('First  line'); ")
+               OCI_Char("   dbms_output.put_line('Second line'); ")
+               OCI_Char("   dbms_output.put_line('Third  line'); ")
+               OCI_Char("end;")
+               );
 
     String line;
     while (con.GetServerOutput(line))
@@ -923,6 +918,7 @@ void test_timestamp(void)
     OCI_UInt32 version = env.GetRuntimeVersion();
 
 #ifndef OCI_CHARSET_MBCS
+
     /* Oracle 9i has some troubles with formatting Intervals/timestamps in
     an UTF16 context... */
 
@@ -970,8 +966,8 @@ void test_describe(void)
     {
 
         ocout << std::setw(20) << col.GetName().c_str()
-            << std::setw(20) << col.GetFullSQLType().c_str()
-            << oendl;
+              << std::setw(20) << col.GetFullSQLType().c_str()
+              << oendl;
     }
 
     /* TEST DESCRIBING TYPE ------------------------------------------------- */
@@ -987,8 +983,8 @@ void test_describe(void)
     {
 
         ocout << std::setw(20) << col.GetName().c_str()
-            << std::setw(20) << col.GetFullSQLType().c_str()
-            << oendl;
+              << std::setw(20) << col.GetFullSQLType().c_str()
+              << oendl;
     }
 }
 
@@ -1029,14 +1025,13 @@ void test_returning_array(void)
 {
     ocout << OCI_Char("\n>>>>> TEST ARRAY BINDING WITH RETURNING CLAUSE \n\n");
 
-    std::vector<OCI_Int32>     tab_int;
-    std::vector<OCI_Double>  tab_dbl;
-    std::vector<OCI_Float>   tab_flt;
-    std::vector<String> tab_str;
-    std::vector<Date>    tab_date;
-    std::vector<Clob>    tab_lob;
-    std::vector<File>    tab_file;
-
+    std::vector<OCI_Int32>  tab_int;
+    std::vector<OCI_Double> tab_dbl;
+    std::vector<OCI_Float>  tab_flt;
+    std::vector<String>     tab_str;
+    std::vector<Date>       tab_date;
+    std::vector<Clob>       tab_lob;
+    std::vector<File>       tab_file;
 
     for (OCI_Int32 i = 0; i < ElemCount; ++i)
     {
@@ -1065,21 +1060,21 @@ void test_returning_array(void)
     Statement st(con);
 
     st.Prepare(OCI_Char("insert into test_array ")
-        OCI_Char("( ")
-        OCI_Char("   val_int,  val_dbl, val_flt, val_str, val_date, ")
-        OCI_Char("   val_lob, val_file ")
-        OCI_Char(") ")
-        OCI_Char("values ")
-        OCI_Char("( ")
-        OCI_Char("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
-        OCI_Char("   :val_lob, :val_file ")
-        OCI_Char(") ")
-        OCI_Char("returning")
-        OCI_Char("  val_int,  val_dbl, val_flt, val_str, val_date, ")
-        OCI_Char("   val_lob, val_file ")
-        OCI_Char("into  ")
-        OCI_Char("  :out_int, :out_dbl, :out_flt,  :out_str, :out_date, ")
-        OCI_Char("   :out_lob, :out_file "));
+               OCI_Char("( ")
+               OCI_Char("   val_int,  val_dbl, val_flt, val_str, val_date, ")
+               OCI_Char("   val_lob, val_file ")
+               OCI_Char(") ")
+               OCI_Char("values ")
+               OCI_Char("( ")
+               OCI_Char("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
+               OCI_Char("   :val_lob, :val_file ")
+               OCI_Char(") ")
+               OCI_Char("returning")
+               OCI_Char("  val_int,  val_dbl, val_flt, val_str, val_date, ")
+               OCI_Char("   val_lob, val_file ")
+               OCI_Char("into  ")
+               OCI_Char("  :out_int, :out_dbl, :out_flt,  :out_str, :out_date, ")
+               OCI_Char("   :out_lob, :out_file "));
 
     st.SetBindArraySize(ElemCount);
 
@@ -1137,7 +1132,7 @@ void test_returning_array(void)
 void test_object_insert(void)
 {
     unsigned char *constData = reinterpret_cast<unsigned char*>(const_cast< char *>("0123456789"));
-    Raw rawData(constData, constData + 10);
+    Raw            rawData(constData, constData + 10);
 
     ocout << OCI_Char("\n>>>>> TEST OBJECT BINDING \n\n");
 
@@ -1237,7 +1232,7 @@ void test_scrollable_cursor(void)
 
         st.SetFetchMode(Statement::FetchScrollable);
         st.Execute(OCI_Char("select table_name from user_tables where ")
-            OCI_Char("table_name like 'TEST_%' order by table_name"));
+                   OCI_Char("table_name like 'TEST_%' order by table_name"));
 
         Resultset rs = st.GetResultset();
 
@@ -1284,15 +1279,15 @@ void test_collection(void)
 
     OCI_Int32 i = 1;
 
-    Statement st(con);
-    TypeInfo type(con, OCI_Char("T_TAB1_EMP"), TypeInfo::Type);
+    Statement          st(con);
+    TypeInfo           type(con, OCI_Char("T_TAB1_EMP"), TypeInfo::Type);
     Collection<String> coll(type);
 
     st.Prepare(OCI_Char("begin")
-        OCI_Char("    select employees into :tab_emp ")
-        OCI_Char("    from test_coll_varray ")
-        OCI_Char("    where departement = :id; ")
-        OCI_Char("end;"));
+               OCI_Char("    select employees into :tab_emp ")
+               OCI_Char("    from test_coll_varray ")
+               OCI_Char("    where departement = :id; ")
+               OCI_Char("end;"));
 
     st.Bind(OCI_Char(":tab_emp"), coll, BindInfo::Out);
     st.Bind(OCI_Char(":id"), i, BindInfo::In);
@@ -1363,7 +1358,7 @@ void test_ref(void)
     for (auto&& row : rs.Rows())
     {
         Reference ref = row.Get<Reference>(0);
-        Object   obj = ref.GetObject();
+        Object    obj = ref.GetObject();
 
         ocout << obj.Get<OCI_Int32>(OCI_Char("ID")) << OCI_Char(" - ") << obj.Get<String>(OCI_Char("NAME")) << oendl;
     }
@@ -1373,8 +1368,8 @@ void test_ref(void)
     Reference ref(TypeInfo(con, OCI_Char("type_t"), TypeInfo::Type));
 
     st.Prepare(OCI_Char("begin ")
-        OCI_Char("  select ref(e) into :r from test_table_obj e where e.id = 1; ")
-        OCI_Char("end; "));
+               OCI_Char("  select ref(e) into :r from test_table_obj e where e.id = 1; ")
+               OCI_Char("end; "));
 
     st.Bind(OCI_Char(":r"), ref, BindInfo::Out);
     st.ExecutePrepared();
@@ -1382,7 +1377,6 @@ void test_ref(void)
     Object obj = ref.GetObject();
     ocout << obj.Get<OCI_Int32>(OCI_Char("ID")) << OCI_Char(" - ") << obj.Get<String>(OCI_Char("NAME")) << oendl;
 }
-
 
 /* --------------------------------------------------------------------------------------------- *
 * test_directpath
@@ -1397,7 +1391,7 @@ void test_directpath(void)
     Anyway, we run this test case only if the major versions of client and server
     match
     */
-    // if (env.GetRuntimeMajorVersion() == con.GetServerMajorVersion())
+    /* if (env.GetRuntimeMajorVersion() == con.GetServerMajorVersion()) */
     {
         /* commit any previous pending modifications */
 
@@ -1487,15 +1481,15 @@ void test_number()
 {
     ocout << OCI_Char("\n>>>>> TEST ORACLE NUMBER \n\n");
 
-    TypeInfo tc(con, OCI_Char("test_num_coll_t"), TypeInfo::Type);
-    TypeInfo to(con, OCI_Char("test_num_t"), TypeInfo::Type);
+    TypeInfo           tc(con, OCI_Char("test_num_coll_t"), TypeInfo::Type);
+    TypeInfo           to(con, OCI_Char("test_num_t"), TypeInfo::Type);
     Collection<Number> cl(tc);
-    Object ob(to);
-    Number nm;
+    Object             ob(to);
+    Number             nm;
 
     Statement st(con);
 
-    // Testing fetching numbers (as number and using implicit conversion number to string)
+    /* Testing fetching numbers (as number and using implicit conversion number to string) */
     st.Execute(OCI_Char("select value from test_number"));
     Resultset rs = st.GetResultset();
     for (auto&& row : rs.Rows())
@@ -1506,14 +1500,14 @@ void test_number()
         ocout << str << " - " << num << oendl;
     }
 
-    // Testing binding external single number
+    /* Testing binding external single number */
     nm = Number(env, OCI_Char("1234.4321"));
     st.Prepare(OCI_Char("begin :1 := :1 *2 ; end;"));
     st.Bind(OCI_Char(":1"), nm, BindInfo::InOut);
     st.ExecutePrepared();
     ocout << nm << oendl;
 
-    // Testing registering number for a returning into statement
+    /* Testing registering number for a returning into statement */
     st.Prepare(OCI_Char("update test_number set value  = value *2 returning value into :1"));
     st.Register<Number>(OCI_Char(":1"));
     st.ExecutePrepared();
@@ -1523,7 +1517,7 @@ void test_number()
         ocout << row.Get<String>(0) << oendl;
     }
 
-    // testing Collections
+    /* testing Collections */
     cl.Append(Number(env, OCI_Char("1111.2222")));
     cl.Append(Number(env, OCI_Char("3333.4444")));
 
@@ -1535,13 +1529,13 @@ void test_number()
         ocout << static_cast<Number>(*it1) << oendl;
     }
 
-    // Testing objects
+    /* Testing objects */
     nm = Number(env, OCI_Char("5555.6666"));
     ocout << nm << oendl;
     ob.Set(OCI_Char("value"), nm);
     ocout << ob.Get<Number>(OCI_Char("value")) << oendl;
 
-    // Testing fetching infinite values to string
+    /* Testing fetching infinite values to string */
     st.Execute(OCI_Char("SELECT utl_raw.cast_to_number('FF65'), utl_raw.cast_to_number('00') from dual"));
     rs = st.GetResultset();
     for (auto&& row : rs.Rows())

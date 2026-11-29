@@ -19,35 +19,43 @@ Creating an Oracle session is expensive — network handshake, authentication, s
 
 A **pool** keeps a set of sessions warm so your app *borrows* a connection instead of connecting: checkout is instant, release returns the session to the pool alive and ready for the next borrower.
 
-You create it once on the environment with a type, a session mode and sizing, then hand out connections on demand:
+You create it once with an authentication object (see
+[authentication methods](authentication.html)), a pool type and sizing, then hand
+out connections on demand:
 
 :::sample
 ```c
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
 OCI_Pool *pool = OCI_PoolCreate(
-    env, db, usr, pwd,
+    auth, db,
     OCI_POOL_CONNECTION,       /* pool type          */
-    OCI_SESSION_DEFAULT,       /* session mode       */
     2,                         /* min connections    */
     10,                        /* max connections    */
     1);                        /* grow by            */
+
+OCI_AuthInfoFree(auth);        /* copied at creation — safe to release */
 ```
 
 ```cpp
-ocilib::Pool pool(env, db, usr, pwd,
-                  Pool::ConnectionPool, /* pool type       */
-                  2, 10, 1);            /* min, max, +     */
-// optional trailing args: increment position then
-// Environment::SessionDefault session flags
+ocilib::Pool pool(
+    ocilib::AuthInfo(env, usr, pwd), db,
+    Pool::ConnectionPool,      // pool type
+    2, 10, 1);                 // min, max, increment
 ```
 :::
 
+The pool reads its session mode from the authentication object **at creation
+time** — it governs all pooled sessions uniformly; there is no per-checkout mode.
+
 :::sample
 ```c
-OCI_Connection *cn = OCI_PoolGetConnection(env, pool, NULL);  /* tag = NULL */
+OCI_Connection *cn = OCI_PoolGetConnection(pool, NULL, NULL);  /* tag = NULL */
 /* … work … */
 OCI_ConnectionFree(cn);        /* returns to the pool — does NOT disconnect! */
 
-OCI_PoolFree(env, pool);       /* closes all pooled sessions */
+OCI_PoolFree(pool);            /* closes all pooled sessions */
 ```
 
 ```cpp
@@ -72,6 +80,58 @@ Checkout accepts a **tag** — asking for a session *tagged* previously ([sessio
 
 An empty tag means "any free session".
 
+## Per-checkout authentication
+
+Checkout accepts an optional trailing authentication object — the session-specific
+part of the configuration, while the pool carries the shared part. Sharding keys
+are the simple case: routing directives differ per checkout, so they travel here
+(see [sharding](sharding.html)).
+
+The headline use is the n-tier middle-tier pattern: each checkout multiplexes a
+*different end-user identity* through the proxy setters — one pool, many users,
+full per-user auditing (see [authentication methods](authentication.html)).
+Oracle only supports proxy sessions on heterogeneous pools, which inverts where
+the credentials live:
+
+:::sample
+```c
+/* no credentials at creation — the pool is heterogeneous */
+OCI_AuthInfo *empty = OCI_AuthInfoCreate(env);
+OCI_Pool *pool = OCI_PoolCreate(empty, db, OCI_POOL_SESSION, 2, 10, 1);
+OCI_AuthInfoFree(empty);
+
+/* each checkout: application server credentials + end-user identity */
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, appserver_user, appserver_pwd);
+OCI_AuthInfoSetProxyClientName(auth, OCI_TEXT("alice"));
+
+OCI_Connection *cn = OCI_PoolGetConnection(pool, NULL, auth);
+OCI_AuthInfoFree(auth);
+```
+
+```cpp
+// no credentials at creation — the pool is heterogeneous
+Pool pool(AuthInfo(env), db, Pool::SessionPool, 2, 10, 1);
+
+// each checkout: application server credentials + end-user identity
+AuthInfo auth(env, appserver_user, appserver_pwd);
+auth.SetProxyClientName(OCI_TEXT("alice"));
+Connection cn = pool.GetConnection("", auth);
+```
+:::
+
+Validation rejects silently wrong usage up front:
+
+- **credential overrides are rejected on connection pools and homogeneous
+  session pools** — pools created with base credentials — because Oracle would
+  silently ignore them;
+- **proxy identities are rejected on homogeneous session pools** — Oracle does
+  not support proxy sessions from them;
+- **a non-default session mode is rejected** at checkout — the pool mode governs
+  all its sessions;
+- **sharding keys and proxy identities are rejected at pool creation** — they
+  are inherently per-checkout material.
+
 ## Rules
 
 - Freeing a pooled connection = **release**, not close. The same session can come
@@ -88,7 +148,9 @@ return":
 1. **Create the pool** — `OCI_PoolCreate` with connect string, min, max,
    increment — the pool owns the real connections.
 2. **Get a session** — `OCI_PoolGetConnection` borrows one (blocks or fails at
-   max); `PoolGetConnectionSharded` adds sharding keys.
+   max); pass an authentication object as the trailing argument for per-checkout
+   proxy identity or sharding keys (see
+   [authentication methods](authentication.html)).
 3. **Use it** — the borrowed `OCI_Connection` is a real session; run
    statements normally.
 4. **Return it** — `OCI_ConnectionFree` on a pooled handle *returns* it to
@@ -117,7 +179,7 @@ return":
 
 ## Recap
 
-- `OCI_PoolCreate(env, …)` → `OCI_PoolGetConnection(env, pool, tag)` → `OCI_PoolFree(env, pool)`
+- `OCI_PoolCreate(auth, …)` → `OCI_PoolGetConnection(pool, tag, NULL)` → `OCI_PoolFree(pool)`
   releases.
 - CONNECTION pools for speed, SESSION pools for stateful reuse via tags.
 

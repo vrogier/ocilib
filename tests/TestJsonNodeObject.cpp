@@ -14,7 +14,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json = OCI_JsonCreate(conn);
@@ -60,7 +60,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json = OCI_JsonCreate(conn);
@@ -94,7 +94,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto json = OCI_JsonCreate(conn);
         ASSERT_NE(nullptr, json);
         ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{\"a\":\"v\"}"), 9, OCI_JTV_ALLOW_NONE, OCI_JTE_DETECT));

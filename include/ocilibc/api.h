@@ -700,28 +700,355 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ErrorGetLocation
  */
 
 /**
+ * @brief
+ * Create an authentication information handle
+ *
+ * @param env - Environment handle
+ *
+ * @note
+ * The handle carries authentication and connection routing material for
+ * OCI_ConnectionCreate(), OCI_PoolCreate() and OCI_PoolGetConnection().
+ * It is populated through the OCI_AuthInfoSet*() functions.
+ * All values set on the handle are copied internally: memory passed to the
+ * setters only needs to outlive the setter call.
+ *
+ * @return
+ * Authentication information handle on success, or NULL on failure.
+ *
+ * The returned handle is caller-owned; release it with OCI_AuthInfoFree().
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_AuthInfo* OCI_API OCI_AuthInfoCreate
+(
+    OCI_Environment *env
+);
+
+/**
+ * @brief
+ * Free an authentication information handle
+ *
+ * @param auth - Authentication information handle
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoFree
+(
+    OCI_AuthInfo *auth
+);
+
+/**
+ * @brief
+ * Set the primary database credentials
+ *
+ * @param auth - Authentication information handle
+ * @param user - Oracle user name (NULL for external credentials)
+ * @param pwd  - Oracle user password (NULL for external credentials)
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetCredentials
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *user,
+    const OCI_Char *pwd
+);
+
+/**
+ * @brief
+ * Set the session mode
+ *
+ * @param auth - Authentication information handle
+ * @param mode - Session mode
+ *
+ * Possible values (a freshly created handle defaults to OCI_SESSION_DEFAULT):
+ * - OCI_SESSION_DEFAULT     : Standard user session.
+ * - OCI_SESSION_SYSDBA      : SYSDBA privileged session.
+ * - OCI_SESSION_SYSOPER     : SYSOPER privileged session.
+ * - OCI_SESSION_SYSASM      : SYSASM privileged session.
+ * - OCI_SESSION_SYSBKP      : SYSBKP privileged session.
+ * - OCI_SESSION_SYSDGD      : SYSDGD privileged session.
+ * - OCI_SESSION_SYSKMT      : SYSKMT privileged session.
+ * - OCI_SESSION_SYSRAC      : SYSRAC privileged session.
+ * - OCI_SESSION_PRELIM_AUTH : preliminary authentication for database
+ *   startup/shutdown (combinable with OCI_SESSION_SYSDBA or OCI_SESSION_SYSOPER only).
+ *
+ * @note
+ * Administrative privileges are mutually exclusive: at most one of them can
+ * be set. Sharding keys and token based authentication material cannot be
+ * combined with preliminary authentication or administrative modes other
+ * than plain SYSDBA (validated at connection creation).
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetSessionMode
+(
+    OCI_AuthInfo   *auth,
+    OCI_SessionMode mode
+);
+
+/**
+ * @brief
+ * Set the proxy client user name (middle tier applications)
+ *
+ * @param auth - Authentication information handle
+ * @param name - End client user name
+ *
+ * @note
+ * Setting a proxy client identity selects proxy authentication: the primary
+ * credentials then name the application server (proxy) account.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetProxyClientName
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *name
+);
+
+/**
+ * @brief
+ * Set the proxy client X.509 distinguished name (middle tier applications)
+ *
+ * @param auth - Authentication information handle
+ * @param name - End client distinguished name
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetProxyDistinguishedName
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *name
+);
+
+/**
+ * @brief
+ * Set the proxy client X.509 certificate (middle tier applications)
+ *
+ * @param auth - Authentication information handle
+ * @param data - Binary X.509 certificate
+ * @param size - Certificate size in bytes
+ *
+ * @warning
+ * Deprecated: Oracle documents certificate based proxy authentication as not
+ * supported in future releases. Use OCI_AuthInfoSetProxyDistinguishedName()
+ * or OCI_AuthInfoSetProxyClientName() instead.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetProxyCertificate
+(
+    OCI_AuthInfo        *auth,
+    const unsigned char *data,
+    OCI_UInt32           size
+);
+
+/**
+ * @brief
+ * Set the initial roles of the proxy client session (middle tier applications)
+ *
+ * @param auth  - Authentication information handle
+ * @param roles - Array of role names
+ * @param count - Number of entries in the array
+ *
+ * @note
+ * Only supported for n-tier shared sessions (OCI_AuthInfoSetProxyConnection()):
+ * Oracle does not honor initial client roles on standalone or pooled logons.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetProxyInitialRoles
+(
+    OCI_AuthInfo    *auth,
+    const OCI_Char **roles,
+    OCI_UInt32       count
+);
+
+/**
+ * @brief
+ * Set the application server connection for n-tier shared sessions
+ *
+ * @param auth - Authentication information handle
+ * @param con  - Application server (proxy) connection
+ *
+ * @note
+ * Client sessions created with such a handle are lightweight sessions
+ * multiplexed on the proxy connection physical connection.
+ * The proxy connection must be a regular standalone connection and must
+ * outlive all client sessions derived from it.
+ * It cannot be combined with credentials, tokens or sharding keys.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetProxyConnection
+(
+    OCI_AuthInfo   *auth,
+    OCI_Connection *con
+);
+
+/**
+ * @brief
+ * Set the sharding keys for shard routing
+ *
+ * @param auth  - Authentication information handle
+ * @param skey  - Sharding key (optional, NULL otherwise)
+ * @param sskey - Super sharding key (optional, NULL otherwise)
+ *
+ * @note
+ * Sharding keys are borrowed references: they must remain valid until the
+ * connection creation call using the handle returns.
+ * Requires Oracle 12cR2 or above.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetShardingKeys
+(
+    OCI_AuthInfo    *auth,
+    OCI_ShardingKey *skey,
+    OCI_ShardingKey *sskey
+);
+
+/**
+ * @brief
+ * Set an OAuth2 bearer token
+ *
+ * @param auth  - Authentication information handle
+ * @param token - OAuth2 bearer token
+ *
+ * @note
+ * Token based authentication is exclusive with password credentials.
+ * Bearer tokens are short lived: use OCI_AuthInfoSetTokenCallback() to supply
+ * fresh tokens when renewal is required.
+ * Requires Oracle client 19.16+ or 23ai+ (not supported by Oracle client 21c).
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetBearerToken
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *token
+);
+
+/**
+ * @brief
+ * Set an IAM proof-of-possession token and its associated private key
+ *
+ * @param auth            - Authentication information handle
+ * @param token           - IAM Proof-of-Possession token
+ * @param iam_private_key - IAM PKCS#8 private key: full PEM content or its base64 body
+ *
+ * @note
+ * The PEM armor lines and whitespaces are removed from the key.
+ * Token based authentication is exclusive with password credentials.
+ * IAM tokens are short lived: use OCI_AuthInfoSetTokenCallback() to supply
+ * fresh tokens when renewal is required.
+ * Requires Oracle client 19.13+, 21.5+ or 23ai+. Oracle documents full IAM
+ * token support from 19.16 and 23ai, with a limited feature set on 21c.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetIAMToken
+(
+    OCI_AuthInfo   *auth,
+    const OCI_Char *token,
+    const OCI_Char *iam_private_key
+);
+
+/**
+ * @brief
+ * Set the token renewal callback
+ *
+ * @param auth     - Authentication information handle
+ * @param callback - Renewal callback invoked when a fresh token is required
+ * @param ctx      - User context passed to the callback
+ *
+ * @note
+ * The callback receives an OCI_AuthTokenRenewal carrier in which it sets
+ * the renewed token (and IAM private key when applicable).
+ * Only supported for session pools (OCI_POOL_SESSION): it is invoked when
+ * the pool creates a new session and the current token has expired.
+ * It requires an initial token (OCI_AuthInfoSetBearerToken() or
+ * OCI_AuthInfoSetIAMToken()). The callback and its context must remain valid
+ * for the pool lifetime.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
+(
+    OCI_AuthInfo         *auth,
+    OCI_AuthTokenCallback callback,
+    void                 *ctx
+);
+
+/**
    * @brief
    * Create a physical connection to an Oracle database server
    *
-   * @param env - Environment handle
+   * @param auth - Authentication information handle. The connection is created in the
+   *                 environment the handle belongs to
    * @param db   - Oracle Service Name (or NULL for the default local database)
-   * @param user - Oracle user name (or NULL for external credentials)
-   * @param pwd  - Oracle user password (or NULL for external credentials)
-   * @param mode - Session mode
-   *
-   * Possible values for parameter mode (mutually exclusive, cannot be combined):
-   * - OCI_SESSION_DEFAULT : Standard user session.
-   * - OCI_SESSION_SYSDBA  : SYSDBA privileged session.
-   * - OCI_SESSION_SYSOPER : SYSOPER privileged session.
    *
    * @note
-   * External credentials are supported by supplying NULL for both the 'user' and 'pwd' parameters.
+   * The authentication information handle carries the complete session configuration:
+   * - credentials or token based authentication material
+   * - session mode (OCI_AuthInfoSetSessionMode()): standard, SYSDBA or SYSOPER
+   *   privileged sessions, preliminary authentication
+   * - proxy client identity (middle tier applications)
+   * - proxy connection (n-tier shared sessions)
+   * - sharding keys
+   *
+   * External credentials are supported by supplying an authentication information
+   * handle without credentials.
    * If the 'db' parameter is NULL, a connection to the default local database is established.
    *
    * @note
    * On success, a local transaction is automatically created and started ONLY for regular
    * standalone connections and connections retrieved from connection pools.
    * No transaction is created for connections retrieved from session pools.
+   *
+   * @note
+   * All authentication material is copied or consumed during the call:
+   * the authentication information handle can be freed with OCI_AuthInfoFree()
+   * as soon as this function returns.
+   * Objects referenced by the handle have their own lifetime requirements:
+   * sharding keys must remain valid until this function returns and a proxy
+   * connection must outlive all client sessions derived from it.
    *
    * @return
    * Connection handle on success, or NULL on failure.
@@ -732,11 +1059,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ErrorGetLocation
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_ConnectionCreate
 (
-    OCI_Environment *env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    OCI_SessionMode  mode
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db
 );
 
 /**
@@ -1727,12 +2051,10 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
    * @brief
    * Create an Oracle pool of connections or sessions
    *
-   * @param env - Environment handle
-   * @param db       - Oracle Service Name
-   * @param user     - Oracle User name
-   * @param pwd      - Oracle User password
+   * @param auth - Authentication information handle providing the pool base credentials.
+   *                 The pool is created in the environment the handle belongs to
+   * @param db   - Oracle Service Name (or NULL for the default local database)
    * @param type     - Type of pool
-   * @param mode     - Session mode
    * @param min_con  - Minimum number of connections/sessions that can be opened
    * @param max_con  - Maximum number of connections/sessions that can be opened
    * @param incr_con - Increment for connections/sessions to be opened when the pool needs to grow
@@ -1741,13 +2063,21 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
    * - OCI_POOL_CONNECTION : Connection pool.
    * - OCI_POOL_SESSION    : Session pool.
    *
-   * Possible values for parameter 'mode':
+   * The session mode is a pool wide property supplied on the authentication
+   * information handle (OCI_AuthInfoSetSessionMode()):
    * - OCI_SESSION_DEFAULT : Standard user session.
    * - OCI_SESSION_SYSDBA  : SYSDBA privileged session (session pools only).
    *
    * @note
-   * External credentials are supported by supplying NULL for both the 'user' and 'pwd' parameters.
-   * If the 'db' parameter is NULL, a connection to the default local database is established.
+   * External credentials are supported by supplying an authentication information
+   * handle without credentials.
+   *
+   * @note
+   * The pool copies the base credentials during the call:
+   * the authentication information handle can be freed with OCI_AuthInfoFree()
+   * as soon as this function returns.
+   * Sharding keys and proxy client identity are supplied per acquired connection
+   * through OCI_PoolGetConnection(), not at pool creation.
    *
    * @return
    * Pool handle on success, or NULL on failure.
@@ -1758,22 +2088,18 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
 
 OCI_SYM_PUBLIC OCI_Pool* OCI_API OCI_PoolCreate
 (
-    OCI_Environment *env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    OCI_PoolType     type,
-    OCI_SessionMode  mode,
-    OCI_UInt32       min_con,
-    OCI_UInt32       max_con,
-    OCI_UInt32       incr_con
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db,
+    OCI_PoolType        type,
+    OCI_UInt32          min_con,
+    OCI_UInt32          max_con,
+    OCI_UInt32          incr_con
 );
 
 /**
  * @brief
  * Destroy a pool object
  *
- * @param env - Environment handle
  * @param pool - Pool handle
  *
  * @return
@@ -1783,17 +2109,17 @@ OCI_SYM_PUBLIC OCI_Pool* OCI_API OCI_PoolCreate
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolFree
 (
-    OCI_Environment *env,
-    OCI_Pool       * pool
+    OCI_Pool *pool
 );
 
 /**
  * @brief
  * Get a connection from the pool
  *
- * @param env - Environment handle
  * @param pool - Pool handle
  * @param tag  - User tag string (optional, NULL for untagged session)
+ * @param auth - Per connection authentication material (optional, NULL to use
+ *               the pool base credentials)
  *
  * @par Session Tagging
  *
@@ -1813,6 +2139,40 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolFree
  *   The user may request a session with the same tags in order to have a
  *   session with the same attributes."
  *
+ * @par Per acquisition authentication material
+ *
+ * The authentication information handle is the complete session configuration
+ * object: the pool carries the shared part (base credentials, session mode)
+ * while the per acquisition handle carries the session specific part. When
+ * provided, its material is merged over the pool base configuration. Three
+ * kinds of material are meaningful at acquisition time:
+ *
+ * - proxy client identity (OCI_AuthInfoSetProxyClientName() and related):
+ *   the core n-tier pattern. The pool holds the application server physical
+ *   connections and each acquired session multiplexes a different end-user
+ *   identity. This is the primary purpose of heterogeneous session pools,
+ *   which is why proxy client identity cannot be set at pool creation
+ * - sharding keys (OCI_AuthInfoSetShardingKeys()): shard routing directives
+ *   are inherently per acquisition, each acquired session can target
+ *   different shards
+ * - user/password overrides (OCI_AuthInfoSetCredentials()): heterogeneous
+ *   identity acquisition. Only meaningful for session pools created without
+ *   base credentials: connection pools are homogeneous, and session pools
+ *   created with base credentials ignore acquisition credentials (Oracle
+ *   silently connects as the pool base user instead), both rejected with an
+ *   error
+ *
+ * Any other material (token authentication, session mode, proxy connection)
+ * is pool wide or unsupported for pooled sessions and must not be set on the
+ * per acquisition handle.
+ *
+ * @note
+ * All authentication material is copied or consumed during the call:
+ * the authentication information handle can be freed with OCI_AuthInfoFree()
+ * as soon as this function returns.
+ * Sharding keys referenced by the handle must remain valid until this
+ * function returns.
+ *
  * @return
  * Connection handle on success, or NULL on failure.
  *
@@ -1820,9 +2180,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolFree
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_PoolGetConnection
 (
-    OCI_Environment *env,
-    OCI_Pool       * pool,
-    const OCI_Char * tag
+    OCI_Pool           *pool,
+    const OCI_Char     *tag,
+    const OCI_AuthInfo *auth
 );
 
 /**
@@ -2057,8 +2417,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolSetStatementCacheSize
  * - Create it with OCI_ShardingKeyCreate()
  * - Append key column values, in key declaration order, using the
  *   OCI_ShardingKeyAdd*() functions
- * - Pass it to OCI_ConnectionCreateSharded() or
- *   OCI_PoolGetConnectionSharded()
+ * - Pass it through OCI_AuthInfo (sharding_key / sharding_super_key fields)
+ *   to OCI_ConnectionCreate() or OCI_PoolGetConnection()
  * - Release it with OCI_ShardingKeyFree()
  *
  * The routing itself is performed by Oracle during connection establishment;
@@ -2264,82 +2624,6 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ShardingKeyAddRaw
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ShardingKeyToText
 (
     OCI_ShardingKey *skey
-);
-
-/**
- * @brief
- * Create a physical connection to an Oracle database server, possibly routed
- * to a specific shard through sharding keys
- *
- * @param env   - Environment handle
- * @param db    - Oracle Service Name (or NULL for the default local database)
- * @param user  - Oracle user name (or NULL for external credentials)
- * @param pwd   - Oracle user password (or NULL for external credentials)
- * @param mode  - Session mode (see OCI_ConnectionCreate())
- * @param skey  - Sharding key handle (NULL allowed)
- * @param sskey - Super sharding key handle (NULL allowed)
- *
- * @note
- * When both skey and sskey are NULL, this function is equivalent to
- * OCI_ConnectionCreate().
- *
- * @note
- * On a non sharded database, the sharding keys are accepted and the
- * connection is established normally.
- *
- * @return
- * Connection handle on success, or NULL on failure.
- *
- * The returned handle is caller-owned; release it with the matching
- * OCI_*Free() function when no longer needed.
- *
- */
-
-OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_ConnectionCreateSharded
-(
-    OCI_Environment *env,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_SessionMode  mode,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
-);
-
-/**
- * @brief
- * Get a connection from the pool, possibly routed to a specific shard
- * through sharding keys
- *
- * @param env   - Environment handle
- * @param pool  - Pool handle
- * @param tag   - Session user tag (NULL allowed)
- * @param skey  - Sharding key handle (NULL allowed)
- * @param sskey - Super sharding key handle (NULL allowed)
- *
- * @note
- * When both skey and sskey are NULL, this function is equivalent to
- * OCI_PoolGetConnection().
- *
- * @note
- * Session tagging is only supported by session pools. See
- * OCI_PoolGetConnection() for more details.
- *
- * @return
- * Connection handle on success, or NULL on failure.
- *
- * The returned handle is caller-owned; release it with the matching
- * OCI_*Free() function when no longer needed.
- *
- */
-
-OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_PoolGetConnectionSharded
-(
-    OCI_Environment *env,
-    OCI_Pool        *pool,
-    const OCI_Char  *tag,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
 );
 
 /**
@@ -18936,20 +19220,26 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_EventGetSubscription
    * Start a database instance
    *
    * @param env - Environment handle
+   * @param auth       - Authentication information handle
    * @param db         - Oracle Service Name
-   * @param user       - Oracle User name
-   * @param pwd        - Oracle User password
-   * @param sess_mode  - Session mode
    * @param start_mode - Start mode
    * @param start_flag - Start flags
    * @param spfile     - Client-side spfile to start up the database (optional)
    *
-   * Possible values for parameter session mode:
-   * - OCI_SESSION_SYSDBA
-   * - OCI_SESSION_SYSOPER
+   * @warning
+   * The authentication information handle must belong to the given environment and
+   * carry one of the following session modes (see OCI_AuthInfoSetSessionMode()):
+   * - OCI_SESSION_SYSDBA  | OCI_SESSION_PRELIM_AUTH
+   * - OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH
+   *
+   * Preliminary authentication must be supplied explicitly. OCILIB internally
+   * normalizes it for the phases where Oracle does not use it.
+   * Proxy authentication, sharding keys and token authentication material are
+   * not supported for database administration.
    *
    * @note
-   * External credentials are supported by supplying a null value for the 'user' and 'pwd' parameters.
+   * External credentials are supported when the authentication information handle
+   * carries no user/password credentials.
    * If the param 'db' is NULL then a connection to the default local DB is done.
    *
    * Possible (combined) values for parameter start_mode:
@@ -18976,13 +19266,11 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_EventGetSubscription
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseStartup
 (
     OCI_Environment      *env,
-    const OCI_Char      * db,
-    const OCI_Char      * user,
-    const OCI_Char      * pwd,
-    OCI_SessionMode       sess_mode,
+    const OCI_AuthInfo   *auth,
+    const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
-    const OCI_Char      * spfile
+    const OCI_Char       *spfile
 );
 
 /**
@@ -18990,21 +19278,27 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseStartup
  * Shutdown a database instance
  *
  * @param env - Environment handle
+ * @param auth       - Authentication information handle
  * @param db         - Oracle Service Name
- * @param user       - Oracle User name
- * @param pwd        - Oracle User password
- * @param sess_mode  - Session mode
  * @param shut_mode  - Shutdown mode
  * @param shut_flag  - Shutdown flag
  *
- *
  * @warning
- * Possible values for parameter session mode:
- * - OCI_SESSION_SYSDBA
- * - OCI_SESSION_SYSOPER
+ * The authentication information handle must belong to the given environment and
+ * carry one of the following session modes (see OCI_AuthInfoSetSessionMode()):
+ * - OCI_SESSION_SYSDBA  | OCI_SESSION_PRELIM_AUTH
+ * - OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH
+ *
+ * Preliminary authentication must be supplied explicitly for uniformity with
+ * OCI_DatabaseStartup(), allowing the same authentication information handle to
+ * be used for both operations. OCILIB internally masks it out because Oracle
+ * requires a regular active privileged session for shutdown.
+ * Proxy authentication, sharding keys and token authentication material are
+ * not supported for database administration.
  *
  * @note
- * External credentials are supported by supplying a null value for the 'user' and 'pwd' parameters.
+ * External credentials are supported when the authentication information handle
+ * carries no user/password credentials.
  * If the param 'db' is NULL then a connection to the default local DB is done.
  *
  * Possible (combined) values for parameter shut_mode:
@@ -19043,10 +19337,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseStartup
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseShutdown
 (
     OCI_Environment         *env,
-    const OCI_Char         * db,
-    const OCI_Char         * user,
-    const OCI_Char         * pwd,
-    OCI_SessionMode          sess_mode,
+    const OCI_AuthInfo      *auth,
+    const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
 );

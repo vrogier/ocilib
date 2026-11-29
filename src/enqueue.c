@@ -62,7 +62,7 @@ OCI_Enqueue * OcilibEnqueueCreate
     ALLOC_HANDLE(OCI_IPC_ENQUEUE, enqueue);
 
     enqueue->typinf = typinf;
-    enqueue->name   = OcilibStringDuplicate(enqueue->typinf->con->env, name);
+    enqueue->name   = OcilibStringDuplicate(enqueue->typinf->con->env, name, 0);
 
     /* allocate enqueue options descriptor */
 

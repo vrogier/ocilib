@@ -68,7 +68,7 @@ namespace ocilib
         return (core::Check(OCI_FileSeek(*this, offset, seekMode)) == TRUE);
     }
 
-    inline void File::Assign(const File& src)
+    inline File& File::Assign(const File& src)
     {
         if (IsNull())
         {
@@ -82,6 +82,7 @@ namespace ocilib
         }
 
         core::Check(OCI_FileAssign(*this, src));
+        return *this;
     }
 
     inline bool File::Equals(const File& other) const
@@ -118,9 +119,10 @@ namespace ocilib
         return (core::Check(OCI_FileExists(*this)) == TRUE);
     }
 
-    inline void File::SetInfos(const String& directory, const String& name)
+    inline File& File::SetInfos(const String& directory, const String& name)
     {
         core::Check(OCI_FileSetName(*this, directory.c_str(), name.c_str()));
+        return *this;
     }
 
     inline String File::GetName() const

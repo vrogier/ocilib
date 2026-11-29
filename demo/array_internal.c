@@ -12,7 +12,7 @@ void err_handler(OCI_Error *err)
 int main(void)
 {
     OCI_Date ** tab;
-    OCI_Int32 i;
+    OCI_Int32   i;
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
 
@@ -25,8 +25,11 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    OCI_Statement * st = OCI_StatementCreate(cn);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
+    OCI_Statement  * st = OCI_StatementCreate(cn);
 
     OCI_StatementExecute(st, "create table dates (value date)");
 
@@ -50,8 +53,8 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;
 }
-

@@ -9,7 +9,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto stmt = OCI_StatementCreate(con);
@@ -30,7 +30,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         OCI_Int32 value = 0x12345678;

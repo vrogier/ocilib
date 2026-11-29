@@ -20,6 +20,7 @@
 
 #include "callback.h"
 
+#include "authinfo.h"
 #include "event.h"
 #include "helpers.h"
 #include "list.h"
@@ -794,3 +795,153 @@ OCI_SYM_LOCAL sb4 OcilibCallbackDynamicDefine
 
     EXIT_FUNC();
 }
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibCallbackTokenRenewal
+ * --------------------------------------------------------------------------------------------- */
+
+#if OCI_VERSION_COMPILE >= OCI_19_13
+
+/* OCILIB translation layer: Oracle hands the raw authentication handle to the
+   application for renewal; OCILIB instead exposes a plain carrier and performs
+   the attribute sets itself */
+
+sword OcilibCallbackTokenRenewal
+(
+    void *ictx,
+    void *authhp,
+    ub4 mode
+)
+{
+    /* raw OCI renewal callback: OCI invokes it on the pool authentication
+       handle when a fresh token is required. Renewal validation outcomes
+       cannot usefully be raised to the application — OCI only consumes the
+       returned status and the acquisition failure reported to the application
+       is the Oracle one — so they are logged instead. Any failure path returns
+       OCI_ERROR, which is the initial return value */
+
+    ENTER_FUNC
+    (
+        /* returns */ sword, OCI_ERROR,
+        /* context */ OCI_IPC_POOL, ictx
+    );
+
+    OCI_Pool *pool        = (OCI_Pool *) ictx;
+    OCI_Char *token_buf   = NULL;
+    OCI_Char *pkey_buf    = NULL;
+    void     *renewal_err = NULL;
+
+    OCI_NOT_USED(mode);
+
+    CHECK_PTR(OCI_IPC_POOL, pool);
+    CHECK_NULL(pool->token_cbk);
+
+    OCI_AuthTokenRenewal renewal;
+    memset(&renewal, 0, sizeof(renewal));
+
+    if (!pool->token_cbk(pool->token_cbk_ctx, &renewal) || NULL == renewal.token)
+    {
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                   OCI_TEXT("token renewal callback did not supply a token"));
+        CHECK(FALSE);
+    }
+
+    /* the callback owns the returned strings: copy them right away.
+       Sizes are optional character counts, computed when not set */
+
+    token_buf = OcilibStringDuplicate(pool->env, renewal.token, renewal.token_size);
+    pkey_buf  = OcilibStringDuplicate(pool->env, renewal.iam_private_key, renewal.iam_private_key_size);
+
+    OcilibAuthInfoNormalizePrivateKey(pkey_buf);
+
+    const OCI_Boolean has_token       = (NULL != token_buf && 0 != token_buf[0]);
+    const OCI_Boolean token_fits      = has_token && (OcilibStringDBSize(token_buf) <= OCI_TOKEN_BUFFER_SIZE);
+    const OCI_Boolean renewal_is_iam  = (NULL != renewal.iam_private_key);
+    const OCI_Boolean has_valid_pkey  = (NULL != pkey_buf && 0 != pkey_buf[0]);
+    const OCI_Boolean key_pairing_ok  = (!renewal_is_iam || has_valid_pkey);
+
+    /* the renewal token type must match the pool initial token type:
+       mixing bearer and IAM material on the same pool is rejected.
+       An IAM renewal carries a private key, a bearer renewal does not */
+
+    const OCI_Boolean type_matches    = (renewal_is_iam != pool->token_is_bearer);
+
+    if (!has_token)
+    {
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                   OCI_TEXT("token renewal: token string copy failed or is empty"));
+    }
+    else if (!token_fits)
+    {
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                   OCI_TEXT("token renewal: token exceeds the maximum size of 16K bytes"));
+    }
+    else if (!key_pairing_ok)
+    {
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                   OCI_TEXT("token renewal: IAM private key supplied but empty once normalized"));
+    }
+    else if (!type_matches)
+    {
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                   OCI_TEXT("token renewal: renewal token type (bearer/IAM) does not match the pool initial token type"));
+    }
+
+    CHECK(has_token && token_fits && key_pairing_ok && type_matches);
+
+    /* OCIAttrSet requires a valid error handle: passing NULL crashes OCI
+       when it reports an attribute error. Allocate a temporary one — the
+       renewal can fire on any acquisition thread, so neither the pool nor
+       the connection error handles are safe to borrow */
+
+    CHECK(OcilibMemoryAllocHandle(pool->env, pool->env->handle, (dvoid **) &renewal_err, OCI_HTYPE_ERROR));
+
+    CHECK_ATTRIB_SET
+    (
+        OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN,
+        authhp, token_buf, OcilibStringDBSize(token_buf),
+        renewal_err
+    );
+
+    /* a renewed private key means an IAM token,
+       otherwise the renewed token is an OAuth bearer token */
+
+    if (NULL == pkey_buf)
+    {
+        boolean is_bearer = TRUE;
+
+        CHECK_ATTRIB_SET
+        (
+            OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_ISBEARER,
+            authhp, &is_bearer, sizeof(is_bearer),
+            renewal_err
+        );
+    }
+    else
+    {
+        CHECK_ATTRIB_SET
+        (
+            OCI_HTYPE_AUTHINFO, OCI_ATTR_IAM_PRIVKEY,
+            authhp, pkey_buf, OcilibStringDBSize(pkey_buf),
+            renewal_err
+        );
+    }
+
+    SET_RETVAL(OCI_SUCCESS);
+
+    CLEANUP_AND_EXIT_FUNC
+    (
+        if (NULL != renewal_err)
+        {
+            OcilibMemoryFreeHandle(pool->env, renewal_err, OCI_HTYPE_ERROR);
+        }
+
+        if (NULL != pool)
+        {
+            OcilibStringSecureFree(pool->env, token_buf);
+            OcilibStringSecureFree(pool->env, pkey_buf);
+        }
+    );
+}
+
+#endif

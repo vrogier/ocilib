@@ -20,7 +20,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, SodaDatabaseConstruction_ReturnsValidDb)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -31,7 +31,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetConnectionOnSodaDb_ReturnsOwningConnection)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -42,7 +42,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, CollectionCreateGetPropsAndDrop_CompletesLifecycle)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -64,7 +64,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, OpenCollectionByName_ReturnsExistingCollection)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -85,7 +85,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCollectionsCursorWithGetNext_ListsMatchingColls)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -115,7 +115,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCollectionsCursorWithRangeFor_ListsMatchingColls)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -144,7 +144,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCollectionNames_IncludesCreatedColl)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -173,7 +173,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, InsertDocument_PopulatesGeneratedMetadata)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         /* the collection content column uses the JSON SQL type (21.1+)
@@ -215,7 +215,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindOneByKeyOnInsertedDoc_ReturnsDocWithJson)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         /* the collection content column uses the JSON SQL type (21.1+)
@@ -276,7 +276,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, GetCountWithFilter_ReturnsMatchingCount)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -298,7 +298,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindWithFilterCursor_ReturnsMatchingDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -331,7 +331,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindOneWithFilter_ReturnsDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -367,7 +367,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneByKeyThenFind_ReturnsUpdatedContent)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -392,7 +392,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneByKeyAndGet_RefreshesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -415,7 +415,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneWithKeyOption_ReplacesDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -440,7 +440,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, ReplaceOneWithKeyAndVersionOption_RefreshesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -467,7 +467,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, FindOneWithKeysOption_ReturnsMatchingDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -492,7 +492,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, RemoveOneByKey_DeletesDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -530,7 +530,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, RemoveWithFilter_DeletesMatchingDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -552,7 +552,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, Truncate_RemovesAllDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         /* OcilibSodaCollectionTruncate gates at min(client,server) >= 20.1
@@ -577,7 +577,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, CreateDocumentFromJsonThenInsert_StoresJsonContent)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -628,7 +628,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, InsertManyWithDocs_InsertsJsonDocs)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -651,7 +651,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, InsertManyAndGet_PopulatesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -672,7 +672,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, SaveOnExistingKey_UpsertsDoc)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -692,7 +692,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, SaveAndGet_RefreshesDocKey)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -712,7 +712,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, OptionSettersOnSodaOptions_Succeed)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
 
         auto sdb = SodaDatabase(con);
@@ -738,7 +738,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, CreateListAndDropIndex_ManagesIndexes)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);
         /* JSON search index needs the Oracle Text indextype (missing on
            -slim docker images → ORA-29833) */
@@ -770,7 +770,7 @@ namespace TestCppApi
     TEST(TestSodaCpp, DbCreate_NotAvailable)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_SODA);
 

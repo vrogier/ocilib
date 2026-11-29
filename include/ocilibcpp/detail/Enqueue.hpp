@@ -46,9 +46,10 @@ namespace ocilib
         return EnqueueVisibility(static_cast<EnqueueVisibility::Type>(core::Check(OCI_EnqueueGetVisibility(*this))));
     }
 
-    inline void Enqueue::SetVisibility(EnqueueVisibility value)
+    inline Enqueue& Enqueue::SetVisibility(EnqueueVisibility value)
     {
         core::Check(OCI_EnqueueSetVisibility(*this, value));
+        return *this;
     }
 
     inline Enqueue::EnqueueMode Enqueue::GetMode() const
@@ -56,9 +57,10 @@ namespace ocilib
         return EnqueueMode(static_cast<EnqueueMode::Type>(core::Check(OCI_EnqueueGetSequenceDeviation(*this))));
     }
 
-    inline void Enqueue::SetMode(EnqueueMode value)
+    inline Enqueue& Enqueue::SetMode(EnqueueMode value)
     {
         core::Check(OCI_EnqueueSetSequenceDeviation(*this, value));
+        return *this;
     }
 
     inline Raw Enqueue::GetRelativeMsgID() const
@@ -72,11 +74,12 @@ namespace ocilib
         return core::MakeRaw(buffer.data(), size);
     }
 
-    inline void Enqueue::SetRelativeMsgID(const Raw &value)
+    inline Enqueue& Enqueue::SetRelativeMsgID(const Raw &value)
     {
         const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
 
         core::Check(OCI_EnqueueSetRelativeMsgID(*this, data, static_cast<UInt32>(value.size())));
+        return *this;
     }
 
 }

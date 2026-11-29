@@ -21,7 +21,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(conn);
 
         stmt.Execute(OCI_TEXT("select ref(v) from vendors v"));
@@ -44,7 +44,7 @@ namespace TestCppApi
         IniTestRef();
 
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto tif = TypeInfo(conn, OCI_TEXT("vendor_t"), TypeInfo::Type);
 
         auto ref = Reference(tif);

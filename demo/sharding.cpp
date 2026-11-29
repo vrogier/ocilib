@@ -11,7 +11,7 @@ int main()
     {
         Environment env;
 
-        const char *db  = std::getenv("OCILIB_DEMO_DB");
+        const char *db = std::getenv("OCILIB_DEMO_DB");
         const char *usr = std::getenv("OCILIB_DEMO_USR");
         const char *pwd = std::getenv("OCILIB_DEMO_PWD");
 
@@ -34,7 +34,7 @@ int main()
         /* on a non-sharded database the keys are accepted and a regular
            connection is established */
 
-        Connection con(env, db ? db : OCI_TEXT(""), usr ? usr : OCI_TEXT(""), pwd ? pwd : OCI_TEXT(""),
+        Connection con(AuthInfo(env, usr ? usr : OCI_TEXT(""), pwd ? pwd : OCI_TEXT(""), db ? db : OCI_TEXT("")),
                        Environment::SessionDefault, skey, sskey);
 
         Statement st(con);

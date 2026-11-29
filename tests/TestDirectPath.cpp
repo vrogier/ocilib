@@ -1,4 +1,4 @@
-﻿#include "ocilib_tests.h"
+#include "ocilib_tests.h"
 #include "ocilib.hpp"
 
 using namespace ocilib;
@@ -43,7 +43,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         OCI_Char val1[ColSize1 + 1];
@@ -167,7 +167,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         OCI_Char val1[ColSize1 + 1];

@@ -7,7 +7,7 @@ namespace TestCppApi
     TEST(TestTransactionCpp, CreateTransactionThenGetters_ReturnAttributes)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto trans = Transaction(conn, 60, Transaction::TransactionFlags(Transaction::New | Transaction::ReadWrite));
         ASSERT_EQ(60u, trans.GetTimeout());
@@ -17,7 +17,7 @@ namespace TestCppApi
     TEST(TestTransactionCpp, StartThenStopGlobalTransaction_Works)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto trans = Transaction(conn, 60, Transaction::TransactionFlags(Transaction::New | Transaction::ReadWrite));
         conn.SetTransaction(trans);
@@ -28,7 +28,7 @@ namespace TestCppApi
     TEST(TestTransactionCpp, SetThenGetTransactionOnConnection_RoundTrips)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto trans = Transaction(conn, 60, Transaction::TransactionFlags(Transaction::New | Transaction::ReadWrite));
         conn.SetTransaction(trans);
@@ -40,7 +40,7 @@ namespace TestCppApi
     TEST(TestTransactionCpp, CreateGlobalTransactionThenGetters_ReturnAttributes)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         OCI_XID xid = {};
         xid.formatID = 1;

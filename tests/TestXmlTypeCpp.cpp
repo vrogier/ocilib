@@ -8,7 +8,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto typinf = TypeInfo(conn, OCI_TEXT("SYS.XMLTYPE"), TypeInfo::Type);
 
         ASSERT_EQ(String(OCI_TEXT("XMLTYPE")), typinf.GetName());
@@ -21,7 +21,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(conn);
 
         stmt.Describe(OCI_TEXT("SELECT XMLELEMENT(\"person\",xmlattributes(('john') as \"firstname\", ('doe') as \"lastname\")) as xml from dual"));
@@ -47,7 +47,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(conn);
 
         stmt.Execute(OCI_TEXT("SELECT XMLELEMENT(\"person\",xmlattributes(('john') as \"firstname\", ('doe') as \"lastname\")) as xml1, XMLELEMENT(\"person\",xmlattributes(('vince') as \"firstname\", ('rogier') as \"lastname\")) as xml2 from dual"));
@@ -88,7 +88,7 @@ namespace TestCppApi
 
         std::vector<XmlRow> xmlRowValues;
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
 
         st.SetFetchSize(fetchSize);
@@ -168,7 +168,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(conn);
 
         stmt.SetFetchMode(Statement::FetchScrollable);
@@ -198,7 +198,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE TABLE TestXmlTypeNull (x XMLTYPE)"));
 
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(conn);
 
         stmt.Execute(OCI_TEXT("INSERT INTO TestXmlTypeNull VALUES (NULL)"));

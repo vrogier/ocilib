@@ -1,4 +1,4 @@
-﻿#include "ocilib_tests.h"
+#include "ocilib_tests.h"
 #include <atomic>
 #include <thread>
 #include <vector>
@@ -17,7 +17,7 @@ namespace TestCApi
     {
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_PoolGetConnection(env, g_Pool, nullptr);
+        const auto conn = OCI_PoolGetConnection(g_Pool, nullptr, nullptr);
         ASSERT_NE(nullptr, conn);
 
         OCI_Int32 anwser = 0;
@@ -35,7 +35,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto pool = OCI_PoolCreate(env, DBS, USR, PWD, OCI_POOL_SESSION, OCI_SESSION_DEFAULT, 0, 10, 1);
+        const auto pool = OCI_PoolCreate(GetAuthInfo(), DBS, OCI_POOL_SESSION, 0, 10, 1);
         ASSERT_NE(nullptr, pool);
 
         g_Pool = pool;
@@ -53,7 +53,7 @@ namespace TestCApi
             thread.join();
         }
 
-        ASSERT_TRUE(OCI_PoolFree(env, pool));
+        ASSERT_TRUE(OCI_PoolFree(pool));
 
         ASSERT_EQ(MaxThread, ConnCreatedCount);
     }
@@ -67,13 +67,13 @@ namespace TestCApi
             env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            pool = OCI_PoolCreate(env, DBS, USR, PWD, OCI_POOL_SESSION, OCI_SESSION_DEFAULT, 1, 5, 1);
+            pool = OCI_PoolCreate(GetAuthInfo(), DBS, OCI_POOL_SESSION, 1, 5, 1);
             ASSERT_NE(nullptr, pool);
         }
 
         void TearDown() override
         {
-            OCI_PoolFree(env, pool);
+            OCI_PoolFree(pool);
         }
 
         OCI_Environment* env{ nullptr };
@@ -132,7 +132,7 @@ namespace TestCApi
 
     TEST_F(TestSessionPool, GetBusyCountWithOpenConnection_ReturnsOne)
     {
-        const auto conn = OCI_PoolGetConnection(env, pool, nullptr);
+        const auto conn = OCI_PoolGetConnection(pool, nullptr, nullptr);
         ASSERT_NE(nullptr, conn);
         ASSERT_EQ(1u, OCI_PoolGetBusyCount(pool));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -144,22 +144,22 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto pool = OCI_PoolCreate(env, DBS, USR, PWD, OCI_POOL_SESSION, OCI_SESSION_DEFAULT, 1, 3, 1);
+        const auto pool = OCI_PoolCreate(GetAuthInfo(), DBS, OCI_POOL_SESSION, 1, 3, 1);
         ASSERT_NE(nullptr, pool);
 
-        const auto conn = OCI_PoolGetConnection(env, pool, OCI_TEXT("mytag"));
+        const auto conn = OCI_PoolGetConnection(pool, OCI_TEXT("mytag"), nullptr);
         ASSERT_NE(nullptr, conn);
         ASSERT_TRUE(OCI_ConnectionSetSessionTag(conn, OCI_TEXT("mytag")));
         ASSERT_EQ(String(OCI_TEXT("mytag")), String(OCI_ConnectionGetSessionTag(conn)));
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
-        const auto conn2 = OCI_PoolGetConnection(env, pool, OCI_TEXT("mytag"));
+        const auto conn2 = OCI_PoolGetConnection(pool, OCI_TEXT("mytag"), nullptr);
         ASSERT_NE(nullptr, conn2);
         ASSERT_EQ(String(OCI_TEXT("mytag")), String(OCI_ConnectionGetSessionTag(conn2)));
         ASSERT_TRUE(OCI_ConnectionFree(conn2));
 
-        ASSERT_TRUE(OCI_PoolFree(env, pool));
+        ASSERT_TRUE(OCI_PoolFree(pool));
 
     }
 
@@ -175,13 +175,13 @@ namespace TestCApi
             env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            pool = OCI_PoolCreate(env, DBS, USR, PWD, OCI_POOL_CONNECTION, OCI_SESSION_DEFAULT, 0, 3, 1);
+            pool = OCI_PoolCreate(GetAuthInfo(), DBS, OCI_POOL_CONNECTION, 0, 3, 1);
             ASSERT_NE(nullptr, pool);
         }
 
         void TearDown() override
         {
-            OCI_PoolFree(env, pool);
+            OCI_PoolFree(pool);
         }
 
         OCI_Environment* env{ nullptr };
@@ -238,7 +238,7 @@ namespace TestCApi
 
     TEST_F(TestConnPool, GetConnectionFromPool_ReturnsConnection)
     {
-        const auto conn = OCI_PoolGetConnection(env, pool, nullptr);
+        const auto conn = OCI_PoolGetConnection(pool, nullptr, nullptr);
         ASSERT_NE(nullptr, conn);
         ASSERT_GE(OCI_PoolGetBusyCount(pool), 0u);
 
@@ -269,8 +269,8 @@ namespace TestCApi
         ASSERT_FALSE(OCI_PoolSetTimeout(nullptr, 60));
         ASSERT_FALSE(OCI_PoolSetNoWait(nullptr, TRUE));
         ASSERT_FALSE(OCI_PoolSetStatementCacheSize(nullptr, 10));
-        ASSERT_EQ(nullptr, OCI_PoolGetConnection(env, nullptr, nullptr));
-        ASSERT_FALSE(OCI_PoolFree(env, nullptr));
+        ASSERT_EQ(nullptr, OCI_PoolGetConnection(nullptr, nullptr, nullptr));
+        ASSERT_FALSE(OCI_PoolFree(nullptr));
     }
 
     class TestPoolNullArgs : public ::testing::TestWithParam<NullArgCase> {};
@@ -283,11 +283,10 @@ namespace TestCApi
     INSTANTIATE_TEST_CASE_P(NullArgs, TestPoolNullArgs,
         ::testing::ValuesIn(NullArgCases
         {
-            { "PoolCreate", [] { return nullptr == OCI_PoolCreate(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), 1, 1, 1, 1, 1); } },
-            { "PoolFree", [] { return !OCI_PoolFree(nullptr, nullptr); } },
+            { "PoolCreate", [] { return nullptr == OCI_PoolCreate(nullptr, OCI_TEXT("x"), 1, 1, 1, 1); } },
+            { "PoolFree", [] { return !OCI_PoolFree(nullptr); } },
             { "PoolGetBusyCount", [] { return 0 == OCI_PoolGetBusyCount(nullptr); } },
-            { "PoolGetConnection", [] { return nullptr == OCI_PoolGetConnection(nullptr, nullptr, OCI_TEXT("x")); } },
-            { "PoolGetConnectionSharded", [] { return nullptr == OCI_PoolGetConnectionSharded(nullptr, nullptr, OCI_TEXT("x"), nullptr, nullptr); } },
+            { "PoolGetConnection", [] { return nullptr == OCI_PoolGetConnection(nullptr, OCI_TEXT("x"), nullptr); } },
             { "PoolGetIncrement", [] { return 0 == OCI_PoolGetIncrement(nullptr); } },
             { "PoolGetMax", [] { return 0 == OCI_PoolGetMax(nullptr); } },
             { "PoolGetMin", [] { return 0 == OCI_PoolGetMin(nullptr); } },

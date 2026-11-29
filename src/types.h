@@ -290,6 +290,7 @@ struct OCI_Environment
     OCI_UInt64  mem_bytes_lib;                    /* allocated bytes by OCILIB */
     OCI_UInt32  version_compile;                  /* OCI version used at compile time */
     OCI_UInt32  version_runtime;                  /* OCI version used at runtime */
+    OCI_Char    driver_version[OCI_SIZE_FORMAT];  /* cached OCILIB driver layer name string */
     OCI_Charset charset;                          /* charset type */
     OCI_UInt32  nb_hndlp;                         /* number of OCI handles allocated */
     OCI_UInt32  nb_descp;                         /* number of OCI descriptors allocated */
@@ -310,18 +311,23 @@ struct OCI_Environment
 struct OCI_Pool
 {
     OCI_HANDLE(void);
-    void           *authp;      /* OCI authentication handle */
-    OCIError       *err;        /* OCI context handle */
-    OCI_Char       *name;          /* pool name */
-    OCI_Char       *db;            /* database */
-    OCI_Char       *user;          /* user */
-    OCI_Char       *pwd;           /* password */
-    OCI_SessionMode mode;       /* session mode */
-    ub4             min;        /* minimum of objects */
-    ub4             max;        /* maximum of objects */
-    ub4             incr;       /* increment step of objects */
-    ub4             kind;       /* handle type of pool : connection / session */
-    ub4             cache_size; /* statement cache size */
+    void                 *authp;    /* OCI authentication handle */
+    OCIError             *err;      /* OCI context handle */
+    OCI_Char             *name;     /* pool name */
+    OCI_Char             *db;       /* database */
+    OCI_Char             *user;     /* user */
+    OCI_Char             *pwd;      /* password */
+    OCI_SessionMode       mode;     /* session mode */
+    ub4                   min;      /* minimum of objects */
+    ub4                   max;      /* maximum of objects */
+    ub4                   incr;     /* increment step of objects */
+    ub4                   kind;     /* handle type of pool : connection / session */
+    ub4                   cache_size; /* statement cache size */
+    OCI_Boolean           homogeneous; /* session pool created in OCI_SPC_HOMOGENEOUS mode */
+    OCI_Boolean           token_auth; /* token based authentication session pool */
+    OCI_Boolean           token_is_bearer; /* initial token type: bearer (OAuth2) or IAM */
+    OCI_AuthTokenCallback token_cbk;/* token renewal callback (pool is its OCI context) */
+    void                 *token_cbk_ctx; /* token renewal callback user context */
 };
 
 /*
@@ -357,6 +363,8 @@ struct OCI_Connection
     OCI_Boolean       autocom;                  /* auto commit mode */
     OCI_Boolean       alloc_handles;            /* do new need to allocate OCI handles ? */
     OCI_UInt32        nb_files;                 /* number of OCI_File opened by the connection */
+    OCI_AuthInfo     *auth;                     /* copy of the creation authentication material (owned) */
+    OCI_Boolean       shared_server;            /* server handle is borrowed from a proxy connection */
     OCI_SessionMode   mode;                     /* session mode */
     OCI_Int32         cstate;                   /* connection state */
     OCI_UInt32        ver_num;                  /* numeric server version */
@@ -887,12 +895,12 @@ struct OCI_Event
 struct OCI_Subscription
 {
     OCI_HANDLE(OCISubscription);
-    OCI_Connection      *con;        /* OCILIB connection handle */
-    OCIError            *err;        /* OCI error handle  */
-    OCI_Char            *name;          /* notification name */
-    OCI_Char            *saved_db;      /* database for reconnection if needed */
-    OCI_Char            *saved_user;    /* user for reconnection if needed */
-    OCI_Char            *saved_pwd;     /* password for reconnection if needed */
+    OCI_Connection *con;             /* OCILIB connection handle */
+    OCIError       *err;             /* OCI error handle  */
+    OCI_Char       *name;               /* notification name */
+    OCI_Char       *saved_db;           /* database for reconnection if needed */
+    OCI_AuthInfo   *saved_auth;         /* authentication material copy for reconnection if needed
+                                        */
     OCI_NotifyHandler    handler;          /* user callback */
     OCI_Event            event;      /* event object for user callback */
     OCI_SubscriptionType type;       /* notification type */
@@ -1060,6 +1068,31 @@ struct OCI_SodaDocumentCursor
  * Oracle sharding key descriptor
  *
  */
+
+struct OCI_AuthInfo
+{
+    OCI_HANDLE(void);
+
+    /* owned copies of authentication material */
+
+    OCI_Char             *user;
+    OCI_Char             *password;
+    OCI_SessionMode       mode;
+    OCI_Char             *proxy_client_name;
+    OCI_Char             *proxy_distinguished_name;
+    unsigned char        *proxy_certificate;
+    OCI_UInt32            proxy_certificate_size;
+    OCI_Char            **proxy_initial_roles;
+    OCI_UInt32            proxy_initial_role_count;
+    OCI_Connection       *proxy_connection;        /* borrowed - not owned */
+    OCI_ShardingKey      *sharding_key;            /* borrowed - not owned */
+    OCI_ShardingKey      *sharding_super_key;      /* borrowed - not owned */
+    OCI_Char             *token;
+    OCI_Boolean           token_is_bearer;
+    OCI_Char             *token_iam_private_key;
+    OCI_AuthTokenCallback token_callback;
+    void                 *token_callback_ctx;
+};
 
 struct OCI_ShardingKey
 {

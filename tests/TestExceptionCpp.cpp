@@ -7,7 +7,7 @@ namespace TestCppApi
     TEST(TestExceptionCpp, InspectOnThrownException_ExposesDetails)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("select * from non_existent_table_for_cpp_exception"));

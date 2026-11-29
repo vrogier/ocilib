@@ -12,8 +12,8 @@ void err_handler(OCI_Error *err)
 
 int pool_worker(void *data)
 {
-    OCI_Connection *cn = OCI_PoolGetConnection(OCI_HandleGetEnvironment(data), data, NULL);
-    char str[SIZE_STR + 1] = "";
+    OCI_Connection *cn                = OCI_PoolGetConnection(OCI_HandleGetEnvironment(data), data, NULL);
+    char            str[SIZE_STR + 1] = "";
 
     OCI_ConnectionImmediate(cn, "select to_char(sysdate, 'YYYYMMDD HH24:MI:SS') from dual", OCI_ARG_TEXT, str);
 
@@ -26,7 +26,7 @@ int pool_worker(void *data)
 
 int main(void)
 {
-    thrd_t th[MAX_THREADS];
+    thrd_t    th[MAX_THREADS];
     OCI_Pool *pool;
 
     OCI_Int32 i;
@@ -44,7 +44,10 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    pool = OCI_PoolCreate(env, db, usr, pwd, OCI_POOL_SESSION, OCI_SESSION_DEFAULT, 0, MAX_CONN, 1);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    pool = OCI_PoolCreate(auth, db, OCI_POOL_SESSION, 0, MAX_CONN, 1);
 
     /* create threads */
 
@@ -60,8 +63,9 @@ int main(void)
         thrd_join(th[i], NULL);
     }
 
-    OCI_PoolFree(env, pool);
+    OCI_PoolFree(pool);
 
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

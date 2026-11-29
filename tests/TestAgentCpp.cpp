@@ -7,7 +7,7 @@ namespace TestCppApi
     TEST(TestAgentCpp, AgentGettersAndSetters_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto agent = Agent(conn, OCI_TEXT("TestAgent_Name"), OCI_TEXT("TestAgent_Address"));
         ASSERT_EQ(String(OCI_TEXT("TestAgent_Name")), agent.GetName());

@@ -41,9 +41,10 @@ namespace ocilib
         AcquireTransient(pMessage, parent);
     }
 
-    inline void Message::Reset()
+    inline Message& Message::Reset()
     {
         core::Check(OCI_MessageReset(*this));
+        return *this;
     }
 
     template<class T>
@@ -72,7 +73,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline void Message::SetPayload(const T &value)
+    inline Message& Message::SetPayload(const T &value)
     {
         if constexpr (std::is_same_v<T, Object>)
         {
@@ -88,6 +89,7 @@ namespace ocilib
         {
             static_assert(!sizeof(T), "unsupported payload type");
         }
+        return *this;
     }
 
     inline Date Message::GetEnqueueTime() const
@@ -121,9 +123,10 @@ namespace ocilib
         return core::Check(OCI_MessageGetExpiration(*this));
     }
 
-    inline void Message::SetExpiration(Int32 value)
+    inline Message& Message::SetExpiration(Int32 value)
     {
         core::Check(OCI_MessageSetExpiration(*this, value));
+        return *this;
     }
 
     inline Int32 Message::GetEnqueueDelay() const
@@ -131,9 +134,10 @@ namespace ocilib
         return core::Check(OCI_MessageGetEnqueueDelay(*this));
     }
 
-    inline void Message::SetEnqueueDelay(Int32 value)
+    inline Message& Message::SetEnqueueDelay(Int32 value)
     {
         core::Check(OCI_MessageSetEnqueueDelay(*this, value));
+        return *this;
     }
 
     inline Int32 Message::GetPriority() const
@@ -141,9 +145,10 @@ namespace ocilib
         return core::Check(OCI_MessageGetPriority(*this));
     }
 
-    inline void Message::SetPriority(Int32 value)
+    inline Message& Message::SetPriority(Int32 value)
     {
         core::Check(OCI_MessageSetPriority(*this, value));
+        return *this;
     }
 
     inline Raw Message::GetOriginalID() const
@@ -157,11 +162,12 @@ namespace ocilib
         return core::MakeRaw(buffer.data(), size);
     }
 
-    inline void Message::SetOriginalID(const Raw &value)
+    inline Message& Message::SetOriginalID(const Raw &value)
     {
         const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
 
         core::Check(OCI_MessageSetOriginalID(*this, data, static_cast<UInt32>(value.size())));
+        return *this;
     }
 
     inline String Message::GetCorrelation() const
@@ -169,9 +175,10 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_MessageGetCorrelation(*this)));
     }
 
-    inline void Message::SetCorrelation(const String& value)
+    inline Message& Message::SetCorrelation(const String& value)
     {
         core::Check(OCI_MessageSetCorrelation(*this, value.c_str()));
+        return *this;
     }
 
     inline String Message::GetExceptionQueue() const
@@ -179,9 +186,10 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_MessageGetExceptionQueue(*this)));
     }
 
-    inline void Message::SetExceptionQueue(const String& value)
+    inline Message& Message::SetExceptionQueue(const String& value)
     {
         core::Check(OCI_MessageSetExceptionQueue(*this, value.c_str()));
+        return *this;
     }
 
     inline Agent Message::GetSender() const
@@ -189,12 +197,13 @@ namespace ocilib
         return Agent(core::Check(OCI_MessageGetSender(*this)), nullptr);
     }
 
-    inline void Message::SetSender(const Agent &agent)
+    inline Message& Message::SetSender(const Agent &agent)
     {
         core::Check(OCI_MessageSetSender(*this, agent));
+        return *this;
     }
 
-    inline void Message::SetConsumers(std::vector<Agent> &agents)
+    inline Message& Message::SetConsumers(std::vector<Agent> &agents)
     {
         const Size              size = agents.size();
         std::vector<OCI_Agent*> buffer(size);
@@ -205,6 +214,7 @@ namespace ocilib
         }
 
         core::Check(OCI_MessageSetConsumers(*this, buffer.data(), static_cast<UInt32>(size)));
+        return *this;
     }
 
 }

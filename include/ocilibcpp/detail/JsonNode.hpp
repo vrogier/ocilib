@@ -138,69 +138,82 @@ namespace ocilib
         return iv;
     }
 
-    inline void JsonNode::SetString(const String& value)
+    inline JsonNode& JsonNode::SetString(const String& value)
     {
         core::Check(OCI_JsonNodeSetString(*this, value.c_str(), static_cast<UInt32>(value.size())));
+        return *this;
     }
 
-    inline void JsonNode::SetBoolean(bool value)
+    inline JsonNode& JsonNode::SetBoolean(bool value)
     {
         core::Check(OCI_JsonNodeSetBoolean(*this, value));
+        return *this;
     }
 
-    inline void JsonNode::SetBinary(const void* data, UInt32 length)
+    inline JsonNode& JsonNode::SetBinary(const void* data, UInt32 length)
     {
         core::Check(OCI_JsonNodeSetBinary(*this, data, length));
+        return *this;
     }
 
-    inline void JsonNode::SetBinary(const Raw& data)
+    inline JsonNode& JsonNode::SetBinary(const Raw& data)
     {
         SetBinary(data.data(), static_cast<UInt32>(data.size()));
+        return *this;
     }
 
-    inline void JsonNode::SetNull()
+    inline JsonNode& JsonNode::SetNull()
     {
         core::Check(OCI_JsonNodeSetNull(*this));
+        return *this;
     }
 
-    inline void JsonNode::SetDate(const Date& value)
+    inline JsonNode& JsonNode::SetDate(const Date& value)
     {
         core::Check(OCI_JsonNodeSetDate(*this, value));
+        return *this;
     }
 
-    inline void JsonNode::SetTimestamp(const Timestamp& value)
+    inline JsonNode& JsonNode::SetTimestamp(const Timestamp& value)
     {
         core::Check(OCI_JsonNodeSetTimestamp(*this, value));
+        return *this;
     }
 
-    inline void JsonNode::SetInterval(const Interval& value)
+    inline JsonNode& JsonNode::SetInterval(const Interval& value)
     {
         core::Check(OCI_JsonNodeSetInterval(*this, value));
+        return *this;
     }
 
-    inline void JsonNode::SetField(const String& name, const JsonNode& value)
+    inline JsonNode& JsonNode::SetField(const String& name, const JsonNode& value)
     {
         core::Check(OCI_JsonNodeSetField(*this, name.c_str(), value));
+        return *this;
     }
 
-    inline void JsonNode::SetItem(UInt32 index, const JsonNode& value)
+    inline JsonNode& JsonNode::SetItem(UInt32 index, const JsonNode& value)
     {
         core::Check(OCI_JsonNodeSetItem(*this, index, value));
+        return *this;
     }
 
-    inline void JsonNode::AppendItem(const JsonNode& value)
+    inline JsonNode& JsonNode::AppendItem(const JsonNode& value)
     {
         core::Check(OCI_JsonNodeAppendItem(*this, value));
+        return *this;
     }
 
-    inline void JsonNode::InsertItem(UInt32 index, const JsonNode& value)
+    inline JsonNode& JsonNode::InsertItem(UInt32 index, const JsonNode& value)
     {
         core::Check(OCI_JsonNodeInsertItem(*this, index, value));
+        return *this;
     }
 
-    inline void JsonNode::RemoveItem(UInt32 index)
+    inline JsonNode& JsonNode::RemoveItem(UInt32 index)
     {
         core::Check(OCI_JsonNodeRemoveItem(*this, index));
+        return *this;
     }
 
     inline UInt32 JsonNode::RemoveItems(UInt32 start, UInt32 count)
@@ -240,14 +253,16 @@ namespace ocilib
         return TRUE == core::Check(OCI_JsonNodeHasField(*this, name.c_str()));
     }
 
-    inline void JsonNode::RemoveField(const String& name)
+    inline JsonNode& JsonNode::RemoveField(const String& name)
     {
         core::Check(OCI_JsonNodeRemoveField(*this, name.c_str()));
+        return *this;
     }
 
-    inline void JsonNode::Clear()
+    inline JsonNode& JsonNode::Clear()
     {
         core::Check(OCI_JsonNodeClear(*this));
+        return *this;
     }
 
     inline JsonNode JsonNode::GetParentNode() const
@@ -292,7 +307,7 @@ namespace ocilib
     }
 
     template<class T, core::SupportedNumericT<T>*>
-    void JsonNode::SetNumeric(const T& value)
+    JsonNode& JsonNode::SetNumeric(const T& value)
     {
         using U = std::decay_t<T>;
 
@@ -305,6 +320,7 @@ namespace ocilib
         else if constexpr (std::is_same_v<U, UInt64>)   core::Check(OCI_JsonNodeSetUInt64(*this, static_cast<OCI_UInt64>(value)));
         else if constexpr (std::is_same_v<U, Float>)    core::Check(OCI_JsonNodeSetFloat(*this, static_cast<OCI_Float>(value)));
         else if constexpr (std::is_same_v<U, Double>)   core::Check(OCI_JsonNodeSetDouble(*this, static_cast<OCI_Double>(value)));
+        return *this;
     }
 
     inline JsonNodeIterator JsonNode::begin() const

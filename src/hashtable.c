@@ -94,7 +94,7 @@ static OCI_Boolean OcilibHashTableAdd
         {
             if (OCI_HASH_STRING == table->type && value.p_text)
             {
-                v->value.p_text = OcilibStringDuplicate(table->env, value.p_text);
+                v->value.p_text = OcilibStringDuplicate(table->env, value.p_text, 0);
             }
             else if (OCI_HASH_INTEGER == table->type)
             {
@@ -565,7 +565,7 @@ OCI_HashEntry * OcilibHashTableLookup
                                                    TRUE);
             CHECK_NULL(e);
 
-            e->key = OcilibStringDuplicate(table->env, key);
+            e->key = OcilibStringDuplicate(table->env, key, 0);
             CHECK_NULL(e->key);
 
             e1 = e2 = table->items[i];

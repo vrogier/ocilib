@@ -54,9 +54,10 @@ namespace ocilib
     }
 
     template<class T, core::SupportedVectorNumericT<T>*>
-    void Vector::Set(T* values, UInt32 size)
+    Vector& Vector::Set(T* values, UInt32 size)
     {
         core::Check(OCI_VectorSetValues(*this, support::VectorFormatResolver<T>::Value, size, reinterpret_cast<void*>(values)));
+        return *this;
     }
 
     template<class T, core::SupportedVectorNumericT<T>*>
@@ -66,9 +67,10 @@ namespace ocilib
     }
 
     template<class T, core::SupportedVectorNumericT<T>*>
-    void Vector::Set(const std::vector<T>& values)
+    Vector& Vector::Set(const std::vector<T>& values)
     {
         Set(const_cast<T*>(values.data()), static_cast<UInt32>(values.size()));
+        return *this;
     }
 
     template<class T, core::SupportedVectorNumericT<T>*>
@@ -88,12 +90,13 @@ namespace ocilib
     }
 
     template<class T, core::SupportedVectorNumericT<T>*>
-    void Vector::SetSparse(const std::vector<UInt32>& indices, const std::vector<T>& values, UInt32 dimensions)
+    Vector& Vector::SetSparse(const std::vector<UInt32>& indices, const std::vector<T>& values, UInt32 dimensions)
     {
         core::Check(OCI_VectorSetSparseValues(*this, support::VectorFormatResolver<T>::Value, dimensions,
                                               static_cast<UInt32>(values.size()),
                                               const_cast<UInt32*>(indices.data()),
                                               const_cast<T*>(values.data())));
+        return *this;
     }
 
     template<class T, core::SupportedVectorNumericT<T>*>

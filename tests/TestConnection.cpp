@@ -1,4 +1,4 @@
-﻿#include "ocilib_tests.h"
+#include "ocilib_tests.h"
 #include <thread>
 
 #include "NullArgs.h"
@@ -19,7 +19,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
 
         ASSERT_NE(nullptr, conn);
 
@@ -36,7 +36,11 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, OCI_TEXT("no_such_user_42"), PWD, OCI_SESSION_DEFAULT);
+        auto* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, OCI_TEXT("no_such_user_42"), PWD));
+
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
 
         ASSERT_EQ(nullptr, conn);
 
@@ -45,6 +49,8 @@ namespace TestCApi
         ASSERT_EQ(OCI_ERR_CAT_OCI, context.Errs[0].Category);
 
         ASSERT_FALSE(OCI_ConnectionFree(conn));
+
+        OCI_AuthInfoFree(auth);
 
     }
 
@@ -57,7 +63,11 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD_WRONG, OCI_SESSION_DEFAULT);
+        auto* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD_WRONG));
+
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_EQ(nullptr, conn);
 
         ASSERT_EQ(1, context.Errs.size());
@@ -65,6 +75,8 @@ namespace TestCApi
         ASSERT_EQ(OCI_ERR_CAT_OCI, context.Errs[0].Category);
 
         ASSERT_FALSE(OCI_ConnectionFree(conn));
+
+        OCI_AuthInfoFree(auth);
 
     }
 
@@ -77,7 +89,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -111,7 +123,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const OCI_Char* module = OCI_TEXT("CApiCovModule");
@@ -129,7 +141,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         ASSERT_EQ(env, OCI_HandleGetEnvironment(con));
@@ -165,7 +177,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         ASSERT_TRUE(OCI_ConnectionImmediate(con, OCI_TEXT("create table TestConnT (id int)")));
@@ -183,7 +195,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto major = OCI_ConnectionGetServerMajorVersion(con);
@@ -206,7 +218,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         ASSERT_TRUE(OCI_ConnectionEnableServerOutput(con, 32000, 5, 255));
@@ -223,7 +235,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         ASSERT_TRUE(OCI_ConnectionPing(con));
@@ -237,7 +249,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         ASSERT_TRUE(OCI_ConnectionSetTimeout(con, OCI_NTO_SEND, 60));
@@ -273,7 +285,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, con);
         }
 
@@ -317,7 +329,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         /* logged connection -> plain OCIPasswordChange */
@@ -333,7 +345,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         /* bufsize = 0 binds a NULL (unlimited buffer) and lnsize above the
@@ -351,13 +363,18 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        /* NULL user/password selects OCI_CRED_EXT (OS authentication). It fails
+        /* empty auth selects OCI_CRED_EXT (OS authentication). It fails
            on databases without an OPS$ account, which still exercises the path */
-        const auto con = OCI_ConnectionCreate(env, DBS, NULL, NULL, OCI_SESSION_DEFAULT);
+        auto* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+
+        const auto con = OCI_ConnectionCreate(auth, DBS);
         if (con)
         {
             ASSERT_TRUE(OCI_ConnectionFree(con));
         }
+
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
     }
 
 
@@ -366,7 +383,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto sub = OCI_SubscriptionCreate(con, OCI_TEXT("TestConnSub"), OCI_CNT_ALL, TestConnSubHandler, OCI_SRM_DEFAULT, 0);
@@ -384,7 +401,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto capable = OCI_ConnectionIsTAFCapable(con);
@@ -400,22 +417,22 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto pool = OCI_PoolCreate(env, DBS, USR, PWD, OCI_POOL_SESSION, OCI_SESSION_DEFAULT, 0, 3, 1);
+        const auto pool = OCI_PoolCreate(GetAuthInfo(), DBS, OCI_POOL_SESSION, 0, 3, 1);
         ASSERT_NE(nullptr, pool);
 
         /* tag a pooled session so the next get with the same tag finds it */
-        const auto con1 = OCI_PoolGetConnection(env, pool, OCI_TEXT("covtag"));
+        const auto con1 = OCI_PoolGetConnection(pool, OCI_TEXT("covtag"), nullptr);
         ASSERT_NE(nullptr, con1);
         ASSERT_TRUE(OCI_ConnectionSetSessionTag(con1, OCI_TEXT("covtag")));
         ASSERT_TRUE(OCI_ConnectionSetAutoCommit(con1, TRUE));
         ASSERT_TRUE(OCI_ConnectionFree(con1));
 
         /* session returned with a matching tag -> OcilibConnectionSetSessionTag */
-        const auto con2 = OCI_PoolGetConnection(env, pool, OCI_TEXT("covtag"));
+        const auto con2 = OCI_PoolGetConnection(pool, OCI_TEXT("covtag"), nullptr);
         ASSERT_NE(nullptr, con2);
         ASSERT_TRUE(OCI_ConnectionFree(con2));
 
-        ASSERT_TRUE(OCI_PoolFree(env, pool));
+        ASSERT_TRUE(OCI_PoolFree(pool));
     }
 
     /* --- public-API coverage of the dropped OcilibCon* / OcilibParseVersionString
@@ -428,7 +445,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         /* OcilibCon* version internals via public getters
@@ -452,7 +469,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         /* OcilibConnectionSetPassword / OcilibPasswordChange arms via public
@@ -474,11 +491,17 @@ namespace TestCApi
     {
         const auto env = GetEnvironment(nullptr);
 
-        ASSERT_EQ(nullptr, OCI_ConnectionCreate(env, DBS, USR, PWD_WRONG, OCI_SESSION_DEFAULT));
+        auto auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD_WRONG));
+
+        ASSERT_EQ(nullptr, OCI_ConnectionCreate(auth, DBS));
 
         const auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
         ASSERT_NE(0, OCI_ErrorGetCode(err));
+
+        OCI_AuthInfoFree(auth);
     }
 
     TEST(TestConnection, Lifetime_TransientChildCycles_StatsBounded)
@@ -488,7 +511,7 @@ namespace TestCApi
            20 warm-up cycles (caches may legitimately retain), then measured. */
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         auto cycle = [&]
@@ -526,8 +549,11 @@ namespace TestCApi
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_10_1);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_EQ(TRUE, OCI_ConnectionPing(conn));
 
@@ -542,8 +568,11 @@ namespace TestCApi
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_12_1);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_NE(nullptr, OCI_ConnectionGetServerVersionString(conn));
         ASSERT_NE(0u, OCI_ConnectionGetVersion(conn));
@@ -558,8 +587,11 @@ namespace TestCApi
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_10_1);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_EQ(FALSE, OCI_ConnectionIsTAFCapable(conn));
 

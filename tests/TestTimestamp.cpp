@@ -191,7 +191,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select to_timestamp('1978-04-13 20:30:15.000000300', 'YYYY-MM-DD HH24:MI:SS.FF') from dual")));
@@ -217,7 +217,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 19:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
@@ -243,7 +243,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("drop table test_tmsp_register"));
@@ -275,7 +275,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         ASSERT_TRUE(OCI_EnvironmentSetFormat(env, OCI_FMT_TIMESTAMP, OCI_TEXT("YYYY-MM-DD HH24:MI:SS")));

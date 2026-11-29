@@ -102,9 +102,10 @@ void err_handler(OCI_Error *err)
 int main(void)
 {
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
-    OCI_Connection  *cn  = OCI_ConnectionCreate(env,
-        getenv("OCILIB_DEMO_DB"), getenv("OCILIB_DEMO_USR"),
-        getenv("OCILIB_DEMO_PWD"), OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD"));
+    OCI_Connection  *cn  = OCI_ConnectionCreate(auth, getenv("OCILIB_DEMO_DB"));
+    OCI_AuthInfoFree(auth);
 
     printf("connected: %s\n", cn ? "yes" : "no");
 
@@ -124,9 +125,7 @@ int main()
     try
     {
         ocilib::Environment env;
-        ocilib::Connection  con(env, getenv("OCILIB_DEMO_DB"),
-                                     getenv("OCILIB_DEMO_USR"),
-                                     getenv("OCILIB_DEMO_PWD"));
+        ocilib::Connection con(ocilib::AuthInfo(env, getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD")), getenv("OCILIB_DEMO_DB"));
         std::cout << "connected: yes\n";
     }
     catch (const std::exception &ex)

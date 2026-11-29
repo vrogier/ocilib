@@ -7,7 +7,7 @@ namespace TestCppApi
     TEST(TestFileCpp, FileGettersAndSetters_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto file = File(conn);
         ASSERT_FALSE(file.IsOpened());

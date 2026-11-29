@@ -20,12 +20,15 @@ int main(void)
 
     OCI_EnvironmentEnableWarnings(env, TRUE);
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, "db", "usr", "expired_pwd_in_grace_period", OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, "usr", "expired_pwd_in_grace_period");
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, "db");
 
     (void) cn;
 
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;
 }
-

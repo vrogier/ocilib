@@ -66,6 +66,9 @@
     <ClCompile Include="..\src\array.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\src\authinfo.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\src\bind.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -231,6 +234,9 @@
     </ClCompile>
     <ClCompile Include="TestCursor.cpp" />
     <ClCompile Include="TestArray.cpp" />
+    <ClCompile Include="TestAuthInfo.cpp" />
+    <ClCompile Include="TestAuthInfoProxy.cpp" />
+    <ClCompile Include="TestAuthInfoProxyCpp.cpp" />
     <ClCompile Include="TestBoolean.cpp" />
     <ClCompile Include="TestBooleanCpp.cpp" />
     <ClCompile Include="TestCollection.cpp" />
@@ -296,6 +302,7 @@
     <ClCompile Include="TestTypeInfoCpp.cpp" />
     <ClCompile Include="TestAgent.cpp" />
     <ClCompile Include="TestAgentCpp.cpp" />
+    <ClCompile Include="TestAuthInfoCpp.cpp" />
     <ClCompile Include="TestBind.cpp" />
     <ClCompile Include="TestBindCpp.cpp" />
     <ClCompile Include="TestCallback.cpp" />
@@ -340,11 +347,14 @@
     <ClInclude Include="..\include\ocilibcpp\config.hpp" />
     <ClInclude Include="..\include\ocilibcpp\core.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Agent.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\AuthInfo.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\BindInfo.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Collection.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\CollectionElement.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\CollectionIterator.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Column.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\ColumnIterator.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\ColumnView.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Connection.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\core\Enum.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\core\Flags.hpp" />
@@ -364,6 +374,7 @@
     <ClInclude Include="..\include\ocilibcpp\detail\Interval.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Json.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\JsonNode.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\JsonNodeIterator.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Lob.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Long.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Message.hpp" />
@@ -374,6 +385,10 @@
     <ClInclude Include="..\include\ocilibcpp\detail\QueueTable.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Reference.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\Resultset.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\ResultsetRows.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\Row.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\RowIterator.hpp" />
+    <ClInclude Include="..\include\ocilibcpp\detail\ShardingKey.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\SodaCollection.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\SodaCollectionCursor.hpp" />
     <ClInclude Include="..\include\ocilibcpp\detail\SodaDatabase.hpp" />

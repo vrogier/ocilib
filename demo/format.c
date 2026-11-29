@@ -23,7 +23,10 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
     OCI_Statement  * st = OCI_StatementCreate(cn);
 
     /* sql format with params ----------------------------------------------- */
@@ -31,7 +34,7 @@ int main(void)
     OCI_Int32 code = 1;
     OCI_StatementExecuteFormat(st, "select name from products where code = %i", code);
 
-    OCI_Resultset  * rs = OCI_StatementGetResultset(st);
+    OCI_Resultset * rs = OCI_StatementGetResultset(st);
     while (OCI_ResultsetFetchNext(rs))
     {
         printf("article : %s\n", OCI_ResultsetGetString(rs, 0));
@@ -50,6 +53,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

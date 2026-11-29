@@ -104,7 +104,8 @@ static const OCI_Char * TypeNames[OCI_IPC_COUNT] =
     OCI_TEXT("Internal statement array"),
     OCI_TEXT("JSON handle"),
     OCI_TEXT("JSON node handle"),
-    OCI_TEXT("Sharding key handle")
+    OCI_TEXT("Sharding key handle"),
+    OCI_TEXT("Authentication information handle")
 };
 
 #if defined(OCI_CHARSET_WIDE) && !defined(_MSC_VER)
@@ -141,7 +142,8 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("Argument '%ls' : Invalid value %d"),
     OCI_TEXT("Binding '%ls': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
     OCI_TEXT("Found %d non freed allocated bytes"),
-    OCI_TEXT("Mutex failure")
+    OCI_TEXT("Mutex failure"),
+    OCI_TEXT("Invalid combination: %ls")
 };
 
 #else
@@ -178,7 +180,8 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("Argument '%s' : Invalid value %d"),
     OCI_TEXT("Binding '%s': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
     OCI_TEXT("Found %d non freed allocated bytes"),
-    OCI_TEXT("Mutex failure")
+    OCI_TEXT("Mutex failure"),
+    OCI_TEXT("Invalid combination: %s")
 };
 
 #endif
@@ -202,7 +205,8 @@ static const OCI_Char * OracleFeatures[OCI_FEATURE_COUNT] =
     OCI_TEXT("Oracle 12c R2 sharding support"),
     OCI_TEXT("Oracle 23.7 sparse vectors support"),
     OCI_TEXT("Oracle 23ai SQL BOOLEAN support"),
-    OCI_TEXT("Oracle 23.6 string-indexed collections support")
+    OCI_TEXT("Oracle 23.6 string-indexed collections support"),
+    OCI_TEXT("Oracle 19.13 token-based authentication")
 };
 
 typedef struct StatementState
@@ -593,6 +597,19 @@ void OcilibExceptionNotAvailable
 )
 {
     EXCEPTION_IMPL(OCI_ERR_NOT_AVAILABLE, OracleFeatures[feature - 1]);
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionInvalidCombination
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibExceptionInvalidCombination
+(
+    OCI_Context   * ctx,
+    const OCI_Char* detail
+)
+{
+    EXCEPTION_IMPL(OCI_ERR_INVALID_COMBINATION, detail);
 }
 
 /* --------------------------------------------------------------------------------------------- *

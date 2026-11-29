@@ -303,6 +303,8 @@ static OCI_Boolean OcilibJsonNodeSplice
                                                  (jznDomNode *) node->handle, hnd);
                 break;
             }
+            case JZNDOM_UNKNOWN:
+            case JZNDOM_SCALAR:
             default:
             {
                 break;

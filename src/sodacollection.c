@@ -974,7 +974,7 @@ OCI_Boolean OcilibSodaCollectionReplaceOne
 
                 if (NULL != options && NULL != options->keys && NULL == doc->key)
                 {
-                    doc->key = OcilibStringDuplicate(coll->sdb->con->env, options->keys[i]);
+                    doc->key = OcilibStringDuplicate(coll->sdb->con->env, options->keys[i], 0);
                 }
             }
         }

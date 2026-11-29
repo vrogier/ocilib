@@ -179,6 +179,7 @@ namespace ocilib
 #include "ocilibcpp/detail/Exception.hpp"
 #include "ocilibcpp/detail/Environment.hpp"
 
+#include "ocilibcpp/detail/AuthInfo.hpp"
 #include "ocilibcpp/detail/Pool.hpp"
 #include "ocilibcpp/detail/Connection.hpp"
 #include "ocilibcpp/detail/Transaction.hpp"

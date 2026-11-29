@@ -65,9 +65,10 @@ namespace ocilib
         return (core::Check(OCI_ObjectIsNull(*this, name.c_str())) == TRUE);
     }
 
-    inline void Object::SetAttributeNull(const String& name)
+    inline Object& Object::SetAttributeNull(const String& name)
     {
         core::Check(OCI_ObjectSetNull(*this, name.c_str()));
+        return *this;
     }
 
     inline TypeInfo Object::GetTypeInfo() const
@@ -149,7 +150,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline void Object::Set(const String& name, const T &value)
+    inline Object& Object::Set(const String& name, const T &value)
     {
         if      constexpr (std::is_same_v<T, bool>)      { core::Check(OCI_ObjectSetBoolean(*this, name.c_str(), static_cast<OCI_Boolean>(value))); }
         else if constexpr (std::is_same_v<T, Int16>)  { core::Check(OCI_ObjectSetInt16(*this, name.c_str(), value)); }
@@ -181,6 +182,7 @@ namespace ocilib
         {
             core::Check(OCI_ObjectSetColl(*this, name.c_str(), value));
         }
+        return *this;
     }
 
     inline String Object::ToString() const

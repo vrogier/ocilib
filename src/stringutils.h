@@ -220,7 +220,14 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStringSetAttribute
 OCI_SYM_LOCAL OCI_Char * OcilibStringDuplicate
 (
     OCI_Environment *env,
-    const OCI_Char * src
+    const OCI_Char * src,
+    OCI_UInt32       size
+);
+
+OCI_SYM_LOCAL void OcilibStringSecureFree
+(
+    OCI_Environment *env,
+    OCI_Char       * str
 );
 
 OCI_SYM_LOCAL char * OcilibStringMbcsDuplicate

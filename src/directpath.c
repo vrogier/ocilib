@@ -546,7 +546,7 @@ OCI_Boolean OcilibDirectPathSetColumn
         {
             if (IS_STRING_VALID(format))
             {
-                dpcol->format      = OcilibStringDuplicate(dp->con->env, format);
+                dpcol->format      = OcilibStringDuplicate(dp->con->env, format, 0);
                 dpcol->format_size = (ub4) ostrlen(format);
                 dpcol->type        = OCI_DDT_NUMBER;
                 dpcol->sqlcode     = SQLT_NUM;
@@ -567,7 +567,7 @@ OCI_Boolean OcilibDirectPathSetColumn
 
             if (IS_STRING_VALID(format))
             {
-                dpcol->format      = OcilibStringDuplicate(dp->con->env, format);
+                dpcol->format      = OcilibStringDuplicate(dp->con->env, format, 0);
                 dpcol->format_size = (ub4) ostrlen(format);
                 dpcol->maxsize     = (ub4) max(dpcol->format_size, maxsize);
                 dpcol->bufsize    *= sizeof(OCI_Char);

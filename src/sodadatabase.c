@@ -338,7 +338,7 @@ OCI_Char** OcilibSodaDatabaseGetCollectionNames
                 cap  *= 2;
             }
 
-            names[found] = OcilibStringDuplicate(sdb->env, name);
+            names[found] = OcilibStringDuplicate(sdb->env, name, 0);
             CHECK_NULL(names[found]);
             found++;
         }

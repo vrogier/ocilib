@@ -30,25 +30,41 @@ namespace ocilib
 
     }
 
-    inline Pool::Pool(const Environment& env, const String& db, const String& user, const String& pwd, Pool::PoolType poolType,UInt32 minSize, UInt32 maxSize,
-                      UInt32 increment, Environment::SessionFlags sessionFlags)
+    inline Pool::Pool(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize,UInt32 increment)
     {
-        Open(env, db, user, pwd, poolType, minSize, maxSize, increment, sessionFlags);
+        Open(auth, db, poolType, minSize, maxSize, increment);
     }
 
-    inline void Pool::Open(const Environment& env, const String& db, const String& user, const String& pwd, Pool::PoolType poolType,UInt32 minSize,
-                           UInt32 maxSize, UInt32 increment, Environment::SessionFlags sessionFlags)
+    inline void Pool::Open(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize,UInt32 maxSize, UInt32 increment)
     {
         Release();
 
-        AcquireAllocated
+        AcquireAllocatedWithNotification
         (
             core::Check
             (
-                OCI_PoolCreate(env.GetHandle(), db.c_str(), user.c_str(), pwd.c_str(), poolType, sessionFlags.GetValues(),  minSize, maxSize, increment)
+                OCI_PoolCreate(auth, db.c_str(), poolType, minSize, maxSize, increment)
             ),
-            env.GetEnvironmentHandle()
+            auth.GetParent(),
+            OnFreeSmartHandle
         );
+
+        /* the token renewal callback is owned by the authentication object:
+           keep it alive for the pool lifetime */
+
+        GetHandleControl()->SetExtraInfos(core::OnAllocate(new AuthInfo(auth)));
+    }
+
+    inline void Pool::OnFreeSmartHandle(core::Handle* smartHandle)
+    {
+        if (smartHandle)
+        {
+            auto* auth = static_cast<AuthInfo*>(smartHandle->GetExtraInfos());
+
+            smartHandle->SetExtraInfos(nullptr);
+
+            delete core::OnDeallocate(auth);
+        }
     }
 
     inline void Pool::Close()
@@ -58,12 +74,12 @@ namespace ocilib
 
     inline Connection Pool::GetConnection(const String& sessionTag)
     {
-        return Connection(core::Check(OCI_PoolGetConnection(GetEnvironment(), *this, sessionTag.c_str())), GetHandle(), true);
+        return Connection(core::Check(OCI_PoolGetConnection(*this, sessionTag.c_str(), nullptr)), GetHandle(), true);
     }
 
-    inline Connection Pool::GetConnection(const String& sessionTag, const ShardingKey& skey, const ShardingKey& sskey)
+    inline Connection Pool::GetConnection(const String& sessionTag, const AuthInfo& auth)
     {
-        return Connection(core::Check(OCI_PoolGetConnectionSharded(GetEnvironment(), *this, sessionTag.c_str(), skey, sskey)), GetHandle(), true);
+        return Connection(core::Check(OCI_PoolGetConnection(*this, sessionTag.c_str(), auth)), GetHandle(), true);
     }
 
     inline UInt32 Pool::GetTimeout() const
@@ -71,9 +87,10 @@ namespace ocilib
         return core::Check(OCI_PoolGetTimeout(*this));
     }
 
-    inline void Pool::SetTimeout(UInt32 value)
+    inline Pool& Pool::SetTimeout(UInt32 value)
     {
         core::Check(OCI_PoolSetTimeout(*this, value));
+        return *this;
     }
 
     inline bool Pool::GetNoWait() const
@@ -81,9 +98,10 @@ namespace ocilib
         return (core::Check(OCI_PoolGetNoWait(*this)) == TRUE);
     }
 
-    inline void Pool::SetNoWait(bool value)
+    inline Pool& Pool::SetNoWait(bool value)
     {
         core::Check(OCI_PoolSetNoWait(*this, value));
+        return *this;
     }
 
     inline UInt32 Pool::GetBusyConnectionsCount() const
@@ -116,9 +134,10 @@ namespace ocilib
         return core::Check(OCI_PoolGetStatementCacheSize(*this));
     }
 
-    inline void Pool::SetStatementCacheSize(UInt32 value)
+    inline Pool& Pool::SetStatementCacheSize(UInt32 value)
     {
         core::Check(OCI_PoolSetStatementCacheSize(*this, value));
+        return *this;
     }
 
 }

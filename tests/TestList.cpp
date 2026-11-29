@@ -8,7 +8,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto stmt1 = OCI_StatementCreate(con);
@@ -35,7 +35,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto con = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
         const auto ti1 = OCI_TypeInfoGet(con, OCI_TEXT("TestListTable"), OCI_TIF_TABLE);

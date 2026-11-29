@@ -11,7 +11,7 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, ArrayItemAccess_ReturnsElements)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -48,7 +48,7 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, GetItemsWithBadPaths_ReturnNull)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -100,7 +100,7 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, ArrayIndexOperations_UseZeroBasedPositions)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -147,7 +147,7 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, RemoveItemsOnArray_ShrinksArray)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);
@@ -172,7 +172,7 @@ namespace TestCppApi
     TEST(TestJsonNodeArrayCpp, RemoveItemsWithOutOfRangeRange_Throws)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = Json(con);

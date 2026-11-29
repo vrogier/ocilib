@@ -23,8 +23,11 @@ namespace TestCApi
         const auto env = GetSpecificEnvironment(nullptr, OCI_UNKNOWN, OCI_ENV_DEFAULT | OCI_ENV_THREADED | OCI_ENV_EVENTS);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
@@ -76,8 +79,11 @@ namespace TestCApi
         const auto env = GetSpecificEnvironment(nullptr, OCI_12_1,
             OCI_ENV_DEFAULT | OCI_ENV_THREADED | OCI_ENV_EVENTS);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OCI_TEXT("TestSecureSubNotAvail"),
             OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 0));
@@ -97,8 +103,11 @@ namespace TestCApi
         const auto env = GetSpecificEnvironment(nullptr, OCI_UNKNOWN,
             OCI_ENV_DEFAULT | OCI_ENV_THREADED | OCI_ENV_EVENTS);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OCI_TEXT("TestSecureSubNotAvail"),
             OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 0));
@@ -132,7 +141,7 @@ namespace TestCppApi
            callback address/port attrs that the shared env sets from
            OCILIB_TEST_SUBSCR_ADDR (ORA-24912) */
         ocilib::Environment env(ocilib::Environment::Default | ocilib::Environment::Threaded | ocilib::Environment::Events, HOME ? HOME : OCI_TEXT(""));
-        ocilib::Connection con(env, DBS, USR, PWD);
+        ocilib::Connection con(ocilib::AuthInfo(env, USR, PWD), DBS);
         ocilib::Statement stmt(con);
 
         ocilib::Subscription sub;
@@ -161,7 +170,7 @@ namespace TestCppApi
     {
         ocilib::Environment env(ocilib::Environment::Default | ocilib::Environment::Threaded | ocilib::Environment::Events,
                                 HOME ? HOME : OCI_TEXT(""));
-        ocilib::Connection con(env, DBS, USR, PWD);
+        ocilib::Connection con(ocilib::AuthInfo(env, USR, PWD), DBS);
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_SECURE_NOTIFICATION);
 

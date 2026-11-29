@@ -60,7 +60,7 @@ namespace TestCppApi
         {
             Environment& env = GetEnvironmentCpp();
 
-            auto con = Connection(env, DBS, USR, PWD_WRONG);
+            auto con = Connection(AuthInfo(env, USR, PWD_WRONG), DBS);
         }
         catch (const Exception& ex)
         {
@@ -89,7 +89,7 @@ namespace TestCppApi
         {
             Environment& env = GetEnvironmentCpp();
 
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             auto stmt = Statement(con);
 
             const String cmd =
@@ -149,7 +149,7 @@ namespace TestCppApi
         {
             Environment& env = GetEnvironmentCpp();
 
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             auto stmt = Statement(con);
 
             stmt.Execute(OCI_TEXT("select TestPackageIssue309.ReturnNumber() from dual"));
@@ -185,7 +185,7 @@ namespace TestCppApi
         {
             Environment& env = GetEnvironmentCpp();
 
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             auto stmt = Statement(con);
 
             stmt.Execute(OCI_TEXT(" select code, name from TestTableIssue309_3"));
@@ -216,7 +216,7 @@ namespace TestCppApi
         {
             Environment& env = GetEnvironmentCpp();
 
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             auto stmt = Statement(con);
 
             OCI_Int32 value = 2;
@@ -241,7 +241,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         Clob clob(con);
 
@@ -256,7 +256,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
 
         st.SetFetchMode(Statement::FetchScrollable);
@@ -285,7 +285,7 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         env.EnableWarnings(true);
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
 
         st.SetFetchMode(Statement::FetchScrollable);
@@ -305,7 +305,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 2);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::SessionPool, 1, 2);
 
         for (OCI_Int32 i = 0; i < 3; ++i)
         {
@@ -319,7 +319,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto dt1 = Date::SysDate(env);
         auto dt2 = dt1;
@@ -338,7 +338,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto nm1 = Number(env, 1);
         auto nm2 = nm1;
@@ -358,7 +358,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto ts1 = Timestamp::SysTimestamp(env);
         auto ts2 = ts1;
@@ -380,7 +380,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto itv1 = Interval(env, Interval::YearMonth);
         itv1.SetYearMonth(1970, 1);
@@ -409,7 +409,7 @@ namespace TestCppApi
         try
         {
             Environment& env = GetEnvironmentCpp();
-            auto conn = Connection(env, DBS, USR, PWD);
+            auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
             static std::vector<OCI_Int64> values;
             for (OCI_Size i = 0; i < expectedCount; ++i)
@@ -453,7 +453,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto pool = Pool(env, DBS, USR, PWD, Pool::ConnectionPool, 0, 1);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::ConnectionPool, 0, 1);
         auto conn = pool.GetConnection();
         auto type = TypeInfo(conn, OCI_TEXT("Issue379Type"), ocilib::TypeInfo::Type);
         auto coll = Collection<String>(type);
@@ -473,7 +473,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto pool = Pool(env, DBS, USR, PWD, Pool::ConnectionPool, 0, 1);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::ConnectionPool, 0, 1);
         auto conn = pool.GetConnection();
         auto lob = Clob(conn);
 
@@ -492,7 +492,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto pool = Pool(env, DBS, USR, PWD, Pool::ConnectionPool, 0, 1);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::ConnectionPool, 0, 1);
         auto conn = pool.GetConnection();
         auto file = File(conn);
 
@@ -511,7 +511,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto pool = Pool(env, DBS, USR, PWD, Pool::ConnectionPool, 0, 1);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::ConnectionPool, 0, 1);
         auto conn = pool.GetConnection();
         auto stmt = Statement(conn);
 
@@ -530,7 +530,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(conn);
 
         stmt.Prepare(OCI_TEXT("SELECT 1 FROM dual WHERE 1 = :abc and 2 = :def and 3 = :def"));
@@ -548,7 +548,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(conn);
 
         stmt.SetBindMode(Statement::BindByPosition);
@@ -582,7 +582,7 @@ namespace TestCppApi
         try
         {
             Environment& env = GetEnvironmentCpp();
-            auto conn = Connection(env, DBS, OCI_TEXT("UserIssue382"), OCI_TEXT("UserIssue382"));
+            auto conn = Connection(AuthInfo(env, OCI_TEXT("UserIssue382"), OCI_TEXT("UserIssue382")), DBS);
         }
         catch (const Exception& ex)
         {
@@ -597,7 +597,7 @@ namespace TestCppApi
         {
             Environment& env = GetEnvironmentCpp();
             env.EnableWarnings(true);
-            auto conn = Connection(env, DBS, OCI_TEXT("UserIssue382"), OCI_TEXT("UserIssue382"));
+            auto conn = Connection(AuthInfo(env, OCI_TEXT("UserIssue382"), OCI_TEXT("UserIssue382")), DBS);
         }
         catch (const Exception& ex)
         {
@@ -623,7 +623,7 @@ namespace TestCppApi
         
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);   
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);   
         auto msgType = TypeInfo(conn, msgTypeName, TypeInfo::Type);
         auto msgRaw = Message(msgType);
       
@@ -685,7 +685,7 @@ namespace TestCppApi
     {
         auto env = Environment(Environment::Threaded);
 
-        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 0, static_cast<unsigned int>(Issue391MaxThreads));
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::SessionPool, 0, static_cast<unsigned int>(Issue391MaxThreads));
 
         std::vector<std::thread> threads;
         threads.reserve(Issue391MaxThreads);

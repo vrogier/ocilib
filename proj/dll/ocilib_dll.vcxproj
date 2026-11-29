@@ -324,6 +324,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\src\agent.c" />
     <ClCompile Include="..\..\src\array.c" />
+    <ClCompile Include="..\..\src\authinfo.c" />
     <ClCompile Include="..\..\src\bind.c" />
     <ClCompile Include="..\..\src\callback.c" />
     <ClCompile Include="..\..\src\collection.c" />
@@ -388,6 +389,7 @@
     <ClInclude Include="..\..\include\ocilibc\types.h" />
     <ClInclude Include="..\..\src\agent.h" />
     <ClInclude Include="..\..\src\array.h" />
+    <ClInclude Include="..\..\src\authinfo.h" />
     <ClInclude Include="..\..\src\bind.h" />
     <ClInclude Include="..\..\src\callback.h" />
     <ClInclude Include="..\..\src\collection.h" />

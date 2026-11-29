@@ -351,7 +351,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         ASSERT_TRUE(OCI_StatementExecute(stmt, OCI_TEXT("select to_dsinterval('1 02:03:04') from dual")));
@@ -378,7 +378,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         ASSERT_TRUE(OCI_IntervalFromText(itv, OCI_TEXT("+001 02:03:04.000000004")));
@@ -404,7 +404,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("drop table test_interval_register"));

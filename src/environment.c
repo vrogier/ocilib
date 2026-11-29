@@ -1565,7 +1565,7 @@ OCI_Environment * OcilibEnvironmentCreate
 
     for (i = 0; i < OCI_FMT_COUNT; i++)
     {
-        env->formats[i] = OcilibStringDuplicate(env, FormatDefaultValues[i]);
+        env->formats[i] = OcilibStringDuplicate(env, FormatDefaultValues[i], 0);
     }
 
     /* load any specific environment variable */
@@ -1655,6 +1655,19 @@ OCI_Environment * OcilibEnvironmentCreate
     {
         THROW_NO_ARGS(OcilibExceptionLoadingSymbols);
     }
+
+    /* cache the OCILIB driver layer name string once for all sessions */
+
+    OcilibStringFormat
+    (
+        env->driver_version,
+        osizeof(env->driver_version) - (OCI_Size)1,
+        OCI_TEXT("%s : %d.%d.%d"),
+        OCILIB_DRIVER_NAME,
+        OCILIB_MAJOR_VERSION,
+        OCILIB_MINOR_VERSION,
+        OCILIB_REVISION_VERSION
+    );
 
     if ((env->version_runtime < OCI_8_1) && (mode & OCI_ENV_THREADED))
     {
@@ -2415,7 +2428,7 @@ OCI_Boolean OcilibEnvironmentSetFormat
 
     FREE(*value);
 
-    *value = OcilibStringDuplicate(env, format ? format : FormatDefaultValues[type-1]);
+    *value = OcilibStringDuplicate(env, format ? format : FormatDefaultValues[type-1], 0);
 
     SET_SUCCESS();
 

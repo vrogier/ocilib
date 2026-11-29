@@ -26,7 +26,7 @@ leaving scope is enough:
 ```cpp
 {
     ocilib::Environment env;
-    ocilib::Connection  con(env, db, usr, pwd);
+    ocilib::Connection con(ocilib::AuthInfo(env, usr, pwd), db);
     ocilib::Statement   stmt(con);
 }   // stmt's OCI_Statement, con's OCI_Connection and env's OCI_Environment
     // are freed here — in reverse construction order, for free
@@ -123,7 +123,7 @@ explicit close — it drops that wrapper's share; the actual OCI free still wait
 for the last sharer:
 
 ```cpp
-ocilib::Connection con(env, db, usr, pwd);
+ocilib::Connection con(ocilib::AuthInfo(env, usr, pwd), db);
 ocilib::Connection alsoCon = con;   // same OCI_Connection
 
 con.Close();                        // drops con's share — still open!

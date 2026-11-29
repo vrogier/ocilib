@@ -7,6 +7,9 @@
     <ClCompile Include="..\src\array.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\authinfo.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\bind.c">
       <Filter>Sources</Filter>
     </ClCompile>
@@ -194,6 +197,18 @@
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestArray.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestAuthInfo.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestAuthInfoCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestAuthInfoProxy.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestAuthInfoProxyCpp.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestCursor.cpp">

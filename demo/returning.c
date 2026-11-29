@@ -21,14 +21,17 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
     OCI_Statement  * st = OCI_StatementCreate(cn);
 
     OCI_StatementPrepare(st, "update products set name = name || ' updated' returning code into :code");
     OCI_StatementRegisterInt32(st, ":code");
     OCI_StatementExecutePrepared(st);
 
-    OCI_Resultset  * rs = OCI_StatementGetResultset(st);
+    OCI_Resultset * rs = OCI_StatementGetResultset(st);
     while (OCI_ResultsetFetchNext(rs))
     {
         printf("element with code %d has been updated\n", OCI_ResultsetGetInt32(rs, 0));
@@ -45,6 +48,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

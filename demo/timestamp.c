@@ -19,8 +19,8 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    OCI_Timestamp * tm = OCI_TimestampCreate(env, OCI_TIMESTAMP);
-    OCI_Interval * itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
+    OCI_Timestamp * tm  = OCI_TimestampCreate(env, OCI_TIMESTAMP);
+    OCI_Interval  * itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
 
     OCI_TimestampSysTimestamp(tm);
     OCI_TimestampToText(tm, "DD/MM/YYYY HH24:MI:SS:FF3", SIZE_STR, str, 3);

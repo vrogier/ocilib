@@ -21,19 +21,22 @@ int main(OCI_Int32 argc, char *argv[])
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * con = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * con = OCI_ConnectionCreate(auth, db);
 
     OCI_QueueTableCreate(con, "message_queue_table", "message_t", NULL, NULL, FALSE, OCI_AGM_NONE, NULL,  0, 0, NULL);
     OCI_QueueCreate(con, "message_queue", "message_queue_table", OCI_AQT_NORMAL, 0, 0, 0, FALSE, NULL);
     OCI_QueueStart(con, "message_queue", TRUE, TRUE);
-  
-    OCI_TypeInfo   * inf = OCI_TypeInfoGet(con, "message_t", OCI_TIF_TYPE);
 
-    OCI_Enqueue    * enq = OCI_EnqueueCreate(inf, "message_queue");
-    OCI_Dequeue    * deq = OCI_DequeueCreate(inf, "message_queue");
+    OCI_TypeInfo * inf = OCI_TypeInfoGet(con, "message_t", OCI_TIF_TYPE);
 
-    OCI_Message        * msg = OCI_MessageCreate(inf);
-    OCI_Object     * obj = OCI_ObjectCreate(inf);
+    OCI_Enqueue * enq = OCI_EnqueueCreate(inf, "message_queue");
+    OCI_Dequeue * deq = OCI_DequeueCreate(inf, "message_queue");
+
+    OCI_Message * msg = OCI_MessageCreate(inf);
+    OCI_Object  * obj = OCI_ObjectCreate(inf);
 
     OCI_ObjectSetString(obj, "title", "NEXT MEETING");
     OCI_ObjectSetString(obj, "content", "12:00 PM IN STARBUCKS");
@@ -61,6 +64,7 @@ int main(OCI_Int32 argc, char *argv[])
 
     OCI_ConnectionFree(con);
 
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

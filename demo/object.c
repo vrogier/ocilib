@@ -10,7 +10,7 @@ void err_handler(OCI_Error *err)
 int main(void)
 {
     OCI_Object *sale, *vendor;
-    OCI_Date *date;
+    OCI_Date   *date;
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
 
@@ -23,8 +23,11 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    OCI_Statement * st = OCI_StatementCreate(cn);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
+    OCI_Statement  * st = OCI_StatementCreate(cn);
     date = OCI_DateCreate(env);
 
     OCI_DateSysDate(date);
@@ -56,7 +59,7 @@ int main(void)
     OCI_Resultset * rs = OCI_StatementGetResultset(st);
     while (OCI_ResultsetFetchNext(rs))
     {
-        sale = OCI_ResultsetGetObject(rs, 0);
+        sale   = OCI_ResultsetGetObject(rs, 0);
         vendor = OCI_ObjectGetObject(sale, "VENDOR");
 
         printf("Sale %d - %s vendor %s\n", OCI_ObjectGetInt32(sale, "CODE"), OCI_ObjectGetString(sale, "NAME"), OCI_ObjectGetString(vendor, "NAME"));
@@ -64,6 +67,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

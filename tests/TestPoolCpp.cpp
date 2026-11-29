@@ -14,7 +14,7 @@ namespace TestCppApi
     TEST(TestPoolCpp, PoolGettersAndSetters_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 5, 1);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::SessionPool, 1, 5, 1);
 
         ASSERT_EQ(0u, pool.GetBusyConnectionsCount());
         ASSERT_GE(pool.GetOpenedConnectionsCount(), 0u);
@@ -44,7 +44,7 @@ namespace TestCppApi
     TEST(TestPoolCpp, GetConnectionWithTag_ReturnsTaggedConnection)
     {
         Environment& env = GetEnvironmentCpp();
-        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 3, 1);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::SessionPool, 1, 3, 1);
 
         auto conn = pool.GetConnection(OCI_TEXT("mytag"));
         ASSERT_FALSE(conn.IsNull());
@@ -62,7 +62,7 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         Pool pool;
         ASSERT_TRUE(pool.IsNull());
-        pool.Open(env, DBS, USR, PWD, Pool::SessionPool, 0, 5, 1);
+        pool.Open(AuthInfo(env, USR, PWD), DBS, Pool::SessionPool, 0, 5, 1);
         ASSERT_FALSE(pool.IsNull());
         pool.Close();
         ASSERT_TRUE(pool.IsNull());

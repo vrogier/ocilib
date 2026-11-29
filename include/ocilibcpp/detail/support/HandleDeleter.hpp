@@ -37,6 +37,11 @@ namespace ocilib
             bool operator()([[maybe_unused]] T handle, AnyPointer) const { return true; }
         };
 
+        template<> struct HandleDeleter<OCI_AuthInfo*>
+        {
+            bool operator()(OCI_AuthInfo* handle, AnyPointer) const { return OCI_AuthInfoFree(handle); }
+        };
+
         template<> struct HandleDeleter<OCI_Environment*>
         {
             bool operator()(OCI_Environment* handle, AnyPointer) const { return OCI_EnvironmentFree(handle); }
@@ -49,7 +54,7 @@ namespace ocilib
 
         template<> struct HandleDeleter<OCI_Pool*>
         {
-            bool operator()(OCI_Pool* handle, AnyPointer env) const { return OCI_PoolFree(static_cast<OCI_Environment*>(env), handle); }
+            bool operator()(OCI_Pool* handle, AnyPointer) const { return OCI_PoolFree(handle); }
         };
 
         template<> struct HandleDeleter<OCI_Transaction*>

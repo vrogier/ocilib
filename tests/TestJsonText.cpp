@@ -51,7 +51,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json = JsonFromText(conn, OCI_TEXT("{\"name\":\"test\",\"value\":42}"));
@@ -74,7 +74,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json1 = JsonFromText(conn, OCI_TEXT("[1,2,3]"));
@@ -105,7 +105,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto src = JsonFromText(conn, OCI_TEXT("{\"clone\":true}"));
@@ -132,7 +132,7 @@ namespace TestCApi
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto json = OCI_JsonCreate(conn);
         ASSERT_NE(nullptr, json);
 

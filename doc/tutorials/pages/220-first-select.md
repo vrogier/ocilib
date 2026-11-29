@@ -63,9 +63,10 @@ int main(void)
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
     if (!env) return EXIT_FAILURE;
 
-    OCI_Connection *cn = OCI_ConnectionCreate(env,
-        getenv("OCILIB_DEMO_DB"), getenv("OCILIB_DEMO_USR"),
-        getenv("OCILIB_DEMO_PWD"), OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD"));
+    OCI_Connection *cn = OCI_ConnectionCreate(auth, getenv("OCILIB_DEMO_DB"));
+    OCI_AuthInfoFree(auth);
 
     OCI_Statement *st = OCI_StatementCreate(cn);
 
@@ -106,8 +107,7 @@ int main()
     try
     {
         Environment env;
-        Connection con(env, getenv("OCILIB_DEMO_DB"), getenv("OCILIB_DEMO_USR"),
-                           getenv("OCILIB_DEMO_PWD"));
+        Connection con(AuthInfo(env, getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD")), getenv("OCILIB_DEMO_DB"));
 
         Statement st(con);
         st.Execute("select empno, ename, sal, comm from employees order by empno");

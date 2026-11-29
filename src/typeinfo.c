@@ -75,8 +75,8 @@ static OCI_TypeInfo* OcilibTypeInfoFindOrCreate(OCI_Connection* con, TypeInfoFin
         typinf->con         = con;
         typinf->env         = con->env;
         typinf->htype       = OCI_IPC_TYPE_INFO;
-        typinf->name        = OcilibStringDuplicate(typinf->con->env, p_find_params->name);
-        typinf->schema      = OcilibStringDuplicate(typinf->con->env, p_find_params->schema);
+        typinf->name        = OcilibStringDuplicate(typinf->con->env, p_find_params->name, 0);
+        typinf->schema      = OcilibStringDuplicate(typinf->con->env, p_find_params->schema, 0);
         typinf->struct_size = 0;
         typinf->align       = 0;
 

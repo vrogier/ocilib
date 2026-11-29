@@ -73,44 +73,61 @@ the key to Oracle.
 
 ## Connecting with a shard key
 
-The routing decision happens **during connection establishment**. Use a
-shard-aware connect string for the topology (typically the shard director/GSM
-global service); Oracle performs the actual routing. Once established, the
-result is an ordinary `OCI_Connection`:
+The routing decision happens **during connection establishment** — which is why
+sharding keys travel on the authentication object: they are part of the logon
+material, alongside credentials (see
+[authentication methods](authentication.html)). Use a shard-aware connect string
+for the topology (typically the shard director/GSM global service); Oracle
+performs the actual routing. Once established, the result is an ordinary
+`OCI_Connection`:
 
 :::sample
 ```c
-OCI_Connection *cn = OCI_ConnectionCreateSharded(
-    env, db, usr, pwd, OCI_SESSION_DEFAULT, skey, sskey);
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, usr, pwd);
+OCI_AuthInfoSetShardingKeys(auth, skey, sskey);   /* sskey may be NULL */
+
+OCI_Connection *cn = OCI_ConnectionCreate(auth, db);
+OCI_AuthInfoFree(auth);
 ```
 
 ```cpp
-Connection cn(env, db, usr, pwd, Environment::SessionDefault, skey, sskey);
+AuthInfo auth(env, usr, pwd);
+auth.SetShardingKeys(skey, sskey);                // or SetShardingKeys(skey)
+Connection cn(auth, db);
 ```
 :::
 
-Ad-hoc sharded connections do exist — `OCI_ConnectionCreateSharded` is not a
-pool-only API. Passing NULL for both keys is equivalent to the ordinary
-`OCI_ConnectionCreate` path. Conversely, on a non-sharded database the keys are
-accepted and the connection is established normally.
+On a non-sharded database the keys are accepted and the connection is
+established normally.
 
 ## Pool variant
 
-The pool checkout variant passes the same structured keys. The optional tag
-argument follows the usual pool tagging rules (tagging is session-pool-only):
+Sharded routing is inherently **per-checkout**: each acquisition can target a
+different shard. The keys therefore go on the acquisition-time authentication
+object — the optional trailing argument of the checkout call. The tag argument
+follows the usual pool tagging rules (tagging is session-pool-only):
 
 :::sample
 ```c
-OCI_Connection *cn = OCI_PoolGetConnectionSharded(env, pool, NULL, skey, sskey);
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetShardingKeys(auth, skey, sskey);
+
+OCI_Connection *cn = OCI_PoolGetConnection(pool, NULL, auth);
+OCI_AuthInfoFree(auth);
 ```
 
 ```cpp
-Connection cn = pool.GetConnection("", skey, sskey);
+AuthInfo auth(env);
+auth.SetShardingKeys(skey, sskey);
+Connection cn = pool.GetConnection("", auth);
 ```
 :::
 
-As with regular pool checkouts, release the connection with
-`OCI_ConnectionFree` (or C++ RAII) to return it to the pool.
+Note the acquisition-time object carries **no credentials** here: keys are
+routing directives, not authentication — the pool already authenticated its
+sessions at creation time. As with regular pool checkouts, release the
+connection with `OCI_ConnectionFree` (or C++ RAII) to return it to the pool.
 
 ## Putting it together — the typical sequence
 
@@ -119,8 +136,8 @@ Sharding adds routing values to the connection story:
 1. **Create a key object** on the environment.
 2. **Append typed column values** in the sharding-key declaration order; add a
    super-sharding key only when the topology uses composite sharding.
-3. **Create or check out the connection** with `ConnectionCreateSharded` or
-   `PoolGetConnectionSharded`.
+3. **Set the keys on the authentication object** and create or check out the
+   connection with it — standalone or per-acquisition on a pool.
 4. **Work normally** — routing has already happened when the session was established.
 5. **Reset and reuse** key objects for subsequent connections when convenient.
 

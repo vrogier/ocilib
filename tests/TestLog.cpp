@@ -103,7 +103,7 @@ namespace TestCApi
 
         ReinitLogger("DEBUG", nullptr, "STDERR");
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         /* OCI_Trace -> OcilibLogWrite / OcilibLogLevelName /
@@ -125,10 +125,19 @@ namespace TestCApi
 
         ReinitLogger("DEBUG", nullptr, "STDERR");
 
-        /* an error + OCI_GetLastError -> OcilibLogWrite arms */
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD_WRONG, OCI_SESSION_DEFAULT);
+        /* an error + OCI_GetLastError -> OcilibLogWrite arms.
+           The error must be inspected before freeing the auth handle:
+           entering any other API resets the thread error */
+
+        auto* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD_WRONG));
+
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_EQ(nullptr, conn);
         ASSERT_NE(nullptr, OCI_GetLastError());
+
+        OCI_AuthInfoFree(auth);
 
         ShutdownLogger();
     }

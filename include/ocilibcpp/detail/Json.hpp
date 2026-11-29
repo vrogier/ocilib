@@ -129,9 +129,10 @@ namespace ocilib
         return result;
     }
 
-    inline void Json::SetMutable(bool value)
+    inline Json& Json::SetMutable(bool value)
     {
         core::Check(OCI_JsonSetMutable(*this, value));
+        return *this;
     }
 
     inline bool Json::IsMutable() const
@@ -144,9 +145,10 @@ namespace ocilib
         return JsonNode(core::Check(OCI_JsonGetRoot(*this)), GetHandle());
     }
 
-    inline void Json::SetRoot(const JsonNode& node)
+    inline Json& Json::SetRoot(const JsonNode& node)
     {
         core::Check(OCI_JsonSetRoot(*this, node));
+        return *this;
     }
 
     inline JsonNode Json::CreateNode(JsonType type)

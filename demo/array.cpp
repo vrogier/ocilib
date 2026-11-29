@@ -14,14 +14,14 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
 
         std::vector<OCI_Int32> ints;
-        std::vector<String> strs;
+        std::vector<String>    strs;
 
         Statement st(con);
         st.Prepare("insert into products values(:i, :s)");

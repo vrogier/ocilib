@@ -60,7 +60,7 @@ an `Environment` object to constructors keeps the ownership explicit:
 
 ```cpp
 Environment env;
-Connection con(env, db, usr, pwd);      // owned by env
+Connection con(AuthInfo(env, usr, pwd), db);      // owned by env
 Statement st(con);                      // owned by con
 Resultset rs = st.GetResultset();       // borrowed — releases automatically
 ```

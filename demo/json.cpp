@@ -65,11 +65,11 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
 
         /* parse a JSON text into a descriptor */
 
@@ -79,8 +79,8 @@ int main()
 
         /* navigate the DOM tree */
 
-        JsonNode root   = json.GetRoot();
-        JsonNode emp    = root.GetFieldByName("employee");
+        JsonNode root = json.GetRoot();
+        JsonNode emp = root.GetFieldByName("employee");
         JsonNode skills = emp.GetFieldByName("skills");
 
         std::cout << "employee.name = " << emp.GetFieldByName("name").GetString() << std::endl;

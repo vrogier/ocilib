@@ -12,7 +12,7 @@ namespace TestCppApi
     TEST(TestJsonCreateCpp, JsonCreate_ReturnsJson)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         Json json;
@@ -28,7 +28,7 @@ namespace TestCppApi
     TEST(TestJsonCreateCpp, Create_NotAvailable)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_JSON);
 

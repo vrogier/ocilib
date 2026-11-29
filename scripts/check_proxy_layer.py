@@ -70,11 +70,9 @@ CUSTOM_BODY = {
 IMPL_EXCEPTIONS = {
     # Impl name reflects that it returns the message payload.
     'OCI_DequeueGet': ('OcilibDequeueGetMessage', None),
-    'OCI_DequeueGet': ('OcilibDequeueGetMessage', None),
-    # Both pool variants share one impl; the non-sharded public function
-    # supplies NULL sharding keys.
-    'OCI_PoolGetConnection': (None, ['env', 'pool', 'tag', 'NULL', 'NULL']),
-    'OCI_PoolGetConnectionSharded': ('OcilibPoolGetConnection', None),
+    # The implementation is the unified connection creation engine shared with
+    # pool acquisition: standalone creation forwards NULL pool and tag.
+    'OCI_ConnectionCreate': (None, ['auth', 'NULL', 'db', 'NULL']),
 }
 
 

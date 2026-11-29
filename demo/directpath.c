@@ -21,7 +21,7 @@ int main(void)
     char val2[SIZE_COL2 + 1];
     char val3[SIZE_COL3 + 1];
 
-    OCI_Int32 i = 0, j = 0, nb_rows = SIZE_ARRAY;
+    OCI_Int32   i = 0, j = 0, nb_rows = SIZE_ARRAY;
     OCI_Boolean res = TRUE;
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
@@ -35,9 +35,12 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn  = OCI_ConnectionCreate(auth, db);
     OCI_TypeInfo   * tbl = OCI_TypeInfoGet(cn, "dirpath_data", OCI_TIF_TABLE);
-    OCI_DirectPath    * dp = OCI_DirectPathCreate(tbl, NULL, NUM_COLS, nb_rows);
+    OCI_DirectPath * dp  = OCI_DirectPathCreate(tbl, NULL, NUM_COLS, nb_rows);
 
     /* optional attributes to set */
 
@@ -98,6 +101,7 @@ int main(void)
 
     OCI_DirectPathFree(dp);
 
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

@@ -7,7 +7,7 @@ namespace TestCppApi
     TEST(TestResultsetCpp, ReleaseResultsetsOnLiveChild_FreesChild)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
@@ -22,7 +22,7 @@ namespace TestCppApi
     TEST(TestResultsetCpp, ReleaseResultsetsOnExpiredChild_ErasesIt)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));

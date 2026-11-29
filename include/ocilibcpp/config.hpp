@@ -123,10 +123,9 @@ namespace ocilib
     typedef OCI_Double Double;
     typedef OCI_Size Size;
 
-/* OCI_Environment* GetEnvironmentHandle(); */
-
 /* class forward declarations */
 
+    class AuthInfo;
     class Exception;
     class Connection;
     class Transaction;

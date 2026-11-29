@@ -65,9 +65,9 @@ void print_node(OCI_JsonNode *node, OCI_Int32 depth)
 
 int main(void)
 {
-    OCI_JsonNode    *root, *emp, *skills, *item;
-    OCI_Char           *text;
-    OCI_UInt32     len;
+    OCI_JsonNode *root, *emp, *skills, *item;
+    OCI_Char     *text;
+    OCI_UInt32    len;
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
 
@@ -80,11 +80,14 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection  * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
 
     /* parse a JSON text into a descriptor */
 
-    OCI_Json        * json = OCI_JsonCreate(cn);
+    OCI_Json * json = OCI_JsonCreate(cn);
 
     OCI_JsonLoadText(json,
                      "{\"employee\":{\"name\":\"Fred\",\"skills\":[\"sql\",\"c\"]}}",
@@ -131,6 +134,7 @@ int main(void)
 
     OCI_JsonFree(json);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

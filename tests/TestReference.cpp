@@ -24,7 +24,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
@@ -44,7 +44,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto refs = OCI_ReferenceArrayCreate(tif, ARRAY_SIZE);
         ASSERT_TRUE(nullptr != refs);
@@ -68,7 +68,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref2 = OCI_ReferenceCreate(tif);
@@ -96,7 +96,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
@@ -115,7 +115,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
@@ -141,7 +141,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
@@ -162,7 +162,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 
@@ -183,7 +183,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
@@ -208,7 +208,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
@@ -238,7 +238,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
         const auto length = OCI_ReferenceGetHexSize(ref);
@@ -262,7 +262,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
@@ -289,7 +289,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
@@ -314,7 +314,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
@@ -347,7 +347,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("drop table test_ref_register"));
@@ -384,7 +384,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto stmt = OCI_StatementCreate(conn);
 
         OCI_StatementExecute(stmt, OCI_TEXT("select ref(v) from vendors v"));
@@ -413,7 +413,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto tif = OCI_TypeInfoGet(conn, OCI_TEXT("vendor_t"), OCI_TIF_TYPE);
         const auto ref = OCI_ReferenceCreate(tif);
 

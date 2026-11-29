@@ -72,9 +72,10 @@ namespace ocilib
     }
 
     template<class T>
-    void CollectionElement<T>::SetNull()
+    CollectionElement<T>& CollectionElement<T>::SetNull()
     {
         _coll->SetElementNull(_pos);
+        return *this;
     }
 
 }

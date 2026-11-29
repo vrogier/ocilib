@@ -182,7 +182,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-1"), OCI_CNT_ALL, SingleDDL1EventEventHandler, OCI_SRM_DEFAULT, 0);
@@ -216,7 +216,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-2"), OCI_CNT_ALL, SingleDDL2EventEventHandler, OCI_SRM_DEFAULT, 0);
@@ -253,7 +253,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-3"), OCI_CNT_ALL, MultipleDDLEventEventHandler, OCI_SRM_DEFAULT, 0);
@@ -293,7 +293,7 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-4"), OCI_CNT_ALL, MultipleDMLEventEventHandler, OCI_SRM_DEFAULT, 0);

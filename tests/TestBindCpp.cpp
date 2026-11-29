@@ -9,7 +9,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("create table TestBindCpp_Array (id int)"));
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         static std::vector<OCI_Int32> ids = { 10, 20, 30 };
@@ -35,7 +35,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("create table TestBindCpp_ArrayString (id int, name varchar2(50))"));
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         static std::vector<OCI_Int32> ids = { 1, 2, 3 };
@@ -61,7 +61,7 @@ namespace TestCppApi
     TEST(TestBindCpp, ScalarOutBind_ReturnsValue)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         OCI_Int32 value1 = 0;
@@ -79,7 +79,7 @@ namespace TestCppApi
     TEST(TestBindCpp, PlSqlTableIntOutBind_ReturnsTable)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         static std::vector<OCI_Int32> out(3);
@@ -96,7 +96,7 @@ namespace TestCppApi
     TEST(TestBindCpp, PlSqlTableStringOutBind_ReturnsTable)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         static std::vector<String> out(2);
@@ -112,7 +112,7 @@ namespace TestCppApi
     TEST(TestBindCpp, BindWithBindInfo_AppliesDirection)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         OCI_Int32 value = 0;
@@ -131,7 +131,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("create table TestBind_Dup (id int)"));
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         static std::vector<OCI_Int32> ids = { 1, 2, 3 };
@@ -150,7 +150,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("create table TestBind_DupStr (name varchar2(50))"));
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto stmt = Statement(con);
 
         static std::vector<String> names(1, OCI_TEXT("a"));

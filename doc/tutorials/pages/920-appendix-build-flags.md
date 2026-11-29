@@ -39,11 +39,14 @@ part: 10
 | `OCI_ENV_THREADED` | internal synchronization on |
 | `OCI_ENV_EVENTS` | async callbacks (AQ subscribe, CQN, HA) |
 
-## Session modes (`OCI_ConnectionCreate` mode)
+## Session modes (`OCI_AuthInfoSetSessionMode` / `AuthInfo::SetSessionMode`)
 
-`OCI_SESSION_DEFAULT`, `OCI_SESSION_SYSDBA`, `OCI_SESSION_SYSOPER` — mutually
-exclusive. (The other administrative modes raw OCI supports — SYSASM, SYSRAC, … —
-are not exposed by OCILIB.)
+`OCI_SESSION_DEFAULT`, `OCI_SESSION_SYSDBA`, `OCI_SESSION_SYSOPER`,
+`OCI_SESSION_SYSASM`, `OCI_SESSION_SYSBKP`, `OCI_SESSION_SYSDGD`,
+`OCI_SESSION_SYSKMT`, `OCI_SESSION_SYSRAC` — the administrative privileges are
+mutually exclusive, and `OCI_SESSION_PRELIM_AUTH` (database startup) requires
+one of them. The session mode lives on the authentication object — see
+[authentication methods](authentication.html).
 
 ## Diagnostics env vars
 

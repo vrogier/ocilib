@@ -138,8 +138,9 @@
 #define OCI_ERR_BIND_EXTERNAL_NOT_ALLOWED   28
 #define OCI_ERR_UNFREED_BYTES               29
 #define OCI_ERR_MUTEX                       30
+#define OCI_ERR_INVALID_COMBINATION       31
 
-#define OCI_ERR_COUNT                       31
+#define OCI_ERR_COUNT                       32
 
 /* Public OCILIB handles */
 

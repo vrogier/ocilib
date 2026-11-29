@@ -12,11 +12,11 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
 
         Statement st(con);
         st.Execute("select * from products");

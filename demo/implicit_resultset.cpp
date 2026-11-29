@@ -10,22 +10,22 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
 
         Statement st(con);
         st.Execute("declare"
-            "  c1 sys_refcursor;"
-            "  c2 sys_refcursor;"
-            " begin"
-            "  open c1 for select username from all_users;"
-            "  dbms_sql.return_result (c1); "
-            "  open c2 for select table_name from all_tables;"
-            "  dbms_sql.return_result (c2); "
-            "end;");
+                   "  c1 sys_refcursor;"
+                   "  c2 sys_refcursor;"
+                   " begin"
+                   "  open c1 for select username from all_users;"
+                   "  dbms_sql.return_result (c1); "
+                   "  open c2 for select table_name from all_tables;"
+                   "  dbms_sql.return_result (c2); "
+                   "end;");
 
         Resultset rs = st.GetResultset();
 

@@ -58,11 +58,21 @@ public:
         WarmupEnvironment(_envc);
         WarmupEnvironment(_envcpp->GetHandle());
 
+        /* shared auth handle for the test run (standard USR/PWD credentials) */
+
+        _auth = OCI_AuthInfoCreate(_envc);
+
+        if (NULL != _auth)
+        {
+            OCI_AuthInfoSetCredentials(_auth, USR, PWD);
+        }
+
         ResetStatsDelta();
 
     }
     ~EnvironmentManager()
     {
+        (OCI_AuthInfoFree)(_auth);
         delete _envcpp;       
         (OCI_EnvironmentFree)(_envc);
     }
@@ -75,6 +85,11 @@ public:
     ocilib::Environment& GetEnvironmentCppApi()
     {
         return *_envcpp;
+    }
+
+    OCI_AuthInfo* GetAuthInfo()
+    {
+        return _auth;
     }
 
     void ResetStatsDelta()
@@ -194,6 +209,7 @@ private:
 
     OCI_Environment* _envc;
     ocilib::Environment* _envcpp;
+    OCI_AuthInfo*    _auth;
 
     Statistics _statsc;
     Statistics _statcpp;

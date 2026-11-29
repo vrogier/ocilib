@@ -50,7 +50,7 @@ namespace TestCppApi
      
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         auto tif = TypeInfo(con,  OCI_TEXT("TestDescribeVector"), TypeInfo::Table);
 
@@ -184,7 +184,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         Vector vect(env);
 
@@ -225,7 +225,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         auto stmt = Statement(con);
 
@@ -256,7 +256,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         auto stmt = Statement(con);
 
@@ -278,7 +278,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
         auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("update TestRegisterVector set code = 2 returning value into :value"));
@@ -369,7 +369,7 @@ namespace TestCppApi
     {
         Environment& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_VECTOR);
 
         if (!IsSparseVectorSupported(env, con))

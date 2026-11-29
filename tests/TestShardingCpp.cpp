@@ -60,7 +60,9 @@ namespace TestCppApi
         ShardingKey sskey(env);
         sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
-        auto con = Connection(env, DBS, USR, PWD, Environment::SessionDefault, skey, sskey);
+        AuthInfo auth(env, USR, PWD);
+        auth.SetShardingKeys(skey, sskey);
+        auto con = Connection(auth, DBS);
         ASSERT_TRUE(con.IsServerAlive());
 
     }
@@ -73,14 +75,16 @@ namespace TestCppApi
         auto& env = GetEnvironmentCpp();
 
         SKIP_IF_FEATURE_UNAVAILABLE(env, nullptr, OCI_FEATURE_SHARDING);
-        auto pool = Pool(env, DBS, USR, PWD, Pool::SessionPool, 1, 4, 1);
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::SessionPool, 1, 4, 1);
 
         ShardingKey skey(env);
         skey.AddColumn(String(OCI_TEXT("GOLD")));
         ShardingKey sskey(env);
         sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
-        auto con = pool.GetConnection(OCI_TEXT(""), skey, sskey);
+        AuthInfo auth(env);
+        auth.SetShardingKeys(skey, sskey);
+        auto con = pool.GetConnection(OCI_TEXT(""), auth);
         ASSERT_TRUE(con.IsServerAlive());
     }
 

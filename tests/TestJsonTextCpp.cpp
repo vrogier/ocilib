@@ -18,7 +18,7 @@ namespace TestCppApi
     TEST(TestJsonTextCpp, LoadJsonTextThenToText_RoundTripsText)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = MakeJson(con, OCI_TEXT("{\"name\":\"test\",\"value\":42}"));
@@ -41,7 +41,7 @@ namespace TestCppApi
     TEST(TestJsonTextCpp, SaveAndLoadBinary_RoundTripsJson)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto src = MakeJson(con, OCI_TEXT("[1,2,3]"));
@@ -55,7 +55,7 @@ namespace TestCppApi
     TEST(TestJsonTextCpp, CloneOnJson_DuplicatesContent)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto src = MakeJson(con, OCI_TEXT("{\"clone\":true}"));

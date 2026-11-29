@@ -469,6 +469,15 @@ typedef struct OCI_SodaDocumentCursor OCI_SodaDocumentCursor;
 typedef struct OCI_ShardingKey OCI_ShardingKey;
 
 /**
+ * @typedef OCI_AuthInfo
+ *
+ * @brief
+ * Authentication and connection routing material handle.
+ *
+ */
+typedef struct OCI_AuthInfo OCI_AuthInfo;
+
+/**
  * @typedef OCI_TypeInfo
  *
  * @brief
@@ -889,6 +898,50 @@ typedef struct OCI_HashEntry
     struct OCI_HashValue *values;
     struct OCI_HashEntry *next;
 } OCI_HashEntry;
+
+/**
+ * @typedef OCI_AuthTokenRenewal
+ *
+ * @brief
+ * Carrier passed to the token renewal callback.
+ *
+ * The library zero-initializes this structure. The callback points token
+ * to the renewed token and, for IAM tokens, iam_private_key to the renewed
+ * private key (full PEM content or its base64 body). A renewal without
+ * private key is an OAuth bearer token.
+ * Sizes are optional character counts, terminator excluded: when left to 0,
+ * the strings must be null terminated and their sizes are computed.
+ * The strings are copied when the callback returns: they only need to
+ * remain valid during the callback call.
+ *
+ */
+
+typedef struct OCI_AuthTokenRenewal
+{
+    const OCI_Char *token;
+    OCI_UInt32      token_size;
+    const OCI_Char *iam_private_key;
+    OCI_UInt32      iam_private_key_size;
+} OCI_AuthTokenRenewal;
+
+/**
+ * @typedef OCI_AuthTokenCallback
+ *
+ * @brief
+ * Token renewal callback type.
+ *
+ * Invoked when a token-based connection or pool needs a fresh token
+ * (expired token during session pool expansion, failover reconnection).
+ * The callback must set the renewed values in the renewal carrier.
+ * Oracle recommends avoiding blocking calls in this callback.
+ *
+ */
+
+typedef OCI_Boolean (*OCI_AuthTokenCallback)
+(
+    void                 *ctx,
+    OCI_AuthTokenRenewal *renewal
+);
 
 /**
  * @} OcilibCApiDatatypes

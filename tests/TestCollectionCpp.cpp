@@ -11,7 +11,7 @@ namespace TestCppApi
 
         Environment& env = GetEnvironmentCpp();
 
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
         auto typinfColl = TypeInfo(conn, OCI_TEXT("CollToStringCpp_Coll"), TypeInfo::Type);
         auto typinfObj = TypeInfo(conn, OCI_TEXT("CollToStringCpp_Type"), TypeInfo::Type);
         Collection<Object> coll(typinfColl);

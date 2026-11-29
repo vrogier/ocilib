@@ -9,7 +9,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE TABLE TestCppApiCovColInfo(id NUMBER, name VARCHAR2(50), dt DATE)"));
 
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto st = Statement(conn);
         st.Execute(OCI_TEXT("SELECT * FROM TestCppApiCovColInfo"));

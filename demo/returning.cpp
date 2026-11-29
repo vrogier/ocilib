@@ -12,18 +12,18 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
 
         Statement st(con);
 
         st.Prepare("update products set name = name || ' updated' returning code into :code");
         st.Register<OCI_Int32>(":code");
         st.ExecutePrepared();
-        
+
         Resultset rs = st.GetResultset();
         for (auto&& row : rs.Rows())
         {
@@ -34,7 +34,7 @@ int main()
 
         st.Execute("select count(*) from products where name like '%updated'");
         rs = st.GetResultset();
-                rs.Next();
+        rs.Next();
         std::cout << rs.Get<OCI_Int32>(0) << " elements updated in DB" << std::endl;
 
     }

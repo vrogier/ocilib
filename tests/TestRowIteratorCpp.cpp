@@ -15,7 +15,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         auto rs = GetRowsResultset(st, 5);
 
@@ -33,7 +33,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.Execute(OCI_TEXT("select rownum as num, 'Row ' || rownum as name from (select 1 from dual connect by level <= 3)"));
         auto rs = st.GetResultset();
@@ -53,7 +53,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.Execute(OCI_TEXT("select rownum from dual where 1 = 0"));
         auto rs = st.GetResultset();
@@ -72,7 +72,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         auto rs = GetRowsResultset(st, 1);
 
@@ -87,7 +87,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.SetFetchMode(Statement::FetchScrollable);
         auto rs = GetRowsResultset(st, 5);
@@ -104,7 +104,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.SetFetchMode(Statement::FetchScrollable);
         auto rs = GetRowsResultset(st, 20);
@@ -120,7 +120,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.SetFetchMode(Statement::FetchScrollable);
         auto rs = GetRowsResultset(st, 10);
@@ -133,7 +133,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.SetFetchMode(Statement::FetchScrollable);
         auto rs = GetRowsResultset(st, 4);
@@ -152,7 +152,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         auto rs = GetRowsResultset(st, 5);
 
@@ -165,7 +165,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         auto rs = GetRowsResultset(st, 5);
 
@@ -177,7 +177,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         auto rs = GetRowsResultset(st, 5);
 
@@ -189,7 +189,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         auto rs = GetRowsResultset(st, 3);
 
@@ -206,7 +206,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.Execute(OCI_TEXT("select 'abc' as name from dual"));
         auto rs = st.GetResultset();
@@ -220,7 +220,7 @@ namespace TestCppApi
     {
         auto& env = GetEnvironmentCpp();
 
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         auto st = Statement(con);
         st.Execute(OCI_TEXT("select null as name from dual"));
         auto rs = st.GetResultset();

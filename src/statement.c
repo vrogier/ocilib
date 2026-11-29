@@ -1190,7 +1190,7 @@ OCI_Statement * OcilibStatementInitialize
 
         if (NULL != sql)
         {
-            stmt->sql = OcilibStringDuplicate(stmt->con->env, sql);
+            stmt->sql = OcilibStringDuplicate(stmt->con->env, sql, 0);
         }
         else
         {
@@ -1473,7 +1473,7 @@ OCI_Boolean OcilibStatementPrepareInternal
 
     /* store SQL */
 
-    stmt->sql = OcilibStringDuplicate(stmt->con->env, sql);
+    stmt->sql = OcilibStringDuplicate(stmt->con->env, sql, 0);
 
     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("handle=[%p] sql=[%s]"), stmt, sql ? sql : OCI_TEXT(""));
 

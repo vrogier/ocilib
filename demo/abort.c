@@ -9,7 +9,7 @@
 
 int long_oracle_call(void *data)
 {
-    clock_t t_start = clock();
+    clock_t   t_start  = clock();
     OCI_Int32 err_code = 0;
 
     if (!OCI_StatementExecute((OCI_Statement *)data, "begin dbms_lock.sleep(10); end;"))
@@ -20,12 +20,11 @@ int long_oracle_call(void *data)
             err_code = OCI_ErrorGetCode(err);
         }
     }
-    
+
     printf("call duration %ld, expected oracle error is 1013, got %d", (long)(clock() - t_start), err_code);
 
     return 0;
 }
-
 
 int main(void)
 {
@@ -42,8 +41,11 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    OCI_Statement * st = OCI_StatementCreate(cn);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
+    OCI_Statement  * st = OCI_StatementCreate(cn);
 
     thrd_create(&th, long_oracle_call, st);
 
@@ -54,6 +56,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

@@ -44,9 +44,10 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_AgentGetName(*this)));
     }
 
-    inline void Agent::SetName(const String& value)
+    inline Agent& Agent::SetName(const String& value)
     {
         core::Check(OCI_AgentSetName(*this, value.c_str()));
+        return *this;
     }
 
     inline String Agent::GetAddress() const
@@ -54,9 +55,10 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_AgentGetAddress(*this)));
     }
 
-    inline void Agent::SetAddress(const String& value)
+    inline Agent& Agent::SetAddress(const String& value)
     {
         core::Check(OCI_AgentSetAddress(*this, value.c_str()));
+        return *this;
     }
 
 }

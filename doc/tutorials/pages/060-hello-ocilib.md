@@ -156,7 +156,8 @@ Every OCILIB program — hello-world or production — runs the same five steps:
 
 1. **Create the environment** — `OCI_EnvironmentCreate(handler, NULL, flags)`
    or `Environment env;` in C++. Nothing works without it.
-2. **Connect** — `OCI_ConnectionCreate` with db string, user, password.
+2. **Connect** — populate an authentication object with user and password,
+   then `OCI_ConnectionCreate` with it and the db string.
 3. **Do work** — statements, fetches, binds; this is where your code lives.
 4. **Disconnect** — `OCI_ConnectionFree` releases the session.
 5. **Free the environment** — last, after every child handle is gone.

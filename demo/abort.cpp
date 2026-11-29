@@ -13,7 +13,7 @@
 using namespace ocilib;
 
 Environment env(Environment::Threaded);
-Connection con;
+Connection  con;
 
 void OracleCallProc()
 {
@@ -32,11 +32,11 @@ int main()
 {
     try
     {
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        con.Open(env, db, usr, pwd, Environment::SessionDefault);
+        con.Open(AuthInfo(env, usr, pwd), db);
 
         std::thread t(OracleCallProc);
 

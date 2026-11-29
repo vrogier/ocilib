@@ -15,7 +15,7 @@ namespace TestCppApi
         try
         {
             Environment& env = GetEnvironmentCpp();
-            auto conn = Connection(env, DBS, USR, PWD);
+            auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
             // Best-effort cleanup of objects left by a previous run
             try

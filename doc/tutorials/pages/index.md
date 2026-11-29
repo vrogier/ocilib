@@ -74,12 +74,14 @@ a complete code example → short exercises → pitfalls → recap. Code is alwa
 
 :::sample
 ```c
-OCI_Connection *cn = OCI_ConnectionCreate(env, "localhost/XEPDB1", "scott", "tiger",
-                                        OCI_SESSION_DEFAULT);
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, "scott", "tiger");
+OCI_Connection *cn = OCI_ConnectionCreate(auth, "localhost/XEPDB1");
+OCI_AuthInfoFree(auth);
 ```
 
 ```cpp
-ocilib::Connection con(env, "localhost/XEPDB1", "scott", "tiger");
+ocilib::Connection con(ocilib::AuthInfo(env, "scott", "tiger"), "localhost/XEPDB1");
 ```
 :::
 

@@ -17,8 +17,29 @@
 - `OCI_Environment` is now a public, first-class handle
   - Added `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`, replacing `OCI_Initialize()` and `OCI_Cleanup()`
   - Added `OCI_HandleGetEnvironment()` to retrieve the owning environment from any OCILIB handle
-  - Top-level object constructors now take an `OCI_Environment*` first argument: `OCI_ConnectionCreate()`, `OCI_PoolCreate()`, `OCI_DateCreate()`, `OCI_NumberCreate()`, `OCI_TimestampCreate()`, `OCI_IntervalCreate()`, `OCI_VectorCreate()`, `OCI_HashTableCreate()`, etc.
+  - Top-level object constructors now take an `OCI_Environment*` first argument: `OCI_DateCreate()`, `OCI_NumberCreate()`, `OCI_TimestampCreate()`, `OCI_IntervalCreate()`, `OCI_VectorCreate()`, `OCI_HashTableCreate()`, etc. (`OCI_ConnectionCreate()` and `OCI_PoolCreate()` do not take an environment parameter at all: they derive it from their `OCI_AuthInfo` authentication handle — see the authentication redesign below)
   - Runtime OCI symbols are now loaded per environment, so multiple environments can use different Oracle client libraries in runtime-import builds
+
+- Authentication model redesign — new `OCI_AuthInfo` handle type
+  - Added the `OCI_AuthInfo` opaque handle type carrying **all** authentication and session-routing material in a single object: database credentials, session mode, proxy client identity, token authentication material, and sharding keys
+  - Added `OCI_AuthInfoCreate()` / `OCI_AuthInfoFree()`; the handle is populated exclusively through `OCI_AuthInfoSet*()` setters (write-only design — no getters)
+  - Added `OCI_AuthInfoSetCredentials()` (user/password) and `OCI_AuthInfoSetSessionMode()` (standard session, administrative privileges, preliminary authentication); mutually exclusive administrative privilege bits are rejected at setter time
+  - An empty authentication handle selects external (operating system) authentication — the v4 empty user/password case; combined with an administrative session mode it yields the equivalent of `connect / as sysdba`
+  - All values set on the handle are copied internally: memory passed to the setters only needs to outlive the setter call, and a populated handle can be reused across any number of connections and pools
+  - Invalid authentication material combinations (token + password credentials, shared-session material on a proxy connection, sharding keys or tokens combined with preliminary authentication or non-SYSDBA administrative modes, ...) are rejected up front at connection or pool creation time with `OCI_ERR_INVALID_COMBINATION` instead of surfacing as server-side errors or being silently ignored
+
+- Proxy authentication / n-tier middle tier support (new feature)
+  - `OCI_AuthInfoSetProxyClientName()`, `OCI_AuthInfoSetProxyDistinguishedName()`, `OCI_AuthInfoSetProxyCertificate()` — end-user (client) identity multiplexed through an application server session authenticated with its own database or external credentials
+  - `OCI_AuthInfoSetProxyInitialRoles()` — initial roles of the proxy client session
+  - `OCI_AuthInfoSetProxyConnection()` — n-tier shared sessions: the lightweight client session is multiplexed on the application server's physical connection (the proxy connection must be a regular standalone connection)
+  - Per-acquisition proxy identity on heterogeneous session pools: Oracle does not support proxy sessions from homogeneous pools, so the pool is created without base credentials and each acquisition supplies the application server credentials together with the end-user identity through the `OCI_AuthInfo` passed to `OCI_PoolGetConnection()`
+  - `OCI_AuthInfoSetProxyInitialRoles()` is only honored for n-tier shared sessions — Oracle ignores initial client roles on standalone and pooled proxy logons, so other combinations are rejected with `OCI_ERR_INVALID_COMBINATION`
+
+- Token based authentication (new feature)
+  - `OCI_AuthInfoSetBearerToken()` — OAuth2 / Microsoft Entra ID bearer tokens (requires Oracle client 19.16+ or 23ai+; not supported on 21c)
+  - `OCI_AuthInfoSetIamToken()` — Oracle Cloud Infrastructure IAM proof-of-possession tokens and their associated PEM private key (requires Oracle client 19.13+, 21.5+ with a limited feature set, or 23ai+)
+  - `OCI_AuthInfoSetTokenCallback()` — renewal callback invoked when a fresh token is required (session pools only; requires an initial token); it points the zero-initialized `OCI_AuthTokenRenewal` carrier at the renewed token (and private key), which the library copies when the callback returns
+  - Token authentication cannot be combined with password credentials; availability is validated against the runtime Oracle client version with per-feature version gates (`OCI_ERR_NOT_AVAILABLE`) before any server round-trip
 
 - Oracle JSON type support (requires Oracle 21c client and database)
   - Added `OCI_Json*` data type (`OCI_CDT_JSON`)
@@ -56,8 +77,8 @@
   - Added key lifecycle APIs: `OCI_ShardingKeyCreate()`, `OCI_ShardingKeyFree()`, `OCI_ShardingKeyReset()`
   - Added key column APIs: `OCI_ShardingKeyAddString()`, `OCI_ShardingKeyAddNumber()`, `OCI_ShardingKeyAddDate()`, `OCI_ShardingKeyAddTimestamp()`, `OCI_ShardingKeyAddRaw()`
   - Added diagnostics API: `OCI_ShardingKeyToText()` (base64 representation of the key)
-  - Added sharded connection APIs: `OCI_ConnectionCreateSharded()`, `OCI_PoolGetConnectionSharded()`
-  - Added C++ API: `ocilib::ShardingKey` (templated `AddColumn<T>` for `ostring`, `Number`, `Date`, `Timestamp`, and `std::vector<unsigned char>`), sharded `Connection` constructor and `Connection::Open()` overload, sharded `Pool::GetConnection()` overload
+  - Sharding keys are supplied to connections through the authentication handle: `OCI_AuthInfoSetShardingKeys()` on the `OCI_AuthInfo` passed to `OCI_ConnectionCreate()` (standalone) or `OCI_PoolGetConnection()` (per-acquisition shard routing)
+  - Added C++ API: `ocilib::ShardingKey` (templated `AddColumn<T>` for `ostring`, `Number`, `Date`, `Timestamp`, and `std::vector<unsigned char>`) and `ocilib::AuthInfo::SetShardingKeys()`
 
 - Added optional runtime logging
   - Controlled by environment variables `OCILIB_LOG`, `OCILIB_LOG_CATEGORIES`, and `OCILIB_LOG_OUTPUT`
@@ -106,6 +127,17 @@
 - `ocilib::Environment` is now a real RAII object
   - Replaced `Environment::Initialize()`, `Environment::Cleanup()`, and `Environment::Initialized()` with an `Environment` constructor/destructor
   - All former static accessors (`GetMode`, `GetImportMode`, `GetCharset`, `GetCompileVersion`, `GetRuntimeVersion`, `SetFormat`, `GetFormat`, `GetLocaleString`, `StartDatabase`, `ShutdownDatabase`, etc.) are now instance methods
+
+- Added `ocilib::AuthInfo` wrapper class mirroring the C authentication handle
+  - Constructors `AuthInfo(env)` and `AuthInfo(env, user, password)`
+  - Fluent setters returning `AuthInfo&`: `SetCredentials()`, `SetSessionMode()`, `SetProxyClientName()`, `SetProxyDistinguishedName()`, `SetProxyCertificate()`, `SetProxyInitialRoles()`, `SetProxyConnection()`, `SetShardingKeys()`, `SetBearerToken()`, `SetIamToken()`, `SetTokenCallback()`
+
+- Generalized fluent configuration across the C++ API
+  - Public `Set*` methods now return their enclosing object reference (`T&`), enabling chained configuration such as `stmt.SetFetchSize(1000).SetPrefetchSize(500)`
+  - In-place mutators are fluent as well: `Collection<T>::Append`/`Clear`/`Truncate`, `JsonNode::AppendItem`/`InsertItem`/`RemoveItem`/`RemoveField`/`Clear`, `Date::AddDays`/`AddMonths`, `Lob<>::Append`/`Truncate`/`Assign`, `File::Assign`, `Reference::Assign`, `Message::Reset`, `DirectPath::Reset`, `ShardingKey::AddColumn`/`Reset` — e.g. `coll.Append(1).Append(2).Truncate(1)`
+  - `Environment::SetFormat()` now returns `Environment&` instead of `bool` — failures are reported through exceptions like everywhere else
+  - Lifecycle actions (`Open`, `Close`, `Commit`, `Rollback`, `Execute*`, ...) intentionally remain non-fluent
+  - Existing call sites are source-compatible: the returned reference can simply be discarded
 
 - Added `ocilib::Json` and `ocilib::JsonNode` wrapper classes
 - Added `ocilib::SodaDatabase`, `ocilib::SodaCollection`, `ocilib::SodaDocument`, `ocilib::SodaOptions`, `ocilib::SodaCollectionCursor`, and `ocilib::SodaDocumentCursor` wrapper classes
@@ -159,11 +191,14 @@
   - On Windows both binaries remain: `ocilib.dll` (MBCS, renamed from `ocilibm.dll`) and `ocilibw.dll` (wide).
   - JZN/JSON byte-string paths on wide builds now transcode through a real UTF-8↔UTF-16 codec instead of byte-level widening.
 - `OCI_Initialize()` and `OCI_Cleanup()` have been removed; use `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`.
+- `OCI_ConnectionCreate()` signature changed from `(db, user, pwd, mode)` to `(auth, db)`: all authentication material — credentials, session mode, proxy identity, tokens, sharding keys — is now carried by an `OCI_AuthInfo` handle, and the environment is derived from that handle. Passing `NULL` as the authentication handle is invalid; pass an empty handle for external authentication
+- `OCI_PoolCreate()` signature changed from `(db, user, pwd, type, mode, min_con, max_con, incr_con)` to `(auth, db, type, min_con, max_con, incr_con)`; the pool session mode is read from the authentication handle
+- `OCI_PoolGetConnection()` gained a trailing optional `const OCI_AuthInfo*` parameter carrying per-acquisition proxy client identity, sharding keys, or credential overrides; invalid usage is rejected up front: credential overrides on connection pools and homogeneous session pools (Oracle would silently ignore them), proxy identities on homogeneous session pools (Oracle does not support them there), and non-default session modes at acquisition time (the pool mode governs all its sessions)
+- `OCI_DatabaseStartup()` / `OCI_DatabaseShutdown()` now take an `OCI_Environment*` first argument and replace their `user`/`pwd`/`sess_mode` scalar arguments with a single `const OCI_AuthInfo*` authentication handle. The handle must belong to the given environment and carry `OCI_SESSION_SYSDBA | OCI_SESSION_PRELIM_AUTH` or `OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH` — preliminary authentication is now supplied explicitly by the caller instead of being added internally; OCILIB normalizes it away for the phases where Oracle does not use it, so the same handle can drive both operations. Proxy authentication, sharding keys and token authentication material are rejected for database administration
 - The following constructors and functions now take an explicit `OCI_Environment*` first argument:
-  - `OCI_ConnectionCreate()`, `OCI_PoolCreate()`, `OCI_PoolGetConnection()`, `OCI_PoolFree()`
   - `OCI_DateCreate()` / `OCI_DateArrayCreate()`, `OCI_NumberCreate()` / `OCI_NumberArrayCreate()`, `OCI_TimestampCreate()` / `OCI_TimestampArrayCreate()`, `OCI_IntervalCreate()` / `OCI_IntervalArrayCreate()`, `OCI_VectorCreate()` / `OCI_VectorArrayCreate()`
   - `OCI_HashTableCreate()`
-  - `OCI_DatabaseStartup()`, `OCI_DatabaseShutdown()`, `OCI_EnvironmentSetUserPassword()`
+  - `OCI_EnvironmentSetUserPassword()`
   - `OCI_EnvironmentGetOCICompileVersion()`, `OCI_EnvironmentGetOCIRuntimeVersion()`, `OCI_EnvironmentGetImportMode()`, `OCI_EnvironmentGetCharset()`, `OCI_EnvironmentGetStats()`, `OCI_EnvironmentGetLocaleString()`, `OCI_EnvironmentSetFormat()`, `OCI_EnvironmentGetFormat()`, `OCI_EnvironmentEnableWarnings()`, `OCI_EnvironmentSetErrorHandler()`, `OCI_EnvironmentSetHAHandler()`
 - `OCI_GetLastError()` always returns the calling thread's `OCI_Error`; the `OCI_ENV_CONTEXT` flag has been removed.
 - The error model now separates error type, origin category, and code:
@@ -189,7 +224,12 @@
 - C++17 is now required.
 - `Environment::Initialize()`, `Environment::Cleanup()`, and `Environment::Initialized()` are removed; construct an `Environment` object.
 - `Environment` static accessors are now instance methods.
-- Constructors for `Connection`, `Pool`, `Number`, `Date`, `Interval`, `Timestamp`, and `Vector` now take a `const Environment&` first argument.
+- Constructors for `Number`, `Date`, `Interval`, `Timestamp`, and `Vector` now take a `const Environment&` first argument.
+- `Connection` constructors and `Connection::Open()` now take a `const AuthInfo&` first argument instead of the v4 `(db, user, pwd, sessionFlags)` parameter set; the user/password convenience constructor and `Open()` overload are removed — build an `AuthInfo` instead (the session mode moved into it: `AuthInfo::SetSessionMode()`)
+- `Pool` constructors and `Pool::Open()` now take a `const AuthInfo&` first argument instead of the v4 `(db, user, pwd, ...)` parameter set; the user/password convenience constructor and `Open()` overload are removed, and the session mode parameter is gone (carried by the `AuthInfo`)
+- `Pool::GetConnection()` gained an overload taking a per-acquisition `const AuthInfo&` for proxy client identity, sharding keys, or credential overrides
+- `Environment::StartDatabase()` / `Environment::ShutdownDatabase()` now take a `const AuthInfo&` first argument instead of the v4 `(db, user, pwd, ..., sessionFlags)` parameter set. The session mode must combine `SessionSysDba` or `SessionSysOper` with `SessionPreAuth` — preliminary authentication is now explicit (see the C API entry)
+- `Environment::SetFormat()` now returns `Environment&` instead of `bool` (see the fluent-configuration enhancement entry)
 - `Connection::GetDatabase()` has been renamed `Connection::GetDatabaseName()` to match `OCI_ConnectionGetDatabaseName()` and avoid confusion with `GetConnectionString()`
 - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` have been removed.
 - `ocilib::Exception` follows the new error model: `GetType()` returns `Exception::Error`/`Exception::Warning`, `GetCategory()` returns `Exception::OracleError`/`OcilibError`/`JsonError`, and `GetCode()` returns the unified category-specific code; `GetOracleErrorCode()` and `GetInternalErrorCode()` are removed.
@@ -233,8 +273,8 @@
 - `configure` now falls back to well-known Oracle instantclient locations when `ORACLE_HOME` is unset, instead of only probing `$ORACLE_HOME/rdbms/{public,demo}` (fixes #318)
 
 - Unit tests
-  - 96%+ line coverage on the C API (ANSI build, see `doc/test-coverage.md`)
-  - 2,100+ gtest test cases covering the C and C++ APIs
+  - 95% line coverage on the C API (MBCS build, see `doc/test-coverage.md`)
+  - 2,300+ gtest test cases covering the C and C++ APIs
 
 - Updated compilers for MS Windows prebuilt binaries to VS2026 18.10.0, with statically linked VC runtime updated from vc143 to vc145
 - Added an AI-assisted development disclosure (see README section 11)

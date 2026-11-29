@@ -11,7 +11,7 @@ namespace TestCppApi
 
         Connection conn;
         ASSERT_TRUE(conn.IsNull());
-        conn.Open(env, DBS, USR, PWD);
+        conn.Open(AuthInfo(env, USR, PWD), DBS);
         ASSERT_FALSE(conn.IsNull());
 
         ASSERT_TRUE(conn.IsServerAlive());
@@ -41,7 +41,7 @@ namespace TestCppApi
     TEST(TestConnectionCpp, SetAutoCommitThenRollback_AppliesTransactionMode)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         conn.SetAutoCommit(false);
         ASSERT_FALSE(conn.GetAutoCommit());
@@ -67,7 +67,7 @@ namespace TestCppApi
     TEST(TestConnectionCpp, ServerOutputAndTrace_CaptureAndRoundTrip)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         conn.EnableServerOutput(32000, 5, 255);
 
@@ -93,9 +93,9 @@ namespace TestCppApi
     TEST(TestConnectionCpp, FormatAndSessionSettings_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
-        ASSERT_TRUE(env.SetFormat(FormatTypeValues::FormatDate, OCI_TEXT("YYYY-MM-DD")));
+        env.SetFormat(FormatTypeValues::FormatDate, OCI_TEXT("YYYY-MM-DD"));
         ASSERT_EQ(String(OCI_TEXT("YYYY-MM-DD")), env.GetFormat(FormatTypeValues::FormatDate));
 
         conn.SetStatementCacheSize(42);
@@ -120,7 +120,7 @@ namespace TestCppApi
     TEST(TestConnectionCpp, SetThenGetTimeouts_RoundTripValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         conn.SetTimeout(Connection::TimeoutSend, 60);
         ASSERT_EQ(60u, conn.GetTimeout(Connection::TimeoutSend));
@@ -129,5 +129,41 @@ namespace TestCppApi
 
         // TimeoutCall may not be supported by older clients; just exercise GetTimeout safely.
         (void)conn.GetTimeout(Connection::TimeoutCall);
+    }
+
+    TEST(TestConnectionCpp, FluentSetters_ChainAndApplyValues)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
+
+        OCI_Int32 value = 42;
+
+        conn.SetAutoCommit(false)
+            .SetStatementCacheSize(42)
+            .SetDefaultLobPrefetchSize(4096)
+            .SetUserData(&value);
+
+        ASSERT_FALSE(conn.GetAutoCommit());
+        ASSERT_EQ(42u, conn.GetStatementCacheSize());
+        ASSERT_EQ(4096u, conn.GetDefaultLobPrefetchSize());
+        ASSERT_EQ(static_cast<AnyPointer>(&value), conn.GetUserData());
+
+        auto stmt = Statement(conn);
+
+        stmt.SetFetchMode(Statement::FetchForward)
+            .SetBindMode(Statement::BindByName)
+            .SetFetchSize(10)
+            .SetPrefetchSize(100)
+            .SetPieceSize(32000)
+            .SetLongMode(Statement::LongImplicit);
+
+        ASSERT_EQ(Statement::FetchForward, stmt.GetFetchMode());
+        ASSERT_EQ(Statement::BindByName, stmt.GetBindMode());
+        ASSERT_EQ(10u, stmt.GetFetchSize());
+        ASSERT_EQ(100u, stmt.GetPrefetchSize());
+        ASSERT_EQ(32000u, stmt.GetPieceSize());
+        ASSERT_EQ(Statement::LongImplicit, stmt.GetLongMode());
+
+        conn.SetAutoCommit(true);
     }
 }

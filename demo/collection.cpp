@@ -33,7 +33,6 @@ void print_coll_by_index(Collection<Object> &coll)
     }
 }
 
-
 void print_const_coll_by_iterator(const Collection<Object> &coll)
 {
     std::cout << "fetch using const iterators" << std::endl;
@@ -81,7 +80,7 @@ void fetch_coll(Connection &con, String table_name, T func, Environment &env)
     {
         std::cout << "#" << row.Get<String>(0) << std::endl;
 
-        func(row.Get<Collection<Object>>(1));
+        func(row.Get<Collection<Object> >(1));
     }
 }
 
@@ -91,11 +90,11 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
 
         bind_coll(con, env);
 

@@ -25,7 +25,7 @@ namespace TestCApi
 
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             date = OCI_DateCreate(env);
             ASSERT_NE(nullptr, date);
@@ -106,7 +106,7 @@ namespace TestCApi
 
             env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             fullType = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_FullType"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, fullType);
@@ -443,7 +443,7 @@ namespace TestCApi
         {
             ExecDML(OCI_TEXT("create or replace type TestObject_NumericT as object(n number, s varchar2(20))"));
 
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_NumericT"), OCI_TIF_TYPE);
             ASSERT_NE(nullptr, typinf);
@@ -503,7 +503,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -549,7 +549,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -692,7 +692,7 @@ namespace TestCApi
             ExecDML(OCI_TEXT("create or replace type TestObject_NullVarray as varray(1) of number"));
             ExecDML(OCI_TEXT("create or replace type TestObject_NullFullT as object(n number, i int, s varchar2(20), r raw(10), d date, ts timestamp, iv interval day to second, lob clob, coll TestObject_NullVarray, ref_val ref TestObject_NullTgtT, f bfile, nested TestObject_NullTgtT)"));
 
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             tgtType = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_NullTgtT"), OCI_TIF_TYPE);
             fullType = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_NullFullT"), OCI_TIF_TYPE);
@@ -767,7 +767,7 @@ namespace TestCApi
 
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
             stmt = OCI_StatementCreate(conn);
             ASSERT_NE(nullptr, stmt);
@@ -842,7 +842,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_StrT"), OCI_TIF_TYPE);
@@ -879,7 +879,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_SubNumT"), OCI_TIF_TYPE);
@@ -907,7 +907,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -938,7 +938,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_IndT"), OCI_TIF_TYPE);
@@ -968,7 +968,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_BinNumT"), OCI_TIF_TYPE);
@@ -1010,7 +1010,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestObject_BoolT"), OCI_TIF_TYPE);
@@ -1043,7 +1043,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("create or replace type TestObjErr_Type as object(code number, name varchar2(30))"));
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto ti = OCI_TypeInfoGet(conn, OCI_TEXT("TestObjErr_Type"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, ti);
         const auto obj = OCI_ObjectCreate(ti);
@@ -1060,7 +1060,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("create or replace type TestObjErr_Type2 as object(code number, name varchar2(30))"));
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto ti = OCI_TypeInfoGet(conn, OCI_TEXT("TestObjErr_Type2"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, ti);
         const auto obj = OCI_ObjectCreate(ti);
@@ -1083,7 +1083,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("create or replace type TestObjErr_Type3 as object(code number, name varchar2(30))"));
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto ti = OCI_TypeInfoGet(conn, OCI_TEXT("TestObjErr_Type3"), OCI_TIF_TYPE);
         ASSERT_NE(nullptr, ti);
         const auto obj = OCI_ObjectCreate(ti);

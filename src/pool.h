@@ -30,30 +30,24 @@ OCI_SYM_LOCAL OCI_Boolean OcilibPoolDispose
 
 OCI_SYM_LOCAL OCI_Pool * OcilibPoolCreate
 (
-    OCI_Environment *env,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_PoolType     type,
-    OCI_SessionMode  mode,
-    OCI_UInt32       min_con,
-    OCI_UInt32       max_con,
-    OCI_UInt32       incr_con
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db,
+    OCI_PoolType        type,
+    OCI_UInt32          min_con,
+    OCI_UInt32          max_con,
+    OCI_UInt32          incr_con
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibPoolFree
 (
-    OCI_Environment *env,
-    OCI_Pool        *pool
+    OCI_Pool *pool
 );
 
 OCI_SYM_LOCAL OCI_Connection * OcilibPoolGetConnection
 (
-    OCI_Environment *env,
-    OCI_Pool        *pool,
-    const OCI_Char  *tag,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
+    OCI_Pool           *pool,
+    const OCI_Char     *tag,
+    const OCI_AuthInfo *auth
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibPoolGetTimeout

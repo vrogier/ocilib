@@ -103,9 +103,10 @@ namespace ocilib
         return TimestampType(static_cast<TimestampType::Type>(core::Check(OCI_TimestampGetType(*this))));
     }
 
-    inline void Timestamp::SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone)
+    inline Timestamp& Timestamp::SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone)
     {
         core::Check(OCI_TimestampConstruct(*this, year, month, day, hour, min,sec, fsec, timeZone.c_str()));
+        return *this;
     }
 
     inline void Timestamp::Convert(const Timestamp& other)
@@ -127,12 +128,13 @@ namespace ocilib
         return year;
     }
 
-    inline void Timestamp::SetYear(Int32 value)
+    inline Timestamp& Timestamp::SetYear(Int32 value)
     {
         Int32 year, month, day;
 
         GetDate(year, month, day);
         SetDate(value, month, day);
+        return *this;
     }
 
     inline Int32 Timestamp::GetMonth() const
@@ -144,12 +146,13 @@ namespace ocilib
         return month;
     }
 
-    inline void Timestamp::SetMonth(Int32 value)
+    inline Timestamp& Timestamp::SetMonth(Int32 value)
     {
         Int32 year, month, day;
 
         GetDate(year, month, day);
         SetDate(year, value, day);
+        return *this;
     }
 
     inline Int32 Timestamp::GetDay() const
@@ -161,12 +164,13 @@ namespace ocilib
         return day;
     }
 
-    inline void Timestamp::SetDay(Int32 value)
+    inline Timestamp& Timestamp::SetDay(Int32 value)
     {
         Int32 year, month, day;
 
         GetDate(year, month, day);
         SetDate(year, month, value);
+        return *this;
     }
 
     inline Int32 Timestamp::GetHours() const
@@ -178,12 +182,13 @@ namespace ocilib
         return hour;
     }
 
-    inline void Timestamp::SetHours(Int32 value)
+    inline Timestamp& Timestamp::SetHours(Int32 value)
     {
         Int32 hour, minutes, seconds, milliseconds;
 
         GetTime(hour, minutes, seconds, milliseconds);
         SetTime(value, minutes, seconds, milliseconds);
+        return *this;
     }
 
     inline Int32 Timestamp::GetMinutes() const
@@ -195,12 +200,13 @@ namespace ocilib
         return minutes;
     }
 
-    inline void Timestamp::SetMinutes(Int32 value)
+    inline Timestamp& Timestamp::SetMinutes(Int32 value)
     {
         Int32 hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetTime(hour, minutes, seconds, milliseconds);
         SetTime(hour, value, seconds, milliseconds);
+        return *this;
     }
 
     inline Int32 Timestamp::GetSeconds() const
@@ -212,12 +218,13 @@ namespace ocilib
         return seconds;
     }
 
-    inline void Timestamp::SetSeconds(Int32 value)
+    inline Timestamp& Timestamp::SetSeconds(Int32 value)
     {
         Int32 hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetTime(hour, minutes, seconds, milliseconds);
         SetTime(hour, minutes, value, milliseconds);
+        return *this;
     }
 
     inline Int32 Timestamp::GetMilliSeconds() const
@@ -229,12 +236,13 @@ namespace ocilib
         return milliseconds;
     }
 
-    inline void Timestamp::SetMilliSeconds(Int32 value)
+    inline Timestamp& Timestamp::SetMilliSeconds(Int32 value)
     {
         Int32 hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetTime(hour, minutes, seconds, milliseconds);
         SetTime(hour, minutes, seconds, value);
+        return *this;
     }
 
     inline void Timestamp::GetDate(Int32 &year, Int32 &month, Int32 &day) const
@@ -252,23 +260,25 @@ namespace ocilib
         core::Check(OCI_TimestampGetDateTime(*this, &year, &month, &day, &hour, &min, &sec, &fsec));
     }
 
-    inline void Timestamp::SetDate(Int32 year, Int32 month, Int32 day)
+    inline Timestamp& Timestamp::SetDate(Int32 year, Int32 month, Int32 day)
     {
         Int32 tmpYear = 0, tmpMonth = 0, tempDay = 0, hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetDateTime(tmpYear, tmpMonth, tempDay, hour, minutes, seconds, milliseconds);
         SetDateTime(year, month, day, hour, minutes, seconds, milliseconds);
+        return *this;
     }
 
-    inline void Timestamp::SetTime(Int32 hour, Int32 min, Int32 sec, Int32 fsec)
+    inline Timestamp& Timestamp::SetTime(Int32 hour, Int32 min, Int32 sec, Int32 fsec)
     {
         Int32 year = 0, month = 0, day = 0, tmpHour = 0, tmpMinutes = 0, tmpSeconds = 0, tmpMilliseconds = 0;
 
         GetDateTime(year, month, day, tmpHour, tmpMinutes, tmpSeconds, tmpMilliseconds);
         SetDateTime(year, month, day, hour, min, sec, fsec);
+        return *this;
     }
 
-    inline void Timestamp::SetTimeZone(const String& timeZone)
+    inline Timestamp& Timestamp::SetTimeZone(const String& timeZone)
     {
         if (GetType() == WithTimeZone)
         {
@@ -277,6 +287,7 @@ namespace ocilib
             GetDateTime(year, month, day, hour, minutes, seconds, milliseconds);
             SetDateTime(year, month, day, hour, minutes, seconds, milliseconds, timeZone);
         }
+        return *this;
     }
 
     inline String Timestamp::GetTimeZone() const

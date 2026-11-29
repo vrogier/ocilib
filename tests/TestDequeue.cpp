@@ -67,7 +67,7 @@ namespace TestCApi
     protected:
         void SetUp() override
         {
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             OCI_QueueStop(conn, OCI_TEXT("TestDeqOpsQueue"), TRUE, TRUE, FALSE);
@@ -207,7 +207,7 @@ namespace TestCApi
     protected:
         void SetUp() override
         {
-            conn = OCI_ConnectionCreate(GetEnvironment(nullptr), DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             OCI_QueueStop(conn, OCI_TEXT("TestDeqSubQueue"), TRUE, TRUE, FALSE);
@@ -303,7 +303,7 @@ namespace TestCApi
             const auto env = GetEnvironment(nullptr);
             ASSERT_NE(nullptr, env);
 
-            conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+            conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
             ASSERT_NE(nullptr, conn);
 
             // no check - for cleanup

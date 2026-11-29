@@ -12,7 +12,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirpath_Table1"), OCI_TIF_TABLE);
@@ -68,7 +68,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirpath_Table2"), OCI_TIF_TABLE);
@@ -104,7 +104,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         /* qualified name gives a schema -> OCI_ATTR_SCHEMA_NAME arm in Prepare() */
@@ -206,7 +206,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirpath_Table4"), OCI_TIF_TABLE);
@@ -243,7 +243,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto typinf = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirpath_Table4"), OCI_TIF_TABLE);
@@ -273,7 +273,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("create table TestDirpathErr_Table (a number)"));
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto ti = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirpathErr_Table"), OCI_TIF_TABLE);
         ASSERT_NE(nullptr, ti);
         const auto dp = OCI_DirectPathCreate(ti, nullptr, 1, 1);
@@ -294,7 +294,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("create table TestDirpath_Table1 (val_int int, val_str varchar2(50))"));
 
         const auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto ti = OCI_TypeInfoGet(conn, OCI_TEXT("TestDirpath_Table1"), OCI_TIF_TABLE);
         ASSERT_NE(nullptr, ti);
         const auto dp = OCI_DirectPathCreate(ti, nullptr, 2, 10);

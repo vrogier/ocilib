@@ -55,7 +55,7 @@ void err_handler(OCI_Error *err) { fprintf(stderr, "%s\n", OCI_ErrorGetString(er
 
 static OCI_Connection *checkout(void)
 {
-    return OCI_PoolGetConnection(g_env, g_pool, NULL);   /* free() releases back to the pool */
+    return OCI_PoolGetConnection(g_pool, NULL, NULL);   /* free() releases back to the pool */
 }
 
 /* ------------------------------------------------------------------ list */
@@ -388,7 +388,7 @@ int main(int argc, char **argv)
     else
         fprintf(stderr, "usage: empdir list|get|add|raise|import|watch|jobs|profile ...\n");
 
-    OCI_PoolFree(g_env, g_pool);
+    OCI_PoolFree(g_pool);
     OCI_EnvironmentFree(g_env);
     return rc;
 }
@@ -662,8 +662,7 @@ int main(int argc, char **argv)
         Environment env(Environment::Threaded | Environment::Events);
         env.SetSubscriptionPort(5468);
 
-        Pool pool(env, getenv("OCILIB_DEMO_DB"), getenv("OCILIB_DEMO_USR"),
-                  getenv("OCILIB_DEMO_PWD"), Pool::ConnectionPool, 2, 8, 1);
+        Pool pool(AuthInfo(env, getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD")), getenv("OCILIB_DEMO_DB"), Pool::ConnectionPool, 2, 8, 1);
         g_pool = &pool;
 
         int rc = 1;

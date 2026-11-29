@@ -860,7 +860,7 @@ OCI_Bind* OcilibBindCreate
 
     if (NULL == bnd->name)
     {
-        bnd->name = OcilibStringDuplicate(bnd->stmt->con->env, name);
+        bnd->name = OcilibStringDuplicate(bnd->stmt->con->env, name, 0);
     }
 
     /* initialize buffer */

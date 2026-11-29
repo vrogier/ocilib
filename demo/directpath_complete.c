@@ -20,15 +20,48 @@
 #define NB_ERROR   2
 #define NB_TOTAL    (SIZE_ARRAY * NB_LOAD)
 
-static OCI_Boolean partionning_enabled = TRUE;
-static OCI_Environment *env = NULL;
+static OCI_Boolean      partionning_enabled = TRUE;
+static OCI_Environment *env                 = NULL;
+static OCI_AuthInfo    *auth                = NULL;
 
-void create_table(OCI_Connection *con);
-void drop_table(OCI_Connection *con);
-void do_load(OCI_Connection *con, OCI_Boolean gen_conv_error, OCI_Boolean gen_load_error, OCI_Boolean gen_buffer_error, OCI_Boolean force, char *test_name);
-void check_data(OCI_Connection *con, OCI_DirectPath *dp, OCI_Boolean gen_conv_error, OCI_Boolean gen_load_error, OCI_Boolean force);
-void check_results(OCI_Connection *con, OCI_DirectPath *dp, OCI_Int32 expected, OCI_Int32 result, char *str);
-void cleanup(OCI_Connection *con, OCI_DirectPath *dp);
+void create_table
+(
+    OCI_Connection *con
+);
+void drop_table
+(
+    OCI_Connection *con
+);
+void do_load
+(
+    OCI_Connection *con,
+    OCI_Boolean     gen_conv_error,
+    OCI_Boolean     gen_load_error,
+    OCI_Boolean     gen_buffer_error,
+    OCI_Boolean     force,
+    char           *test_name
+);
+void check_data
+(
+    OCI_Connection *con,
+    OCI_DirectPath *dp,
+    OCI_Boolean     gen_conv_error,
+    OCI_Boolean     gen_load_error,
+    OCI_Boolean     force
+);
+void check_results
+(
+    OCI_Connection *con,
+    OCI_DirectPath *dp,
+    OCI_Int32       expected,
+    OCI_Int32       result,
+    char           *str
+);
+void cleanup
+(
+    OCI_Connection *con,
+    OCI_DirectPath *dp
+);
 
 int main(void)
 {
@@ -45,7 +78,10 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    con = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    con = OCI_ConnectionCreate(auth, db);
 
     /* Nominal test */
     do_load(con, FALSE, FALSE, FALSE, FALSE, "TEST BASE         - DEFAULT MODE");
@@ -66,6 +102,7 @@ int main(void)
     }
 
     OCI_ConnectionFree(con);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;
@@ -74,13 +111,15 @@ int main(void)
 void create_table(OCI_Connection *con)
 {
     /* create a partitioned table (for loading error) */
-    OCI_Boolean res = OCI_ConnectionImmediateFormat(con, "create table %m(val_int int not null, val_str varchar2(30), val_date date) partition by range(val_int) ( partition test_dp_1 values less than (501),  partition test_dp_2 values less than (1001))", TABLE_NAME);
+    OCI_Boolean res = OCI_ConnectionImmediateFormat(con,
+                                                    "create table %m(val_int int not null, val_str varchar2(30), val_date date) partition by range(val_int) ( partition test_dp_1 values less than (501),  partition test_dp_2 values less than (1001))",
+                                                    TABLE_NAME);
 
     /* in case partitioning is not available, create a regular table and disable loading errtests */
     if (!res)
     {
         partionning_enabled = FALSE;
-        res = OCI_ConnectionImmediateFormat(con, "create table %m(val_int int not null, val_str varchar2(30), val_date date)", TABLE_NAME);
+        res                 = OCI_ConnectionImmediateFormat(con, "create table %m(val_int int not null, val_str varchar2(30), val_date date)", TABLE_NAME);
     }
 
     /* exit tests if table cannot be created */
@@ -89,6 +128,7 @@ void create_table(OCI_Connection *con)
         printf("FAILED : table cannot be created\n");
         drop_table(con);
         OCI_ConnectionFree(con);
+        OCI_AuthInfoFree(auth);
         OCI_EnvironmentFree(env);
         exit(EXIT_FAILURE);
     }
@@ -103,6 +143,7 @@ void cleanup(OCI_Connection *con, OCI_DirectPath *dp)
 {
     OCI_DirectPathFree(dp);
     OCI_ConnectionFree(con);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 }
 
@@ -114,6 +155,7 @@ void check_results(OCI_Connection *con, OCI_DirectPath *dp, OCI_Int32 expected, 
         OCI_DirectPathFree(dp);
         drop_table(con);
         OCI_ConnectionFree(con);
+        OCI_AuthInfoFree(auth);
         OCI_EnvironmentFree(env);
         exit(EXIT_FAILURE);
     }
@@ -145,7 +187,7 @@ void do_load(OCI_Connection *con, OCI_Boolean gen_conv_error, OCI_Boolean gen_lo
     create_table(con);
 
     /* create direct object */
-    OCI_DirectPath    * dp = OCI_DirectPathCreate(OCI_TypeInfoGet(con, TABLE_NAME, OCI_TIF_TABLE), NULL, NUM_COLS, nb_rows);
+    OCI_DirectPath * dp = OCI_DirectPathCreate(OCI_TypeInfoGet(con, TABLE_NAME, OCI_TIF_TABLE), NULL, NUM_COLS, nb_rows);
 
     /* optional attributes to set */
     OCI_DirectPathSetBufferSize(dp, gen_buffer_error ? 100 : 64000);
@@ -180,7 +222,8 @@ void do_load(OCI_Connection *con, OCI_Boolean gen_conv_error, OCI_Boolean gen_lo
             }
             else if (i == 0 && (j == 5 || j == 8) && gen_load_error)
             {
-                /* generate a load error - if partitioning available, insert value out of declared partitions ranges */
+                /* generate a load error - if partitioning available, insert value out of declared
+                 * partitions ranges */
                 sprintf(val1, "%04d", 2500);
                 sprintf(val2, "value %05d", j + (i*SIZE_ARRAY));
                 sprintf(val3, "%04d%02d%02d", (j % 23) + 1 + 2000, (j % 11) + 1, (j % 23) + 1);
@@ -205,7 +248,7 @@ void do_load(OCI_Connection *con, OCI_Boolean gen_conv_error, OCI_Boolean gen_lo
         /* load data to the server */
         while (TRUE)
         {
-            OCI_Int32 nb_conv = 0;
+            OCI_Int32 nb_conv  = 0;
             OCI_Int32 nb_error = 0;
 
             /* convert data*/
@@ -325,7 +368,8 @@ void do_load(OCI_Connection *con, OCI_Boolean gen_conv_error, OCI_Boolean gen_lo
     OCI_DirectPathFinish(dp);
 
     /* verify loading results */
-    check_results(con, dp, ((gen_conv_error && force) || gen_load_error) ? (NB_TOTAL - NB_ERROR) : NB_TOTAL, OCI_DirectPathGetRowCount(dp), "total loaded rows");
+    check_results(con, dp, ((gen_conv_error && force) || gen_load_error) ? (NB_TOTAL - NB_ERROR) : NB_TOTAL, OCI_DirectPathGetRowCount(dp),
+                  "total loaded rows");
 
     /* check data integrity in database */
     check_data(con, dp, gen_conv_error, gen_load_error, force);
@@ -338,6 +382,3 @@ void do_load(OCI_Connection *con, OCI_Boolean gen_conv_error, OCI_Boolean gen_lo
 
     printf("SUCCESS\n");
 }
-
-
-

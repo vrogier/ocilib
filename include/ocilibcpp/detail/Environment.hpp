@@ -125,9 +125,10 @@ namespace ocilib
         OCI_EnvironmentEnableWarnings(GetHandle(), static_cast<OCI_Boolean>(value));
     }
 
-    inline bool Environment::SetFormat(FormatType formatType, const String& format)
+    inline Environment& Environment::SetFormat(FormatType formatType, const String& format)
     {
-        return core::Check(OCI_EnvironmentSetFormat(GetHandle(), formatType, format.c_str()) == TRUE);
+        core::Check(OCI_EnvironmentSetFormat(GetHandle(), formatType, format.c_str()) == TRUE);
+        return *this;
     }
 
     inline String Environment::GetFormat(FormatType formatType) const
@@ -140,18 +141,18 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_EnvironmentGetLocaleString(GetHandle(), code)));
     }
 
-    inline void Environment::StartDatabase(const String& db, const String& user, const String &pwd, Environment::StartFlags startFlags,
-                                           Environment::StartMode startMode, Environment::SessionFlags sessionFlags, const String& spfile)
+    inline void Environment::StartDatabase(const AuthInfo& auth, const String& db, Environment::StartFlags startFlags,
+                                           Environment::StartMode startMode, const String& spfile)
     {
-        core::Check(OCI_DatabaseStartup(GetHandle(), db.c_str(), user.c_str(), pwd.c_str(), sessionFlags.GetValues(),
+        core::Check(OCI_DatabaseStartup(GetHandle(), auth, db.c_str(),
                                         startMode.GetValues(), startFlags.GetValues(), spfile.c_str()));
     }
 
-    inline void Environment::ShutdownDatabase(const String& db, const String& user, const String &pwd, Environment::ShutdownFlags shutdownFlags,
-                                              Environment::ShutdownMode shutdownMode, Environment::SessionFlags sessionFlags)
+    inline void Environment::ShutdownDatabase(const AuthInfo& auth, const String& db, Environment::ShutdownFlags shutdownFlags,
+                                              Environment::ShutdownMode shutdownMode)
     {
-        core::Check(OCI_DatabaseShutdown(GetHandle(), db.c_str(), user.c_str(), pwd.c_str(), sessionFlags.GetValues(),
-                                         shutdownMode.GetValues(),  shutdownFlags.GetValues()));
+        core::Check(OCI_DatabaseShutdown(GetHandle(), auth, db.c_str(),
+                                         shutdownMode.GetValues(), shutdownFlags.GetValues()));
     }
 
     inline void Environment::ChangeUserPassword(const String& db, const String& user, const String& pwd, const String& newPwd)
@@ -159,16 +160,18 @@ namespace ocilib
         core::Check(OCI_EnvironmentSetUserPassword(GetHandle(), db.c_str(), user.c_str(), pwd.c_str(), newPwd.c_str()));
     }
 
-    inline void Environment::SetHAHandler(HAHandlerProc handler)
+    inline Environment& Environment::SetHAHandler(HAHandlerProc handler)
     {
         core::Check(OCI_EnvironmentSetHAHandler(GetHandle(), static_cast<OCI_HAHandler>(handler != nullptr ? Environment::HAHandler : nullptr)) == TRUE);
 
         SetUserCallback<HAHandlerProc>(GetEnvironmentHandle(), handler);
+        return *this;
     }
 
-    inline void Environment::SetSubscriptionPort(UInt32 port)
+    inline Environment& Environment::SetSubscriptionPort(UInt32 port)
     {
         core::Check(OCI_EnvironmentSetSubscriptionPort(GetHandle(), port) == TRUE);
+        return *this;
     }
 
     inline UInt32 Environment::GetSubscriptionPort() const
@@ -176,9 +179,10 @@ namespace ocilib
         return core::Check(OCI_EnvironmentGetSubscriptionPort(GetHandle()));
     }
 
-    inline void Environment::SetSubscriptionAddress(const String& address)
+    inline Environment& Environment::SetSubscriptionAddress(const String& address)
     {
         core::Check(OCI_EnvironmentSetSubscriptionAddress(GetHandle(), address.c_str()) == TRUE);
+        return *this;
     }
 
     inline Environment* Environment::GetInstance(OCI_Environment* env)

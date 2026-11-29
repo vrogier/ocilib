@@ -41,7 +41,7 @@ namespace TestCppApi
     TEST_F(TestCollectionKeyCpp, GetKeyType_OnIbvc_ReturnsString)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_COLL_KEY);
 
         auto coll = CreateColl(con);
@@ -52,7 +52,7 @@ namespace TestCppApi
     TEST_F(TestCollectionKeyCpp, SetGetByKey_RoundTrips)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_COLL_KEY);
 
         auto coll = CreateColl(con);
@@ -74,7 +74,7 @@ namespace TestCppApi
     TEST_F(TestCollectionKeyCpp, KeyExists_PresentAndAbsent)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_COLL_KEY);
 
         auto coll = CreateColl(con);
@@ -88,7 +88,7 @@ namespace TestCppApi
     TEST_F(TestCollectionKeyCpp, Delete_RemovesKey)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_COLL_KEY);
 
         auto coll = CreateColl(con);
@@ -104,7 +104,7 @@ namespace TestCppApi
         TEST_F(TestCollectionKeyCpp, NullElement_StoredAndDetected)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_COLL_KEY);
 
         auto coll = CreateColl(con);
@@ -121,7 +121,7 @@ namespace TestCppApi
     TEST_F(TestCollectionKeyCpp, IteratorGetCurrentKey_KeysInOrder)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_COLL_KEY);
 
         auto coll = CreateColl(con);
@@ -142,7 +142,7 @@ namespace TestCppApi
     TEST_F(TestCollectionKeyCpp, BindOut_PlsqlFillsKeysAndValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_COLL_KEY);
 
 #ifdef OCI_CHARSET_WIDE

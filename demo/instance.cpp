@@ -10,11 +10,15 @@ int main()
     {
         Environment env;
 
+        AuthInfo auth(env);
+        auth.SetCredentials("sys_usr", "sys_pwd");
+        auth.SetSessionMode(Environment::SessionSysDba | Environment::SessionPreAuth);
+
         /* start remote instance */
-        env.StartDatabase("db", "sys_usr", "sys_pwd", Environment::StartForce, Environment::StartFull);
+        env.StartDatabase(auth, "db", Environment::StartForce, Environment::StartFull);
 
         /* shutdown remote instance */
-        env.ShutdownDatabase("db", "sys_usr", "sys_pwd", Environment::ShutdownAbort, Environment::ShutdownFull);
+        env.ShutdownDatabase(auth, "db", Environment::ShutdownAbort, Environment::ShutdownFull);
     }
     catch (const std::exception &ex)
     {

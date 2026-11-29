@@ -19,6 +19,7 @@ The release touches the C API, the C++ API, the internal handle/symbol architect
 ## 2. Major highlights
 
 - **`OCI_Environment` becomes a public, first-class handle.** `OCI_Initialize()` / `OCI_Cleanup()` are replaced by `OCI_EnvironmentCreate()` / `OCI_EnvironmentFree()`. Most top-level constructors now take an explicit `OCI_Environment*` parameter, including the client-side vector factories `OCI_VectorCreate()` / `OCI_VectorArrayCreate()` and the C++ `Vector` constructor.
+- **Authentication model redesign — the new `OCI_AuthInfo` handle.** All authentication and session-routing material is now carried by a single write-only handle populated through `OCI_AuthInfoSet*()` setters: database credentials (`SetCredentials`), session mode (`SetSessionMode` — SYSDBA-style administrative privileges and preliminary authentication moved out of the connection creation signatures), proxy client identity (`SetProxyClientName`/`SetProxyDistinguishedName`/`SetProxyCertificate`/`SetProxyInitialRoles`/`SetProxyConnection` — new n-tier middle tier feature), token authentication (`SetBearerToken`/`SetIAMToken`/`SetTokenCallback` — new OAuth2/Entra ID and OCI IAM feature; tokens are external credentials and cannot be combined with a user or password; token pools are homogeneous session pools and the renewal callback, session pools only, is invoked by OCI when the pool needs a new session after the token expired), and sharding keys (`SetShardingKeys`). `OCI_ConnectionCreate()` is now `(auth, db)` instead of `(db, user, pwd, mode)`, `OCI_PoolCreate()` is `(auth, db, type, min, max, incr)` instead of `(db, user, pwd, type, mode, min, max, incr)`, and `OCI_PoolGetConnection()` accepts an optional per-acquisition authentication handle (proxy identity, sharding keys, credential overrides on heterogeneous pools). The environment is derived from the authentication handle — it never appears in connection or pool creation signatures. Database administration follows the same model: `OCI_DatabaseStartup()`/`OCI_DatabaseShutdown()` (and their C++ counterparts) now take an authentication handle carrying `SYSDBA`/`SYSOPER` combined with explicit preliminary authentication instead of `user`/`pwd`/`sess_mode` scalar arguments. An empty handle selects external authentication. Invalid combinations are rejected up front with `OCI_ERR_INVALID_COMBINATION`; token availability is validated against the runtime client version (IAM: 19.13+/21.5+/23ai+, OAuth bearer: 19.16+/23ai+, not 21c). C++ mirror: `ocilib::AuthInfo` with fluent setters; the user/password convenience constructors of `Connection`/`Pool` are removed.
 - **Public API naming overhaul.** The entire C API is normalized on the `OCI_<Type><Action>` handle model — `OCI_<Type>Create`/`OCI_<Type>Free` factories, `Get`/`Set` accessors, expanded type names. ~460 functions, 11 handle typedefs and 12 integer-type constants were renamed (`OCI_Execute` → `OCI_StatementExecutePrepared`, `OCI_Coll` → `OCI_Collection`, `OCI_NUM_INT` → `OCI_NUM_INT32`, …). `include/ocilibc/compat.h` maps every old name to the new one so v4 code still compiles; `OCI_NO_COMPAT` disables the aliases. No binary compatibility — recompilation required.
 - **C11 for the C layer and C++17 for the C++ layer.** The C implementation now uses ISO C11 `<threads.h>` for internal synchronization. The C++ header-only API now requires C++17 and uses `std::shared_ptr`, `std::mutex`, `std::unordered_map`, and `std::function` internally.
 - **Per-environment OCI symbol table.** All OCI function pointers are loaded into an `OCI_Symbols` table attached to each `OCI_Environment`, so every OCI call is dispatched through `env->api-><func>`.
@@ -33,7 +34,7 @@ The release touches the C API, the C++ API, the internal handle/symbol architect
 - **SODA API.** Complete Simple Oracle Document Access surface: `OCI_SodaDatabase` (create/open/drop collections, collection-name list, document factories), `OCI_SodaCollection` (insert/replace/save single docs, bulk `InsertMany`, `Find`/`FindOne`/`FindOneWithKey`, `Count`, `Truncate`, data guide, index management `CreateIndex`/`DropIndex`/`ListIndexes`. `ReplaceOne`/`ReplaceOneByKey`/`InsertMany`/`Save` take a trailing `refresh` flag that updates the caller's document in place with server-assigned attributes (former `*AndGet` variants); `Find` uses the native `OCISodaOperKeysSet` multi-key path when the client supports it. 23ai additions: `OCI_JsonValidate`/`Json::Validate` for JSON schema validation and `OCI_ColumnHasJsonSchema`/`Column::HasJsonSchema` for JSON schema column constraints), `OCI_SodaDocument` (content/key/media-type/created-on/last-modified/version attributes), `OCI_SodaOptions` (fetch-array-size, limit, skip, lock, hint, filter), and document/collection cursors. C++ mirrors: `SodaDatabase`, `SodaCollection`, `SodaDocument`, `SodaOptions`, `SodaDocumentCursor`, `SodaCollectionCursor` (input-iterator `begin()`/`end()` for range-for).
 - **Iterator-capable C++ API.** `Resultset`, `JsonNode` and the SODA cursors expose `begin()`/`end()` input iterators — `for (auto&& row : rs)` replaces `while (rs.Next())`, `for (auto&& node : jsonNode)` iterates array items and object fields, and the cursors iterate documents. The iterators satisfy the `std::input_iterator` concept, making them directly usable with `std::ranges` and other iterator-based standard algorithms; scrollable `Resultset` iterators additionally support `--`, `+=`, `-=` and `[]` (seek) navigation.
 - **C++17 modernization.** The C++ API adopts standard C++17 idioms: `std::optional` support via `GetOptional<T>` on `Resultset`, `Object` and `Row` (`std::nullopt` on SQL NULL); `[[nodiscard]]` on all value-returning getters and factories; move semantics on `HandleHolder` (refcount-free returns and container moves); a `core::IsCollection` trait with `static_assert` diagnostics making `Resultset::Get<T>`/`Object::Get<T>`/`Collection::Get<T>` fail clearly on unsupported types instead of silently treating them as collections; and RAW getters fill the returned `Raw` buffer directly (one allocation instead of temp-vector+copy). The `ocilib::ostring` typedef is renamed `ocilib::String` (an `ostring` alias is kept for compatibility) and a `ocilib::StringView` (`std::basic_string_view<OCI_Char>`) typedef is available.
-- **Oracle Sharding support.** New `OCI_ShardingKey` handle (`OCI_ShardingKeyCreate`/`Free`/`Reset`, typed `OCI_ShardingKeyAdd*` column appenders for string/number/date/timestamp/raw, base64 `OCI_ShardingKeyToText` diagnostics), sharded connection creation (`OCI_ConnectionCreateSharded`), sharded pool checkout (`OCI_PoolGetConnectionSharded`). C++ mirrors: `ShardingKey` with templated `AddColumn<T>`, a sharded `Connection` constructor and a sharded `Pool::GetConnection` overload. Requires Oracle 12cR2 or above.
+- **Oracle Sharding support.** New `OCI_ShardingKey` handle (`OCI_ShardingKeyCreate`/`Free`/`Reset`, typed `OCI_ShardingKeyAdd*` column appenders for string/number/date/timestamp/raw, base64 `OCI_ShardingKeyToText` diagnostics). Keys are supplied to connections through the authentication handle: `OCI_AuthInfoSetShardingKeys()` on the `OCI_AuthInfo` passed to `OCI_ConnectionCreate()` (standalone) or `OCI_PoolGetConnection()` (per-acquisition shard routing). C++ mirrors: `ShardingKey` with templated `AddColumn<T>` and `AuthInfo::SetShardingKeys()`. Requires Oracle 12cR2 or above.
 - **PL/SQL package types restored.** `OCI_TypeInfoGet(con, "schema.package.type", OCI_TIF_TYPE)` once again describes package-level `TYPE ... IS RECORD` and index-by table types. The feature was added in v4.2.0 and broke in v4.7.4 when type describes were switched to `OCITypeByName()` (issue #281 fix for `SYS.RAW`), which does not support package-level types — the name-based describe is now used as a fallback. Attributes that are themselves package-level types (nested records and index-by tables) are additionally resolved through the type descriptor they reference, fixing `ORA-24328` on those paths — nested package types could not be described even in v4.2.0.
 - **Sparse VECTOR storage support (Oracle 23ai RU 23.7).** `VECTOR(n, format, SPARSE)` columns store only non-zero dimensions, as 1-based dimension indices plus their values. New C APIs: `OCI_VectorIsSparse`, `OCI_VectorSetSparseValues`/`OCI_VectorGetSparseValues` (capacity-in/count-out), and `OCI_ColumnIsVectorSparse` for the column declaration; `OCI_ColumnGetFullSqlType` reports `VECTOR(n, format, SPARSE)`. C++ mirrors: `Vector::IsSparse`, `Vector::SetSparse<T>`/`GetSparse<T>`, `Column::IsVectorSparse`. Vector assignment (`OCI_ARG_VECTOR` output, `OCI_ConnectionImmediate*`) now copies through the OCI array conversion functions instead of a text round-trip — lossless for dense vectors and preserving sparse storage instead of de-sparsifying. Also new: `OCI_VEC_FLOAT16`/`Vector::Float16`, a client-side descriptor-only element format (not a valid column format).
 - **Oracle 23ai SQL BOOLEAN support.** `BOOLEAN` columns are described as `OCI_CDT_BOOLEAN` and readable through the new `OCI_ResultsetGetBoolean()`/`OCI_ResultsetGetBooleanByName()` getters; `OCI_StatementRegisterBoolean()` registers boolean out-binds (e.g. `RETURNING flag INTO :b`), and `OCI_StatementBindBoolean()` now also serves SQL BOOLEAN binds on 23ai+, not just PL/SQL. C++ mirrors: `Resultset::Get<bool>`/`GetOptional<bool>` and `Statement::Register<bool>`.
@@ -51,7 +52,7 @@ The biggest user-visible change is the end of the global, static environment.
   - `OCI_Environment* OCI_EnvironmentCreate(OCI_ErrorHandler err_handler, const OCI_Char* lib_path, unsigned int mode)`
   - `OCI_Boolean OCI_EnvironmentFree(OCI_Environment* env)`
 - `OCI_Initialize()` / `OCI_Cleanup()` have been removed.
-- All top-level constructors that previously relied on an implicit global environment now take an explicit `OCI_Environment*`: `OCI_ConnectionCreate`, `OCI_PoolCreate`, `OCI_NumberCreate`, `OCI_DateCreate`, `OCI_TimestampCreate`, etc.
+- Most top-level constructors that previously relied on an implicit global environment now take an explicit `OCI_Environment*`: `OCI_NumberCreate`, `OCI_DateCreate`, `OCI_TimestampCreate`, `OCI_VectorCreate`, `OCI_ShardingKeyCreate`, etc. The exceptions are `OCI_ConnectionCreate()` and `OCI_PoolCreate()`, which take no environment parameter at all: they derive it from their `OCI_AuthInfo` authentication handle (see the authentication redesign highlight above).
 - `OCI_GetLastError()` no longer takes a parameter and returns the per-thread `OCI_Error` stored in C11 `tss_t`, in all modes. The `OCI_ENV_CONTEXT` flag has been removed: thread-local error storage is always enabled.
 - A new public function `OCI_HandleGetEnvironment()` can recover the owning `OCI_Environment*` from any OCILIB handle.
 
@@ -203,65 +204,71 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
    - Replace `OCI_Initialize(...)` / `OCI_Cleanup()` with `OCI_EnvironmentCreate(...)` / `OCI_EnvironmentFree(env)`.
 
 3. **Environment parameter**
-   - Pass `OCI_Environment*` to constructors such as `OCI_ConnectionCreate`, `OCI_PoolCreate`, `OCI_DateCreate`, `OCI_NumberCreate`, `OCI_TimestampCreate`, `OCI_VectorCreate`, etc.
+   - Pass `OCI_Environment*` to constructors such as `OCI_DateCreate`, `OCI_NumberCreate`, `OCI_TimestampCreate`, `OCI_VectorCreate`, `OCI_ShardingKeyCreate`, etc.
    - Vectors are now environment-owned client-side descriptors: local creation/manipulation requires only the Oracle client version, while binding, registering, and fetching still require server support for `VECTOR` (and for sparse vectors where applicable).
 
-4. **Threading / mutex / TLS**
+4. **Authentication handle (`OCI_AuthInfo`)**
+   - Replace every `OCI_ConnectionCreate(db, user, pwd, mode)` call: create an `OCI_AuthInfo` with `OCI_AuthInfoCreate(env)`, populate it with `OCI_AuthInfoSetCredentials(auth, user, pwd)` (skip for external authentication), optionally call `OCI_AuthInfoSetSessionMode(auth, mode)` when `mode` was not `OCI_SESSION_DEFAULT`, then call `OCI_ConnectionCreate(auth, db)` and release the handle with `OCI_AuthInfoFree(auth)` once the connection or pool is created.
+   - Same transformation for `OCI_PoolCreate(db, user, pwd, type, mode, min, max, incr)` → `OCI_PoolCreate(auth, db, type, min, max, incr)`.
+   - C++: replace `Connection(db, user, pwd, flags)` / `Open(db, user, pwd, flags)` and the `Pool` user/password constructors with the `AuthInfo`-based constructors; use `AuthInfo::SetSessionMode()` for administrative sessions.
+
+5. **Threading / mutex / TLS**
    - Replace `OCI_Mutex*`, `OCI_Thread*`, and `OCI_ThreadKey*` usage with C11 `<threads.h>`, C++ `<thread>`/`<mutex>`, or platform APIs.
 
-5. **XA**
+6. **XA**
    - Remove any `OCI_SESSION_XA` usage; XA connectivity is no longer supported.
 
-6. **Notifications / AQ**
+7. **Notifications / AQ**
    - Call `OCI_EnvironmentSetSubscriptionPort(env, port)` before registering subscriptions or dequeue listeners.
    - Update `OCI_DequeueSubscribe()` calls to the new connection + array signature.
 
-7. **Memory / resource statistics**
+8. **Memory / resource statistics**
    - Replace `OCI_GetAllocatedBytes()` calls with `OCI_EnvironmentGetStats(env, OCI_UST_BYTES)`.
    - The separate OCI-client byte counter is no longer available.
    - Other counters are available through `OCI_UST_HANDLES`, `OCI_UST_DESCRIPTORS`, and `OCI_UST_OBJECTS`.
 
-8. **C++ API**
+9. **C++ API**
    - A C++17 compiler is now required.
    - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` are removed.
    - `ocilib::Environment` is constructed explicitly and is not a singleton.
    - Replace `Environment::GetAllocatedBytes()` with `Environment::GetStats(OCI_UST_BYTES)`.
 
-9. **Error model**
+10. **Error model**
    - `OCI_GetLastError()` takes no argument and always returns the calling thread's `OCI_Error` (thread-local storage is no longer opt-in).
+   - The thread error is reset on entry to every API call: it must be inspected (or its details copied) after a failing call and **before** any subsequent OCILIB call — including cleanup calls such as `OCI_AuthInfoFree()`. Error accessors (`OCI_ErrorGetCode()`, `OCI_ErrorGetString()`, ...) do not themselves reset the error.
    - `OCI_ErrorGetType()` now returns the error type only (`OCI_ERR_TYPE_ERROR`/`OCI_ERR_TYPE_WARNING`); `OCI_ERR_ORACLE`/`OCI_ERR_OCILIB`/`OCI_ERR_WARNING` are removed — use `OCI_ErrorGetCategory()` (`OCI_ERR_CAT_LIB`/`OCI_ERR_CAT_OCI`/`OCI_ERR_CAT_JZN`) to identify the originating subsystem.
    - `OCI_ErrorGetOCICode()`/`OCI_ErrorGetInternalCode()` are removed — use `OCI_ErrorGetCode()`.
    - C++: `Exception::GetType()` returns the error type (`Exception::Error`/`Warning`), new `Exception::GetCategory()` returns the origin, and `GetOracleErrorCode()`/`GetInternalErrorCode()` are replaced by `Exception::GetCode()`.
 
-10. **Boolean type**
+11. **Boolean type**
    - The public boolean type is now `OCI_Boolean` (`typedef int OCI_Boolean`), replacing the `#define boolean int` macro that polluted every consumer translation unit.
    - `boolean` remains available as a compatibility typedef (`typedef OCI_Boolean boolean`) so existing code still compiles; new code should use `OCI_Boolean`.
 
-11. **Index convention — 1-based → 0-based**
+12. **Index convention — 1-based → 0-based**
    - All index parameters in the C and C++ APIs are now 0-based (resultset columns, binds, collection elements, JSON items/fields, type-info columns, direct-path rows/columns, bind array positions, absolute fetch seeks).
    - `OCI_ResultsetGetColumnIndex`, `OCI_StatementGetBindIndex`, `OCI_ResultsetGetCurrentRow`, `OCI_ErrorGetRow` (and their C++ mirrors `GetColumnIndex`/`GetBindIndex`/`GetCurrentRow`/`Exception::GetRow`) now return `OCI_Int32`/`Int32` and use **`-1`** as the "not found / no position" sentinel where v4 used `0`.
    - `OCI_StatementGetBindIndex` (and C++ `Statement::GetBindIndex`) no longer reports registered binds: names created by `OCI_StatementRegisterXxx()`/`RegisterXxx()` leaked an internal position in v4 that could not be used with `OCI_StatementGetBind()`/`GetBind()` — in v5 they return **`-1`** (registers are out-params, not binds).
    - C++ `coll[i]`/`node[i]` and `Collection`/`JsonNode` iterators iterate positions `0..count-1` (`end()` is now `count`, not `count+1`).
    - Audit every numeric literal and index loop (`for (i = 1; i <= n; ++i)` → `for (i = 0; i < n; ++i)`), including JSONPath-like array access (`$.arr[0]` is now the first item).
 
-12. **Fixed-width integer types**
+13. **Fixed-width integer types**
    - New public typedefs: `OCI_Int16`, `OCI_UInt16`, `OCI_Int32`, `OCI_UInt32`, `OCI_Int64`, `OCI_UInt64`, `OCI_Float`, `OCI_Double`, plus `OCI_Size` for byte sizes and buffer lengths.
    - The C++ API additionally exposes short aliases in `namespace ocilib`: `Int16`, `UInt16`, `Int32`, `UInt32`, `Int64`, `UInt64`, `Float`, `Double`, `Size` (same types as the `OCI_` names).
    - The C API (headers, `src/`, demos, tests) uses these types in place of bare `int`, `unsigned int`, `short`, `unsigned short` and `size_t`.
    - `OCI_Int64`/`OCI_UInt64` are `long long`/`unsigned long long` — identical to the former `big_int`/`big_uint` on every platform — and now always exist (the 32-bit fallback branch is gone).
    - `big_int`/`big_uint` remain available as compatibility typedefs; new code should use `OCI_Int64`/`OCI_UInt64`.
 
-13. **Portable character type and literal macro renamed**
+14. **Portable character type and literal macro renamed**
    - `otext` is renamed `OCI_Char` and `OTEXT(x)` is renamed `OCI_TEXT(x)` — the old lowercase name did not follow the `OCI_*` public naming model.
    - Both old names are aliased in `include/ocilibc/compat.h` (`#define otext OCI_Char`, `#define OTEXT(x) OCI_TEXT(x)`), so existing code compiles unchanged unless `OCI_NO_COMPAT` is defined.
    - C++ impact: `ocilib::String` is now `std::basic_string<OCI_Char>` and `ocilib::StringView` is `std::basic_string_view<OCI_Char>` — same types as before, new spelling; string literals in C++ sample code are written `OCI_TEXT("...")`.
    - The callback typedefs follow the same normalization: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` — all aliased in `compat.h` as well.
 
-14. **Copy semantics: `Copy` vs `Assign` verbs**
+15. **Copy semantics: `Copy` vs `Assign` verbs**
    - Value/content copy functions are renamed to the `Copy` verb: `OCI_DateAssign` → `OCI_DateCopy`, `OCI_TimestampAssign` → `OCI_TimestampCopy`, `OCI_IntervalAssign` → `OCI_IntervalCopy`, `OCI_NumberAssign` → `OCI_NumberCopy`, `OCI_ObjectAssign` → `OCI_ObjectCopy`, `OCI_CollectionAssign` → `OCI_CollectionCopy` (old names aliased in `compat.h`). `Assign` is now reserved for locator/reference assignment: `OCI_LobAssign`, `OCI_FileAssign`, `OCI_ReferenceAssign` never copy content.
    - C++: `Lob::Clone()`, `File::Clone()` and `Reference::Clone()` are removed (they duplicated only the locator/reference, never the target) — construct a destination and call the new `Assign()` method instead. `JsonNode::Assign()` is renamed `JsonNode::CopyFrom()`.
 
-14. **Charset builds are platform-scoped**
+16. **Charset builds are platform-scoped**
    - `OCI_CHARSET_WIDE` is supported on **Windows only** — `platform.h` emits a compile-time `#error` when it is defined on any other platform. The Unix UTF-16↔UTF-32 conversion layer (4-byte `wchar_t`) is removed entirely.
    - Unix/macOS ships MBCS only: `configure --with-oracle-charset` is removed — there is no charset choice left on non-Windows platforms.
    - On Windows both binaries remain: `ocilib.dll` (MBCS — renamed from `ocilibm.dll`) and `ocilibw.dll` (wide).

@@ -11,9 +11,9 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 > that still needs updating.
 
 > **How to read this guide:** changes are ordered from most impactful to least.
-> Steps 1–2 touch every program (compile-time). Steps 3–4 are the dangerous ones:
-> they compile silently but change runtime behaviour. Steps 5–8 are mechanical,
-> compiler-flagged renames. Steps 9–15 only affect users of specific features.
+> Steps 1–3 touch every program (compile-time). Steps 4–5 are the dangerous ones:
+> they compile silently but change runtime behaviour. Steps 6–9 are mechanical,
+> compiler-flagged renames. Steps 10–16 only affect users of specific features.
 
 > **The big renaming:** v5 normalizes the entire public C API on the
 > `OCI_<Type><Action>` handle model — ~460 functions, 11 handle typedefs and 12
@@ -33,29 +33,30 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 |---|--------|--------|
 | 1 | `OCI_Initialize`/`OCI_Cleanup` → `OCI_EnvironmentCreate`/`OCI_EnvironmentFree` | Low |
 | 2 | Many top-level calls now take an `OCI_Environment*` first argument | Medium |
-| 3 | All index parameters switch from 1-based to **0-based**; index lookups return `OCI_Int32` with `-1` = miss | Medium–High (runtime, not compile-time) |
-| 4 | Unchanged signatures, changed behaviour (last-error scope, notifications, bind index) | Medium (runtime, not compile-time) |
-| 5 | Error model split into error type + category + unified code | Low |
-| 6 | `boolean` → `OCI_Boolean`; fixed-width `OCI_Int*`/`OCI_UInt*`/`OCI_Size`/`OCI_Float`/`OCI_Double` typedefs | Low (mechanical) |
-| 7 | `*2` suffixes renamed `*ByName`; LOB read/write/append signatures; `OCI_CollGetElem2` removed | Low (mechanical) |
-| 8 | `OCI_Bind{Type}` / `OCI_BindArrayOf{Type}` return `OCI_Bind*`, take a mandatory bind direction, and `OCI_BindSetDirection` is removed | Low–Medium |
-| 9 | Subscription port moved to the environment; `OCI_SubscriptionRegister` gained `mode`; `OCI_DequeueSubscribe` is now a batch call | Low–Medium |
-| 10 | Threading API removed (`OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey`) | Low–High (depends on usage) |
-| 11 | Raw `OCI_HandleGet*` accessors removed | Low–Medium |
-| 12 | XA / `OCI_SESSION_XA` removed | Low |
-| 13 | `compat.h` recreated with v4→v5 aliases — v3-era macros are gone | Low–Medium |
-| 14 | `OCI_GetAllocatedBytes` removed; use `OCI_GetStats(env, OCI_UST_BYTES)` | Trivial |
-| 15 | New typed typedefs replace bare `unsigned int` parameters | None (source-compatible) |
-| 16 | Charset build flag `OCI_CHARSET_ANSI` → `OCI_CHARSET_MBCS` (binaries `ociliba`/`ocilibm` → `ocilib` for MBCS, `ocilibw` for wide; configs `Release - ANSI` → `Release - MBCS`) | Trivial (old names still work) |
-| 17 | `OCI_CHARSET_WIDE` is now **Windows-only** — it is a compile-time error on Unix/macOS, and `configure --with-oracle-charset` is removed (Unix builds are always MBCS) | High if you built OCILIB wide on Unix (switch to MBCS + `NLS_LANG=…AL32UTF8`) |
-| 18 | `otext` → `OCI_Char`; `OTEXT(x)` → `OCI_TEXT(x)` | Trivial (mechanical; old names still work via `compat.h`) |
-| 19 | Callback typedefs renamed: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` | Trivial (mechanical; old names still work via `compat.h`) |
-| 20 | Copy semantics: `*{Type}*Assign` value/content copies renamed `*{Type}*Copy` (date, timestamp, interval, number, object, collection) — `Assign` is now reserved for locator/reference assignment | None (source-compatible via `compat.h`) |
+| 3 | Authentication redesign: `OCI_ConnectionCreate`/`OCI_PoolCreate` take an `OCI_AuthInfo` handle instead of `(user, pwd, mode)`; `OCI_PoolGetConnection` gained a trailing optional auth parameter | Medium (mechanical, every program) |
+| 4 | All index parameters switch from 1-based to **0-based**; index lookups return `OCI_Int32` with `-1` = miss | Medium–High (runtime, not compile-time) |
+| 5 | Unchanged signatures, changed behaviour (last-error scope, notifications, bind index) | Medium (runtime, not compile-time) |
+| 6 | Error model split into error type + category + unified code | Low |
+| 7 | `boolean` → `OCI_Boolean`; fixed-width `OCI_Int*`/`OCI_UInt*`/`OCI_Size`/`OCI_Float`/`OCI_Double` typedefs | Low (mechanical) |
+| 8 | `*2` suffixes renamed `*ByName`; LOB read/write/append signatures; `OCI_CollGetElem2` removed | Low (mechanical) |
+| 9 | `OCI_Bind{Type}` / `OCI_BindArrayOf{Type}` return `OCI_Bind*`, take a mandatory bind direction, and `OCI_BindSetDirection` is removed | Low–Medium |
+| 10 | Subscription port moved to the environment; `OCI_SubscriptionRegister` gained `mode`; `OCI_DequeueSubscribe` is now a batch call | Low–Medium |
+| 11 | Threading API removed (`OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey`) | Low–High (depends on usage) |
+| 12 | Raw `OCI_HandleGet*` accessors removed | Low–Medium |
+| 13 | XA / `OCI_SESSION_XA` removed | Low |
+| 14 | `compat.h` recreated with v4→v5 aliases — v3-era macros are gone | Low–Medium |
+| 15 | `OCI_GetAllocatedBytes` removed; use `OCI_GetStats(env, OCI_UST_BYTES)` | Trivial |
+| 16 | New typed typedefs replace bare `unsigned int` parameters | None (source-compatible) |
+| 17 | Charset build flag `OCI_CHARSET_ANSI` → `OCI_CHARSET_MBCS` (binaries `ociliba`/`ocilibm` → `ocilib` for MBCS, `ocilibw` for wide; configs `Release - ANSI` → `Release - MBCS`) | Trivial (old names still work) |
+| 18 | `OCI_CHARSET_WIDE` is now **Windows-only** — it is a compile-time error on Unix/macOS, and `configure --with-oracle-charset` is removed (Unix builds are always MBCS) | High if you built OCILIB wide on Unix (switch to MBCS + `NLS_LANG=…AL32UTF8`) |
+| 19 | `otext` → `OCI_Char`; `OTEXT(x)` → `OCI_TEXT(x)` | Trivial (mechanical; old names still work via `compat.h`) |
+| 20 | Callback typedefs renamed: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` | Trivial (mechanical; old names still work via `compat.h`) |
+| 21 | Copy semantics: `*{Type}*Assign` value/content copies renamed `*{Type}*Copy` (date, timestamp, interval, number, object, collection) — `Assign` is now reserved for locator/reference assignment | None (source-compatible via `compat.h`) |
 
 **Overall estimate:** a typical application (connect → statement → fetch) migrates in
 **under an hour** — mostly mechanical edits caught by the compiler. Applications that
-index into resultsets/collections (Step 3), use the removed threading API, XA, or
-raw OCI handles need **real porting work** (see §4, §11, §12, §13).
+index into resultsets/collections (Step 4), use the removed threading API, XA, or
+raw OCI handles need **real porting work** (see §5, §12, §13, §14).
 
 ---
 
@@ -121,7 +122,7 @@ OCI_UInt32     OCI_GetOCICompileVersion(OCI_Environment *env);
 OCI_UInt32     OCI_GetOCIRuntimeVersion(OCI_Environment *env);
 OCI_ImportMode OCI_GetImportMode(OCI_Environment *env);
 OCI_Charset    OCI_GetCharset(OCI_Environment *env);
-OCI_UInt64     OCI_GetStats(OCI_Environment *env, OCI_Stat stat); /* see §15 */
+OCI_UInt64     OCI_GetStats(OCI_Environment *env, OCI_Stat stat); /* see §16 */
 OCI_Boolean    OCI_EnableWarnings(OCI_Environment *env, OCI_Boolean value);
 OCI_Boolean    OCI_SetErrorHandler(OCI_Environment *env, OCI_ErrorHandler handler);
 OCI_Boolean    OCI_SetHAHandler(OCI_Environment *env, OCI_HAHandler handler);
@@ -132,33 +133,17 @@ OCI_Boolean    OCI_SetUserPassword(OCI_Environment *env, const OCI_Char *db,
                                    const OCI_Char *user, const OCI_Char *pwd, const OCI_Char *new_pwd);
 ```
 
-New functions that also take `env` (no v4 equivalent — see §10):
+New functions that also take `env` (no v4 equivalent — see §11):
 
 ```c
 OCI_Boolean OCI_SetSubscriptionPort(OCI_Environment *env, OCI_UInt32 port);
 OCI_UInt32  OCI_GetSubscriptionPort(OCI_Environment *env);
 ```
 
-**Connections and pools:**
-
-```c
-/* v4 */ OCI_ConnectionCreate(const OCI_Char *db, const OCI_Char *user, const OCI_Char *pwd, unsigned int mode);
-/* v5 */ OCI_ConnectionCreate(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
-                              const OCI_Char *pwd, OCI_SessionMode mode);
-
-/* v4 */ OCI_PoolCreate(const OCI_Char *db, const OCI_Char *user, const OCI_Char *pwd,
-                        unsigned int type, unsigned int mode,
-                        unsigned int min_con, unsigned int max_con, unsigned int incr_con);
-/* v5 */ OCI_PoolCreate(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
-                        const OCI_Char *pwd, OCI_PoolType type, OCI_SessionMode mode,
-                        OCI_UInt32 min_con, OCI_UInt32 max_con, OCI_UInt32 incr_con);
-
-/* v4 */ OCI_PoolGetConnection(OCI_Pool *pool, const OCI_Char *tag);
-/* v5 */ OCI_PoolGetConnection(OCI_Environment *env, OCI_Pool *pool, const OCI_Char *tag);
-
-/* v4 */ OCI_PoolFree(OCI_Pool *pool);
-/* v5 */ OCI_PoolFree(OCI_Environment *env, OCI_Pool *pool);
-```
+> **Connections and pool creation/acquisition do NOT appear here.** They do not
+> take an environment parameter at all in v5: they were redesigned around the
+> new `OCI_AuthInfo` authentication handle, which carries the environment with
+> it. That is a redesign of its own — see Step 3 (next section).
 
 **Standalone datatype objects** (previously took `OCI_Connection *con` — now owned by
 the environment, not a connection):
@@ -192,15 +177,24 @@ required when the vector is bound, registered, or fetched through SQL.
 ```c
 OCI_HashTable* OCI_HashCreate(OCI_Environment *env, OCI_UInt32 size, OCI_HashType type);
 
-OCI_Boolean OCI_DatabaseStartup(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
-                                const OCI_Char *pwd, OCI_SessionMode sess_mode,
+OCI_Boolean OCI_DatabaseStartup(OCI_Environment *env, const OCI_AuthInfo *auth,
+                                const OCI_Char *db,
                                 OCI_DatabaseStartMode start_mode,
                                 OCI_DatabaseStartFlag start_flag, const OCI_Char *spfile);
 
-OCI_Boolean OCI_DatabaseShutdown(OCI_Environment *env, const OCI_Char *db, const OCI_Char *user,
-                                 const OCI_Char *pwd, OCI_SessionMode sess_mode,
+OCI_Boolean OCI_DatabaseShutdown(OCI_Environment *env, const OCI_AuthInfo *auth,
+                                 const OCI_Char *db,
                                  OCI_DatabaseShutdownMode shut_mode,
                                  OCI_DatabaseShutdownFlag shut_flag);
+```
+
+> **Database startup/shutdown authentication changed shape.** The `user`/`pwd`/`sess_mode`
+> scalar arguments are replaced by an authentication information handle, which must belong
+> to the given environment and carry `OCI_SESSION_SYSDBA | OCI_SESSION_PRELIM_AUTH` or
+> `OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH` — preliminary authentication is now
+> supplied explicitly by the caller instead of being added internally. OCILIB normalizes
+> it away for the phases where Oracle does not use it, so the same handle can drive both
+> startup and shutdown. Proxy authentication, sharding keys and token material are rejected.
 ```
 
 ### 3.2 Functions that did NOT change their first parameter
@@ -241,7 +235,218 @@ OCI_Environment* OCI_HandleGetEnvironment(void *handle);   /* any OCILIB handle 
 
 ---
 
-## 4. Step 3 — All indexes are now 0-based (the silent trap)
+## 4. Step 3 — Authentication redesign: the `OCI_AuthInfo` handle
+
+v4 passed authentication material as loose parameters of connection creation:
+`user`, `pwd` and a `mode` bitfield. v5 centralizes **all** authentication and
+session-routing material in a single object — the `OCI_AuthInfo` handle — which
+also carries the new v5 capabilities (proxy authentication, token
+authentication, sharding keys). Connection creation is reduced to two
+parameters: the authentication handle and the database.
+
+> **Why this matters for migration:** every connection and pool creation call
+> in your program changes shape. The transformation is mechanical and
+> compile-time checked — but it is *not* optional and there are no
+> compatibility aliases for it.
+
+### 4.1 The new model
+
+```c
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);      /* create on your environment */
+OCI_AuthInfoSetCredentials(auth, user, pwd);       /* populate — setters only    */
+OCI_Connection *con = OCI_ConnectionCreate(auth, db);
+OCI_AuthInfoFree(auth);                            /* release when done          */
+```
+
+Key facts:
+
+- The handle is **write-only**: it is populated exclusively through
+  `OCI_AuthInfoSet*()` setters; there are no getters.
+- **Everything is copied internally** — memory passed to the setters only needs
+  to outlive the setter call, and everything the connection or pool needs is
+  copied again at creation time. You may free the handle immediately after
+  creation, or keep and reuse it for any number of connections and pools.
+- The **environment is derived from the handle** — `OCI_ConnectionCreate()` and
+  `OCI_PoolCreate()` have *no* environment parameter at all.
+- `NULL` is **not** a valid authentication handle. External (operating system)
+  authentication — v4's empty/NULL user+password — is expressed by an **empty**
+  handle (no `OCI_AuthInfoSetCredentials()` call).
+- Invalid combinations are rejected **up front** at creation time with
+  `OCI_ERR_INVALID_COMBINATION` instead of surfacing as server errors or being
+  silently ignored.
+
+### 4.2 Exact rules — `OCI_ConnectionCreate`
+
+| v4 | v5 |
+|----|----|
+| `OCI_ConnectionCreate(db, user, pwd, mode)` | `OCI_ConnectionCreate(auth, db)` |
+
+Migration recipe per call site:
+
+1. Before the call, create the handle: `OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);`
+2. If `user`/`pwd` are real credentials: `OCI_AuthInfoSetCredentials(auth, user, pwd);`
+   — if both are NULL or empty (external authentication), skip this call entirely.
+3. If `mode` is not `OCI_SESSION_DEFAULT`: `OCI_AuthInfoSetSessionMode(auth, mode);`
+   — if it is `OCI_SESSION_DEFAULT`, skip this call entirely (the zero state of
+   the handle already means a default session).
+4. Replace the call: `OCI_ConnectionCreate(auth, db)`.
+5. After creation: `OCI_AuthInfoFree(auth);` — or keep the handle and reuse it
+   for further connections/pools before freeing it.
+
+### 4.3 Before / after examples
+
+**Standard connection:**
+
+```c
+/* v4 */
+cn = OCI_ConnectionCreate(OCI_TEXT("db"), OCI_TEXT("usr"), OCI_TEXT("pwd"), OCI_SESSION_DEFAULT);
+
+/* v5 */
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, OCI_TEXT("usr"), OCI_TEXT("pwd"));
+cn = OCI_ConnectionCreate(auth, OCI_TEXT("db"));
+OCI_AuthInfoFree(auth);
+```
+
+**Administrative connection (SYSDBA):**
+
+```c
+/* v4 */
+cn = OCI_ConnectionCreate(OCI_TEXT("db"), OCI_TEXT("sys"), OCI_TEXT("pwd"), OCI_SESSION_SYSDBA);
+
+/* v5 */
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, OCI_TEXT("sys"), OCI_TEXT("pwd"));
+OCI_AuthInfoSetSessionMode(auth, OCI_SESSION_SYSDBA);
+cn = OCI_ConnectionCreate(auth, OCI_TEXT("db"));
+OCI_AuthInfoFree(auth);
+```
+
+**External authentication (`connect /`, including `/ as sysdba`):**
+
+```c
+/* v4 */
+cn = OCI_ConnectionCreate(OCI_TEXT("db"), OCI_TEXT(""), OCI_TEXT(""), OCI_SESSION_DEFAULT);
+
+/* v5 — an empty handle means external authentication */
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+cn = OCI_ConnectionCreate(auth, OCI_TEXT("db"));
+OCI_AuthInfoFree(auth);
+
+/* v5 — external + administrative mode, i.e. connect / as sysdba */
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetSessionMode(auth, OCI_SESSION_SYSDBA);
+cn = OCI_ConnectionCreate(auth, OCI_TEXT("db"));
+OCI_AuthInfoFree(auth);
+```
+
+### 4.4 Exact rules — `OCI_PoolCreate`
+
+| v4 | v5 |
+|----|----|
+| `OCI_PoolCreate(db, user, pwd, type, mode, min_con, max_con, incr_con)` | `OCI_PoolCreate(auth, db, type, min_con, max_con, incr_con)` |
+
+Same recipe: user/password go into `OCI_AuthInfoSetCredentials()` and the pool
+session mode into `OCI_AuthInfoSetSessionMode()` on the handle. The pool reads
+its mode from the handle **at creation time** — there is no per-acquisition
+mode anymore (see below).
+
+### 4.5 Exact rules — `OCI_PoolGetConnection`
+
+| v4 | v5 |
+|----|----|
+| `OCI_PoolGetConnection(pool, tag)` | `OCI_PoolGetConnection(pool, tag, auth)` |
+
+For the common case pass `NULL` as the trailing `auth` — behaviour is unchanged.
+The optional per-acquisition handle is a **new capability**, not a migration
+requirement (see §4.7). If you use it, two validation rules reject silently
+wrong usage up front:
+
+- **Credential overrides are rejected on connection pools and homogeneous
+  session pools** (pools created with base credentials), because Oracle silently
+  ignores them there — per-acquisition identities require a session pool created
+  *without* base credentials.
+- **Proxy identities are rejected on homogeneous session pools** — Oracle does
+  not support proxy sessions from them; pooled proxy authentication requires a
+  session pool created without base credentials, with the application server
+  credentials *and* the client identity supplied together per acquisition.
+- **A non-default session mode is rejected** at acquisition time — the pool mode
+  governs all its sessions uniformly.
+- **Sharding keys and proxy identities are rejected at pool creation** — they
+  are inherently per-acquisition material.
+
+### 4.6 Session mode details
+
+`OCI_AuthInfoSetSessionMode()` accepts the same `OCI_SESSION_*` bit values as
+v4's `mode` parameter (`OCI_SESSION_SYSDBA`, `OCI_SESSION_SYSOPER`,
+`OCI_SESSION_SYSASM`, `OCI_SESSION_SYSBKP`, `OCI_SESSION_SYSDGD`,
+`OCI_SESSION_SYSKMT`, `OCI_SESSION_SYSRAC`, `OCI_SESSION_PRELIM_AUTH`). The
+setter validates the bit combination immediately: mutually exclusive
+administrative privilege bits (e.g. `SYSDBA|SYSOPER`) are rejected at setter
+time, and preliminary authentication requires an administrative privilege bit.
+(Reminder: `OCI_SESSION_XA` no longer exists — see §14.)
+
+### 4.7 New authentication capabilities (no v4 equivalent — nothing to migrate)
+
+These are **new features** you can adopt after migrating — all are setters on
+the same handle:
+
+- **Proxy authentication (n-tier middle tier)** —
+  `OCI_AuthInfoSetProxyClientName()` / `OCI_AuthInfoSetProxyDistinguishedName()` /
+  `OCI_AuthInfoSetProxyCertificate()` / `OCI_AuthInfoSetProxyInitialRoles()`:
+  the end-user identity multiplexed through an application server session
+  authenticated with its own credentials. Notes: certificate-based proxy
+  authentication is deprecated by Oracle; initial client roles are only honored
+  for shared sessions and are rejected otherwise. `OCI_AuthInfoSetProxyConnection()`:
+  lightweight shared sessions multiplexed on the application server's physical
+  connection — they cannot carry their own credentials, tokens or sharding keys,
+  and the proxy connection must be a regular standalone connection. On
+  heterogeneous session pools the application server credentials and the proxy
+  identity are supplied together per acquisition through the
+  `OCI_PoolGetConnection()` authentication handle.
+- **Token authentication** — `OCI_AuthInfoSetBearerToken()` (OAuth2 / Microsoft
+  Entra ID; requires Oracle client 19.16+ or 23ai+ — not supported on 21c),
+  `OCI_AuthInfoSetIAMToken()` (OCI IAM proof-of-possession token plus its PEM
+  private key; requires Oracle client 19.13+, 21.5+ with a limited feature set,
+  or 23ai+), `OCI_AuthInfoSetTokenCallback()` (token renewal — session pools
+  only, and requires an initial token). Token authentication cannot be combined
+  with password credentials; tokens and sharding keys cannot be combined with
+  preliminary authentication or administrative modes other than plain SYSDBA.
+- **Sharding keys** — `OCI_AuthInfoSetShardingKeys()`: shard routing directives
+  for standalone connections, or per-acquisition routing on pools.
+
+### 4.8 Mechanical transformation summary (for automated migration)
+
+```
+OCI_ConnectionCreate(DB, USER, PWD, MODE)  =>
+    create auth on env;
+    unless USER and PWD are both NULL/empty:  OCI_AuthInfoSetCredentials(auth, USER, PWD)
+    unless MODE is OCI_SESSION_DEFAULT:       OCI_AuthInfoSetSessionMode(auth, MODE)
+    OCI_ConnectionCreate(auth, DB);
+    OCI_AuthInfoFree(auth)   (after creation — or reuse the handle first)
+
+OCI_PoolCreate(DB, USER, PWD, TYPE, MODE, MIN, MAX, INCR)  =>
+    same auth preparation;
+    OCI_PoolCreate(auth, DB, TYPE, MIN, MAX, INCR);
+    OCI_AuthInfoFree(auth)
+
+OCI_PoolGetConnection(POOL, TAG)  =>  OCI_PoolGetConnection(POOL, TAG, NULL)
+```
+
+Common pitfalls:
+
+- **Do not** pass `env` to `OCI_ConnectionCreate` / `OCI_PoolCreate` — there is
+  no environment parameter; it is derived from the handle.
+- **Do not** free the handle *before* creation — only after (the values are
+  copied internally at creation time).
+- **Do not** pass `NULL` as the handle — use an empty handle for external
+  authentication.
+- When several connections in a row share the same credentials, prefer creating
+  the handle once, using it for every creation, and freeing it once at the end.
+
+---
+
+## 5. Step 4 — All indexes are now 0-based (the silent trap)
 
 In v4 every index in the C API was 1-based. In v5 **all index parameters and
 index-returning functions are 0-based**, and lookups that can miss return
@@ -281,7 +486,7 @@ index-returning functions are 0-based**, and lookups that can miss return
 
 ---
 
-## 5. Step 4 — Unchanged signatures, changed behaviour
+## 6. Step 5 — Unchanged signatures, changed behaviour
 
 > **Warning:** a migration is not only about signatures. Several functions kept
 > exactly the same prototype in v5 but behave differently. The compiler will **not**
@@ -328,7 +533,7 @@ index-returning functions are 0-based**, and lookups that can miss return
 
 ---
 
-## 6. Step 5 — Error model: type, category and code are now separate
+## 7. Step 6 — Error model: type, category and code are now separate
 
 v4 conflated the **error type** (error vs warning) and the **origin** (Oracle vs
 OCILIB) in the single `OCI_ErrorGetType()` result, and split the error code
@@ -398,7 +603,7 @@ void err_handler(OCI_Error *err)
 
 ---
 
-## 7. Step 6 — `boolean` → `OCI_Boolean`, new scalar typedefs
+## 8. Step 7 — `boolean` → `OCI_Boolean`, new scalar typedefs
 
 ### 7.1 `boolean` is gone entirely
 
@@ -475,7 +680,7 @@ remaining occurrence. Unlike the `boolean` removal, this rename is therefore
 
 ---
 
-## 8. Step 7 — `*2` suffixed functions renamed / removed
+## 9. Step 8 — `*2` suffixed functions renamed / removed
 
 The cryptic v4 `2` suffix is gone in v5. There were **two different meanings** —
 check which group each function you use belongs to.
@@ -524,7 +729,7 @@ if you used it, call `OCI_CollGetElem` instead.
 
 ---
 
-## 9. Step 8 — Bind calls return `OCI_Bind*` and take a direction
+## 10. Step 9 — Bind calls return `OCI_Bind*` and take a direction
 
 All input bind-registration functions now:
 
@@ -578,7 +783,7 @@ are function-like macros, taking the address of a bind factory requires using th
 
 ---
 
-## 10. Step 9 — Notifications / AQ changes
+## 11. Step 10 — Notifications / AQ changes
 
 ### 10.1 Subscription port is now per-environment
 
@@ -623,7 +828,7 @@ them in a single call. Individual dequeues can still be unsubscribed with
 
 ---
 
-## 11. Step 10 — Removed threading API
+## 12. Step 11 — Removed threading API
 
 All public threading primitives are gone. OCILIB internally uses ISO C11 `<threads.h>`,
 and so should you — or `std::thread`/`std::mutex` in C++, pthreads, or Win32.
@@ -649,7 +854,7 @@ removes the *public* helper wrappers.
 
 ---
 
-## 12. Step 11 — Raw OCI handle accessors removed
+## 13. Step 12 — Raw OCI handle accessors removed
 
 All `OCI_HandleGet<…>` getters that leaked raw OCI handles are gone. Only one survives,
 with a **new meaning**:
@@ -673,7 +878,7 @@ migration shim; grep your code for `OCI_HandleGet` and decide per site.
 
 ---
 
-## 13. Step 12 — XA removed
+## 14. Step 13 — XA removed
 
 `OCI_SESSION_XA` and the associated documentation are removed. OCILIB no longer offers
 XA / distributed-transaction connections.
@@ -683,7 +888,7 @@ resource manager integration outside OCILIB (or stay on v4 for that component).
 
 ---
 
-## 14. Step 13 — Compatibility macros (`compat.h`)
+## 15. Step 14 — Compatibility macros (`compat.h`)
 
 `include/ocilibc/compat.h` has been **recreated** for the v5 naming overhaul: it
 now defines every v4 API name as a macro mapping to its v5 equivalent (see
@@ -720,7 +925,7 @@ The **v3-era** backward-compatibility macros that the old file contained are gon
 | `OCI_CreateHashTable` / `OCI_FreeHashTable` | `OCI_HashCreate` / `OCI_HashFree` |
 | `OCI_GetColumn*` (`Name`, `Type`, `CharsetForm`, `SQLType`, `FullSQLType`, `Size`, `Scale`, `Precision`, `FractionnalPrecision`, `LeadingPrecision`, `Nullable`, `CharUsed`) | `OCI_ColumnGet<…>` (same suffix; note `Fractionnal` → `Fractional` spelling fix) |
 | `OCI_GetFormatDate(s)` / `OCI_SetFormatDate(s,f)` | `OCI_GetFormat(env, OCI_FMT_DATE)` / `OCI_SetFormat(env, OCI_FMT_DATE, f)` |
-| `OCI_ERR_API` | `OCI_ERR_CAT_OCI` (tested via `OCI_ErrorGetCategory` — see §6) |
+| `OCI_ERR_API` | `OCI_ERR_CAT_OCI` (tested via `OCI_ErrorGetCategory` — see §7) |
 | `OCI_ERR_NOT_SUPPORTED` | `OCI_ERR_DATATYPE_NOT_SUPPORTED` |
 | `OCI_SCHEMA_TABLE` / `OCI_SCHEMA_VIEW` / `OCI_SCHEMA_TYPE` | `OCI_TIF_TABLE` / `OCI_TIF_VIEW` / `OCI_TIF_TYPE` |
 | `OCI_Schema`, `OCI_SchemaGet`, `OCI_SchemaFree`, `OCI_SchemaGetColumnCount`, `OCI_SchemaGetColumn`, `OCI_SchemaGetName` | `OCI_TypeInfo`, `OCI_TypeInfoGet`, `OCI_TypeInfoFree`, `OCI_TypeInfoGetColumnCount`, `OCI_TypeInfoGetColumn`, `OCI_TypeInfoGetName` |
@@ -744,7 +949,7 @@ The **v3-era** backward-compatibility macros that the old file contained are gon
 
 ---
 
-## 15. Step 14 — Memory / resource statistics
+## 16. Step 15 — Memory / resource statistics
 
 `OCI_GetAllocatedBytes` has been replaced by the generic `OCI_GetStats` diagnostic API.
 
@@ -774,7 +979,7 @@ The OCI-client-side figure is no longer exposed.
 
 ---
 
-## 16. Non-breaking changes you can ignore (or adopt)
+## 17. Non-breaking changes you can ignore (or adopt)
 
 - **Typed parameter typedefs** — `OCI_SessionMode`, `OCI_PoolType`, `OCI_LobType`,
   `OCI_FileType`, `OCI_LongType`, `OCI_TimestampType`, `OCI_IntervalType`,
@@ -883,61 +1088,71 @@ The OCI-client-side figure is no longer exposed.
 
 ---
 
-## 17. Migration checklist (agent-friendly order)
+## 18. Migration checklist (agent-friendly order)
 
 ```
-1.  [ ] Introduce `OCI_Environment *env` at program start.
-2.  [ ] Replace OCI_Initialize(...)      → env = OCI_EnvironmentCreate(err, lib, mode);
-3.  [ ] Remove OCI_ENV_CONTEXT from mode flags.
-4.  [ ] Replace OCI_Cleanup()            → OCI_EnvironmentFree(env);
-5.  [ ] Add `env` as first arg to: OCI_ConnectionCreate, OCI_PoolCreate,
-        OCI_PoolGetConnection, OCI_PoolFree, OCI_DateCreate/ArrayCreate,
+1. [ ] Introduce `OCI_Environment *env` at program start.
+2. [ ] Replace OCI_Initialize(...)      → env = OCI_EnvironmentCreate(err, lib, mode);
+3. [ ] Remove OCI_ENV_CONTEXT from mode flags.
+4. [ ] Replace OCI_Cleanup()            → OCI_EnvironmentFree(env);
+5. [ ] Add `env` as first arg to: OCI_DateCreate/ArrayCreate,
         OCI_NumberCreate/ArrayCreate, OCI_TimestampCreate/ArrayCreate,
         OCI_IntervalCreate/ArrayCreate, OCI_HashCreate,
-        OCI_DatabaseStartup, OCI_DatabaseShutdown, OCI_SetUserPassword,
+        OCI_SetUserPassword,
         OCI_GetOCICompileVersion, OCI_GetOCIRuntimeVersion, OCI_GetImportMode,
         OCI_GetCharset, OCI_GetStats, OCI_GetLocaleString, OCI_SetFormat,
         OCI_GetFormat, OCI_EnableWarnings, OCI_SetErrorHandler,
         OCI_SetHAHandler.
-6.  [ ] Rename every `boolean` → `OCI_Boolean` (no compatibility alias exists).
-7.  [ ] Rebase every index to 0-based (see §4): resultset column indexes in
+6. [ ] Convert every OCI_ConnectionCreate/OCI_PoolCreate call to the
+        OCI_AuthInfo model (see §4): create the handle with
+        OCI_AuthInfoCreate(env), move user/pwd into OCI_AuthInfoSetCredentials
+        (skip for external auth), move a non-default mode into
+        OCI_AuthInfoSetSessionMode, pass the handle as first argument,
+        free it after creation. Add NULL as the new trailing argument of
+        OCI_PoolGetConnection calls. Convert OCI_DatabaseStartup /
+        OCI_DatabaseShutdown the same way, with a session mode of
+        OCI_SESSION_SYSDBA | OCI_SESSION_PRELIM_AUTH or
+        OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH (preliminary
+        authentication is now explicit).
+7. [ ] Rename every `boolean` → `OCI_Boolean` (no compatibility alias exists).
+8. [ ] Rebase every index to 0-based (see §5): resultset column indexes in
         OCI_Get*/OCI_GetColumn, bind indexes/positions, collection indexes,
         JSON item/field indexes, direct-path rows/columns, OCI_FetchSeek
         absolute offsets — and every `for (i = 1; i <= n)` loop.
-8.  [ ] Update lookups: OCI_GetColumnIndex / OCI_GetBindIndex /
+9. [ ] Update lookups: OCI_GetColumnIndex / OCI_GetBindIndex /
         OCI_GetCurrentRow / OCI_ErrorGetRow are OCI_Int32 with -1 = miss;
         OCI_GetSqlErrorPos is 0-based.
-9.  [ ] Audit silent behaviour changes (see §5): OCI_GetLastError thread
+10. [ ] Audit silent behaviour changes (see §6): OCI_GetLastError thread
         scope, OCI_CNT_ROWS notification handlers, OCI_GetBindIndex on
         register names.
-10. [ ] Error handling (see §6): OCI_ERR_ORACLE/OCI_ERR_OCILIB checks →
+11. [ ] Error handling (see §7): OCI_ERR_ORACLE/OCI_ERR_OCILIB checks →
         OCI_ErrorGetCategory() == OCI_ERR_CAT_OCI / OCI_ERR_CAT_LIB;
         OCI_ERR_WARNING checks → OCI_ErrorGetType() == OCI_ERR_TYPE_WARNING;
         OCI_ErrorGetOCICode / OCI_ErrorGetInternalCode → OCI_ErrorGetCode.
-11. [ ] Rename every `Xxx2` → `XxxByName`; convert OCI_LobRead/Write/Append
+12. [ ] Rename every `Xxx2` → `XxxByName`; convert OCI_LobRead/Write/Append
         to the char_count/byte_count form; OCI_CollGetElem2 → OCI_CollGetElem.
-12. [ ] Check OCI_Bind*/OCI_BindArrayOf* call sites: they return OCI_Bind*,
+13. [ ] Check OCI_Bind*/OCI_BindArrayOf* call sites: they return OCI_Bind*,
         require a direction argument, and any OCI_BindSetDirection call must be
         folded into that direction and removed.
-13. [ ] Call OCI_SetSubscriptionPort(env, port) before subscriptions;
+14. [ ] Call OCI_SetSubscriptionPort(env, port) before subscriptions;
         drop `port` arg from OCI_SubscriptionRegister;
         convert OCI_DequeueSubscribe to (con, array, count, timeout, cb).
-14. [ ] Replace OCI_Mutex*/OCI_Thread*/OCI_ThreadKey* with <threads.h>.
-15. [ ] Remove OCI_SESSION_XA.
-16. [ ] Remove all OCI_HandleGet* except OCI_HandleGetEnvironment(handle)
+15. [ ] Replace OCI_Mutex*/OCI_Thread*/OCI_ThreadKey* with <threads.h>.
+16. [ ] Remove OCI_SESSION_XA.
+17. [ ] Remove all OCI_HandleGet* except OCI_HandleGetEnvironment(handle)
         (return type is now OCI_Environment*).
-17. [ ] Replace any v3-era compat macros (OCI_ConnPool*, OCI_Schema*,
+18. [ ] Replace any v3-era compat macros (OCI_ConnPool*, OCI_Schema*,
         OCI_GetColumn*, OCI_SetNull*, mts*/dts* string helpers, MT/DT, …)
-        with the modern names — see §14.
-18. [ ] OCI_GetAllocatedBytes(mem_type) → OCI_GetStats(env, OCI_UST_BYTES);
+        with the modern names — see §15.
+19. [ ] OCI_GetAllocatedBytes(mem_type) → OCI_GetStats(env, OCI_UST_BYTES);
         use OCI_UST_* for other counters.
-19. [ ] Update TAF/HA handler signatures to typed params (typedefs are now `OCI_TAFHandler` / `OCI_HAHandler`).
-20. [ ] Recompile; fix remaining errors (all remaining breaks are compile-time).
+20. [ ] Update TAF/HA handler signatures to typed params (typedefs are now `OCI_TAFHandler` / `OCI_HAHandler`).
+21. [ ] Recompile; fix remaining errors (all remaining breaks are compile-time).
 ```
 
 ---
 
-## 18. Worked example — before / after
+## 19. Worked example — before / after
 
 ```c
 /* --------------------------- v4 --------------------------- */
@@ -985,7 +1200,12 @@ int main(void)
     if (env == NULL)
         return 1;
 
-    cn = OCI_ConnectionCreate(env, "db", "usr", "pwd", OCI_SESSION_DEFAULT);
+    {
+        OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+        OCI_AuthInfoSetCredentials(auth, OCI_TEXT("usr"), OCI_TEXT("pwd"));
+        cn = OCI_ConnectionCreate(auth, OCI_TEXT("db"));
+        OCI_AuthInfoFree(auth);             /* copied internally — safe to free */
+    }
     st = OCI_StatementCreate(cn);           /* still parented by con */
     d  = OCI_DateCreate(env);               /* now parented by env  */
 

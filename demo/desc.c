@@ -20,8 +20,11 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    OCI_TypeInfo * tbl = OCI_TypeInfoGet(cn, "user_tables", OCI_TIF_VIEW);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn  = OCI_ConnectionCreate(auth, db);
+    OCI_TypeInfo   * tbl = OCI_TypeInfoGet(cn, "user_tables", OCI_TIF_VIEW);
 
     printf("Column Name                   Type      Length  Prec.   Scale   Null ?\n");
     printf("----------------------------------------------------------------------\n");
@@ -33,15 +36,16 @@ int main(void)
         OCI_Column *col = OCI_TypeInfoGetColumn(tbl, i);
 
         printf("%-30s%-10s%-8i%-8i%-8i%-s\n",
-            OCI_ColumnGetName(col),
-            OCI_ColumnGetSqlType(col),
-            OCI_ColumnGetSize(col),
-            OCI_ColumnGetPrecision(col),
-            OCI_ColumnGetScale(col),
-            OCI_ColumnGetNullable(col) == TRUE ? "Y" : "N");
+               OCI_ColumnGetName(col),
+               OCI_ColumnGetSqlType(col),
+               OCI_ColumnGetSize(col),
+               OCI_ColumnGetPrecision(col),
+               OCI_ColumnGetScale(col),
+               OCI_ColumnGetNullable(col) == TRUE ? "Y" : "N");
     }
 
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

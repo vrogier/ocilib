@@ -42,7 +42,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, GetParam());
 
         ASSERT_TRUE(nullptr != lob);
@@ -58,7 +58,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lobs = OCI_LobArrayCreate(conn, GetParam(), ARRAY_SIZE);
         ASSERT_TRUE(nullptr != lobs);
 
@@ -78,7 +78,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob1 = OCI_LobCreate(conn, GetParam());
         const auto lob2 = OCI_LobCreate(conn, GetParam());
 
@@ -95,7 +95,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob1 = OCI_LobCreate(conn, GetParam());
         const auto lob2 = OCI_LobCreate(conn, GetParam());
 
@@ -129,7 +129,7 @@ namespace TestCApi
 
         auto type = GetParam();
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
 
         void* buffer = GetBufferData();
@@ -168,7 +168,7 @@ namespace TestCApi
 
         auto type = GetParam();
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
 
         void* buffer = GetBufferData();
@@ -214,7 +214,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -238,7 +238,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -266,7 +266,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -296,7 +296,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -317,7 +317,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -345,7 +345,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -363,7 +363,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -398,7 +398,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, OCI_NCLOB);
         ASSERT_NE(nullptr, lob);
         ASSERT_EQ((OCI_UInt32) OCI_NCLOB, OCI_LobGetType(lob));
@@ -453,7 +453,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -504,7 +504,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -560,7 +560,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob1 = OCI_LobCreate(conn, type);
         const auto lob2 = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob1);
@@ -616,7 +616,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -651,7 +651,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, env);
 
         auto type = GetParam();
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         const auto lob = OCI_LobCreate(conn, type);
         ASSERT_NE(nullptr, lob);
 
@@ -676,7 +676,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -736,7 +736,7 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto lob = OCI_LobCreate(conn, OCI_BLOB);
@@ -772,8 +772,11 @@ namespace TestCApi
 
         const auto env = GetSpecificEnvironment(nullptr, OCI_9_2);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
         const auto text = OCI_TEXT("abc");
@@ -799,7 +802,7 @@ namespace TestCApi
     {
         const auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
@@ -818,7 +821,7 @@ namespace TestCApi
     {
         const auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
@@ -841,8 +844,11 @@ namespace TestCApi
     {
         const auto env = GetSpecificEnvironment(nullptr, OCI_9_2);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
         const auto text = OCI_TEXT("abc");
@@ -862,8 +868,11 @@ namespace TestCApi
     {
         const auto env = GetSpecificEnvironment(nullptr, OCI_9_2);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);
         const auto text = OCI_TEXT("abcd");
@@ -887,8 +896,11 @@ namespace TestCApi
     {
         const auto env = GetSpecificEnvironment(nullptr, OCI_10_1);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
         ASSERT_EQ(OCI_10_1, OCI_ConnectionGetVersion(conn));
 
         const auto arr = OCI_LobArrayCreate(conn, OCI_CLOB, 2);
@@ -907,7 +919,7 @@ namespace TestCApi
     {
         const auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
         const auto lob = OCI_LobCreate(conn, OCI_CLOB);
         ASSERT_NE(nullptr, lob);

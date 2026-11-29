@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authentication methods — OCILIB Tutorials</title>
+<meta name="description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<link rel="canonical" href="https://ocilib.net/doc/tutorials/authentication.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OCILIB Tutorials">
+<meta property="og:title" content="Authentication methods — OCILIB Tutorials">
+<meta property="og:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<meta property="og:url" content="https://ocilib.net/doc/tutorials/authentication.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Authentication methods — OCILIB Tutorials">
+<meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
+<link rel="stylesheet" href="assets/tutorials.css">
+<link rel="stylesheet" href="assets/tutorials-dark.css">
+<link rel="stylesheet" href="assets/pygments.css">
+<link rel="stylesheet" href="assets/pygments-dark.css">
+<script src="assets/tutorials.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <div class="topbar-actions">
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1" open><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li class="active"><a href="authentication.html">Authentication methods</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <main class="content">
+    <div class="badges"><span class="badge badge-level badge-intermediate">Intermediate</span><span class="badge badge-oracle">Oracle ≥ 12.2</span></div>
+    <h1 id="authentication-methods">Authentication methods</h1>
+<p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
+<ul>
+<li>explain what the authentication information object is and why it exists</li>
+<li>connect with credentials, external authentication, or administrative privileges</li>
+<li>describe middle-tier (proxy) authentication and when to use it</li>
+<li>describe token-based authentication (OAuth2 / IAM) and its version requirements</li>
+<li>predict which combinations the library rejects before any server round-trip</li>
+</ul>
+<h2 id="the-authentication-information-object">The authentication information object</h2>
+<p>In OCILIB, everything a session needs to log on travels in one small object: the
+<strong>authentication information</strong> object. User name and password, session mode
+(standard, administrative, preliminary), proxy client identity, token material,
+sharding keys — all of it is authentication or routing material, and all of it
+lives on this one object.</p>
+<p>The object is deliberately <strong>write-only</strong>: you create it on an environment,
+populate it through setters, hand it to a connection or pool creation call, and
+free it. There are no getters — nothing ever reads your secrets back.</p>
+<p>Two properties make it easy to live with:</p>
+<ul>
+<li><strong>everything is copied internally</strong> — memory you pass to a setter only needs to
+  outlive the setter call, and the connection or pool copies what it needs at
+  creation time. Free the object right after creation, or keep it and reuse it
+  for any number of connections;</li>
+<li><strong>it carries its environment with it</strong> — connection and pool creation derive
+  the environment from the object, so it never appears in their parameter lists.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>C function</th>
+<th>C++ method</th>
+<th>purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_AuthInfoCreate</code></td>
+<td><code>AuthInfo</code> constructor</td>
+<td>create the object on an environment</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoFree</code></td>
+<td>destructor</td>
+<td>release it</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetCredentials</code></td>
+<td><code>SetCredentials</code></td>
+<td>user name + password</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetSessionMode</code></td>
+<td><code>SetSessionMode</code></td>
+<td>administrative privileges, preliminary authentication</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scenario-password-authentication-the-default">Scenario — password authentication (the default)</h2>
+<p>The everyday case: a database user and a password. The convenience constructor
+covers it in C++; in C, one setter call:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetCredentials</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">);</span>
+
+<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Connection</span><span class="w"> </span><span class="nf">con</span><span class="p">(</span><span class="n">AuthInfo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">),</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+</pre></div>
+</div></div>
+<h2 id="scenario-external-authentication">Scenario — external authentication</h2>
+<p>Oracle can authenticate against the operating system or a network service instead
+of a password — the classic <code>connect /</code> of SQL*Plus. With no credentials at all,
+the session is external: use an <strong>empty</strong> authentication object.</p>
+<p>Combined with an administrative session mode, this yields the equivalent of
+<code>connect / as sysdba</code> — the standard way to administer a local database:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* connect / as sysdba — empty credentials + administrative mode */</span>
+<span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetSessionMode</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_SESSION_SYSDBA</span><span class="p">);</span>
+
+<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">AuthInfo</span><span class="w"> </span><span class="nf">auth</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">auth</span><span class="p">.</span><span class="n">SetSessionMode</span><span class="p">(</span><span class="n">Environment</span><span class="o">::</span><span class="n">SessionSysDba</span><span class="p">);</span>
+<span class="n">Connection</span><span class="w"> </span><span class="nf">con</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+</pre></div>
+</div></div>
+<h2 id="scenario-administrative-connections">Scenario — administrative connections</h2>
+<p>Administrative privileges (<code>SYSDBA</code>, <code>SYSOPER</code>, <code>SYSASM</code>, <code>SYSBKP</code>, <code>SYSDGD</code>,
+<code>SYSKMT</code>, <code>SYSRAC</code>) are part of the logon ceremony itself — they are not a
+property of an established session but a level you authenticate <em>at</em>. That is why
+they live on the authentication object as the <strong>session mode</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>C constant</th>
+<th>C++ enum</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_SESSION_DEFAULT</code></td>
+<td><code>Environment::SessionDefault</code></td>
+<td>standard session (the zero state — nothing to set)</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_SYSDBA</code></td>
+<td><code>Environment::SessionSysDba</code></td>
+<td>SYSDBA administrative privilege</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_SYSOPER</code></td>
+<td><code>Environment::SessionSysOper</code></td>
+<td>SYSOPER administrative privilege</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_SYSASM</code></td>
+<td><code>Environment::SessionSysAsm</code></td>
+<td>SYSASM (ASM instances)</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_SYSBKP</code></td>
+<td><code>Environment::SessionSysBkp</code></td>
+<td>SYSBACKUP privilege</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_SYSDGD</code></td>
+<td><code>Environment::SessionSysDgD</code></td>
+<td>SYSDG (Data Guard) privilege</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_SYSKMT</code></td>
+<td><code>Environment::SessionSysKmt</code></td>
+<td>SYSKM (key management) privilege</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_SYSRAC</code></td>
+<td><code>Environment::SessionSysRac</code></td>
+<td>SYSRAC privilege</td>
+</tr>
+<tr>
+<td><code>OCI_SESSION_PRELIM_AUTH</code></td>
+<td><code>Environment::SessionPreAuth</code></td>
+<td>preliminary authentication — for database startup</td>
+</tr>
+</tbody>
+</table>
+<p>The setter validates the bit combination immediately: the administrative
+privileges are mutually exclusive — <code>SYSDBA|SYSOPER</code> fails on the spot instead of
+at the server — and preliminary authentication requires a privilege bit.</p>
+<div class="admonition note">
+<p class="admonition-title">Preliminary authentication</p>
+<p><code>OCI_SESSION_PRELIM_AUTH</code> opens a <em>limited</em> session that can only start the
+database up — see <a href="database-admin.html">database administration</a>. It is always
+combined with an administrative privilege, typically <code>SYSDBA</code>.</p>
+</div>
+<h2 id="scenario-proxy-authentication-middle-tier">Scenario — proxy authentication (middle tier)</h2>
+<p>The classic n-tier problem: hundreds of end users share a handful of pooled
+application-server connections, but the database must still know <em>who is really
+there</em> — for auditing, for grants, for virtual private database policies.</p>
+<p>Oracle's answer is proxy authentication: the application server authenticates
+with <strong>its own</strong> credentials, then each lightweight session carries the identity
+of the end user it serves. The end user needs no password at all — the proxy
+user was granted the right to act on their behalf server-side
+(<code>ALTER USER enduser GRANT CONNECT THROUGH appserver</code>).</p>
+<p>The application server's credentials go in the usual setter; the end-user
+identity goes in the proxy setters:</p>
+<table>
+<thead>
+<tr>
+<th>C function</th>
+<th>C++ method</th>
+<th>purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_AuthInfoSetProxyClientName</code></td>
+<td><code>SetProxyClientName</code></td>
+<td>end-user name</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetProxyDistinguishedName</code></td>
+<td><code>SetProxyDistinguishedName</code></td>
+<td>X.509 distinguished name</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetProxyCertificate</code></td>
+<td><code>SetProxyCertificate</code></td>
+<td>X.509 certificate (DER form) — deprecated by Oracle</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetProxyInitialRoles</code></td>
+<td><code>SetProxyInitialRoles</code></td>
+<td>roles activated for the client session — shared sessions only</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetProxyConnection</code></td>
+<td><code>SetProxyConnection</code></td>
+<td>multiplex on an existing application server connection</td>
+</tr>
+</tbody>
+</table>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* application server session on behalf of end user "alice" */</span>
+<span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetCredentials</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">appserver_user</span><span class="p">,</span><span class="w"> </span><span class="n">appserver_pwd</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetProxyClientName</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"alice"</span><span class="p">));</span>
+
+<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">AuthInfo</span><span class="w"> </span><span class="nf">auth</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">appserver_user</span><span class="p">,</span><span class="w"> </span><span class="n">appserver_pwd</span><span class="p">);</span>
+<span class="n">auth</span><span class="p">.</span><span class="n">SetProxyClientName</span><span class="p">(</span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"alice"</span><span class="p">));</span>
+<span class="n">Connection</span><span class="w"> </span><span class="nf">con</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+</pre></div>
+</div></div>
+<p>The real power shows up with <strong>session pools</strong> — one pool, many users, full
+per-user auditing. Oracle only supports proxy sessions on <em>heterogeneous</em> pools,
+which inverts where the credentials live: create the session pool <strong>without</strong>
+base credentials, then hand each checkout an authentication object carrying the
+application server's credentials <em>plus</em> that checkout's end-user identity. See
+<a href="pooling-basics.html">connection pooling</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Shared sessions</p>
+<p><code>SetProxyConnection</code> goes one step further: the lightweight client session is
+multiplexed on an existing application server connection, sharing its physical
+connection instead of using its own. The proxy connection must be a regular
+standalone connection — not pooled, not itself shared — and the shared session
+cannot carry its own credentials, tokens or sharding keys. This is also the
+<em>only</em> configuration honoring initial client roles: Oracle ignores them on
+standalone and pooled proxy logons, so the library rejects the combination.</p>
+</div>
+<h2 id="scenario-token-authentication">Scenario — token authentication</h2>
+<p>Cloud deployments increasingly authenticate database users with tokens instead of
+passwords: OAuth2 access tokens (Microsoft Entra ID) or Oracle Cloud
+Infrastructure IAM tokens. The database validates the token against the identity
+provider; no password ever exists.</p>
+<table>
+<thead>
+<tr>
+<th>C function</th>
+<th>C++ method</th>
+<th>purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_AuthInfoSetBearerToken</code></td>
+<td><code>SetBearerToken</code></td>
+<td>OAuth2 / Microsoft Entra ID bearer token</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetIamToken</code></td>
+<td><code>SetIamToken</code></td>
+<td>OCI IAM proof-of-possession token + PEM private key</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoSetTokenCallback</code></td>
+<td><code>SetTokenCallback</code></td>
+<td>renewal callback invoked when a fresh token is required</td>
+</tr>
+</tbody>
+</table>
+<p>Two token families are supported, each with its own minimum Oracle client version:</p>
+<table>
+<thead>
+<tr>
+<th>token family</th>
+<th>client version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OAuth2 / Entra ID <strong>bearer</strong> token</td>
+<td>19.16+ or 23ai+ — <strong>not supported on 21c</strong></td>
+</tr>
+<tr>
+<td>OCI IAM <strong>proof-of-possession</strong> token</td>
+<td>19.13+, 21.5+ (limited feature set) or 23ai+</td>
+</tr>
+</tbody>
+</table>
+<p>The IAM private key is mandatory for proof-of-possession tokens — it is what
+<em>proves</em> possession — and accepts either the full PEM content or just its base64
+body (armor lines and whitespaces are stripped internally). Tokens are limited
+to 16K bytes.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetBearerToken</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">token</span><span class="p">);</span><span class="w">   </span><span class="cm">/* no credentials — ever */</span>
+
+<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">AuthInfo</span><span class="w"> </span><span class="nf">auth</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">auth</span><span class="p">.</span><span class="n">SetBearerToken</span><span class="p">(</span><span class="n">token</span><span class="p">);</span>
+<span class="n">Connection</span><span class="w"> </span><span class="nf">con</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+</pre></div>
+</div></div>
+<p>Tokens expire — sometimes within the hour. Rather than handing the library a
+dying token, register a <strong>renewal callback</strong>: when a session pool needs a fresh
+token (pool expansion, reconnection), the library invokes it with a
+zero-initialized carrier structure, and the callback <em>points</em> it at the new
+token (and, for IAM, the new private key). The values are copied as soon as the
+callback returns — they only need to stay valid for the duration of the call,
+and sizes are optional for null-terminated strings:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="nf">renew_token</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_AuthTokenRenewal</span><span class="w"> </span><span class="o">*</span><span class="n">renewal</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* the token cache keeps the string alive — copied on return */</span>
+<span class="w">    </span><span class="n">renewal</span><span class="o">-&gt;</span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fetch_token_from_identity_provider</span><span class="p">(</span><span class="n">ctx</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">renewal</span><span class="o">-&gt;</span><span class="n">token</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="n">OCI_AuthInfoSetTokenCallback</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">renew_token</span><span class="p">,</span><span class="w"> </span><span class="n">my_ctx</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">auth</span><span class="p">.</span><span class="n">SetTokenCallback</span><span class="p">([](</span><span class="n">OCI_AuthTokenRenewal</span><span class="w"> </span><span class="o">&amp;</span><span class="n">renewal</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">renewal</span><span class="p">.</span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tokenCache</span><span class="p">.</span><span class="n">Current</span><span class="p">();</span><span class="w">  </span><span class="c1">// copied on return</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">renewal</span><span class="p">.</span><span class="n">token</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="p">});</span>
+</pre></div>
+</div></div>
+<div class="admonition note">
+<p class="admonition-title">Renewal is a session-pool feature</p>
+<p>Oracle only invokes token renewal when a session pool creates a new
+session — a callback set on authentication used for a <em>standalone</em>
+connection or a connection pool is rejected at creation time. The callback
+also requires an initial token on the same object, and both the callback
+and its context must remain valid for the pool's lifetime.</p>
+</div>
+<div class="admonition oracle">
+<p class="admonition-title">Version gates are checked client-side</p>
+<p>Token support is validated against the runtime Oracle client version <em>before
+any server round-trip</em> — IAM tokens need 19.13+/21.5+/23ai+, bearer tokens
+need 19.16+ or 23ai+ and are <em>never</em> supported on a 21c client. On an older
+client the connection fails immediately with an OCILIB error, not an obscure
+server error. And tokens can never be combined with password credentials:
+they <em>are</em> the credential.</p>
+</div>
+<h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
+<ol>
+<li><strong>Create the object on the environment</strong> — it starts empty, meaning external
+   authentication in the default session mode.</li>
+<li><strong>Add exactly one authentication method</strong> — credentials, token, or nothing
+   (external). They are alternatives: the library rejects mixtures.</li>
+<li><strong>Add modifiers if needed</strong> — session mode for administrative work, proxy
+   identity for middle tiers, sharding keys for shard routing.</li>
+<li><strong>Create the connection or pool</strong> — then free the object, or reuse it.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Hints</p>
+<p>The most common mistake is mixing methods — a password <em>and</em> a token, or
+credentials on a shared proxy session. The library rejects these at creation
+time with a clear error, so prefer fixing the combination over debugging the
+server response. And remember the empty object is meaningful: it is how you
+say "external authentication" — <code>NULL</code> is not a valid authentication object.</p>
+</div>
+<h2 id="try-it-yourself">Try it yourself</h2>
+<ol>
+<li>Connect with <code>SYSDBA</code> mode (you need a privileged account) and query
+   <code>select sys_context('userenv','sysdba') from dual</code> — expect <code>TRUE</code>.</li>
+<li>Set up <code>ALTER USER … GRANT CONNECT THROUGH</code> on a sandbox and proxy-authenticate
+   as another user — then inspect <code>sys_context('userenv','proxy_user')</code>.</li>
+<li>Deliberately set both credentials and a token on the same object and observe
+   the error you get — compare it with a server-side failure.</li>
+</ol>
+<h2 id="common-pitfalls">Common pitfalls</h2>
+<ul>
+<li><strong>Passing <code>NULL</code> instead of an empty object</strong> — <code>NULL</code> is invalid input, not
+  external authentication. Create the object and set nothing on it.</li>
+<li><strong>Freeing the object before creation</strong> — values are copied at <em>creation</em> time;
+  the object must still exist when you create the connection or pool.</li>
+<li><strong>Combining administrative privileges</strong> — <code>SYSDBA</code> and <code>SYSOPER</code> are mutually
+  exclusive; the setter rejects the combination immediately.</li>
+<li><strong>Token on the wrong client</strong> — the library gates tokens by exact client
+  version, and the two families differ: bearer tokens are the stricter one —
+  a 21c client supports IAM tokens (limited) but <em>never</em> bearer tokens.</li>
+<li><strong>Proxy identity without credentials</strong> — the mainstream proxy pattern needs the
+  application server's credentials <em>plus</em> the client identity, not either alone.</li>
+<li><strong>Tokens or sharding keys with administrative modes</strong> — only plain <code>SYSDBA</code>
+  combines with them; preliminary authentication and the other administrative
+  modes force a legacy logon path that cannot carry either.</li>
+</ul>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>One object carries all authentication material; it is write-only, copies
+  everything internally, and can be reused or freed right after creation.</li>
+<li>Credentials, tokens and external authentication are mutually exclusive methods;
+  session mode, proxy identity and sharding keys are modifiers.</li>
+<li>Invalid combinations are rejected before the server ever sees them.</li>
+</ul>
+<p><strong>Next:</strong> <a href="connection-attrs.html">connection attributes</a> — tuning an established
+session: caches, timeouts, trace fields.</p>
+    <nav class="prev-next"><a class="pn-link pn-prev" href="connection-strings.html"><span class="pn-dir">← Previous</span>Connection strings</a><a class="pn-link pn-next" href="connection-attrs.html"><span class="pn-dir">Next →</span>Connection attributes</a></nav>
+    <footer class="page-footer">OCILIB v5.0.0 — C/C++ driver for Oracle —
+    generated from <code>doc/tutorials/pages</code></footer>
+  </main>
+</div>
+</body>
+</html>

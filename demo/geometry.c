@@ -12,8 +12,8 @@ void error(OCI_Error *err)
 
 int main(void)
 {
-    OCI_Collection       *coll_inf, *coll_ord;
-    OCI_Element       *elem_inf, *elem_ord;
+    OCI_Collection *coll_inf, *coll_ord;
+    OCI_Element    *elem_inf, *elem_ord;
     OCI_TypeInfo   *tif_inf, *tif_ord, *tif_sdo;
 
     OCI_Int32 i;
@@ -31,8 +31,11 @@ int main(void)
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
     /* connect to oracle */
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
+
     if (!cn)
     {
         return EXIT_FAILURE;
@@ -41,7 +44,7 @@ int main(void)
     printf("\nConnected to Oracle.\n");
 
     /*create statement object */
-    OCI_Statement  * st = OCI_StatementCreate(cn);
+    OCI_Statement * st = OCI_StatementCreate(cn);
 
     /* retrieve type info */
     tif_sdo = OCI_TypeInfoGet(cn, "MDSYS.SDO_GEOMETRY", OCI_TIF_TYPE);
@@ -49,7 +52,7 @@ int main(void)
     tif_ord = OCI_TypeInfoGet(cn, "MDSYS.SDO_ORDINATE_ARRAY", OCI_TIF_TYPE);
 
     /* create sdo object */
-    OCI_Object     * obj_sdo = OCI_ObjectCreate(tif_sdo);
+    OCI_Object * obj_sdo = OCI_ObjectCreate(tif_sdo);
 
     /* create sub arrays */
     coll_inf = OCI_CollectionCreate(tif_inf);
@@ -105,6 +108,7 @@ int main(void)
     OCI_ConnectionFree(cn);
 
     /* cleanup OCILIB */
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     printf("\nDisconnected from Oracle.\n");

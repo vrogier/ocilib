@@ -20,7 +20,10 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
     OCI_Statement  * st = OCI_StatementCreate(cn);
 
     /* server output */
@@ -28,13 +31,13 @@ int main(void)
     OCI_ConnectionEnableServerOutput(cn, 32000, 5, 255);
 
     /* pl/sql call */
- 
+
     OCI_StatementExecute(st, "begin "
-        "   dbms_output.put_line('First  line'); "
-        "   dbms_output.put_line('Second line'); "
-        "   dbms_output.put_line('Third  line'); "
-        "end;"
-        );
+                         "   dbms_output.put_line('First  line'); "
+                         "   dbms_output.put_line('Second line'); "
+                         "   dbms_output.put_line('Third  line'); "
+                         "end;"
+                         );
 
     while ((p = OCI_ConnectionGetServerOutput(cn)))
     {
@@ -44,6 +47,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

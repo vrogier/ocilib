@@ -52,7 +52,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("CREATE TABLE TestJson_CApiBind (id NUMBER, value JSON)"));
 
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json = JsonFromText(conn, OCI_TEXT("{\"bound\":true}"));
@@ -98,7 +98,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("CREATE TABLE TestJson_CApiBindArray (id NUMBER, value JSON)"));
 
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -131,7 +131,7 @@ namespace TestCApi
         ExecDML(OCI_TEXT("INSERT INTO TestJson_CApiRegister VALUES (1, '{\"x\":1}')"));
 
         auto env = GetEnvironment(nullptr);
-        const auto conn = OCI_ConnectionCreate(env, DBS, USR, PWD, OCI_SESSION_DEFAULT);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
         const auto json = JsonFromText(conn, OCI_TEXT("{\"updated\":true}"));

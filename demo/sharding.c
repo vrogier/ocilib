@@ -21,7 +21,7 @@ int main(void)
     /* build a composite sharding key: NUMBER column + VARCHAR2 column */
 
     OCI_ShardingKey *skey = OCI_ShardingKeyCreate(env);
-    OCI_Number *num = OCI_NumberCreate(env);
+    OCI_Number      *num  = OCI_NumberCreate(env);
     OCI_NumberSetValue(num, OCI_NUM_INT32, &(int){42});
 
     OCI_ShardingKeyAddNumber(skey, num);
@@ -38,8 +38,11 @@ int main(void)
     /* on a non-sharded database the keys are accepted and a regular
        connection is established */
 
-    OCI_Connection *cn = OCI_ConnectionCreateSharded(env, db, usr, pwd,
-                                                     OCI_SESSION_DEFAULT, skey, sskey);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+    OCI_AuthInfoSetShardingKeys(auth, skey, sskey);
+
+    OCI_Connection *cn = OCI_ConnectionCreate(auth, db);
 
     if (cn)
     {
@@ -60,6 +63,7 @@ int main(void)
     OCI_NumberFree(num);
     OCI_ShardingKeyFree(sskey);
     OCI_ShardingKeyFree(skey);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

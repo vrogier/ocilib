@@ -910,7 +910,7 @@ OCI_Boolean OcilibStringSetAttribute
 
         if (NULL != value)
         {
-            *str = OcilibStringDuplicate(con->env, value);
+            *str = OcilibStringDuplicate(con->env, value, 0);
         }
     }
 
@@ -1550,25 +1550,63 @@ OCI_UInt32 OcilibStringGetFullTypeName
 OCI_Char* OcilibStringDuplicate
 (
     OCI_Environment* env,
-    const OCI_Char * src
+    const OCI_Char * src,
+    OCI_UInt32       size
 )
 {
     if (NULL == src) return (NULL);
+
+    if (0 == size)
+    {
+        size = (OCI_UInt32) ostrlen(src);
+    }
 
     OCI_Char* dst = (OCI_Char*)OcilibMemoryAlloc
                     (
                         env,
                         OCI_IPC_STRING,
                         sizeof(OCI_Char),
-                        ostrlen(src) + 1,
+                        size + 1,
                         0);
 
     if (NULL != dst)
     {
-        ostrcpy(dst, src);
+        memcpy(dst, src, size * sizeof(OCI_Char));
+        dst[size] = 0;
     }
 
     return dst;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibStringSecureFree
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibStringSecureFree
+(
+    OCI_Environment* env,
+    OCI_Char       * str
+)
+{
+    /* scrub secret material (passwords, tokens, private keys) before
+       releasing the memory: freed blocks can otherwise be reallocated and
+       their content inspected while the secret is still needed nowhere */
+
+    if (NULL != str)
+    {
+        /* volatile byte loop: a plain memset() before free() is a dead store
+           the optimizer is allowed to elide */
+
+        volatile unsigned char *scrub = (volatile unsigned char *) str;
+        size_t                  size  = (ostrlen(str) + 1) * sizeof(OCI_Char);
+
+        while (size-- > 0)
+        {
+            *scrub++ = 0;
+        }
+
+        OcilibMemoryFree(env, str);
+    }
 }
 
 /* --------------------------------------------------------------------------------------------- *

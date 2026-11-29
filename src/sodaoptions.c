@@ -240,7 +240,7 @@ OCI_Boolean OcilibSodaOptionsSetKeys
         {
             CHECK_PTR(OCI_IPC_STRING, keys[i]);
 
-            options->keys[i] = OcilibStringDuplicate(options->sdb->env, keys[i]);
+            options->keys[i] = OcilibStringDuplicate(options->sdb->env, keys[i], 0);
             CHECK(NULL != options->keys[i]);
         }
 

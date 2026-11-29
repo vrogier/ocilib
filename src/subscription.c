@@ -18,15 +18,16 @@
  * limitations under the License.
  */
 
-#include "subscription.h"
-
+#include "authinfo.h"
 #include "callback.h"
 #include "connection.h"
+#include "error.h"
 #include "list.h"
 #include "macros.h"
 #include "memory.h"
 #include "statement.h"
 #include "stringutils.h"
+#include "subscription.h"
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibSubscriptionDispose
@@ -56,12 +57,32 @@ OCI_Boolean OcilibSubscriptionDispose
     {
         if (NULL == sub->con)
         {
-            sub->con = OcilibConnectionCreate(sub->env, sub->saved_db, sub->saved_user,
-                                              sub->saved_pwd, OCI_SESSION_DEFAULT);
+            /* reestablish a session with a copy of the parent connection
+               authentication material (captured when the connection went
+               away): faithful for external credentials, proxy client
+               identity and token authentication, unlike user/password only */
 
-            CHECK_NULL(sub->con);
+            /* the reconnection session mode is carried by the saved
+               authentication material copy: it is faithful to the session
+               the subscription was detached from */
 
-            alloc = TRUE;
+            /* no CHECK here: a reconnection failure must not skip the resource
+               releases below (subscription handle, error handle, strings) —
+               the unregister simply cannot happen without a session */
+
+            sub->con = OcilibConnectionCreate(sub->saved_auth, NULL, sub->saved_db, NULL);
+
+            alloc = (NULL != sub->con);
+
+            if (!alloc)
+            {
+                /* the reconnection is best effort: discard its failure error,
+                   otherwise a successful dispose leaves a stale reconnection
+                   error in the thread error context and the next unrelated
+                   OCI_GetLastError() reports it */
+
+                OcilibErrorReset(OcilibErrorGet(NULL, FALSE, FALSE));
+            }
         }
 
         if (NULL != sub->con)
@@ -99,7 +120,13 @@ OCI_Boolean OcilibSubscriptionDispose
 
             if (alloc && NULL != sub->con)
             {
-                OcilibConnectionFree(sub->con);
+                /* detach the member before freeing: the free would otherwise
+                   retrigger the subscription detach logic and overwrite the
+                   saved reconnection material (leaking the previous copy) */
+
+                OCI_Connection *tmp = sub->con;
+                sub->con = NULL;
+                OcilibConnectionFree(tmp);
             }
         }
     }
@@ -134,8 +161,12 @@ OCI_Boolean OcilibSubscriptionDispose
     /* free strings */
 
     FREE(sub->saved_db);
-    FREE(sub->saved_user);
-    FREE(sub->saved_pwd);
+
+    if (NULL != sub->saved_auth)
+    {
+        OcilibAuthInfoFree(sub->saved_auth);
+    }
+
     FREE(sub->name);
 
     CHECK(!OCI_FAILURE(unreg_res));
@@ -207,7 +238,7 @@ OCI_Subscription * OcilibSubscriptionCreate
     sub->handler   = handler;
     sub->type      = type;
     sub->mode      = mode;
-    sub->name      = OcilibStringDuplicate(sub->con->env, name);
+    sub->name      = OcilibStringDuplicate(sub->con->env, name, 0);
     sub->event.sub = sub;
 
     /* set timeout */

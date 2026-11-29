@@ -63,7 +63,7 @@ namespace ocilib
         return Object(core::Check(OCI_ReferenceGetObject(*this)), GetHandle());
     }
 
-    inline void Reference::Assign(const Reference& src)
+    inline Reference& Reference::Assign(const Reference& src)
     {
         if (IsNull())
         {
@@ -78,6 +78,7 @@ namespace ocilib
         }
 
         core::Check(OCI_ReferenceAssign(*this, src));
+        return *this;
     }
 
     inline bool Reference::IsReferenceNull() const
@@ -85,9 +86,10 @@ namespace ocilib
         return (core::Check(OCI_ReferenceIsNull(*this)) == TRUE);
     }
 
-    inline void Reference::SetReferenceNull()
+    inline Reference& Reference::SetReferenceNull()
     {
         core::Check(OCI_ReferenceSetNull(*this));
+        return *this;
     }
 
     inline String Reference::ToString() const

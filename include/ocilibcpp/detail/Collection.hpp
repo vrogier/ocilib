@@ -97,15 +97,17 @@ namespace ocilib
     }
 
     template<class T>
-    void Collection<T>::Truncate(UInt32 size)
+    Collection<T>& Collection<T>::Truncate(UInt32 size)
     {
         core::Check(OCI_CollectionTrim(*this, size));
+        return *this;
     }
 
     template<class T>
-    void Collection<T>::Clear()
+    Collection<T>& Collection<T>::Clear()
     {
         core::Check(OCI_CollectionClear(*this));
+        return *this;
     }
 
     template<class T>
@@ -115,9 +117,10 @@ namespace ocilib
     }
 
     template<class T>
-    void Collection<T>::SetElementNull(UInt32 index)
+    Collection<T>& Collection<T>::SetElementNull(UInt32 index)
     {
         core::Check(OCI_ElementSetNull(core::Check(OCI_CollectionGetElementByIndex(*this, index))));
+        return *this;
     }
 
     template<class T>
@@ -157,17 +160,18 @@ namespace ocilib
     }
 
     template<class T>
-    void Collection<T>::Set(UInt32 index, const T & value)
+    Collection<T>& Collection<T>::Set(UInt32 index, const T & value)
     {
         OCI_Element * elem = core::Check(OCI_CollectionGetElementByIndex(*this, index));
 
         SetElem(elem, value, GetHandle());
 
         core::Check(OCI_CollectionSetElementByIndex(*this, index, elem));
+        return *this;
     }
 
     template<class T>
-    void Collection<T>::Append(const T &value)
+    Collection<T>& Collection<T>::Append(const T &value)
     {
         OCI_Element * elem = core::Check(OCI_ElementCreate(OCI_CollectionGetTypeInfo(*this)));
 
@@ -175,6 +179,7 @@ namespace ocilib
 
         core::Check(OCI_CollectionAppend(*this, elem));
         core::Check(OCI_ElementFree(elem));
+        return *this;
     }
 
     template<class T>
@@ -190,9 +195,10 @@ namespace ocilib
     }
 
     template<class T>
-    void Collection<T>::SetElementNull(const String &key)
+    Collection<T>& Collection<T>::SetElementNull(const String &key)
     {
         core::Check(OCI_ElementSetNull(core::Check(OCI_CollectionGetElementByKey(*this, key.c_str()))));
+        return *this;
     }
 
     template<class T>
@@ -225,7 +231,7 @@ namespace ocilib
     }
 
     template<class T>
-    void Collection<T>::Set(const String &key, const T & value)
+    Collection<T>& Collection<T>::Set(const String &key, const T & value)
     {
         OCI_Element * elem = core::Check(OCI_ElementCreate(OCI_CollectionGetTypeInfo(*this)));
 
@@ -233,6 +239,7 @@ namespace ocilib
 
         core::Check(OCI_CollectionSetElementByKey(*this, key.c_str(), elem));
         core::Check(OCI_ElementFree(elem));
+        return *this;
     }
 
     template<class T>

@@ -20,32 +20,38 @@ These calls mirror `STARTUP`/`SHUTDOWN` in SQL*Plus. They take the environment r
 
 :::sample
 ```c
-OCI_DatabaseStartup(env, db, usr, pwd,
-                    OCI_SESSION_SYSDBA,   /* admin session          */
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, usr, pwd);
+OCI_AuthInfoSetSessionMode(auth, OCI_SESSION_SYSDBA | OCI_SESSION_PRELIM_AUTH);
+
+OCI_DatabaseStartup(env, auth, db,
                     OCI_DB_SPM_FULL,      /* startup mode           */
                     OCI_DB_SPF_FORCE,     /* startup flags          */
                     NULL);                /* client pfile (optional) */
 
-OCI_DatabaseShutdown(env, db, usr, pwd,
-                     OCI_SESSION_SYSDBA,
+OCI_DatabaseShutdown(env, auth, db,
                      OCI_DB_SDM_FULL,     /* shutdown mode          */
                      OCI_DB_SDF_ABORT);   /* shutdown flag          */
+
+OCI_AuthInfoFree(auth);
 ```
 
 ```cpp
-env.StartDatabase(db, usr, pwd,
-                  Environment::StartForce,     /* startup flags */
-                  Environment::StartFull,      /* startup mode  */
-                  Environment::SessionSysDba);
+AuthInfo auth(env);
+auth.SetCredentials(usr, pwd);
+auth.SetSessionMode(Environment::SessionSysDba | Environment::SessionPreAuth);
 
-env.ShutdownDatabase(db, usr, pwd,
+env.StartDatabase(auth, db,
+                  Environment::StartForce,     /* startup flags */
+                  Environment::StartFull);     /* startup mode  */
+
+env.ShutdownDatabase(auth, db,
                      Environment::ShutdownAbort,  /* shutdown flag */
-                     Environment::ShutdownFull,   /* shutdown mode */
-                     Environment::SessionSysDba);
+                     Environment::ShutdownFull);  /* shutdown mode */
 ```
 :::
 
-Note the different ordering: the C API takes session mode, then mode, then flags; the C++ methods take flags before mode.
+Credentials, session mode and routing material now travel in an `OCI_AuthInfo` authentication handle, exactly like regular connections. The same handle can drive both startup and shutdown. Note the different ordering of the remaining arguments: the C API takes mode, then flags; the C++ methods take flags before mode.
 
 ## Modes & flags
 
@@ -58,13 +64,13 @@ Note the different ordering: the C API takes session mode, then mode, then flags
 
 Modes can be combined for staged startup/shutdown. Shutdown flags are mutually exclusive. `FULL` performs the complete sequence rather than requiring you to issue the individual stages.
 
-For the startup stage, OCILIB adds Oracle's preliminary-authentication mode internally, then reconnects normally for mount/open. You do **not** pass `OCI_SESSION_PRELIM_AUTH` yourself; the documented session modes for these APIs are only `OCI_SESSION_SYSDBA` and `OCI_SESSION_SYSOPER`.
+The only accepted session modes are `OCI_SESSION_SYSDBA | OCI_SESSION_PRELIM_AUTH` and `OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH`: preliminary authentication must be supplied **explicitly** in the authentication handle. OCILIB then normalizes it internally — the startup connection uses it, while the mount/open and shutdown connections are established without it because Oracle does not use preliminary authentication for those phases. Proxy authentication, sharding keys and token authentication material are rejected for database administration.
 
 ## When you need it
 
 - DBA tooling, instance management utilities, test rigs that bounce a disposable database.
-- Requires a privileged `sys` account with `OCI_SESSION_SYSDBA` or `OCI_SESSION_SYSOPER`.
-- External credentials are supported by passing null/empty user and password values; a null/empty service name means the default local database.
+- Requires a privileged `sys` account with `OCI_SESSION_SYSDBA` or `OCI_SESSION_SYSOPER` combined with `OCI_SESSION_PRELIM_AUTH`.
+- External credentials are supported by not setting any user/password credentials on the authentication handle; a null/empty service name means the default local database.
 - If the optional client-side parameter file is omitted, startup uses the server-side spfile.
 - Instance inspection is separate and non-administrative: `OCI_ConnectionGetInstanceName`, `OCI_ConnectionGetInstanceStartTime`, `OCI_ConnectionGetServerVersionString` (see [connection attributes](connection-attrs.html)).
 
@@ -75,7 +81,7 @@ For the startup stage, OCILIB adds Oracle's preliminary-authentication mode inte
 
 DBA work in OCILIB is privileged session creation plus staged control:
 
-1. **Choose credentials and session mode** — SYSDBA or SYSOPER.
+1. **Build the authentication handle** — credentials (or none for external authentication) plus SYSDBA or SYSOPER combined with preliminary authentication.
 2. **Start the instance** — optionally force and/or restrict it, optionally with a client pfile.
 3. **Mount/open or close/dismount selectively** — use the individual modes when `FULL` is too coarse.
 4. **Reconnect normally afterward** — startup/shutdown connections are managed inside the admin calls.
@@ -93,6 +99,6 @@ DBA work in OCILIB is privileged session creation plus staged control:
 
 - `OCI_DatabaseStartup`/`OCI_DatabaseShutdown` are programmatic SQL*Plus-style admin operations.
 - C++ exposes them as `Environment::StartDatabase`/`ShutdownDatabase` with flags before modes.
-- Use SYSDBA/SYSOPER credentials; preliminary authentication is an internal implementation detail.
+- Authentication uses the same `OCI_AuthInfo` handle as regular connections; the mode must combine SYSDBA or SYSOPER with explicit preliminary authentication, which OCILIB normalizes internally per phase.
 
 **Next:** `OCI_HashTable` — a handy public helper container.

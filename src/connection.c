@@ -20,6 +20,7 @@
 
 #include "connection.h"
 
+#include "authinfo.h"
 #include "bind.h"
 #include "callback.h"
 #include "error.h"
@@ -101,9 +102,35 @@ static void OcilibConnectionDetachSubscriptions
     {
         sub->con = NULL;
 
-        sub->saved_db   = OcilibStringDuplicate(con->env, con->db);
-        sub->saved_user = OcilibStringDuplicate(con->env, con->user);
-        sub->saved_pwd  = OcilibStringDuplicate(con->env, con->pwd);
+        sub->saved_db = OcilibStringDuplicate(con->env, con->db, 0);
+
+        if (NULL != con->auth)
+        {
+            sub->saved_auth = OcilibAuthInfoCopy(con->auth);
+
+            /* token renewal callbacks are only valid for session pools and the
+               reconnection is a standalone connection: strip the callback so
+               validation does not systematically reject the reconnection of
+               subscriptions detached from token authenticated pooled sessions */
+
+            /* proxy connections and sharding keys are borrowed references only
+               valid for the original creation call: they are caller owned and
+               may not exist anymore when the reconnection happens. Stripping
+               them avoids use-after-free in the reconnection path — which
+               needs neither shard routing nor session sharing to unregister.
+               Note: reconnection of subscriptions detached from token
+               authenticated pooled sessions has no token material (it is pool
+               wide) and becomes an external credential logon */
+
+            if (NULL != sub->saved_auth)
+            {
+                sub->saved_auth->token_callback      = NULL;
+                sub->saved_auth->token_callback_ctx  = NULL;
+                sub->saved_auth->proxy_connection    = NULL;
+                sub->saved_auth->sharding_key        = NULL;
+                sub->saved_auth->sharding_super_key  = NULL;
+            }
+        }
     }
 
     EXIT_VOID();
@@ -120,8 +147,6 @@ OCI_Connection * OcilibConnectionAllocate
     const OCI_Char  *db,
     const OCI_Char  *user,
     const OCI_Char  *pwd,
-    OCI_ShardingKey* skey,
-    OCI_ShardingKey* sskey,
     OCI_SessionMode  mode
 )
 {
@@ -131,17 +156,42 @@ OCI_Connection * OcilibConnectionAllocate
         /* context */ OCI_IPC_ENVIRONMENT, env
     )
 
-    /* create connection object */
+    /* must be initialized before any validation failure can jump to the
+       cleanup section, which references it */
 
     OCI_Connection* con = NULL;
+
+    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
+
+    /* create connection object */
 
     LIST_ATOMIC_ADD(env->cons, con);
 
     CHECK_NULL(con);
 
-    con->env           = env;
-    con->htype         = OCI_IPC_CONNECTION;
-    con->alloc_handles = (NULL == skey && NULL == sskey);
+    con->env   = env;
+    con->htype = OCI_IPC_CONNECTION;
+
+#if OCI_VERSION_COMPILE >= OCI_9_2
+
+    /* manual OCI handle ownership is now the exception: it only applies to
+       connections established through the legacy OCISessionBegin() logon path:
+         - any session mode other than plain SYSDBA (preliminary authentication
+           for startup/shutdown, SYSOPER and other administrative modes that
+           OCISessionGet() does not support; note this also covers password
+           change at logon as OCI_AUTH shares the OCI_PRELIM_AUTH bit value)
+         - runtime clients older than 9.2 (no OCISessionGet() available)
+       Everything else is established through OCISessionGet(), which allocates
+       and owns the underlying OCI handles */
+
+    con->alloc_handles = ((mode & ~(OCI_UInt32) OCI_SESSION_SYSDBA) != 0) ||
+                         (env->version_runtime < OCI_9_2);
+
+#else
+
+    con->alloc_handles = TRUE;
+
+#endif
 
     /* create internal lists */
 
@@ -160,28 +210,15 @@ OCI_Connection * OcilibConnectionAllocate
     con->pool     = pool;
     con->sess_tag = NULL;
 
-    if (NULL != con->pool)
-    {
-        con->db   = (OCI_Char *) db;
-        con->user = (OCI_Char *) user;
-        con->pwd  = (OCI_Char *) pwd;
+    /* credentials are always owned copies: pooled connections used to borrow
+       the pool or caller authentication strings, but per acquisition overrides
+       are caller-owned material whose lifetime ends with the caller handle.
+       Uniform ownership keeps OCI_ConnectionGetUserName() lifetime guarantee
+       and makes password replacement safe for every kind of connection */
 
-#if OCI_VERSION_COMPILE >= OCI_9_2
-
-        if (OCI_HTYPE_SPOOL == con->pool->kind)
-        {
-            con->alloc_handles = FALSE;
-        }
-
-#endif
-
-    }
-    else
-    {
-        con->db   = OcilibStringDuplicate(env, db   ? db   : OCI_TEXT(""));
-        con->user = OcilibStringDuplicate(env, user ? user : OCI_TEXT(""));
-        con->pwd  = OcilibStringDuplicate(env, pwd  ? pwd  : OCI_TEXT(""));
-    }
+    con->db   = OcilibStringDuplicate(env, db   ? db   : OCI_TEXT(""), 0);
+    con->user = OcilibStringDuplicate(env, user ? user : OCI_TEXT(""), 0);
+    con->pwd  = OcilibStringDuplicate(env, pwd  ? pwd  : OCI_TEXT(""), 0);
 
     con->env->handle = env->handle;
     con->env         = env;
@@ -257,10 +294,40 @@ static OCI_Boolean OcilibConnectionDeallocate
         }
     }
 
+#if OCI_VERSION_COMPILE >= OCI_9_2
+
+    else if (NULL != con->handle && con->env->version_runtime >= OCI_9_2)
+    {
+        /* sessions established through OCISessionGet() are owned by OCI and
+           can only be released through OCISessionRelease(). A non-NULL service
+           context here means the logon failed halfway (post acquire steps) or
+           the logoff release did not complete: release it best effort,
+           otherwise the service context — and for session pools the checked
+           out server side session — leaks permanently */
+
+        sword rel_ret;
+
+        OCI_CALL(rel_ret, OCISessionRelease, con->handle, con->err, NULL, 0, (ub4) OCI_DEFAULT);
+
+        con->handle = NULL;
+        con->ses    = NULL;
+        con->svr    = NULL;
+    }
+
+#endif
+
     if (NULL != con->err)
     {
         OcilibMemoryFreeHandle(con->env, (dvoid*)con->err, OCI_HTYPE_ERROR);
         con->err = NULL;
+    }
+
+    /* retained copy of the creation authentication material */
+
+    if (NULL != con->auth)
+    {
+        OcilibAuthInfoFree(con->auth);
+        con->auth = NULL;
     }
 
     SET_SUCCESS();
@@ -289,9 +356,11 @@ OCI_Boolean OcilibConnectionAttach
     CHECK_PTR(OCI_IPC_CONNECTION, con);
     CHECK_CON_STATUS(con, OCI_CONN_ALLOCATED);
 
-    /* allocate server handle for non session pooled connection */
+    /* allocate server handle for non session pooled connection.
+       Shared n-tier client sessions reuse the proxy connection server handle,
+       already attached: nothing to do here */
 
-    if (con->alloc_handles)
+    if (con->alloc_handles && !con->shared_server)
     {
         ub4 cmode = OCI_DEFAULT;
 
@@ -351,7 +420,14 @@ static OCI_Boolean OcilibConnectionDetach
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
 
-    if (con->alloc_handles && NULL != con->svr)
+    if (con->shared_server)
+    {
+        /* borrowed server handle (shared n-tier session): drop the reference,
+           the proxy connection remains its owner */
+
+        con->svr = NULL;
+    }
+    else if (con->alloc_handles && NULL != con->svr)
     {
         /* detach from the oracle server */
 
@@ -379,13 +455,217 @@ static OCI_Boolean OcilibConnectionDetach
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionLogonRegular
+ * OcilibConnectionMakeProxyUser
+ *
+ * Build the user[client] proxy logon user name: OCI_ATTR_PROXY_CLIENT is not
+ * an authentication handle attribute (ORA-24315)
  * --------------------------------------------------------------------------------------------- */
 
-static OCI_Boolean OcilibConnectionLogonRegular
+static OCI_Char * OcilibConnectionMakeProxyUser
 (
     OCI_Connection *con,
-    const OCI_Char *new_pwd
+    const OCI_Char *client
+)
+{
+    const size_t usr_len = ostrlen(con->user);
+    const size_t cli_len = ostrlen(client);
+
+    OCI_Char *str = (OCI_Char *) OcilibMemoryAlloc(con->env, OCI_IPC_STRING, sizeof(OCI_Char), usr_len + cli_len + 3, TRUE);
+
+    if (NULL != str)
+    {
+        memcpy(str, con->user, usr_len * sizeof(OCI_Char));
+        str[usr_len] = (OCI_Char) '[';
+        memcpy(str + usr_len + 1, client, cli_len * sizeof(OCI_Char));
+        str[usr_len + cli_len + 1] = (OCI_Char) ']';
+    }
+
+    return str;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibConnectionApplyClientIdentity
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Boolean OcilibConnectionApplyClientIdentity
+(
+    OCI_Connection     *con,
+    void               *handle,
+    ub4                 htype,
+    ub4                 client_attr,
+    const OCI_AuthInfo *auth
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_CONNECTION, con
+    );
+
+    if (NULL != auth)
+    {
+        /* the proxy client name attribute depends on the logon path
+           (0 when the caller carries the client name by other means) */
+
+        if (NULL != auth->proxy_client_name && 0 != client_attr)
+        {
+            CHECK_ATTRIB_SET
+            (
+                htype, client_attr,
+                handle, auth->proxy_client_name, OcilibStringDBSize(auth->proxy_client_name),
+                con->err
+            );
+        }
+
+        if (NULL != auth->proxy_distinguished_name)
+        {
+            CHECK_ATTRIB_SET
+            (
+                htype, OCI_ATTR_DISTINGUISHED_NAME,
+                handle, auth->proxy_distinguished_name, OcilibStringDBSize(auth->proxy_distinguished_name),
+                con->err
+            );
+        }
+
+        if (NULL != auth->proxy_certificate)
+        {
+            CHECK_ATTRIB_SET
+            (
+                htype, OCI_ATTR_CERTIFICATE,
+                handle, (void *) auth->proxy_certificate, auth->proxy_certificate_size,
+                con->err
+            );
+        }
+
+#if OCI_VERSION_COMPILE >= OCI_19_13
+
+        if (NULL != auth->token)
+        {
+            CHECK_ATTRIB_SET
+            (
+                htype, OCI_ATTR_TOKEN,
+                handle, auth->token, OcilibStringDBSize(auth->token),
+                con->err
+            );
+        }
+
+        if (NULL != auth->token && auth->token_is_bearer)
+        {
+            boolean is_bearer = TRUE;
+
+            CHECK_ATTRIB_SET
+            (
+                htype, OCI_ATTR_TOKEN_ISBEARER,
+                handle, &is_bearer, sizeof(is_bearer),
+                con->err
+            );
+        }
+
+        if (NULL != auth->token_iam_private_key)
+        {
+            CHECK_ATTRIB_SET
+            (
+                htype, OCI_ATTR_IAM_PRIVKEY,
+                handle, auth->token_iam_private_key, OcilibStringDBSize(auth->token_iam_private_key),
+                con->err
+            );
+        }
+
+#endif
+
+        if (NULL != auth->proxy_initial_roles && auth->proxy_initial_role_count > 0)
+        {
+            /* OCI copies the array content at set time: a transient pointer
+               array is sufficient. Role strings are already in dbtext form. */
+
+            const oratext **roles = (const oratext **) OcilibMemoryAlloc(con->env, OCI_IPC_VOID, sizeof(oratext *), auth->proxy_initial_role_count, TRUE);
+
+            if (NULL == roles)
+            {
+                CHECK(FALSE);
+            }
+
+            for (OCI_UInt32 i = 0; i < auth->proxy_initial_role_count; i++)
+            {
+                roles[i] = (const oratext *) auth->proxy_initial_roles[i];
+            }
+
+            sword ret = OCI_SUCCESS;
+
+            OCI_CALL
+            (
+                ret, OCIAttrSet,
+                (void *) handle, (ub4) htype,
+                (void *) roles, (ub4) auth->proxy_initial_role_count,
+                (ub4) OCI_ATTR_INITIAL_CLIENT_ROLES, con->err
+            );
+
+            OcilibMemoryFree(con->env, roles);
+
+            if (OCI_FAILURE(ret))
+            {
+                OcilibExceptionOCI(&ocilib_call_context, con->err, ret);
+                CHECK(OCI_SUCCESS_WITH_INFO == ret);
+            }
+        }
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibConnectionSetDriverName
+ *
+ * Set the OCILIB driver layer name attribute (visible in V$SESSION) on the given
+ * session or authentication handle, using the driver version string cached in
+ * the environment at creation time. No-op when the runtime client does not
+ * support the attribute (< 11.1).
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibConnectionSetDriverName
+(
+    OCI_Environment *env,
+    void            *handle,
+    ub4              htype,
+    OCIError        *err
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_ENVIRONMENT, env
+    );
+
+#if OCI_VERSION_COMPILE >= OCI_11_1
+
+    if (env->version_runtime >= OCI_11_1)
+    {
+        CHECK_ATTRIB_SET
+        (
+            htype, OCI_ATTR_DRIVER_NAME,
+            handle, (dbtext *) (env->driver_version), OcilibStringDBSize(env->driver_version),
+            err
+        );
+    }
+
+#endif
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibConnectionLogonLegacy
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Boolean OcilibConnectionLogonLegacy
+(
+    OCI_Connection     *con,
+    const OCI_Char     *new_pwd,
+    const OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -401,6 +681,8 @@ static OCI_Boolean OcilibConnectionLogonRegular
     dbtext* dbstr1 = NULL;
     dbtext* dbstr2 = NULL;
     dbtext* dbstr3 = NULL;
+
+    OCI_Char *proxy_usr = NULL;
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
 
@@ -451,10 +733,16 @@ static OCI_Boolean OcilibConnectionLogonRegular
             OCI_AUTH
         );
 
-        /* replace connection password */
+        /* replace connection password — in the connection and in the retained
+           authentication material copy (used for subscription reconnection) */
 
-        FREE(con->pwd);
-        con->pwd = OcilibStringDuplicate(con->env, new_pwd);
+        OcilibStringSecureFree(con->env, con->pwd);
+        con->pwd = OcilibStringDuplicate(con->env, new_pwd, 0);
+
+        if (NULL != con->auth)
+        {
+            CHECK(OcilibAuthInfoSetCredentials(con->auth, con->user, new_pwd));
+        }
     }
     else
     {
@@ -493,35 +781,7 @@ static OCI_Boolean OcilibConnectionLogonRegular
 
         /* set OCILIB driver layer name attribute */
 
-#if OCI_VERSION_COMPILE >= OCI_11_1
-
-        if (con->env->version_runtime >= OCI_11_1)
-        {
-            OCI_Char driver_version[OCI_SIZE_FORMAT];
-
-            OcilibStringFormat
-            (
-                driver_version,
-                osizeof(driver_version) - (OCI_Size)1,
-                OCI_TEXT("%s : %d.%d.%d"),
-                OCILIB_DRIVER_NAME,
-                OCILIB_MAJOR_VERSION,
-                OCILIB_MINOR_VERSION,
-                OCILIB_REVISION_VERSION
-            );
-
-            dbstr3  = (dbtext *) (driver_version);
-            dbsize3 = OcilibStringDBSize(driver_version);
-
-            CHECK_ATTRIB_SET
-            (
-                OCI_HTYPE_SESSION, OCI_ATTR_DRIVER_NAME,
-                con->ses, dbstr3, dbsize3,
-                con->err
-            );
-        }
-
-#endif
+        CHECK(OcilibConnectionSetDriverName(con->env, con->ses, OCI_HTYPE_SESSION, con->err));
 
         /* start session */
 
@@ -540,6 +800,50 @@ static OCI_Boolean OcilibConnectionLogonRegular
         }
 
 #endif
+
+        /* proxy client identity selects the proxy credential type and is
+           translated into attributes of the session handle */
+
+        if (NULL != auth && NULL != auth->proxy_connection)
+        {
+            credt = OCI_CRED_PROXY;
+
+            /* link this lightweight session to the proxy connection session:
+               no new authentication round trip is performed */
+
+            CHECK_ATTRIB_SET
+            (
+                OCI_HTYPE_SESSION, OCI_ATTR_PROXY_CREDENTIALS,
+                con->ses, auth->proxy_connection->ses, 0,
+                con->err
+            );
+
+            /* the client session user is the proxy client */
+
+            CHECK(OcilibConnectionApplyClientIdentity(con, con->ses, OCI_HTYPE_SESSION, OCI_ATTR_USERNAME, auth));
+        }
+        else if (NULL != auth && IS_STRING_VALID(auth->proxy_client_name) && IS_STRING_VALID(con->user))
+        {
+            /* standalone proxy session: user[client] logon */
+
+            proxy_usr = OcilibConnectionMakeProxyUser(con, auth->proxy_client_name);
+            CHECK_NULL(proxy_usr);
+
+            CHECK_ATTRIB_SET
+            (
+                OCI_HTYPE_SESSION, OCI_ATTR_USERNAME,
+                con->ses, proxy_usr, OcilibStringDBSize(proxy_usr),
+                con->err
+            );
+
+            CHECK(OcilibConnectionApplyClientIdentity(con, con->ses, OCI_HTYPE_SESSION, 0, auth));
+        }
+        else if (OcilibAuthInfoHasProxyIdentity(auth))
+        {
+            credt = OCI_CRED_PROXY;
+
+            CHECK(OcilibConnectionApplyClientIdentity(con, con->ses, OCI_HTYPE_SESSION, OCI_ATTR_PROXY_CLIENT, auth));
+        }
 
         /* start session */
 
@@ -576,6 +880,10 @@ static OCI_Boolean OcilibConnectionLogonRegular
 
     CLEANUP_AND_EXIT_FUNC
     (
+        if (NULL != proxy_usr)
+        {
+            OcilibMemoryFree(con->env, proxy_usr);
+        }
 
         if (FAILURE && NULL != con)
         {
@@ -592,32 +900,83 @@ static OCI_Boolean OcilibConnectionLogonRegular
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibConnectionReleaseFailedSessionGet (file local helper)
+ *
+ * Best effort release of a session acquired by OCISessionGet() whose logon
+ * failed at a later step: the service context is owned by OCI and can only
+ * be released through OCISessionRelease() — it cannot be freed as a regular
+ * handle, and con->alloc_handles is FALSE on this path so the connection
+ * teardown would free nothing. Without this release the OCI service context
+ * leaks and, for session pools, a checked out server side session is
+ * permanently lost from the pool. The transaction objects are tracked on
+ * the connection list and disposed by the connection teardown. At the point
+ * this runs no transaction was ever started (the transaction start is the
+ * last fallible logon step), so the release carries no transaction outcome.
+ * --------------------------------------------------------------------------------------------- */
+
+static void OcilibConnectionReleaseFailedSessionGet
+(
+    OCI_Connection *con
+)
+{
+    /* file local helper without its own call context: best effort only,
+       errors cannot be reported to the caller of a failing logon */
+
+#if OCI_VERSION_COMPILE >= OCI_9_2
+
+    sword release_ret = con->env->api->OCISessionRelease
+                        (
+                            con->handle, con->err,
+                            (OraText *) NULL, (ub4) 0,
+                            (ub4) OCI_DEFAULT
+                        );
+
+    if (OCI_FAILURE(release_ret))
+    {
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                   OCI_TEXT("OCI_Connection %p: session release on failed logon failed"), (void *) con);
+    }
+
+#endif
+
+    /* the handles belong to the released service context: detach them so the
+       connection teardown does not reference them anymore. Reaching this
+       helper with a non NULL handle is only possible on the OCISessionGet()
+       path, which requires compile time 9.2+ — the detach is unconditional */
+
+    con->handle = NULL;
+    con->ses    = NULL;
+    con->svr    = NULL;
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibConnectionLogonSessionGet
  *
- * Establish a connection through OCISessionGet().
+ * Establish a connection through OCISessionGet() — the universal logon path
+ * for all connections except the legacy cases handled by
+ * OcilibConnectionLogonLegacy() (preliminary authentication, administrative
+ * modes other than SYSDBA, password change at logon, pre-9.2 clients).
  *
  * Applies to all kinds of connections:
  *
- *  - standalone connections   : OCI_SESSGET_CUSTOM_POOL + connect string
+ *  - standalone connections   : connect string passed as dbName
  *  - session pool connections : OCI_SESSGET_SPOOL + pool name
  *  - connection pool entries  : OCI_SESSGET_CPOOL  + pool name
  *
- * When sharding keys are provided (sharded connections), an OCIAuthInfo
- * handle is allocated to carry them (keys must be set on the authp before
- * OCISessionGet()); otherwise authp stays NULL and the call is the regular
- * session pool logon.
+ * An OCIAuthInfo handle is allocated to carry authentication material whenever
+ * the session requires it: standalone connections (credentials), proxy client
+ * identity, sharding keys or token authentication. For pooled sessions acquired
+ * with the pool base credentials, authp stays NULL.
  *
  * Sessions obtained through OCISessionGet() are released through
- * OCISessionRelease(), hence con->alloc_handles is set to FALSE so that
- * the regular session pool logoff path is used.
+ * OCISessionRelease() — see OcilibConnectionLogoffSessionGet().
  * --------------------------------------------------------------------------------------------- */
 
 static OCI_Boolean OcilibConnectionLogonSessionGet
 (
-    OCI_Connection  *con,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey,
-    const OCI_Char  *tag
+    OCI_Connection     *con,
+    const OCI_Char     *tag,
+    const OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -635,18 +994,70 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
     OraText  *dbret     = NULL;
     ub4       dbretsize = 0;
     boolean   found     = FALSE;
+    OCI_Char *proxy_usr = NULL;
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
 
-#if OCI_VERSION_COMPILE >= OCI_12_2
+#if OCI_VERSION_COMPILE >= OCI_9_2
 
-    /* allocate authentication handle only when needed (sharding keys or
-       standalone credentials); NULL authp is the regular pool logon     */
+    /* allocate authentication handle only when the session carries specific
+       authentication material: standalone connections (credentials), proxy
+       client identity, sharding keys, token authentication or credential
+       overrides on pooled acquisition (heterogeneous session pool usage).
+       NULL authp is the regular session pool logon with the pool base
+       credentials. Connection pool acquisitions always use an authp: unlike
+       OCISessionBegin() over a virtual connection, OCISessionGet() in
+       OCI_SESSGET_CPOOL mode does not fall back to the pool base credentials.
+       Credential overrides are detected by value comparison: connection
+       credentials are owned copies, so identical values mean the acquisition
+       uses the pool base credentials verbatim and needs no authp. The
+       comparison cannot distinguish an intended override identical in value
+       to the pool base credentials — it is treated as no override, which is
+       benign: the OCI outcome is the same session either way */
 
-    if (NULL != skey || NULL != sskey || NULL == con->pool)
+    const OCI_Boolean is_standalone      = (NULL == con->pool);
+    const OCI_Boolean has_sharding_keys  = (NULL != auth &&
+        (NULL != auth->sharding_key || NULL != auth->sharding_super_key));
+    const OCI_Boolean has_proxy_identity = OcilibAuthInfoHasProxyIdentity(auth);
+    const OCI_Boolean has_token_material = (NULL != auth && OcilibAuthInfoHasTokenMaterial(auth));
+    const OCI_Boolean is_connection_pool = (NULL != con->pool && OCI_HTYPE_CPOOL == con->pool->kind);
+
+    OCI_Boolean has_credential_override = FALSE;
+
+    if (NULL != con->pool && !con->pool->token_auth)
+    {
+        const OCI_Char *pool_user = NULL != con->pool->user ? con->pool->user : OCI_TEXT("");
+        const OCI_Char *pool_pwd  = NULL != con->pool->pwd  ? con->pool->pwd  : OCI_TEXT("");
+        const OCI_Char *con_user  = NULL != con->user       ? con->user       : OCI_TEXT("");
+        const OCI_Char *con_pwd   = NULL != con->pwd        ? con->pwd        : OCI_TEXT("");
+
+        has_credential_override = (0 != ostrcmp(con_user, pool_user) ||
+                                      0 != ostrcmp(con_pwd,  pool_pwd));
+    }
+
+    if (is_standalone || has_sharding_keys || has_proxy_identity || has_token_material ||
+        has_credential_override || is_connection_pool)
     {
         CHECK(OcilibMemoryAllocHandle(con->env, con->env->handle, (dvoid **)(void *)&authp, OCI_HTYPE_AUTHINFO));
     }
+
+    /* the proxy client name is carried by the user[client] logon user name:
+       OCI_ATTR_PROXY_CLIENT combined with a password selects the enterprise
+       user proxy flow (ORA-00439 without Enterprise User Security) */
+
+    if (NULL != authp && NULL != auth)
+    {
+        CHECK(OcilibConnectionApplyClientIdentity(con, authp, OCI_HTYPE_AUTHINFO, 0, auth));
+    }
+
+#if OCI_VERSION_COMPILE >= OCI_12_2
+
+    /* sharding keys are carried by the authentication material: they can only
+       exist for compile time 12.2+ clients, as creating them requires a 12.2+
+       runtime client (checked at key creation) */
+
+    OCI_ShardingKey *skey  = NULL != auth ? auth->sharding_key       : NULL;
+    OCI_ShardingKey *sskey = NULL != auth ? auth->sharding_super_key : NULL;
 
     if (NULL != skey)
     {
@@ -668,14 +1079,26 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
         );
     }
 
-    /* set credentials on the authentication handle for standalone
-       connections (session/connection pools supply their own) */
+#endif
 
-    if (NULL == con->pool)
+    if (NULL != authp)
     {
-        if (IS_STRING_VALID(con->user))
-        {
+        /* set credentials on the authentication handle */
 
+        if (NULL != auth && IS_STRING_VALID(auth->proxy_client_name) && IS_STRING_VALID(con->user))
+        {
+            proxy_usr = OcilibConnectionMakeProxyUser(con, auth->proxy_client_name);
+            CHECK_NULL(proxy_usr);
+
+            CHECK_ATTRIB_SET
+            (
+                OCI_HTYPE_AUTHINFO, OCI_ATTR_USERNAME,
+                authp, proxy_usr, OcilibStringDBSize(proxy_usr),
+                con->err
+            );
+        }
+        else if (IS_STRING_VALID(con->user))
+        {
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_AUTHINFO, OCI_ATTR_USERNAME,
@@ -686,13 +1109,24 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 
         if (IS_STRING_VALID(con->pwd))
         {
-
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_AUTHINFO, OCI_ATTR_PASSWORD,
                 authp, (con->pwd), OcilibStringDBSize(con->pwd),
                 con->err
             );
+        }
+
+        /* set OCILIB driver layer name attribute (visible in V$SESSION).
+           Not set here for session pools: per OCISessionGet() documentation,
+           OCI_ATTR_DRIVER_NAME cannot be specified on the authp of individual
+           OCISessionGet() calls for session pools (ORA-24427). It is instead
+           set at pool creation time on the pool auth handle (OCI_ATTR_SPOOL_AUTH)
+           in OcilibPoolCreate(), which gives all pooled sessions uniform values */
+
+        if (!(NULL != con->pool && OCI_HTYPE_SPOOL == con->pool->kind))
+        {
+            CHECK(OcilibConnectionSetDriverName(con->env, authp, OCI_HTYPE_AUTHINFO, con->err));
         }
     }
 
@@ -703,9 +1137,22 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
         sess_mode |= OCI_SESSGET_SYSDBA;
     }
 
-    if (!IS_STRING_VALID(con->user) && !IS_STRING_VALID(con->pwd))
+    /* token session pools authenticate with the pool token material (no external
+       credential mode on acquisition) */
+
+    if (!IS_STRING_VALID(con->user) && !IS_STRING_VALID(con->pwd) &&
+        !(NULL != con->pool && con->pool->token_auth))
     {
         sess_mode |= OCI_SESSGET_CREDEXT;
+    }
+
+    /* proxy client identity: the session is established through proxy
+       authentication — the base credentials authenticate the connection
+       while the session user is the proxy client */
+
+    if (OcilibAuthInfoHasProxyIdentity(auth) && NULL == proxy_usr)
+    {
+        sess_mode |= OCI_SESSGET_CREDPROXY;
     }
 
     if (NULL != con->pool)
@@ -730,7 +1177,8 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
     }
     else
     {
-        sess_mode |= OCI_SESSGET_CUSTOM_POOL;
+        /* standalone connection: regular non-pooling session get.
+           OCI_SESSGET_STMTCACHE enables the statement cache (9.2+) */
 
         if (con->env->version_runtime >= OCI_9_2)
         {
@@ -767,17 +1215,33 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
         con->err
     );
 
+    /* capture the tag of the returned session in the connection bookkeeping:
+       when found is TRUE, Oracle returned a pooled session already carrying
+       the requested tag, so the connection inherits it — GetSessionTag()
+       reports it and the session is retagged with it when released back to
+       the pool. When found is FALSE the fresh session is untagged and nothing
+       is stored: tagging becomes the application responsibility once the
+       session state matches the label (Oracle session pool tagging model) */
+
     if (found)
     {
         CHECK(OcilibConnectionSetSessionTag(con, tag));
     }
 
+    /* create and start the default transaction object, mirroring the legacy
+       logon path: the transaction APIs and global transaction support rely on
+       its handle being set on the service context */
+
+    OCI_Transaction* trs = OcilibTransactionCreate(con, 1, OCI_TRANS_READWRITE, NULL);
+    CHECK_NULL(trs);
+
+    CHECK(OcilibConnectionSetTransaction(con, trs));
+    CHECK(OcilibTransactionStart(trs));
+
     SET_SUCCESS();
 
 #else
 
-    OCI_NOT_USED(skey);
-    OCI_NOT_USED(sskey);
     OCI_NOT_USED(tag);
 
     CHECK(FALSE);
@@ -787,9 +1251,19 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
     CLEANUP_AND_EXIT_FUNC
     (
 
+        if (FAILURE && NULL != con->handle)
+        {
+            OcilibConnectionReleaseFailedSessionGet(con);
+        }
+
         if (NULL != authp)
         {
             OcilibMemoryFreeHandle(con->env, (dvoid *)authp, OCI_HTYPE_AUTHINFO);
+        }
+
+        if (NULL != proxy_usr)
+        {
+            OcilibMemoryFree(con->env, proxy_usr);
         }
     );
 }
@@ -800,11 +1274,10 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 
 OCI_Boolean OcilibConnectionLogon
 (
-    OCI_Connection  *con,
-    const OCI_Char  *new_pwd,
-    const OCI_Char  *tag,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
+    OCI_Connection     *con,
+    const OCI_Char     *new_pwd,
+    const OCI_Char     *tag,
+    const OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -817,27 +1290,27 @@ OCI_Boolean OcilibConnectionLogon
 
 #if OCI_VERSION_COMPILE < OCI_9_2
 
-    OCI_NOT_USED(skey);
-    OCI_NOT_USED(sskey);
     OCI_NOT_USED(tag);
 
 #endif
 
-    /* 1 - regular connections and connections from pool */
+    /* legacy path — the exception: preliminary authentication (startup/shutdown),
+       administrative modes other than SYSDBA, password change at logon and
+       pre-9.2 runtime clients (con->alloc_handles is TRUE only for those) */
 
     if (con->alloc_handles)
     {
-        CHECK(OcilibConnectionLogonRegular(con, new_pwd));
+        CHECK(OcilibConnectionLogonLegacy(con, new_pwd, auth));
     }
 
 #if OCI_VERSION_COMPILE >= OCI_9_2
 
-    /* 2 - connection from session pool or sharded connection
-           (sharding keys provided: con->alloc_handles is FALSE)          */
+    /* unified path — the norm: all other connections are established
+       through OCISessionGet() */
 
     else if (con->env->version_runtime >= OCI_9_2)
     {
-        CHECK(OcilibConnectionLogonSessionGet(con, skey, sskey, tag));
+        CHECK(OcilibConnectionLogonSessionGet(con, tag, auth));
     }
 
 #endif
@@ -866,10 +1339,10 @@ OCI_Boolean OcilibConnectionLogon
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionLogoffRegular
+ * OcilibConnectionLogoffLegacy
  * --------------------------------------------------------------------------------------------- */
 
-static OCI_Boolean OcilibConnectionLogoffRegular
+static OCI_Boolean OcilibConnectionLogoffLegacy
 (
     OCI_Connection *con
 )
@@ -918,10 +1391,10 @@ static OCI_Boolean OcilibConnectionLogoffRegular
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionLogoffSessionPool
+ * OcilibConnectionLogoffSessionGet
  * --------------------------------------------------------------------------------------------- */
 
-static OCI_Boolean OcilibConnectionLogoffSessionPool
+static OCI_Boolean OcilibConnectionLogoffSessionGet
 (
     OCI_Connection *con
 )
@@ -937,7 +1410,12 @@ static OCI_Boolean OcilibConnectionLogoffSessionPool
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
 
-    /* No explicit transaction object => commit if needed otherwise rollback changes */
+    /* settle pending work before releasing the session, per auto commit mode.
+       The default transaction object already settles its own outcome when it
+       is disposed above (OcilibTransactionStop()): this is a safety net for
+       work performed outside any started transaction object (e.g. after the
+       application stopped the default transaction explicitly). With nothing
+       pending, the extra call is a no-op */
 
     if (con->autocom)
     {
@@ -1023,20 +1501,21 @@ static OCI_Boolean OcilibConnectionLogOff
     LIST_ATOMIC_REMOVE_ALL(con->tinfs, OcilibTypeInfoDispose);
     LIST_ATOMIC_REMOVE_ALL(con->trsns, OcilibTransactionDispose);
 
-    /* 1 - regular Connection and Connection from Connection pool */
+    /* legacy path connections: end the session and free the manually
+       allocated OCI handles */
 
     if (con->alloc_handles)
     {
-        CONN_DISPOSE_STEP(OcilibConnectionLogoffRegular(con), OCI_TEXT("Regular"));
+        CONN_DISPOSE_STEP(OcilibConnectionLogoffLegacy(con), OCI_TEXT("Legacy"));
     }
 
 #if OCI_VERSION_COMPILE >= OCI_9_2
 
-    /* 3 - Connection from session pool */
+    /* unified path connections: release the session through OCISessionRelease() */
 
-    else if (con->env->version_runtime >= OCI_9_0)
+    else if (con->env->version_runtime >= OCI_9_2)
     {
-        CONN_DISPOSE_STEP(OcilibConnectionLogoffSessionPool(con), OCI_TEXT("SessionPool"));
+        CONN_DISPOSE_STEP(OcilibConnectionLogoffSessionGet(con), OCI_TEXT("SessionGet"));
     }
 
 #endif
@@ -1099,12 +1578,9 @@ OCI_Boolean OcilibConnectionDispose
     FREE(con->domain_name);
     FREE(con->trace);
 
-    if (!con->pool)
-    {
-        FREE(con->db);
-        FREE(con->user);
-        FREE(con->pwd);
-    }
+    FREE(con->db);
+    FREE(con->user);
+    OcilibStringSecureFree(con->env, con->pwd);
 
     if (NULL != con->inst_startup)
     {
@@ -1125,35 +1601,102 @@ OCI_Boolean OcilibConnectionDispose
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionCreateInternal
+ * OcilibConnectionCreate
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Connection * OcilibConnectionCreateInternal
+OCI_Connection * OcilibConnectionCreate
 (
-    OCI_Environment *env,
-    OCI_Pool        *pool,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_SessionMode  mode,
-    const OCI_Char  *tag,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
+    const OCI_AuthInfo *auth,
+    OCI_Pool           *pool,
+    const OCI_Char     *db,
+    const OCI_Char     *tag
 )
 {
     ENTER_FUNC
     (
         /* returns */ OCI_Connection*, NULL,
-        /* context */ OCI_IPC_ENVIRONMENT, env
+        /* context */ OCI_IPC_ENVIRONMENT, NULL != auth ? auth->env : NULL
     )
+
+    /* must be initialized before any validation failure can jump to the
+       cleanup section, which references it */
+
+    OCI_Connection *con = NULL;
+
+    CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
+
+    /* the environment is owned by the authentication information handle:
+       single source of truth, no mismatch possible */
+
+    OCI_Environment *env = auth->env;
+
+    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
+
+    CHECK(OcilibAuthInfoValidate(env, auth));
+
+    /* a proxy client identity requires an application server account: the
+       connection credentials (pool base credentials for pooled sessions) or
+       a proxy connection for shared sessions */
+
+    if ((NULL != auth->proxy_client_name        ||
+         NULL != auth->proxy_distinguished_name  ||
+         NULL != auth->proxy_certificate)        &&
+        NULL == auth->user && NULL == auth->proxy_connection)
+    {
+        THROW(OcilibExceptionInvalidCombination,
+              OCI_TEXT("a proxy client identity requires application server credentials"));
+    }
+
+    /* OCI only invokes the token renewal callback when a session pool needs
+       a new session, not for standalone connections or connection pools */
+
+    if (NULL != auth->token_callback && NULL == pool)
+    {
+        THROW(OcilibExceptionInvalidCombination,
+              OCI_TEXT("a token renewal callback is only supported for session pools"));
+    }
+
+    /* initial client roles are only honored by OCI for sessions linked to a
+       proxy session (OCI_ATTR_PROXY_CREDENTIALS): silently ignored for
+       user[client] logons (standalone and pooled) */
+
+    if (NULL != auth->proxy_initial_roles && NULL == auth->proxy_connection)
+    {
+        THROW(OcilibExceptionInvalidCombination,
+              OCI_TEXT("proxy initial client roles require a proxy connection (n-tier shared session)"));
+    }
+
+    const OCI_Char *user = auth->user;
+    const OCI_Char *pwd  = auth->password;
 
     /* create Connection */
 
-    OCI_Connection *con = OcilibConnectionAllocate(env, pool, db, user, pwd, skey, sskey, mode);
+    con = OcilibConnectionAllocate(env, pool, db, user, pwd, auth->mode);
     CHECK_NULL(con);
 
+    /* retain a copy of the creation authentication material: subscriptions
+       need it to reestablish a session for unregistering when their parent
+       connection is gone. The original handle is caller-owned and does not
+       outlive the creation call */
+
+    con->auth = OcilibAuthInfoCopy(auth);
+    CHECK_NULL(con->auth);
+
+    /* n-tier shared client session: multiplex on the proxy connection physical
+       connection by borrowing its attached server handle. Shared sessions use
+       the legacy OCISessionBegin() logon path with OCI_CRED_PROXY: migrating
+       them to OCI_SESSGET_CREDPROXY is deferred until the single physical
+       connection invariant can be validated against a live database */
+
+    if (NULL != auth->proxy_connection)
+    {
+        con->shared_server = TRUE;
+        con->svr           = auth->proxy_connection->svr;
+        con->alloc_handles = TRUE;
+    }
+
     CHECK(OcilibConnectionAttach(con));
-    CHECK(OcilibConnectionLogon(con, NULL, tag, skey, sskey));
+    CHECK(OcilibConnectionLogon(con, NULL, tag, auth));
 
     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO,
                OCI_TEXT("handle=[%p] connected db=[%s] user=[%s] tag =[%s]"),
@@ -1207,60 +1750,6 @@ OCI_Boolean OcilibConnectionIsVersionSupported
 )
 {
     return OcilibConnectionGetMinSupportedVersion(con) >= version;
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionCreate
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Connection * OcilibConnectionCreate
-(
-    OCI_Environment *env,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_SessionMode  mode
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Connection*, NULL,
-        /* context */ OCI_IPC_ENVIRONMENT, env
-    );
-
-    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
-
-    SET_RETVAL(OcilibConnectionCreateInternal(env, NULL, db, user, pwd, mode, NULL, NULL, NULL));
-
-    EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionCreateSharded
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Connection * OcilibConnectionCreateSharded
-(
-    OCI_Environment *env,
-    const OCI_Char  *db,
-    const OCI_Char  *user,
-    const OCI_Char  *pwd,
-    OCI_SessionMode  mode,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Connection*, NULL,
-        /* context */ OCI_IPC_ENVIRONMENT, env
-    );
-
-    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
-
-    SET_RETVAL(OcilibConnectionCreateInternal(env, NULL, db, user, pwd, mode, NULL, skey, sskey));
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -1442,7 +1931,7 @@ OCI_Boolean OcilibConnectionSetSessionTag
 
     if (tag && con->pool && (OCI_HTYPE_SPOOL == con->pool->kind))
     {
-        con->sess_tag = OcilibStringDuplicate(con->env, tag);
+        con->sess_tag = OcilibStringDuplicate(con->env, tag, 0);
         CHECK_NULL(con->sess_tag);
     }
 
@@ -1546,7 +2035,7 @@ OCI_Boolean OcilibConnectionSetPassword
 
     if (OCI_CONN_LOGGED != con->cstate)
     {
-        CHECK(OcilibConnectionLogon(con, password, NULL, NULL, NULL));
+        CHECK(OcilibConnectionLogon(con, password, NULL, NULL));
     }
     else
     {
@@ -1561,10 +2050,16 @@ OCI_Boolean OcilibConnectionSetPassword
             OCI_DEFAULT
         );
 
-        /* replace connection password */
+        /* replace connection password — in the connection and in the retained
+           authentication material copy (used for subscription reconnection) */
 
-        FREE(con->pwd);
-        con->pwd = OcilibStringDuplicate(con->env, password);
+        OcilibStringSecureFree(con->env, con->pwd);
+        con->pwd = OcilibStringDuplicate(con->env, password, 0);
+
+        if (NULL != con->auth)
+        {
+            CHECK(OcilibAuthInfoSetCredentials(con->auth, con->user, password));
+        }
     }
 
     SET_SUCCESS();

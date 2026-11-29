@@ -18,15 +18,21 @@ demos: [conn.c]
 
 The connect string answers one question: **where is the database?** The client needs a host, a port and a service identity — and Oracle has offered several syntaxes for that over the years.
 
-Creating a connection takes that string plus a user name, a password and a session mode:
+Creating a connection takes that string plus an authentication object holding
+the user name, the password and the session mode (see
+[authentication methods](authentication.html)):
 
 :::sample
 ```c
-OCI_Connection *cn = OCI_ConnectionCreate(env, db, user, pwd, mode);
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, user, pwd);
+
+OCI_Connection *cn = OCI_ConnectionCreate(auth, db);
+OCI_AuthInfoFree(auth);
 ```
 
 ```cpp
-ocilib::Connection cn(env, db, user, pwd, mode);
+ocilib::Connection cn(ocilib::AuthInfo(env, user, pwd), db);
 ```
 :::
 
@@ -40,9 +46,12 @@ ocilib::Connection cn(env, db, user, pwd, mode);
 
 ## Session modes
 
-The last argument selects the session's **privilege level** — which Oracle role the connection opens with.
+The session mode — set on the authentication object with its session-mode setter —
+selects the session's **privilege level**: which Oracle role the connection opens
+with.
 
-Normal work uses the default; [admin tasks](database-admin.html) need privileged modes:
+Normal work uses the default (nothing to set — it is the zero state of the
+object); [admin tasks](database-admin.html) need privileged modes:
 
 | C enum | C++ enum | Meaning |
 |--------|----------|---------|
@@ -104,8 +113,8 @@ Connecting is a two-line operation, but the decisions happen before the call:
 
 1. Connect with an Easy Connect string including `connect_timeout`, print the
    resolved `GetConnectionString`.
-2. On an XE sandbox, connect `SYS … as SYSDBA` with the SYSDBA session mode and
-   print `GetServiceName`/`GetInstanceName`.
+2. On an XE sandbox, connect `SYS … as SYSDBA` by setting the SYSDBA session mode
+   on the authentication object, and print `GetServiceName`/`GetInstanceName`.
 3. Set module+action trace and find them in `v$session` columns `module`/`action`.
 
 ## Common pitfalls
@@ -123,4 +132,5 @@ Connecting is a two-line operation, but the decisions happen before the call:
 - Session modes select privileges — C `OCI_SESSION_*` ↔ C++ `Environment::Session*`.
 - Connection attributes read back login, server version, service, trace info.
 
-**Next:** liveness — ping and break.
+**Next:** [authentication methods](authentication.html) — credentials, external,
+administrative, proxy and token authentication.

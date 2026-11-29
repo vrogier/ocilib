@@ -9,7 +9,7 @@ void err_handler(OCI_Error *err)
 
 int main(void)
 {
-    OCI_Int32 i, n;
+    OCI_Int32       i, n;
     OCI_Connection *cn;
     OCI_Statement  *st;
     OCI_Resultset  *rs;
@@ -28,7 +28,10 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    cn = OCI_ConnectionCreate(auth, db);
     st = OCI_StatementCreate(cn);
     ht = OCI_HashTableCreate(env, 256, OCI_HASH_INTEGER);
 
@@ -77,6 +80,7 @@ int main(void)
     OCI_HashTableFree(ht);
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

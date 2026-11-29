@@ -14,14 +14,14 @@ int main()
     {
         Environment env;
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
-        Statement st(con);
+        Connection con(AuthInfo(env, usr, pwd), db);
+        Statement  st(con);
 
-        Collection<OCI_Int32> elemInfos(TypeInfo(con, "mdsys.sdo_elem_info_array", TypeInfo::Type));
+        Collection<OCI_Int32>  elemInfos(TypeInfo(con, "mdsys.sdo_elem_info_array", TypeInfo::Type));
         Collection<OCI_Double> ordinates(TypeInfo(con, "mdsys.sdo_ordinate_array", TypeInfo::Type));
 
         Object geometry(TypeInfo(con, "mdsys.sdo_geometry", TypeInfo::Type));

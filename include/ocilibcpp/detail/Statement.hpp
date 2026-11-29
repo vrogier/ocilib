@@ -192,9 +192,10 @@ namespace ocilib
         return Resultset(core::Check(OCI_StatementGetNextResultset(*this)), GetHandle());
     }
 
-    inline void Statement::SetBindArraySize(UInt32 size)
+    inline Statement& Statement::SetBindArraySize(UInt32 size)
     {
         core::Check(OCI_StatementBindArraySetSize(*this, size));
+        return *this;
     }
 
     inline UInt32 Statement::GetBindArraySize() const
@@ -796,9 +797,10 @@ namespace ocilib
         return core::Check(OCI_StatementGetSqlErrorPos(*this));
     }
 
-    inline void Statement::SetFetchMode(FetchMode value)
+    inline Statement& Statement::SetFetchMode(FetchMode value)
     {
         core::Check(OCI_StatementSetFetchMode(*this, value));
+        return *this;
     }
 
     inline Statement::FetchMode Statement::GetFetchMode() const
@@ -806,9 +808,10 @@ namespace ocilib
         return FetchMode(static_cast<FetchMode::Type>(core::Check(OCI_StatementGetFetchMode(*this))));
     }
 
-    inline void Statement::SetBindMode(BindMode value)
+    inline Statement& Statement::SetBindMode(BindMode value)
     {
         core::Check(OCI_StatementSetBindMode(*this, value));
+        return *this;
     }
 
     inline Statement::BindMode Statement::GetBindMode() const
@@ -816,9 +819,10 @@ namespace ocilib
         return BindMode(static_cast<BindMode::Type>(core::Check(OCI_StatementGetBindMode(*this))));
     }
 
-    inline void Statement::SetFetchSize(UInt32 value)
+    inline Statement& Statement::SetFetchSize(UInt32 value)
     {
         core::Check(OCI_StatementSetFetchSize(*this, value));
+        return *this;
     }
 
     inline UInt32 Statement::GetFetchSize() const
@@ -826,9 +830,10 @@ namespace ocilib
         return core::Check(OCI_StatementGetFetchSize(*this));
     }
 
-    inline void Statement::SetPrefetchSize(UInt32 value)
+    inline Statement& Statement::SetPrefetchSize(UInt32 value)
     {
         core::Check(OCI_StatementSetPrefetchSize(*this, value));
+        return *this;
     }
 
     inline UInt32 Statement::GetPrefetchSize() const
@@ -836,9 +841,10 @@ namespace ocilib
         return core::Check(OCI_StatementGetPrefetchSize(*this));
     }
 
-    inline void Statement::SetPrefetchMemory(UInt32 value)
+    inline Statement& Statement::SetPrefetchMemory(UInt32 value)
     {
         core::Check(OCI_StatementSetPrefetchMemory(*this, value));
+        return *this;
     }
 
     inline UInt32 Statement::GetPrefetchMemory() const
@@ -846,9 +852,10 @@ namespace ocilib
         return core::Check(OCI_StatementGetPrefetchMemory(*this));
     }
 
-    inline void Statement::SetPieceSize(UInt32 value)
+    inline Statement& Statement::SetPieceSize(UInt32 value)
     {
         core::Check(OCI_StatementSetPieceSize(*this, value));
+        return *this;
     }
 
     inline UInt32 Statement::GetPieceSize() const
@@ -856,9 +863,10 @@ namespace ocilib
         return core::Check(OCI_StatementGetPieceSize(*this));
     }
 
-    inline void Statement::SetLongMode(LongMode value)
+    inline Statement& Statement::SetLongMode(LongMode value)
     {
         core::Check(OCI_StatementSetLongMode(*this, value));
+        return *this;
     }
 
     inline Statement::LongMode Statement::GetLongMode() const

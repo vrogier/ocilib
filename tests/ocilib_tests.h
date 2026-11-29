@@ -84,7 +84,13 @@ struct Context
 void ExecDML(String dml);
 String ToUpper(String str);
 
+/* Authentication adapters: build a temporary OCI_AuthInfo with user/pwd
+   credentials around the new handle-based creation APIs. Auth material is
+   consumed during the creation calls, so the handle can be freed right
+   after. */
 OCI_Environment * GetEnvironment(OCI_ErrorHandler err_handler);
+OCI_AuthInfo * GetAuthInfo();
+OCI_AuthInfo * CreateAuthInfo(OCI_Environment* env);
 OCI_Environment * GetSpecificEnvironment(OCI_ErrorHandler err_handler, OCI_UInt32 version, OCI_EnvMode mode = OCI_ENV_DEFAULT);
 ocilib::Environment& GetEnvironmentCpp();
 

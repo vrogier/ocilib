@@ -20,7 +20,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE TABLE TestJson_CppBind (id NUMBER, value JSON)"));
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = MakeJson(con, OCI_TEXT("{\"cpp\":true}"));
@@ -53,7 +53,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE TABLE TestJson_CppBindArray (id NUMBER, value JSON)"));
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         static std::vector<OCI_Int32> ids = { 1, 2 };
@@ -78,7 +78,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("INSERT INTO TestJson_CppRegister VALUES (1, '{\"x\":1}')"));
 
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto json = MakeJson(con, OCI_TEXT("{\"updated\":true}"));

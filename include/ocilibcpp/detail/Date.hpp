@@ -129,12 +129,13 @@ namespace ocilib
         return year;
     }
 
-    inline void Date::SetYear(Int32 value)
+    inline Date& Date::SetYear(Int32 value)
     {
         Int32 year = 0, month = 0, day = 0;
 
         GetDate(year, month, day);
         SetDate(value, month, day);
+        return *this;
     }
 
     inline Int32 Date::GetMonth() const
@@ -146,12 +147,13 @@ namespace ocilib
         return month;
     }
 
-    inline void Date::SetMonth(Int32 value)
+    inline Date& Date::SetMonth(Int32 value)
     {
         Int32 year = 0, month = 0, day = 0;
 
         GetDate(year, month, day);
         SetDate(year, value, day);
+        return *this;
     }
 
     inline Int32 Date::GetDay() const
@@ -163,12 +165,13 @@ namespace ocilib
         return day;
     }
 
-    inline void Date::SetDay(Int32 value)
+    inline Date& Date::SetDay(Int32 value)
     {
         Int32 year = 0, month = 0, day = 0;
 
         GetDate(year, month, day);
         SetDate(year, month, value);
+        return *this;
     }
 
     inline Int32 Date::GetHours() const
@@ -180,12 +183,13 @@ namespace ocilib
         return hour;
     }
 
-    inline void Date::SetHours(Int32 value)
+    inline Date& Date::SetHours(Int32 value)
     {
         Int32 hour = 0, minutes = 0, seconds = 0;
 
         GetTime(hour, minutes, seconds);
         SetTime(value, minutes, seconds);
+        return *this;
     }
 
     inline Int32 Date::GetMinutes() const
@@ -197,12 +201,13 @@ namespace ocilib
         return minutes;
     }
 
-    inline void Date::SetMinutes(Int32 value)
+    inline Date& Date::SetMinutes(Int32 value)
     {
         Int32 hour = 0, minutes = 0, seconds = 0;
 
         GetTime(hour, minutes, seconds);
         SetTime(hour, value, seconds);
+        return *this;
     }
 
     inline Int32 Date::GetSeconds() const
@@ -214,12 +219,13 @@ namespace ocilib
         return seconds;
     }
 
-    inline void Date::SetSeconds(Int32 value)
+    inline Date& Date::SetSeconds(Int32 value)
     {
         Int32 hour = 0, minutes = 0, seconds = 0;
 
         GetTime(hour, minutes, seconds);
         SetTime(hour, minutes, value);
+        return *this;
     }
 
     inline Int32 Date::DaysBetween(const Date& other) const
@@ -227,19 +233,22 @@ namespace ocilib
         return core::Check(OCI_DateDaysBetween(*this, other));
     }
 
-    inline void Date::SetDate(Int32 year, Int32 month, Int32 day)
+    inline Date& Date::SetDate(Int32 year, Int32 month, Int32 day)
     {
         core::Check(OCI_DateSetDate(*this, year, month, day));
+        return *this;
     }
 
-    inline void Date::SetTime(Int32 hour, Int32 min, Int32 sec)
+    inline Date& Date::SetTime(Int32 hour, Int32 min, Int32 sec)
     {
         core::Check(OCI_DateSetTime(*this, hour, min, sec));
+        return *this;
     }
 
-    inline void Date::SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec)
+    inline Date& Date::SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec)
     {
         core::Check(OCI_DateSetDateTime(*this, year, month, day, hour, min, sec));
+        return *this;
     }
 
     inline void Date::GetDate(Int32 &year, Int32 &month, Int32 &day) const
@@ -257,14 +266,16 @@ namespace ocilib
         core::Check(OCI_DateGetDateTime(*this, &year, &month, &day, &hour, &min, &sec));
     }
 
-    inline void Date::AddDays(Int32 days)
+    inline Date& Date::AddDays(Int32 days)
     {
         core::Check(OCI_DateAddDays(*this, days));
+        return *this;
     }
 
-    inline void Date::AddMonths(Int32 months)
+    inline Date& Date::AddMonths(Int32 months)
     {
         OCI_DateAddMonths(*this, months);
+        return *this;
     }
 
     inline Date Date::NextDay(const String& day) const

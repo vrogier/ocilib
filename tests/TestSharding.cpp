@@ -102,9 +102,14 @@ namespace TestCApi
 
         /* NULL keys must behave like OCI_ConnectionCreate() */
 
-        OCI_Connection* con = OCI_ConnectionCreateSharded(env, DBS, USR, PWD, OCI_SESSION_DEFAULT, NULL, NULL);
+        OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD));
+
+        OCI_Connection* con = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, con);
         ASSERT_TRUE(OCI_ConnectionFree(con));
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
     }
 
     TEST(TestSharding, ConnectionCreateShardedWithKey_Connects)
@@ -122,11 +127,17 @@ namespace TestCApi
         /* on a non-sharded database, sharding attributes are accepted
            and a regular connection is established */
 
-        OCI_Connection* con = OCI_ConnectionCreateSharded(env, DBS, USR, PWD, OCI_SESSION_DEFAULT, skey, NULL);
+        OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD));
+        ASSERT_TRUE(OCI_AuthInfoSetShardingKeys(auth, skey, NULL));
+
+        OCI_Connection* con = OCI_ConnectionCreate(auth, DBS);
         ASSERT_NE(nullptr, con);
 
 
         ASSERT_TRUE(OCI_ConnectionFree(con));
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
         ASSERT_TRUE(OCI_ShardingKeyFree(skey));
     }
 
@@ -138,19 +149,24 @@ namespace TestCApi
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SHARDING);
         auto env = GetEnvironment(nullptr);
 
-        OCI_Pool* pool = OCI_PoolCreate(env, DBS, USR, PWD, OCI_POOL_SESSION, OCI_SESSION_DEFAULT, 1, 4, 1);
+        OCI_Pool* pool = OCI_PoolCreate(GetAuthInfo(), DBS, OCI_POOL_SESSION, 1, 4, 1);
         ASSERT_NE(nullptr, pool);
 
         OCI_ShardingKey* skey = OCI_ShardingKeyCreate(env);
         ASSERT_NE(nullptr, skey);
         ASSERT_TRUE(OCI_ShardingKeyAddString(skey, OCI_TEXT("GOLD")));
 
-        OCI_Connection* con = OCI_PoolGetConnectionSharded(env, pool, NULL, skey, NULL);
+        OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetShardingKeys(auth, skey, NULL));
+
+        OCI_Connection* con = OCI_PoolGetConnection(pool, NULL, auth);
         ASSERT_NE(nullptr, con);
         ASSERT_TRUE(OCI_ConnectionFree(con));
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_TRUE(OCI_ShardingKeyFree(skey));
-        ASSERT_TRUE(OCI_PoolFree(env, pool));
+        ASSERT_TRUE(OCI_PoolFree(pool));
     }
 
     TEST(TestSharding, ShardingKeyFnsWithNullArgs_ReturnFailure)

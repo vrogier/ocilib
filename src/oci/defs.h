@@ -476,6 +476,20 @@
 #define OCI_CRED_EXT        2             /* externally provided credentials */
 #define OCI_CRED_PROXY      3                        /* proxy authentication */
 
+/* proxy authentication - values verified against Oracle 23ai oci.h */
+#define OCI_ATTR_PROXY_CREDENTIALS      99    /* proxy session handle for n-tier shared sessions */
+#define OCI_ATTR_INITIAL_CLIENT_ROLES   100   /* initial client roles array (session/authp) */
+#define OCI_ATTR_CERTIFICATE            169   /* X.509 certificate, binary DER (session/authp) */
+#define OCI_ATTR_DISTINGUISHED_NAME     300   /* X.509 distinguished name (session/authp) */
+#define OCI_ATTR_PROXY_CLIENT           416   /* proxy client user name (session/authp) */
+
+/* token based authentication - values verified against Oracle 23ai oci.h */
+#define OCI_ATTR_TOKEN                  636   /* PoP or bearer token (authp) */
+#define OCI_ATTR_IAM_PRIVKEY            637   /* IAM private key, PEM text (authp) */
+#define OCI_ATTR_TOKEN_CBK              638   /* token renewal callback (authp) */
+#define OCI_ATTR_TOKEN_CBKCTX           639   /* token renewal callback context (authp) */
+#define OCI_ATTR_TOKEN_ISBEARER         657   /* token is a bearer token (authp) */
+
 /*------------------------Error Return Values--------------------------------*/
 
 #define OCI_SUCCESS 0                      /* maps to SQL_SUCCESS of SAG CLI */

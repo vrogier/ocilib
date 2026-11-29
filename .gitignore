@@ -201,3 +201,4 @@ testlog.manifest
 /.vince
 /.tmp
 /CoverageReport-Log
+/nul

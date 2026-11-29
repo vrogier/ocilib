@@ -16,6 +16,10 @@ Each family links to the tutorial page that teaches it.
 
 `OCI_AgentCreate`, `OCI_AgentFree`, `OCI_AgentGetAddress`, `OCI_AgentGetName`, `OCI_AgentSetAddress`, `OCI_AgentSetName`
 
+## `OCI_AuthInfo* — Authentication` → [authentication](authentication.html)
+
+`OCI_AuthInfoCreate`, `OCI_AuthInfoFree`, `OCI_AuthInfoSetCredentials`, `OCI_AuthInfoSetSessionMode`, `OCI_AuthInfoSetProxyClientName`, `OCI_AuthInfoSetProxyDistinguishedName`, `OCI_AuthInfoSetProxyCertificate`, `OCI_AuthInfoSetProxyInitialRoles`, `OCI_AuthInfoSetProxyConnection`, `OCI_AuthInfoSetShardingKeys`, `OCI_AuthInfoSetBearerToken`, `OCI_AuthInfoSetIAMToken`, `OCI_AuthInfoSetTokenCallback`
+
 ## `OCI_StatementAllow*`
 
 `OCI_StatementAllowRebinding`
@@ -42,7 +46,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Connection* — Connection` → [connection-strings](connection-strings.html)
 
-`OCI_ConnectionCreate`, `OCI_ConnectionCreateSharded`, `OCI_ConnectionFree`
+`OCI_ConnectionCreate`, `OCI_ConnectionFree`
 
 ## `OCI_Database* — Database` → [database-admin](database-admin.html)
 
@@ -166,7 +170,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Pool* — Pool` → [pooling-basics](pooling-basics.html)
 
-`OCI_PoolCreate`, `OCI_PoolFree`, `OCI_PoolGetBusyCount`, `OCI_PoolGetConnection`, `OCI_PoolGetConnectionSharded`, `OCI_PoolGetIncrement`, `OCI_PoolGetMax`, `OCI_PoolGetMin`, `OCI_PoolGetNoWait`, `OCI_PoolGetOpenedCount`, `OCI_PoolGetStatementCacheSize`, `OCI_PoolGetTimeout`, `OCI_PoolSetNoWait`, `OCI_PoolSetStatementCacheSize`, `OCI_PoolSetTimeout`
+`OCI_PoolCreate`, `OCI_PoolFree`, `OCI_PoolGetBusyCount`, `OCI_PoolGetConnection`, `OCI_PoolGetIncrement`, `OCI_PoolGetMax`, `OCI_PoolGetMin`, `OCI_PoolGetNoWait`, `OCI_PoolGetOpenedCount`, `OCI_PoolGetStatementCacheSize`, `OCI_PoolGetTimeout`, `OCI_PoolSetNoWait`, `OCI_PoolSetStatementCacheSize`, `OCI_PoolSetTimeout`
 
 ## `OCI_StatementPrepare*`
 

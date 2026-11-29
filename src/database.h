@@ -35,22 +35,18 @@ OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetUserPassword
 OCI_SYM_LOCAL OCI_Boolean OcilibDatabaseStartup
 (
     OCI_Environment      *env,
-    const OCI_Char      * db,
-    const OCI_Char      * user,
-    const OCI_Char      * pwd,
-    OCI_SessionMode       sess_mode,
+    const OCI_AuthInfo   *auth,
+    const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
-    const OCI_Char      * spfile
+    const OCI_Char       *spfile
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDatabaseShutdown
 (
     OCI_Environment         *env,
-    const OCI_Char         * db,
-    const OCI_Char         * user,
-    const OCI_Char         * pwd,
-    OCI_SessionMode          sess_mode,
+    const OCI_AuthInfo      *auth,
+    const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
 );

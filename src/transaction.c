@@ -49,6 +49,33 @@ OCI_Boolean OcilibTransactionDispose
         OcilibTransactionStop(trans);
     }
 
+    /* unbind the transaction from the service context before closing its
+       handle: the service context references it through OCI_ATTR_TRANS and
+       closing the handle while still bound leaves a dangling reference that
+       crashes the session teardown (OCISessionRelease/OCISessionEnd).
+       Best effort: a failure here must not skip the handle close and the
+       connection unlink below — this code runs during teardown, precisely
+       when the service context may already be degraded */
+
+    if (trans->handle && trans->con->trs == trans && trans->con->handle)
+    {
+        sword unbind_ret;
+
+        OCI_CALL
+        (
+            unbind_ret, OCIAttrSet,
+            trans->con->handle, (ub4) OCI_HTYPE_SVCCTX,
+            (void *) NULL, (ub4) 0,
+            (ub4) OCI_ATTR_TRANS, trans->con->err
+        );
+
+        if (OCI_FAILURE(unbind_ret))
+        {
+            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                       OCI_TEXT("OCI_Transaction %p: service context unbind failed"), (void *) trans);
+        }
+    }
+
     /* close transaction handle */
 
     if (trans->handle)

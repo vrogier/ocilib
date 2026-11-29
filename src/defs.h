@@ -208,8 +208,9 @@ typedef OCI_UInt16 dbtext;
 #define OCI_IPC_JSON             71
 #define OCI_IPC_JSON_NODE        72
 #define OCI_IPC_SHARDING_KEY     73
+#define OCI_IPC_AUTH_INFO        74
 
-#define OCI_IPC_COUNT            (OCI_IPC_SHARDING_KEY + 1)
+#define OCI_IPC_COUNT            (OCI_IPC_AUTH_INFO + 1)
 
 /* --------------------------------------------------------------------------------------------- *
  * Oracle conditional features
@@ -233,8 +234,9 @@ typedef OCI_UInt16 dbtext;
 #define OCI_FEATURE_SPARSE_VECTOR       16
 #define OCI_FEATURE_SQL_BOOLEAN         17
 #define OCI_FEATURE_COLL_KEY            18
+#define OCI_FEATURE_TOKEN_AUTH          19
 
-#define OCI_FEATURE_COUNT               OCI_FEATURE_COLL_KEY
+#define OCI_FEATURE_COUNT               OCI_FEATURE_TOKEN_AUTH
 
 /* --------------------------------------------------------------------------------------------- *
  * handle types
@@ -385,6 +387,10 @@ typedef OCI_UInt16 dbtext;
 #define OCI_ERR_AQ_QUEUE_NOT_EXIST     24010
 
 #define OCI_DEFAUT_STMT_CACHE_SIZE     20
+
+/* maximum size in bytes of token authentication material (Oracle documents a 16K limit) */
+
+#define OCI_TOKEN_BUFFER_SIZE          16384
 
 #define SCALE_FLOAT     (-127)
 

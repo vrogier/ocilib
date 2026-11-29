@@ -19,12 +19,15 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
     OCI_Statement  * st = OCI_StatementCreate(cn);
 
     OCI_StatementExecute(st, "select rownum, cursor(select sysdate from dual) from (select 1 from dual connect by level <= 10)");
 
-    OCI_Resultset  * rs = OCI_StatementGetResultset(st);
+    OCI_Resultset * rs = OCI_StatementGetResultset(st);
 
     while (OCI_ResultsetFetchNext(rs))
     {
@@ -39,6 +42,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

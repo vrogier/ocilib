@@ -23,28 +23,21 @@
 
 #include "types.h"
 
-OCI_SYM_LOCAL OCI_Connection * OcilibConnectionCreateInternal
+OCI_SYM_LOCAL OCI_Connection * OcilibConnectionCreate
+(
+    const OCI_AuthInfo *auth,
+    OCI_Pool           *pool,
+    const OCI_Char     *db,
+    const OCI_Char     *tag
+);
+
+OCI_SYM_LOCAL OCI_Connection* OcilibConnectionAllocate
 (
     OCI_Environment *env,
     OCI_Pool        *pool,
     const OCI_Char  *db,
     const OCI_Char  *user,
     const OCI_Char  *pwd,
-    OCI_SessionMode  mode,
-    const OCI_Char  *tag,
-    OCI_ShardingKey *skey,
-    OCI_ShardingKey *sskey
-);
-
-OCI_SYM_LOCAL OCI_Connection* OcilibConnectionAllocate
-(
-    OCI_Environment* env,
-    OCI_Pool       * pool,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    OCI_ShardingKey* skey,
-    OCI_ShardingKey* sskey,
     OCI_SessionMode  mode
 );
 
@@ -55,11 +48,18 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionAttach
 
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionLogon
 (
-    OCI_Connection * con,
-    const OCI_Char * new_pwd,
-    const OCI_Char * tag,
-    OCI_ShardingKey* skey,
-    OCI_ShardingKey* sskey
+    OCI_Connection     * con,
+    const OCI_Char     * new_pwd,
+    const OCI_Char     * tag,
+    const OCI_AuthInfo * auth
+);
+
+OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetDriverName
+(
+    OCI_Environment *env,
+    void            *handle,
+    ub4              htype,
+    OCIError        *err
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionDispose
@@ -76,26 +76,6 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionIsVersionSupported
 (
     OCI_Connection *con,
     OCI_UInt32      version
-);
-
-OCI_SYM_LOCAL OCI_Connection* OcilibConnectionCreate
-(
-    OCI_Environment* env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    OCI_SessionMode  mode
-);
-
-OCI_SYM_LOCAL OCI_Connection* OcilibConnectionCreateSharded
-(
-    OCI_Environment* env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    OCI_SessionMode  mode,
-    OCI_ShardingKey* skey,
-    OCI_ShardingKey* sskey
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionFree

@@ -36,7 +36,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("truncate table TestDirectPathTableCpp"));
 
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto typeInfo = TypeInfo(conn, OCI_TEXT("TestDirectPathTableCpp"), TypeInfo::Table);
 

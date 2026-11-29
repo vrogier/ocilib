@@ -15,7 +15,6 @@ using namespace ocilib;
 #define WaitForEvents()   sleep(5)
 #define WaitForDatabase() sleep(60)
 
-
 static std::map<OCI_UInt32, String> EventTypes;
 static std::map<OCI_UInt32, String> ObjectEvents;
 
@@ -29,11 +28,11 @@ int main(OCI_Int32 argc, char* argv[])
     {
         Environment env(Environment::Events);
 
-        const char *db  = getenv("OCILIB_DEMO_DB");
+        const char *db = getenv("OCILIB_DEMO_DB");
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
         con.SetAutoCommit(true);
 
         Statement st(con);
@@ -64,11 +63,15 @@ int main(OCI_Int32 argc, char* argv[])
 
         con.Close();
 
+        AuthInfo auth(env);
+        auth.SetCredentials("sys_usr", "sys_pwd");
+        auth.SetSessionMode(Environment::SessionSysDba | Environment::SessionPreAuth);
+
         /* start remote instance */
-        env.StartDatabase("db", "sys_usr", "sys_pwd", Environment::StartForce, Environment::StartFull);
+        env.StartDatabase(auth, "db", Environment::StartForce, Environment::StartFull);
 
         /* shutdown remote instance */
-        env.ShutdownDatabase("db", "sys_usr", "sys_pwd", Environment::ShutdownAbort, Environment::ShutdownFull);
+        env.ShutdownDatabase(auth, "db", Environment::ShutdownAbort, Environment::ShutdownFull);
         WaitForDatabase();
 
         sub.Unregister();
@@ -112,4 +115,3 @@ void EventHandler(Event &evt)
 
     std::cout << std::endl;
 }
-

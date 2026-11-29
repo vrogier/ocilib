@@ -13,7 +13,7 @@ int main(void)
 {
     OCI_Lob *lob1, *lob2;
 
-    char temp[SIZE_BUF + 1];
+    char     temp[SIZE_BUF + 1];
     OCI_Size n;
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
@@ -27,8 +27,11 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    OCI_Statement * st = OCI_StatementCreate(cn);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
+    OCI_Statement  * st = OCI_StatementCreate(cn);
 
     OCI_StatementExecute(st, "select code, obj from large_objects for update");
 
@@ -36,7 +39,7 @@ int main(void)
 
     while (OCI_ResultsetFetchNext(rs))
     {
-        char *str = "- ABC must have replaced 3 first chars";
+        char      *str = "- ABC must have replaced 3 first chars";
         OCI_UInt32 char_count = 0, byte_count = 0;
 
         lob1 = OCI_ResultsetGetLob(rs, 1);
@@ -58,7 +61,7 @@ int main(void)
         char_count = SIZE_BUF;
         byte_count = 0;
         OCI_LobRead(lob1, temp, &char_count, &byte_count);
-        n = char_count;
+        n       = char_count;
         temp[n] = 0;
 
         printf("code: %i, obj : %s\n", OCI_ResultsetGetInt32(rs, 0), temp);
@@ -70,6 +73,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

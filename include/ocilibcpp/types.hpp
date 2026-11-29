@@ -515,6 +515,7 @@ namespace ocilib
      */
     class Environment
     {
+    friend class AuthInfo;
     friend class Connection;
     friend class Pool;
     friend class ShardingKey;
@@ -1103,7 +1104,7 @@ namespace ocilib
         * For BINARY_DOUBLE and BINARY_FLOAT, refer to the C Standard Library printf() family documentation
         *
         */
-        bool SetFormat(FormatType formatType, const String& format);
+        Environment& SetFormat(FormatType formatType, const String& format);
 
         /**
         * @brief
@@ -1130,44 +1131,56 @@ namespace ocilib
          * @brief
          * Start a database instance
          *
-         * @param db           - Oracle Service Name
-         * @param user         - Oracle User name
-         * @param pwd          - Oracle User password
-         * @param startFlags   - Start flags
-         * @param startMode    - Start mode
-         * @param sessionFlags - Session Flags
-         * @param spfile       - Client-side spfile to start up the database (optional)
+         * @param auth       - Authentication information
+         * @param db         - Oracle Service Name
+         * @param startFlags - Start flags
+         * @param startMode  - Start mode
+         * @param spfile     - Client-side spfile to start up the database (optional)
          *
-         * @note
-         * The only valid modes for sessionFlags are SessionSysDba and SessionSysOper.
+         * @warning
+         * The authentication information must carry one of the following session modes:
+         * - SessionSysDba | SessionPreAuth
+         * - SessionSysOper | SessionPreAuth
+         *
+         * Preliminary authentication must be supplied explicitly. OCILIB internally
+         * normalizes it for the phases where Oracle does not use it.
+         * Proxy authentication, sharding keys and token authentication material are
+         * not supported for database administration.
          *
          * @note
          * Start modes and flags parameters values can be combined.
          *
          * @note
-         * External credentials are supported by supplying a empty strings for the 'user' and 'pwd' parameters
+         * External credentials are supported when the authentication information carries no credentials.
          * If the parameter 'db' is empty then a connection to the default local DB is done.
          *
          * @note
          * If the client side spfile is not provided, the database is started with its server-side spfile.
          *
          */
-        void StartDatabase(const String& db, const String& user, const String& pwd,Environment::StartFlags startFlags,Environment::StartMode startMode,
-                           Environment::SessionFlags sessionFlags = SessionSysDba,const String& spfile = OCI_TEXT(""));
+        void StartDatabase(const AuthInfo& auth, const String& db, Environment::StartFlags startFlags, Environment::StartMode startMode,
+                           const String& spfile = OCI_TEXT(""));
 
         /**
          * @brief
          * Shutdown a database instance
          *
+         * @param auth          - Authentication information
          * @param db            - Oracle Service Name
-         * @param user          - Oracle User name
-         * @param pwd           - Oracle User password
          * @param shutdownFlags - Shutdown flags
          * @param shutdownMode  - Shutdown mode
-         * @param sessionFlags  - Session flags
          *
-         * @note
-         * The only valid modes for sessionFlags are SessionSysDba and SessionSysOper.
+         * @warning
+         * The authentication information must carry one of the following session modes:
+         * - SessionSysDba | SessionPreAuth
+         * - SessionSysOper | SessionPreAuth
+         *
+         * Preliminary authentication must be supplied explicitly for uniformity with
+         * StartDatabase(), allowing the same authentication information to be used for
+         * both operations. OCILIB internally masks it out because Oracle requires a
+         * regular active privileged session for shutdown.
+         * Proxy authentication, sharding keys and token authentication material are
+         * not supported for database administration.
          *
          * @note
          * Shutdown modes values can be combined.
@@ -1176,12 +1189,12 @@ namespace ocilib
          * Shutdown flag values are exclusive.
          *
          * @note
-         * External credentials are supported by supplying a empty strings for the 'user' and 'pwd' parameters
+         * External credentials are supported when the authentication information carries no credentials.
          * If the param 'db' is empty then a connection to the default local DB is done.
          *
          */
-        void ShutdownDatabase(const String& db, const String& user, const String& pwd,Environment::ShutdownFlags shutdownFlags,
-                              Environment::ShutdownMode shutdownMode,Environment::SessionFlags sessionFlags = SessionSysDba);
+        void ShutdownDatabase(const AuthInfo& auth, const String& db, Environment::ShutdownFlags shutdownFlags,
+                              Environment::ShutdownMode shutdownMode);
 
         /**
          * @brief
@@ -1211,7 +1224,7 @@ namespace ocilib
          * This call is supported from Oracle 10gR2.
          *
          */
-        void SetHAHandler(HAHandlerProc handler);
+        Environment& SetHAHandler(HAHandlerProc handler);
 
         /**
          * @brief
@@ -1232,7 +1245,7 @@ namespace ocilib
          * This call is supported from Oracle 10gR2.
          *
          */
-        void SetSubscriptionPort(UInt32 port);
+        Environment& SetSubscriptionPort(UInt32 port);
 
         /**
          * @brief
@@ -1264,7 +1277,7 @@ namespace ocilib
          * This call is supported from Oracle 10gR2.
          *
          */
-        void SetSubscriptionAddress(const String& address);
+        Environment& SetSubscriptionAddress(const String& address);
 
     private:
 
@@ -1358,46 +1371,42 @@ namespace ocilib
 
         /**
          * @brief
-         * Constructor that creates an underlying pool with the given information
+         * Constructor that creates and opens the pool with the given authentication material
          *
-         * @param env          - Environment instance
-         * @param db           - Oracle Service Name
-         * @param user         - Oracle User name
-         * @param pwd          - Oracle User password
-         * @param poolType     - Type of pool
-         * @param sessionFlags - session Flags
-         * @param minSize      - minimum number of  connections/sessions that can be opened.
-         * @param maxSize      - maximum number of  connections/sessions that can be opened.
-         * @param increment    - next increment for connections/sessions to be opened
+         * @param auth      - Authentication information (base credentials, session mode)
+         * @param db        - Oracle Service Name
+         * @param poolType  - Type of pool
+         * @param minSize   - minimum number of connections/sessions that can be opened
+         * @param maxSize   - maximum number of connections/sessions that can be opened
+         * @param increment - next increment for connections/sessions to be opened
          *
          *  @note
          * it calls Open() with the given parameters
          *
          */
-        Pool(const Environment& env, const String& db, const String& user, const String& pwd, Pool::PoolType poolType,UInt32 minSize, UInt32 maxSize,
-             UInt32 increment = 1,Environment::SessionFlags sessionFlags = Environment::SessionDefault);
+        Pool(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize, UInt32 increment = 1);
 
         /**
          * @brief
-         * Create an Oracle pool of connections or sessions
+         * Open the pool with the given authentication material
          *
-         * @param env          - Environment instance
-         * @param db           - Oracle Service Name
-         * @param user         - Oracle User name
-         * @param pwd          - Oracle User password
-         * @param poolType     - Type of pool
-         * @param sessionFlags - session Flags
-         * @param minSize      - minimum number of  connections/sessions that can be opened.
-         * @param maxSize      - maximum number of  connections/sessions that can be opened.
-         * @param increment    - next increment for connections/sessions to be opened
+         * @param auth      - Authentication information (base credentials, session mode)
+         * @param db        - Oracle Service Name
+         * @param poolType  - Type of pool
+         * @param minSize   - minimum number of connections/sessions that can be opened
+         * @param maxSize   - maximum number of connections/sessions that can be opened
+         * @param increment - next increment for connections/sessions to be opened
          *
          * @note
-         * External credentials are supported by supplying an empty string for the 'user' and 'pwd' parameters
-         * If the param 'db' is empty then a connection to the default local DB is done
+         * The pool copies the authentication material (credentials, session mode,
+         * tokens) at creation time: mutating the given AuthInfo
+         * afterwards has no effect on the pool, with one exception — the token
+         * renewal callback storage is shared, so replacing the token callback on the
+         * original AuthInfo does affect subsequent token renewals of the pool.
+         * Populate the AuthInfo fully before opening the pool.
          *
          */
-        void Open(const Environment& env, const String& db, const String& user, const String& pwd, Pool::PoolType poolType,UInt32 minSize, UInt32 maxSize,
-                  UInt32 increment = 1,Environment::SessionFlags sessionFlags = Environment::SessionDefault);
+        void Open(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize,UInt32 increment = 1);
 
         /**
          * @brief
@@ -1438,18 +1447,19 @@ namespace ocilib
 
         /**
          * @brief
-         * Get a connection from the pool, routed to a specific shard through
-         * the given sharding keys
+         * Get a connection from the pool using per-acquisition authentication
+         * information, for example routed to a specific shard through sharding keys
          *
          * @param sessionTag - Session user tag string
-         * @param skey       - Sharding key
-         * @param sskey      - Super sharding key
+         * @param auth       - Per-acquisition authentication information overriding
+         *                     the pool base material for this acquisition (sharding
+         *                     keys, token material)
          *
          * @note
-         * Requires Oracle 12cR2 or above.
+         * Sharding keys require Oracle 12cR2 or above.
          *
          */
-        [[nodiscard]] Connection GetConnection(const String& sessionTag, const ShardingKey& skey, const ShardingKey& sskey);
+        [[nodiscard]] Connection GetConnection(const String& sessionTag, const AuthInfo& auth);
 
         /**
          * @brief
@@ -1477,7 +1487,7 @@ namespace ocilib
          * This call has no effect if pooling is internally implemented (client < 9i)
          *
          */
-        void SetTimeout(UInt32 value);
+        Pool& SetTimeout(UInt32 value);
 
         /**
          * @brief
@@ -1505,7 +1515,7 @@ namespace ocilib
          * Default pool behavior is to wait for available connections
          *
          */
-        void SetNoWait(bool value);
+        Pool& SetNoWait(bool value);
 
         /**
          * @brief
@@ -1559,10 +1569,214 @@ namespace ocilib
          * @param value - maximum number of statements in the cache
          *
          */
-        void SetStatementCacheSize(UInt32 value);
+        Pool& SetStatementCacheSize(UInt32 value);
+
+    private:
+
+        static void OnFreeSmartHandle(core::Handle* smartHandle);
     };
 
     /**
+     * @class TokenRenewal
+     *
+     * @brief
+     * Carrier passed to the token renewal callback.
+     *
+     * Wraps the C renewal structure: the callback provides the renewed token
+     * and, for IAM tokens, the renewed PKCS#8 private key through the setters.
+     * The values are copied by the library when the callback returns.
+     * This object is only valid during the callback invocation.
+     *
+     */
+    class TokenRenewal
+    {
+    public:
+
+        explicit TokenRenewal(OCI_AuthTokenRenewal& carrier) : _carrier(carrier)
+        {
+        }
+
+        /**
+         * @brief
+         * Set the renewed token
+         *
+         */
+        TokenRenewal& SetToken(const String& token)
+        {
+            /* the value is owned by the carrier object: the underlying C
+               structure points at it and the library copies it when the
+               callback returns */
+
+            _token              = token;
+            _carrier.token      = _token.c_str();
+            _carrier.token_size = 0;
+
+            return *this;
+        }
+
+        /**
+         * @brief
+         * Set the renewed IAM PKCS#8 private key (full PEM content or its base64 body)
+         *
+         */
+        TokenRenewal& SetIAMPrivateKey(const String& iamPrivateKey)
+        {
+            _iamPrivateKey                  = iamPrivateKey;
+            _carrier.iam_private_key      = _iamPrivateKey.c_str();
+            _carrier.iam_private_key_size = 0;
+
+            return *this;
+        }
+
+    private:
+
+        OCI_AuthTokenRenewal& _carrier;
+        String                _token;
+        String                _iamPrivateKey;
+    };
+
+    /**
+     * @class AuthInfo
+     *
+     * @brief
+     * Authentication and connection routing material for creating connections.
+     *
+     * This class wraps the OCILIB object handle OCI_AuthInfo and its related methods.
+     * Populate it through its methods and pass it to Connection or Pool
+     * constructors and Open() methods.
+     *
+     */
+    class AuthInfo : public core::HandleHolder<OCI_AuthInfo*>
+    {
+    public:
+
+        /** token renewal callback invoked when a fresh token is required */
+        typedef std::function<bool (TokenRenewal&)> TokenCallback;
+
+        /**
+         * @brief
+         * Create an authentication information object on the given environment
+         *
+         * @param env - Environment instance
+         *
+         */
+        explicit AuthInfo(const Environment& env);
+
+        /**
+         * @brief
+         * Create an authentication information object holding the given credentials
+         *
+         * @param env      - Environment instance
+         * @param user     - User name
+         * @param password - User password
+         *
+         */
+        AuthInfo(const Environment& env, const String& user, const String& password);
+
+        /**
+         * @brief
+         * Set the database credentials
+         *
+         */
+        AuthInfo& SetCredentials(const String& user, const String& password);
+
+        /**
+         * @brief
+         * Set the session mode (standard, administrative privileges, preliminary
+         * authentication). Defaults to Environment::SessionDefault.
+         *
+         */
+        AuthInfo& SetSessionMode(Environment::SessionFlags mode);
+
+        /**
+         * @brief
+         * Set the proxy client (end user) name for middle tier authentication
+         *
+         */
+        AuthInfo& SetProxyClientName(const String& name);
+
+        /**
+         * @brief
+         * Set the proxy client X.509 distinguished name for middle tier authentication
+         *
+         */
+        AuthInfo& SetProxyDistinguishedName(const String& name);
+
+        /**
+         * @brief
+         * Set the proxy client binary X.509 certificate for middle tier authentication
+         *
+         * @warning
+         * Deprecated by Oracle: use SetProxyDistinguishedName() or SetProxyClientName() instead
+         *
+         */
+        AuthInfo& SetProxyCertificate(const unsigned char* data, UInt32 size);
+
+        /**
+         * @brief
+         * Set the initial roles of the proxy client session
+         *
+         */
+        AuthInfo& SetProxyInitialRoles(const std::vector<String>& roles);
+
+        /**
+         * @brief
+         * Set the application server connection for n-tier shared sessions
+         *
+         * @note
+         * The proxy connection must outlive all client sessions derived from it.
+         *
+         */
+        AuthInfo& SetProxyConnection(const Connection& proxyConnection);
+
+        /**
+         * @brief
+         * Set the sharding key for shard routing
+         *
+         */
+        AuthInfo& SetShardingKeys(const ShardingKey& skey);
+
+        /**
+         * @brief
+         * Set the sharding key and super sharding key for shard routing
+         * (composite sharding topologies)
+         *
+         */
+        AuthInfo& SetShardingKeys(const ShardingKey& skey, const ShardingKey& sskey);
+
+        /**
+         * @brief
+         * Set a bearer token (Azure Entra ID / OAuth2)
+         *
+         */
+        AuthInfo& SetBearerToken(const String& token);
+
+        /**
+         * @brief
+         * Set an IAM proof-of-possession token and its associated PKCS#8 private key
+         *
+         * @note
+         * The key can be the full PEM content or its base64 body:
+         * PEM armor lines and whitespaces are removed from the key
+         *
+         */
+        AuthInfo& SetIAMToken(const String& token, const String& iamPrivateKey);
+
+        /**
+         * @brief
+         * Set the token renewal callback invoked when a fresh token is required
+         *
+         */
+        AuthInfo& SetTokenCallback(TokenCallback callback);
+
+    private:
+
+        static void OnFreeSmartHandle(core::Handle* smartHandle);
+    };
+
+    /**
+     * @class Connection
+     *
      * @brief
      * A connection or session with a specific database.
      *
@@ -1759,80 +1973,29 @@ namespace ocilib
 
         /**
          * @brief
-         * Constructor that creates an opens an underlying DB connection with the given information
-         *
-         * @param env          - Environment instance
-         * @param db           - Oracle Service Name
-         * @param user         - Oracle User name
-         * @param pwd          - Oracle User password
-         * @param sessionFlags - Session Flags
-         *
-         *  @note
-         * it calls Open() with the given parameters
-         *
-         */
-        Connection(const Environment& env, const String& db, const String& user, const String& pwd,
-                   Environment::SessionFlags sessionFlags = Environment::SessionDefault);
-
-        /**
-         * @brief
          * Constructor that creates and opens an underlying DB connection with the given
-         * information, routed to a specific shard through the given sharding keys
+         * authentication information
          *
-         * @param env    - Environment instance
+         * @param auth   - Authentication information (credentials, session mode, proxy,
+         *                 sharding keys, token material)
          * @param db     - Oracle Service Name
-         * @param user   - Oracle User name
-         * @param pwd    - Oracle User password
-         * @param sessionFlags - Session Flags
-         * @param skey   - Sharding key
-         * @param sskey  - Super sharding key
-         *
-         * @note
-         * Requires Oracle 12cR2 or above.
          *
          */
-        Connection(const Environment& env, const String& db, const String& user, const String& pwd,Environment::SessionFlags sessionFlags,
-                   const ShardingKey& skey, const ShardingKey& sskey);
+        Connection(const AuthInfo& auth, const String& db);
 
         /**
          * @brief
-         * Create a physical connection to an Oracle database server
+         * Create a physical connection to an Oracle database server using the
+         * given authentication information
          *
-         * @param env          - Environment instance
-         * @param db           - Oracle Service Name
-         * @param user         - Oracle User name
-         * @param pwd          - Oracle User password
-         * @param sessionFlags - Session Flags
-         * *
-         * @note
-         * External credentials are supported by supplying an empty string for the 'user' and 'pwd' parameters
-         * If the param 'db' is empty then a connection to the default local DB is done
-         *
-         * @note
-         * On success, a local transaction is automatically created and started ONLY for regular
-         * standalone connections and connections retrieved from connection pools.
-         * No transaction is created for connections retrieved from session pools.
+         * @param auth   - Authentication information (credentials, session mode, proxy,
+         *                 sharding keys, token material). When the authentication
+         *                 information carries sharding keys, the connection is routed
+         *                 to the matching shard.
+         * @param db     - Oracle Service name or TNS alias
          *
          */
-        void Open(const Environment& env, const String& db, const String& user, const String& pwd,
-                  Environment::SessionFlags sessionFlags = Environment::SessionDefault);
-
-        /**
-         * @brief
-         * Create a physical connection to an Oracle database server, routed to a
-         * shard via the given sharding key and optional super sharding key
-         *
-         * @param env          - Environment instance
-         * @param db           - Oracle Service name or TNS alias
-         * @param user         - User name
-         * @param pwd          - User password
-         * @param sessionFlags - Session flags
-         * @param skey         - Sharding key
-         * @param sskey        - Super sharding key
-         *
-         */
-        void Open(const Environment& env, const String& db, const String& user, const String& pwd, Environment::SessionFlags sessionFlags,
-                  const ShardingKey& skey, const ShardingKey& sskey);
+        void Open(const AuthInfo& auth, const String& db);
 
         /**
          * @brief
@@ -1872,7 +2035,7 @@ namespace ocilib
          * @param enabled - auto commit new status
          *
          */
-        void SetAutoCommit(bool enabled);
+        Connection& SetAutoCommit(bool enabled);
 
         /**
          * @brief
@@ -1916,7 +2079,8 @@ namespace ocilib
          * Return the current logged user name
          *
          * @note
-         * The returned value is the value of the 'user' parameter of the Open() method
+         * The returned value is the user name held by the authentication information
+         * the connection was opened with
          *
          */
         [[nodiscard]] String GetUserName() const;
@@ -1926,7 +2090,8 @@ namespace ocilib
          * Return the current logged user password
          *
          * @note
-         * The returned value is the value of the 'pwd' parameter of the Open() method
+         * The returned value is the password held by the authentication information
+         * the connection was opened with
          *
          */
         [[nodiscard]] String GetPassword() const;
@@ -2002,7 +2167,7 @@ namespace ocilib
          * To untag a session, call SetSessionTag() with an empty 'tag' parameter
          *
          */
-        void SetSessionTag(const String& tag);
+        Connection& SetSessionTag(const String& tag);
 
         /**
          * @brief
@@ -2024,7 +2189,7 @@ namespace ocilib
          * Do not set a transaction to a connection retrieved from a session pool
          *
          */
-        void SetTransaction(const Transaction& transaction);
+        Connection& SetTransaction(const Transaction& transaction);
 
         /**
          * @brief
@@ -2102,7 +2267,7 @@ namespace ocilib
          * - TraceDetail   : 64 bytes
          *
          */
-        void SetTrace(SessionTrace trace, const String& value);
+        Connection& SetTrace(SessionTrace trace, const String& value);
 
         /**
          * @brief
@@ -2199,7 +2364,7 @@ namespace ocilib
          * Requires Oracle Client 9.2 or above
          *
          */
-        void SetStatementCacheSize(UInt32 value);
+        Connection& SetStatementCacheSize(UInt32 value);
 
         /**
          * @brief
@@ -2243,7 +2408,7 @@ namespace ocilib
          * - number of characters for CLOBs (Clob / NClob).
          *
          */
-        void SetDefaultLobPrefetchSize(UInt32 value);
+        Connection& SetDefaultLobPrefetchSize(UInt32 value);
 
         /**
         * @brief
@@ -2284,7 +2449,7 @@ namespace ocilib
          * This call is supported from Oracle 10gR2.
          *
          */
-        void SetTAFHandler(TAFHandlerProc handler);
+        Connection& SetTAFHandler(TAFHandlerProc handler);
 
         /**
          * @brief
@@ -2300,7 +2465,7 @@ namespace ocilib
          * @param value - User data pointer
          *
          */
-        void SetUserData(AnyPointer value);
+        Connection& SetUserData(AnyPointer value);
 
         /**
          * @brief
@@ -2344,7 +2509,7 @@ namespace ocilib
          * TimeoutCall     | OCI_18_1     | ORA-03136        | inbound connection timed out   |         ---           |
          *
          */
-        void SetTimeout(TimeoutType timeout, UInt32 value);
+        Connection& SetTimeout(TimeoutType timeout, UInt32 value);
 
     private:
 
@@ -2803,7 +2968,7 @@ namespace ocilib
          * Set the date year value
          *
          */
-        void SetYear(Int32 value);
+        Date& SetYear(Int32 value);
 
         /**
          * @brief
@@ -2817,7 +2982,7 @@ namespace ocilib
          * Set the date month value
          *
          */
-        void SetMonth(Int32 value);
+        Date& SetMonth(Int32 value);
 
         /**
          * @brief
@@ -2831,7 +2996,7 @@ namespace ocilib
          * Set the date day value
          *
          */
-        void SetDay(Int32 value);
+        Date& SetDay(Int32 value);
 
         /**
          * @brief
@@ -2845,7 +3010,7 @@ namespace ocilib
          * Set the date hours value
          *
          */
-        void SetHours(Int32 value);
+        Date& SetHours(Int32 value);
 
         /**
          * @brief
@@ -2859,7 +3024,7 @@ namespace ocilib
          * Set the date minutes value
          *
          */
-        void SetMinutes(Int32 value);
+        Date& SetMinutes(Int32 value);
 
         /**
          * @brief
@@ -2873,7 +3038,7 @@ namespace ocilib
          * Set the date seconds value
          *
          */
-        void SetSeconds(Int32 value);
+        Date& SetSeconds(Int32 value);
 
         /**
          * @brief
@@ -2893,7 +3058,7 @@ namespace ocilib
          * @param day   - Day value
          *
          */
-        void SetDate(Int32 year, Int32 month, Int32 day);
+        Date& SetDate(Int32 year, Int32 month, Int32 day);
 
         /**
          * @brief
@@ -2904,7 +3069,7 @@ namespace ocilib
          * @param sec   - Second value
          *
          */
-        void SetTime(Int32 hour, Int32 min, Int32 sec);
+        Date& SetTime(Int32 hour, Int32 min, Int32 sec);
 
         /**
          * @brief
@@ -2918,7 +3083,7 @@ namespace ocilib
          * @param sec   - Second value
          *
          */
-        void SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec);
+        Date& SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec);
 
         /**
          * @brief
@@ -2963,7 +3128,7 @@ namespace ocilib
          * @param days   - Number of days to add/remove
          *
          */
-        void AddDays(Int32 days);
+        Date& AddDays(Int32 days);
 
         /**
          * @brief
@@ -2972,7 +3137,7 @@ namespace ocilib
          * @param months   - Number of months to add/remove
          *
          */
-        void AddMonths(Int32 months);
+        Date& AddMonths(Int32 months);
 
         /**
          * @brief
@@ -3278,7 +3443,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is  Interval::YearMonth
         *
         */
-        void SetYear(Int32 value);
+        Interval& SetYear(Int32 value);
 
         /**
         * @brief
@@ -3298,7 +3463,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is  Interval::YearMonth
         *
         */
-        void SetMonth(Int32 value);
+        Interval& SetMonth(Int32 value);
 
         /**
         * @brief
@@ -3318,7 +3483,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is  Interval::DaySecond
         *
         */
-        void SetDay(Int32 value);
+        Interval& SetDay(Int32 value);
 
         /**
         * @brief
@@ -3338,7 +3503,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is  Interval::DaySecond
         *
         */
-        void SetHours(Int32 value);
+        Interval& SetHours(Int32 value);
 
         /**
         * @brief
@@ -3358,7 +3523,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is  Interval::DaySecond
         *
         */
-        void SetMinutes(Int32 value);
+        Interval& SetMinutes(Int32 value);
 
         /**
         * @brief
@@ -3378,7 +3543,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is  Interval::DaySecond
         *
         */
-        void SetSeconds(Int32 value);
+        Interval& SetSeconds(Int32 value);
 
         /**
         * @brief
@@ -3392,7 +3557,7 @@ namespace ocilib
         * Set the interval milliseconds value
         *
         */
-        void SetMilliSeconds(Int32 value);
+        Interval& SetMilliSeconds(Int32 value);
 
         /**
         * @brief
@@ -3406,7 +3571,7 @@ namespace ocilib
         * Set the interval nano seconds value
         *
         */
-        void SetNanoSeconds(Int32 value);
+        Interval& SetNanoSeconds(Int32 value);
 
         /**
         * @brief
@@ -3438,7 +3603,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is Interval::DaySecond
         *
         */
-        void SetDaySecond(Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 nsec);
+        Interval& SetDaySecond(Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 nsec);
 
         /**
         * @brief
@@ -3464,7 +3629,7 @@ namespace ocilib
         * this call is only permitted if the current interval type is  Interval::YearMonth
         *
         */
-        void SetYearMonth(Int32 year, Int32 month);
+        Interval& SetYearMonth(Int32 year, Int32 month);
 
         /**
         * @brief
@@ -3735,7 +3900,7 @@ namespace ocilib
         * Set the timestamp year value
         *
         */
-        void SetYear(Int32 value);
+        Timestamp& SetYear(Int32 value);
 
         /**
         * @brief
@@ -3749,7 +3914,7 @@ namespace ocilib
         * Set the timestamp month value
         *
         */
-        void SetMonth(Int32 value);
+        Timestamp& SetMonth(Int32 value);
 
         /**
         * @brief
@@ -3763,7 +3928,7 @@ namespace ocilib
         * Set the timestamp day value
         *
         */
-        void SetDay(Int32 value);
+        Timestamp& SetDay(Int32 value);
 
         /**
         * @brief
@@ -3777,7 +3942,7 @@ namespace ocilib
         * Set the timestamp hours value
         *
         */
-        void SetHours(Int32 value);
+        Timestamp& SetHours(Int32 value);
 
         /**
         * @brief
@@ -3791,7 +3956,7 @@ namespace ocilib
         * Set the timestamp minutes value
         *
         */
-        void SetMinutes(Int32 value);
+        Timestamp& SetMinutes(Int32 value);
 
         /**
         * @brief
@@ -3805,7 +3970,7 @@ namespace ocilib
         * Set the timestamp seconds value
         *
         */
-        void SetSeconds(Int32 value);
+        Timestamp& SetSeconds(Int32 value);
 
         /**
         * @brief
@@ -3819,7 +3984,7 @@ namespace ocilib
         * Set the timestamp milliseconds value
         *
         */
-        void SetMilliSeconds(Int32 value);
+        Timestamp& SetMilliSeconds(Int32 value);
 
         /**
         * @brief
@@ -3853,7 +4018,7 @@ namespace ocilib
         * @param day   - Day value
         *
         */
-        void SetDate(Int32 year, Int32 month, Int32 day);
+        Timestamp& SetDate(Int32 year, Int32 month, Int32 day);
 
         /**
         * @brief
@@ -3865,7 +4030,7 @@ namespace ocilib
         * @param fsec  - Place holder for fractional part of the seconds
         *
         */
-        void SetTime(Int32 hour, Int32 min, Int32 sec, Int32 fsec);
+        Timestamp& SetTime(Int32 hour, Int32 min, Int32 sec, Int32 fsec);
 
         /**
         * @brief
@@ -3896,7 +4061,7 @@ namespace ocilib
         * @param timeZone   - name of a time zone to use [optional]
         *
         */
-        void SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone = OCI_TEXT(""));
+        Timestamp& SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone = OCI_TEXT(""));
 
         /**
         * @brief
@@ -3917,7 +4082,7 @@ namespace ocilib
         * - Applies to TimeStamp::WithTimeZone only
         *
         */
-        void SetTimeZone(const String& timeZone);
+        Timestamp& SetTimeZone(const String& timeZone);
 
         /**
         * @brief
@@ -4208,7 +4373,7 @@ namespace ocilib
         * @param other - source lob
         *
         */
-        void Append(const Lob& other);
+        Lob& Append(const Lob& other);
 
         /**
         * @brief
@@ -4281,7 +4446,7 @@ namespace ocilib
         * @param length - New length in characters or bytes
         *
         */
-        void Truncate(UInt64 length);
+        Lob& Truncate(UInt64 length);
 
         /**
         * @brief
@@ -4394,7 +4559,7 @@ namespace ocilib
         * source connection.
         *
         */
-        void Assign(const Lob& src);
+        Lob& Assign(const Lob& src);
 
         /**
         * @brief
@@ -4583,7 +4748,7 @@ namespace ocilib
         * - Files fetched from resultset can't be assigned a new directory and name
         *
         */
-        void SetInfos(const String& directory, const String& name);
+        File& SetInfos(const String& directory, const String& name);
 
         /**
         * @brief
@@ -4633,7 +4798,7 @@ namespace ocilib
         * allocated first using the source connection.
         *
         */
-        void Assign(const File& src);
+        File& Assign(const File& src);
 
         /**
         * @brief
@@ -4900,7 +5065,7 @@ namespace ocilib
         * @param name - Attribute name
         *
         */
-        void SetAttributeNull(const String& name);
+        Object& SetAttributeNull(const String& name);
 
         /**
         * @brief
@@ -5004,7 +5169,7 @@ namespace ocilib
         *
         */
         template<class T>
-        void Set(const String& name, const T& value);
+        Object& Set(const String& name, const T& value);
 
         /**
         * @brief
@@ -5091,7 +5256,7 @@ namespace ocilib
         * this call clears the reference to object pointed by the reference object.
         *
         */
-        void SetReferenceNull();
+        Reference& SetReferenceNull();
 
         /**
         * @brief
@@ -5106,7 +5271,7 @@ namespace ocilib
         * first using the source type information.
         *
         */
-        void Assign(const Reference& src);
+        Reference& Assign(const Reference& src);
 
         /**
         * @brief
@@ -5216,7 +5381,7 @@ namespace ocilib
          *
         */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
-        void Set(T* values, UInt32 size);
+        Vector& Set(T* values, UInt32 size);
 
         /**
          * @brief
@@ -5247,7 +5412,7 @@ namespace ocilib
          *
          */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
-        void Set(const std::vector<T>& values);
+        Vector& Set(const std::vector<T>& values);
 
         /**
          * @brief
@@ -5295,7 +5460,7 @@ namespace ocilib
          *
          */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
-        void SetSparse(const std::vector<UInt32>& indices, const std::vector<T>& values, UInt32 dimensions);
+        Vector& SetSparse(const std::vector<UInt32>& indices, const std::vector<T>& values, UInt32 dimensions);
 
         /**
          * @brief
@@ -5623,7 +5788,7 @@ namespace ocilib
         * @param value - New mutability value
         *
         */
-        void SetMutable(bool value);
+        Json& SetMutable(bool value);
 
         /**
         * @brief
@@ -5650,7 +5815,7 @@ namespace ocilib
         * @param node - New root node
         *
         */
-        void SetRoot(const JsonNode& node);
+        Json& SetRoot(const JsonNode& node);
 
         /**
         * @brief
@@ -6041,7 +6206,7 @@ namespace ocilib
         * @param value - New string value
         *
         */
-        void SetString(const String& value);
+        JsonNode& SetString(const String& value);
 
         /**
         * @brief
@@ -6051,7 +6216,7 @@ namespace ocilib
         *
         */
         template<class T, core::SupportedNumericT<T>* = nullptr>
-        void SetNumeric(const T& value);
+        JsonNode& SetNumeric(const T& value);
 
         /**
         * @brief
@@ -6060,7 +6225,7 @@ namespace ocilib
         * @param value - New boolean value
         *
         */
-        void SetBoolean(bool value);
+        JsonNode& SetBoolean(bool value);
 
         /**
         * @brief
@@ -6070,7 +6235,7 @@ namespace ocilib
         * @param length - Data length in bytes
         *
         */
-        void SetBinary(const void* data, UInt32 length);
+        JsonNode& SetBinary(const void* data, UInt32 length);
 
         /**
         * @brief
@@ -6079,14 +6244,14 @@ namespace ocilib
         * @param data - Binary data
         *
         */
-        void SetBinary(const Raw& data);
+        JsonNode& SetBinary(const Raw& data);
 
         /**
         * @brief
         * Set the JSON node to null
         *
         */
-        void SetNull();
+        JsonNode& SetNull();
 
         /**
         * @brief
@@ -6095,7 +6260,7 @@ namespace ocilib
         * @param value - New date value
         *
         */
-        void SetDate(const Date& value);
+        JsonNode& SetDate(const Date& value);
 
         /**
         * @brief
@@ -6104,7 +6269,7 @@ namespace ocilib
         * @param value - New timestamp value
         *
         */
-        void SetTimestamp(const Timestamp& value);
+        JsonNode& SetTimestamp(const Timestamp& value);
 
         /**
         * @brief
@@ -6113,7 +6278,7 @@ namespace ocilib
         * @param value - New interval value
         *
         */
-        void SetInterval(const Interval& value);
+        JsonNode& SetInterval(const Interval& value);
 
         /**
         * @brief
@@ -6123,7 +6288,7 @@ namespace ocilib
         * @param value - Field value
         *
         */
-        void SetField(const String& name, const JsonNode& value);
+        JsonNode& SetField(const String& name, const JsonNode& value);
 
         /**
         * @brief
@@ -6133,7 +6298,7 @@ namespace ocilib
         * @param value - New item value
         *
         */
-        void SetItem(UInt32 index, const JsonNode& value);
+        JsonNode& SetItem(UInt32 index, const JsonNode& value);
 
         /**
         * @brief
@@ -6142,7 +6307,7 @@ namespace ocilib
         * @param value - Item value to append
         *
         */
-        void AppendItem(const JsonNode& value);
+        JsonNode& AppendItem(const JsonNode& value);
 
         /**
         * @brief
@@ -6152,7 +6317,7 @@ namespace ocilib
         * @param value - Item value to insert
         *
         */
-        void InsertItem(UInt32 index, const JsonNode& value);
+        JsonNode& InsertItem(UInt32 index, const JsonNode& value);
 
         /**
         * @brief
@@ -6161,7 +6326,7 @@ namespace ocilib
         * @param index - Item index (0-based)
         *
         */
-        void RemoveItem(UInt32 index);
+        JsonNode& RemoveItem(UInt32 index);
 
         /**
         * @brief
@@ -6234,14 +6399,14 @@ namespace ocilib
         * @param name - Field name to remove
         *
         */
-        void RemoveField(const String& name);
+        JsonNode& RemoveField(const String& name);
 
         /**
         * @brief
         * Remove all fields of a JSON object node or all items of a JSON array node
         *
         */
-        void Clear();
+        JsonNode& Clear();
 
         /**
         * @brief
@@ -6327,7 +6492,7 @@ namespace ocilib
         CollectionElement& operator = (const ValueType& other);
         CollectionElement& operator = (const CollectionElement& other);
         [[nodiscard]] bool IsNull() const;
-        void SetNull();
+        CollectionElement& SetNull();
 
     private:
 
@@ -6496,7 +6661,7 @@ namespace ocilib
         * @param size - Number of elements to trim
         *
         */
-        void Truncate(UInt32 size);
+        Collection& Truncate(UInt32 size);
 
         /**
         * @brief
@@ -6504,7 +6669,7 @@ namespace ocilib
         *
         */
 
-        void Clear();
+        Collection& Clear();
 
         /**
         * @brief
@@ -6528,7 +6693,7 @@ namespace ocilib
         * Collection Index is 0-based
         *
         */
-        void SetElementNull(UInt32 index);
+        Collection& SetElementNull(UInt32 index);
 
         /**
         * @brief
@@ -6566,7 +6731,7 @@ namespace ocilib
         * @param value - Value to set
         *
         */
-        void Set(UInt32 index, const T& value);
+        Collection& Set(UInt32 index, const T& value);
 
         /**
         * @brief
@@ -6576,7 +6741,7 @@ namespace ocilib
         *
         *
         */
-        void Append(const T& value);
+        Collection& Append(const T& value);
 
         /**
          * @brief
@@ -6639,7 +6804,7 @@ namespace ocilib
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
         */
-        void SetElementNull(const String& key);
+        Collection& SetElementNull(const String& key);
 
         /**
         * @brief
@@ -6694,7 +6859,7 @@ namespace ocilib
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
         */
-        void Set(const String& key, const T& value);
+        Collection& Set(const String& key, const T& value);
 
         /**
         * @brief
@@ -7017,7 +7182,7 @@ namespace ocilib
         * Index starts with 1
         *
         */
-        void SetDataNull(bool value, UInt32 index = 1);
+        BindInfo& SetDataNull(bool value, UInt32 index = 1);
 
         /**
         * @brief
@@ -7048,7 +7213,7 @@ namespace ocilib
         * This call does nothing the bind data type is not TypeString or TypeLong
         *
         */
-        void SetCharsetForm(CharsetForm value);
+        BindInfo& SetCharsetForm(CharsetForm value);
 
         /**
         * @brief
@@ -7494,7 +7659,7 @@ namespace ocilib
         * otherwise an exception will be thrown.
         *
         */
-        void SetBindArraySize(UInt32 size);
+        Statement& SetBindArraySize(UInt32 size);
 
         /**
         * @brief
@@ -7825,7 +7990,7 @@ namespace ocilib
         * SetFetchMode() MUST be called before any Execute() call
         *
         */
-        void SetFetchMode(FetchMode value);
+        Statement& SetFetchMode(FetchMode value);
 
         /**
         * @brief
@@ -7844,7 +8009,7 @@ namespace ocilib
         * @param value - binding mode value
         *
         */
-        void SetBindMode(BindMode value);
+        Statement& SetBindMode(BindMode value);
 
         /**
         * @brief
@@ -7863,7 +8028,7 @@ namespace ocilib
         * @param value - number of rows to fetch
         *
         */
-        void SetFetchSize(UInt32 value);
+        Statement& SetFetchSize(UInt32 value);
 
         /**
         * @brief
@@ -7885,7 +8050,7 @@ namespace ocilib
         * To turn off pre-fetching, set both attributes (size and memory) to 0.
         *
         */
-        void SetPrefetchSize(UInt32 value);
+        Statement& SetPrefetchSize(UInt32 value);
 
         /**
         * @brief
@@ -7915,7 +8080,7 @@ namespace ocilib
         * SetPrefetchSize() to 0 to make OCI consider this attribute.
         *
         */
-        void SetPrefetchMemory(UInt32 value);
+        Statement& SetPrefetchMemory(UInt32 value);
 
         /**
         * @brief
@@ -7934,7 +8099,7 @@ namespace ocilib
         * @param value - maximum size for long buffer
         *
         */
-        void SetPieceSize(UInt32 value);
+        Statement& SetPieceSize(UInt32 value);
 
         /**
         * @brief
@@ -7956,7 +8121,7 @@ namespace ocilib
         * LONG RAWs can't be handled with Statement::LongImplicit mode
         *
         */
-        void SetLongMode(LongMode value);
+        Statement& SetLongMode(LongMode value);
 
         /**
         * @brief
@@ -9466,7 +9631,7 @@ namespace ocilib
         * the AQ agent name can be any Oracle identifier, up to 30 bytes.
         *
         */
-        void SetName(const String& value);
+        Agent& SetName(const String& value);
 
         /**
         * @brief
@@ -9491,7 +9656,7 @@ namespace ocilib
         * the AQ agent address can be any Oracle identifier, up to 128 bytes.
         *
         */
-        void SetAddress(const String& value);
+        Agent& SetAddress(const String& value);
 
     private:
 
@@ -9576,7 +9741,7 @@ namespace ocilib
         * Reset() clears the message payload and set it to NULL
         *
         */
-        void Reset();
+        Message& Reset();
 
         /**
         * @brief
@@ -9594,7 +9759,7 @@ namespace ocilib
         *
         */
         template<class T>
-        void SetPayload(const T& value);
+        Message& SetPayload(const T& value);
 
         /**
         * @brief
@@ -9661,7 +9826,7 @@ namespace ocilib
         * Expiration processing requires the queue monitor to be started.
         *
         */
-        void SetExpiration(Int32 value);
+        Message& SetExpiration(Int32 value);
 
         /**
         * @brief
@@ -9695,7 +9860,7 @@ namespace ocilib
         * Delaying processing requires the queue monitor to be started.
         *
         */
-        void SetEnqueueDelay(Int32 value);
+        Message& SetEnqueueDelay(Int32 value);
 
         /**
         * @brief
@@ -9719,7 +9884,7 @@ namespace ocilib
         *   - Default value is zero.
         *
         */
-        void SetPriority(Int32 value);
+        Message& SetPriority(Int32 value);
 
         /**
         * @brief
@@ -9743,7 +9908,7 @@ namespace ocilib
         * message in the previous queue.
         *
         */
-        void SetOriginalID(const Raw& value);
+        Message& SetOriginalID(const Raw& value);
 
         /**
         * @brief
@@ -9765,7 +9930,7 @@ namespace ocilib
         * see Dequeue::SetCorrelation() for more details
         *
         */
-        void SetCorrelation(const String& value);
+        Message& SetCorrelation(const String& value);
 
         /**
         * @brief
@@ -9808,7 +9973,7 @@ namespace ocilib
         * This attribute must refer to a valid queue name."
         *
         */
-        void SetExceptionQueue(const String& value);
+        Message& SetExceptionQueue(const String& value);
 
         /**
         * @brief
@@ -9827,7 +9992,7 @@ namespace ocilib
         * @param agent - Message sender
         *
         */
-        void SetSender(const Agent& agent);
+        Message& SetSender(const Agent& agent);
 
         /**
         * @brief
@@ -9840,7 +10005,7 @@ namespace ocilib
         * The default recipients are the queue subscribers.
         *
         */
-        void SetConsumers(std::vector<Agent>& agents);
+        Message& SetConsumers(std::vector<Agent>& agents);
 
     private:
 
@@ -9954,7 +10119,7 @@ namespace ocilib
         * Default value is Enqueue::OnCommit
         *
         */
-        void SetVisibility(EnqueueVisibility value);
+        Enqueue& SetVisibility(EnqueueVisibility value);
 
         /**
         * @brief
@@ -9984,7 +10149,7 @@ namespace ocilib
         * SetMode() with the value Enqueue::OnTop
         *
         */
-        void SetMode(EnqueueMode value);
+        Enqueue& SetMode(EnqueueMode value);
 
         /**
         * @brief
@@ -10011,7 +10176,7 @@ namespace ocilib
         * see SetMode() for more details
         *
         */
-        void SetRelativeMsgID(const Raw& value);
+        Enqueue& SetRelativeMsgID(const Raw& value);
     };
 
     /**
@@ -10173,7 +10338,7 @@ namespace ocilib
         * should not be called or called with an empty value
         *
         */
-        void SetConsumer(const String& value);
+        Dequeue& SetConsumer(const String& value);
 
         /**
         * @brief
@@ -10196,7 +10361,7 @@ namespace ocilib
         * If more than one message satisfies the pattern, the order of dequeuing is undetermined.
         *
         */
-        void SetCorrelation(const String& value);
+        Dequeue& SetCorrelation(const String& value);
 
         /**
         * @brief
@@ -10215,7 +10380,7 @@ namespace ocilib
         * @param value    - message identifier
         *
         */
-        void SetRelativeMsgID(const Raw& value);
+        Dequeue& SetRelativeMsgID(const Raw& value);
 
         /**
         * @brief
@@ -10241,7 +10406,7 @@ namespace ocilib
         * Default value is Dequeue::OnCommit
         *
         */
-        void SetVisibility(DequeueVisibility value);
+        Dequeue& SetVisibility(DequeueVisibility value);
 
         /**
         * @brief
@@ -10263,7 +10428,7 @@ namespace ocilib
         * Default value is Dequeue::Remove
         *
         */
-        void SetMode(DequeueMode value);
+        Dequeue& SetMode(DequeueMode value);
 
         /**
         * @brief
@@ -10294,7 +10459,7 @@ namespace ocilib
         * Dequeue::NextTransaction can only be used if message grouping is enabled for the given queue.
         *
         */
-        void SetNavigation(NavigationMode value);
+        Dequeue& SetNavigation(NavigationMode value);
 
         /**
         * @brief
@@ -10323,7 +10488,7 @@ namespace ocilib
         * Default value is -1 (wait for ever)
         *
         */
-        void SetWaitTime(Int32 value);
+        Dequeue& SetWaitTime(Int32 value);
 
         /**
          * @brief
@@ -10332,7 +10497,7 @@ namespace ocilib
          * @param agents - vector of agents
          *
          */
-        void SetAgents(std::vector<Agent>& agents);
+        Dequeue& SetAgents(std::vector<Agent>& agents);
 
         /**
          * @brief
@@ -10801,7 +10966,7 @@ namespace ocilib
          * - the index is out of bounds (= 0 or >= number of columns)
          *
          */
-        void SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize, const String& format = OCI_TEXT(""));
+        DirectPath& SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize, const String& format = OCI_TEXT(""));
 
         /**
          * @brief
@@ -10834,7 +10999,7 @@ namespace ocilib
          *
          */
         template<class T>
-        void SetEntry(UInt32 rowIndex, UInt32 colIndex, const T& value, bool complete = true);
+        DirectPath& SetEntry(UInt32 rowIndex, UInt32 colIndex, const T& value, bool complete = true);
 
         /**
          * @brief
@@ -10846,7 +11011,7 @@ namespace ocilib
          * (set entries, convert and load)
          *
          */
-        void Reset();
+        DirectPath& Reset();
 
         /**
          * @brief
@@ -10940,7 +11105,7 @@ namespace ocilib
          * rows in the internals arrays
          *
          */
-        void SetCurrentRows(UInt32 value);
+        DirectPath& SetCurrentRows(UInt32 value);
 
         /**
          * @brief
@@ -10999,7 +11164,7 @@ namespace ocilib
          * - Default global support environment setting
          *
          */
-        void SetDateFormat(const String& format);
+        DirectPath& SetDateFormat(const String& format);
 
         /**
          * @brief
@@ -11027,7 +11192,7 @@ namespace ocilib
          *   - true, then the table DML SS-Lock and partition DML S-Lock is acquired.
          *
          */
-        void SetParallel(bool value);
+        DirectPath& SetParallel(bool value);
 
         /**
          * @brief
@@ -11043,7 +11208,7 @@ namespace ocilib
          * - true  : No logging. Overrides DDL statement, if necessary.
          *
          */
-        void SetNoLog(bool value);
+        DirectPath& SetNoLog(bool value);
 
         /**
          * @brief
@@ -11058,7 +11223,7 @@ namespace ocilib
          * Setting the value to 0 disables the cache
          *
          */
-        void SetCacheSize(UInt32 value);
+        DirectPath& SetCacheSize(UInt32 value);
 
         /**
          * @brief
@@ -11070,7 +11235,7 @@ namespace ocilib
          * Default value is 64KB.
          *
          */
-        void SetBufferSize(UInt32 value);
+        DirectPath& SetBufferSize(UInt32 value);
 
         /**
          * @brief
@@ -11085,7 +11250,7 @@ namespace ocilib
          * Default value is ConversionMode::Default
          *
          */
-        void SetConversionMode(ConversionMode value);
+        DirectPath& SetConversionMode(ConversionMode value);
 
         /**
          * @brief
@@ -11269,7 +11434,7 @@ namespace ocilib
          * Set a single document key on the options
          *
          */
-        void SetKey(const String& key);
+        SodaOptions& SetKey(const String& key);
 
         /**
          * @brief
@@ -11279,35 +11444,35 @@ namespace ocilib
          * Requires an Oracle client 18.3 or higher.
          *
          */
-        void SetKeys(const std::vector<String>& keys);
+        SodaOptions& SetKeys(const std::vector<String>& keys);
 
         /**
          * @brief
          * Set a document version on the options
          *
          */
-        void SetVersion(const String& version);
+        SodaOptions& SetVersion(const String& version);
 
         /**
          * @brief
          * Set a query-by-example filter on the options
          *
          */
-        void SetFilter(const String& filter);
+        SodaOptions& SetFilter(const String& filter);
 
         /**
          * @brief
          * Set the number of documents to skip on the options
          *
          */
-        void SetSkip(UInt32 count);
+        SodaOptions& SetSkip(UInt32 count);
 
         /**
          * @brief
          * Set the maximum number of documents to return on the options
          *
          */
-        void SetLimit(UInt32 count);
+        SodaOptions& SetLimit(UInt32 count);
 
         /**
          * @brief
@@ -11315,21 +11480,21 @@ namespace ocilib
          * on the options
          *
          */
-        void SetFetchArraySize(UInt32 count);
+        SodaOptions& SetFetchArraySize(UInt32 count);
 
         /**
          * @brief
          * Set a SQL hint on the options
          *
          */
-        void SetHint(const String& hint);
+        SodaOptions& SetHint(const String& hint);
 
         /**
          * @brief
          * Set pessimistic locking (select for update) on the options
          *
          */
-        void SetLock(bool lock = true);
+        SodaOptions& SetLock(bool lock = true);
     };
 
     /**
@@ -11837,7 +12002,7 @@ namespace ocilib
          *
          */
         template<class T>
-        void AddColumn(const T& value);
+        ShardingKey& AddColumn(const T& value);
 
         /**
          * @brief
@@ -11847,7 +12012,7 @@ namespace ocilib
          * The key object can be populated again and reused.
          *
          */
-        void Reset();
+        ShardingKey& Reset();
 
         /**
          * @brief

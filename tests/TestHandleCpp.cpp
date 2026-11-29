@@ -10,7 +10,7 @@ namespace TestCppApi
 
         {
             auto env = Environment(Environment::Default | Environment::Threaded);
-            con = Connection(env, DBS, USR, PWD);
+            con = Connection(AuthInfo(env, USR, PWD), DBS);
             ASSERT_FALSE(con.IsNull());
         }
 
@@ -23,7 +23,7 @@ namespace TestCppApi
         Statement stmt;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             stmt = Statement(con);
             ASSERT_FALSE(stmt.IsNull());
         }
@@ -34,7 +34,7 @@ namespace TestCppApi
     TEST(TestHandle, StatementDestroyed_FreesResultset)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         Resultset rs;
 
         {
@@ -54,7 +54,7 @@ namespace TestCppApi
         Resultset rs;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             stmt = Statement(con);
             stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
             rs = stmt.GetResultset();
@@ -74,7 +74,7 @@ namespace TestCppApi
 
         {
             auto env = Environment(Environment::Default | Environment::Threaded);
-            con = Connection(env, DBS, USR, PWD);
+            con = Connection(AuthInfo(env, USR, PWD), DBS);
             stmt = Statement(con);
             stmt.Execute(OCI_TEXT("SELECT 1 FROM dual"));
             rs = stmt.GetResultset();
@@ -144,7 +144,7 @@ namespace TestCppApi
         Clob lob;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             lob = Clob(con);
             ASSERT_FALSE(lob.IsNull());
         }
@@ -158,7 +158,7 @@ namespace TestCppApi
         File file;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             file = File(con);
             ASSERT_FALSE(file.IsNull());
         }
@@ -169,7 +169,7 @@ namespace TestCppApi
     TEST(TestHandle, TypeInfoDestroyed_KeepsObject)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         Object obj;
 
         {
@@ -191,7 +191,7 @@ namespace TestCppApi
         Object obj;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
             auto ti = TypeInfo(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
@@ -208,7 +208,7 @@ namespace TestCppApi
         Collection<String> coll;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             auto ti = TypeInfo(con, OCI_TEXT("SYS.ODCIVARCHAR2LIST"), TypeInfo::Type);
             coll = Collection<String>(ti);
             ASSERT_FALSE(coll.IsNull());
@@ -224,7 +224,7 @@ namespace TestCppApi
         Object obj;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             ExecDML(OCI_TEXT("create or replace type TestHandleTypeCpp as object(code number, name varchar2(30))"));
             ti = TypeInfo(con, OCI_TEXT("TestHandleTypeCpp"), TypeInfo::Type);
             obj = Object(ti);
@@ -243,7 +243,7 @@ namespace TestCppApi
     TEST(TestHandleCpp, UserDataRoundTrip_OnConnection_PersistsAcrossCopies)
     {
         Environment& env = GetEnvironmentCpp();
-        auto con = Connection(env, DBS, USR, PWD);
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         int token = 42;
 
         con.SetUserData(&token);
@@ -271,7 +271,7 @@ namespace TestCppApi
         Statement stmt2;
 
         {
-            auto con = Connection(env, DBS, USR, PWD);
+            auto con = Connection(AuthInfo(env, USR, PWD), DBS);
             stmt1 = Statement(con);
             stmt2 = stmt1;
         }

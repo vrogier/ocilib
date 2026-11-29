@@ -24,83 +24,179 @@
  * prototypes
  * --------------------------------------------------------------------------------------------- */
 
-void err_handler(OCI_Error *err);
-void print_version(void);
+void err_handler
+(
+    OCI_Error *err
+);
+void print_version
+(
+    void
+);
 
-void cleanup(void);
-void disconnect(void);
+void cleanup
+(
+    void
+);
+void disconnect
+(
+    void
+);
 
-void create_tables(void);
-void drop_tables(void);
+void create_tables
+(
+    void
+);
+void drop_tables
+(
+    void
+);
 
-void test_format(void);
-void test_immediate(void);
-void test_immediate_format(void);
-void test_fetch(void);
-void test_bind1(void);
-void test_bind2(void);
-void test_piecewise_insert(void);
-void test_piecewise_fetch(void);
-void test_lob(void);
-void test_nested_table(void);
-void test_ref_cursor(void);
-void test_plsql(void);
-void test_dates(void);
-void test_timestamp(void);
-void test_describe(void);
-void test_returning(void);
-void test_returning_array(void);
-void test_object_insert(void);
-void test_object_fetch(void);
-void test_object_fetch_string(void);
-void test_scrollable_cursor(void);
-void test_collection(void);
-void test_ref(void);
-void test_directpath(void);
-void test_bigint(void);
-void test_number(void);
-
+void test_format
+(
+    void
+);
+void test_immediate
+(
+    void
+);
+void test_immediate_format
+(
+    void
+);
+void test_fetch
+(
+    void
+);
+void test_bind1
+(
+    void
+);
+void test_bind2
+(
+    void
+);
+void test_piecewise_insert
+(
+    void
+);
+void test_piecewise_fetch
+(
+    void
+);
+void test_lob
+(
+    void
+);
+void test_nested_table
+(
+    void
+);
+void test_ref_cursor
+(
+    void
+);
+void test_plsql
+(
+    void
+);
+void test_dates
+(
+    void
+);
+void test_timestamp
+(
+    void
+);
+void test_describe
+(
+    void
+);
+void test_returning
+(
+    void
+);
+void test_returning_array
+(
+    void
+);
+void test_object_insert
+(
+    void
+);
+void test_object_fetch
+(
+    void
+);
+void test_object_fetch_string
+(
+    void
+);
+void test_scrollable_cursor
+(
+    void
+);
+void test_collection
+(
+    void
+);
+void test_ref
+(
+    void
+);
+void test_directpath
+(
+    void
+);
+void test_bigint
+(
+    void
+);
+void test_number
+(
+    void
+);
 
 /* ocilib test functions array */
 
 test_t tab_test[] =
 {
-        {test_format,            	TRUE},
-        {test_immediate,         	TRUE},
-        {test_immediate_format,  	TRUE},
-        {test_fetch,             	TRUE},
-        {test_bind1,             	TRUE},
-        {test_bind2,             	TRUE},
-        {test_piecewise_insert,  	TRUE},
-        {test_piecewise_fetch,   	TRUE},
-        {test_lob,               	TRUE},
-        {test_nested_table,      	TRUE},
-        {test_ref_cursor,        	TRUE},
-        {test_plsql,             	TRUE},
-        {test_dates,             	TRUE},
-        {test_timestamp,         	TRUE},
-        {test_describe,          	TRUE},
-        {test_returning,         	TRUE},
-        {test_returning_array,   	TRUE},
-        {test_object_insert,     	TRUE},
-        {test_object_fetch,      	TRUE},
-        {test_object_fetch_string,  TRUE},
-        {test_scrollable_cursor, 	TRUE},
-        {test_collection,        	TRUE},
-        {test_ref,               	TRUE},
-        {test_directpath,           TRUE},
-        {test_bigint,               TRUE},
-        {test_number,               TRUE}
+    {test_format,               TRUE},
+    {test_immediate,            TRUE},
+    {test_immediate_format,     TRUE},
+    {test_fetch,                TRUE},
+    {test_bind1,                TRUE},
+    {test_bind2,                TRUE},
+    {test_piecewise_insert,     TRUE},
+    {test_piecewise_fetch,      TRUE},
+    {test_lob,                  TRUE},
+    {test_nested_table,         TRUE},
+    {test_ref_cursor,           TRUE},
+    {test_plsql,                TRUE},
+    {test_dates,                TRUE},
+    {test_timestamp,            TRUE},
+    {test_describe,             TRUE},
+    {test_returning,            TRUE},
+    {test_returning_array,      TRUE},
+    {test_object_insert,        TRUE},
+    {test_object_fetch,         TRUE},
+    {test_object_fetch_string,  TRUE},
+    {test_scrollable_cursor,    TRUE},
+    {test_collection,           TRUE},
+    {test_ref,                  TRUE},
+    {test_directpath,           TRUE},
+    {test_bigint,               TRUE},
+    {test_number,               TRUE}
 };
 
 /* --------------------------------------------------------------------------------------------- *
  * variables
  * --------------------------------------------------------------------------------------------- */
 
-static OCI_Environment *env = NULL;
-static OCI_Connection  *cn = NULL;
-static OCI_Statement   *st = NULL;
-static OCI_Resultset   *rs = NULL;
+static OCI_Environment *env  = NULL;
+static OCI_AuthInfo    *auth = NULL;
+static OCI_Connection  *cn   = NULL;
+static OCI_Statement   *st   = NULL;
+static OCI_Resultset   *rs   = NULL;
 
 static OCI_Char str[SIZE_STR+1];
 static OCI_Char temp[SIZE_STR+1];
@@ -120,8 +216,8 @@ void err_handler(OCI_Error *err)
 
     if (err_type == OCI_ERR_TYPE_WARNING)
     {
-         print_text("> WARNING : ");
-         nb_warn++;
+        print_text("> WARNING : ");
+        nb_warn++;
     }
     else
     {
@@ -140,9 +236,9 @@ void err_handler(OCI_Error *err)
 OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
 {
     OCI_Char home[SIZE_STR+1] = OCI_TEXT("");
-    OCI_Char dbs [SIZE_STR+1] = OCI_TEXT("");
-    OCI_Char usr [SIZE_STR+1] = OCI_TEXT("");
-    OCI_Char pwd [SIZE_STR+1] = OCI_TEXT("");
+    OCI_Char dbs[SIZE_STR+1]  = OCI_TEXT("");
+    OCI_Char usr[SIZE_STR+1]  = OCI_TEXT("");
+    OCI_Char pwd[SIZE_STR+1]  = OCI_TEXT("");
 
     OCI_Size i;
 
@@ -185,7 +281,10 @@ OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
     print_ostr(dbs);
     print_text("\n\n");
 
-    cn = OCI_ConnectionCreate(env, dbs, usr, pwd, OCI_SESSION_DEFAULT);
+    auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    cn = OCI_ConnectionCreate(auth, dbs);
 
     if (cn)
     {
@@ -222,6 +321,7 @@ OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
 
 void cleanup(void)
 {
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     print_frmt("\n%i errors   \n", nb_err);
@@ -293,17 +393,17 @@ void create_tables(void)
     OCI_StatementExecute(st, OCI_TEXT("create type type_t as OBJECT (id int, name varchar2(50))"));
 
     OCI_StatementExecute(st, OCI_TEXT("create type test_t as object ")
-                    OCI_TEXT("( ")
-                    OCI_TEXT("    val_int  number, ")
-                    OCI_TEXT("    val_flt  float, ")
-                    OCI_TEXT("    val_dbl  float, ")
-                    OCI_TEXT("    val_str  varchar2(30), ")
-                    OCI_TEXT("    val_date date, ")
-                    OCI_TEXT("    val_lob  clob, ")
-                    OCI_TEXT("    val_file bfile, ")
-                    OCI_TEXT("    val_obj  type_t, ")
-                    OCI_TEXT("    val_raw  raw(10) ")
-                    OCI_TEXT(")"));
+                         OCI_TEXT("( ")
+                         OCI_TEXT("    val_int  number, ")
+                         OCI_TEXT("    val_flt  float, ")
+                         OCI_TEXT("    val_dbl  float, ")
+                         OCI_TEXT("    val_str  varchar2(30), ")
+                         OCI_TEXT("    val_date date, ")
+                         OCI_TEXT("    val_lob  clob, ")
+                         OCI_TEXT("    val_file bfile, ")
+                         OCI_TEXT("    val_obj  type_t, ")
+                         OCI_TEXT("    val_raw  raw(10) ")
+                         OCI_TEXT(")"));
 
     OCI_StatementExecute(st, OCI_TEXT("create type t_tab1_emp as VARRAY(100) of varchar2(50)"));
 
@@ -311,7 +411,7 @@ void create_tables(void)
 
     /* create table for the demo */
     OCI_StatementExecute(st, OCI_TEXT("create table test_fetch(code int, article ")
-                        OCI_TEXT("varchar2(30), price float, creation date)"));
+                         OCI_TEXT("varchar2(30), price float, creation date)"));
 
     OCI_StatementExecute(st, OCI_TEXT("create table test_long_raw(code int, content long raw)"));
 
@@ -324,33 +424,33 @@ void create_tables(void)
     OCI_StatementExecute(st, OCI_TEXT("create table test_table_obj of type_t"));
 
     OCI_StatementExecute(st, OCI_TEXT("create table test_array ")
-                        OCI_TEXT("( ")
-                        OCI_TEXT("    val_int  number, ")
-                        OCI_TEXT("    val_dbl  float, ")
-                        OCI_TEXT("    val_flt  float, ")
-                        OCI_TEXT("    val_str  varchar2(30), ")
-                        OCI_TEXT("    val_date date, ")
-                        OCI_TEXT("    val_lob  clob, ")
-                        OCI_TEXT("    val_file bfile ")
-                        OCI_TEXT(")")
-                    );
+                         OCI_TEXT("( ")
+                         OCI_TEXT("    val_int  number, ")
+                         OCI_TEXT("    val_dbl  float, ")
+                         OCI_TEXT("    val_flt  float, ")
+                         OCI_TEXT("    val_str  varchar2(30), ")
+                         OCI_TEXT("    val_date date, ")
+                         OCI_TEXT("    val_lob  clob, ")
+                         OCI_TEXT("    val_file bfile ")
+                         OCI_TEXT(")")
+                         );
 
     OCI_StatementExecute(st, OCI_TEXT("create table test_coll_varray ")
-                        OCI_TEXT("( ")
-                        OCI_TEXT("    departement number, ")
-                        OCI_TEXT("    employees   t_tab1_emp ")
-                        OCI_TEXT(")")
-                    );
+                         OCI_TEXT("( ")
+                         OCI_TEXT("    departement number, ")
+                         OCI_TEXT("    employees   t_tab1_emp ")
+                         OCI_TEXT(")")
+                         );
 
     OCI_StatementExecute(st, OCI_TEXT("create table test_coll_nested ")
-                        OCI_TEXT("( ")
-                        OCI_TEXT("    departement number, ")
-                        OCI_TEXT("    employees   t_tab2_emp ")
-                        OCI_TEXT(") nested table employees store as test_table_emp")
-                    );
+                         OCI_TEXT("( ")
+                         OCI_TEXT("    departement number, ")
+                         OCI_TEXT("    employees   t_tab2_emp ")
+                         OCI_TEXT(") nested table employees store as test_table_emp")
+                         );
 
     OCI_StatementExecute(st, OCI_TEXT("create table test_directpath(val_int number(8,4), ")
-                        OCI_TEXT(" val_str varchar2(30), val_date date)"));
+                         OCI_TEXT(" val_str varchar2(30), val_date date)"));
 
     OCI_StatementExecute(st, OCI_TEXT("create type test_num_coll_t as varray(10) of number"));
 
@@ -358,33 +458,32 @@ void create_tables(void)
 
     OCI_StatementExecute(st, OCI_TEXT("create table test_number (value number)"));
 
-
     /* insert data into the demo tables */
     OCI_StatementExecute(st, OCI_TEXT("insert into test_fetch ")
-                        OCI_TEXT("(code, article, price, creation) ")
-                        OCI_TEXT("values (1, 'shoes', 3.14, to_date('1978-12-23', 'YYYY-MM-DD'))"));
+                         OCI_TEXT("(code, article, price, creation) ")
+                         OCI_TEXT("values (1, 'shoes', 3.14, to_date('1978-12-23', 'YYYY-MM-DD'))"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_fetch ")
-                        OCI_TEXT("(code, article, price, creation) ")
-                        OCI_TEXT("values (2, 'shirt', 5.99, to_date('1999-09-12', 'YYYY-MM-DD'))"));
+                         OCI_TEXT("(code, article, price, creation) ")
+                         OCI_TEXT("values (2, 'shirt', 5.99, to_date('1999-09-12', 'YYYY-MM-DD'))"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_lob(code,content)  ")
-                        OCI_TEXT("values (1, EMPTY_CLOB())"));
+                         OCI_TEXT("values (1, EMPTY_CLOB())"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_long_str(code,content) ")
-                        OCI_TEXT("values (1, 'Rugby rocks !')"));
+                         OCI_TEXT("values (1, 'Rugby rocks !')"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_coll_varray(departement,employees) ")
-                        OCI_TEXT("values (1, t_tab1_emp('Peter', 'John', 'Paula', 'Gina'))"));
+                         OCI_TEXT("values (1, t_tab1_emp('Peter', 'John', 'Paula', 'Gina'))"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_coll_varray(departement,employees) ")
-                        OCI_TEXT("values (2, t_tab1_emp('Ben', 'Alice', 'Joel', 'Maria'))"));
+                         OCI_TEXT("values (2, t_tab1_emp('Ben', 'Alice', 'Joel', 'Maria'))"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_coll_nested(departement,employees) ")
-                        OCI_TEXT("values (1, t_tab2_emp('Vince', 'Richard', 'Rita', 'Sophia'))"));
+                         OCI_TEXT("values (1, t_tab2_emp('Vince', 'Richard', 'Rita', 'Sophia'))"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_coll_nested(departement,employees) ")
-                        OCI_TEXT("values (2, t_tab2_emp('Paul', 'Sarah', 'Robert', 'Zoe'))"));
+                         OCI_TEXT("values (2, t_tab2_emp('Paul', 'Sarah', 'Robert', 'Zoe'))"));
 
     OCI_StatementExecute(st, OCI_TEXT("insert into test_table_obj values(type_t(1, 'shoes'))"));
     OCI_StatementExecute(st, OCI_TEXT("insert into test_table_obj values(type_t(2, 'pen'))"));
@@ -444,11 +543,10 @@ void test_format(void)
         print_frmt(", price : %g", OCI_ResultsetGetDouble(rs,2));
         print_text(", date : "); print_ostr(OCI_ResultsetGetString(rs, 3));
         print_text("\n");
-   }
+    }
 
     print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 }
-
 
 /* --------------------------------------------------------------------------------------------- *
  * test_immediate
@@ -461,8 +559,8 @@ void test_immediate(void)
     print_text("\n>>>>> TEST IMMEDIATE \n\n");
 
     OCI_ConnectionImmediate(cn, OCI_TEXT("select code, article from test_fetch where code = 1"),
-                  OCI_ARG_INT32, &code,
-                  OCI_ARG_TEXT, temp);
+                            OCI_ARG_INT32, &code,
+                            OCI_ARG_TEXT, temp);
 
     print_frmt("> code : %i ", code);
     print_text("- article : "); print_ostr(temp);
@@ -480,7 +578,7 @@ void test_immediate_format(void)
     print_text("\n>>>>> TEST IMMEDIATE FORMATTED\n\n");
 
     OCI_ConnectionImmediateFormat(cn, OCI_TEXT("select article from test_fetch where code = %i"),
-                     code, OCI_ARG_TEXT, temp);
+                                  code, OCI_ARG_TEXT, temp);
 
     print_text("> article : "); print_ostr(temp);  print_text("\n");
 }
@@ -562,7 +660,7 @@ void test_bind1(void)
 
 void test_bind2(void)
 {
-    OCI_Lob *lob;
+    OCI_Lob  *lob;
     OCI_Date *date;
     OCI_File *file;
 
@@ -570,18 +668,18 @@ void test_bind2(void)
 
     print_text("\n>>>>> SINGLE BINDING \n\n");
 
-   /* prepare SQL */
+    /* prepare SQL */
 
     OCI_StatementPrepare(st, OCI_TEXT("insert into test_array ")
-                    OCI_TEXT("( ")
-                    OCI_TEXT("   val_int,  val_dbl, val_flt, val_str, val_date, ")
-                    OCI_TEXT("   val_lob, val_file ")
-                    OCI_TEXT(") " )
-                    OCI_TEXT("values ")
-                    OCI_TEXT("( ")
-                    OCI_TEXT("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
-                    OCI_TEXT("   :val_lob, :val_file ")
-                    OCI_TEXT(") "));
+                         OCI_TEXT("( ")
+                         OCI_TEXT("   val_int,  val_dbl, val_flt, val_str, val_date, ")
+                         OCI_TEXT("   val_lob, val_file ")
+                         OCI_TEXT(") " )
+                         OCI_TEXT("values ")
+                         OCI_TEXT("( ")
+                         OCI_TEXT("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
+                         OCI_TEXT("   :val_lob, :val_file ")
+                         OCI_TEXT(") "));
 
     /* create objects and set values */
 
@@ -601,9 +699,9 @@ void test_bind2(void)
     OCI_FileSetName(file, OCI_TEXT("mydir"), OCI_TEXT("file00.txt"));
 
     /* scalar types */
-    OCI_Int32 i = 1;
+    OCI_Int32  i   = 1;
     OCI_Double dbl = 3.14;
-    OCI_Float flt = (OCI_Float) 3.14;
+    OCI_Float  flt = (OCI_Float) 3.14;
     osprintf(temp, SIZE_STR+1, OCI_TEXT("Name00"));
 
     /* bind scalar C types arrays */
@@ -656,7 +754,7 @@ void test_piecewise_insert(void)
     {
         unsigned char buffer[SIZE_BUF];
 
-        fseek (f , 0 , SEEK_END);
+        fseek (f, 0, SEEK_END);
         OCI_Int32 n = ftell(f);
         rewind (f);
 
@@ -666,7 +764,7 @@ void test_piecewise_insert(void)
 
         /* execute query in three steps */
         OCI_StatementPrepare(st,  OCI_TEXT("insert into test_long_raw(code, content) ")
-                         OCI_TEXT("values (1, :data)"));
+                             OCI_TEXT("values (1, :data)"));
 
         OCI_StatementBindLong(st, OCI_TEXT(":data"), lg, n, OCI_BDM_IN);
         OCI_StatementExecutePrepared(st);
@@ -692,13 +790,13 @@ void test_piecewise_insert(void)
 void test_piecewise_fetch(void)
 {
     unsigned char buffer[SIZE_BUF];
-    OCI_Int32 n;
+    OCI_Int32     n;
 
     print_text("\n>>>>> TEST PIECEWISE FETCHING\n\n");
 
     /* execute query in one go */
     OCI_StatementExecute(st, OCI_TEXT("select content from test_long_raw ")
-                              OCI_TEXT("where code = 1"));
+                         OCI_TEXT("where code = 1"));
 
     rs = OCI_StatementGetResultset(st);
 
@@ -717,7 +815,7 @@ void test_piecewise_fetch(void)
     print_text("\n>>>>> TEST LONG MAPPED TO STRING\n\n");
 
     OCI_StatementExecute(st, OCI_TEXT("select content from test_long_str ")
-                        OCI_TEXT("where code = 1"));
+                         OCI_TEXT("where code = 1"));
     OCI_StatementSetLongMode(st, OCI_LONG_IMPLICIT);
     rs = OCI_StatementGetResultset(st);
 
@@ -742,7 +840,7 @@ void test_lob(void)
     print_text("\n>>>>> TEST LOB MANIPULATION\n\n");
 
     OCI_StatementExecute(st, OCI_TEXT("select code, content from test_lob ")
-                        OCI_TEXT("where code=1 for update"));
+                         OCI_TEXT("where code=1 for update"));
 
     rs = OCI_StatementGetResultset(st);
 
@@ -750,7 +848,7 @@ void test_lob(void)
     {
         OCI_UInt32 char_count, byte_count;
 
-        OCI_Lob *lob  = OCI_ResultsetGetLob(rs, 1);
+        OCI_Lob *lob = OCI_ResultsetGetLob(rs, 1);
 
         char_count = 7;
         byte_count = 0;
@@ -785,7 +883,7 @@ void test_nested_table(void)
     print_text("\n>>>>> TEST NESTED TABLE \n\n");
 
     OCI_StatementExecute(st, OCI_TEXT("select article, cursor(select sysdate ")
-                        OCI_TEXT("from dual) from test_fetch"));
+                         OCI_TEXT("from dual) from test_fetch"));
 
     rs = OCI_StatementGetResultset(st);
 
@@ -840,8 +938,8 @@ void test_ref_cursor(void)
 
 void test_plsql(void)
 {
-    OCI_Int32 res = 0;
-    const OCI_Char *p=NULL;
+    OCI_Int32       res = 0;
+    const OCI_Char *p   =NULL;
 
     print_text("\n>>>>> TEST PL/SQL OUTPUT BIND\n\n");
 
@@ -859,7 +957,7 @@ void test_plsql(void)
 
         /* Oracle 8i has some troubles with SERVER OUTPUT in wide builds */
 
-        if (version < OCI_9_0) 
+        if (version < OCI_9_0)
             return;
     }
 
@@ -872,11 +970,11 @@ void test_plsql(void)
     OCI_ConnectionEnableServerOutput(cn, 32000, 5, 255);
 
     OCI_StatementExecute(st, OCI_TEXT("begin ")
-                        OCI_TEXT("   dbms_output.put_line('First  line'); ")
-                        OCI_TEXT("   dbms_output.put_line('Second line'); ")
-                        OCI_TEXT("   dbms_output.put_line('Third  line'); ")
-                        OCI_TEXT("end;")
-                   );
+                         OCI_TEXT("   dbms_output.put_line('First  line'); ")
+                         OCI_TEXT("   dbms_output.put_line('Second line'); ")
+                         OCI_TEXT("   dbms_output.put_line('Third  line'); ")
+                         OCI_TEXT("end;")
+                         );
 
     while ((p = OCI_ConnectionGetServerOutput(cn)))
     {
@@ -954,7 +1052,6 @@ void test_timestamp(void)
 
         OCI_TimestampToText(tmsp, OCI_TEXT("YYYY-MM-DD HH24:MI:SS:FF\n"), SIZE_STR, str, 3);
 
-
         print_text("Current timestamp            : "); print_ostr(str);
 
         /* intervals raw oci functions have some troubles with Oracle 9i. So let's
@@ -1009,7 +1106,7 @@ void test_describe(void)
 
         for(i = 0; i < n; i++)
         {
-            OCI_Column   * col = OCI_TypeInfoGetColumn(tbl, i);
+            OCI_Column * col = OCI_TypeInfoGetColumn(tbl, i);
 
             OCI_ColumnGetFullSqlType(col, str, SIZE_STR);
 
@@ -1022,9 +1119,9 @@ void test_describe(void)
 #else
             printf("%-20s%-8s%-30s\n",
 #endif
-                    OCI_ColumnGetName(col),
-                    OCI_ColumnGetNullable(col) == TRUE ? OCI_TEXT("Y") : OCI_TEXT("N"),
-                    str);
+                   OCI_ColumnGetName(col),
+                   OCI_ColumnGetNullable(col) == TRUE ? OCI_TEXT("Y") : OCI_TEXT("N"),
+                   str);
         }
     }
 
@@ -1058,7 +1155,7 @@ void test_describe(void)
 #else
             printf("%-20s%-30s\n",
 #endif
-                    OCI_ColumnGetName(col),  str);
+                   OCI_ColumnGetName(col),  str);
         }
     }
 
@@ -1100,7 +1197,7 @@ void test_returning(void)
         print_frmt("> code : %i - ", OCI_ResultsetGetInt32(rs, 0));
         print_ostr(temp);
         print_text("\n");
-   }
+    }
 
     print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 
@@ -1113,41 +1210,41 @@ void test_returning(void)
 
 void test_returning_array(void)
 {
-    OCI_Lob *lob;
+    OCI_Lob  *lob;
     OCI_Date *date;
     OCI_File *file;
     OCI_Int32 i;
 
     /* arrays */
-    OCI_Int32       tab_int [SIZE_TAB];
-    OCI_Char     tab_str [SIZE_TAB][31];
-    OCI_Float     tab_flt [SIZE_TAB];
-    OCI_Double    tab_dbl [SIZE_TAB];
+    OCI_Int32  tab_int[SIZE_TAB];
+    OCI_Char   tab_str[SIZE_TAB][31];
+    OCI_Float  tab_flt[SIZE_TAB];
+    OCI_Double tab_dbl[SIZE_TAB];
 
-    OCI_Date  **tab_date = OCI_DateArrayCreate(env, SIZE_TAB);
-    OCI_Lob   **tab_lob  = OCI_LobArrayCreate(cn,  OCI_CLOB, SIZE_TAB);
-    OCI_File  **tab_file = OCI_FileArrayCreate(cn, OCI_BFILE, SIZE_TAB);
+    OCI_Date **tab_date = OCI_DateArrayCreate(env, SIZE_TAB);
+    OCI_Lob  **tab_lob  = OCI_LobArrayCreate(cn,  OCI_CLOB, SIZE_TAB);
+    OCI_File **tab_file = OCI_FileArrayCreate(cn, OCI_BFILE, SIZE_TAB);
 
     print_text("\n>>>>> TEST ARRAY BINDING WITH RETURNING CLAUSE \n\n");
 
     /* prepare SQL */
 
     OCI_StatementPrepare(st, OCI_TEXT("insert into test_array ")
-                    OCI_TEXT("( ")
-                    OCI_TEXT("   val_int,  val_dbl, val_flt, val_str, val_date, ")
-                    OCI_TEXT("   val_lob, val_file ")
-                    OCI_TEXT(") " )
-                    OCI_TEXT("values ")
-                    OCI_TEXT("( ")
-                    OCI_TEXT("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
-                    OCI_TEXT("   :val_lob, :val_file ")
-                    OCI_TEXT(") ")
-                    OCI_TEXT("returning")
-                    OCI_TEXT("  val_int,  val_dbl, val_flt, val_str, val_date, ")
-                    OCI_TEXT("   val_lob, val_file ")
-                    OCI_TEXT("into  " )
-                    OCI_TEXT("  :out_int, :out_dbl, :out_flt,  :out_str, :out_date, ")
-                    OCI_TEXT("   :out_lob, :out_file "));
+                         OCI_TEXT("( ")
+                         OCI_TEXT("   val_int,  val_dbl, val_flt, val_str, val_date, ")
+                         OCI_TEXT("   val_lob, val_file ")
+                         OCI_TEXT(") " )
+                         OCI_TEXT("values ")
+                         OCI_TEXT("( ")
+                         OCI_TEXT("   :val_int, :val_dbl, :val_flt, :val_str, :val_date, ")
+                         OCI_TEXT("   :val_lob, :val_file ")
+                         OCI_TEXT(") ")
+                         OCI_TEXT("returning")
+                         OCI_TEXT("  val_int,  val_dbl, val_flt, val_str, val_date, ")
+                         OCI_TEXT("   val_lob, val_file ")
+                         OCI_TEXT("into  " )
+                         OCI_TEXT("  :out_int, :out_dbl, :out_flt,  :out_str, :out_date, ")
+                         OCI_TEXT("   :out_lob, :out_file "));
 
     /* Set Array Size */
 
@@ -1195,9 +1292,9 @@ void test_returning_array(void)
         /* lob */
         osprintf(temp, SIZE_STR+1, OCI_TEXT("lob value%02i"), i+1);
         {
-            OCI_UInt32 char_count = (OCI_UInt32) ostrlen(temp);
-            OCI_UInt32 byte_count = 0;
-            OCI_LobWrite(tab_lob[i], temp, &char_count, &byte_count);
+            OCI_UInt32     char_count = (OCI_UInt32) ostrlen(temp);
+                OCI_UInt32 byte_count = 0;
+                OCI_LobWrite(tab_lob[i], temp, &char_count, &byte_count);
         }
 
         /* file */
@@ -1299,7 +1396,7 @@ void test_object_insert(void)
     OCI_ObjectSetString(obj2, OCI_TEXT("NAME"), OCI_TEXT("USB KEY 2go"));
     OCI_ObjectSetObject(obj, OCI_TEXT("VAL_OBJ"), obj2);
 
-    OCI_Lob  * lob = OCI_LobCreate(cn, OCI_CLOB);
+    OCI_Lob * lob = OCI_LobCreate(cn, OCI_CLOB);
     OCI_ObjectSetLob(obj, OCI_TEXT("VAL_LOB"), lob);
 
     OCI_File * file = OCI_FileCreate(cn, OCI_BFILE);
@@ -1392,7 +1489,6 @@ void test_object_fetch(void)
     OCI_ConnectionCommit(cn);
 }
 
-
 /* --------------------------------------------------------------------------------------------- *
  * test_object_string
  * --------------------------------------------------------------------------------------------- */
@@ -1426,7 +1522,7 @@ void test_scrollable_cursor(void)
         OCI_StatementSetFetchMode(st, OCI_SFM_SCROLLABLE);
 
         OCI_StatementExecute(st, OCI_TEXT("select table_name from user_tables where ")
-                            OCI_TEXT("table_name like 'TEST_%' order by table_name"));
+                             OCI_TEXT("table_name like 'TEST_%' order by table_name"));
 
         rs = OCI_StatementGetResultset(st);
 
@@ -1482,14 +1578,14 @@ void test_collection(void)
 
     print_text("\n>>>>> TEST VARRAY BINDING \n\n");
 
-    OCI_TypeInfo * type = OCI_TypeInfoGet(cn, OCI_TEXT("T_TAB1_EMP"), OCI_TIF_TYPE);
-    OCI_Collection     * coll = OCI_CollectionCreate(type);
+    OCI_TypeInfo   * type = OCI_TypeInfoGet(cn, OCI_TEXT("T_TAB1_EMP"), OCI_TIF_TYPE);
+    OCI_Collection * coll = OCI_CollectionCreate(type);
 
     OCI_StatementPrepare(st, OCI_TEXT("begin")
-                    OCI_TEXT("    select employees into :tab_emp ")
-                    OCI_TEXT("    from test_coll_varray ")
-                    OCI_TEXT("    where departement = :id; ")
-                    OCI_TEXT("end;"));
+                         OCI_TEXT("    select employees into :tab_emp ")
+                         OCI_TEXT("    from test_coll_varray ")
+                         OCI_TEXT("    where departement = :id; ")
+                         OCI_TEXT("end;"));
 
     OCI_StatementBindCollection(st, OCI_TEXT(":tab_emp"), coll, OCI_BDM_OUT);
     OCI_StatementBindUInt32(st, OCI_TEXT(":id"), &i, OCI_BDM_IN);
@@ -1498,8 +1594,8 @@ void test_collection(void)
 
     OCI_StatementExecutePrepared(st);
 
-    OCI_Iterator     * iter = OCI_IteratorCreate(coll);
-    OCI_Element     * elem = OCI_IteratorGetNext(iter);
+    OCI_Iterator * iter = OCI_IteratorCreate(coll);
+    OCI_Element  * elem = OCI_IteratorGetNext(iter);
 
     print_frmt("Department ID #%u\n\n", i);
 
@@ -1590,7 +1686,7 @@ void test_collection(void)
 
 void test_ref(void)
 {
-    OCI_Reference    *ref;
+    OCI_Reference *ref;
 
     print_text("\n>>>>> TEST REF FETCHING \n\n");
 
@@ -1613,8 +1709,8 @@ void test_ref(void)
     ref = OCI_ReferenceCreate(OCI_TypeInfoGet(cn, OCI_TEXT("type_t"), OCI_TIF_TYPE));
 
     OCI_StatementPrepare(st, OCI_TEXT("begin ")
-                    OCI_TEXT("  select ref(e) into :r from test_table_obj e where e.id = 1; ")
-                    OCI_TEXT("end; "));
+                         OCI_TEXT("  select ref(e) into :r from test_table_obj e where e.id = 1; ")
+                         OCI_TEXT("end; "));
 
     OCI_StatementBindReference(st, OCI_TEXT(":r"), ref, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
@@ -1633,16 +1729,16 @@ void test_ref(void)
 
 void test_directpath(void)
 {
-   /* Some OCI Direct path function fails (segfault) if the OCI version of the
-      client is different than the server one.
-      It happens with OCI 8i and 9i client. Apparently Oracle 10g and 11g seems to
-      have fixed these problems.
-      Anyway, we run this test case only if the major versions of client and server
-      match
-   */
+    /* Some OCI Direct path function fails (segfault) if the OCI version of the
+       client is different than the server one.
+       It happens with OCI 8i and 9i client. Apparently Oracle 10g and 11g seems to
+       have fixed these problems.
+       Anyway, we run this test case only if the major versions of client and server
+       match
+    */
 
-   if (OCI_VER_MAJ(OCI_EnvironmentGetOCIRuntimeVersion(env)) == OCI_ConnectionGetServerMajorVersion(cn))
-   {
+    if (OCI_VER_MAJ(OCI_EnvironmentGetOCIRuntimeVersion(env)) == OCI_ConnectionGetServerMajorVersion(cn))
+    {
         OCI_Boolean res = TRUE;
 
         OCI_Char val1[SIZE_COL1+1] = OCI_TEXT("");
@@ -1652,13 +1748,13 @@ void test_directpath(void)
         OCI_Int32 i = 0, j = 0, nb_rows = SIZE_ARRAY;
         OCI_Int32 state;
 
-       /* commit any previous pending modifications */
+        /* commit any previous pending modifications */
 
         OCI_ConnectionCommit(cn);
 
         print_text("\n>>>>> TEST DIRECT PATH (10 loads of 100 rows) \n\n");
 
-        OCI_TypeInfo * tbl = OCI_TypeInfoGet(cn, OCI_TEXT("test_directpath"), OCI_TIF_TABLE);
+        OCI_TypeInfo  * tbl = OCI_TypeInfoGet(cn, OCI_TEXT("test_directpath"), OCI_TIF_TABLE);
         OCI_DirectPath *dp  = OCI_DirectPathCreate(tbl, NULL, NUM_COLS, nb_rows);
 
         /* optional attributes to set */
@@ -1684,8 +1780,8 @@ void test_directpath(void)
 
         if (res)
         {
-            nb_rows = OCI_DirectPathGetMaxRows(dp);          
-            
+            nb_rows = OCI_DirectPathGetMaxRows(dp);
+
             for (i = 0; i < NB_LOAD ; i++)
             {
                 OCI_DirectPathReset(dp);
@@ -1697,15 +1793,15 @@ void test_directpath(void)
                     osprintf(val1, SIZE_COL1+1, OCI_TEXT("%04d"), i + (i*100));
                     osprintf(val2, SIZE_COL2+1, OCI_TEXT("value %05d"), j + (i*100));
                     osprintf(val3, SIZE_COL3+1, OCI_TEXT("%04d%02d%02d"), (j%23)+1 + 2000,
-                                                                     (j%11)+1,
-                                                                     (j%23)+1);
+                             (j%11)+1,
+                             (j%23)+1);
 
                     res = res && OCI_DirectPathSetEntry(dp, j, 0, val1, (OCI_UInt32) ostrlen(val1), TRUE);
                     res = res && OCI_DirectPathSetEntry(dp, j, 1, val2, (OCI_UInt32) ostrlen(val2), TRUE);
                     res = res && OCI_DirectPathSetEntry(dp, j, 2, val3, (OCI_UInt32) ostrlen(val3), TRUE);
                 }
 
-               /* load data to the server */
+                /* load data to the server */
 
                 while (res == TRUE)
                 {
@@ -1732,7 +1828,7 @@ void test_directpath(void)
         }
 
         OCI_DirectPathFree(dp);
-   }
+    }
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -1762,15 +1858,15 @@ void test_number()
     OCI_TypeInfo   *tc = NULL;
     OCI_TypeInfo   *to = NULL;
     OCI_Number     *nm = NULL;
-    OCI_Collection       *cl = NULL;
-    OCI_Element       *el = NULL;
+    OCI_Collection *cl = NULL;
+    OCI_Element    *el = NULL;
     OCI_Object     *ob = NULL;
     OCI_Number     *no = NULL;
     OCI_Number     *nt = NULL;
     OCI_Number    **ar = NULL;
 
     OCI_UInt32 i, n;
- 
+
     print_text("\n>>>>> TEST ORACLE NUMBER \n\n");
 
     tc = OCI_TypeInfoGet(cn, OCI_TEXT("test_num_coll_t"), OCI_TIF_TYPE);
@@ -1781,13 +1877,13 @@ void test_number()
     nm = OCI_NumberCreate(env);
     ar = OCI_NumberArrayCreate(env, 5);
 
-    // Testing fetching numbers (as number and using implicit conversion number to string)
+    /* Testing fetching numbers (as number and using implicit conversion number to string) */
     OCI_StatementPrepare(st, OCI_TEXT("select value from test_number"));
     OCI_StatementExecutePrepared(st);
     rs = OCI_StatementGetResultset(st);
     while (OCI_ResultsetFetchNext(rs))
     {
-        OCI_Number  *num = OCI_ResultsetGetNumber(rs, 0);
+        OCI_Number     *num = OCI_ResultsetGetNumber(rs, 0);
         const OCI_Char *buf = OCI_ResultsetGetString(rs, 0);
 
         OCI_NumberToText(num, NULL, SIZE_STR, str);
@@ -1798,7 +1894,7 @@ void test_number()
         print_text("\n");
     }
 
-    // Testing binding external single number
+    /* Testing binding external single number */
     OCI_StatementPrepare(st, OCI_TEXT("begin :1 := :1 *2 ; end;"));
     OCI_StatementBindNumber(st, OCI_TEXT(":1"), nm, OCI_BDM_IN_OUT);
     OCI_NumberFromText(nm, OCI_TEXT("1234.4321"), NULL);
@@ -1807,7 +1903,7 @@ void test_number()
     print_ostr(str);
     print_text("\n");
 
-    // Testing binding internal single number
+    /* Testing binding internal single number */
     OCI_StatementPrepare(st, OCI_TEXT("begin :1 := :1 *2 ; end;"));
     OCI_StatementSetBindAllocation(st, OCI_BAM_INTERNAL);
     OCI_StatementBindNumber(st, OCI_TEXT(":1"), NULL, OCI_BDM_IN_OUT);
@@ -1819,7 +1915,7 @@ void test_number()
     print_text("\n");
     OCI_StatementSetBindAllocation(st, OCI_BAM_EXTERNAL);
 
-    // Testing registering number for a returning into statement
+    /* Testing registering number for a returning into statement */
     OCI_StatementPrepare(st, OCI_TEXT("update test_number set value  = value *2 returning value into :1"));
     OCI_StatementRegisterNumber(st, OCI_TEXT(":1"));
     OCI_StatementExecutePrepared(st);
@@ -1830,7 +1926,7 @@ void test_number()
         print_text("\n");
     }
 
-    // testing Collections
+    /* testing Collections */
     OCI_NumberFromText(nm, OCI_TEXT("1111.2222"), NULL);
     OCI_ElementSetNumber(el, nm);
     OCI_CollectionAppend(cl, el);
@@ -1840,14 +1936,14 @@ void test_number()
 
     for (i = 0, n = OCI_CollectionGetCount(cl); i < n; i++)
     {
-        OCI_Element   *e = OCI_CollectionGetElement(cl, i);
-        OCI_Number *num = OCI_ElementGetNumber(e);
+        OCI_Element *e = OCI_CollectionGetElement(cl, i);
+        OCI_Number  *num = OCI_ElementGetNumber(e);
         OCI_NumberToText(num, NULL, SIZE_STR, str);
         print_ostr(str);
         print_text("\n");
     }
 
-    // Testing objects
+    /* Testing objects */
     OCI_NumberFromText(nm, OCI_TEXT("5555.6666"), NULL);
     OCI_NumberToText(nm, NULL, SIZE_STR, str);
     print_ostr(str);
@@ -1858,7 +1954,7 @@ void test_number()
     print_ostr(str);
     print_text("\n");
 
-    // Testing fetching infinite values to string
+    /* Testing fetching infinite values to string */
     OCI_StatementPrepare(st, OCI_TEXT("SELECT utl_raw.cast_to_number('FF65'), utl_raw.cast_to_number('00') from dual"));
     OCI_StatementExecutePrepared(st);
     rs = OCI_StatementGetResultset(st);
@@ -1873,14 +1969,14 @@ void test_number()
         print_text("\n");
     }
 
-    // Testing formatting
+    /* Testing formatting */
     OCI_NumberFromText(nm, OCI_TEXT("1234.4321"), NULL);
     OCI_ConnectionImmediateFormat(cn, OCI_TEXT("select %n * 2 from dual"), nm, OCI_ARG_OF(nm));
     OCI_NumberToText(nm, NULL, SIZE_STR, str);
     print_ostr(str);
     print_text("\n");
 
-    // Testing array of numbers
+    /* Testing array of numbers */
     OCI_NumberFromText(ar[0], OCI_TEXT("1.2"), NULL);
     OCI_NumberFromText(ar[1], OCI_TEXT("~"), NULL);
     OCI_NumberFromText(ar[2], OCI_TEXT("5.6"), NULL);

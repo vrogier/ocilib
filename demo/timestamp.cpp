@@ -11,7 +11,7 @@ int main()
         Environment env;
 
         Timestamp tm(env, Timestamp::NoTimeZone);
-        Interval itv(env, Interval::DaySecond);
+        Interval  itv(env, Interval::DaySecond);
 
         tm = Timestamp::SysTimestamp(env);
         std::cout << tm.ToString("DD/MM/YYYY HH24:MI:SS:FF3") << std::endl;
@@ -28,4 +28,3 @@ int main()
     }
     return EXIT_SUCCESS;
 }
-

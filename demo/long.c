@@ -13,7 +13,7 @@ void err_handler(OCI_Error *err)
 
 int main(void)
 {
-    char buffer[SIZE_BUF];
+    char      buffer[SIZE_BUF];
     OCI_Int32 i, n;
 
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
@@ -27,8 +27,11 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");
     const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
-    OCI_Statement * st = OCI_StatementCreate(cn);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, db);
+    OCI_Statement  * st = OCI_StatementCreate(cn);
 
     /* create the data file */
 
@@ -37,7 +40,7 @@ int main(void)
     if (f)
     {
         for (i = 0, n = SIZE_LST; i <= n; i++)
-        {           
+        {
             fputc('A' + (i % CHAR_MAX), f);
         }
 
@@ -78,7 +81,6 @@ int main(void)
 
     /* FETCHING LONGS  -------------------------------------------- */
 
-
     OCI_StatementExecute(st, "select content from test_long_raw where code = 1");
     OCI_StatementSetPieceSize(st, 10000);
 
@@ -96,6 +98,7 @@ int main(void)
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

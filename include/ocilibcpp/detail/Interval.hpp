@@ -122,12 +122,13 @@ namespace ocilib
         return year;
     }
 
-    inline void Interval::SetYear(Int32 value)
+    inline Interval& Interval::SetYear(Int32 value)
     {
         Int32 year = 0, month = 0;
 
         GetYearMonth(year, month);
         SetYearMonth(value, month);
+        return *this;
     }
 
     inline Int32 Interval::GetMonth() const
@@ -139,12 +140,13 @@ namespace ocilib
         return month;
     }
 
-    inline void Interval::SetMonth(Int32 value)
+    inline Interval& Interval::SetMonth(Int32 value)
     {
         Int32 year = 0, month = 0;
 
         GetYearMonth(year, month);
         SetYearMonth(year, value);
+        return *this;
     }
 
     inline Int32 Interval::GetDay() const
@@ -156,12 +158,13 @@ namespace ocilib
         return day;
     }
 
-    inline void Interval::SetDay(Int32 value)
+    inline Interval& Interval::SetDay(Int32 value)
     {
         Int32 day = 0, hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetDaySecond(day, hour, minutes, seconds, milliseconds);
         SetDaySecond(value, hour, minutes, seconds, milliseconds);
+        return *this;
     }
 
     inline Int32 Interval::GetHours() const
@@ -173,12 +176,13 @@ namespace ocilib
         return hour;
     }
 
-    inline void Interval::SetHours(Int32 value)
+    inline Interval& Interval::SetHours(Int32 value)
     {
         Int32 day = 0, hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetDaySecond(day, hour, minutes, seconds, milliseconds);
         SetDaySecond(day, value, minutes, seconds, milliseconds);
+        return *this;
     }
 
     inline Int32 Interval::GetMinutes() const
@@ -190,12 +194,13 @@ namespace ocilib
         return minutes;
     }
 
-    inline void Interval::SetMinutes(Int32 value)
+    inline Interval& Interval::SetMinutes(Int32 value)
     {
         Int32 day = 0, hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetDaySecond(day, hour, minutes, seconds, milliseconds);
         SetDaySecond(day, hour, value, seconds, milliseconds);
+        return *this;
     }
 
     inline Int32 Interval::GetSeconds() const
@@ -207,12 +212,13 @@ namespace ocilib
         return seconds;
     }
 
-    inline void Interval::SetSeconds(Int32 value)
+    inline Interval& Interval::SetSeconds(Int32 value)
     {
         Int32 day = 0, hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetDaySecond(day, hour, minutes, seconds, milliseconds);
         SetDaySecond(day, hour, minutes, value, milliseconds);
+        return *this;
     }
 
     inline Int32 Interval::GetMilliSeconds() const
@@ -224,12 +230,13 @@ namespace ocilib
         return milliseconds / 1000000;
     }
 
-    inline void Interval::SetMilliSeconds(Int32 value)
+    inline Interval& Interval::SetMilliSeconds(Int32 value)
     {
         Int32 day = 0, hour = 0, minutes = 0, seconds = 0, milliseconds = 0;
 
         GetDaySecond(day, hour, minutes, seconds, milliseconds);
         SetDaySecond(day, hour, minutes, seconds, value * 1000000);
+        return *this;
     }
 
     inline Int32 Interval::GetNanoSeconds() const
@@ -241,12 +248,13 @@ namespace ocilib
         return nanoseconds;
     }
 
-    inline void Interval::SetNanoSeconds(Int32 value)
+    inline Interval& Interval::SetNanoSeconds(Int32 value)
     {
         Int32 day = 0, hour = 0, minutes = 0, seconds = 0, nanoseconds = 0;
 
         GetDaySecond(day, hour, minutes, seconds, nanoseconds);
         SetDaySecond(day, hour, minutes, seconds, value);
+        return *this;
     }
 
     inline void Interval::GetDaySecond(Int32 &day, Int32 &hour, Int32 &min, Int32 &sec, Int32 &nanosec) const
@@ -254,18 +262,20 @@ namespace ocilib
         core::Check(OCI_IntervalGetDaySecond(*this, &day, &hour, &min, &sec, &nanosec));
     }
 
-    inline void Interval::SetDaySecond(Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 nanosec)
+    inline Interval& Interval::SetDaySecond(Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 nanosec)
     {
         core::Check(OCI_IntervalSetDaySecond(*this, day, hour, min, sec, nanosec));
+        return *this;
     }
 
     inline void Interval::GetYearMonth(Int32 &year, Int32 &month) const
     {
         core::Check(OCI_IntervalGetYearMonth(*this, &year, &month));
     }
-    inline void Interval::SetYearMonth(Int32 year, Int32 month)
+    inline Interval& Interval::SetYearMonth(Int32 year, Int32 month)
     {
         core::Check(OCI_IntervalSetYearMonth(*this, year, month));
+        return *this;
     }
 
     inline void Interval::UpdateTimeZone(const String& timeZone)

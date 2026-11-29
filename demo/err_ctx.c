@@ -10,7 +10,10 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    OCI_Connection * cn = OCI_ConnectionCreate(env, "db", "wrong_usr", "wrong_pwd", OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, "wrong_usr", "wrong_pwd");
+
+    OCI_Connection * cn = OCI_ConnectionCreate(auth, "db");
 
     if (cn == NULL)
     {
@@ -19,6 +22,7 @@ int main(void)
         printf("errcode %d, errmsg %s", OCI_ErrorGetCode(err), OCI_ErrorGetString(err));
     }
 
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
 
     return EXIT_SUCCESS;

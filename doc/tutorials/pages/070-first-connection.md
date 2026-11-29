@@ -39,19 +39,35 @@ the server. While it's open, it carries real server-side state:
 - **client-side caches and settings** — the statement cache, LOB prefetch size,
   trace fields, timeouts — all tunable through [connection attributes](connection-attrs.html).
 
-You create one from the environment plus a connect string, credentials and a session
-mode — `Default` for a normal user:
+To create one you first prepare an **authentication information object** — a small
+write-only handle that carries everything the session needs to log on: credentials,
+session mode, and optionally proxy identity, tokens or sharding keys (covered in
+[authentication methods](authentication.html)). For a normal user it is just the
+user name and password:
 
 :::sample
 ```c
+OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+OCI_AuthInfoSetCredentials(auth, usr, pwd);
 OCI_Connection *cn =
-    OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_ConnectionCreate(auth, db);
+OCI_AuthInfoFree(auth);
 ```
 
 ```cpp
-ocilib::Connection con(env, db, usr, pwd);   /* default session mode */
+ocilib::Connection con(ocilib::AuthInfo(env, usr, pwd), db);
 ```
 :::
+
+Three things to notice:
+
+- the authentication object is **write-only** — you populate it through setters,
+  never read it back;
+- everything is **copied internally** when the connection is created, so the object
+  can be freed right away (C) or be a temporary (C++) — or be reused for further
+  connections;
+- the connection creation does **not** take the environment as a parameter: it is
+  derived from the authentication object, which was itself created on the environment.
 
 Typical usage: **one connection per logical session** — per user login, per worker thread, or per checkout from a pool (Part 5).
 
@@ -105,7 +121,10 @@ int main(void)
     const char *usr = getenv("OCILIB_DEMO_USR");  /* e.g. scott */
     const char *pwd = getenv("OCILIB_DEMO_PWD");  /* e.g. tiger */
 
-    OCI_Connection *cn = OCI_ConnectionCreate(env, db, usr, pwd, OCI_SESSION_DEFAULT);
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, usr, pwd);
+    OCI_Connection *cn = OCI_ConnectionCreate(auth, db);
+    OCI_AuthInfoFree(auth);
 
     printf("Server major    version : %i\n", OCI_ConnectionGetServerMajorVersion(cn));
     printf("Connection      version : %u\n", OCI_ConnectionGetVersion(cn));
@@ -134,7 +153,7 @@ int main()
         const char *usr = getenv("OCILIB_DEMO_USR");
         const char *pwd = getenv("OCILIB_DEMO_PWD");
 
-        Connection con(env, db, usr, pwd);
+        Connection con(AuthInfo(env, usr, pwd), db);
 
         std::cout << "Server version        : " << con.GetServerVersion() << "\n";   /* string "23.x.y" */
         std::cout << "Server major version  : " << con.GetServerMajorVersion() << "\n";
@@ -165,8 +184,10 @@ Connecting is the first real call — and the first place failures surface:
 
 1. **Have the three pieces ready**: db string (`//host:port/service`), user,
    password — `OCILIB_DEMO_*` env vars in samples.
-2. **Call `OCI_ConnectionCreate`** — it opens a session, authenticates, and
-   hands you the `OCI_Connection` everything else hangs off.
+2. **Prepare the authentication object** — create it on the environment, set the
+   credentials on it, then **call `OCI_ConnectionCreate`** with it: it opens a
+   session, authenticates, and hands you the `OCI_Connection` everything else
+   hangs off.
 3. **Check the result** — NULL means refused: bad service name, wrong
    credentials, unreachable host. `OCI_GetLastError` tells you which.
 4. **Free it when done** — `OCI_ConnectionFree` drops the session.
@@ -199,7 +220,7 @@ Connecting is the first real call — and the first place failures surface:
 ## Recap
 
 - One environment per program; it loads OCI and owns the error handler.
-- A connection is created from env + connect string + credentials + session mode.
+- A connection is created from an authentication object (credentials, session mode) plus a connect string — the environment comes along with the authentication object.
 - C frees handles manually; C++ uses RAII and throws `ocilib::Exception`.
 
 **Next:** error handling in depth — severity, categories, error fields, and how

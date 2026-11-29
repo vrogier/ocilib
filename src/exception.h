@@ -54,6 +54,12 @@ OCI_SYM_LOCAL void OcilibExceptionNotAvailable
     OCI_Int32    feature
 );
 
+OCI_SYM_LOCAL void OcilibExceptionInvalidCombination
+(
+    OCI_Context   * ctx,
+    const OCI_Char* detail
+);
+
 OCI_SYM_LOCAL void OcilibExceptionNullPointer
 (
     OCI_Context   * ctx,

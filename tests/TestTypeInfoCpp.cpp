@@ -9,7 +9,7 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("CREATE OR REPLACE TYPE TestTypeInfoCovType AS OBJECT(code NUMBER, name VARCHAR2(50))"));
 
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto typeInfo = TypeInfo(conn, OCI_TEXT("TestTypeInfoCovType"), TypeInfo::TypeInfoType(TypeInfo::Type));
 

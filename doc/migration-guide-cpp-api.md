@@ -12,9 +12,9 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 > that still needs updating.
 
 > **How to read this guide:** changes are ordered from most impactful to least.
-> Steps 1–3 touch every program (compile-time). Step 4 is the dangerous one:
-> it compiles silently but changes runtime behaviour. Steps 5–9 are mechanical or
-> feature-scoped. Steps 10–11 only affect users of specific features.
+> Steps 1–4 touch every program (compile-time). Step 5 is the dangerous one:
+> it compiles silently but changes runtime behaviour. Steps 6–10 are mechanical or
+> feature-scoped. Steps 11–12 only affect users of specific features.
 
 > **The big renaming:** v5 normalizes the entire public **C** API on the
 > `OCI_<Type><Action>` handle model (~460 functions, 11 typedefs, 12 constants —
@@ -32,26 +32,28 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 |---|--------|--------|
 | 1 | `Environment::Initialize()`/`Cleanup()` statics → `ocilib::Environment` object | Low–Medium |
 | 2 | `Environment` static accessors → instance methods | Low (mechanical) |
-| 3 | Constructors take `const Environment&` (Connection, Pool, Number, Date, Interval, Timestamp) | Medium |
-| 4 | **All** indexes switch from 1-based to **0-based**: `coll[i]`/`node[i]`, iterators, and every index-taking method; index lookups return `Int32` with `-1` = miss | Medium–High (runtime, not compile-time) |
-| 5 | `Exception` model split: `GetType()` = error type, new `GetCategory()`, code getters → `GetCode()` | Low |
-| 6 | Subscription port moved to `Environment::SetSubscriptionPort`; `Dequeue::Subscribe` is now a static batch call | Low–Medium |
-| 7 | `Statement::Bind*` returns `BindInfo` instead of `void`; bind direction is immutable (`Register*` unchanged) | None (source-compatible) |
-| 8 | `ocilib::Mutex`, `ocilib::Thread`, `ocilib::ThreadKey` removed | Low–High |
-| 9 | `Environment::SessionXA` removed | Low |
-| 10 | `Environment::GetAllocatedBytes(type)` removed; use `GetStats(OCI_UST_BYTES)` | Trivial |
-| 11 | C++17 baseline required | None–Low |
-| 12 | New views `rs.Rows()`, `rs.Columns()`, `ti.Columns()` — `Row`-based access + column descriptors | None (additive) |
-| 13 | `OTEXT(x)` → `OCI_TEXT(x)`; underlying `otext` type → `OCI_Char` | Trivial (mechanical; old names still work via `compat.h`) |
-| 14 | C callback typedefs renamed (`POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`) | Trivial (mechanical; old names still work via `compat.h`) |
-| 15 | `Timestamp::Substract()` returns the `Interval` by value (interval type passed as argument) instead of filling a pre-allocated out-param | Trivial |
-| 16 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()`; `JsonNode::Assign()` renamed `CopyFrom()` | Low (compile-time) |
-| 17 | `Connection::GetDatabase()` renamed `Connection::GetDatabaseName()` | Trivial (mechanical) |
+| 3 | Value-type constructors take `const Environment&` (Number, Date, Interval, Timestamp, Vector) | Medium |
+| 4 | Authentication redesign: `Connection`/`Pool` constructors and `Open()` take an `AuthInfo` object instead of `(db, user, pwd, sessionFlags)`; user/password convenience overloads removed | Medium (mechanical, every program) |
+| 5 | **All** indexes switch from 1-based to **0-based**: `coll[i]`/`node[i]`, iterators, and every index-taking method; index lookups return `Int32` with `-1` = miss | Medium–High (runtime, not compile-time) |
+| 6 | `Exception` model split: `GetType()` = error type, new `GetCategory()`, code getters → `GetCode()` | Low |
+| 7 | Subscription port moved to `Environment::SetSubscriptionPort`; `Dequeue::Subscribe` is now a static batch call | Low–Medium |
+| 8 | `Statement::Bind*` returns `BindInfo` instead of `void`; bind direction is immutable (`Register*` unchanged) | None (source-compatible) |
+| 9 | `ocilib::Mutex`, `ocilib::Thread`, `ocilib::ThreadKey` removed | Low–High |
+| 10 | `Environment::SessionXA` removed | Low |
+| 11 | `Environment::GetAllocatedBytes(type)` removed; use `GetStats(OCI_UST_BYTES)` | Trivial |
+| 12 | C++17 baseline required | None–Low |
+| 13 | New views `rs.Rows()`, `rs.Columns()`, `ti.Columns()` — `Row`-based access + column descriptors | None (additive) |
+| 14 | `OTEXT(x)` → `OCI_TEXT(x)`; underlying `otext` type → `OCI_Char` | Trivial (mechanical; old names still work via `compat.h`) |
+| 15 | C callback typedefs renamed (`POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`) | Trivial (mechanical; old names still work via `compat.h`) |
+| 16 | `Timestamp::Substract()` returns the `Interval` by value (interval type passed as argument) instead of filling a pre-allocated out-param | Trivial |
+| 17 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()`; `JsonNode::Assign()` renamed `CopyFrom()` | Low (compile-time) |
+| 18 | `Connection::GetDatabase()` renamed `Connection::GetDatabaseName()` | Trivial (mechanical) |
+| 19 | Public `Set*` methods return their enclosing object reference (`T&`) instead of `void`, enabling chained configuration | None (source-compatible) |
 
 **Overall estimate:** a typical app migrates in **under an hour**; the work is
-mechanical and compiler-driven. The real risk is **Step 4 (0-based indexes)** —
+mechanical and compiler-driven. The real risk is **Step 5 (0-based indexes)** —
 it is a silent runtime change. Heavy users of `ocilib::Thread`/`Mutex` also need
-a bit more care (see §10).
+a bit more care (see §11).
 
 ---
 
@@ -163,23 +165,12 @@ OCI_UInt64 bytes = env.GetStats(OCI_UST_BYTES);
 Standalone value objects that used to rely on the implicit global environment now take
 your `env` explicitly. This is the widest-reaching change.
 
-### Connections and pools
+### Connections and pools — NOT here
 
-```cpp
-/* v4 */
-Connection con(db, user, pwd, Environment::SessionDefault);
-Pool pool(db, user, pwd, Pool::ConnectionPool, Environment::SessionDefault, 0, 10, 2);
-con.Open(db, user, pwd, flags);
-pool.Open(db, user, pwd, poolType, flags, min, max, incr);
-
-/* v5 */
-Connection con(env, db, user, pwd, Environment::SessionDefault);
-Pool pool(env, db, user, pwd, Pool::ConnectionPool, Environment::SessionDefault, 0, 10, 2);
-con.Open(env, db, user, pwd, flags);
-pool.Open(env, db, user, pwd, poolType, flags, min, max, incr);
-```
-
-`Pool::GetConnection(tag)` keeps its signature — the pool carries the environment.
+`Connection` and `Pool` constructors/`Open()` do **not** take an environment
+argument in v5: they were redesigned around the new `ocilib::AuthInfo` class,
+which carries the environment with it. That is a redesign of its own — see
+Step 4 (next but one section).
 
 ### Value types: `Number`, `Date`, `Interval`, `Timestamp`, `Vector`
 
@@ -248,7 +239,245 @@ Transaction tr(con, timeout, flags); // via Connection::StartTransaction(...)
 
 ---
 
-## 5. Step 4 — `[]` and iterators switch to 0-based (the silent trap); new `Rows()`/`Columns()` views
+## 5. Step 4 — Authentication redesign: the `ocilib::AuthInfo` class
+
+v4 passed authentication material as constructor parameters: `user`, `pwd` and a
+`sessionFlags` bitfield. v5 centralizes **all** authentication and
+session-routing material in a single object — `ocilib::AuthInfo`, a thin RAII
+wrapper over the C `OCI_AuthInfo` handle — which also carries the new v5
+capabilities (proxy authentication, token authentication, sharding keys).
+
+> **Why this matters for migration:** every `Connection`/`Pool` construction and
+> every `Open()` call in your program changes shape. The transformation is
+> mechanical and compile-time checked — the old overloads are *removed*, so the
+> compiler flags every call site.
+
+### 5.1 The new model
+
+```cpp
+Environment env(Environment::Threaded);
+
+AuthInfo auth(env, OCI_TEXT("usr"), OCI_TEXT("pwd"));   // credentials ctor
+Connection con(auth, OCI_TEXT("db"));
+// auth may go out of scope here — everything is copied internally at creation
+```
+
+Key facts:
+
+- `AuthInfo` is a small RAII handle object. It is **write-only**: populated
+  exclusively through fluent setters that return `AuthInfo&`.
+- **Everything is copied internally** — the connection or pool copies what it
+  needs at creation time. The `AuthInfo` object may be a temporary or go out of
+  scope right after creation; it can also be reused for any number of
+  connections and pools.
+- The **environment is derived from the handle** — `Connection`/`Pool`
+  constructors have *no* `const Environment&` parameter.
+- An **empty** `AuthInfo` (no credentials set) means external (operating system)
+  authentication — v4's empty user/password case.
+
+### 5.2 Exact rules — `Connection`
+
+| v4 | v5 |
+|----|----|
+| `Connection con(db, user, pwd, sessionFlags)` | `Connection con(auth, db)` |
+| `con.Open(db, user, pwd, sessionFlags)` | `con.Open(auth, db)` |
+
+Migration recipe per call site:
+
+1. Construct the auth object: `AuthInfo auth(env, user, pwd);` — the
+   convenience constructor covers the credentials case. For external
+   authentication (v4 empty user/password) use `AuthInfo auth(env);` instead.
+2. If `sessionFlags` is not `Environment::SessionDefault`:
+   `auth.SetSessionMode(sessionFlags);` — the `Environment::SessionFlags` enum
+   is unchanged (`SessionSysDba`, `SessionSysOper`, ...). If it is
+   `SessionDefault`, nothing to do (default state).
+3. Replace the construction: `Connection con(auth, db);` or `con.Open(auth, db);`
+
+Inline form is fine too, since everything is copied at creation:
+
+```cpp
+Connection con(AuthInfo(env, OCI_TEXT("usr"), OCI_TEXT("pwd")), OCI_TEXT("db"));
+```
+
+### 5.3 Before / after examples
+
+**Standard connection:**
+
+```cpp
+/* v4 */
+Connection con(OCI_TEXT("db"), OCI_TEXT("usr"), OCI_TEXT("pwd"));
+
+/* v5 */
+Connection con(AuthInfo(env, OCI_TEXT("usr"), OCI_TEXT("pwd")), OCI_TEXT("db"));
+```
+
+**Administrative connection (SYSDBA):**
+
+```cpp
+/* v4 */
+Connection con(OCI_TEXT("db"), OCI_TEXT("sys"), OCI_TEXT("pwd"), Environment::SessionSysDba);
+
+/* v5 */
+AuthInfo auth(env, OCI_TEXT("sys"), OCI_TEXT("pwd"));
+auth.SetSessionMode(Environment::SessionSysDba);
+Connection con(auth, OCI_TEXT("db"));
+```
+
+**External authentication (`connect /`, including `/ as sysdba`):**
+
+```cpp
+/* v4 */
+Connection con(OCI_TEXT("db"), OCI_TEXT(""), OCI_TEXT(""));
+
+/* v5 — an empty AuthInfo means external authentication */
+Connection con(AuthInfo(env), OCI_TEXT("db"));
+
+/* v5 — external + administrative mode, i.e. connect / as sysdba */
+AuthInfo auth(env);
+auth.SetSessionMode(Environment::SessionSysDba);
+Connection con(auth, OCI_TEXT("db"));
+```
+
+**Default-constructed connection + Open():**
+
+```cpp
+/* v4 */
+Connection con;
+con.Open(db, user, pwd, Environment::SessionDefault);
+
+/* v5 */
+Connection con;
+con.Open(AuthInfo(env, user, pwd), db);
+```
+
+### 5.4 Exact rules — `Pool`
+
+| v4 | v5 |
+|----|----|
+| `Pool pool(db, user, pwd, poolType, sessionFlags, min, max, incr)` | `Pool pool(auth, db, poolType, min, max, incr)` |
+| `pool.Open(db, user, pwd, poolType, sessionFlags, min, max, incr)` | `pool.Open(auth, db, poolType, min, max, incr)` |
+
+Same recipe: credentials go into the `AuthInfo` constructor, the session flags
+into `SetSessionMode()`. Note the trailing `incr` parameter now defaults to `1`.
+The pool reads its mode from the handle **at creation time** — there is no
+per-acquisition mode anymore.
+
+### 5.5 Exact rules — `Pool::GetConnection`
+
+`Pool::GetConnection(tag)` is unchanged for the common case. A new overload
+`Pool::GetConnection(tag, auth)` takes a per-acquisition `AuthInfo` — a **new
+capability**, not a migration requirement (see §5.7). Validation rejects
+silently wrong usage up front:
+
+- **Credential overrides throw on connection pools and homogeneous session
+  pools** (pools created with base credentials), because Oracle silently ignores
+  them there — per-acquisition identities require a session pool created
+  *without* base credentials.
+- **Proxy identities throw on homogeneous session pools** — Oracle does not
+  support proxy sessions from them; pooled proxy authentication requires a
+  session pool created without base credentials, with the application server
+  credentials *and* the client identity supplied together per acquisition.
+- **A non-default session mode throws** at acquisition time — the pool mode
+  governs all its sessions uniformly.
+- **Sharding keys and proxy identities throw at pool creation** — they are
+  inherently per-acquisition material.
+
+### 5.6 Session mode details
+
+`AuthInfo::SetSessionMode()` accepts the unchanged `Environment::SessionFlags`
+values (`SessionSysDba`, `SessionSysOper`, `SessionSysAsm`, `SessionSysBkp`,
+`SessionSysDgD`, `SessionSysKmt`, `SessionSysRac`, `SessionPreAuth`). The
+setter validates the combination immediately: mutually exclusive administrative
+privilege bits throw, and preliminary authentication requires an administrative
+privilege bit. (`Environment::SessionXA` no longer exists — see §12.)
+
+### 5.7 New authentication capabilities (no v4 equivalent — nothing to migrate)
+
+These are **new features** you can adopt after migrating — all are fluent
+setters on `AuthInfo`:
+
+- **Proxy authentication (n-tier middle tier)** — `SetProxyClientName()` /
+  `SetProxyDistinguishedName()` / `SetProxyCertificate()` /
+  `SetProxyInitialRoles()`: the end-user identity multiplexed through an
+  application server session authenticated with its own credentials. Notes:
+  certificate-based proxy authentication is deprecated by Oracle; initial client
+  roles are only honored for shared sessions and throw otherwise.
+  `SetProxyConnection()`: lightweight shared sessions multiplexed on the
+  application server's physical connection — they cannot carry their own
+  credentials, tokens or sharding keys, and the proxy connection must be a
+  regular standalone connection. On heterogeneous session pools the application
+  server credentials and the proxy identity are supplied together per
+  acquisition through the `Pool::GetConnection(tag, auth)` overload.
+- **Token authentication** — `SetBearerToken()` (OAuth2 / Microsoft Entra ID;
+  requires Oracle client 19.16+ or 23ai+ — not supported on 21c), `SetIAMToken()`
+  (OCI IAM proof-of-possession token plus its PEM private key; requires Oracle
+  client 19.13+, 21.5+ with a limited feature set, or 23ai+),
+  `SetTokenCallback()` (token renewal — a
+  `std::function<bool(OCI_AuthTokenRenewal&)>`, session pools only, requires an
+  initial token). Token authentication cannot be combined with password
+  credentials; tokens and sharding keys cannot be combined with preliminary
+  authentication or administrative modes other than plain SYSDBA.
+- **Sharding keys** — `SetShardingKeys(skey)` / `SetShardingKeys(skey, sskey)`:
+  shard routing directives for standalone connections, or per-acquisition
+  routing on pools.
+
+### 5.8 Mechanical transformation summary (for automated migration)
+
+```
+Connection(DB, USER, PWD, FLAGS)  =>
+    AuthInfo auth(env, USER, PWD)         [or AuthInfo auth(env) if USER/PWD empty]
+    if FLAGS != Environment::SessionDefault: auth.SetSessionMode(FLAGS)
+    Connection(auth, DB)
+
+con.Open(DB, USER, PWD, FLAGS)      =>  con.Open(<same auth preparation>, DB)
+Pool(DB, USER, PWD, TYPE, FLAGS, MIN, MAX, INCR) =>
+    Pool(<same auth preparation>, DB, TYPE, MIN, MAX, INCR)
+pool.Open(DB, USER, PWD, TYPE, FLAGS, MIN, MAX, INCR) =>
+    pool.Open(<same auth preparation>, DB, TYPE, MIN, MAX, INCR)
+
+Pool::GetConnection(TAG)  — unchanged
+```
+
+Common pitfalls:
+
+- **Do not** pass `env` to `Connection`/`Pool` constructors — there is no
+  environment parameter; it is derived from the `AuthInfo`.
+- **Do not** look for the removed `(db, user, pwd, flags)` convenience
+  overloads — they are gone by design so the compiler surfaces every call site.
+- Make sure the `AuthInfo` is constructed on the **same** `Environment` you
+  intend the connection to belong to — the environment of the auth object
+  *is* the environment of the connection.
+- When several connections share the same credentials, build one `AuthInfo`
+  and reuse it.
+
+---
+
+### 5.9 Database administration — `StartDatabase` / `ShutdownDatabase`
+
+Both methods keep being called on the `env` object but their authentication
+arguments are replaced by an `AuthInfo` object, mirroring the C API change:
+
+| v4 | v5 |
+|----|----|
+| `env.StartDatabase(db, user, pwd, startFlags, startMode, sessionFlags, spfile)` | `env.StartDatabase(auth, db, startFlags, startMode, spfile)` |
+| `env.ShutdownDatabase(db, user, pwd, shutdownFlags, shutdownMode, sessionFlags)` | `env.ShutdownDatabase(auth, db, shutdownFlags, shutdownMode)` |
+
+```cpp
+AuthInfo auth(env, OCI_TEXT("sys_usr"), OCI_TEXT("sys_pwd"));
+auth.SetSessionMode(Environment::SessionSysDba | Environment::SessionPreAuth);
+
+env.StartDatabase(auth, db, Environment::StartForce, Environment::StartFull);
+env.ShutdownDatabase(auth, db, Environment::ShutdownAbort, Environment::ShutdownFull);
+```
+
+The session mode must be `SessionSysDba | SessionPreAuth` or
+`SessionSysOper | SessionPreAuth` — preliminary authentication is now supplied
+**explicitly** instead of being added internally, and OCILIB normalizes it away
+for the phases where Oracle does not use it. The same `AuthInfo` can therefore
+drive both operations. Proxy authentication, sharding keys and token material
+are rejected for database administration.
+
+## 6. Step 5 — `[]` and iterators switch to 0-based (the silent trap); new `Rows()`/`Columns()` views
 
 ### 5.1 Breaking — all indexes switch to 0-based
 
@@ -380,7 +609,7 @@ share the same `ColumnView<T>` surface over `Column` descriptors:
 
 ---
 
-## 6. Step 5 — `Exception`: type, category and unified error code
+## 7. Step 6 — `Exception`: type, category and unified error code
 
 v4's `Exception::ExceptionType` conflated the **error type** (error vs warning)
 with the **origin** (Oracle vs OCILIB) in a single enum, and split the error code
@@ -437,7 +666,7 @@ catch (Exception& e)
 
 ---
 
-## 7. Step 6 — Behavioural changes with unchanged signatures
+## 8. Step 7 — Behavioural changes with unchanged signatures
 
 Do not rely on the compiler alone — these compile fine but behave differently:
 
@@ -465,7 +694,7 @@ Do not rely on the compiler alone — these compile fine but behave differently:
 
 ---
 
-## 8. Step 7 — Notifications and AQ
+## 9. Step 8 — Notifications and AQ
 
 ### 8.1 Port is configured on the environment
 
@@ -509,7 +738,7 @@ notifications to work.
 
 ---
 
-## 9. Step 8 — `Bind` returns `BindInfo`; direction is immutable
+## 10. Step 9 — `Bind` returns `BindInfo`; direction is immutable
 
 All `Statement::Bind<…>(...)` overloads return a `BindInfo` object wrapping the
 created `OCI_Bind` handle instead of `void` — **`Statement::Register<…>` is
@@ -540,7 +769,7 @@ st.Bind(":factor",  factor,  BindInfo::InOut);
 
 ---
 
-## 10. Step 9 — Removed `ocilib::Mutex` / `ocilib::Thread` / `ocilib::ThreadKey`
+## 11. Step 10 — Removed `ocilib::Mutex` / `ocilib::Thread` / `ocilib::ThreadKey`
 
 All three classes are deleted along with the underlying C API. Replace with standard
 C++ facilities:
@@ -560,14 +789,14 @@ The library itself is still thread-safe — pass `Environment::Threaded` to the
 
 ---
 
-## 11. Step 10 — XA removal
+## 12. Step 11 — XA removal
 
 `Environment::SessionXA` / `OCI_SESSION_XA` is gone. Remove it from session flags; XA
 is no longer supported through OCILIB.
 
 ---
 
-## 12. Step 11 — `Timestamp::Substract` returns the interval
+## 13. Step 12 — `Timestamp::Substract` returns the interval
 
 The static subtraction helper no longer writes into a caller-allocated `Interval`:
 it allocates the result internally and returns it by value. The interval type —
@@ -598,7 +827,7 @@ Pick `Interval::DaySecond` to keep full precision (days, hours, minutes, seconds
 
 ---
 
-## 13. Step 12 — Copy semantics: shallow `Clone()` methods removed
+## 14. Step 13 — Copy semantics: shallow `Clone()` methods removed
 
 In v4, `Lob::Clone()`, `File::Clone()` and `Reference::Clone()` suggested a deep
 copy but duplicated only the locator/reference — both instances kept addressing
@@ -643,11 +872,11 @@ which genuinely return independent copies.
 
 ---
 
-## 14. Non-breaking details
+## 15. Non-breaking details
 
 - **`ocilib::Exception`** still derives from `std::exception` and is thrown on C API
   failures — `try`/`catch` structure is unchanged, but the error accessors were
-  reworked (`GetType`/`GetCategory`/`GetCode` — see §6).
+  reworked (`GetType`/`GetCategory`/`GetCode` — see §7).
 - **Stack-object / RAII model unchanged** — objects are still created on the stack,
   handles freed by the last reference going out of scope.
 - **`IsNull()` / default-constructed objects** — same contract.
@@ -657,6 +886,41 @@ which genuinely return independent copies.
   Resultset rs = stmt.ExecuteAndGetResultset();          // ExecutePrepared() + GetResultset()
   Resultset rs = stmt.ExecuteAndGetResultset(sql);       // Execute(sql) + GetResultset()
   ```
+- **Fluent configuration setters** (source-compatible signature change) — public
+  `Set*` methods now return their enclosing object reference (`T&`) instead of
+  `void`, so related settings can be chained:
+
+  ```cpp
+  Statement stmt(con);
+  stmt.SetFetchMode(Statement::FetchScrollable)
+      .SetFetchSize(1000)
+      .SetPrefetchSize(500);
+
+  conn.SetAutoCommit(false)
+      .SetStatementCacheSize(64);
+  ```
+
+  Existing v4-style calls such as `stmt.SetFetchSize(1000);` continue to compile:
+  the returned reference is simply discarded. Only internal/private setter helpers
+  keep `void` because they are not part of the public chaining API.
+- **Fluent in-place mutators** (same source-compatible signature change) — public
+  methods that mutate the object in place now also return `T&` and can be chained:
+  `Collection<T>::Append`/`Clear`/`Truncate`, `JsonNode::AppendItem`/`InsertItem`/
+  `RemoveItem`/`RemoveField`/`Clear`, `Date::AddDays`/`AddMonths`,
+  `Lob<>::Append`/`Truncate`/`Assign`, `File::Assign`, `Reference::Assign`,
+  `Message::Reset`, `DirectPath::Reset`, `ShardingKey::AddColumn`/`Reset` and
+  `Environment::SetFormat` (which returned `bool` in v4 — failures are reported
+  through exceptions like everywhere else):
+
+  ```cpp
+  coll.Append(1).Append(2).Truncate(1);
+
+  env.SetFormat(FormatDate, OCI_TEXT("YYYYMMDD"))
+     .SetFormat(FormatTimestamp, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"));
+  ```
+
+  Lifecycle actions (`Open`, `Close`, `Commit`, `Rollback`, `Execute*`, ...)
+  intentionally remain non-fluent.
 - **Lob read/write unchanged at the C++ level** — the underlying C calls
   (`OCI_LobRead`/`Write`/`Append`) now take char/byte count out-params, but the
   `Lob<>::Read`/`Write`/`Append` method signatures are unchanged.
@@ -722,29 +986,32 @@ which genuinely return independent copies.
 
 ---
 
-## 15. Migration checklist (agent-friendly order)
+## 16. Migration checklist (agent-friendly order)
 
 ```
-1.  [ ] Create `ocilib::Environment env(flags)` at program start; store it
+1. [ ] Create `ocilib::Environment env(flags)` at program start; store it
         where it outlives all OCILIB objects.
-2.  [ ] Delete Environment::Initialize / Cleanup / Initialized calls.
-3.  [ ] Change Environment::StaticMethod() → env.Method() for all accessors
+2. [ ] Delete Environment::Initialize / Cleanup / Initialized calls.
+3. [ ] Change Environment::StaticMethod() → env.Method() for all accessors
         (GetMode, GetImportMode, GetCharset, GetCharMaxSize, version getters,
         EnableWarnings, SetFormat, GetFormat, GetLocaleString, StartDatabase,
         ShutdownDatabase, ChangeUserPassword, SetHAHandler).
-4.  [ ] GetAllocatedBytes(type) → env.GetStats(OCI_UST_BYTES); drop AllocatedBytesFlags and use OCI_UST_* for other counters.
-5.  [ ] Add `env` as first arg to Connection and Pool ctors / Open() calls.
-6.  [ ] Add `env` to Number/Date/Interval/Timestamp ctors and to
+4. [ ] GetAllocatedBytes(type) → env.GetStats(OCI_UST_BYTES); drop AllocatedBytesFlags and use OCI_UST_* for other counters.
+5. [ ] Convert every Connection/Pool constructor and Open() call to the
+        AuthInfo model (see §5): build an AuthInfo (or use the
+        AuthInfo(env, user, pwd) constructor), move a non-default session
+        flag into AuthInfo::SetSessionMode(), pass it as first argument.
+6. [ ] Add `env` to Number/Date/Interval/Timestamp ctors and to
         Date::SysDate / Timestamp::SysTimestamp calls.
-7.  [ ] Rebase all index code to 0-based (see §5): coll[i]/node[i] loops
+7. [ ] Rebase all index code to 0-based (see §6): coll[i]/node[i] loops
         (i=1;i<=n → i=0;i<n), plus Get/GetItem/GetElem/GetFieldByIndex/
         GetFieldName/GetColumn/GetBind/Seek/SetItem/InsertItem/RemoveItem/
         SetColumn/SetEntry and BindInfo *AtPos calls; lookups now return
         Int32 with -1 = miss (GetColumnIndex/GetBindIndex/GetCurrentRow/
         ex.GetRow()); optionally move row access to rs.Rows()/row.Get.
-8.  [ ] Audit silent behaviour changes (see §7): ChangeType::Row
+8. [ ] Audit silent behaviour changes (see §8): ChangeType::Row
         notification handlers, Statement::GetBindIndex on register names.
-9.  [ ] Exception handling (see §6): GetType() comparisons against
+9. [ ] Exception handling (see §7): GetType() comparisons against
         OracleError/OcilibError → GetCategory(); OracleWarning →
         GetType() == Exception::Warning; GetOracleErrorCode() /
         GetInternalErrorCode() → GetCode().
@@ -758,7 +1025,7 @@ which genuinely return independent copies.
 
 ---
 
-## 16. Worked example — before / after
+## 17. Worked example — before / after
 
 ```cpp
 /* --------------------------- v4 --------------------------- */
@@ -789,7 +1056,7 @@ int main()
 {
     Environment env(Environment::Threaded);   // RAII — freed at scope exit
 
-    Connection con(env, "db", "usr", "pwd");
+    Connection con(AuthInfo(env, OCI_TEXT("usr"), OCI_TEXT("pwd")), OCI_TEXT("db"));
     Statement  st(con);                        // unchanged — parented by con
     Date       d = Date::SysDate(env);
 

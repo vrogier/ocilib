@@ -36,21 +36,24 @@ namespace ocilib
         );
     }
 
-    inline void DirectPath::SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize,  const String& format)
+    inline DirectPath& DirectPath::SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize,  const String& format)
     {
         core::Check(OCI_DirectPathSetColumn(*this, colIndex, name.c_str(), maxSize, format.c_str()));
+        return *this;
     }
 
     template<class T>
-    inline void DirectPath::SetEntry(UInt32 rowIndex, UInt32 colIndex, const T &value, bool complete)
+    inline DirectPath& DirectPath::SetEntry(UInt32 rowIndex, UInt32 colIndex, const T &value, bool complete)
     {
         core::Check(OCI_DirectPathSetEntry(*this, rowIndex, colIndex, static_cast<const AnyPointer>(const_cast<typename T::value_type *>(value.c_str())),
                                            static_cast<UInt32>(value.size()), complete));
+        return *this;
     }
 
-    inline void DirectPath::Reset()
+    inline DirectPath& DirectPath::Reset()
     {
         core::Check(OCI_DirectPathReset(*this));
+        return *this;
     }
 
     inline void DirectPath::Prepare()
@@ -88,9 +91,10 @@ namespace ocilib
         core::Check(OCI_DirectPathFlushRow(*this));
     }
 
-    inline void DirectPath::SetCurrentRows(UInt32 value)
+    inline DirectPath& DirectPath::SetCurrentRows(UInt32 value)
     {
         core::Check(OCI_DirectPathSetCurrentRows(*this, value));
+        return *this;
     }
 
     inline UInt32 DirectPath::GetCurrentRows() const
@@ -113,34 +117,40 @@ namespace ocilib
         return core::Check(OCI_DirectPathGetAffectedRows(*this));
     }
 
-    inline void DirectPath::SetDateFormat(const String& format)
+    inline DirectPath& DirectPath::SetDateFormat(const String& format)
     {
         core::Check(OCI_DirectPathSetDateFormat(*this, format.c_str()));
+        return *this;
     }
 
-    inline void DirectPath::SetParallel(bool value)
+    inline DirectPath& DirectPath::SetParallel(bool value)
     {
         core::Check(OCI_DirectPathSetParallel(*this, value));
+        return *this;
     }
 
-    inline void DirectPath::SetNoLog(bool value)
+    inline DirectPath& DirectPath::SetNoLog(bool value)
     {
         core::Check(OCI_DirectPathSetNoLog(*this, value));
+        return *this;
     }
 
-    inline void DirectPath::SetCacheSize(UInt32 value)
+    inline DirectPath& DirectPath::SetCacheSize(UInt32 value)
     {
         core::Check(OCI_DirectPathSetCacheSize(*this, value));
+        return *this;
     }
 
-    inline void DirectPath::SetBufferSize(UInt32 value)
+    inline DirectPath& DirectPath::SetBufferSize(UInt32 value)
     {
         core::Check(OCI_DirectPathSetBufferSize(*this, value));
+        return *this;
     }
 
-    inline void DirectPath::SetConversionMode(ConversionMode value)
+    inline DirectPath& DirectPath::SetConversionMode(ConversionMode value)
     {
         core::Check(OCI_DirectPathSetConvertMode(*this, value));
+        return *this;
     }
 
     inline Int32 DirectPath::GetErrorColumn()

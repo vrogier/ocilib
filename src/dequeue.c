@@ -75,7 +75,7 @@ OCI_Dequeue * OcilibDequeueCreate
     ALLOC_HANDLE(OCI_IPC_DEQUEUE, dequeue);
 
     dequeue->typinf = typinf;
-    dequeue->name   = OcilibStringDuplicate(dequeue->typinf->con->env, name);
+    dequeue->name   = OcilibStringDuplicate(dequeue->typinf->con->env, name, 0);
 
     /* allocate dequeue options descriptor */
 

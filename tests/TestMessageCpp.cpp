@@ -8,7 +8,7 @@ namespace TestCppApi
     TEST(TestMessageCpp, SetThenGetRawPayloadAndProperties_RoundTripsValues)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto rawType = TypeInfo(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
@@ -49,7 +49,7 @@ namespace TestCppApi
     TEST(TestMessageCpp, ResetOnMessage_ClearsProperties)
     {
         Environment& env = GetEnvironmentCpp();
-        auto conn = Connection(env, DBS, USR, PWD);
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
         auto rawType = TypeInfo(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
 
