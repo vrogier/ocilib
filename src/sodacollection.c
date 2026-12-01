@@ -425,12 +425,6 @@ OCI_SodaDocumentCursor* OcilibSodaCollectionFind
     OCI_SodaOptions        * tmpopts   = NULL;
     OCI_SodaOptions        * workopts  = NULL;
     OCISodaOperationOptions* opthandle = NULL;
-    OCISodaDoc             **mat_docs  = NULL;
-    OCI_UInt32               mat_count = 0;
-
-    OCI_UInt32 mat_cap   = 0;
-    OCI_UInt32 key_count = 0;
-    OCI_UInt32 k         = 0;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
     CHECK_PTR(OCI_IPC_SODA_DB, coll->sdb);
@@ -441,20 +435,7 @@ OCI_SodaDocumentCursor* OcilibSodaCollectionFind
 
     if (NULL != options)
     {
-        workopts  = options;
-        key_count = options->key_count;
-
-        /* multi-key operations are emulated one key at a time. Use a private
-           copy of the non-key options so the caller-visible object is not
-           mutated while iterating. */
-
-        if (options->key_list_set)
-        {
-            tmpopts = OcilibSodaOptionsCloneWithoutKey(options);
-            CHECK_NULL(tmpopts);
-
-            workopts = tmpopts;
-        }
+        workopts = options;
     }
     else
     {
@@ -466,117 +447,22 @@ OCI_SodaDocumentCursor* OcilibSodaCollectionFind
 
     opthandle = workopts->handle;
 
-    if (key_count > 0)
-    {
-        for (k = 0; k < key_count; k++)
-        {
-            OCISodaDocCursor *oci_cur = NULL;
+    CHECK_OCI
+    (
+        coll->sdb->con->err,
+        OCISodaFind,
+        coll->sdb->con->handle,
+        coll->handle,
+        opthandle,
+        (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
+        &cursor->handle,
+        coll->sdb->con->err,
+        OCI_DEFAULT
+    );
 
-            CHECK(OcilibSodaOptionsSetKeyAttr(workopts, options->keys[k]));
+    CHECK(NULL != OcilibSodaDocumentCursorInitialize(cursor, coll, cursor->handle));
 
-            CHECK_OCI
-            (
-                coll->sdb->con->err,
-                OCISodaFind,
-                coll->sdb->con->handle,
-                coll->handle,
-                opthandle,
-                (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
-                &oci_cur,
-                coll->sdb->con->err,
-                OCI_DEFAULT
-            );
-
-            for (;;)
-            {
-                OCISodaDoc *dh = NULL;
-                sword       oci_ret;
-
-                OCI_CALL(oci_ret, OCISodaDocGetNext,
-                         coll->sdb->con->handle,
-                         oci_cur,
-                         &dh,
-                         coll->sdb->con->err,
-                         OCI_DEFAULT
-                         );
-
-                if (OCI_NO_DATA == oci_ret)
-                {
-                    break;
-                }
-
-                if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
-                {
-                    OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)oci_cur, OCI_HTYPE_SODA_DOC_CURSOR);
-                    THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
-                }
-
-                if (NULL == dh)
-                {
-                    OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)oci_cur, OCI_HTYPE_SODA_DOC_CURSOR);
-                    CHECK(FALSE);
-                }
-
-                if (mat_count >= mat_cap)
-                {
-                    const OCI_UInt32 new_cap = (0 == mat_cap) ? 8 : mat_cap * 2;
-                    OCISodaDoc **newdocs    = OcilibMemoryAlloc
-                                              (
-                                                  coll->sdb->env, OCI_IPC_VOID,
-                                                  sizeof(OCISodaDoc*),
-                                                  new_cap, TRUE
-                                              );
-
-                    if (NULL == newdocs)
-                    {
-                        OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)oci_cur, OCI_HTYPE_SODA_DOC_CURSOR);
-                        OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)dh, OCI_HTYPE_SODA_DOCUMENT);
-                        CHECK(FALSE);
-                    }
-
-                    if (NULL != mat_docs)
-                    {
-                        memcpy(newdocs, mat_docs, mat_count * sizeof(OCISodaDoc*));
-                        OcilibMemoryFree(coll->sdb->env, mat_docs);
-                    }
-
-                    mat_docs = newdocs;
-                    mat_cap  = new_cap;
-                }
-
-                mat_docs[mat_count++] = dh;
-            }
-
-            OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)oci_cur, OCI_HTYPE_SODA_DOC_CURSOR);
-        }
-
-        cursor->docs      = mat_docs;
-        cursor->doc_count = mat_count;
-        cursor->doc_pos   = 0;
-        mat_docs          = NULL;
-
-        SET_RETVAL(cursor);
-    }
-    else
-
-    {
-        CHECK_OCI
-        (
-            coll->sdb->con->err,
-            OCISodaFind,
-            coll->sdb->con->handle,
-            coll->handle,
-            opthandle,
-            (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
-            &cursor->handle,
-            coll->sdb->con->err,
-            OCI_DEFAULT
-        );
-
-        CHECK(NULL != OcilibSodaDocumentCursorInitialize(cursor, coll, cursor->handle));
-
-        SET_RETVAL(cursor);
-    }
+    SET_RETVAL(cursor);
 
     CLEANUP_AND_EXIT_FUNC
     (
@@ -585,27 +471,9 @@ OCI_SodaDocumentCursor* OcilibSodaCollectionFind
             OcilibSodaOptionsFree(tmpopts);
         }
 
-        if (FAILURE)
+        if (FAILURE && NULL != cursor)
         {
-            OCI_UInt32 d;
-
-            for (d = 0; d < mat_count; d++)
-            {
-                if (NULL != mat_docs && NULL != mat_docs[d])
-                {
-                    OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)mat_docs[d], OCI_HTYPE_SODA_DOCUMENT);
-                }
-            }
-
-            if (NULL != mat_docs)
-            {
-                OcilibMemoryFree(coll->sdb->env, mat_docs);
-            }
-
-            if (NULL != cursor)
-            {
-                OcilibSodaDocumentCursorFree(cursor);
-            }
+            OcilibSodaDocumentCursorFree(cursor);
         }
     );
 }
@@ -631,8 +499,6 @@ OCI_SodaDocument* OcilibSodaCollectionFindOne
     OCI_SodaOptions        * workopts  = NULL;
     OCISodaOperationOptions* opthandle = NULL;
     sword                    oci_ret   = 0;
-    OCI_UInt32               loops     = 1;
-    OCI_UInt32               i         = 0;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
     CHECK_PTR(OCI_IPC_SODA_DB, coll->sdb);
@@ -641,20 +507,6 @@ OCI_SodaDocument* OcilibSodaCollectionFindOne
     if (NULL != options)
     {
         workopts = options;
-
-        if (options->key_count > 0)
-        {
-            loops = options->key_count;
-        }
-
-        if (options->key_list_set)
-        {
-            tmpopts = OcilibSodaOptionsCloneWithoutKey(options);
-            CHECK_NULL(tmpopts);
-
-            workopts = tmpopts;
-        }
-
     }
     else
     {
@@ -669,44 +521,28 @@ OCI_SodaDocument* OcilibSodaCollectionFindOne
     ALLOC_HANDLE(OCI_IPC_SODA_DOC, doc);
     doc->sdb = coll->sdb;
 
-    for (i = 0; i < loops; i++)
-    {
-        doc->handle = NULL;
+    OCI_CALL(oci_ret, OCISodaFindOne, coll->sdb->con->handle,
+             coll->handle,
+             opthandle,
+             (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
+             &doc->handle,
+             coll->sdb->con->err,
+             OCI_DEFAULT
+             );
 
-        if (NULL != options && options->key_count > 0)
-        {
-            CHECK(OcilibSodaOptionsSetKeyAttr(workopts, options->keys[i]));
-        }
-
-        OCI_CALL(oci_ret, OCISodaFindOne, coll->sdb->con->handle,
-                 coll->handle,
-                 opthandle,
-                 (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
-                 &doc->handle,
-                 coll->sdb->con->err,
-                 OCI_DEFAULT
-                 );
-
-        if (OCI_NO_DATA == oci_ret)
-        {
-            continue;
-        }
-
-        if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
-        {
-            THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
-        }
-
-        CHECK(NULL != doc->handle);
-        break;
-    }
-
-    if (NULL == doc->handle)
+    if (OCI_NO_DATA == oci_ret)
     {
         OcilibSodaDocumentFree(doc);
         doc = NULL;
         JUMP_CLEANUP();
     }
+
+    if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
+    {
+        THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
+    }
+
+    CHECK(NULL != doc->handle);
 
     CHECK(NULL != OcilibSodaDocumentInitialize(doc->sdb, doc, doc->handle, NULL, 0, NULL, 0));
 
@@ -807,8 +643,6 @@ OCI_UInt64 OcilibSodaCollectionDocumentCount
     OCI_SodaOptions        * workopts  = NULL;
     OCISodaOperationOptions* opthandle = NULL;
     ub8                      numdocs   = 0;
-    OCI_UInt32               loops     = 1;
-    OCI_UInt32               i         = 0;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
     CHECK_PTR(OCI_IPC_SODA_DB, coll->sdb);
@@ -817,20 +651,6 @@ OCI_UInt64 OcilibSodaCollectionDocumentCount
     if (NULL != options)
     {
         workopts = options;
-
-        if (options->key_count > 0)
-        {
-            loops = options->key_count;
-        }
-
-        if (options->key_list_set)
-        {
-            tmpopts = OcilibSodaOptionsCloneWithoutKey(options);
-            CHECK_NULL(tmpopts);
-
-            workopts = tmpopts;
-        }
-
     }
     else
     {
@@ -842,29 +662,19 @@ OCI_UInt64 OcilibSodaCollectionDocumentCount
 
     opthandle = workopts->handle;
 
-    for (i = 0; i < loops; i++)
-    {
-        ub8 keydocs = 0;
 
-        if (NULL != options && options->key_count > 0)
-        {
-            CHECK(OcilibSodaOptionsSetKeyAttr(workopts, options->keys[i]));
-        }
+    CHECK_OCI
+    (
+        coll->sdb->con->err,
+        OCISodaDocCount,
+        coll->sdb->con->handle,
+        coll->handle,
+        opthandle,
+        &numdocs,
+        coll->sdb->con->err,
+        OCI_DEFAULT
+    );
 
-        CHECK_OCI
-        (
-            coll->sdb->con->err,
-            OCISodaDocCount,
-            coll->sdb->con->handle,
-            coll->handle,
-            opthandle,
-            &keydocs,
-            coll->sdb->con->err,
-            OCI_DEFAULT
-        );
-
-        numdocs += keydocs;
-    }
 
     SET_RETVAL((OCI_UInt64)numdocs);
 
@@ -940,8 +750,6 @@ OCI_Boolean OcilibSodaCollectionReplaceOne
     OCI_SodaOptions        * tmpopts   = NULL;
     OCI_SodaOptions        * workopts  = NULL;
     OCISodaOperationOptions* opthandle = NULL;
-    OCI_UInt32               loops     = 1;
-    OCI_UInt32               i         = 0;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
     CHECK_PTR(OCI_IPC_SODA_DOC, doc);
@@ -951,20 +759,6 @@ OCI_Boolean OcilibSodaCollectionReplaceOne
     if (NULL != options)
     {
         workopts = options;
-
-        if (options->key_count > 0)
-        {
-            loops = options->key_count;
-        }
-
-        if (options->key_list_set)
-        {
-            tmpopts = OcilibSodaOptionsCloneWithoutKey(options);
-            CHECK_NULL(tmpopts);
-
-            workopts = tmpopts;
-        }
-
     }
     else
     {
@@ -976,59 +770,42 @@ OCI_Boolean OcilibSodaCollectionReplaceOne
 
     opthandle = workopts->handle;
 
-    for (i = 0; i < loops && FALSE == replaced; i++)
+    if (refresh)
     {
+        OCISodaDoc *reshandle = doc->handle;
 
-        if (NULL != options && options->key_count > 0)
+        CHECK_OCI
+        (
+            coll->sdb->con->err,
+            OCISodaReplOneAndGet,
+            coll->sdb->con->handle,
+            coll->handle,
+            opthandle,
+            &reshandle,
+            &replaced,
+            coll->sdb->con->err,
+            OCI_DEFAULT
+        );
+
+        if (replaced)
         {
-            CHECK(OcilibSodaOptionsSetKeyAttr(workopts, options->keys[i]));
+            CHECK(OcilibSodaDocumentRefreshMetadata(doc, reshandle));
         }
-
-        if (refresh)
-        {
-            OCISodaDoc *reshandle = doc->handle;
-
-            CHECK_OCI
-            (
-                coll->sdb->con->err,
-                OCISodaReplOneAndGet,
-                coll->sdb->con->handle,
-                coll->handle,
-                opthandle,
-                &reshandle,
-                &replaced,
-                coll->sdb->con->err,
-                OCI_DEFAULT
-            );
-
-            if (replaced)
-            {
-                CHECK(OcilibSodaDocumentRefreshMetadata(doc, reshandle));
-
-                /* OCI does not populate the doc's key — the storage key comes
-                   from the options, not the document */
-
-                if (NULL != options && NULL != options->keys && NULL == doc->key)
-                {
-                    doc->key = OcilibStringDuplicate(coll->sdb->con->env, options->keys[i], 0);
-                }
-            }
-        }
-        else
-        {
-            CHECK_OCI
-            (
-                coll->sdb->con->err,
-                OCISodaReplOne,
-                coll->sdb->con->handle,
-                coll->handle,
-                opthandle,
-                doc->handle,
-                &replaced,
-                coll->sdb->con->err,
-                OCI_DEFAULT
-            );
-        }
+    }
+    else
+    {
+        CHECK_OCI
+        (
+            coll->sdb->con->err,
+            OCISodaReplOne,
+            coll->sdb->con->handle,
+            coll->handle,
+            opthandle,
+            doc->handle,
+            &replaced,
+            coll->sdb->con->err,
+            OCI_DEFAULT
+        );
     }
 
     SET_RETVAL((OCI_Boolean)replaced);
@@ -1135,12 +912,10 @@ OCI_Boolean OcilibSodaCollectionRemove
         /* context */ OCI_IPC_SODA_COLL, coll
     );
 
-    ub8                      removeCount = 0;
-    OCI_SodaOptions        * tmpopts     = NULL;
-    OCI_SodaOptions        * workopts    = NULL;
-    OCISodaOperationOptions* opthandle   = NULL;
-    OCI_UInt32               loops       = 1;
-    OCI_UInt32               i           = 0;
+    OCI_SodaOptions        * tmpopts   = NULL;
+    OCI_SodaOptions        * workopts  = NULL;
+    OCISodaOperationOptions* opthandle = NULL;
+    ub8                      numdocs   = 0;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
     CHECK_PTR(OCI_IPC_SODA_DB, coll->sdb);
@@ -1149,20 +924,6 @@ OCI_Boolean OcilibSodaCollectionRemove
     if (NULL != options)
     {
         workopts = options;
-
-        if (options->key_count > 0)
-        {
-            loops = options->key_count;
-        }
-
-        if (options->key_list_set)
-        {
-            tmpopts = OcilibSodaOptionsCloneWithoutKey(options);
-            CHECK_NULL(tmpopts);
-
-            workopts = tmpopts;
-        }
-
     }
     else
     {
@@ -1174,33 +935,21 @@ OCI_Boolean OcilibSodaCollectionRemove
 
     opthandle = workopts->handle;
 
-    for (i = 0; i < loops; i++)
-    {
-        ub8 keyCount = 0;
-
-        if (NULL != options && options->key_count > 0)
-        {
-            CHECK(OcilibSodaOptionsSetKeyAttr(workopts, options->keys[i]));
-        }
-
-        CHECK_OCI
-        (
-            coll->sdb->con->err,
-            OCISodaRemove,
-            coll->sdb->con->handle,
-            coll->handle,
-            opthandle,
-            &keyCount,
-            coll->sdb->con->err,
-            OCI_DEFAULT
-        );
-
-        removeCount += keyCount;
-    }
+    CHECK_OCI
+    (
+        coll->sdb->con->err,
+        OCISodaRemove,
+        coll->sdb->con->handle,
+        coll->handle,
+        opthandle,
+        &numdocs,
+        coll->sdb->con->err,
+        OCI_DEFAULT
+    );
 
     if (NULL != count)
     {
-        *count = (OCI_UInt64)removeCount;
+        *count = (OCI_UInt64)numdocs;
     }
 
     SET_SUCCESS();

@@ -724,9 +724,9 @@ OCI_Boolean OcilibAuthInfoValidate
                 /* bearer tokens : 19.16+ or 23ai+ (never supported on 21c)
                    IAM tokens    : 19.13+, 21.5+ (limited) or 23ai+ */
 
-                const OCI_Boolean bearer_supported = (19 == maj && ver >= OCI_VER_MAKE(19, 16, 0)) || maj >= 23;
-                const OCI_Boolean iam_supported    = (19 == maj && ver >= OCI_VER_MAKE(19, 13, 0)) ||
-                                                     (21 == maj && ver >= OCI_VER_MAKE(21,  5, 0)) || maj >= 23;
+                const OCI_Boolean bearer_supported = (19 == maj && ver >= OCI_19_16) || maj >= 23;
+                const OCI_Boolean iam_supported    = (19 == maj && ver >= OCI_19_13) ||
+                                                     (21 == maj && ver >= OCI_21_5)  || maj >= 23;
 
                 const OCI_Boolean supported = auth->token_is_bearer ? bearer_supported : iam_supported;
 

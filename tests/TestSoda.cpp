@@ -653,6 +653,7 @@ namespace TestCApi
 
     TEST_F(TestSodaFindOne, FindOneWithKeysOption_ReturnsSeededDoc)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         auto* options = OCI_SodaOptionsCreate(sdb);
         ASSERT_NE(nullptr, options);
@@ -1268,6 +1269,7 @@ namespace TestCApi
 
     TEST_F(TestSodaMultiKey, FindWithKeyList_ReturnsDocs)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* materializes all matching docs (>8 also covers the document
            array growth arm) */
@@ -1293,6 +1295,7 @@ namespace TestCApi
 
     TEST_F(TestSodaMultiKey, FindOneWithMixedKeys_ReturnsMatchingDoc)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* first keys miss, a later one hits */
         auto* options = OCI_SodaOptionsCreate(sdb);
@@ -1310,6 +1313,7 @@ namespace TestCApi
 
     TEST_F(TestSodaMultiKey, FindOneWithMissingKeys_ReturnsDoc)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* full miss loop + doc cleanup */
         auto* options = OCI_SodaOptionsCreate(sdb);
@@ -1324,6 +1328,7 @@ namespace TestCApi
 
     TEST_F(TestSodaMultiKey, DocCountWithKeyList_ReturnsCount)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* per-key counts are summed */
         auto* options = OCI_SodaOptionsCreate(sdb);
@@ -1335,9 +1340,14 @@ namespace TestCApi
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
     }
 
-    TEST_F(TestSodaMultiKey, ReplaceOneWithKeyList_UpdatesDoc)
+    TEST_F(TestSodaMultiKey, ReplaceOneWithKeyList_Fails)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
+        /* Oracle does not support key lists for replace operations: the key of
+           the document to replace must be specified with the single-key
+           attribute (ORA-40734). Verify the operation fails cleanly and the
+           document is left unchanged. */
         const String repl = OCI_TEXT("{\"idx\":2}");
         auto* replDoc = OCI_SodaDocumentCreateFromText
         (
@@ -1352,14 +1362,24 @@ namespace TestCApi
 
         const OCI_Char* replKeys[] = { OCI_TEXT("nope"), keys[3] };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, replKeys, 2));
-        ASSERT_TRUE(OCI_SodaCollectionReplaceOne(coll, options, replDoc, FALSE));
+        ASSERT_FALSE(OCI_SodaCollectionReplaceOne(coll, options, replDoc, FALSE));
+        ASSERT_NE(nullptr, OCI_GetLastError());
+
+        auto* unchanged = OCI_SodaCollectionFindOneByKey(coll, keys[3]);
+        ASSERT_NE(nullptr, unchanged);
+        ASSERT_NE(String::npos, String(OCI_SodaDocumentGetText(unchanged)).find(OCI_TEXT("\"idx\":1")));
+        ASSERT_TRUE(OCI_SodaDocumentFree(unchanged));
+
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
         ASSERT_TRUE(OCI_SodaDocumentFree(replDoc));
     }
 
-    TEST_F(TestSodaMultiKey, ReplaceOneAndGetWithKeyList_ReturnsDoc)
+    TEST_F(TestSodaMultiKey, ReplaceOneAndGetWithKeyList_Fails)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
+        /* see ReplaceOneWithKeyList_Fails: key lists are not supported for
+           replace operations (ORA-40734) */
         const String repl = OCI_TEXT("{\"idx\":2}");
         auto* replDoc = OCI_SodaDocumentCreateFromText
         (
@@ -1374,13 +1394,16 @@ namespace TestCApi
 
         const OCI_Char* replKeys[] = { OCI_TEXT("nope"), keys[4] };
         ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, replKeys, 2));
-        ASSERT_TRUE(OCI_SodaCollectionReplaceOne(coll, options, replDoc, TRUE));
+        ASSERT_FALSE(OCI_SodaCollectionReplaceOne(coll, options, replDoc, TRUE));
+        ASSERT_NE(nullptr, OCI_GetLastError());
+
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
         ASSERT_TRUE(OCI_SodaDocumentFree(replDoc));
     }
 
     TEST_F(TestSodaMultiKey, RemoveWithKeyList_RemovesDocs)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* per-key removes are summed */
         auto* options = OCI_SodaOptionsCreate(sdb);
@@ -1397,6 +1420,7 @@ namespace TestCApi
 
     TEST_F(TestSodaMultiKey, MultiKeyOperation_DoesNotMutateOptions)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
         /* regression: per-key emulation must use a private options copy. Once
            the key list is cleared, the original options must again represent

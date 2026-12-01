@@ -11699,11 +11699,17 @@ namespace ocilib
          * @note
          * Setting a key list overrides a previously set single key, and setting
          * a single key overrides a previously set key list. An empty vector clears
-         * the key list. Because the native OCI multi-key operation is unreliable
-         * on tested clients, OCILIB emulates key lists by performing one operation
-         * per key. The cost is proportional to the number of keys; find results
-         * are grouped by input key order and duplicate keys are processed once
-         * per occurrence.
+         * the key list. Key lists are passed to the Oracle client in a single
+         * operation; document lookup, counting and removal with a key list are
+         * performed server-side in one round trip. Oracle does not support
+         * replace operations with a key list.
+         *
+         * @warning
+         * Known Oracle client defect: the underlying OCI call OCISodaOperKeysSet()
+         * crashes inside the Oracle client library when the OCI environment is
+         * UTF-16 (wide/Unicode builds of OCILIB), on all tested client versions
+         * (21c to 23ai). Multi-key operations are therefore effectively
+         * unavailable in wide builds of OCILIB; use single-key operations instead.
          *
          */
         SodaOptions& SetKeys(const std::vector<String>& keys);

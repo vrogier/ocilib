@@ -41,29 +41,37 @@ In C these replace calls return whether a document was replaced; the C++
 methods are `void`, so use `refresh=true` and inspect the document metadata, or
 find/read back the key, when you need that information.
 
-## Multiple keys are emulated
+## Multiple keys
 
-`OCI_SodaOptionsSetKeys` / `SodaOptions::SetKeys` caches the key list in OCILIB.
-Because Oracle's native multi-key option call is unreliable in the clients
-tested by OCILIB, consuming operations iterate the keys internally rather than
-using a server-side multi-key fast path:
+`OCI_SodaOptionsSetKeys` / `SodaOptions::SetKeys` passes the key list to the
+Oracle client in a single operation through the native `OCISodaOperKeysSet`
+call. Consuming operations then execute server-side in one round trip, however
+many keys the list holds:
 
-- `Find` performs one find per key and materializes the matching documents into
-  the returned cursor
-- `DocumentCount` / `GetCount` sums per-key counts
-- `Remove` removes per key and aggregates the optional removed-count
-- `ReplaceOne` tries keys until one replacement succeeds
+- `Find` returns a server-side cursor over all documents whose key is in the
+  list
+- `DocumentCount` / `GetCount` counts matching documents server-side
+- `Remove` removes all matching documents in one operation
 
-Setting a single key with `SetKey` clears a previously cached key list, and
+Oracle does not support replace operations with a key list: replace requires a
+single key, and attempting a multi-key replace fails with an Oracle error
+(`ORA-40734`).
+
+Setting a single key with `SetKey` overrides a previously set key list, and
 setting a key list overrides a previously set single key. Passing an empty key
-list clears key-list mode. Consuming operations copy the non-key options into a
-private temporary options object, then apply each cached key to that copy; the
-caller's options object is not modified.
+list clears the key list, returning the options object to unrestricted
+operation. The public API documents `SetKeys` as requiring Oracle client 18.3+.
 
-The emulation cost is proportional to the number of keys because each key can
-require a server round-trip. `Find` results are grouped by input key order, and
-duplicate keys are processed once per occurrence. The public API documents
-`SetKeys` as requiring Oracle client 18.3+.
+!!! warning "Wide builds: multi-key operations are unavailable"
+
+    The underlying `OCISodaOperKeysSet` OCI call crashes inside the Oracle client
+    library itself when the OCI environment is UTF-16 — that is, in wide/Unicode
+    builds of OCILIB (`OCI_CHARSET_WIDE`) — on all tested client versions (21c to
+    23ai). This is an Oracle client defect, not an OCILIB bug: Oracle's own drivers
+    never hit it because they only run UTF-8 client environments. There is no
+    workaround OCILIB can apply. In wide builds, do not use key lists; restrict
+    operations to single keys (`SetKey`, `FindOneByKey`, `RemoveOneByKey`) or QBE
+    filters. MBCS builds are unaffected.
 
 ## Performance and round trips
 
@@ -76,24 +84,17 @@ operations. The round-trip shape depends on which operation you choose:
 - `refresh=true` uses insert-and-get/bulk-insert-and-get behavior. It avoids a
   separate read-back when you need generated keys, versions or timestamps, at
   the cost of returning that metadata with the write.
-- A `Find` without a key list remains a server-side cursor. `SetFetchArraySize`
+- A `Find` without a key list is a server-side cursor. `SetFetchArraySize`
   controls how many documents Oracle returns per fetch batch, trading memory and
   per-row latency against the number of fetch round-trips.
-- A `Find` with a key list is different in the current implementation: OCILIB
-  performs the find key by key, consumes those server cursors, and materializes
-  every matching Oracle document before returning the public cursor. The public
-  cursor is still convenient and single-pass, but it is not streaming from the
-  server. Peak memory is therefore proportional to all matching multi-key
-  results, not merely to the fetch-array size.
-- Multi-key `DocumentCount`, `Remove` and `ReplaceOne` are also proportional to
-  the number of keys: count sums per-key counts, remove performs per-key
-  removals, and replace tries keys until one replacement succeeds.
+- Key lists are resolved server-side in a single operation: a multi-key `Find`,
+  `DocumentCount` or `Remove` costs one round trip regardless of how many keys
+  the list holds. Replace operations do not accept key lists at all — Oracle
+  restricts replace to a single key.
 
-For small key lists this emulation is simple and correct. For large key lists,
-treat it as an `O(number_of_keys)` client-side batch fallback rather than a
-native server batch operation. If the selection can be expressed as one QBE
-filter, prefer that single server-side query; otherwise benchmark the key count
-and result volume explicitly, especially for wide JSON documents.
+Key lists are therefore the natural way to target a known set of documents.
+If the selection can be expressed as one QBE filter, both forms are a single
+server-side query; choose whichever expresses the selection more directly.
 
 ## Finds with options
 

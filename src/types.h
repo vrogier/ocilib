@@ -1036,23 +1036,11 @@ struct OCI_SodaOptions
 {
     OCI_HANDLE(OCISodaOperationOptions);
     OCI_SodaDatabase *sdb;                  /* parent SODA database (not owned) */
-    OCI_Char        **keys;                 /* cached keys for multi-key operations */
-    OCI_UInt32        key_count;            /* number of cached keys */
-    boolean           key_list_set;         /* key-list mode selected, even when empty */
-    OCI_Char         *version;              /* cached version for operation option cloning */
-    OCI_Char         *filter;               /* cached filter for operation option cloning */
-    OCI_Char         *hint;                 /* cached hint for operation option cloning */
-    OCI_UInt32        skip;                 /* cached skip count */
-    OCI_UInt32        limit;                /* cached limit count */
-    OCI_UInt32        fetch_array_size;     /* cached fetch array size */
-    OCI_Boolean       lock;                 /* cached lock flag */
-    boolean           version_set;          /* version explicitly set */
-    boolean           filter_set;           /* filter explicitly set */
-    boolean           hint_set;             /* hint explicitly set */
-    boolean           skip_set;             /* skip explicitly set */
-    boolean           limit_set;            /* limit explicitly set */
-    boolean           fetch_array_size_set; /* fetch array size explicitly set */
-    boolean           lock_set;             /* lock explicitly set */
+    OraText         **keys;                 /* key byte strings passed to OCISodaOperKeysSet(),
+                                               owned because OCI references them until the
+                                               operation executes or new keys are set */
+    ub4              *key_lengths;          /* byte lengths of the keys entries */
+    OCI_UInt32        key_count;            /* number of key entries */
 };
 
 /*
@@ -1075,9 +1063,6 @@ struct OCI_SodaDocumentCursor
 {
     OCI_HANDLE(OCISodaDocCursor);
     OCI_SodaCollection *coll;           /* parent SODA collection (not owned) */
-    OCISodaDoc        **docs;           /* materialized documents (multi-key emulation) */
-    OCI_UInt32          doc_count;      /* number of materialized documents */
-    OCI_UInt32          doc_pos;        /* current position in materialized documents */
 };
 
 /*

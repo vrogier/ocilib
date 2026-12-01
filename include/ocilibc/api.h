@@ -40,19 +40,16 @@
    * @addtogroup OcilibCApi
    * @{
    *
+   * @par Ownership vocabulary
+   * Ownership labels used throughout this API reference:
+   * - <b>Ownership: owned</b> — the caller owns the returned object or handle and must release it with the documented cleanup function.
+   * - <b>Ownership: borrowed</b> — the returned object, handle, or pointer is non-owning; do not free it. It is valid only for the documented owner lifetime.
+   * - <b>Ownership: retained copy</b> — the library copies input data or configuration and keeps that independent copy beyond the call.
+   * - <b>Ownership: retained borrowed reference</b> — the library keeps a non-owning reference beyond the call; the referenced object must remain valid for the documented lifetime.
+   *
+   * JSON DOM documentation additionally uses <b>attached</b> and <b>detached</b> for structural node state. Those terms describe where a DOM node is linked, independently from ownership of its wrapper.
+   *
    */
-
-/**
-    * @par Ownership vocabulary
-    * Ownership labels used throughout this API reference:
-    * - <b>Ownership: owned</b> — the caller owns the returned object or handle and must release it with the documented cleanup function.
-    * - <b>Ownership: borrowed</b> — the returned object, handle, or pointer is non-owning; do not free it. It is valid only for the documented owner lifetime.
-    * - <b>Ownership: retained copy</b> — the library copies input data or configuration and keeps that independent copy beyond the call.
-    * - <b>Ownership: retained borrowed reference</b> — the library keeps a non-owning reference beyond the call; the referenced object must remain valid for the documented lifetime.
-    *
-    * JSON DOM documentation additionally uses <b>attached</b> and <b>detached</b> for structural node state. Those terms describe where a DOM node is linked, independently from ownership of its wrapper.
-    *
-    */
 
 /**
     * @defgroup OcilibCApiInitialization Initializing the library
@@ -20466,11 +20463,21 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaOptionsSetKey
  *
  * @note
  * Setting a key list overrides a previously set single key, and setting a
- * single key overrides a previously set key list. Because the native OCI
- * multi-key operation is unreliable on tested clients, OCILIB emulates key
- * lists by performing one operation per key. The cost is proportional to the
- * number of keys; find results are grouped by input key order and duplicate
- * keys are processed once per occurrence.
+ * single key overrides a previously set key list. Key lists are passed to the
+ * Oracle client in a single operation; document lookup, counting and removal
+ * with a key list are performed server-side in one round trip.
+ *
+ * @note
+ * Oracle does not support replace operations with a key list: replace
+ * operations require a single key.
+ *
+ * @warning
+ * Known Oracle client defect: the underlying OCI call OCISodaOperKeysSet()
+ * crashes inside the Oracle client library when the OCI environment is UTF-16
+ * (wide/Unicode builds of OCILIB), on all tested client versions (21c to
+ * 23ai). Oracle's own drivers never hit it because they only run UTF-8
+ * client environments. As a consequence, multi-key operations are effectively
+ * unavailable in wide builds of OCILIB; use single-key operations instead.
  *
  * @return
  * TRUE on success, otherwise FALSE.

@@ -25,7 +25,7 @@ Gate version-dependent features with `OCI_VER_MAJ(OCI_EnvironmentGetOCIRuntimeVe
 | `OCI_JsonValidate` schema validation | 23ai | 575 |
 | `OCI_ColumnHasJsonSchema` constraint | 23ai | 240 |
 | SQL `BOOLEAN` column type (23ai) — binds/getters/`RETURNING` | 23ai | 230/245/280/578 |
-| SODA key-list emulation (`SetKeys`) | 18.3+ client | 860 |
+| SODA key lists (`SetKeys`) — unavailable in wide builds (Oracle client defect) | 18.3+ client | 860 |
 
 ## Version helpers
 

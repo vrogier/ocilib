@@ -466,6 +466,7 @@ namespace TestCppApi
 
     TEST(TestSodaCpp, FindOneWithKeysOption_ReturnsMatchingDoc)
     {
+        SKIP_SODA_MULTIKEY_IF_WIDE();
         Environment& env = GetEnvironmentCpp();
         auto con = Connection(AuthInfo(env, USR, PWD), DBS);
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SODA);

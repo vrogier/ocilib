@@ -70,7 +70,8 @@
     - `OCI_JsonValidate()` — validate a JSON document against a JSON schema; returns FALSE on failure with an error-report document via the `errors` out-parameter
     - `OCI_ColumnHasJsonSchema()` — report whether a column has a JSON schema constraint
     - New `OCI_JsonNode` operations: `OCI_JsonNodeRemoveItems()` (range delete), `OCI_JsonNodeRenameField()`, `OCI_JsonNodeEquals()` (deep compare), `OCI_JsonNodeCopy()` (deep copy into a node), `OCI_JsonNodeGetJson()` (owning document)
-    - `OCI_SodaCollectionFind()` supports key lists through documented per-key client-side emulation because native `OCISodaOperKeysSet` is unreliable on tested clients
+    - `OCI_SodaOptionsSetKeys()` key lists are passed to the Oracle client in a single operation through native `OCISodaOperKeysSet` (one server round trip for find/count/remove). Oracle does not support replace operations with a key list (replace requires a single key)
+    - Note: the underlying `OCISodaOperKeysSet` OCI call crashes inside the Oracle client itself under `OCI_CHARSET_WIDE` (wide builds), verified on Oracle clients 21c to 23ai — an Oracle client bug, not an OCILIB bug (Oracle's own drivers only run UTF-8 client environments and never hit it); MBCS builds work correctly. Multi-key operations are therefore effectively unavailable in wide builds; use single-key operations instead
 
 - Oracle Sharding support (requires Oracle 12cR2 client and database)
   - Added `OCI_ShardingKey` opaque handle type

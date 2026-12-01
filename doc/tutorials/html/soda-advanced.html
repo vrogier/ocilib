@@ -63,27 +63,35 @@ otherwise. <code>ReplaceOne</code> / <code>ReplaceOneByKey</code> only target an
 In C these replace calls return whether a document was replaced; the C++
 methods are <code>void</code>, so use <code>refresh=true</code> and inspect the document metadata, or
 find/read back the key, when you need that information.</p>
-<h2 id="multiple-keys-are-emulated">Multiple keys are emulated</h2>
-<p><code>OCI_SodaOptionsSetKeys</code> / <code>SodaOptions::SetKeys</code> caches the key list in OCILIB.
-Because Oracle's native multi-key option call is unreliable in the clients
-tested by OCILIB, consuming operations iterate the keys internally rather than
-using a server-side multi-key fast path:</p>
+<h2 id="multiple-keys">Multiple keys</h2>
+<p><code>OCI_SodaOptionsSetKeys</code> / <code>SodaOptions::SetKeys</code> passes the key list to the
+Oracle client in a single operation through the native <code>OCISodaOperKeysSet</code>
+call. Consuming operations then execute server-side in one round trip, however
+many keys the list holds:</p>
 <ul>
-<li><code>Find</code> performs one find per key and materializes the matching documents into
-  the returned cursor</li>
-<li><code>DocumentCount</code> / <code>GetCount</code> sums per-key counts</li>
-<li><code>Remove</code> removes per key and aggregates the optional removed-count</li>
-<li><code>ReplaceOne</code> tries keys until one replacement succeeds</li>
+<li><code>Find</code> returns a server-side cursor over all documents whose key is in the
+  list</li>
+<li><code>DocumentCount</code> / <code>GetCount</code> counts matching documents server-side</li>
+<li><code>Remove</code> removes all matching documents in one operation</li>
 </ul>
-<p>Setting a single key with <code>SetKey</code> clears a previously cached key list, and
+<p>Oracle does not support replace operations with a key list: replace requires a
+single key, and attempting a multi-key replace fails with an Oracle error
+(<code>ORA-40734</code>).</p>
+<p>Setting a single key with <code>SetKey</code> overrides a previously set key list, and
 setting a key list overrides a previously set single key. Passing an empty key
-list clears key-list mode. Consuming operations copy the non-key options into a
-private temporary options object, then apply each cached key to that copy; the
-caller's options object is not modified.</p>
-<p>The emulation cost is proportional to the number of keys because each key can
-require a server round-trip. <code>Find</code> results are grouped by input key order, and
-duplicate keys are processed once per occurrence. The public API documents
-<code>SetKeys</code> as requiring Oracle client 18.3+.</p>
+list clears the key list, returning the options object to unrestricted
+operation. The public API documents <code>SetKeys</code> as requiring Oracle client 18.3+.</p>
+<div class="admonition warning">
+<p class="admonition-title">Wide builds: multi-key operations are unavailable</p>
+<p>The underlying <code>OCISodaOperKeysSet</code> OCI call crashes inside the Oracle client
+library itself when the OCI environment is UTF-16 — that is, in wide/Unicode
+builds of OCILIB (<code>OCI_CHARSET_WIDE</code>) — on all tested client versions (21c to
+23ai). This is an Oracle client defect, not an OCILIB bug: Oracle's own drivers
+never hit it because they only run UTF-8 client environments. There is no
+workaround OCILIB can apply. In wide builds, do not use key lists; restrict
+operations to single keys (<code>SetKey</code>, <code>FindOneByKey</code>, <code>RemoveOneByKey</code>) or QBE
+filters. MBCS builds are unaffected.</p>
+</div>
 <h2 id="performance-and-round-trips">Performance and round trips</h2>
 <p>SODA objects are client-side handles, but the operations themselves are database
 operations. The round-trip shape depends on which operation you choose:</p>
@@ -94,24 +102,17 @@ operations. The round-trip shape depends on which operation you choose:</p>
 <li><code>refresh=true</code> uses insert-and-get/bulk-insert-and-get behavior. It avoids a
   separate read-back when you need generated keys, versions or timestamps, at
   the cost of returning that metadata with the write.</li>
-<li>A <code>Find</code> without a key list remains a server-side cursor. <code>SetFetchArraySize</code>
+<li>A <code>Find</code> without a key list is a server-side cursor. <code>SetFetchArraySize</code>
   controls how many documents Oracle returns per fetch batch, trading memory and
   per-row latency against the number of fetch round-trips.</li>
-<li>A <code>Find</code> with a key list is different in the current implementation: OCILIB
-  performs the find key by key, consumes those server cursors, and materializes
-  every matching Oracle document before returning the public cursor. The public
-  cursor is still convenient and single-pass, but it is not streaming from the
-  server. Peak memory is therefore proportional to all matching multi-key
-  results, not merely to the fetch-array size.</li>
-<li>Multi-key <code>DocumentCount</code>, <code>Remove</code> and <code>ReplaceOne</code> are also proportional to
-  the number of keys: count sums per-key counts, remove performs per-key
-  removals, and replace tries keys until one replacement succeeds.</li>
+<li>Key lists are resolved server-side in a single operation: a multi-key <code>Find</code>,
+  <code>DocumentCount</code> or <code>Remove</code> costs one round trip regardless of how many keys
+  the list holds. Replace operations do not accept key lists at all — Oracle
+  restricts replace to a single key.</li>
 </ul>
-<p>For small key lists this emulation is simple and correct. For large key lists,
-treat it as an <code>O(number_of_keys)</code> client-side batch fallback rather than a
-native server batch operation. If the selection can be expressed as one QBE
-filter, prefer that single server-side query; otherwise benchmark the key count
-and result volume explicitly, especially for wide JSON documents.</p>
+<p>Key lists are therefore the natural way to target a known set of documents.
+If the selection can be expressed as one QBE filter, both forms are a single
+server-side query; choose whichever expresses the selection more directly.</p>
 <h2 id="finds-with-options">Finds with options</h2>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_SodaOptions</span><span class="w"> </span><span class="o">*</span><span class="n">opt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_SodaOptionsCreate</span><span class="p">(</span><span class="n">sdb</span><span class="p">);</span>
 <span class="n">OCI_SodaOptionsSetFilter</span><span class="p">(</span><span class="n">opt</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"{</span><span class="se">\"</span><span class="s">age</span><span class="se">\"</span><span class="s">:{</span><span class="se">\"</span><span class="s">$gt</span><span class="se">\"</span><span class="s">:30}}"</span><span class="p">));</span>

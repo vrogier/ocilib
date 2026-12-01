@@ -85,21 +85,29 @@ static void OcilibSodaOptionsClearKeys
         return;
     }
 
-    for (i = 0; i < options->key_count; i++)
-    {
-        if (NULL != options->keys[i])
-        {
-            OcilibMemoryFree(NULL != options->sdb ? options->sdb->env : NULL, options->keys[i]);
-        }
-    }
-
     if (NULL != options->keys)
     {
-        OcilibMemoryFree(NULL != options->sdb ? options->sdb->env : NULL, options->keys);
+        OCI_Environment *env = NULL != options->sdb ? options->sdb->env : NULL;
+
+        for (i = 0; i < options->key_count; i++)
+        {
+            if (NULL != options->keys[i])
+            {
+                OcilibMemoryFree(env, options->keys[i]);
+            }
+        }
+
+        OcilibMemoryFree(env, options->keys);
     }
 
-    options->keys      = NULL;
-    options->key_count = 0;
+    if (NULL != options->key_lengths)
+    {
+        OcilibMemoryFree(NULL != options->sdb ? options->sdb->env : NULL, options->key_lengths);
+    }
+
+    options->keys        = NULL;
+    options->key_lengths = NULL;
+    options->key_count   = 0;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -120,9 +128,6 @@ OCI_Boolean OcilibSodaOptionsFree
     CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
 
     OcilibSodaOptionsClearKeys(options);
-    FREE(options->version);
-    FREE(options->filter);
-    FREE(options->hint);
 
     if (NULL != options->handle)
     {
@@ -191,12 +196,14 @@ OCI_Boolean OcilibSodaOptionsSetKey
 
     CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
 
-    /* single key setting overrides any previously set key list */
-
-    OcilibSodaOptionsClearKeys(options);
-    options->key_list_set = FALSE;
+    /* per Oracle documentation, setting attribute OCI_ATTR_SODA_KEY after
+       OCISodaOperKeysSet() overrides the key list. The key byte strings are
+       released only once the attribute has been set successfully because
+       OCI references the key list memory until it is overridden. */
 
     CHECK(OcilibSodaOptionsSetKeyAttr(options, key));
+
+    OcilibSodaOptionsClearKeys(options);
 
     SET_SUCCESS();
 
@@ -232,31 +239,62 @@ OCI_Boolean OcilibSodaOptionsSetKeys
     CHECK_PTR(OCI_IPC_SODA_DB, options->sdb);
     CHECK_SODA_ENABLED(options->sdb->con);
 
-    /* OCISodaOperKeysSet() is unreliable on the client: it crashes under a
-     * UTF-16 environment (access violation on 23.6) and fails under MBCS
-     * on 23ai. Multiple key operations are therefore emulated in OCILIB by
-     * caching the keys and iterating over them in the consuming calls (find,
-     * count, remove, replace), which use the OCI_ATTR_SODA_KEY attribute.
-     */
+    /* OCI does not copy the key arrays passed to OCISodaOperKeysSet(): the
+       memory must stay valid until the operation executes. The options object
+       therefore owns copies of the keys, released when new keys are set or
+       the object is freed.
+
+       Known Oracle client defect: OCISodaOperKeysSet() crashes inside the OCI
+       client library when the environment is UTF-16 (wide builds), even with
+       a NULL/empty key list, on all tested client versions (21c to 23ai).
+       Oracle's own drivers never hit it because they only run UTF-8 client
+       environments. There is no workaround: multi-key operations are
+       effectively unavailable in wide builds. */
 
     OcilibSodaOptionsClearKeys(options);
 
     if (count > 0)
     {
+        OCI_Environment *env = options->sdb->env;
+
         ALLOC_DATA(OCI_IPC_VOID, options->keys, count);
+        ALLOC_DATA(OCI_IPC_VOID, options->key_lengths, count);
 
         for (i = 0; i < count; i++)
         {
+            OCI_Size klen = 0;
+
             CHECK_PTR(OCI_IPC_STRING, keys[i]);
 
-            options->keys[i] = OcilibStringDuplicate(options->sdb->env, keys[i], 0);
+            klen = ostrlen(keys[i]);
+
+            options->keys[i] = (OraText*)OcilibMemoryAlloc
+            (
+                env, OCI_IPC_STRING, sizeof(OCI_Char), (klen + 1), TRUE
+            );
             CHECK(NULL != options->keys[i]);
+
+            memcpy(options->keys[i], keys[i], klen * sizeof(OCI_Char));
+
+            options->key_lengths[i] = (ub4)klen;
         }
 
         options->key_count = count;
     }
 
-    options->key_list_set = TRUE;
+
+    CHECK_OCI
+    (
+        options->sdb->con->err,
+        OCISodaOperKeysSet,
+        options->handle,
+        options->keys,
+        options->key_lengths,
+        (ub4)count,
+        options->sdb->con->err,
+        OCI_DEFAULT
+    );
+
 
     SET_SUCCESS();
 
@@ -300,13 +338,6 @@ OCI_Boolean OcilibSodaOptionsSetVersion
         options->sdb->con->err
     );
 
-    OCI_Char *cached_version = OcilibStringDuplicate(options->env, version, 0);
-    CHECK(NULL != cached_version);
-
-    FREE(options->version);
-    options->version     = cached_version;
-    options->version_set = TRUE;
-
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -342,13 +373,6 @@ OCI_Boolean OcilibSodaOptionsSetFilter
         (ub4)OcilibStringDBSize(filterSpec),
         options->sdb->con->err
     );
-
-    OCI_Char *cached_filter = OcilibStringDuplicate(options->env, filterSpec, 0);
-    CHECK(NULL != cached_filter);
-
-    FREE(options->filter);
-    options->filter     = cached_filter;
-    options->filter_set = TRUE;
 
     SET_SUCCESS();
 
@@ -387,8 +411,6 @@ OCI_Boolean OcilibSodaOptionsSetSkip
         options->sdb->con->err
     );
 
-    options->skip     = count;
-    options->skip_set = TRUE;
 
     SET_SUCCESS();
 
@@ -427,8 +449,6 @@ OCI_Boolean OcilibSodaOptionsSetLimit
         options->sdb->con->err
     );
 
-    options->limit     = count;
-    options->limit_set = TRUE;
 
     SET_SUCCESS();
 
@@ -467,8 +487,6 @@ OCI_Boolean OcilibSodaOptionsSetFetchArraySize
         options->sdb->con->err
     );
 
-    options->fetch_array_size     = count;
-    options->fetch_array_size_set = TRUE;
 
     SET_SUCCESS();
 
@@ -515,13 +533,6 @@ OCI_Boolean OcilibSodaOptionsSetHint
         options->sdb->con->err
     );
 
-    OCI_Char *cached_hint = OcilibStringDuplicate(options->env, hint, 0);
-    CHECK(NULL != cached_hint);
-
-    FREE(options->hint);
-    options->hint     = cached_hint;
-    options->hint_set = TRUE;
-
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -559,80 +570,8 @@ OCI_Boolean OcilibSodaOptionsSetLock
         options->sdb->con->err
     );
 
-    options->lock     = lock;
-    options->lock_set = TRUE;
 
     SET_SUCCESS();
 
     EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibSodaOptionsCloneWithoutKey
- * --------------------------------------------------------------------------------------------- */
-
-OCI_SodaOptions * OcilibSodaOptionsCloneWithoutKey
-(
-    OCI_SodaOptions *options
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_SodaOptions*, NULL,
-        /* context */ OCI_IPC_SODA_OPTIONS, options
-    );
-
-    OCI_SodaOptions *clone = NULL;
-
-    CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
-    CHECK_PTR(OCI_IPC_SODA_DB, options->sdb);
-    CHECK_SODA_ENABLED(options->sdb->con);
-
-    clone = OcilibSodaOptionsCreate(options->sdb);
-    CHECK_NULL(clone);
-
-    if (options->version_set)
-    {
-        CHECK(OcilibSodaOptionsSetVersion(clone, options->version));
-    }
-
-    if (options->filter_set)
-    {
-        CHECK(OcilibSodaOptionsSetFilter(clone, options->filter));
-    }
-
-    if (options->skip_set)
-    {
-        CHECK(OcilibSodaOptionsSetSkip(clone, options->skip));
-    }
-
-    if (options->limit_set)
-    {
-        CHECK(OcilibSodaOptionsSetLimit(clone, options->limit));
-    }
-
-    if (options->fetch_array_size_set)
-    {
-        CHECK(OcilibSodaOptionsSetFetchArraySize(clone, options->fetch_array_size));
-    }
-
-    if (options->hint_set)
-    {
-        CHECK(OcilibSodaOptionsSetHint(clone, options->hint));
-    }
-
-    if (options->lock_set)
-    {
-        CHECK(OcilibSodaOptionsSetLock(clone, options->lock));
-    }
-
-    SET_RETVAL(clone);
-
-    CLEANUP_AND_EXIT_FUNC
-    (
-        if (FAILURE && NULL != clone)
-        {
-            OcilibSodaOptionsFree(clone);
-        }
-    );
 }

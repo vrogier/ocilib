@@ -94,6 +94,17 @@ OCI_AuthInfo * CreateAuthInfo(OCI_Environment* env);
 OCI_Environment * GetSpecificEnvironment(OCI_ErrorHandler err_handler, OCI_UInt32 version, OCI_EnvMode mode = OCI_ENV_DEFAULT);
 ocilib::Environment& GetEnvironmentCpp();
 
+/* Known Oracle client defect: OCISodaOperKeysSet crashes inside the Oracle
+   client library in UTF-16 (OCI_CHARSET_WIDE) environments - even with an
+   empty key list - on all tested client versions (21c to 23ai). Multi-key
+   SODA operations are therefore unusable in wide builds; tests exercising
+   them are skipped there. */
+#ifdef OCI_CHARSET_WIDE
+#define SKIP_SODA_MULTIKEY_IF_WIDE() do { SkipTest("OCISodaOperKeysSet crashes in UTF-16 environments (Oracle client defect)"); return; } while (0)
+#else
+#define SKIP_SODA_MULTIKEY_IF_WIDE() ((void)0)
+#endif
+
 /* Known Oracle client issue: in UTF-16 (OCI_CHARSET_WIDE) environments,
    OCIVectorToText from clients >= 23.7 only writes as many bytes as there
    are characters, so vector to text returns the first half of the text */

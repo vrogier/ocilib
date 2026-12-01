@@ -94,22 +94,6 @@ OCI_SodaDocument * OcilibSodaDocumentCursorGetNext
     ALLOC_HANDLE(OCI_IPC_SODA_DOC, doc);
     doc->sdb = cursor->coll->sdb;
 
-    if (NULL == cursor->handle)
-    {
-        /* materialized results of an emulated multi-key find */
-
-        if (cursor->doc_pos >= cursor->doc_count)
-        {
-            OcilibSodaDocumentFree(doc);
-            doc = NULL;
-            JUMP_CLEANUP();
-        }
-
-        doc->handle                   = cursor->docs[cursor->doc_pos];
-        cursor->docs[cursor->doc_pos] = NULL;
-        cursor->doc_pos++;
-    }
-    else
     {
         oci_ret = cursor->coll->sdb->env->api->OCISodaDocGetNext
                   (
@@ -168,21 +152,6 @@ OCI_Boolean OcilibSodaDocumentCursorFree
     if (NULL != cursor->handle)
     {
         OcilibMemoryFreeHandle(cursor->coll->sdb->env, (dvoid*)cursor->handle, OCI_HTYPE_SODA_DOC_CURSOR);
-    }
-
-    if (NULL != cursor->docs)
-    {
-        OCI_UInt32 i;
-
-        for (i = 0; i < cursor->doc_count; i++)
-        {
-            if (NULL != cursor->docs[i])
-            {
-                OcilibMemoryFreeHandle(cursor->coll->sdb->env, (dvoid*)cursor->docs[i], OCI_HTYPE_SODA_DOCUMENT);
-            }
-        }
-
-        OcilibMemoryFree(cursor->coll->sdb->env, cursor->docs);
     }
 
     OcilibErrorResetSource(NULL, cursor);
