@@ -15,6 +15,14 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 > they compile silently but change runtime behaviour. Steps 6–9 are mechanical,
 > compiler-flagged renames. Steps 10–16 only affect users of specific features.
 
+> **Ownership vocabulary used in this guide:** **owned** means the recipient must
+> release the object/handle; **borrowed** means a non-owning reference that must not
+> be released and is valid only for a documented lifetime; **retained copy** means
+> the library keeps an independent copy after the call; **retained borrowed reference**
+> means the library keeps a non-owning reference and the referenced object must stay
+> alive.
+
+
 > **The big renaming:** v5 normalizes the entire public C API on the
 > `OCI_<Type><Action>` handle model — ~460 functions, 11 handle typedefs and 12
 > integer-type constants were renamed (e.g. `OCI_Execute` →
@@ -52,6 +60,11 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 19 | `otext` → `OCI_Char`; `OTEXT(x)` → `OCI_TEXT(x)` | Trivial (mechanical; old names still work via `compat.h`) |
 | 20 | Callback typedefs renamed: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` | Trivial (mechanical; old names still work via `compat.h`) |
 | 21 | Copy semantics: `*{Type}*Assign` value/content copies renamed `*{Type}*Copy` (date, timestamp, interval, number, object, collection) — `Assign` is now reserved for locator/reference assignment | None (source-compatible via `compat.h`) |
+
+> **ABI warning:** v5 is source-migration oriented, not binary compatible.
+> Compatibility macros preserve many old *source* names, but a v4-built executable,
+> static library, or plugin cannot use a v5 OCILIB binary without being recompiled
+> and relinked against the v5 headers/library.
 
 **Overall estimate:** a typical application (connect → statement → fetch) migrates in
 **under an hour** — mostly mechanical edits caught by the compiler. Applications that
@@ -95,9 +108,17 @@ OCI_EnvironmentFree(env);
 | `OCI_ENV_CONTEXT` flag | **Removed** — thread-local error storage is always on. Just delete the flag. |
 
 > **Behaviour notes**
-> - `OCI_EnvironmentCreate` should be called **once per application** (as before).
-> - `OCI_EnvironmentFree` automatically releases any objects not explicitly freed
->   (connections, pools, statements, type info, standalone datatype objects).
+> - Most applications create one environment. Multiple independent environments are supported, but each environment must be freed exactly once and must remain alive until its dependent objects are gone.
+> - `OCI_EnvironmentFree` attempts to dispose registered arrays, subscriptions,
+>   connections, and pools that were not explicitly freed. Treat that as a cleanup
+>   safety net, not the ownership model.
+> - Standalone datatype objects (dates, timestamps, numbers, intervals, vectors,
+>   LOBs, files, objects, collections, sharding keys, ...) must be freed explicitly
+>   before `OCI_EnvironmentFree`.
+> - Destruction order is the ownership discipline: release children before parents
+>   and the environment last. Once `OCI_EnvironmentFree(env)` returns, every handle
+>   belonging to `env` is invalid, including handles that cleanup internally attempted
+>   to dispose.
 > - A failed create returns `NULL`. A failed free returns `FALSE` — typically because
 >   objects are still alive or it was called twice.
 > - Error-handler signature shape is unchanged — `void (*)(OCI_Error *err)`; the typedef is now named `OCI_ErrorHandler` (`POCI_ERROR` is aliased in `compat.h`).
@@ -262,10 +283,18 @@ Key facts:
 
 - The handle is **write-only**: it is populated exclusively through
   `OCI_AuthInfoSet*()` setters; there are no getters.
-- **Everything is copied internally** — memory passed to the setters only needs
-  to outlive the setter call, and everything the connection or pool needs is
-  copied again at creation time. You may free the handle immediately after
-  creation, or keep and reuse it for any number of connections and pools.
+- **Scalar values are retained copies** — memory passed to the setters only
+  needs to outlive the setter call, and scalar material needed by the connection
+  or pool is copied again at creation time. You may free the handle immediately
+  after creation, or keep and reuse it for any number of connections and pools.
+- **Object references are retained borrowed references** — proxy connections,
+  sharding keys and token callback context pointers are not owned by the handle.
+  They must remain valid for the lifetime documented on the corresponding
+  setter or creation operation.
+- `OCI_AuthInfoClone()` creates a new handle with independent retained copies of
+  the scalar authentication material. Proxy connections, sharding keys and token
+  callback context pointers remain retained borrowed references and must outlive
+  the operations that use them.
 - The **environment is derived from the handle** — `OCI_ConnectionCreate()` and
   `OCI_PoolCreate()` have *no* environment parameter at all.
 - `NULL` is **not** a valid authentication handle. External (operating system)
@@ -408,12 +437,28 @@ the same handle:
   Entra ID; requires Oracle client 19.16+ or 23ai+ — not supported on 21c),
   `OCI_AuthInfoSetIAMToken()` (OCI IAM proof-of-possession token plus its PEM
   private key; requires Oracle client 19.13+, 21.5+ with a limited feature set,
-  or 23ai+), `OCI_AuthInfoSetTokenCallback()` (token renewal — session pools
-  only, and requires an initial token). Token authentication cannot be combined
+  or 23ai+), `OCI_AuthInfoSetTokenCallback()` (token renewal — a `void`
+  callback that reports failure by leaving the renewal token unset; session
+  pools only, and requires an initial token). Token authentication cannot be combined
   with password credentials; tokens and sharding keys cannot be combined with
   preliminary authentication or administrative modes other than plain SYSDBA.
 - **Sharding keys** — `OCI_AuthInfoSetShardingKeys()`: shard routing directives
   for standalone connections, or per-acquisition routing on pools.
+
+### 4.7a Choosing where authentication material belongs
+
+| Scenario | Pool type | Material at pool creation | Material at acquisition |
+|---|---|---|---|
+| Same database user, many reusable sessions | `OCI_POOL_CONNECTION`, or `OCI_POOL_SESSION` when tagging/session reuse matters | base user/password | `NULL` |
+| Application server proxying end users | `OCI_POOL_SESSION` created **without** base credentials | none (heterogeneous pool) | application-server credentials + proxy client identity |
+| Shard-routed acquisition | supported pool type for the application topology | base credentials when identity is fixed; no sharding keys | sharding key / super-sharding key only |
+| Token-authenticated pool | `OCI_POOL_SESSION` | initial token and optional renewal callback | `NULL`; token material is pool-wide |
+| Different database users through one pool | `OCI_POOL_SESSION` created **without** base credentials | none (heterogeneous pool) | user/password for the acquired identity |
+
+The rule of thumb is: **shared identity and pool-wide security material belong at
+creation; routing directives and end-user identity belong at acquisition.** Supplying
+material in the wrong place is rejected because it would otherwise be silently ignored
+or create the wrong session shape.
 
 ### 4.8 Mechanical transformation summary (for automated migration)
 
@@ -437,8 +482,8 @@ Common pitfalls:
 
 - **Do not** pass `env` to `OCI_ConnectionCreate` / `OCI_PoolCreate` — there is
   no environment parameter; it is derived from the handle.
-- **Do not** free the handle *before* creation — only after (the values are
-  copied internally at creation time).
+- **Do not** free the handle *before* creation — only after (scalar values are
+  retained copies at creation time).
 - **Do not** pass `NULL` as the handle — use an empty handle for external
   authentication.
 - When several connections in a row share the same credentials, prefer creating
@@ -476,7 +521,7 @@ index-returning functions are 0-based**, and lookups that can miss return
 | `OCI_GetColumnIndex`, `OCI_GetBindIndex` — `unsigned int`, 1-based, `0` = miss | `OCI_Int32` — **0-based** index, **`-1`** = miss |
 | `OCI_GetCurrentRow` — 1-based, `0` = unfetched | `OCI_Int32` — **0-based**, **`-1`** = unfetched/empty |
 | `OCI_ErrorGetRow` — 1-based array-DML row, `0` = unrelated | `OCI_Int32` — **0-based**, **`-1`** = unrelated |
-| `OCI_DirPathGetErrorRow`, `OCI_DirPathGetErrorColumn` — 1-based | **0-based** (`0` remains the "no error" sentinel) |
+| `OCI_DirPathGetErrorRow`, `OCI_DirPathGetErrorColumn` — 1-based | **0-based** (**`-1`** is the "no error" sentinel) |
 | `OCI_GetSqlErrorPos` — 1-based | **0-based** character offset; `(OCI_UInt32)-1` = no parse error |
 
 > Note: some underlying OCI primitives (`OCICollGetElem`, `OCIParamGet`, batch
@@ -505,10 +550,13 @@ index-returning functions are 0-based**, and lookups that can miss return
 4. **AQ dequeue registration is atomic.** `OCI_DequeueSubscribe` registers all queues
    in one `OCISubscriptionRegister` call — fixes `ORA-24915` from repeated listener
    starts.
-5. **`OCI_EnvironmentFree` auto-frees children.** Objects not explicitly freed
-   (connections, pools, statements, standalone datatypes) are released at environment
-   free — v4 `OCI_Cleanup` did the same, but any code relying on object lifetimes
-   *after* cleanup ordering should double-check.
+5. **`OCI_EnvironmentFree` child cleanup is only a safety net.** It attempts to
+   dispose registered arrays, subscriptions, connections, and pools not explicitly
+   freed; statements and other children of those objects are released through their
+   parents. Standalone datatype objects (dates, timestamps, numbers, intervals,
+   vectors, LOBs, files, objects, collections, sharding keys, ...) are **not**
+   covered by that mechanism and must be freed first. Regardless of cleanup behavior,
+   using any object after its environment has been freed is invalid.
 6. **Vector errors are environment-scoped.** Because vectors no longer carry a
    connection, `OCI_ErrorGetConnection()` returns `NULL` for errors raised directly
    by vector descriptor operations. SQL errors still surface through the statement
@@ -525,7 +573,11 @@ index-returning functions are 0-based**, and lookups that can miss return
 9. **`OCI_Environment` is public but opaque** — you never dereference it.
 10. **One environment per application** is the documented pattern, but multiple
    environments are supported (each loads its own OCI symbol table). Two environments
-   can even load *different* OCI client libraries.
+   can even load *different* OCI client libraries. Object provenance is the
+   application's responsibility: OCILIB does not systematically validate at runtime
+   that composed objects were created from the same environment, connection, or
+   statement. Do not mix independent handle hierarchies unless an API explicitly
+   documents that combination as supported.
 11. **New opt-in logging.** Set environment variables before `OCI_EnvironmentCreate`:
     - `OCILIB_LOG` — `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
     - `OCILIB_LOG_CATEGORIES` — `LIB`, `MEM`, `OCI`, `ALL` (default `ALL`)
@@ -724,7 +776,7 @@ n = OCI_LobRead(lob, buf, SIZE);            →   OCI_LobRead(lob, buf, &cc, &bc
 ### `OCI_CollGetElem2` removed
 
 `OCI_CollGetElem(coll, index)` keeps its v4 signature (`OCI_Elem*` return, shared
-collection-owned slot). The redundant `OCI_CollGetElem2` was simply deleted —
+slot owned by the collection). The redundant `OCI_CollGetElem2` was simply deleted —
 if you used it, call `OCI_CollGetElem` instead.
 
 ---
@@ -824,7 +876,23 @@ Build an `OCI_Dequeue*[]` array of the queues you want notifications for and reg
 them in a single call. Individual dequeues can still be unsubscribed with
 `OCI_DequeueUnsubscribe()`; `OCI_DequeueFree()` auto-unsubscribes.
 
+Lifecycle rules are explicit in v5:
+
+- all entries are validated before any dequeue subscription state is changed;
+- a dequeue that is already subscribed is rejected instead of being silently
+  unsubscribed and re-registered — call `OCI_DequeueUnsubscribe()` first when
+  replacement is intended;
+- passing the same dequeue twice in one batch is rejected;
+- if registration fails, no subscription is attached to the dequeues and OCILIB
+  performs a best-effort rollback of partially registered Oracle handles;
+- an empty consumer string is treated as no consumer when composing
+  `[schema.]queue[:consumer]`, so it no longer produces an invalid trailing
+  colon.
+
 > `OCI_ENV_EVENTS` must still be passed to `OCI_EnvironmentCreate` for notifications.
+> It cannot be enabled later on an existing environment; without it, registration
+> fails when attempted because the Oracle client notification machinery was never
+> started.
 
 ---
 
@@ -894,6 +962,17 @@ resource manager integration outside OCILIB (or stay on v4 for that component).
 now defines every v4 API name as a macro mapping to its v5 equivalent (see
 [Appendix A](#appendix-a--renamed-symbols-v4--v5)). Define `OCI_NO_COMPAT` before
 including `ocilib.h` to disable the aliases.
+
+Recommended migration policy:
+
+1. Build first with compatibility aliases enabled so the application keeps
+   compiling while call sites are migrated incrementally.
+2. Migrate modules to the v5 names rather than relying on the aliases in new or
+   modified code.
+3. Before releasing the migrated application, compile every supported target
+   and configuration with `OCI_NO_COMPAT`. Any remaining v4 name then fails at
+   compile time, making the compatibility layer a migration aid rather than a
+   permanent silent dependency.
 
 The same treatment applies to the charset **build flag**: `OCI_CHARSET_ANSI` was
 renamed `OCI_CHARSET_MBCS` — "ANSI" was misleading, the build covers ANSI
@@ -1040,15 +1119,29 @@ The OCI-client-side figure is no longer exposed.
                                         OCI_UInt32 dimensions, OCI_UInt32 count,
                                         OCI_UInt32 *indices, void *values);
   OCI_Boolean OCI_ColumnIsVectorSparse(OCI_Column *col);
+  OCI_UInt32 OCI_VectorGetValuesSize(OCI_Vector *vect);
   ```
 
   Sparse vectors (`VECTOR(n, format, SPARSE)` columns) store only non-zero
-  dimensions: `indices` are **1-based** dimension positions, and `count` is the
-  buffer capacity on input / actual non-zero count on output.
+  dimensions: `indices` are **0-based** dimension positions, consistent with the
+  rest of the v5 API, and `count` is the buffer capacity on input / actual
+  non-zero count on output. OCILIB passes sparse index arrays directly to and
+  from OCI without version-dependent index conversion.
   `OCI_ColumnGetFullSqlType()` reports `VECTOR(n, format, SPARSE)` on sparse
   columns, and vector assignment (`OCI_ARG_VECTOR` output, `OCI_Immediate*`)
   now preserves sparse storage instead of de-sparsifying through a text
-  round-trip.
+  round-trip. Sparse vectors support only `OCI_VEC_FLOAT32`, `OCI_VEC_FLOAT64`
+  and `OCI_VEC_INT8`; `OCI_VEC_BINARY` is rejected like `OCI_VEC_FLOAT16`.
+
+- **Dense vector buffer layout is now explicit** — allocate the `values` buffer
+  for `OCI_VectorGetValues()` with `OCI_VectorGetValuesSize()`. For
+  non-binary formats this is `dimensions * sizeof(element)`. `OCI_VEC_BINARY`
+  vectors are packed unsigned-char bytes: eight dimensions per byte,
+  most-significant bit first (dimension `n` is byte `n / 8`, bit
+  `7 - (n % 8)`), so a 128-dimension binary vector occupies 16 bytes, not 128.
+  `OCI_VectorSetValues()` still takes the logical dimension count, while its
+  input buffer uses this packed layout. Dense `OCI_VectorGetValues()` does not
+  densify sparse vectors; use `OCI_VectorGetSparseValues()` for sparse storage.
 
 - **`OCI_VEC_FLOAT16`** — new vector element format (value 1), descriptor-only:
   usable client-side with `OCI_VectorSetValues`/`OCI_VectorFromText`, but not a
@@ -1204,7 +1297,7 @@ int main(void)
         OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
         OCI_AuthInfoSetCredentials(auth, OCI_TEXT("usr"), OCI_TEXT("pwd"));
         cn = OCI_ConnectionCreate(auth, OCI_TEXT("db"));
-        OCI_AuthInfoFree(auth);             /* copied internally — safe to free */
+        OCI_AuthInfoFree(auth);             /* scalar material retained as copies — safe to free */
     }
     st = OCI_StatementCreate(cn);           /* still parented by con */
     d  = OCI_DateCreate(env);               /* now parented by env  */

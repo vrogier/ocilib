@@ -141,7 +141,8 @@ Resultset):</p>
 <ul>
 <li><strong>cascade on free</strong> — freeing a parent control block frees its children that
   are still alive: closing a <code>Connection</code> releases the statements, resultsets
-  and handles built on it, in the right order.</li>
+  and handles built on it, in the right order. This does not relax the root rule:
+  the <code>Environment</code> must still outlive every object belonging to it.</li>
 <li><strong>navigation</strong> — the parent links are how <code>Statement::GetConnection()</code> or
   <code>Resultset::GetStatement()</code> reach upward without owning what they find.</li>
 <li><strong>children are weak references</strong> — a parent does not extend a child's

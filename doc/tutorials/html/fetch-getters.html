@@ -108,6 +108,14 @@ that drive it:</p>
 </div></div>
 <p>Index access is faster (no name lookup) — use names for readability, indexes in hot
 loops.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>Row</code> and <code>RowIterator</code> are cursor views, not row copies</p>
+<p><code>rs.Rows()</code> does not materialize rows. Its iterator is a single-pass input
+iterator over the resultset cursor: iterator copies share the same position,
+and advancing one advances them all. Each yielded <code>Row</code> is a transient proxy
+valid only until the next fetch or seek — copy out the values you need with
+<code>Get&lt;T&gt;()</code> rather than storing <code>Row</code> objects.</p>
+</div>
 <h2 id="null-handling-the-rules">NULL handling — the rules</h2>
 <table>
 <thead>

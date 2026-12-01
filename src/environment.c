@@ -39,6 +39,14 @@ const char * EnvironmentVarNames[OCI_VARS_COUNT] =
     VAR_OCILIB_WORKAROUND_UTF16_COLUMN_NAME
 };
 
+static OCI_UInt32 EnvironmentStatValues[] =
+{
+    OCI_UST_BYTES,
+    OCI_UST_HANDLES,
+    OCI_UST_DESCRIPTORS,
+    OCI_UST_OBJECTS
+};
+
 const OCI_SQLCmdInfo SQLCmds[OCI_SQLCMD_COUNT] =
 {
     { OCI_UNKNOWN, OCI_TEXT("UNKNOWN") },
@@ -1472,8 +1480,9 @@ static void OcilibEnvironmentReleaseCreateFailure
 
     free(env->api);
 
+    OcilibErrorResetSource(NULL, env);
+
     OcilibLogCleanup();
-    OcilibErrorCleanup();
 
     free(env);
 }
@@ -1531,8 +1540,8 @@ OCI_Environment * OcilibEnvironmentCreate
 #endif
 
     /* Initialize logging and error thread-local storage before any OCI or
-       memory helper call. Both are reference-counted and the failure teardown
-       balances them unconditionally. */
+       memory helper call. Logging is reference-counted and the failure
+       teardown balances it unconditionally. */
 
     OcilibLogInitialize();
 
@@ -1735,8 +1744,7 @@ OCI_Environment * OcilibEnvironmentCreate
                  OcilibMemoryReallocOracleCallback,
                  OcilibMemoryFreeOracleCallback,
                  (OCI_Size) 0, (dvoid **) NULL,
-                 charset,
-                 charset);
+                 charset, charset);
 
     }
     else if (env->version_runtime >= OCI_8_1)
@@ -1950,8 +1958,9 @@ OCI_Boolean OcilibEnvironmentFree
     free(env->api);
     env->api = NULL;
 
+    OcilibErrorResetSource(NULL, env);
+
     OcilibLogCleanup();
-    OcilibErrorCleanup();
 
     free(env);
 
@@ -2041,41 +2050,58 @@ OCI_UInt64 OcilibEnvironmentGetStats
     OCI_Stat         stat
 )
 {
+    ENTER_FUNC
+    (
+        /* returns */ OCI_UInt64, 0,
+        /* context */ OCI_IPC_ENVIRONMENT, env
+    );
+
+    CHECK_NULL(env);
+    CHECK_ENUM_VALUE(stat, EnvironmentStatValues, OCI_TEXT("Environment Statistic"));
+
     OCI_UInt64 value = 0;
 
-    if (NULL != env)
+    if (LIB_THREADED(env))
     {
-        switch (stat)
+        mtx_lock(&env->mutex);
+    }
+
+    switch (stat)
+    {
+        case OCI_UST_BYTES:
         {
-            case OCI_UST_BYTES:
-            {
-                value = env->mem_bytes_lib;
-                break;
-            }
-            case OCI_UST_HANDLES:
-            {
-                value = env->nb_hndlp;
-                break;
-            }
-            case OCI_UST_DESCRIPTORS:
-            {
-                value = env->nb_descp;
-                break;
-            }
-            case OCI_UST_OBJECTS:
-            {
-                value = env->nb_objinst;
-                break;
-            }
-            default:
-            {
-                value = 0;
-                break;
-            }
+            value = env->mem_bytes_lib;
+            break;
+        }
+        case OCI_UST_HANDLES:
+        {
+            value = env->nb_hndlp;
+            break;
+        }
+        case OCI_UST_DESCRIPTORS:
+        {
+            value = env->nb_descp;
+            break;
+        }
+        case OCI_UST_OBJECTS:
+        {
+            value = env->nb_objinst;
+            break;
+        }
+        default:
+        {
+            break;
         }
     }
 
-    return value;
+    if (LIB_THREADED(env))
+    {
+        mtx_unlock(&env->mutex);
+    }
+
+    SET_RETVAL(value);
+
+    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *

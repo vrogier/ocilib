@@ -61,7 +61,7 @@ static OCI_UInt32 SeekModeValues[] =
         CHECK_PTR(OCI_IPC_RESULTSET, rs);                                     \
         CHECK_PTR(OCI_IPC_STRING,    name);                                   \
                                                                               \
-        OCI_Int32 index = OcilibDefineGetIndex(rs, name);                     \
+        OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);                     \
         CHECK(index >= 0);                                                    \
                                                                               \
         OCI_Error *err = OcilibErrorGet(ocilib_call_context.env, TRUE, TRUE); \
@@ -1118,7 +1118,7 @@ OCI_Column * OcilibResultsetGetColumnByName
     CHECK_PTR(OCI_IPC_RESULTSET, rs);
     CHECK_PTR(OCI_IPC_STRING,    name);
 
-    const OCI_Int32 index = OcilibDefineGetIndex(rs, name);
+    const OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);
     CHECK(index >= 0);
 
     SET_RETVAL(&rs->defs[index].col);
@@ -1145,7 +1145,7 @@ OCI_Int32 OcilibResultsetGetColumnIndex
     CHECK_PTR(OCI_IPC_RESULTSET, rs);
     CHECK_PTR(OCI_IPC_STRING,    name);
 
-    SET_RETVAL(OcilibDefineGetIndex(rs, name));
+    SET_RETVAL(OcilibDefineGetIndex(rs, name, FALSE));
 
     EXIT_FUNC();
 }
@@ -1198,7 +1198,7 @@ OCI_Boolean OcilibResultsetSetStructNumericTypeByName
     CHECK_PTR(OCI_IPC_RESULTSET, rs);
     CHECK_PTR(OCI_IPC_STRING,    name);
 
-    const OCI_Int32 index = OcilibDefineGetIndex(rs, name);
+    const OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);
     CHECK(index >= 0);
 
     CHECK(OcilibResultsetSetStructNumericType(rs, (OCI_UInt32)index, type));
@@ -2028,7 +2028,7 @@ OCI_UInt32 OcilibResultsetGetRawByName
     CHECK_PTR(OCI_IPC_VOID,      buffer);
     CHECK_PTR(OCI_IPC_STRING,    name);
 
-    const OCI_Int32 index = OcilibDefineGetIndex(rs, name);
+    const OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);
     CHECK(index >= 0);
 
     OCI_Define* def = OcilibDefineGet(rs, (OCI_UInt32) index);
@@ -2570,7 +2570,7 @@ OCI_UInt32 OcilibResultsetGetDataSizeByName
     CHECK_PTR(OCI_IPC_RESULTSET, rs);
     CHECK_PTR(OCI_IPC_STRING,    name);
 
-    const OCI_Int32 index = OcilibDefineGetIndex(rs, name);
+    const OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);
     CHECK(index >= 0);
 
     SET_RETVAL(OcilibResultsetGetDataSize(rs, (OCI_UInt32)index));
@@ -2624,7 +2624,7 @@ OCI_Boolean OcilibResultsetIsColumnNullByName
     CHECK_PTR(OCI_IPC_RESULTSET, rs);
     CHECK_PTR(OCI_IPC_STRING,    name);
 
-    const OCI_Int32 index = OcilibDefineGetIndex(rs, name);
+    const OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);
     CHECK(index >= 0);
 
     SET_RETVAL(OcilibResultsetIsColumnNull(rs, (OCI_UInt32)index));

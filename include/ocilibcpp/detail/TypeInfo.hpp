@@ -77,17 +77,14 @@ namespace ocilib
         return Column(core::Check(OCI_TypeInfoGetColumn(*this, index)), GetHandle());
     }
 
+    inline Column TypeInfo::GetColumn(const String& name) const
+    {
+        return Column(core::Check(OCI_TypeInfoGetColumnByName(*this, name.c_str())), GetHandle());
+    }
+
     inline Int32 TypeInfo::GetColumnIndex(const String& name) const
     {
-        const UInt32 count = GetColumnCount();
-        for (UInt32 i = 0; i < count; i++)
-        {
-            if (GetColumn(i).GetName() == name)
-            {
-                return static_cast<Int32>(i);
-            }
-        }
-        return -1;
+        return core::Check(OCI_TypeInfoGetColumnIndex(*this, name.c_str()));
     }
 
     inline TypeInfoColumns TypeInfo::Columns()

@@ -933,13 +933,14 @@ struct OCI_Message
 {
     OCI_HANDLE(OCIAQMsgProperties);
     OCI_TypeInfo *typinf;              /* pointer to type info object */
-    void         *payload;             /* message payload (object handle or raw handle) */
+    void         *payload;             /* message payload (object, raw or JSON handle) */
     OCIRaw       *id;                  /* message identifier */
     OCI_Date     *date;                /* enqueue date */
-    OCI_Char     *correlation;            /* correlation string */
-    OCI_Char     *except_queue;           /* exception queue name */
+    OCI_Char     *correlation;         /* correlation string */
+    OCI_Char     *except_queue;        /* exception queue name */
     OCI_Agent    *sender;              /* sender */
     OCI_Object   *obj;                 /* OCILIB object handle for object payloads */
+    OCI_Json     *json;                /* OCILIB JSON handle for JSON payloads */
     OCIInd        ind;                 /* message payload indicator pointer */
 };
 
@@ -1035,8 +1036,23 @@ struct OCI_SodaOptions
 {
     OCI_HANDLE(OCISodaOperationOptions);
     OCI_SodaDatabase *sdb;                  /* parent SODA database (not owned) */
-    OCI_Char        **keys;                    /* cached keys for multi-key operations */
+    OCI_Char        **keys;                 /* cached keys for multi-key operations */
     OCI_UInt32        key_count;            /* number of cached keys */
+    boolean           key_list_set;         /* key-list mode selected, even when empty */
+    OCI_Char         *version;              /* cached version for operation option cloning */
+    OCI_Char         *filter;               /* cached filter for operation option cloning */
+    OCI_Char         *hint;                 /* cached hint for operation option cloning */
+    OCI_UInt32        skip;                 /* cached skip count */
+    OCI_UInt32        limit;                /* cached limit count */
+    OCI_UInt32        fetch_array_size;     /* cached fetch array size */
+    OCI_Boolean       lock;                 /* cached lock flag */
+    boolean           version_set;          /* version explicitly set */
+    boolean           filter_set;           /* filter explicitly set */
+    boolean           hint_set;             /* hint explicitly set */
+    boolean           skip_set;             /* skip explicitly set */
+    boolean           limit_set;            /* limit explicitly set */
+    boolean           fetch_array_size_set; /* fetch array size explicitly set */
+    boolean           lock_set;             /* lock explicitly set */
 };
 
 /*
@@ -1073,7 +1089,7 @@ struct OCI_AuthInfo
 {
     OCI_HANDLE(void);
 
-    /* owned copies of authentication material */
+    /* retained copies of authentication material */
 
     OCI_Char             *user;
     OCI_Char             *password;
@@ -1084,9 +1100,9 @@ struct OCI_AuthInfo
     OCI_UInt32            proxy_certificate_size;
     OCI_Char            **proxy_initial_roles;
     OCI_UInt32            proxy_initial_role_count;
-    OCI_Connection       *proxy_connection;        /* borrowed - not owned */
-    OCI_ShardingKey      *sharding_key;            /* borrowed - not owned */
-    OCI_ShardingKey      *sharding_super_key;      /* borrowed - not owned */
+    OCI_Connection       *proxy_connection;        /* retained borrowed reference */
+    OCI_ShardingKey      *sharding_key;            /* retained borrowed reference */
+    OCI_ShardingKey      *sharding_super_key;      /* retained borrowed reference */
     OCI_Char             *token;
     OCI_Boolean           token_is_bearer;
     OCI_Char             *token_iam_private_key;

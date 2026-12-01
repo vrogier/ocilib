@@ -189,6 +189,48 @@ complete inventory is listed at the bottom of this page:</p>
 </tr>
 </tbody>
 </table>
+<h2 id="ownership-vocabulary">Ownership vocabulary</h2>
+<p>OCILIB uses one ownership vocabulary across the C API, the C++ API and these
+tutorials:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>What you must do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>owned</strong></td>
+<td>Ownership belongs to the recipient. In C, that is usually the caller receiving a handle. In C++, it can be the RAII wrapper/control block.</td>
+<td>Release it exactly once with the documented <code>OCI_*Free()</code> function, or let the C++ wrapper release it.</td>
+</tr>
+<tr>
+<td><strong>borrowed</strong></td>
+<td>A non-owning handle, pointer or reference belongs to another object.</td>
+<td>Never free it. Use it only during its documented lifetime.</td>
+</tr>
+<tr>
+<td><strong>retained copy</strong></td>
+<td>The library copies input data or configuration and keeps that independent copy after the call.</td>
+<td>You may release or mutate the original after the call unless the API says otherwise.</td>
+</tr>
+<tr>
+<td><strong>retained borrowed reference</strong></td>
+<td>The library keeps a non-owning reference after the call.</td>
+<td>Keep the referenced object alive for the documented lifetime.</td>
+</tr>
+<tr>
+<td><strong>shared</strong></td>
+<td>C++ wrappers share ownership of one underlying control block/handle.</td>
+<td>The last wrapper release frees the underlying handle; do not free it manually.</td>
+</tr>
+</tbody>
+</table>
+<p>JSON DOM documentation also uses <strong>attached</strong> and <strong>detached</strong>. Those terms
+describe structural DOM state — whether a node is linked into a tree — and are
+separate from ownership of the node wrapper.</p>
 <p>Three rules cover every case:</p>
 <ol>
 <li><strong>Create/free pairs.</strong> Anything you create, you free — before freeing its

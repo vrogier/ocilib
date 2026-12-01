@@ -22,11 +22,13 @@
 
 #include "agent.h"
 #include "callback.h"
+#include "json.h"
 #include "macros.h"
 #include "memory.h"
 #include "message.h"
 #include "object.h"
 #include "stringutils.h"
+#include "typeinfo.h"
 
 static const OCI_UInt32 NavigationModeValues[] =
 {
@@ -118,7 +120,9 @@ OCI_Boolean OcilibDequeueFree
 
     CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
 
-    /* Unsubscribe notification if needed */
+    /* Unsubscribe notification if needed. This is best effort, consistently
+       with subscription disposal: destruction must still release local resources
+       when the server-side unregistration cannot be performed */
 
     if (NULL != dequeue->subhp)
     {
@@ -255,12 +259,18 @@ OCI_Message * OcilibDequeueGetMessage
 
     dbstr = (dbtext *) (dequeue->name);
 
-    if (OCI_UNKNOWN != dequeue->typinf->typecode && NULL != dequeue->msg->obj)
+    if (OcilibTypeInfoIsObject(dequeue->typinf) && NULL != dequeue->msg->obj)
     {
         p_ind = dequeue->msg->obj->tab_ind;
     }
     else
     {
+        if (OcilibTypeInfoIsJson(dequeue->typinf) && NULL != dequeue->msg->json)
+        {
+            dequeue->msg->payload = dequeue->msg->json->handle;
+            dequeue->msg->ind     = OCI_IND_NOTNULL;
+        }
+
         p_ind = &dequeue->msg->ind;
     }
 
@@ -332,11 +342,30 @@ OCI_Message * OcilibDequeueGetMessage
 
         /* get payload */
 
-        if (p_ind && (OCI_IND_NULL != (*(OCIInd *) p_ind)))
+        if (OcilibTypeInfoIsJson(dequeue->typinf))
+        {
+            if (OCI_ADM_REMOVE_NODATA != OcilibDequeueGetMode(dequeue))
+            {
+                dequeue->msg->ind  = OCI_IND_NOTNULL;
+                dequeue->msg->json = OcilibJsonInitialize
+                                     (
+                                         dequeue->typinf->con,
+                                         dequeue->msg->json,
+                                         (OCI_JS_HANDLE *) dequeue->msg->payload
+                                     );
+
+                CHECK_NULL(dequeue->msg->json);
+            }
+            else
+            {
+                dequeue->msg->ind = OCI_IND_NULL;
+            }
+        }
+        else if (p_ind && (OCI_IND_NULL != (*(OCIInd *) p_ind)))
         {
             dequeue->msg->ind = *(OCIInd *) p_ind;
 
-            if (OCI_UNKNOWN != dequeue->typinf->typecode)
+            if (OcilibTypeInfoIsObject(dequeue->typinf))
             {
                 dequeue->msg->obj = OcilibObjectInitialize
                                     (
@@ -890,6 +919,7 @@ OCI_Boolean OcilibDequeueSubscribe
     OCISubscription** subs   = NULL;
     dbtext          * dbstr  = NULL;
     OCI_Int32         dbsize = -1;
+    OCI_Boolean       registration_attempted = FALSE;
 
     ENTER_FUNC
     (
@@ -912,24 +942,44 @@ OCI_Boolean OcilibDequeueSubscribe
 
     ub4 oci_namespace = OCI_SUBSCR_NAMESPACE_AQ;
 
-    ALLOC_DATA(OCI_IPC_VOID, subs, count);
+    /* validate the complete batch before changing any dequeue state */
 
     for (OCI_UInt32 i = 0; i < count; i++)
     {
         OCI_Dequeue* dequeue = dequeues[i];
 
-        /* clear any previous subscription */
+        CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
 
-        CHECK(OcilibDequeueUnsubscribe(dequeue));
+        if (NULL != dequeue->subhp)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("a dequeue is already subscribed: unsubscribe it before subscribing it again"));
+        }
 
-        /* allocate subscription handle */
+        for (OCI_UInt32 j = 0; j < i; j++)
+        {
+            if (dequeues[j] == dequeue)
+            {
+                THROW(OcilibExceptionInvalidCombination,
+                      OCI_TEXT("the same dequeue cannot appear more than once in a subscription batch"));
+            }
+        }
+    }
+
+    ALLOC_DATA(OCI_IPC_VOID, subs, count);
+
+    /* allocate and configure all subscription handles before registering the
+       batch. Handles are attached to their dequeue only after a successful
+       registration, so local setup failures leave all dequeues unchanged */
+
+    for (OCI_UInt32 i = 0; i < count; i++)
+    {
+        OCI_Dequeue* dequeue = dequeues[i];
 
         CHECK(OcilibMemoryAllocHandle(con->env,
                                       con->env->handle,
-                                      (dvoid**)(void*)&dequeue->subhp,
+                                      (dvoid**)(void*)&subs[i],
                                       OCI_HTYPE_SUBSCRIPTION));
-
-        subs[i] = dequeue->subhp;
 
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
@@ -940,8 +990,8 @@ OCI_Boolean OcilibDequeueSubscribe
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_TIMEOUT,
-                dequeue->subhp, &oci_timeout, sizeof(oci_timeout),
-                dequeue->typinf->con->err
+                subs[i], &oci_timeout, sizeof(oci_timeout),
+                con->err
             );
         }
 
@@ -950,8 +1000,8 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_RECPTPROTO,
-            dequeue->subhp, &oci_protocol, sizeof(oci_protocol),
-            dequeue->typinf->con->err
+            subs[i], &oci_protocol, sizeof(oci_protocol),
+            con->err
         );
 
         /* set presentation  */
@@ -959,8 +1009,8 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_RECPTPRES,
-            dequeue->subhp, &oci_msgpres, sizeof(oci_msgpres),
-            dequeue->typinf->con->err
+            subs[i], &oci_msgpres, sizeof(oci_msgpres),
+            con->err
         );
 
 #else
@@ -983,10 +1033,10 @@ OCI_Boolean OcilibDequeueSubscribe
 
             ostrncat(buffer, dequeue->name, max_chars);
 
-            if (dequeue->consumer)
+            if (dequeue->consumer && 0 != *dequeue->consumer)
             {
                 max_chars -= ostrlen(dequeue->name);
-                ostrncat(buffer, OCI_TEXT(":"),        max_chars);
+                ostrncat(buffer, OCI_TEXT(":"), max_chars);
                 max_chars -= (OCI_Size)1;
 
                 ostrncat(buffer, dequeue->consumer, max_chars);
@@ -1005,8 +1055,8 @@ OCI_Boolean OcilibDequeueSubscribe
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_NAME,
-                dequeue->subhp, dbstr, dbsize,
-                dequeue->typinf->con->err
+                subs[i], dbstr, dbsize,
+                con->err
             );
 
             dbstr = NULL;
@@ -1017,8 +1067,8 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_NAMESPACE,
-            dequeue->subhp, &oci_namespace, sizeof(oci_namespace),
-            dequeue->typinf->con->err
+            subs[i], &oci_namespace, sizeof(oci_namespace),
+            con->err
         );
 
         /* set context pointer to dequeue structure */
@@ -1026,8 +1076,8 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_CTX,
-            dequeue->subhp, dequeue, 0,
-            dequeue->typinf->con->err
+            subs[i], dequeue, 0,
+            con->err
         );
 
         /* On MSVC, casting a function pointer to a data pointer generates a warning.
@@ -1043,21 +1093,17 @@ OCI_Boolean OcilibDequeueSubscribe
         (
             OCI_HTYPE_SUBSCRIPTION,
             OCI_ATTR_SUBSCR_CALLBACK,
-            dequeue->subhp,
+            subs[i],
             OcilibCallbackNotifyMessages,
             0,
-            dequeue->typinf->con->err
+            con->err
         );
 
         WARNING_RESTORE_CAST_FUNC_TYPE
         WARNING_RESTORE_PEDANTIC
-
-        /* set callback */
-
-        dequeue->callback = callback;
-
-        /* all attributes set, let's register the subscription ! */
     }
+
+    registration_attempted = TRUE;
 
     CHECK_OCI
     (
@@ -1067,22 +1113,45 @@ OCI_Boolean OcilibDequeueSubscribe
         con->err,(ub4) OCI_DEFAULT
     );
 
+    /* registration succeeded: the configured handles become owned by their
+       dequeues. The temporary slots are nulled so cleanup does not release them */
+
+    for (OCI_UInt32 i = 0; i < count; i++)
+    {
+        dequeues[i]->subhp    = subs[i];
+        dequeues[i]->callback = callback;
+        subs[i]               = NULL;
+    }
+
     SET_SUCCESS();
 
     CLEANUP_AND_EXIT_FUNC
     (
-        FREE(subs);
-
-        if (con != NULL)
+        if (NULL != subs)
         {
-        }
-
-        if (FAILURE && NULL != dequeues)
-        {
-            for (OCI_UInt32 i = 0; i < count; i++)
+            if (FAILURE)
             {
-                OcilibDequeueUnsubscribe(dequeues[i]);
+                for (OCI_UInt32 i = 0; i < count; i++)
+                {
+                    if (NULL != subs[i])
+                    {
+                        /* Oracle does not specify whether a failed batch
+                           registration can partially succeed. Best-effort
+                           unregister every temporary handle before freeing it.
+                           No previous subscriptions exist at this point because
+                           re-subscription is rejected during validation */
+
+                        if (registration_attempted)
+                        {
+                            con->env->api->OCISubscriptionUnRegister(con->handle, subs[i], con->err, (ub4) OCI_DEFAULT);
+                        }
+
+                        OcilibMemoryFreeHandle(con->env, (dvoid *) subs[i], OCI_HTYPE_SUBSCRIPTION);
+                    }
+                }
             }
+
+            FREE(subs);
         }
     );
 }
@@ -1105,11 +1174,10 @@ OCI_Boolean OcilibDequeueUnsubscribe
     CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
     CHECK_DATABASE_NOTIFY_ENABLED();
 
-    dequeue->callback = NULL;
-
     if (NULL != dequeue->subhp)
     {
-        /* unregister the subscription */
+        /* unregister the subscription. Keep the callback and handle installed
+           if unregistration fails, since the dequeue may still be subscribed */
 
         CHECK_OCI
         (
@@ -1125,6 +1193,8 @@ OCI_Boolean OcilibDequeueUnsubscribe
 
         dequeue->subhp = NULL;
     }
+
+    dequeue->callback = NULL;
 
     SET_SUCCESS();
 

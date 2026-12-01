@@ -2,10 +2,17 @@
 #include <atomic>
 
 static std::atomic<OCI_Int32> MessageWithConsumersCount {0};
+static std::atomic<OCI_Int32> QueueCppNotificationCount {0};
 
 namespace TestCppApi
 {
     using namespace ocilib;
+
+    static void QueueCppNotifyHandler(Dequeue& dequeue)
+    {
+        (void) dequeue;
+        ++QueueCppNotificationCount;
+    }
 
     TEST(TestQueueCpp, EnqueueThenDequeueSingleRawMessage_RoundTripsPayload)
     {
@@ -76,6 +83,31 @@ namespace TestCppApi
             ASSERT_EQ(Dequeue::Immediate, deq.GetVisibility());
             ASSERT_EQ(Dequeue::FirstMessage, deq.GetNavigation());
             ASSERT_EQ(5, deq.GetWaitTime());
+
+            std::vector<Dequeue> deqs{ deq };
+            Dequeue::Subscribe(conn, deqs, 0, QueueCppNotifyHandler);
+            EXPECT_THROW(Dequeue::Subscribe(conn, deqs, 0, QueueCppNotifyHandler), ocilib::Exception);
+
+            /* the failed re-subscription must preserve the first registration,
+               including its C++ callback registry entry */
+
+            QueueCppNotificationCount = 0;
+
+            auto notifyMsg = Message(rawType);
+            notifyMsg.SetPayload<Raw>(payload);
+            enq.Put(notifyMsg);
+            conn.Commit();
+
+            const int MaxRetries = 15;
+            int retry = 1;
+            while (QueueCppNotificationCount < 1 && retry <= MaxRetries)
+            {
+                Sleep(100);
+                retry++;
+            }
+
+            EXPECT_GE(QueueCppNotificationCount.load(), 1);
+            deq.Unsubscribe();
 
             QueueTable::Purge(conn, queueTableName, QueueTable::PurgeMode(QueueTable::All), OCI_TEXT(""), false);
 

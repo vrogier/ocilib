@@ -82,29 +82,154 @@ getter (<code>OCI_CDT_BOOLEAN</code> values are <code>OCI_Boolean</code> in the 
 <tbody>
 <tr>
 <td><code>OCI_StatementBindBoolean</code></td>
-<td><code>Bind(":b", v)</code></td>
-<td>bool param, any direction</td>
+<td><code>Bind(":b", v, direction)</code></td>
+<td>bool input/output in SQL DML or PL/SQL</td>
 </tr>
 <tr>
 <td><code>OCI_ResultsetGetBoolean</code></td>
-<td><code>Get&lt;bool&gt;</code></td>
+<td><code>Get&lt;bool&gt;</code> / <code>GetOptional&lt;bool&gt;</code></td>
 <td>read a <code>BOOLEAN</code> column (23ai)</td>
+</tr>
+<tr>
+<td><code>OCI_StatementRegisterBoolean</code></td>
+<td><code>Register&lt;bool&gt;</code></td>
+<td>declare a <code>RETURNING</code> boolean target (23ai)</td>
 </tr>
 </tbody>
 </table>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FALSE</span><span class="p">;</span>
+<h3 id="read-a-boolean-column">Read a BOOLEAN column</h3>
+<p>SQL boolean columns exist only on Oracle Database 23ai and later. Boolean
+getters return <code>FALSE</code>/<code>false</code> for SQL NULL as well as for a real false value,
+so use the null check or optional getter when NULL matters:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"select active from employee_flags where empno = :e"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindInt32</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":e"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
-<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"begin :b := check_employee(:e); end;"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindBoolean</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":b"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ok</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_OUT</span><span class="p">);</span>
-<span class="n">OCI_StatementBindInt32</span><span class="w">  </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":e"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
-<span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span><span class="w">          </span><span class="cm">/* ok now holds the result */</span>
+<span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_ResultsetFetchNext</span><span class="p">(</span><span class="n">rs</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">OCI_ResultsetIsColumnNull</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetBoolean</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"active=%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"true"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"false"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"select active from employee_flags where empno = :e"</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":e"</span><span class="p">,</span><span class="w"> </span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span>
 
-<span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"begin :b := check_employee(:e); end;"</span><span class="p">);</span>
-<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":b"</span><span class="p">,</span><span class="w"> </span><span class="n">ok</span><span class="p">,</span><span class="w">    </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">Out</span><span class="p">);</span>
-<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":e"</span><span class="p">,</span><span class="w"> </span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span><span class="w">       </span><span class="c1">// direction is mandatory in C++ Bind</span>
-<span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span><span class="w">                      </span><span class="c1">// ok now holds the result</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="n">row</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Rows</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="n">GetOptional</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"active="</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">active</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"true"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"false"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<h3 id="bind-boolean-input-in-sql-dml">Bind BOOLEAN input in SQL DML</h3>
+<p>On 23ai, SQL statements can bind boolean values directly. On older servers the
+same statement fails at parse time because the SQL type does not exist:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TRUE</span><span class="p">;</span>
+
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into employee_flags(empno, active) values(:e, :a)"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindInt32</span><span class="w">  </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":e"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">,</span><span class="w">  </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindBoolean</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":a"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">active</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+
+<span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"insert into employee_flags(empno, active) values(:e, :a)"</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":e"</span><span class="p">,</span><span class="w"> </span><span class="n">empno</span><span class="p">,</span><span class="w">  </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":a"</span><span class="p">,</span><span class="w"> </span><span class="n">active</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span>
+</pre></div>
+</div></div>
+<h3 id="bulk-bind-boolean-arrays-in-sql-dml">Bulk-bind BOOLEAN arrays in SQL DML</h3>
+<p>Boolean array binds follow the same batch model as the other scalar array
+types — see <em>Array binding — bulk DML</em>. One restriction is specific to
+booleans: Oracle does not support arrays of booleans for PL/SQL index-by table
+parameters (the server fails such executions with an internal error), so the
+array form is only usable for SQL DML batch operations on 23ai or later, with
+the <code>nbelem</code> parameter kept at <code>0</code>:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cp">#define N 100</span>
+
+<span class="n">OCI_Int32</span><span class="w">   </span><span class="n">empnos</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
+<span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">actives</span><span class="p">[</span><span class="n">N</span><span class="p">];</span>
+
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into employee_flags(empno, active) values(:e, :a)"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindArraySetSize</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">N</span><span class="p">);</span>
+<span class="n">OCI_StatementBindInt32Array</span><span class="w">  </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":e"</span><span class="p">),</span><span class="w"> </span><span class="n">empnos</span><span class="p">,</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindBooleanArray</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":a"</span><span class="p">),</span><span class="w"> </span><span class="n">actives</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="cm">/* fill the arrays here */</span>
+<span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="k">constexpr</span><span class="w"> </span><span class="n">UInt32</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Int32</span><span class="o">&gt;</span><span class="w"> </span><span class="n">empnos</span><span class="p">(</span><span class="n">N</span><span class="p">);</span>
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w">    </span><span class="n">actives</span><span class="p">(</span><span class="n">N</span><span class="p">);</span>
+
+<span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"insert into employee_flags(empno, active) values(:e, :a)"</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">SetBindArraySize</span><span class="p">(</span><span class="n">N</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":e"</span><span class="p">,</span><span class="w"> </span><span class="n">empnos</span><span class="p">,</span><span class="w">  </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":a"</span><span class="p">,</span><span class="w"> </span><span class="n">actives</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="cm">/* fill the vectors here */</span>
+<span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span>
+</pre></div>
+</div></div>
+<h3 id="return-boolean-with-returning">Return BOOLEAN with RETURNING</h3>
+<p><code>RETURNING</code> targets are registered output placeholders, and the returned values
+are fetched from the statement resultset like any other rows:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TRUE</span><span class="p">;</span>
+
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"update employee_flags set active = :a "</span>
+<span class="w">                      </span><span class="s">"where empno = :e returning active into :r"</span><span class="p">));</span>
+
+<span class="n">OCI_StatementBindInt32</span><span class="w">  </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":e"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">,</span><span class="w">  </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindBoolean</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":a"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">active</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementRegisterBoolean</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":r"</span><span class="p">));</span>
+<span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+
+<span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_ResultsetFetchNext</span><span class="p">(</span><span class="n">rs</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"returned active=%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">           </span><span class="n">OCI_ResultsetGetBoolean</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"true"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"false"</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">active</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+
+<span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"update employee_flags set active = :a "</span>
+<span class="w">           </span><span class="s">"where empno = :e returning active into :r"</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":e"</span><span class="p">,</span><span class="w"> </span><span class="n">empno</span><span class="p">,</span><span class="w">  </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":a"</span><span class="p">,</span><span class="w"> </span><span class="n">active</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Register</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="p">(</span><span class="s">":r"</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="n">row</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Rows</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"returned active="</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="p">(</span><span class="n">row</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"true"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"false"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<h3 id="pass-boolean-to-plsql">Pass BOOLEAN to PL/SQL</h3>
+<p>PL/SQL boolean parameters predate SQL boolean columns. The same scalar bind is
+used for <code>IN</code>, <code>OUT</code> and <code>IN OUT</code> parameters; with <code>IN OUT</code>, initialize the host
+variable before execution and read it afterwards:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TRUE</span><span class="p">;</span>
+
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"begin adjust_employee_flag(:e, :b); end;"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindInt32</span><span class="w">  </span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":e"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
+<span class="n">OCI_StatementBindBoolean</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":b"</span><span class="p">),</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ok</span><span class="p">,</span><span class="w">    </span><span class="n">OCI_BDM_IN_OUT</span><span class="p">);</span>
+<span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span><span class="w">          </span><span class="cm">/* ok now holds the adjusted value */</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="kt">bool</span><span class="w"> </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+
+<span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"begin adjust_employee_flag(:e, :b); end;"</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":e"</span><span class="p">,</span><span class="w"> </span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":b"</span><span class="p">,</span><span class="w"> </span><span class="n">ok</span><span class="p">,</span><span class="w">    </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">InOut</span><span class="p">);</span><span class="w">       </span><span class="c1">// direction is mandatory in C++ Bind</span>
+<span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span><span class="w">                        </span><span class="c1">// ok now holds the adjusted value</span>
 </pre></div>
 </div></div>
 <h2 id="record">RECORD</h2>
@@ -169,6 +294,31 @@ create the object, fill its attributes by name, bind it.</p>
 a schema UDT (<code>OCI_ObjectGetObject</code>, <code>OCI_ObjectGetColl</code>…, same <code>Get&lt;T&gt;</code>/<code>Set&lt;T&gt;</code>
 in C++). <code>OCI_TypeInfoGetColumn</code> introspects the record's fields exactly like a
 UDT's attributes.</p>
+<h2 id="metadata-fidelity-schema-types-versus-package-types">Metadata fidelity — schema types versus package types</h2>
+<p><code>OCI_TypeInfoGet</code> does not use one identical describe path for every type. For
+schema-level types it first uses Oracle's type-descriptor lookup
+(<code>OCITypeByName</code>), which preserves the richest type metadata and is also the
+path that handles types such as <code>SYS.RAW</code> correctly. Oracle's type-descriptor
+lookup does not support package-level records or index-by tables, so OCILIB
+falls back to a name-based describe for <code>schema.package.type</code>.</p>
+<p>That fallback restores package-type support, but applications should not assume
+that package-level and schema-level types expose byte-for-byte equivalent
+metadata on every client version:</p>
+<ul>
+<li>package types must be fully qualified as <code>schema.package.type</code>;</li>
+<li>nested package types are resolved on a best-effort basis through the type
+  descriptor referenced by the attribute, because Oracle attribute metadata does
+  not directly report the package name on that path;</li>
+<li>PL/SQL-only scalar fields can surface with PL/SQL-specific type names/codes
+  (for example binary integer variants) rather than ordinary SQL type names;</li>
+<li>implicit resultsets use a different Oracle metadata path again, where the
+  package qualification is carried by statement metadata.</li>
+</ul>
+<p>The practical rule is to use <code>TypeInfo</code> and <code>Column</code> metadata to drive binding
+and attribute access, not to assume that a package record is indistinguishable
+from a schema <code>CREATE TYPE</code> object. If metadata display or qualification matters
+in an application, verify it against the oldest Oracle client version you
+support.</p>
 <h2 id="and-user-defined-types">And user-defined types?</h2>
 <p><code>CREATE TYPE</code> objects (UDTs) are schema-level named types — SQL columns <em>can</em>
 hold them. They share the same <code>OCI_Object</code> machinery as records, introduced on

@@ -1,4 +1,4 @@
-﻿#include "ocilib_tests.h"
+#include "ocilib_tests.h"
 #include "TestFeatures.h"
 
 using namespace ocilib;
@@ -86,36 +86,6 @@ namespace TestCppApi
         Vector vect(env);
     }
 
-    TEST(TestVectorCpp, SetValuesFromArray_StoresValues)
-    {
-        Environment& env = GetEnvironmentCpp();
-
-        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
-
-        Vector vect(env);
-
-        std::array<char, 4> values1 = { 1, 3, 2, 4 };
-        std::array<char, 4> values2 = { 0, 0, 0, 0 };
-
-
-        vect.Set(values1.data(), static_cast<OCI_UInt32>(values1.size()));
-
-        const OCI_UInt32 dimensions1 = 4;
-        const Vector::VectorFormat format1 = Vector::Int8;
-
-        ASSERT_EQ(dimensions1, vect.GetDimensionCount());
-        ASSERT_EQ(format1, vect.GetFormat());
-
-        vect.Get(values2.data());
-
-        for (OCI_Int32 i = 0; i < 4; i++)
-        {
-            ASSERT_EQ(values1[i], values2[i]);
-        }
-
-        
-    }
-
     TEST(TestVectorCpp, SetValuesFromVector_StoresValues)
     {
         Environment& env = GetEnvironmentCpp();
@@ -139,6 +109,28 @@ namespace TestCppApi
 
         
     }
+
+    TEST(TestVectorCpp, SetBinaryValuesFromPackedBytes_RoundTripsPackedLayout)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_5, "binary vector descriptors require Oracle client 23.5+");
+
+        Environment& env = GetEnvironmentCpp();
+        Vector vect(env);
+
+        const std::vector<unsigned char> packed = { 0x80, 0x01 };
+
+        vect.Set(packed);
+
+        EXPECT_EQ(16, vect.GetDimensionCount());
+        EXPECT_EQ(Vector::Binary, vect.GetFormat());
+
+        const auto values = vect.Get<unsigned char>();
+
+        ASSERT_EQ(packed.size(), values.size());
+        EXPECT_EQ(packed[0], values[0]);
+        EXPECT_EQ(packed[1], values[1]);
+    }
+
 
     TEST(TestVectorCpp, ToStringOnVector_RendersValues)
     {
@@ -329,7 +321,7 @@ namespace TestCppApi
 
         Vector vect(env);
 
-        static std::vector<OCI_UInt32> indices = { 2, 4 };
+        static std::vector<OCI_UInt32> indices = { 0, 3 };
         static std::vector<OCI_Float>  values  = { 1.5f, 2.5f };
 
         vect.SetSparse(indices, values, 5);
@@ -347,7 +339,7 @@ namespace TestCppApi
 
         Vector vect(env);
 
-        static std::vector<OCI_UInt32> indices_in = { 2, 4 };
+        static std::vector<OCI_UInt32> indices_in = { 0, 3 };
         static std::vector<OCI_Float>  values_in  = { 1.5f, 2.5f };
 
         vect.SetSparse(indices_in, values_in, 5);
@@ -359,10 +351,48 @@ namespace TestCppApi
 
         ASSERT_EQ(2, indices_out.size());
         ASSERT_EQ(2, values_out.size());
-        EXPECT_EQ(2, indices_out[0]);
-        EXPECT_EQ(4, indices_out[1]);
+        EXPECT_EQ(0, indices_out[0]);
+        EXPECT_EQ(3, indices_out[1]);
         EXPECT_FLOAT_EQ(1.5f, values_out[0]);
         EXPECT_FLOAT_EQ(2.5f, values_out[1]);
+    }
+
+    TEST(TestVectorCpp, SetSparseWithMismatchedArraySizes_UsesCommonPrefix)
+    {
+        Environment& env = GetEnvironmentCpp();
+
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
+
+        Vector vect(env);
+
+        static std::vector<OCI_UInt32> indices = { 0, 3 };
+        static std::vector<OCI_Float>  values  = { 1.5f };
+
+        vect.SetSparse(indices, values, 5);
+
+        std::vector<OCI_UInt32> indices_out;
+        std::vector<OCI_Float>  values_out;
+
+        vect.GetSparse(indices_out, values_out);
+
+        ASSERT_EQ(1, indices_out.size());
+        ASSERT_EQ(1, values_out.size());
+        EXPECT_EQ(0, indices_out[0]);
+        EXPECT_FLOAT_EQ(1.5f, values_out[0]);
+    }
+
+    TEST(TestVectorCpp, SetSparseWithBinaryFormat_ThrowsOcilibException)
+    {
+        Environment& env = GetEnvironmentCpp();
+
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
+
+        Vector vect(env);
+
+        static std::vector<OCI_UInt32>   indices = { 0 };
+        static std::vector<unsigned char> values = { 0x80 };
+
+        EXPECT_THROW(vect.SetSparse(indices, values, 8), Exception);
     }
 
     TEST(TestVectorCpp, DescribeSparseVectorColumn_ReportsSparseFlag)

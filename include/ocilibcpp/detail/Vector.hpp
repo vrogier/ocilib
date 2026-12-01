@@ -22,6 +22,8 @@
 
 #include "ocilibcpp/types.hpp"
 
+#include <algorithm>
+
 namespace ocilib
 {
     namespace support
@@ -54,22 +56,18 @@ namespace ocilib
     }
 
     template<class T, core::SupportedVectorNumericT<T>*>
-    Vector& Vector::Set(T* values, UInt32 size)
-    {
-        core::Check(OCI_VectorSetValues(*this, support::VectorFormatResolver<T>::Value, size, reinterpret_cast<void*>(values)));
-        return *this;
-    }
-
-    template<class T, core::SupportedVectorNumericT<T>*>
-    void Vector::Get(T* values)
-    {
-        core::Check(OCI_VectorGetValues(*this, reinterpret_cast<void*>(values)));
-    }
-
-    template<class T, core::SupportedVectorNumericT<T>*>
     Vector& Vector::Set(const std::vector<T>& values)
     {
-        Set(const_cast<T*>(values.data()), static_cast<UInt32>(values.size()));
+        UInt32 dimensions = static_cast<UInt32>(values.size());
+
+        if constexpr (std::is_same<T, unsigned char>::value)
+        {
+            /* binary input vectors contain packed bytes, eight dimensions per byte */
+            dimensions *= 8u;
+        }
+
+        core::Check(OCI_VectorSetValues(*this, support::VectorFormatResolver<T>::Value, dimensions,
+                                        const_cast<T*>(values.data())));
         return *this;
     }
 
@@ -77,9 +75,9 @@ namespace ocilib
     std::vector<T> Vector::Get()
     {
         std::vector<T> values;
-        values.resize(static_cast<Size>(GetDimensionCount()));
+        values.resize(static_cast<Size>(core::Check(OCI_VectorGetValuesSize(*this)) / sizeof(T)));
 
-        Get(const_cast<T*>(values.data()));
+        core::Check(OCI_VectorGetValues(*this, values.data()));
 
         return values;
     }
@@ -92,8 +90,10 @@ namespace ocilib
     template<class T, core::SupportedVectorNumericT<T>*>
     Vector& Vector::SetSparse(const std::vector<UInt32>& indices, const std::vector<T>& values, UInt32 dimensions)
     {
+        const UInt32 count = static_cast<UInt32>((std::min)(indices.size(), values.size()));
+
         core::Check(OCI_VectorSetSparseValues(*this, support::VectorFormatResolver<T>::Value, dimensions,
-                                              static_cast<UInt32>(values.size()),
+                                              count,
                                               const_cast<UInt32*>(indices.data()),
                                               const_cast<T*>(values.data())));
         return *this;

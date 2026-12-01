@@ -66,6 +66,10 @@ namespace ocilib
 
             return core::MakeRaw(buffer.data(), size);
         }
+        else if constexpr (std::is_same_v<T, Json>)
+        {
+            return Json(core::Check(OCI_MessageGetJson(*this)), nullptr);
+        }
         else
         {
             static_assert(!sizeof(T), "unsupported payload type");
@@ -84,6 +88,10 @@ namespace ocilib
             const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
 
             core::Check(OCI_MessageSetRaw(*this, data, static_cast<UInt32>(value.size())));
+        }
+        else if constexpr (std::is_same_v<T, Json>)
+        {
+            core::Check(OCI_MessageSetJson(*this, value));
         }
         else
         {

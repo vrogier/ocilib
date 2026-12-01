@@ -39,32 +39,14 @@ namespace ocilib
     {
         Release();
 
-        AcquireAllocatedWithNotification
+        AcquireAllocated
         (
             core::Check
             (
                 OCI_PoolCreate(auth, db.c_str(), poolType, minSize, maxSize, increment)
             ),
-            auth.GetParent(),
-            OnFreeSmartHandle
+            auth.GetParent()
         );
-
-        /* the token renewal callback is owned by the authentication object:
-           keep it alive for the pool lifetime */
-
-        GetHandleControl()->SetExtraInfos(core::OnAllocate(new AuthInfo(auth)));
-    }
-
-    inline void Pool::OnFreeSmartHandle(core::Handle* smartHandle)
-    {
-        if (smartHandle)
-        {
-            auto* auth = static_cast<AuthInfo*>(smartHandle->GetExtraInfos());
-
-            smartHandle->SetExtraInfos(nullptr);
-
-            delete core::OnDeallocate(auth);
-        }
     }
 
     inline void Pool::Close()

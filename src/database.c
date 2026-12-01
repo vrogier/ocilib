@@ -179,7 +179,7 @@ OCI_Boolean OcilibDatabaseStartup
        used for the startup phase and masked out here because Oracle does not
        use it for mount/open stages */
 
-    copy = OcilibAuthInfoCopy(auth);
+    copy = OcilibAuthInfoClone(auth);
     CHECK_NULL(copy);
 
     copy->mode &= ~(OCI_UInt32) OCI_SESSION_PRELIM_AUTH;
@@ -289,7 +289,7 @@ OCI_Boolean OcilibDatabaseShutdown
        masked out even though the caller must supply it for uniformity with
        database startup */
 
-    copy = OcilibAuthInfoCopy(auth);
+    copy = OcilibAuthInfoClone(auth);
     CHECK_NULL(copy);
 
     copy->mode &= ~(OCI_UInt32) OCI_SESSION_PRELIM_AUTH;

@@ -112,55 +112,55 @@ namespace ocilib
     }
 
     template<class T>
-    CollectionIterator<T>  CollectionIterator<T>::operator + (difference_type value)
+    CollectionIterator<T>  CollectionIterator<T>::operator + (difference_type value) const
     {
         return CollectionIterator(_elem._coll, _elem._pos + static_cast<UInt32>(value));
     }
 
     template<class T>
-    CollectionIterator<T> CollectionIterator<T>::operator - (difference_type value)
+    CollectionIterator<T> CollectionIterator<T>::operator - (difference_type value) const
     {
         return CollectionIterator(_elem._coll, _elem._pos - static_cast<UInt32>(value));
     }
 
     template<class T>
-    typename CollectionIterator<T>::difference_type CollectionIterator<T>::operator - (const CollectionIterator & other)
+    typename CollectionIterator<T>::difference_type CollectionIterator<T>::operator - (const CollectionIterator & other) const
     {
         return static_cast<difference_type>(_elem._pos - other._elem._pos);
     }
 
     template<class T>
-    bool CollectionIterator<T>::operator == (const CollectionIterator& other)
+    bool CollectionIterator<T>::operator == (const CollectionIterator& other) const
     {
         return _elem._pos == other._elem._pos && (static_cast<OCI_Collection *>(*_elem._coll)) == (static_cast<OCI_Collection *>(*other._elem._coll));
     }
 
     template<class T>
-    bool CollectionIterator<T>::operator != (const CollectionIterator& other)
+    bool CollectionIterator<T>::operator != (const CollectionIterator& other) const
     {
         return !(*this == other);
     }
 
     template<class T>
-    bool CollectionIterator<T>::operator > (const CollectionIterator& other)
+    bool CollectionIterator<T>::operator > (const CollectionIterator& other) const
     {
         return _elem._pos > other._elem._pos;
     }
 
     template<class T>
-    bool CollectionIterator<T>::operator < (const CollectionIterator& other)
+    bool CollectionIterator<T>::operator < (const CollectionIterator& other) const
     {
         return _elem._pos < other._elem._pos;
     }
 
     template<class T>
-    bool CollectionIterator<T>::operator >= (const CollectionIterator& other)
+    bool CollectionIterator<T>::operator >= (const CollectionIterator& other) const
     {
         return _elem._pos >= other._elem._pos;
     }
 
     template<class T>
-    bool CollectionIterator<T>::operator <= (const CollectionIterator& other)
+    bool CollectionIterator<T>::operator <= (const CollectionIterator& other) const
     {
         return _elem._pos <= other._elem._pos;
     }

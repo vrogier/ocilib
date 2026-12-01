@@ -33,9 +33,14 @@ OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoFree
     OCI_AuthInfo *auth
 );
 
-OCI_SYM_LOCAL OCI_AuthInfo* OcilibAuthInfoCopy
+OCI_SYM_LOCAL OCI_AuthInfo* OcilibAuthInfoClone
 (
     const OCI_AuthInfo *auth
+);
+
+OCI_SYM_LOCAL void OcilibAuthInfoStripBorrowedReferences
+(
+    OCI_AuthInfo *auth
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoSetCredentials

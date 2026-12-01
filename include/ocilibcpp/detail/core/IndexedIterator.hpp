@@ -32,8 +32,7 @@ namespace ocilib
          * CRTP base for random-access index-based iterators
          *
          * Provides the full random-access operator set; the derived class
-         * supplies deref(pos) converting a 0-based position into a value
-         * (usually translating +1 into the underlying 1-based API).
+         * supplies deref(pos) converting a zero-based position into a value.
          *
          */
         template<class D, class T, class V>

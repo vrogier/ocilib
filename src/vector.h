@@ -51,6 +51,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorGetInfo
     OCI_UInt32 *dimensions
 );
 
+OCI_SYM_LOCAL OCI_UInt32 OcilibVectorGetValuesSize
+(
+    OCI_Vector *vect
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorGetValues
 (
     OCI_Vector *vect,

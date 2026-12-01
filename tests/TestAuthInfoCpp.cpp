@@ -12,14 +12,49 @@ namespace TestCppApi
         ASSERT_TRUE(con.IsServerAlive());
     }
 
-    TEST(TestAuthInfoCpp, CopySharesHandleLifetime)
+    TEST(TestAuthInfoCpp, CopyConstructorCreatesIndependentAuthenticationMaterial)
     {
         auto& env = GetEnvironmentCpp();
 
-        /* copies share the underlying handle (uniform ocilib handle semantics):
-           the reference count keeps it alive after the original is destroyed */
+        AuthInfo auth(env, USR, PWD);
+        AuthInfo copy(auth);
+
+        ASSERT_NE(static_cast<OCI_AuthInfo*>(auth), static_cast<OCI_AuthInfo*>(copy));
+
+        /* adding token material to the copy must not affect the source:
+           token/password combination is invalid for the copy only */
+
+        copy.SetBearerToken(OCI_TEXT("sometoken"));
+        ASSERT_THROW(Connection copycon(copy, DBS), Exception);
+
+        Connection con(auth, DBS);
+        ASSERT_TRUE(con.IsServerAlive());
+    }
+
+    TEST(TestAuthInfoCpp, CopyAssignmentCreatesIndependentAuthenticationMaterial)
+    {
+        auto& env = GetEnvironmentCpp();
+
+        AuthInfo auth(env, USR, PWD);
+        AuthInfo copy(env);
+
+        copy = auth;
+
+        ASSERT_NE(static_cast<OCI_AuthInfo*>(auth), static_cast<OCI_AuthInfo*>(copy));
+
+        copy.SetBearerToken(OCI_TEXT("sometoken"));
+        ASSERT_THROW(Connection copycon(copy, DBS), Exception);
+
+        Connection con(auth, DBS);
+        ASSERT_TRUE(con.IsServerAlive());
+    }
+
+    TEST(TestAuthInfoCpp, CopyAssignmentOutlivesSource)
+    {
+        auto& env = GetEnvironmentCpp();
 
         AuthInfo copy(env);
+
         {
             AuthInfo auth(env, USR, PWD);
             copy = auth;
@@ -66,6 +101,13 @@ namespace TestCppApi
     namespace
     {
         const otext* EXPIRED_JWT = OTEXT("eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjEwMDAwMDAwMDB9.c2ln");
+
+        int TokenPoolCallbackCalls = 0;
+
+        void FailingTokenCallback(TokenRenewal&)
+        {
+            ++TokenPoolCallbackCalls;
+        }
 
         void AssertConnectionThrowsOracleError(const AuthInfo& auth)
         {
@@ -116,7 +158,7 @@ namespace TestCppApi
     {
         AuthInfo auth(GetEnvironmentCpp());
         auth.SetBearerToken(EXPIRED_JWT)
-            .SetTokenCallback([](TokenRenewal&) { return false; });
+            .SetTokenCallback([](TokenRenewal&) {});
 
         try
         {
@@ -145,18 +187,19 @@ namespace TestCppApi
         }
     }
 
-    TEST(TestAuthInfoCpp, TokenPoolCallbackOutlivesAuthInfo_ThrowsOracleError)
+    TEST(TestAuthInfoCpp, TokenPoolCallbackAfterAuthInfoDestruction_ThrowsOracleError)
     {
-        int calls = 0;
+        TokenPoolCallbackCalls = 0;
 
         Pool pool;
 
         {
-            /* the pool keeps the callback alive after the AuthInfo goes away */
+            /* the callback is a stateless function pointer: no AuthInfo-owned
+               callable storage is involved after the AuthInfo goes away */
 
             AuthInfo auth(GetEnvironmentCpp());
             auth.SetBearerToken(EXPIRED_JWT)
-                .SetTokenCallback([&calls](TokenRenewal&) { ++calls; return false; });
+                .SetTokenCallback(FailingTokenCallback);
 
             pool.Open(auth, DBS, Pool::SessionPool, 0, 2, 1);
         }
@@ -171,7 +214,7 @@ namespace TestCppApi
             ASSERT_EQ(Exception::OracleError, ex.GetCategory());
         }
 
-        std::cout << "[   INFO   ] token pool callback calls: " << calls << std::endl;
+        std::cout << "[   INFO   ] token pool callback calls: " << TokenPoolCallbackCalls << std::endl;
     }
 
     TEST(TestAuthInfoCpp, TokenWithSysoper_Throws)

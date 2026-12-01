@@ -161,6 +161,51 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
+    TEST_F(TestBoolean, BindBooleanArrayToSqlColumn_RoundTrips)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SQL_BOOLEAN);
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+
+        const auto stmt = OCI_StatementCreate(conn);
+        ASSERT_NE(nullptr, stmt);
+
+        OCI_Int32   ids[]   = { 10, 11, 12 };
+        OCI_Boolean flags[] = { TRUE, FALSE, TRUE };
+
+        ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("INSERT INTO TestBoolean_Tab VALUES (:id, :flag)")));
+        ASSERT_TRUE(OCI_StatementBindArraySetSize(stmt, 3));
+        ASSERT_NE(nullptr, OCI_StatementBindInt32Array(stmt, OCI_TEXT(":id"), ids, 0, OCI_BDM_IN));
+        ASSERT_NE(nullptr, OCI_StatementBindBooleanArray(stmt, OCI_TEXT(":flag"), flags, 0, OCI_BDM_IN));
+        ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
+        ASSERT_TRUE(OCI_StatementFree(stmt));
+
+        const auto verify = OCI_StatementCreate(conn);
+        ASSERT_NE(nullptr, verify);
+        ASSERT_TRUE(OCI_StatementExecute(verify, OCI_TEXT("SELECT flag FROM TestBoolean_Tab WHERE id IN (10, 11, 12) ORDER BY id")));
+
+        const auto rs = OCI_StatementGetResultset(verify);
+        ASSERT_NE(nullptr, rs);
+
+        ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
+        EXPECT_TRUE(OCI_ResultsetGetBoolean(rs, 0));
+        ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
+        EXPECT_FALSE(OCI_ResultsetGetBoolean(rs, 0));
+        ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
+        EXPECT_TRUE(OCI_ResultsetGetBoolean(rs, 0));
+        EXPECT_FALSE(OCI_ResultsetFetchNext(rs));
+
+        ASSERT_TRUE(OCI_StatementFree(verify));
+
+        ExecDML(OCI_TEXT("DELETE FROM TestBoolean_Tab WHERE id IN (10, 11, 12)"));
+
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
     TEST_F(TestBoolean, RegisterBoolean_ReturningClause)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SQL_BOOLEAN);

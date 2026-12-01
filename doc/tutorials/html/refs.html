@@ -190,7 +190,7 @@ deref lazily, only when you need the attributes.</p>
 <ul>
 <li><strong>Deref of a NULL ref</strong> — check <code>RefIsNull</code> first.</li>
 <li><strong>Ref to a deleted row</strong> — dangling REFs fail on <code>GetObject</code>.</li>
-<li><strong><code>GetObject</code> result is owned</strong> — free the pinned object.</li>
+<li><strong><code>GetObject</code> result is borrowed</strong> — it belongs to the reference pin state; do not free it.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>

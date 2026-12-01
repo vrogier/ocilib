@@ -138,11 +138,19 @@
    do not, the Oracle client assigns one automatically.</li>
 <li>Create dequeues and set consumer, navigation, visibility, and wait behavior.</li>
 <li>Subscribe an array of dequeues with one <code>OCI_DequeueSubscribe</code> /
-   <code>Dequeue::Subscribe</code> call.</li>
+   <code>Dequeue::Subscribe</code> call. All entries are validated before any dequeue
+   state changes; duplicates and already-subscribed dequeues are rejected.</li>
 <li>When a message arrives, the callback receives the matching dequeue — not an
    <code>OCI_Event</code> — and <code>Get</code> retrieves the message.</li>
-<li>Unsubscribe explicitly, or let <code>OCI_DequeueFree</code>/RAII unsubscribe the dequeue.</li>
+<li>Unsubscribe explicitly, or let <code>OCI_DequeueFree</code>/RAII unsubscribe the dequeue.
+   To replace a subscription, unsubscribe first and then subscribe again; a
+   second subscribe without an intervening unsubscribe fails instead of silently
+   replacing the first registration.</li>
 </ol>
+<p>If batch registration fails, OCILIB does not mark any of the dequeues as
+subscribed and performs a best-effort rollback of partially registered Oracle
+subscription handles. A failure can therefore be handled by correcting the
+input and retrying the batch.</p>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Async dequeue is a callback, not a loop:</p>
 <ol>
@@ -171,8 +179,10 @@ consumers — producers still enqueue synchronously.</p>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
 <li><strong>No <code>OCI_ENV_EVENTS</code></strong> — subscription registration fails; the flag is mandatory.</li>
+<li><strong>Implicitly replacing a subscription</strong> — re-subscribing an already
+  subscribed dequeue fails; call unsubscribe first when replacement is intended.</li>
 <li><strong>Freeing the message in the callback</strong> — <code>OCI_DequeueGet</code> returns a
-  dequeue-owned message, not a caller-owned copy.</li>
+  message owned by the dequeue, not a copy owned by the caller.</li>
 <li><strong>Callback doing too much</strong> — it's a notification context; dequeue quickly and
   defer heavy work.</li>
 <li><strong>Port conflicts</strong> — an explicitly configured subscription port must be free

@@ -79,7 +79,7 @@ version, and timestamps. No separate refresh flag or re-read is needed for
 <code>OCI_SodaCollectionInsertDocument</code> / <code>SodaCollection::Insert</code>.</p>
 <h2 id="reading-documents">Reading documents</h2>
 <p>A find yields a <strong>cursor</strong>. In C, every document pulled from the cursor is
-caller-owned and must be freed:</p>
+owned by the caller and must be freed:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_SodaDocumentCursor</span><span class="w"> </span><span class="o">*</span><span class="n">cur</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_SodaCollectionFind</span><span class="p">(</span><span class="n">coll</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span><span class="w">     </span><span class="cm">/* all docs */</span>
 <span class="k">while</span><span class="w"> </span><span class="p">((</span><span class="n">doc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_SodaDocumentCursorGetNext</span><span class="p">(</span><span class="n">cur</span><span class="p">)))</span>
 <span class="p">{</span>
@@ -97,6 +97,14 @@ caller-owned and must be freed:</p>
 <p><code>Find</code> with <code>NULL</code> options (or the no-argument C++ overload) enumerates all
 documents. <code>FindOne</code> returns <code>NULL</code> in C, or a null wrapper in C++, when no
 document matches.</p>
+<div class="admonition warning">
+<p class="admonition-title">SODA cursors are single-pass streams</p>
+<p>A cursor cannot be restarted. In C++, its input iterators are stream adapters
+over the remaining cursor contents: copies share the same underlying position,
+advancing one affects them all, and iteration starts from the cursor's current
+position rather than from the beginning. Use one active range-for/input pass per
+cursor; multi-pass STL algorithms are not supported.</p>
+</div>
 <h2 id="the-object-map">The object map</h2>
 <table>
 <thead>

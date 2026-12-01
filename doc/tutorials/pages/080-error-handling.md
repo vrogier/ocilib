@@ -201,6 +201,18 @@ env.EnableWarnings(true);
 
 There is no "last error" polling and no callback — the exception *is* the error object.
 
+## Errors raised on callback threads
+
+Some callbacks — database change notifications, AQ notifications, HA events and failover callbacks — can execute on threads managed by the Oracle client rather than on your main application thread.
+
+If an OCILIB call fails on one of those threads, the error is stored in **that callback thread's** thread-local error slot. Another thread cannot retrieve it later with `OCI_GetLastError()`, and the callback thread may reuse or destroy its error slot after the callback returns.
+
+Therefore, process the error before leaving the callback or error handler. If your application deliberately centralizes logging, metrics or recovery on another thread, copy the needed scalar fields and strings into your own structure owned by the application while the callback is still executing, then transfer that structure with your own synchronization mechanism.
+
+Do not store or transfer the `OCI_Error*` itself: it is a borrowed handle owned by the raising thread's error slot. OCILIB does not automatically propagate errors across threads.
+
+The same rule applies to C++ callbacks: catch or inspect `ocilib::Exception` inside the callback. If deferred processing is required, transport a copy owned by the application of the diagnostic information, not a borrowed OCILIB handle.
+
 ## Putting it together — the typical sequence
 
 Error handling is a contract, learned once and applied everywhere:

@@ -82,10 +82,12 @@ the API"</em>, step by step.</p>
 <ol>
 <li><strong>The environment is the root object.</strong> <code>OCI_EnvironmentCreate()</code> loads the Oracle
    client (it can even locate <code>oci.dll</code>/<code>libclntsh.so</code> at run time), installs <em>your</em>
-   error handler, and owns every other handle. Create it once, free it last.</li>
-<li><strong>Handles form an ownership tree.</strong> A <code>Connection</code> owns its <code>Statement</code>s; a
-   <code>Statement</code> owns its <code>Resultset</code>s and <code>Bind</code>s. Freeing a parent frees its children —
-   and in C++, destructors do it all for you in reverse order.</li>
+   error handler, and roots every handle hierarchy. Create it once, use objects only
+   inside it, and free it last.</li>
+<li><strong>Handles form ownership hierarchies.</strong> A <code>Connection</code> owns its <code>Statement</code>s; a
+   <code>Statement</code> owns its <code>Resultset</code>s and <code>Bind</code>s. Release children before parents;
+   standalone datatype objects are freed explicitly. In C++, declare the <code>Environment</code>
+   first so reverse destruction order releases dependent objects before it.</li>
 <li><strong>Errors are data, not exceptions — unless you want them to be.</strong> In C, failures
    invoke your error callback with an <code>OCI_Error</code> (type, category, code, message) and
    are also available through <code>OCI_GetLastError()</code>. In C++, the same errors become

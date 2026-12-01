@@ -45,6 +45,13 @@
 <li>choose linkage vs runtime Oracle import, static vs shared (non-Windows builds are always MBCS)</li>
 <li>link your program with <code>-locilib</code> or pkg-config</li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">v5 is not a drop-in binary replacement</p>
+<p>OCILIB v5 does <strong>not</strong> preserve binary compatibility with v4. Recompile and relink
+every application — and every native plugin or library that passes OCILIB objects —
+against the v5 headers and import/static library. Do not deploy v5 by only replacing
+<code>ocilib.dll</code>/<code>libocilib</code> underneath an existing v4-built executable.</p>
+</div>
 <h2 id="the-short-version">The short version</h2>
 <div class="highlight"><pre><span></span><code>./configure
 make

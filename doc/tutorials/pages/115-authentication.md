@@ -30,10 +30,14 @@ free it. There are no getters — nothing ever reads your secrets back.
 
 Two properties make it easy to live with:
 
-- **everything is copied internally** — memory you pass to a setter only needs to
-  outlive the setter call, and the connection or pool copies what it needs at
-  creation time. Free the object right after creation, or keep it and reuse it
-  for any number of connections;
+- **scalar values are retained copies** — memory you pass to a setter only needs
+  to outlive the setter call, and the connection or pool copies the scalar
+  material it needs at creation time. Free the object right after creation, or
+  keep it and reuse it for any number of connections;
+- **object references are retained borrowed references** — proxy connections,
+  sharding keys and token callback context pointers are not owned by the
+  authentication object. Keep them alive for the lifetime documented with the
+  corresponding setter;
 - **it carries its environment with it** — connection and pool creation derive
   the environment from the object, so it never appears in their parameter lists.
 
@@ -219,37 +223,57 @@ Tokens expire — sometimes within the hour. Rather than handing the library a
 dying token, register a **renewal callback**: when a session pool needs a fresh
 token (pool expansion, reconnection), the library invokes it with a
 zero-initialized carrier structure, and the callback *points* it at the new
-token (and, for IAM, the new private key). The values are copied as soon as the
+token (and, for IAM, the new private key). The values are retained as copies as soon as the
 callback returns — they only need to stay valid for the duration of the call,
 and sizes are optional for null-terminated strings:
 
 :::sample
 ```c
-OCI_Boolean renew_token(void *ctx, OCI_AuthTokenRenewal *renewal)
+void renew_token(void *ctx, OCI_AuthTokenRenewal *renewal)
 {
-    /* the token cache keeps the string alive — copied on return */
+    /* the token cache keeps the string alive — retained as a copy on return.
+       Leave renewal->token unset if renewal cannot be performed */
     renewal->token = fetch_token_from_identity_provider(ctx);
-    return NULL != renewal->token;
 }
 
 OCI_AuthInfoSetTokenCallback(auth, renew_token, my_ctx);
 ```
 
 ```cpp
-auth.SetTokenCallback([](OCI_AuthTokenRenewal &renewal)
+auth.SetTokenCallback([](TokenRenewal &renewal)
 {
-    renewal.token = tokenCache.Current();  // copied on return
-    return renewal.token != nullptr;
+    try
+    {
+        renewal.SetToken(fetch_token_from_identity_provider());
+    }
+    catch (...)
+    {
+        // log/diagnose here; leaving the token unset reports renewal failure
+    }
 });
 ```
 :::
+
+The C++ callback type is a plain function pointer, like the HA/TAF and
+notification callbacks. Capturing lambdas, bound member functions and stateful
+function objects cannot be passed; use a non-capturing lambda or a free/static
+function. It has no user-context parameter: application state must be reached
+through static/global state or another mechanism owned by the application.
+
+!!! warning "C++ renewal callbacks must not throw"
+    The callback is invoked through a C/Oracle callback boundary. A C++ exception
+    must never escape it: OCILIB does not catch it for you, and letting one cross
+    the boundary is undefined behavior. Catch all exceptions inside the callback,
+    perform any logging or diagnostics there, and leave the token unset when
+    renewal cannot be performed.
 
 !!! note "Renewal is a session-pool feature"
     Oracle only invokes token renewal when a session pool creates a new
     session — a callback set on authentication used for a *standalone*
     connection or a connection pool is rejected at creation time. The callback
-    also requires an initial token on the same object, and both the callback
-    and its context must remain valid for the pool's lifetime.
+    also requires an initial token on the same object. In C, the callback context
+    is a retained borrowed reference and must remain valid for the pool's lifetime. The C++
+    callback API intentionally has no context pointer.
 
 !!! oracle "Version gates are checked client-side"
     Token support is validated against the runtime Oracle client version *before

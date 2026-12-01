@@ -65,6 +65,58 @@ if (msg)
 | `OCI_DequeueListen` | `Listen` | which agent should dequeue (multi-consumer) |
 | `OCI_DequeueSubscribe` | `Dequeue::Subscribe` | async callback (next page) |
 
+## JSON payloads
+
+For JSON queues, the payload comes back as a ready-to-use `OCI_Json` document —
+no parsing step. Same ownership rules as object payloads: the document belongs to
+the message, which itself belongs to the dequeue and is reset/reused by the next
+`OCI_DequeueGet()` — extract what you need (or copy the document) before dequeuing
+again.
+
+:::sample
+```c
+OCI_Dequeue *deq = OCI_DequeueCreate(inf, OCI_TEXT("json_queue"));   /* inf = SYS.JSON */
+OCI_Message *msg = OCI_DequeueGet(deq);
+if (msg)
+{
+    OCI_Json *json = OCI_MessageGetJson(msg);
+    if (json)
+    {
+        OCI_Char   buf[1024];
+        OCI_UInt32 len = sizeof(buf) / sizeof(buf[0]);   /* in: capacity, out: written */
+        if (OCI_JsonToText(json, buf, &len, 0))
+            printf("%s
+", buf);
+    }
+    OCI_ConnectionCommit(con);
+}
+```
+
+```cpp
+Dequeue deq(inf, "json_queue");                   // inf = SYS.JSON
+Message msg = deq.Get();
+if (msg)
+{
+    Json json = msg.GetPayload<Json>();
+    std::cout << json.ToString() << "
+";
+    con.Commit();
+}
+```
+:::
+
+!!! warning "JSON payload limitations"
+    - **Dequeue mode `OCI_ADM_REMOVE_NODATA` does not work on JSON queues** — the
+      dequeue fails inside the Oracle client with `ORA-21700` (verified on Oracle
+      23ai; Oracle's own drivers have the same limitation). Use the default
+      `OCI_ADM_REMOVE` or browse modes.
+    - **Array dequeue operations are not supported** for JSON payloads (OCI
+      limitation for the JSON type).
+    - Scalar payload indicators are inert for JSON — OCI neither reads them on
+      enqueue nor writes them on dequeue; OCILIB tracks the null-payload state
+      internally instead, so `OCI_MessageGetJson()` simply returns `NULL` when
+      the message carries no document.
+
 ## Which agent — `Listen`
 
 For multi-consumer queues, first give the dequeue an agent list. `Listen` then waits for a message addressed to any of those agents and tells you *which* agent matched. Set that agent's name as the consumer before calling `Get`:

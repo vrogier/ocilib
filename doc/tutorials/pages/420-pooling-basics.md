@@ -35,7 +35,7 @@ OCI_Pool *pool = OCI_PoolCreate(
     10,                        /* max connections    */
     1);                        /* grow by            */
 
-OCI_AuthInfoFree(auth);        /* copied at creation — safe to release */
+OCI_AuthInfoFree(auth);        /* retained as copies at creation — safe to release */
 ```
 
 ```cpp
@@ -131,6 +131,20 @@ Validation rejects silently wrong usage up front:
   all its sessions;
 - **sharding keys and proxy identities are rejected at pool creation** — they
   are inherently per-checkout material.
+
+
+Use this table to choose where authentication material belongs:
+
+| Scenario | Pool type | Material at pool creation | Material at checkout |
+|---|---|---|---|
+| Same database user, many reusable sessions | connection pool, or session pool when tagging/session reuse matters | base user/password | none |
+| Application server proxying end users | session pool created **without** base credentials | none — heterogeneous pool | application-server credentials + proxy client identity |
+| Shard-routed acquisition | pool type appropriate for the application topology | base credentials when identity is fixed; no sharding keys | sharding key / super-sharding key only |
+| Token-authenticated pool | session pool | initial token and optional renewal callback | none — token material is pool-wide |
+| Different database users through one pool | session pool created **without** base credentials | none — heterogeneous pool | user/password for the acquired identity |
+
+Rule of thumb: **shared identity and pool-wide security material belong at creation;
+routing directives and end-user identity belong at checkout.**
 
 ## Rules
 

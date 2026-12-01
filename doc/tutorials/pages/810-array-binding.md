@@ -61,7 +61,9 @@ st.ExecutePrepared();                                    /* N insert attempts, o
 
 ## The array-bind family
 
-The exact C names follow the type: `OCI_StatementBindNumberArray`, `Int16Array`, `UInt16Array`, `Int32Array`, `UInt32Array`, `Int64Array`, `UInt64Array`, `FloatArray`, `DoubleArray`, `StringArray`, `RawArray`, `DateArray`, `TimestampArray`, `IntervalArray`, `JsonArray`, `LobArray`, `FileArray`, `ObjectArray`, `VectorArray`, `CollectionArray`, and `ReferenceArray`.
+The exact C names follow the type: `OCI_StatementBindNumberArray`, `Int16Array`, `UInt16Array`, `Int32Array`, `UInt32Array`, `Int64Array`, `UInt64Array`, `FloatArray`, `DoubleArray`, `BooleanArray`, `StringArray`, `RawArray`, `DateArray`, `TimestampArray`, `IntervalArray`, `JsonArray`, `LobArray`, `FileArray`, `ObjectArray`, `VectorArray`, `CollectionArray`, and `ReferenceArray`.
+
+`OCI_StatementBindBooleanArray` is the exception to the batch model described above: Oracle does not support arrays of booleans for PL/SQL index-by table parameters, so it is only usable for SQL DML batch operations on BOOLEAN columns — an Oracle 23ai or later server.
 
 Scalar arrays are contiguous memory. Handle-based types use arrays of object handles/pointers. In C++, bind a `std::vector<T>`; the regular-DML vector type is `BindInfo::AsArray` (the default). Types whose elements need extra size or subtype information — strings, raws, timestamps, intervals, objects, references, collections — use the corresponding overload with that extra argument.
 

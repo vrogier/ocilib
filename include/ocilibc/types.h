@@ -932,12 +932,13 @@ typedef struct OCI_AuthTokenRenewal
  *
  * Invoked when a token-based connection or pool needs a fresh token
  * (expired token during session pool expansion, failover reconnection).
- * The callback must set the renewed values in the renewal carrier.
- * Oracle recommends avoiding blocking calls in this callback.
+ * The callback must set the renewed values in the renewal carrier. Renewal
+ * fails when the callback returns without setting the token. Oracle recommends
+ * avoiding blocking calls in this callback.
  *
  */
 
-typedef OCI_Boolean (*OCI_AuthTokenCallback)
+typedef void (*OCI_AuthTokenCallback)
 (
     void                 *ctx,
     OCI_AuthTokenRenewal *renewal

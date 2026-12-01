@@ -262,7 +262,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Vector* — Vector` → [vectors](vectors.html)
 
-`OCI_VectorArrayCreate`, `OCI_VectorArrayFree`, `OCI_VectorCreate`, `OCI_VectorFree`, `OCI_VectorFromText`, `OCI_VectorGetInfo`, `OCI_VectorGetSparseValues`, `OCI_VectorGetValues`, `OCI_VectorIsSparse`, `OCI_VectorSetSparseValues`, `OCI_VectorSetValues`, `OCI_VectorToText`
+`OCI_VectorArrayCreate`, `OCI_VectorArrayFree`, `OCI_VectorCreate`, `OCI_VectorFree`, `OCI_VectorFromText`, `OCI_VectorGetInfo`, `OCI_VectorGetSparseValues`, `OCI_VectorGetValues`, `OCI_VectorGetValuesSize`, `OCI_VectorIsSparse`, `OCI_VectorSetSparseValues`, `OCI_VectorSetValues`, `OCI_VectorToText`
 
 ## `OCI_XmlType* — XmlType` → [xmltype](xmltype.html)
 

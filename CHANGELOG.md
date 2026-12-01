@@ -38,7 +38,7 @@
 - Token based authentication (new feature)
   - `OCI_AuthInfoSetBearerToken()` — OAuth2 / Microsoft Entra ID bearer tokens (requires Oracle client 19.16+ or 23ai+; not supported on 21c)
   - `OCI_AuthInfoSetIamToken()` — Oracle Cloud Infrastructure IAM proof-of-possession tokens and their associated PEM private key (requires Oracle client 19.13+, 21.5+ with a limited feature set, or 23ai+)
-  - `OCI_AuthInfoSetTokenCallback()` — renewal callback invoked when a fresh token is required (session pools only; requires an initial token); it points the zero-initialized `OCI_AuthTokenRenewal` carrier at the renewed token (and private key), which the library copies when the callback returns
+  - `OCI_AuthInfoSetTokenCallback()` — `void` renewal callback invoked when a fresh token is required (session pools only; requires an initial token); it points the zero-initialized `OCI_AuthTokenRenewal` carrier at the renewed token (and private key), which the library copies when the callback returns. Renewal fails when the callback leaves the token unset
   - Token authentication cannot be combined with password credentials; availability is validated against the runtime Oracle client version with per-feature version gates (`OCI_ERR_NOT_AVAILABLE`) before any server round-trip
 
 - Oracle JSON type support (requires Oracle 21c client and database)
@@ -70,7 +70,7 @@
     - `OCI_JsonValidate()` — validate a JSON document against a JSON schema; returns FALSE on failure with an error-report document via the `errors` out-parameter
     - `OCI_ColumnHasJsonSchema()` — report whether a column has a JSON schema constraint
     - New `OCI_JsonNode` operations: `OCI_JsonNodeRemoveItems()` (range delete), `OCI_JsonNodeRenameField()`, `OCI_JsonNodeEquals()` (deep compare), `OCI_JsonNodeCopy()` (deep copy into a node), `OCI_JsonNodeGetJson()` (owning document)
-    - `OCI_SodaCollectionFind()` uses the native `OCISodaOperKeysSet` multi-key path when the client supports it
+    - `OCI_SodaCollectionFind()` supports key lists through documented per-key client-side emulation because native `OCISodaOperKeysSet` is unreliable on tested clients
 
 - Oracle Sharding support (requires Oracle 12cR2 client and database)
   - Added `OCI_ShardingKey` opaque handle type
@@ -108,6 +108,7 @@
 - Oracle 23ai SQL BOOLEAN additions
   - Added `OCI_ResultsetGetBoolean()` / `OCI_ResultsetGetBooleanByName()` — typed getters for SQL BOOLEAN columns (and PL/SQL BOOLEAN binds)
   - Added `OCI_StatementRegisterBoolean()` — out-bind registration for boolean values (e.g. DML `RETURNING flag INTO :b`)
+  - Added `OCI_StatementBindBooleanArray()` — boolean array binds for SQL DML bulk operations; restricted to SQL BOOLEAN usage on 23ai+ because Oracle does not support arrays of booleans for PL/SQL index-by table parameters (the server fails such executions with an internal error `ORA-06544`)
 
 - Oracle 23ai string-indexed associative array (IBVC) additions (requires Oracle client 23.6+)
   - Added `OCI_CollectionGetKeyType()` — reports `OCI_CKT_STRING`/`OCI_CKT_NUMBER`/`OCI_CKT_UNKNOWN`; works on any client version
@@ -115,6 +116,15 @@
   - Added lexical key navigation: `OCI_CollectionGetFirstKey()`, `OCI_CollectionGetLastKey()`, `OCI_CollectionGetNextKey()`, `OCI_CollectionGetPrevKey()`
   - Added `OCI_IteratorGetCurrentKey()` — key of the current element when iterating an IBVC collection
   - Note: `OCITableKeyNext()`/`OCITableKeyPrev()` crash inside the Oracle client when the given key does not exist or has no successor/predecessor (verified on Oracle 23.6/23.26) — an OCI defect; OCILIB guards the native call and returns NULL in those cases
+
+- Oracle 21c JSON payload support in Advanced Queuing
+  - Added `OCI_MessageGetJson()` / `OCI_MessageSetJson()` — JSON payload accessors for AQ messages built on a queue type described with `OCI_TypeInfoGet(con, "SYS.JSON", OCI_TIF_TYPE)`
+  - `OCI_MessageSetJson()` performs a deep copy of the document into the message; the source `OCI_Json` can be freed immediately after the call
+  - JSON type detection for queue payload types is name-based on the canonical `SYS.JSON` spelling — user-defined synonyms of `SYS.JSON` are not recognized
+  - Enqueuing a message without a JSON payload is rejected up front with `OCI_ERR_INVALID_COMBINATION`; setting a NULL JSON payload clears the message payload
+  - Scalar message indicators are inert for JSON payloads (OCI neither reads them on enqueue nor writes them on dequeue — verified against Oracle 23ai); null-payload state is tracked internally instead
+  - Array dequeue operations are not supported for JSON payloads, matching the OCI limitation for the JSON type
+  - Oracle client limitation: `OCI_ADM_REMOVE_NODATA` dequeues fail inside the Oracle client with `ORA-21700` on JSON payload queues (verified on 23ai); use the default `OCI_ADM_REMOVE` mode
 
 ### Enhancements (C++ API)
 
@@ -166,6 +176,12 @@
 - Oracle 23ai SQL BOOLEAN additions (see C API)
   - `Resultset::Get<bool>(index|name)` and `Resultset::GetOptional<bool>` — typed SQL BOOLEAN accessors
   - `Statement::Register<bool>(name)` — boolean out-bind registration
+  - `Statement::Bind()` with `std::vector<bool>` — boolean array binds for SQL DML bulk operations (same Oracle restriction as the C API: not usable for PL/SQL index-by tables)
+
+- Oracle 21c JSON payload support in Advanced Queuing (see C API)
+  - `Message::SetPayload<Json>()` / `Message::GetPayload<Json>()` — JSON payload accessors mirroring the object payload template API, with the same deep-copy semantics
+  - Enqueuing a message without a JSON payload throws `ocilib::Exception` with `OCI_ERR_INVALID_COMBINATION`
+  - Same limitations as the C API: canonical `SYS.JSON` spelling required for queue type detection, no array dequeue operations, `OCI_ADM_REMOVE_NODATA` unsupported for JSON payload queues (Oracle client limitation)
 
 - String-indexed associative array (IBVC) additions (see C API — requires Oracle client 23.6+)
   - `Collection<T>::GetKeyType()` — `KeyTypeString`/`KeyTypeNumber`/`KeyTypeUnknown`
@@ -206,7 +222,7 @@
   - Added `OCI_ErrorGetCategory()` reporting the originating subsystem: `OCI_ERR_CAT_LIB`, `OCI_ERR_CAT_OCI`, or `OCI_ERR_CAT_JZN` (JSON DOM errors)
   - `OCI_ErrorGetCode()` returns the code in the category's namespace; `OCI_ErrorGetOCICode()` and `OCI_ErrorGetInternalCode()` are removed
 - `OCI_SubscriptionCreate()` no longer takes a `port` argument; configure the subscription port once with `OCI_EnvironmentSetSubscriptionPort()`.
-- `OCI_DequeueSubscribe()` is now a batch call taking a connection and an array of `OCI_Dequeue*`.
+- `OCI_DequeueSubscribe()` is now a batch call taking a connection and an array of `OCI_Dequeue*`. Re-subscribing an already subscribed dequeue is now rejected instead of silently replacing the registration; call `OCI_DequeueUnsubscribe()` first when replacement is intended.
 - All `OCI_StatementBind*()` functions now return `OCI_Bind*` instead of `OCI_Boolean` and take a trailing `OCI_BindDirection` parameter. Bind direction is immutable: `OCI_BindSetDirection()` has been removed, while `OCI_BindGetDirection()` remains available. `OCI_StatementRegister*()` functions are unchanged.
 - The `*2` by-name resultset/getter suffixes have been renamed to `*ByName` (e.g. `OCI_GetString2()` -> `OCI_ResultsetGetStringByName()`).
 - LOB read/write/append functions now take `OCI_UInt32 *char_count` and `OCI_UInt32 *byte_count` out-parameters; the old `*2` variants are promoted to the primary names.
@@ -248,7 +264,7 @@
 
 - `OCI_TypeInfoGet()` can once again describe PL/SQL package-level types — `TYPE ... IS RECORD` and index-by tables — passed as `schema.package.type`. This feature was added in v4.2.0 and broke in v4.7.4 when type describes were switched to `OCITypeByName()` (issue #281 fix for `SYS.RAW`), which does not support package-level types; the name-based describe is now used as a fallback. Attributes of a package-level type that are themselves package-level types (nested records and index-by tables) are now resolved through the type descriptor they reference, fixing `ORA-24328` on those paths — those nested types were already undescribable in v4.2.0, so this goes beyond restoring the original feature.
 - Row-level change notifications (`OCI_CNT_ROWS`) now fire correctly; previously row events and rowids were silently dropped.
-- AQ dequeue registration now registers all dequeues in a single `OCISubscriptionRegister()` call, eliminating `ORA-24915` from repeated listener starts.
+- AQ dequeue registration now registers all dequeues in a single `OCISubscriptionRegister()` call, eliminating `ORA-24915` from repeated listener starts. Batch input is validated before any dequeue state changes, duplicate or already-subscribed entries are rejected, failed registration attaches no subscription to the dequeues, partially registered Oracle handles are rolled back on a best-effort basis, and empty consumer names no longer produce an invalid trailing colon in the subscription name.
 - Per-environment OCI symbol loading now works correctly when multiple environments or different library paths are used.
 - `OCI_ConnectionImmediate()` and `OCI_ConnectionImmediateFormat()` now return `FALSE` when copying a fetched value into a user-supplied `OCI_ARG_*` output argument fails (for example, an incompatible destination object type); previously the copy error was silently swallowed, the call reported `TRUE`, and the destination stayed unpopulated.
 - Fixed several memory leaks and handle-leak tracking issues uncovered by the expanded test suite.

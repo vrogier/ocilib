@@ -28,11 +28,6 @@ OCI_SYM_LOCAL OCI_Boolean OcilibErrorInitialize
     void
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibErrorCleanup
-(
-    void
-);
-
 OCI_SYM_LOCAL OCI_Error * OcilibErrorCreate
 (
     OCI_Environment *env

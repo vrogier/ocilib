@@ -54,9 +54,46 @@ using a server-side multi-key fast path:
 - `Remove` removes per key and aggregates the optional removed-count
 - `ReplaceOne` tries keys until one replacement succeeds
 
-Setting a single key with `SetKey` clears a previously cached key list. When a
-key list is present, the consuming operation sets each cached key in turn before
-executing. The public API documents `SetKeys` as requiring Oracle client 18.3+.
+Setting a single key with `SetKey` clears a previously cached key list, and
+setting a key list overrides a previously set single key. Passing an empty key
+list clears key-list mode. Consuming operations copy the non-key options into a
+private temporary options object, then apply each cached key to that copy; the
+caller's options object is not modified.
+
+The emulation cost is proportional to the number of keys because each key can
+require a server round-trip. `Find` results are grouped by input key order, and
+duplicate keys are processed once per occurrence. The public API documents
+`SetKeys` as requiring Oracle client 18.3+.
+
+## Performance and round trips
+
+SODA objects are client-side handles, but the operations themselves are database
+operations. The round-trip shape depends on which operation you choose:
+
+- `InsertMany` uses Oracle's bulk-insert call and is the right choice for batches;
+  looping over single-document `Insert` calls costs one insert operation per
+  document.
+- `refresh=true` uses insert-and-get/bulk-insert-and-get behavior. It avoids a
+  separate read-back when you need generated keys, versions or timestamps, at
+  the cost of returning that metadata with the write.
+- A `Find` without a key list remains a server-side cursor. `SetFetchArraySize`
+  controls how many documents Oracle returns per fetch batch, trading memory and
+  per-row latency against the number of fetch round-trips.
+- A `Find` with a key list is different in the current implementation: OCILIB
+  performs the find key by key, consumes those server cursors, and materializes
+  every matching Oracle document before returning the public cursor. The public
+  cursor is still convenient and single-pass, but it is not streaming from the
+  server. Peak memory is therefore proportional to all matching multi-key
+  results, not merely to the fetch-array size.
+- Multi-key `DocumentCount`, `Remove` and `ReplaceOne` are also proportional to
+  the number of keys: count sums per-key counts, remove performs per-key
+  removals, and replace tries keys until one replacement succeeds.
+
+For small key lists this emulation is simple and correct. For large key lists,
+treat it as an `O(number_of_keys)` client-side batch fallback rather than a
+native server batch operation. If the selection can be expressed as one QBE
+filter, prefer that single server-side query; otherwise benchmark the key count
+and result volume explicitly, especially for wide JSON documents.
 
 ## Finds with options
 
@@ -163,7 +200,7 @@ if (guide)
 - `OCI_SodaCollectionGetMetadata` / `GetMetadata` — creation metadata descriptor
 - `OCI_SodaCollectionIsMapped` / `IsMapped` — whether the collection is a mapped collection; requires Oracle client 23.4+
 - `OCI_SodaDatabaseGetCollectionNames` / `GetCollectionNames` — snapshot array of names; in C, free it with `OCI_SodaDatabaseFreeCollectionNames`
-- `OCI_SodaDatabaseGetCollections` / `GetCollections` — cursor over collection handles; in C, each returned collection and the cursor itself are caller-owned
+- `OCI_SodaDatabaseGetCollections` / `GetCollections` — cursor over collection handles; in C, each returned collection and the cursor itself are owned by the caller
 
 ## Putting it together — the typical sequence
 

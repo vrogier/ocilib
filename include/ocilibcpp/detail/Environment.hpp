@@ -20,28 +20,30 @@
 
 #pragma once
 
+#include <new>
+
 #include "ocilibcpp/types.hpp"
 #include "ocilibcpp/detail/core/HandleStore.hpp"
 
 namespace ocilib
 {
-
     inline Environment::Environment(EnvironmentFlags mode, const String& libpath) : _mode(mode), _charMaxSize(0), _initialized(false),
         _store(std::make_shared<core::HandleStore>())
     {
         OCI_Environment* env = OCI_EnvironmentCreate(nullptr, libpath.c_str(), _mode.GetValues());
 
-        if (env)
+        if (!env)
         {
             core::Check(TRUE);
-
-            _handle.Acquire(env, true, nullptr, _store);
-            _initialized = true;
-
-            OCI_HandleSetUserData(env, this);
-
-            _charMaxSize = core::ComputeCharMaxSize(GetCharset());
+            throw std::bad_alloc();
         }
+
+        _handle.Acquire(env, true, nullptr, _store);
+        _initialized = true;
+
+        _charMaxSize = core::ComputeCharMaxSize(GetCharset());
+
+        OCI_HandleSetUserData(env, this);
     }
 
     inline Environment::~Environment()

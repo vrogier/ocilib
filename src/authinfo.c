@@ -305,7 +305,7 @@ OCI_Boolean OcilibAuthInfoSetProxyConnection
 
     CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
 
-    /* borrowed reference: the proxy connection is not owned by the
+    /* retained borrowed reference: the proxy connection is not owned by the
        authentication handle and must outlive all sessions derived from it */
 
     auth->proxy_connection = con;
@@ -334,7 +334,7 @@ OCI_Boolean OcilibAuthInfoSetShardingKeys
 
     CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
 
-    /* borrowed references: sharding keys are not owned by the handle */
+    /* retained borrowed references: sharding keys are not owned by the handle */
 
     auth->sharding_key       = skey;
     auth->sharding_super_key = sskey;
@@ -616,10 +616,10 @@ OCI_Boolean OcilibAuthInfoSetTokenCallback
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibAuthInfoCopy
+ * OcilibAuthInfoClone
  * --------------------------------------------------------------------------------------------- */
 
-OCI_AuthInfo * OcilibAuthInfoCopy
+OCI_AuthInfo * OcilibAuthInfoClone
 (
     const OCI_AuthInfo *auth
 )
@@ -637,11 +637,11 @@ OCI_AuthInfo * OcilibAuthInfoCopy
     copy = OcilibAuthInfoCreate(auth->env);
     CHECK_NULL(copy);
 
-    /* scalar material is deep copied through the setters (single source of
-       truth for the copy logic). proxy_connection and sharding keys are
-       borrowed references: copied as-is, they must outlive the copy. The
-       token callback and its context are copied verbatim: token renewal
-       remains functional on sessions derived from the copy */
+    /* scalar material is retained as independent copies through the setters
+       (single source of truth for the copy logic). proxy_connection and
+       sharding keys are retained borrowed references: copied as-is, they must
+       outlive the copy. The token callback and its context are retained as-is:
+       token renewal remains functional on sessions derived from the copy */
 
     CHECK(OcilibAuthInfoSetCredentials(copy, auth->user, auth->password));
     CHECK(OcilibAuthInfoSetProxyClientName(copy, auth->proxy_client_name));
@@ -666,6 +666,25 @@ OCI_AuthInfo * OcilibAuthInfoCopy
 
         SET_RETVAL(copy);
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibAuthInfoStripBorrowedReferences
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibAuthInfoStripBorrowedReferences
+(
+    OCI_AuthInfo *auth
+)
+{
+    if (NULL != auth)
+    {
+        auth->token_callback      = NULL;
+        auth->token_callback_ctx  = NULL;
+        auth->proxy_connection    = NULL;
+        auth->sharding_key        = NULL;
+        auth->sharding_super_key  = NULL;
+    }
 }
 
 /* --------------------------------------------------------------------------------------------- *

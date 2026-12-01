@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <ClCompile Include="..\src\agent.c">
@@ -218,6 +218,12 @@
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestImplicitResultset.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestJsonAq.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestJsonAqCpp.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestQueue.cpp">

@@ -54,7 +54,7 @@ OCI_Object *sale = OCI_ResultsetGetObject(rs, 0);
 
 OCI_Object *vendor = OCI_ObjectGetObject(sale, OCI_TEXT("VENDOR"));   /* borrowed */
 printf("vendor: %s\n", OCI_ObjectGetString(vendor, OCI_TEXT("NAME")));
-OCI_ObjectFree(vendor);            /* Get* handles on objects are owned → free */
+/* no free needed: Get* handles on objects are borrowed */
 
 OCI_Collection *tags = OCI_ObjectGetColl(sale, OCI_TEXT("TAGS"));           /* collection attribute */
 OCI_Reference  *r    = OCI_ObjectGetReference (sale, OCI_TEXT("MANAGER_REF"));    /* REF attribute */
@@ -63,7 +63,7 @@ OCI_Reference  *r    = OCI_ObjectGetReference (sale, OCI_TEXT("MANAGER_REF"));  
 ```cpp
 Object sale = row.Get<Object>(0);
 
-Object vendor = sale.Get<Object>("VENDOR");       /* owned ref — RAII frees it */
+Object vendor = sale.Get<Object>("VENDOR");       /* borrowed — scoped by sale */
 std::cout << "vendor: " << vendor.Get<String>("NAME") << "\n";
 
 Collection<Object> tags = sale.Get<Collection<Object>>("TAGS");   /* collection attribute */
@@ -73,8 +73,8 @@ Reference r = sale.Get<Reference>("MANAGER_REF");                             /*
 
 !!! important "Who frees what"
     Handles pulled **out of** an object (`GetObject`, `GetColl`, `GetRef`, `GetLob`,
-    `GetDate`…) are owned references — free them. The object itself is borrowed when
-    it came from `OCI_ResultsetGetObject` on a row.
+    `GetDate`…) are borrowed from that object — do not free them. The object itself
+    is also borrowed when it came from `OCI_ResultsetGetObject` on a row.
 
 ## Generic attribute dump
 

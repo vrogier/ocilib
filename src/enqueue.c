@@ -23,6 +23,7 @@
 #include "macros.h"
 #include "memory.h"
 #include "stringutils.h"
+#include "typeinfo.h"
 
 static const OCI_UInt32 VisibilityModeValues[] =
 {
@@ -145,10 +146,21 @@ OCI_Boolean OcilibEnqueuePut
 
     /* get payload */
 
-    if (OCI_UNKNOWN != enqueue->typinf->typecode && OCI_IND_NULL != msg->ind)
+    if (OcilibTypeInfoIsObject(enqueue->typinf) && OCI_IND_NULL != msg->ind)
     {
         payload = msg->obj->handle;
         ind     = msg->obj->tab_ind;
+    }
+    else if (OcilibTypeInfoIsJson(enqueue->typinf))
+    {
+        if (OCI_IND_NULL == msg->ind)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("JSON AQ enqueue requires a non-null JSON payload"));
+        }
+
+        payload = msg->json->handle;
+        ind     = &msg->ind;
     }
     else
     {

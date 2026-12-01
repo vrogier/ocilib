@@ -49,7 +49,7 @@ while (OCI_ResultsetFetchNext(rs))
         printf("   (%d, %d)\n",
                OCI_ObjectGetInt32(pt, OCI_TEXT("X")),
                OCI_ObjectGetInt32(pt, OCI_TEXT("Y")));
-        /* nothing to free here: poly, pts, pt and e are all parent-owned */
+        /* nothing to free here: poly, pts, pt and e are all owned by parents */
     }
     OCI_IteratorFree(it);   /* only the iterator itself is yours — you created it */
 }

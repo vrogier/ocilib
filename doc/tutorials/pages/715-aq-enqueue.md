@@ -10,7 +10,7 @@ demos: [queue.c]
 
 **Objectives** — by the end of this page you will be able to:
 
-- build `OCI_Message` payloads (objects or raw)
+- build `OCI_Message` payloads (objects, JSON documents or raw)
 - set message properties: priority, expiration, correlation, delay
 - post messages and understand the transaction rules
 
@@ -60,6 +60,7 @@ con.Commit();                      /* default visibility: visible here */
 | C function | C++ method | Meaning |
 |------------|------------|---------|
 | `OCI_MessageSetObject` | `Message::SetPayload<Object>` | copy an object payload into the message |
+| `OCI_MessageSetJson` | `Message::SetPayload<Json>` | copy a JSON document payload into the message |
 | `OCI_MessageSetRaw` | `Message::SetPayload<Raw>` | copy raw bytes into the message |
 | `OCI_MessageSetPriority` | `SetPriority` | priority — lower numbers are delivered first |
 | `OCI_MessageSetExpiration` | `SetExpiration` | seconds after any delay during which dequeue remains possible |
@@ -75,6 +76,48 @@ con.Commit();                      /* default visibility: visible here */
 
 Enqueue-level options live on the endpoint: visibility (`OCI_AMV_*` ↔
 `Enqueue::Immediate`/`OnCommit`), relative message id, sequence deviation.
+
+## JSON payloads
+
+For a queue whose payload type is the native `JSON` type, describe the payload as
+`SYS.JSON` and hand the message a JSON document — same deep-copy semantics as
+objects: the setter copies the document into the message, so the source `OCI_Json`
+can be freed or reused immediately after the call. Passing no document (or a NULL
+one) clears the payload instead, and posting a message whose payload was never set
+is rejected up front with `OCI_ERR_INVALID_COMBINATION` rather than surfacing as a
+server error.
+
+:::sample
+```c
+OCI_TypeInfo *inf = OCI_TypeInfoGet(con, OCI_TEXT("SYS.JSON"), OCI_TIF_TYPE);
+OCI_Enqueue  *enq = OCI_EnqueueCreate(inf, OCI_TEXT("json_queue"));
+OCI_Message  *msg = OCI_MessageCreate(inf);
+OCI_Json     *json = OCI_JsonCreate(con);
+
+OCI_JsonLoadText(json, OCI_TEXT("{\"title\":\"NEXT MEETING\",\"time\":\"12:00 PM\"}"), 0,
+                  OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT);
+OCI_MessageSetJson(msg, json);
+
+OCI_EnqueuePut(enq, msg);
+OCI_ConnectionCommit(con);
+
+OCI_JsonFree(json);      /* safe: the message holds its own copy */
+OCI_MessageFree(msg);
+```
+
+```cpp
+TypeInfo inf(con, "SYS.JSON", TypeInfo::Type);
+Enqueue  enq(inf, "json_queue");
+Message  msg(inf);
+Json     json(con);
+
+json.LoadText("{\"title\":\"NEXT MEETING\",\"time\":\"12:00 PM\"}");
+msg.SetPayload(json);
+
+enq.Put(msg);
+con.Commit();            // json can go out of scope: the message holds its own copy
+```
+:::
 
 ## Transactions matter
 

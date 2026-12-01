@@ -36,7 +36,8 @@ patterns where a broker would otherwise be a separate infrastructure piece.
 - **Message** — the unit of communication. It has a *payload* (the business data)
   plus *properties* (priority, expiration, delivery delay, correlation id…).
   The payload is either a **typed object** (a schema `CREATE TYPE`, so messages
-  are structured and self-describing) or opaque **`RAW` bytes** for free-form content.
+  are structured and self-describing), a **JSON document** (Oracle 21c+ native
+  `JSON` type), or opaque **`RAW` bytes** for free-form content.
 - **Producer / consumer** — roles, not objects. Any session can enqueue (produce)
   or dequeue (consume). **Agents** name producers/consumers explicitly in
   publish-subscribe scenarios.
@@ -75,7 +76,7 @@ is what the rest of this part covers.
 Every queue needs two server-side objects:
 
 1. **Queue table** — storage for messages of a given payload type (an object type,
-   or `RAW` for opaque payloads).
+   `JSON` for native JSON documents, or `RAW` for opaque payloads).
 2. **Queue** — the logical channel over the table; must be *started* before use.
 
 ```sql
@@ -133,8 +134,17 @@ Three objects bridge your program to a queue — and all hang off the payload's
 - **TypeInfo** — the payload descriptor (`TypeInfo(con, "message_t", TypeInfo::Type)`).
 - **Enqueue / Dequeue** — endpoints bound to the queue, one per direction
   (`EnqueueCreate(ti, name)` / `Enqueue(ti, name)`).
-- **Msg / Message** — a message shell carrying an `Object` payload (or raw bytes
-  for RAW queues).
+- **Msg / Message** — a message shell carrying an `Object` payload, a `Json`
+  document (JSON queues), or raw bytes (RAW queues).
+
+!!! note "JSON payloads (Oracle 21c+)"
+    AQ queues can be declared with the native `JSON` payload type
+    (`DBMS_AQADM.CREATE_QUEUE_TABLE(..., queue_payload_type => 'JSON')`). On the
+    OCILIB side, describe the payload with `TypeInfoGet(con, "SYS.JSON", TypeInfo::Type)`
+    — the canonical `SYS.JSON` spelling is required (user-defined synonyms of
+    `SYS.JSON` are not recognized). Messages then carry `OCI_Json` documents
+    instead of objects — see the enqueue/dequeue pages. Array dequeue operations
+    are not supported for JSON payloads (OCI limitation).
 
 ## Putting it together — the typical sequence
 

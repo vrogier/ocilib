@@ -63,9 +63,9 @@ Three things to notice:
 
 - the authentication object is **write-only** — you populate it through setters,
   never read it back;
-- everything is **copied internally** when the connection is created, so the object
-  can be freed right away (C) or be a temporary (C++) — or be reused for further
-  connections;
+- scalar authentication material is a **retained copy** when the connection is
+  created, so the object can be freed right away (C) or be a temporary (C++) —
+  or be reused for further connections;
 - the connection creation does **not** take the environment as a parameter: it is
   derived from the authentication object, which was itself created on the environment.
 

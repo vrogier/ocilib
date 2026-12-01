@@ -2455,6 +2455,43 @@ OCI_Bind* OcilibStatementBindBoolean
 }
 
 /* --------------------------------------------------------------------------------------------- *
+* OcilibStatementBindBooleanArray
+* --------------------------------------------------------------------------------------------- */
+
+OCI_Bind* OcilibStatementBindBooleanArray
+(
+    OCI_Statement    *stmt,
+    const OCI_Char   *name,
+    OCI_Boolean      *data,
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Bind*, NULL,
+        /* context */ OCI_IPC_STATEMENT, stmt
+    );
+
+    CHECK_BIND(stmt, name, data, OCI_IPC_BOOLEAN, FALSE);
+    CHECK_EXTENDED_PLSQLTYPES_ENABLED(stmt->con);
+
+#if OCI_VERSION_COMPILE >= OCI_12_1
+
+    BIND_DATA(sizeof(OCI_Boolean), OCI_CDT_BOOLEAN, SQLT_BOL, 0, NULL, nbelem);
+
+#else
+
+    OCI_NOT_USED(name);
+    OCI_NOT_USED(data);
+    OCI_NOT_USED(nbelem);
+
+#endif
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibStatementBindNumber
  * --------------------------------------------------------------------------------------------- */
 

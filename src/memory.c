@@ -610,7 +610,13 @@ void * OcilibMemoryAllocOracleCallback
 {
     OCI_NOT_USED(ctxp);
 
-    return malloc(size);
+    void* ptr = malloc(size);
+
+    OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+               OCI_TEXT("ptr=[%p] bytes=[%zu]"),
+               ptr, size);
+
+    return ptr;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -626,7 +632,13 @@ void * OcilibMemoryReallocOracleCallback
 {
     OCI_NOT_USED(ctxp);
 
-    return realloc(memptr, newsize);
+    void* ptr = realloc(memptr, newsize);
+
+    OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+               OCI_TEXT("old_ptr=[%p] ptr=[%p] bytes=[%zu]"),
+               memptr, ptr, newsize);
+
+    return ptr;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -640,6 +652,10 @@ void OcilibMemoryFreeOracleCallback
 )
 {
     OCI_NOT_USED(ctxp);
+
+    OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+               OCI_TEXT("ptr=[%p]"),
+               memptr);
 
     free(memptr);
 }

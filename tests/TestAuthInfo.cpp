@@ -107,6 +107,56 @@ namespace TestCApi
         ASSERT_TRUE(OCI_AuthInfoFree(auth));
     }
 
+    TEST(TestAuthInfo, CloneCreatesIndependentAuthenticationMaterial)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD));
+
+        OCI_AuthInfo* clone = OCI_AuthInfoClone(auth);
+        ASSERT_NE(nullptr, clone);
+        ASSERT_NE(auth, clone);
+
+        /* adding token material to the clone must not affect the source:
+           token/password combination is invalid for the clone only */
+
+        ASSERT_TRUE(OCI_AuthInfoSetBearerToken(clone, OCI_TEXT("sometoken")));
+        ASSERT_EQ(nullptr, OCI_ConnectionCreate(clone, DBS));
+
+        OCI_Connection* con = OCI_ConnectionCreate(auth, DBS);
+        ASSERT_NE(nullptr, con);
+        ASSERT_TRUE(OCI_ConnectionFree(con));
+
+        ASSERT_TRUE(OCI_AuthInfoFree(clone));
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
+    }
+
+    TEST(TestAuthInfo, CloneOutlivesSource)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        OCI_AuthInfo* clone = nullptr;
+
+        {
+            OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+            ASSERT_NE(nullptr, auth);
+            ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD));
+
+            clone = OCI_AuthInfoClone(auth);
+            ASSERT_NE(nullptr, clone);
+
+            ASSERT_TRUE(OCI_AuthInfoFree(auth));
+        }
+
+        OCI_Connection* con = OCI_ConnectionCreate(clone, DBS);
+        ASSERT_NE(nullptr, con);
+        ASSERT_TRUE(OCI_ConnectionFree(con));
+
+        ASSERT_TRUE(OCI_AuthInfoFree(clone));
+    }
+
     TEST(TestAuthInfo, ValuesCopiedBySetters)
     {
         auto env = GetEnvironment(nullptr);
@@ -462,11 +512,9 @@ namespace TestCApi
 
         const otext* EXPIRED_JWT = OTEXT("eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjEwMDAwMDAwMDB9.c2ln");
 
-        OCI_Boolean CountingTokenCallback(void* ctx, OCI_AuthTokenRenewal*)
+        void CountingTokenCallback(void* ctx, OCI_AuthTokenRenewal*)
         {
             ++*static_cast<int*>(ctx);
-
-            return FALSE;
         }
 
         void AssertConnectionFailsWithOracleError(OCI_AuthInfo* auth)
@@ -653,15 +701,13 @@ namespace TestCApi
             int calls = 0;
         };
 
-        OCI_Boolean RenewingTokenCallback(void* ctx, OCI_AuthTokenRenewal* renewal)
+        void RenewingTokenCallback(void* ctx, OCI_AuthTokenRenewal* renewal)
         {
             ++static_cast<RenewalContext*>(ctx)->calls;
 
             /* size left to 0: computed by the library */
 
             renewal->token = EXPIRED_JWT;
-
-            return TRUE;
         }
     }
 

@@ -14,6 +14,7 @@ static void CleanupTestRef()
 {
     ExecDML(OCI_TEXT("drop table vendors"));
 }
+
 namespace TestCApi
 {
     TEST(TestRef, Create_ReturnsFreeableRef)

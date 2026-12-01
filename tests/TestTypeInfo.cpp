@@ -26,6 +26,14 @@ namespace TestCApi
         ASSERT_NE(nullptr, col);
         ASSERT_NE(nullptr, OCI_ColumnGetName(col));
 
+        ASSERT_EQ(0, OCI_TypeInfoGetColumnIndex(typinf, OCI_TEXT("code")));
+        ASSERT_EQ(1, OCI_TypeInfoGetColumnIndex(typinf, OCI_TEXT("NAME")));
+        ASSERT_EQ(-1, OCI_TypeInfoGetColumnIndex(typinf, OCI_TEXT("NOSUCHCOL")));
+
+        col = OCI_TypeInfoGetColumnByName(typinf, OCI_TEXT("name"));
+        ASSERT_NE(nullptr, col);
+        ASSERT_NE(nullptr, OCI_ColumnGetName(col));
+
         ASSERT_TRUE(OCI_TypeInfoFree(typinf));
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
@@ -463,7 +471,9 @@ namespace TestCApi
             { "TypeInfoFree", [] { return !OCI_TypeInfoFree(nullptr); } },
             { "TypeInfoGet", [] { return nullptr == OCI_TypeInfoGet(nullptr, OCI_TEXT("x"), 1); } },
             { "TypeInfoGetColumn", [] { return nullptr == OCI_TypeInfoGetColumn(nullptr, 1); } },
+            { "TypeInfoGetColumnByName", [] { return nullptr == OCI_TypeInfoGetColumnByName(nullptr, OCI_TEXT("x")); } },
             { "TypeInfoGetColumnCount", [] { return 0 == OCI_TypeInfoGetColumnCount(nullptr); } },
+            { "TypeInfoGetColumnIndex", [] { return -1 == OCI_TypeInfoGetColumnIndex(nullptr, OCI_TEXT("x")); } },
             { "TypeInfoGetConnection", [] { return nullptr == OCI_TypeInfoGetConnection(nullptr); } },
             { "TypeInfoGetName", [] { return nullptr == OCI_TypeInfoGetName(nullptr); } },
             { "TypeInfoGetSuperType", [] { return nullptr == OCI_TypeInfoGetSuperType(nullptr); } },

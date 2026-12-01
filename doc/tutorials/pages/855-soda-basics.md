@@ -60,7 +60,7 @@ version, and timestamps. No separate refresh flag or re-read is needed for
 ## Reading documents
 
 A find yields a **cursor**. In C, every document pulled from the cursor is
-caller-owned and must be freed:
+owned by the caller and must be freed:
 
 :::sample
 ```c
@@ -84,6 +84,13 @@ for (auto &&doc : coll.Find())              /* cursor → range-for, RAII   */
 `Find` with `NULL` options (or the no-argument C++ overload) enumerates all
 documents. `FindOne` returns `NULL` in C, or a null wrapper in C++, when no
 document matches.
+
+!!! warning "SODA cursors are single-pass streams"
+    A cursor cannot be restarted. In C++, its input iterators are stream adapters
+    over the remaining cursor contents: copies share the same underlying position,
+    advancing one affects them all, and iteration starts from the cursor's current
+    position rather than from the beginning. Use one active range-for/input pass per
+    cursor; multi-pass STL algorithms are not supported.
 
 ## The object map
 

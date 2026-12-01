@@ -54,6 +54,17 @@ namespace TestCppApi
         ASSERT_EQ(String(OCI_TEXT("SAL")),   cols[OCI_TEXT("SAL")].GetName());
     }
 
+    TEST(TestColumnsView, SubscriptWithMissingName_Throws)
+    {
+        auto& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        auto st = Statement(con);
+        auto rs = GetColsResultset(st);
+        auto cols = rs.Columns();
+
+        ASSERT_THROW((void)cols[OCI_TEXT("NOSUCHCOL")], Exception);
+    }
+
     TEST(TestColumnsView, AtWithOutOfBoundsIndex_Throws)
     {
         auto& env = GetEnvironmentCpp();
@@ -76,7 +87,9 @@ namespace TestCppApi
 
         ASSERT_TRUE(cols.Contains(OCI_TEXT("ENAME")));
         ASSERT_TRUE(cols.Contains(OCI_TEXT("ID")));
+        ASSERT_TRUE(cols.Contains(OCI_TEXT("ename")));
         ASSERT_FALSE(cols.Contains(OCI_TEXT("NOSUCHCOL")));
+        ASSERT_EQ(-1, rs.GetColumnIndex(OCI_TEXT("NOSUCHCOL")));
     }
 
     TEST(TestColumnsView, IndexOfWithKnownAndUnknownNames_ReturnsExpectedIndexes)
@@ -89,6 +102,7 @@ namespace TestCppApi
 
         ASSERT_EQ(0, cols.IndexOf(OCI_TEXT("ID")));
         ASSERT_EQ(1, cols.IndexOf(OCI_TEXT("ENAME")));
+        ASSERT_EQ(1, cols.IndexOf(OCI_TEXT("ename")));
         ASSERT_EQ(3, cols.IndexOf(OCI_TEXT("HIRED")));
         ASSERT_EQ(-1, cols.IndexOf(OCI_TEXT("NOSUCHCOL")));
     }
@@ -169,7 +183,7 @@ namespace TestCppApi
         ASSERT_EQ(5u, count);
     }
 
-    TEST(TestResultsetRows, SizeAfterFetching_TracksFetchedRows)
+    TEST(TestResultsetRows, FetchedCountAfterFetching_TracksFetchedRows)
     {
         auto& env = GetEnvironmentCpp();
         auto con = Connection(AuthInfo(env, USR, PWD), DBS);
@@ -178,11 +192,11 @@ namespace TestCppApi
             OCI_TEXT("select rownum from (select 1 from dual connect by level <= 3)"));
         auto rows = rs.Rows();
 
-        ASSERT_EQ(0u, rows.Size());
+        ASSERT_EQ(0u, rows.FetchedCount());
         auto it = rows.begin();
-        ASSERT_EQ(1u, rows.Size());
+        ASSERT_EQ(1u, rows.FetchedCount());
         ++it;
-        ASSERT_EQ(2u, rows.Size());
+        ASSERT_EQ(2u, rows.FetchedCount());
     }
 
     TEST(TestResultsetRows, SubscriptOnScrollableResultset_ReturnsRow)

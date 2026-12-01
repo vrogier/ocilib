@@ -75,9 +75,43 @@ using a server-side multi-key fast path:</p>
 <li><code>Remove</code> removes per key and aggregates the optional removed-count</li>
 <li><code>ReplaceOne</code> tries keys until one replacement succeeds</li>
 </ul>
-<p>Setting a single key with <code>SetKey</code> clears a previously cached key list. When a
-key list is present, the consuming operation sets each cached key in turn before
-executing. The public API documents <code>SetKeys</code> as requiring Oracle client 18.3+.</p>
+<p>Setting a single key with <code>SetKey</code> clears a previously cached key list, and
+setting a key list overrides a previously set single key. Passing an empty key
+list clears key-list mode. Consuming operations copy the non-key options into a
+private temporary options object, then apply each cached key to that copy; the
+caller's options object is not modified.</p>
+<p>The emulation cost is proportional to the number of keys because each key can
+require a server round-trip. <code>Find</code> results are grouped by input key order, and
+duplicate keys are processed once per occurrence. The public API documents
+<code>SetKeys</code> as requiring Oracle client 18.3+.</p>
+<h2 id="performance-and-round-trips">Performance and round trips</h2>
+<p>SODA objects are client-side handles, but the operations themselves are database
+operations. The round-trip shape depends on which operation you choose:</p>
+<ul>
+<li><code>InsertMany</code> uses Oracle's bulk-insert call and is the right choice for batches;
+  looping over single-document <code>Insert</code> calls costs one insert operation per
+  document.</li>
+<li><code>refresh=true</code> uses insert-and-get/bulk-insert-and-get behavior. It avoids a
+  separate read-back when you need generated keys, versions or timestamps, at
+  the cost of returning that metadata with the write.</li>
+<li>A <code>Find</code> without a key list remains a server-side cursor. <code>SetFetchArraySize</code>
+  controls how many documents Oracle returns per fetch batch, trading memory and
+  per-row latency against the number of fetch round-trips.</li>
+<li>A <code>Find</code> with a key list is different in the current implementation: OCILIB
+  performs the find key by key, consumes those server cursors, and materializes
+  every matching Oracle document before returning the public cursor. The public
+  cursor is still convenient and single-pass, but it is not streaming from the
+  server. Peak memory is therefore proportional to all matching multi-key
+  results, not merely to the fetch-array size.</li>
+<li>Multi-key <code>DocumentCount</code>, <code>Remove</code> and <code>ReplaceOne</code> are also proportional to
+  the number of keys: count sums per-key counts, remove performs per-key
+  removals, and replace tries keys until one replacement succeeds.</li>
+</ul>
+<p>For small key lists this emulation is simple and correct. For large key lists,
+treat it as an <code>O(number_of_keys)</code> client-side batch fallback rather than a
+native server batch operation. If the selection can be expressed as one QBE
+filter, prefer that single server-side query; otherwise benchmark the key count
+and result volume explicitly, especially for wide JSON documents.</p>
 <h2 id="finds-with-options">Finds with options</h2>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_SodaOptions</span><span class="w"> </span><span class="o">*</span><span class="n">opt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_SodaOptionsCreate</span><span class="p">(</span><span class="n">sdb</span><span class="p">);</span>
 <span class="n">OCI_SodaOptionsSetFilter</span><span class="p">(</span><span class="n">opt</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"{</span><span class="se">\"</span><span class="s">age</span><span class="se">\"</span><span class="s">:{</span><span class="se">\"</span><span class="s">$gt</span><span class="se">\"</span><span class="s">:30}}"</span><span class="p">));</span>
@@ -160,7 +194,7 @@ MBCS builds are unaffected. This is an Oracle client bug, not an OCILIB bug.</p>
 <li><code>OCI_SodaCollectionGetMetadata</code> / <code>GetMetadata</code> — creation metadata descriptor</li>
 <li><code>OCI_SodaCollectionIsMapped</code> / <code>IsMapped</code> — whether the collection is a mapped collection; requires Oracle client 23.4+</li>
 <li><code>OCI_SodaDatabaseGetCollectionNames</code> / <code>GetCollectionNames</code> — snapshot array of names; in C, free it with <code>OCI_SodaDatabaseFreeCollectionNames</code></li>
-<li><code>OCI_SodaDatabaseGetCollections</code> / <code>GetCollections</code> — cursor over collection handles; in C, each returned collection and the cursor itself are caller-owned</li>
+<li><code>OCI_SodaDatabaseGetCollections</code> / <code>GetCollections</code> — cursor over collection handles; in C, each returned collection and the cursor itself are owned by the caller</li>
 </ul>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Advanced SODA adds query-by-example, bulk operations, and indexes:</p>

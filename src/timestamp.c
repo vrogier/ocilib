@@ -95,7 +95,7 @@ OCI_Timestamp * OcilibTimestampInitialize
     OCI_NOT_USED(type);
     OCI_NOT_USED(buffer);
 
-    CHECK(FALSE);
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_TIMESTAMP);
 
 #endif
 
@@ -140,6 +140,8 @@ OCI_Timestamp * OcilibTimestampCreate
 
     OCI_NOT_USED(env);
     OCI_NOT_USED(type);
+
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_TIMESTAMP);
 
 #endif
 
@@ -232,6 +234,8 @@ OCI_Timestamp ** OcilibTimestampCreateArray
     OCI_NOT_USED(arr);
     OCI_NOT_USED(type);
     OCI_NOT_USED(nbelem);
+
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_TIMESTAMP);
 
 #endif
 

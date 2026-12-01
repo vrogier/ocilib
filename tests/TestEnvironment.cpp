@@ -396,6 +396,13 @@ namespace TestCApi
             ASSERT_EQ(OCI_IMPORT_MODE_LINKAGE, OCI_EnvironmentGetImportMode(env));
             ASSERT_TRUE(OCI_EnvironmentFree(env));
         }
+        else
+        {
+            const auto err = OCI_GetLastError();
+            ASSERT_NE(nullptr, err);
+            EXPECT_EQ(OCI_ERR_CAT_LIB, OCI_ErrorGetCategory(err));
+            EXPECT_EQ(OCI_ERR_LOADING_SHARED_LIB, OCI_ErrorGetCode(err));
+        }
     }
 
     TEST(TestEnvironment, EnvironmentCreateFailureWithThreadedMode_CleansUpRepeatedly)

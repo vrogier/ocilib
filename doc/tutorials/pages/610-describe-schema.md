@@ -20,11 +20,15 @@ A `TypeInfo` is a **server-side description** of a schema object — the same in
 
 It does double duty: pure introspection, and as the *type descriptor* every object-API constructor needs — objects, collections, REFs and collection elements are all created *from* a TypeInfo, not from a connection directly.
 
+!!! note "TypeInfo ownership"
+    `OCI_TypeInfoGet` returns a **borrowed** handle from the connection metadata
+    cache. `OCI_TypeInfoFree` is deprecated and does nothing; TypeInfo handles
+    remain valid until their connection is freed.
+
 :::sample
 ```c
 OCI_TypeInfo *ti = OCI_TypeInfoGet(cn, OCI_TEXT("employees"), OCI_TIF_TABLE);
-/* … use it … */
-OCI_TypeInfoFree(ti);
+/* … use it — borrowed from the connection cache; no free … */
 ```
 
 ```cpp
@@ -65,7 +69,7 @@ for (OCI_UInt32 i = 0; i < OCI_TypeInfoGetColumnCount(ti); ++i)
     OCI_Column *col = OCI_TypeInfoGetColumn(ti, i);
     printf("  %-12s %s\n", OCI_ColumnGetName(col), OCI_ColumnGetSqlType(col));
 }
-OCI_TypeInfoFree(ti);
+/* ti and col are borrowed — nothing to free */
 ```
 
 ```cpp
@@ -86,7 +90,7 @@ for (UInt32 i = 0; i < ti.GetColumnCount(); ++i)
 ```c
 OCI_TypeInfo *tt = OCI_TypeInfoGet(cn, OCI_TEXT("t_vendor"), OCI_TIF_TYPE);
 OCI_Object *obj = OCI_ObjectCreate(tt);      /* new t_vendor instance */
-OCI_TypeInfoFree(tt);                        /* obj keeps what it needs */
+/* tt is borrowed from the connection cache — do not free it */
 ```
 
 ```cpp

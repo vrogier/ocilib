@@ -42,7 +42,7 @@
 <ul>
 <li>enable scrollable mode and use all fetch directions</li>
 <li>jump to absolute or relative row positions</li>
-<li>use the bidirectional C++ <code>RowIterator</code></li>
+<li>use scrollable navigation through the C++ <code>RowIterator</code> without mistaking it for independent random access</li>
 </ul>
 <h2 id="enabling-it">Enabling it</h2>
 <p>Fetch mode is a statement property set <strong>before</strong> execute — scrollable tells the
@@ -184,7 +184,7 @@ unlike default mode where it grows as you read.</p>
 </code></pre></div>
 
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
-<p>Scrollable cursors add random access to the forward-only default:</p>
+<p>Scrollable cursors add backward and seek navigation to the forward-only default:</p>
 <ol>
 <li><strong>Set the mode</strong> — <code>OCI_StatementSetFetchMode(st, OCI_SFM_SCROLLABLE)</code> at
    prepare time, before execute.</li>

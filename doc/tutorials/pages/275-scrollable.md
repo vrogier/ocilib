@@ -12,7 +12,7 @@ demos: [scroll.c, scroll.cpp]
 
 - enable scrollable mode and use all fetch directions
 - jump to absolute or relative row positions
-- use the bidirectional C++ `RowIterator`
+- use scrollable navigation through the C++ `RowIterator` without mistaking it for independent random access
 
 ## Enabling it
 
@@ -112,7 +112,7 @@ it[0];                // seek to a row — std::input_iterator + extras
 
 ## Putting it together — the typical sequence
 
-Scrollable cursors add random access to the forward-only default:
+Scrollable cursors add backward and seek navigation to the forward-only default:
 
 1. **Set the mode** — `OCI_StatementSetFetchMode(st, OCI_SFM_SCROLLABLE)` at
    prepare time, before execute.

@@ -839,15 +839,17 @@ sword OcilibCallbackTokenRenewal
     OCI_AuthTokenRenewal renewal;
     memset(&renewal, 0, sizeof(renewal));
 
-    if (!pool->token_cbk(pool->token_cbk_ctx, &renewal) || NULL == renewal.token)
+    pool->token_cbk(pool->token_cbk_ctx, &renewal);
+
+    if (NULL == renewal.token)
     {
         OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
                    OCI_TEXT("token renewal callback did not supply a token"));
         CHECK(FALSE);
     }
 
-    /* the callback owns the returned strings: copy them right away.
-       Sizes are optional character counts, computed when not set */
+    /* renewal strings are borrowed from callback-owned storage: retain copies
+       right away. Sizes are optional character counts, computed when not set */
 
     token_buf = OcilibStringDuplicate(pool->env, renewal.token, renewal.token_size);
     pkey_buf  = OcilibStringDuplicate(pool->env, renewal.iam_private_key, renewal.iam_private_key_size);

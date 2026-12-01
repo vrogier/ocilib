@@ -124,7 +124,7 @@ sale_obj.Set<Reference>("VEND_REF", r);
 
 - **Deref of a NULL ref** — check `RefIsNull` first.
 - **Ref to a deleted row** — dangling REFs fail on `GetObject`.
-- **`GetObject` result is owned** — free the pinned object.
+- **`GetObject` result is borrowed** — it belongs to the reference pin state; do not free it.
 
 ## Recap
 

@@ -126,6 +126,39 @@ namespace TestCppApi
         ExecDML(OCI_TEXT("DELETE FROM TestBooleanCpp_Tab WHERE id = 10"));
     }
 
+    TEST_F(TestBooleanCpp, BindBoolArrayToSqlColumn_RoundTrips)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_SQL_BOOLEAN);
+
+        auto stmt = Statement(con);
+
+        static std::vector<OCI_Int32> ids = { 10, 11, 12 };
+        static std::vector<bool> flags = { true, false, true };
+
+        stmt.Prepare(OCI_TEXT("INSERT INTO TestBooleanCpp_Tab VALUES (:id, :flag)"));
+        stmt.SetBindArraySize(static_cast<OCI_UInt32>(ids.size()));
+        stmt.Bind(OCI_TEXT(":id"), ids, BindInfo::In);
+        stmt.Bind(OCI_TEXT(":flag"), flags, BindInfo::In);
+        stmt.ExecutePrepared();
+
+        auto verify = Statement(con);
+        verify.Execute(OCI_TEXT("SELECT flag FROM TestBooleanCpp_Tab WHERE id IN (10, 11, 12) ORDER BY id"));
+
+        auto rs = verify.GetResultset();
+
+        ASSERT_TRUE(rs.Next());
+        EXPECT_TRUE(rs.Get<bool>(0));
+        ASSERT_TRUE(rs.Next());
+        EXPECT_FALSE(rs.Get<bool>(0));
+        ASSERT_TRUE(rs.Next());
+        EXPECT_TRUE(rs.Get<bool>(0));
+        EXPECT_FALSE(rs.Next());
+
+        ExecDML(OCI_TEXT("DELETE FROM TestBooleanCpp_Tab WHERE id IN (10, 11, 12)"));
+    }
+
     TEST_F(TestBooleanCpp, RegisterBool_ReturningClause)
     {
         Environment& env = GetEnvironmentCpp();

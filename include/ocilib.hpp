@@ -60,10 +60,21 @@ namespace ocilib
  * - The OCILIB C++ API requires only C++03 features.
  * - It does not required C++11/14/17 but uses some CXX features when target compiler support them 
  *
+ * @par Ownership vocabulary
+ * Ownership labels used throughout this API reference:
+ * - <b>Ownership: owned</b> — the wrapper or caller owns the object and releases it through RAII or the documented cleanup operation.
+ * - <b>Ownership: borrowed</b> — the object, handle, or pointer is non-owning; do not release it directly. It is valid only for the documented owner lifetime.
+ * - <b>Ownership: retained copy</b> — the library copies input data or configuration and keeps that independent copy beyond the call.
+ * - <b>Ownership: retained borrowed reference</b> — the library keeps a non-owning reference beyond the call; the referenced object must remain valid for the documented lifetime.
+ * - <b>Ownership: shared</b> — ownership is shared by the C++ wrapper control-block model; the underlying handle is released when the last share is released.
+ *
+ * JSON DOM documentation additionally uses <b>attached</b> and <b>detached</b> for structural node state. Those terms describe where a DOM node is linked, independently from ownership of its wrapper.
+ *
  * @par Reference counting model
- * - API usage is very simple, based on stack objects wrapping OCILIB handles using reference counting.
+ * - Ownership: shared — most API objects use a reference-counted control block.
+ * - API usage is very simple, based on stack objects wrapping OCILIB handles.
  * - OCILIB handles are automatically allocated internally by C++ objects constructors or methods.
- * - They are also automatically freed when the last C++ object referencing it goes out of scope.
+ * - They are also automatically freed when the last C++ object referencing them goes out of scope.
  * - Dynamic memory allocation is not required at all.
  * - OCILIB++ allows simple and safe usage of Oracle client without the worries of memory leakages.
  * - Using stack objects also makes error handling easier and program logic more robust

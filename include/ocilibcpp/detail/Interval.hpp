@@ -272,6 +272,7 @@ namespace ocilib
     {
         core::Check(OCI_IntervalGetYearMonth(*this, &year, &month));
     }
+
     inline Interval& Interval::SetYearMonth(Int32 year, Int32 month)
     {
         core::Check(OCI_IntervalSetYearMonth(*this, year, month));

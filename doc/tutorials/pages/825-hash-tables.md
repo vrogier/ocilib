@@ -45,7 +45,7 @@ OCI_HashTableFree(ht);
 
 Adding the same key twice does **not** replace the old value. The implementation allows multiple values per key and appends each new value to that key's chain; the `Get*` functions return the first value in the chain. There is no public remove or replace API.
 
-Keys and string values are copied into the table. Pointer values are stored as-is: the table does not own or free the pointed-to objects.
+Keys and string values are **retained copies** inside the table. Pointer values are **retained borrowed references**: the table stores them as-is and does not own or free the pointed-to objects.
 
 ## Iterating
 

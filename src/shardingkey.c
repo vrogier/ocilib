@@ -63,6 +63,10 @@ OCI_ShardingKey * OcilibShardingKeyCreate
         )
     );
 
+#else
+
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_SHARDING);
+
 #endif
 
     CLEANUP_AND_EXIT_FUNC

@@ -150,7 +150,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 {
     ENTER_FUNC
     (
-        /* returns */ OCI_TypeInfo*, typinf,
+        /* returns */ OCI_TypeInfo*, NULL,
         /* context */ OCI_IPC_TYPE_INFO, typinf
     );
 
@@ -164,10 +164,20 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 
     CHECK_PTR(OCI_IPC_TYPE_INFO, typinf);
 
-    CHECK_NULL(object);
+    /* no instance to inspect (object creation path) — the real type is the
+       static one: legitimate early out, not a failure */
 
-    /* nothing to do if the type is final */
-    CHECK(typinf->type == OCI_TIF_TYPE && !typinf->is_final);
+    if (NULL == object)
+    {
+        JUMP_CLEANUP();
+    }
+
+    /* nothing to do if the type is final — legitimate early out, not a failure */
+
+    if (typinf->type != OCI_TIF_TYPE || typinf->is_final)
+    {
+        JUMP_CLEANUP();
+    }
 
     /* if the type is related to UTDs and is virtual (e.g. non final), we must find the real type of
     * the instance */
@@ -201,7 +211,12 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
     /* the object instance type pointer is different only if the instance is from an inherited  type
      * */
 
-    CHECK(tdo != typinf->handle);
+    /* same type as the static one — legitimate early out, not a failure */
+
+    if (tdo == typinf->handle)
+    {
+        JUMP_CLEANUP();
+    }
 
     /* first try to find it in list */
 
@@ -209,7 +224,12 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 
     /* if found, it will be assigned in the cleanup part */
 
-    CHECK(parent == NULL);
+    /* found in the connection cache — legitimate early out, not a failure */
+
+    if (NULL != parent)
+    {
+        JUMP_CLEANUP();
+    }
 
     OCIParam *param = NULL;
 
@@ -249,6 +269,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 
     /* retrieve the type info of the real object */
     parent = OcilibTypeInfoGet(typinf->con, fullname, OCI_TIF_TYPE);
+    CHECK_NULL(parent);
 
     CLEANUP_AND_EXIT_FUNC
     (
@@ -268,7 +289,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
             }
         }
 
-        SET_RETVAL( NULL != parent ? parent : typinf);
+        SET_RETVAL(FAILURE ? NULL : (NULL != parent ? parent : typinf));
     );
 }
 

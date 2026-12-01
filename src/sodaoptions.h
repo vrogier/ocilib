@@ -52,6 +52,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetKeyAttr
     const OCI_Char  *key
 );
 
+OCI_SYM_LOCAL OCI_SodaOptions * OcilibSodaOptionsCloneWithoutKey
+(
+    OCI_SodaOptions *options
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaOptionsSetVersion
 (
     OCI_SodaOptions *options,

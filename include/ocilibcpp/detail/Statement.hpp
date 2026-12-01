@@ -488,7 +488,11 @@ namespace ocilib
     template<class T>
     inline BindInfo Statement::Bind(const String& name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type)
     {
-        if constexpr (std::is_same_v<T, Int16>)
+        if constexpr (std::is_same_v<T, bool>)
+        {
+            return BindVector1(OCI_StatementBindBooleanArray, name, values, mode, type);
+        }
+        else if constexpr (std::is_same_v<T, Int16>)
         {
             return BindVector1(OCI_StatementBindInt16Array, name, values, mode, type);
         }

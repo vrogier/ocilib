@@ -49,6 +49,17 @@ OCI_SYM_LOCAL OCI_Boolean OcilibMessageSetObject
     OCI_Object  * obj
 );
 
+OCI_SYM_LOCAL OCI_Json* OcilibMessageGetJson
+(
+    OCI_Message* msg
+);
+
+OCI_SYM_LOCAL OCI_Boolean OcilibMessageSetJson
+(
+    OCI_Message *msg,
+    OCI_Json    *json
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibMessageGetRaw
 (
     OCI_Message * msg,

@@ -44,6 +44,13 @@
 <li>use the shipped binaries directly when you don't want a package</li>
 <li>know when (rarely) you'd build the DLLs yourself</li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">v5 is not a drop-in binary replacement</p>
+<p>OCILIB v5 does <strong>not</strong> preserve binary compatibility with v4. Recompile and relink
+every application — and every native plugin or library that passes OCILIB objects —
+against the v5 headers and import/static library. Do not deploy v5 by only replacing
+<code>ocilib.dll</code>/<code>libocilib</code> underneath an existing v4-built executable.</p>
+</div>
 <h2 id="option-a-nuget-recommended">Option A — NuGet (recommended)</h2>
 <p>The OCILIB NuGet package drops headers, import libs and DLLs into your project with
 zero manual plumbing:</p>

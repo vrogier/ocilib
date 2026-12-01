@@ -504,14 +504,28 @@ namespace ocilib
 
     /**
      * @brief
-     * Static class in charge of library initialization / cleanup
+     * RAII Oracle environment context
+     *
+     * Ownership: owned — an Environment instance initializes OCILIB/OCI for one
+     * environment and owns its lifetime. It is the root context for objects created directly or
+     * indirectly from it and provides environment-wide services, including:
+     *
+     * - OCI import mode, charset, compile/runtime version information
+     * - implicit conversion formats, warnings, locale strings and internal statistics
+     * - HA and notification listener configuration
+     * - privileged database administration operations
      *
      * @note
-     * The C++ layer stores its per-environment bookkeeping in the environment
-     * handle's user-data slot (OCI_HandleSetUserData/OCI_HandleGetUserData). Calling
-     * OCI_HandleSetUserData on an OCI_Environment from a C++ program overwrites that
-     * bookkeeping and is unsupported — do not use the environment user-data
-     * slot when the C++ layer is in use.
+     * Environments are independent instances rather than process-global state.
+     * The C and C++ APIs are alternative programming interfaces and shall not be
+     * mixed on objects belonging to the same environment.
+     *
+     * @warning
+     * The Environment must outlive every object belonging to it. Declare it before
+     * the connections, pools, statements, datatype objects, and other handles that
+     * depend on it so C++ reverse destruction order releases those children first.
+     * Using any member of an object after its owning Environment is destroyed is invalid.
+     *
      */
     class Environment
     {
@@ -571,36 +585,48 @@ namespace ocilib
 
         /**
          * @brief
-         * Initialize the OCILIB environment
+         * Create an OCILIB environment
          *
          * @param mode         - Environment mode
          * @param libpath      - Oracle shared library path (optional)
          *
          * @note
-         * An Environment instance must be created before any other OCILIB library function.
+         * An Environment instance must be created before using objects or services
+         * belonging to that environment.
          *
          * @warning
-         * - It should be called <b>ONCE</b> per application
-         * - It is not thread safe
+         * - Construction and destruction are not thread safe
+         * - Do not destroy an environment while objects belonging to it are in use
          *
          * @note
          * - The parameter 'libpath' is only used if OCILIB has been built with the option OCI_IMPORT_RUNTIME
          * - If the parameter 'lib_path' is NULL, the Oracle library is loaded from system environment variables
+         *
+         * @warning
+         * Environment::Events must be decided at construction time and cannot be
+         * enabled later on the same environment. Subscription registration, HA
+         * events, and AQ asynchronous notifications require this flag; without it,
+         * these operations fail when registration is attempted. If events may be
+         * needed later, either pass the flag upfront or create a separate
+         * environment with it.
          *
          */
         Environment(EnvironmentFlags mode = Environment::Default, const String& libpath = OCI_TEXT(""));
 
         /**
         * @brief
-        * Clean up all resources allocated by the environment
+        * Destroy the environment and clean up its resources
         *
         * @note
         * - It deallocates library managed objects not explicitly freed by the program (connections, statements, ...)
         * - It unloads the Oracle shared library if it has been dynamically loaded
         *
         * @warning
-        * - It should be called <b>ONCE</b> per application
-        * - It is not thread safe
+        * - Destruction is not thread safe
+        * - Do not destroy an environment while objects belonging to it are in use
+        * - All objects belonging to the environment must already have been destroyed;
+        *   keeping dependent objects alive past this destructor is invalid even if
+        *   their destructors run later
         *
         */
         ~Environment();
@@ -1398,12 +1424,11 @@ namespace ocilib
          * @param increment - next increment for connections/sessions to be opened
          *
          * @note
-         * The pool copies the authentication material (credentials, session mode,
-         * tokens) at creation time: mutating the given AuthInfo
-         * afterwards has no effect on the pool, with one exception — the token
-         * renewal callback storage is shared, so replacing the token callback on the
-         * original AuthInfo does affect subsequent token renewals of the pool.
-         * Populate the AuthInfo fully before opening the pool.
+         * Ownership: retained copy — the pool copies the authentication material
+         * it needs (credentials, session mode, tokens and the token renewal
+         * callback registration values) at creation time. Mutating the given
+         * AuthInfo afterwards has no effect on the pool. Populate the AuthInfo
+         * fully before opening the pool.
          *
          */
         void Open(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize,UInt32 increment = 1);
@@ -1570,10 +1595,6 @@ namespace ocilib
          *
          */
         Pool& SetStatementCacheSize(UInt32 value);
-
-    private:
-
-        static void OnFreeSmartHandle(core::Handle* smartHandle);
     };
 
     /**
@@ -1603,9 +1624,9 @@ namespace ocilib
          */
         TokenRenewal& SetToken(const String& token)
         {
-            /* the value is owned by the carrier object: the underlying C
-               structure points at it and the library copies it when the
-               callback returns */
+            /* Ownership: retained copy — the carrier owns this member string;
+               the underlying C structure borrows it until the library copies it
+               when the callback returns */
 
             _token              = token;
             _carrier.token      = _token.c_str();
@@ -1650,8 +1671,22 @@ namespace ocilib
     {
     public:
 
-        /** token renewal callback invoked when a fresh token is required */
-        typedef std::function<bool (TokenRenewal&)> TokenCallback;
+        /**
+         * Token renewal callback invoked when a fresh token is required.
+         *
+         * This is a plain function pointer, like the HA/TAF/notification callback
+         * types: capturing lambdas, bound member functions and stateful function
+         * objects cannot be used. Use a non-capturing lambda or a free/static
+         * function.
+         *
+         * @warning
+         * The callback is invoked through a C/Oracle callback boundary and must
+         * never throw an exception. OCILIB does not catch exceptions escaping
+         * the callback; letting one cross the C/Oracle boundary is undefined
+         * behavior. User code must catch and handle its own exceptions internally,
+         * leaving the token unset if renewal cannot be performed.
+         */
+        typedef void (*TokenCallbackProc) (TokenRenewal&);
 
         /**
          * @brief
@@ -1672,6 +1707,39 @@ namespace ocilib
          *
          */
         AuthInfo(const Environment& env, const String& user, const String& password);
+
+        /**
+         * @brief
+         * Copy constructor performing a deep copy of the authentication material
+         *
+         * @note
+         * Unlike connection/session/execution wrappers, AuthInfo is a configuration
+         * value object. Copying it produces an independent underlying OCI_AuthInfo
+         * handle. Proxy connection and sharding key references are retained
+         * borrowed references and must still outlive the copy.
+         *
+         */
+        AuthInfo(const AuthInfo& other);
+
+        /**
+         * @brief
+         * Copy assignment performing a deep copy of the authentication material
+         *
+         */
+        AuthInfo& operator=(const AuthInfo& other);
+
+        /** Move constructor */
+        AuthInfo(AuthInfo&& other) noexcept = default;
+
+        /** Move assignment */
+        AuthInfo& operator=(AuthInfo&& other) noexcept = default;
+
+        /**
+         * @brief
+         * Clone the current instance into a new independent authentication object
+         *
+         */
+        [[nodiscard]] AuthInfo Clone() const;
 
         /**
          * @brief
@@ -1724,7 +1792,9 @@ namespace ocilib
          * Set the application server connection for n-tier shared sessions
          *
          * @note
-         * The proxy connection must outlive all client sessions derived from it.
+         * Ownership: retained borrowed reference — the proxy connection must
+         * belong to the same environment as this authentication object and outlive
+         * all client sessions derived from it.
          *
          */
         AuthInfo& SetProxyConnection(const Connection& proxyConnection);
@@ -1733,6 +1803,13 @@ namespace ocilib
          * @brief
          * Set the sharding key for shard routing
          *
+         * @note
+         * Ownership: retained borrowed reference — the object stores the sharding
+         * key reference without owning it. The key must belong to the same
+         * environment as this authentication object and remain valid while
+         * referenced by it; it is consumed during connection creation or pool
+         * acquisition.
+         *
          */
         AuthInfo& SetShardingKeys(const ShardingKey& skey);
 
@@ -1740,6 +1817,13 @@ namespace ocilib
          * @brief
          * Set the sharding key and super sharding key for shard routing
          * (composite sharding topologies)
+         *
+         * @note
+         * Ownership: retained borrowed reference — the object stores both sharding
+         * key references without owning them. The keys must belong to the same
+         * environment as this authentication object and remain valid while
+         * referenced by it; they are consumed during connection creation or pool
+         * acquisition.
          *
          */
         AuthInfo& SetShardingKeys(const ShardingKey& skey, const ShardingKey& sskey);
@@ -1766,12 +1850,23 @@ namespace ocilib
          * @brief
          * Set the token renewal callback invoked when a fresh token is required
          *
+         * @note
+         * The callback is a plain function pointer. Capturing lambdas, bound
+         * member functions and stateful function objects are not supported.
+         *
+         * @warning
+         * The callback is invoked through a C/Oracle callback boundary and must
+         * never throw an exception. OCILIB does not catch exceptions escaping
+         * the callback; letting one cross the C/Oracle boundary is undefined
+         * behavior. Catch all exceptions inside the callback and leave the token
+         * unset if renewal cannot be performed.
+         *
          */
-        AuthInfo& SetTokenCallback(TokenCallback callback);
+        AuthInfo& SetTokenCallback(TokenCallbackProc callback);
 
     private:
 
-        static void OnFreeSmartHandle(core::Handle* smartHandle);
+        static void TokenCallbackHandler(void* ctx, OCI_AuthTokenRenewal* renewal);
     };
 
     /**
@@ -4883,7 +4978,8 @@ namespace ocilib
         * @param type       - Kind of type to retrieve
         *
         * @note
-        * the TypeInfo object must not be accessed anymore once the parent connection object gets out of scope
+        * Ownership: borrowed — the wrapper refers to connection-cached metadata;
+        * it must not be used after the parent connection is destroyed.
         *
         */
         TypeInfo(const Connection& connection, const String& name, TypeInfoType type);
@@ -4938,12 +5034,27 @@ namespace ocilib
 
         /**
         * @brief
+        * Return the column from its name in the type
+        *
+        * @param name - Column name
+        *
+        * @note
+        * The column name is case-insensitive.
+        *
+        */
+        [[nodiscard]] Column GetColumn(const String& name) const;
+
+        /**
+        * @brief
         * Return the index of the column with the given name
         *
         * @param name - Column name
         *
+        * @note
+        * The column name is case-insensitive.
+        *
         * @return
-        * The column index (starting at 1) or 0 if no column has the given name.
+        * The 0-based column index or -1 if no column has the given name.
         *
         */
         [[nodiscard]] Int32 GetColumnIndex(const String& name) const;
@@ -5099,6 +5210,10 @@ namespace ocilib
         * @note
         * Specialized version of this template function are provided for all supported types
         *
+        * Ownership: scalar values are returned by value. Handle/object values are
+        * borrowed from this object through non-owning transient wrappers and are
+        * logically scoped to it.
+        *
         */
         template<class T>
         [[nodiscard]] T Get(const String& name) const;
@@ -5238,6 +5353,9 @@ namespace ocilib
         * @return
         * The object may be null if the current reference value is null
         *
+        * Ownership: borrowed — the returned object wrapper is non-owning and is
+        * scoped to the reference pin state; do not treat it as an independent copy.
+        *
         */
         [[nodiscard]] Object GetObject() const;
 
@@ -5374,41 +5492,15 @@ namespace ocilib
 
         /**
          * @brief
-         * Set the Vector content from a raw array of values
-         *
-         * @param values - values to set
-         * @param size   - number of element in the input buffer array
-         *
-        */
-        template<class T, core::SupportedVectorNumericT<T>* = nullptr>
-        Vector& Set(T* values, UInt32 size);
-
-        /**
-         * @brief
-         * Fills the given raw array with the Vector content
-         *
-         * @param values - input array buffer to fill
-         *
-         * @warning
-         * The input buffer must be large enough to receive the values.
-         * Use GetDimensionCount() to know the required number of elements.
-         *
-         * @warning
-         * T Type must match the format of the Vector current content :
-         * - VectorFormat::Int8 => char
-         * - VectorFormat::Float32 => Float
-         * - VectorFormat::Float64 => Double
-         * - VectorFormat::Binary => unsigned char
-         *
-         */
-        template<class T, core::SupportedVectorNumericT<T>* = nullptr>
-        void Get(T* values);
-
-        /**
-         * @brief
          * Set the Vector content from a std::vector<T>
          *
          * @param values - values to set
+         *
+         * @note
+         * For numeric formats, one vector element represents one dimension.
+         * For VectorFormat::Binary, the vector contains packed unsigned char
+         * bytes (eight dimensions per byte, most-significant bit first), and
+         * the resulting dimension count is values.size() * 8.
          *
          */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
@@ -5416,7 +5508,14 @@ namespace ocilib
 
         /**
          * @brief
-         * Returns the Vector content as a std::vector<T>
+         * Returns the dense Vector content as a std::vector<T>
+         *
+         * @note
+         * For numeric formats, one vector element represents one dimension.
+         * For VectorFormat::Binary, the returned vector contains packed
+         * unsigned char bytes: dimension n is byte n / 8, bit 7 - (n % 8).
+         * Sparse vectors must be read with GetSparse(); Oracle OCI does not
+         * densify sparse vectors through Get().
          *
          * @warning
          * T Type must match the format of the Vector current content :
@@ -5428,6 +5527,7 @@ namespace ocilib
          */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
         [[nodiscard]] std::vector<T> Get();
+
 
         /**
          * @brief
@@ -5444,7 +5544,7 @@ namespace ocilib
          * @brief
          * Set the sparse Vector content from dimension indices and non-zero values
          *
-         * @param indices    - 1-based dimension positions of the non-zero values
+         * @param indices    - 0-based dimension positions of the non-zero values
          * @param values     - non-zero values at those positions
          * @param dimensions - total number of dimensions of the vector
          *
@@ -5456,7 +5556,13 @@ namespace ocilib
          * - VectorFormat::Int8 => char
          * - VectorFormat::Float32 => Float
          * - VectorFormat::Float64 => Double
-         * - VectorFormat::Binary => unsigned char
+         *
+         * VectorFormat::Binary is not supported for sparse vectors.
+         *
+         * @note
+         * Indices and values are positional pairs and must contain the same number
+         * of elements. Passing different sizes is a usage error; only the common
+         * prefix of min(indices.size(), values.size()) entries is consumed.
          *
          */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
@@ -5466,7 +5572,7 @@ namespace ocilib
          * @brief
          * Fills indices and values with the sparse Vector content
          *
-         * @param indices - receives the 1-based dimension positions of the non-zero values
+         * @param indices - receives the 0-based dimension positions of the non-zero values
          * @param values  - receives the non-zero values at those positions
          *
          * @note
@@ -5477,7 +5583,8 @@ namespace ocilib
          * - VectorFormat::Int8 => char
          * - VectorFormat::Float32 => Float
          * - VectorFormat::Float64 => Double
-         * - VectorFormat::Binary => unsigned char
+         *
+         * VectorFormat::Binary is not supported for sparse vectors.
          *
          */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
@@ -5543,6 +5650,7 @@ namespace ocilib
     friend class support::BindArray;
     friend class JsonNode;
     friend class SodaDocument;
+    friend class Message;
 
     public:
 
@@ -5803,7 +5911,12 @@ namespace ocilib
         * @brief
         * Return the root node of the JSON document
         *
-        * @return The root JsonNode
+        * The returned JsonNode wraps the document-owned root DOM node.
+        *
+        * @return The root JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle, while the document
+        * continues to own the underlying root DOM node.
         *
         */
         [[nodiscard]] JsonNode GetRoot();
@@ -5811,6 +5924,10 @@ namespace ocilib
         /**
         * @brief
         * Set the root node of the JSON document
+        *
+        * The node must be detached and belong to this document. It is attached,
+        * not deep-copied. The previous root DOM subtree is destroyed and
+        * existing JsonNode objects referring to it become invalid.
         *
         * @param node - New root node
         *
@@ -5823,7 +5940,11 @@ namespace ocilib
         *
         * @param type - Node type
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateNode(JsonType type);
@@ -5832,7 +5953,11 @@ namespace ocilib
         * @brief
         * Create a new empty JSON object node
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateObject();
@@ -5841,7 +5966,11 @@ namespace ocilib
         * @brief
         * Create a new empty JSON array node
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateArray();
@@ -5850,7 +5979,11 @@ namespace ocilib
         * @brief
         * Create a new JSON null node
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateNull();
@@ -5861,7 +5994,11 @@ namespace ocilib
         *
         * @param value - String value
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateString(const String& value);
@@ -5872,7 +6009,11 @@ namespace ocilib
         *
         * @param value - Number value
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateNumber(const Number& value);
@@ -5883,7 +6024,11 @@ namespace ocilib
         *
         * @param value - Boolean value
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateBoolean(bool value);
@@ -5895,7 +6040,11 @@ namespace ocilib
         * @param data   - Binary data
         * @param length - Data length in bytes
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateBinary(const void* data, UInt32 length);
@@ -5906,7 +6055,11 @@ namespace ocilib
         *
         * @param data - Binary data
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateBinary(const Raw& data);
@@ -5917,7 +6070,11 @@ namespace ocilib
         *
         * @param value - Date value
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateDate(const Date& value);
@@ -5928,7 +6085,11 @@ namespace ocilib
         *
         * @param value - Timestamp value
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateTimestamp(const Timestamp& value);
@@ -5939,7 +6100,11 @@ namespace ocilib
         *
         * @param value - Interval value
         *
-        * @return The new JsonNode
+        * @return The new detached JsonNode.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
         *
         */
         JsonNode CreateInterval(const Interval& value);
@@ -5995,7 +6160,25 @@ namespace ocilib
     * @brief
     * Object identifying a node within a JSON document.
     *
-    * This class wraps the OCILIB object handle OCI_JsonNode and its related methods
+    * This class wraps the OCILIB object handle OCI_JsonNode and its related methods.
+    * A JsonNode object is a lightweight wrapper around a DOM node. Destroying
+    * the wrapper never unlinks a node from its parent or document root. If the
+    * node itself is detached (an orphan), however, destroying its wrapper also
+    * destroys the underlying DOM node and its descendants. Once the node has
+    * been attached with Json::SetRoot(), SetField(), SetItem(), AppendItem()
+    * or InsertItem(), the DOM structure owns the node and wrapper destruction
+    * only releases the wrapper. If the receiving container is itself detached,
+    * the node remains part of that detached subtree. The C++ parent-handle
+    * graph keeps the owning document alive while dependent JsonNode objects
+    * exist.
+    *
+    * Removal and replacement operations destroy the affected DOM subtree.
+    * Destroying the wrapper of a detached node also destroys its whole
+    * detached subtree. Scalar setters also replace the underlying scalar DOM
+    * node. JsonNode objects referring to a destroyed node or subtree become
+    * invalid and cannot be safely used or destroyed after the mutation. Keep
+    * node objects short-lived and scope aliases so they are destroyed before
+    * a mutation that can remove or replace their DOM node.
     *
     */
     class JsonNode : public core::HandleHolder<OCI_JsonNode*>
@@ -6284,6 +6467,11 @@ namespace ocilib
         * @brief
         * Set a field of a JSON object node
         *
+        * The value must be detached and belong to the same document. It is
+        * attached, not deep-copied. Replacing an existing field destroys the
+        * previous DOM subtree and invalidates other JsonNode objects referring
+        * to it.
+        *
         * @param name  - Field name
         * @param value - Field value
         *
@@ -6293,6 +6481,10 @@ namespace ocilib
         /**
         * @brief
         * Set an item of a JSON array node
+        *
+        * The value must be detached and belong to the same document. It is
+        * attached, not deep-copied. The replaced DOM subtree is destroyed and
+        * other JsonNode objects referring to it become invalid.
         *
         * @param index - Item index (0-based)
         * @param value - New item value
@@ -6304,6 +6496,9 @@ namespace ocilib
         * @brief
         * Append an item to a JSON array node
         *
+        * The value must be detached and belong to the same document. It is
+        * attached, not deep-copied.
+        *
         * @param value - Item value to append
         *
         */
@@ -6312,6 +6507,9 @@ namespace ocilib
         /**
         * @brief
         * Insert an item into a JSON array node at a given position
+        *
+        * The value must be detached and belong to the same document. It is
+        * attached, not deep-copied.
         *
         * @param index - Item index (0-based, may be equal to the item count to append)
         * @param value - Item value to insert
@@ -6323,6 +6521,9 @@ namespace ocilib
         * @brief
         * Remove an item from a JSON array node
         *
+        * The removed DOM subtree is destroyed. Other JsonNode objects referring
+        * to it become invalid and must already have been destroyed.
+        *
         * @param index - Item index (0-based)
         *
         */
@@ -6331,6 +6532,9 @@ namespace ocilib
         /**
         * @brief
         * Remove a range of items from a JSON array node
+        *
+        * The removed DOM subtrees are destroyed. Other JsonNode objects
+        * referring to them become invalid and must already have been destroyed.
         *
         * @param start - Index of the first item to remove (0-based)
         * @param count - Number of items to remove
@@ -6362,7 +6566,10 @@ namespace ocilib
         *
         * The source node is deep-copied into this node's document and this node
         * is repointed at the copy, preserving its position in the tree
-        * (object field, array slot or document root).
+        * (object field, array slot or document root). If this node was detached,
+        * the copy remains detached. The previous DOM node is destroyed, so
+        * other JsonNode objects referring to it or its descendants become
+        * invalid.
         *
         * @param src - Node to copy content from (may belong to another Json)
         */
@@ -6372,13 +6579,22 @@ namespace ocilib
         * @brief
         * Deep-copy this node within its document
         *
-        * @return A JsonNode holding the deep copy
+        * The returned copy is initially detached. Until it is attached to the
+        * document, its JsonNode wrapper owns the copied DOM node.
+        *
+        * @return A JsonNode holding the deep copy.
+        *
+        * Ownership: shared — copies share the wrapper handle; while detached,
+        * the wrapper owns the copied underlying DOM node.
         */
         [[nodiscard]] JsonNode Clone() const;
 
         /**
         * @brief
-        * Return the document owning this node (borrowed handle)
+        * Return the document owning this node.
+        *
+        * Ownership: borrowed — the returned object is a non-owning reference to
+        * the owning document; do not use it after that document is destroyed.
         */
         [[nodiscard]] Json GetJson() const;
 
@@ -6396,6 +6612,9 @@ namespace ocilib
         * @brief
         * Remove a field from a JSON object node
         *
+        * The removed DOM subtree is destroyed. Other JsonNode objects referring
+        * to it become invalid and must already have been destroyed.
+        *
         * @param name - Field name to remove
         *
         */
@@ -6405,6 +6624,9 @@ namespace ocilib
         * @brief
         * Remove all fields of a JSON object node or all items of a JSON array node
         *
+        * The removed child DOM subtrees are destroyed. Other JsonNode objects
+        * referring to them become invalid and must already have been destroyed.
+        *
         */
         JsonNode& Clear();
 
@@ -6412,7 +6634,12 @@ namespace ocilib
         * @brief
         * Return the parent of a JSON DOM node
         *
-        * @return The parent node, or a null JsonNode if the node is the document root
+        * The returned JsonNode wraps the parent node owned by the DOM structure.
+        *
+        * @return The parent node, or a null JsonNode if the node is the document root.
+        *
+        * Ownership: shared — copies share the wrapper handle, while the DOM
+        * structure continues to own the underlying parent node.
         */
         [[nodiscard]] JsonNode GetParentNode() const;
 
@@ -6521,8 +6748,8 @@ namespace ocilib
         typedef std::random_access_iterator_tag iterator_category;
         typedef ptrdiff_t difference_type;
         typedef ptrdiff_t distance_type;
-        typedef value_type* pointer;
-        typedef value_type& reference;
+        typedef T* pointer;
+        typedef T& reference;
 
         CollectionIterator();
         CollectionIterator(const CollectionIterator& other);
@@ -6541,17 +6768,17 @@ namespace ocilib
         CollectionIterator operator++(Int32);
         CollectionIterator operator--(Int32);
 
-        CollectionIterator operator + (difference_type value);
-        CollectionIterator operator - (difference_type value);
+        CollectionIterator operator + (difference_type value) const;
+        CollectionIterator operator - (difference_type value) const;
 
-        difference_type operator - (const CollectionIterator& other);
+        difference_type operator - (const CollectionIterator& other) const;
 
-        bool operator == (const CollectionIterator& other);
-        bool operator != (const CollectionIterator& other);
-        bool operator >  (const CollectionIterator& other);
-        bool operator <  (const CollectionIterator& other);
-        bool operator >= (const CollectionIterator& other);
-        bool operator <= (const CollectionIterator& other);
+        bool operator == (const CollectionIterator& other) const;
+        bool operator != (const CollectionIterator& other) const;
+        bool operator >  (const CollectionIterator& other) const;
+        bool operator <  (const CollectionIterator& other) const;
+        bool operator >= (const CollectionIterator& other) const;
+        bool operator <= (const CollectionIterator& other) const;
 
     protected:
 
@@ -6702,7 +6929,7 @@ namespace ocilib
         * @param index - Index of the element to delete
         *
         * @note
-        * Collection indexes start at position 1.
+        * Collection indexes are zero-based.
         *
         * @warning
         * Delete() is only valid for nested tables (e.g. when collection type is Collection::NestedTable
@@ -7179,10 +7406,10 @@ namespace ocilib
         * check on handles and set the bind status to null is the handle is null
         *
         * @warning
-        * Index starts with 1
+        * Index is 0-based.
         *
         */
-        BindInfo& SetDataNull(bool value, UInt32 index = 1);
+        BindInfo& SetDataNull(bool value, UInt32 index = 0);
 
         /**
         * @brief
@@ -7195,10 +7422,10 @@ namespace ocilib
         * If the bind is related to host vectors, the parameter 'index' refers to the index in the vector
         *
         * @warning
-        * Index starts with 1
+        * Index is 0-based.
         *
         */
-        [[nodiscard]] bool IsDataNull(UInt32 index = 1) const;
+        [[nodiscard]] bool IsDataNull(UInt32 index = 0) const;
 
         /**
         * @brief
@@ -7975,7 +8202,7 @@ namespace ocilib
         * where the error occurred in case of SQL parsing error
         *
         * @note
-        * Positions start at 1.
+        * Positions are zero-based character offsets.
         *
         */
         [[nodiscard]] UInt32 GetSqlErrorPos() const;
@@ -8313,7 +8540,9 @@ namespace ocilib
      * same Resultset advance the same position - the iterator is therefore a
      * single-pass input iterator, not a forward iterator: re-iterating a
      * consumed forward-only resultset yields no rows, and dereferencing two
-     * copies at the same position always yields the same Row.
+     * copies at the same position always yields the same Row. Every iterator
+     * movement mutates the Resultset itself and invalidates previously
+     * returned Row proxies.
      *
      * @warning
      * operator--(), operator+=(), operator-=() and operator[]() require a
@@ -8395,7 +8624,8 @@ namespace ocilib
         * Seek relative by the given offset and return the row there        *
         * @warning
         * Scrollable resultsets only - throws Exception (OCI-10002) on
-        * forward-only resultsets
+        * forward-only resultsets. Despite its name, this is not independent
+        * random access: it moves the shared resultset cursor by offset.
         *
         */
         Row operator [] (Int32 offset) const;
@@ -9223,9 +9453,11 @@ namespace ocilib
      * @brief
      * View over the rows of a Resultset
      *
-     * begin() returns a single-pass input iterator (the iteration position is
-     * shared state on the resultset); operator[] performs a 0-based absolute
-     * seek on scrollable resultsets.
+     * begin() returns a single-pass input iterator whose position is shared
+     * state on the resultset. operator[] performs a 0-based absolute seek on
+     * scrollable resultsets. Neither iterator copies nor Row values are
+     * independent snapshots: navigation moves the underlying cursor and
+     * invalidates previously returned Row proxies.
      *
      */
     class ResultsetRows
@@ -9255,8 +9487,11 @@ namespace ocilib
          * @brief
          * Return the number of rows fetched so far
          *
+         * @note
+         * This is a fetch-position counter, not the total number of rows in the resultset.
+         *
          */
-        [[nodiscard]] UInt32 Size() const;
+        [[nodiscard]] UInt32 FetchedCount() const;
 
         /**
          * @brief
@@ -10517,8 +10752,26 @@ namespace ocilib
          * asynchronous messages notifications
          *
          * @note
+         * A dequeue that is already subscribed is rejected. To replace an existing
+         * subscription, explicitly call Unsubscribe() first. Passing the same
+         * dequeue more than once in the batch is also rejected.
+         *
+         * @note
+         * All dequeues are validated before any subscription state is changed.
+         * If registration fails, no subscription is attached to the dequeues and
+         * OCILIB performs a best-effort rollback of partially registered Oracle
+         * subscription handles.
+         *
+         * @note
+         * Queue and consumer names are composed as "[schema.]queue[:consumer]".
+         * An empty consumer string is treated the same as no consumer: no
+         * trailing colon is included.
+         *
+         * @note
          * Each subscribed dequeue can later be unsubscribed with Unsubscribe().
          * Dequeue instances are automatically unsubscribed when destroyed.
+         * Destruction-time unregistration is best effort: local resources are
+         * still released if the server-side unregistration cannot be performed.
          *
          * @note
          * Requires Oracle Client 10gR2 or above
@@ -10980,7 +11233,7 @@ namespace ocilib
          * @param complete  - Is the entry content fully provided ?
          *
          * @note
-         * Rows and columns indexes start at 1.
+         * Row and column indexes are zero-based.
          *
          * @note
          * Direct path support piece loading for LONGs and LOBs columns. When filling
@@ -11257,7 +11510,7 @@ namespace ocilib
          * Return the index of a column which caused an error during data conversion
          *
          * @warning
-         * Direct path column indexes start at 1.
+         * Direct path column indexes are zero-based.
          *
          * @note
          * Errors may happen while data is converted to direct path stream format
@@ -11287,7 +11540,7 @@ namespace ocilib
          * Return the index of a row which caused an error during data conversion
          *
          * @warning
-         * Direct path row indexes start at 1.
+         * Direct path row indexes are zero-based.
          *
          * @note
          * Errors may happen :
@@ -11442,6 +11695,15 @@ namespace ocilib
          *
          * @warning
          * Requires an Oracle client 18.3 or higher.
+         *
+         * @note
+         * Setting a key list overrides a previously set single key, and setting
+         * a single key overrides a previously set key list. An empty vector clears
+         * the key list. Because the native OCI multi-key operation is unreliable
+         * on tested clients, OCILIB emulates key lists by performing one operation
+         * per key. The cost is proportional to the number of keys; find results
+         * are grouped by input key order and duplicate keys are processed once
+         * per occurrence.
          *
          */
         SodaOptions& SetKeys(const std::vector<String>& keys);
@@ -11844,7 +12106,11 @@ namespace ocilib
          * @brief
          * Input iterator over the remaining cursor collections
          *
-         * @warning forward-only; a consumed iterator compares equal to end()
+         * @warning
+         * Forward-only stream adapter; a consumed iterator compares equal to end().
+         * Iterator copies share the same underlying cursor position rather than
+         * independent positions: use one active traversal per cursor, do not restart
+         * iteration, and use only algorithms that require single-pass input iterators.
          *
          */
         class iterator
@@ -11920,7 +12186,11 @@ namespace ocilib
          * @brief
          * Input iterator over the remaining cursor documents
          *
-         * @warning forward-only; a consumed iterator compares equal to end()
+         * @warning
+         * Forward-only stream adapter; a consumed iterator compares equal to end().
+         * Iterator copies share the same underlying cursor position rather than
+         * independent positions: use one active traversal per cursor, do not restart
+         * iteration, and use only algorithms that require single-pass input iterators.
          *
          */
         class iterator
@@ -11972,8 +12242,9 @@ namespace ocilib
      *
      * A sharding key is a set of key column values used to route connection
      * requests to specific shards of an Oracle sharded database.
-     * Supported column value types are String, Number, Date, Timestamp and
-     * std::vector<unsigned char> (RAW).
+     * Use String for character key columns, Number for numeric key columns,
+     * Date for DATE columns, Timestamp for TIMESTAMP columns and
+     * std::vector<unsigned char> for RAW columns.
      *
      */
     class ShardingKey : public core::HandleHolder<OCI_ShardingKey*>
@@ -11998,7 +12269,8 @@ namespace ocilib
          * @note
          * Columns must be added in the declaration order of the sharding key.
          * Supported types are String, Number, Date, Timestamp and
-         * std::vector<unsigned char>.
+         * std::vector<unsigned char>; numeric key column types are all supplied
+         * through Number.
          *
          */
         template<class T>

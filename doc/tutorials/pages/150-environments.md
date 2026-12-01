@@ -18,21 +18,26 @@ level: intermediate
 Every OCILIB call takes place **inside** an environment. The rules, restated now that
 you have seen the moving parts:
 
-1. Create the environment **before** any other call; free it **after** all others.
-2. A handle created *from* an object is owned by it — a connection belongs to its
-   environment, a statement to its connection.
-3. Freeing a parent frees its children — but freeing in leaf→root order keeps your
-   intent obvious and debuggable.
-4. **Borrowed handles are never freed** — resultsets handed out by statements,
+1. Create the environment **before** any other call; free it **after** all object
+   lifetimes belonging to it have ended, normally through explicit leaf→root release.
+2. A handle created *from* an object belongs to that object's ownership hierarchy —
+   a connection belongs to its environment, a statement to its connection.
+3. Destruction should follow leaf→root order. `OCI_EnvironmentFree()` attempts to
+   dispose remaining registered arrays, subscriptions, connections, and pools as a
+   safety net, but standalone datatype objects (dates, lobs, vectors, sharding keys,
+   objects, collections, …) must be freed explicitly beforehand.
+4. **Borrowed handles are never freed directly** — resultsets handed out by statements,
    columns handed out by resultsets, connections checked out of pools: their
-   lifetime belongs to the parent.
+   lifetime belongs to the parent, but they must not be used after the parent or
+   environment is gone.
 
 ```text
-OCI_EnvironmentFree(env)        /* everything below dies with it        */
+OCI_EnvironmentFree(env)        /* last — after the objects below       */
 ├── OCI_ConnectionFree(cn)
-│   ├── OCI_StatementFree(st)   /* its resultset + binds die too        */
+│   ├── OCI_StatementFree(st)   /* its resultset + binds die with it    */
 │   └── OCI_TransactionFree(tx)
-└── OCI_PoolFree(pool)
+├── OCI_PoolFree(pool)
+└── OCI_DateFree(date)          /* standalone datatype — explicit free  */
 ```
 
 ## One environment or several?
@@ -47,10 +52,34 @@ second one:
 And the hard rule that comes with it:
 
 !!! important "Handles never cross environments"
-    A connection created on `env1` cannot be used with a statement created under
-    `env2`. OCILIB validates the context and fails fast — but design so it never
-    happens. When in doubt, ask any handle which environment it belongs to
-    (`OCI_HandleGetEnvironment` — see [library introspection](library-info.html)).
+    A connection created on `env1` must not be composed with objects created under
+    `env2`. OCILIB does **not** systematically validate cross-environment,
+    cross-connection, or cross-statement composition at runtime — doing so everywhere
+    would be too costly — so provenance is the application's responsibility. When in
+    doubt, ask any handle which environment it belongs to (`OCI_HandleGetEnvironment` —
+    see [library introspection](library-info.html)).
+
+## Environment flags are fixed at creation
+
+Mode flags are not merely runtime preferences: they select client machinery that
+Oracle starts while the environment is created. In particular,
+`OCI_ENV_EVENTS` / `Environment::Events` starts the notification machinery used
+by:
+
+- AQ asynchronous dequeue subscriptions;
+- database change/query notifications;
+- HA/FAN event notifications.
+
+The flag **cannot be enabled later** on an existing environment. If it is
+missing, the objects can often be created but registration fails when the
+subscription or notification is actually registered. Design rule:
+
+- pass the flag upfront if the application may use any notification feature;
+- or create a second environment with the flag for the notification component;
+- do not assume an existing non-events environment can be upgraded in place.
+
+This upfront requirement is why examples using asynchronous features always
+create their environment with the events flag.
 
 ## The C++ view
 
@@ -65,8 +94,10 @@ Statement st(con);                      // owned by con
 Resultset rs = st.GetResultset();       // borrowed — releases automatically
 ```
 
-When `st` goes out of scope it frees the statement; `rs` releases the borrowed
-resultset; `con` disconnects; `env` unloads OCI — all automatically, in order.
+Local objects are destroyed in reverse declaration order: `rs`, `st`, `con`, then
+`env`. That order is not incidental — `env` must outlive every object belonging to
+it. If dependent objects are members, statics, or captured elsewhere, end those
+lifetimes explicitly before the `Environment` is destroyed.
 
 ## Putting it together — the typical sequence
 
@@ -79,11 +110,11 @@ Environment setup happens once, at process start, before anything else:
    callback is where you log *why*.
 3. **Everything else is scoped to it**: connections, datatypes, pools all live
    under the environment — creating them without one doesn't exist.
-4. **Free it last** — `OCI_EnvironmentFree` tears down every child handle.
+4. **Free it last** — release children first, then call `OCI_EnvironmentFree`; its internal child cleanup is only a safety net.
 
 !!! tip "Hints"
-    The environment is the *root* of the ownership tree — freeing it frees
-    the children, so order matters; pass `OCI_ENV_THREADED` whenever more than
+    The environment is the *root* of the ownership tree — it must outlive its
+    children, so order matters; pass `OCI_ENV_THREADED` whenever more than
     one thread will touch the API — it enables OCI-level thread safety (the old
     v4 `OCI_Thread*` helper API was removed in v5: use C11 `<threads.h>` or
     C++ `<thread>` instead); and the error handler is C-only — C++ translates the
@@ -97,7 +128,7 @@ Environment setup happens once, at process start, before anything else:
 
 ## Recap
 
-- Environment first, environment last; children before parents.
+- Environment first, environment last; release children before parents, including standalone datatypes.
 - Borrowed handles (resultsets, pool connections, columns) are never freed.
 - Multiple environments are legal in v5 but handles stay inside their own.
 

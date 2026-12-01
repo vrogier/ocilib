@@ -56,17 +56,14 @@ document, rewrite (<code>Set*</code> family, <code>SetField</code>, <code>Append
 node; <code>JSON_QUERY</code> returns a fragment the way <code>GetObject</code>/<code>GetArray</code> return a
 subtree. The difference is <em>where</em> the work happens — SQL filters rows
 server-side, while the DOM API operates on the one document you already fetched,
-with no round-trip. OCILIB keeps the DOM strictly client-side. Every node handle the API hands
-you in C — root included — is a caller-owned wrapper you release with
-<code>OCI_JsonNodeFree</code> (freeing a wrapper never alters the tree; in C++ RAII does
-it for you) — and the document's mutability flag gates every setter. The edit workflow is therefore
+with no round-trip. OCILIB keeps the DOM strictly client-side. Node handles have
+a precise wrapper/document ownership contract (detailed below), and the
+document's mutability flag gates every setter. The edit workflow is therefore
 always: clone the fetched doc → <code>SetMutable</code> → navigate and modify → bind back.</p>
 <h2 id="the-jsonnode">The JsonNode</h2>
 <p>A <code>Json</code> document is a tree of <strong>nodes</strong> — each node is one value (object, array,
 string, number, boolean, binary, date/timestamp/interval, or null) carrying a type
-tag (<code>OCI_JNT_*</code>). The document owns the root; nodes you <em>extract</em> or <em>create</em>
-(<code>GetFieldByName</code>, <code>GetItem</code>, <code>GetByPath</code>, <code>Create*</code>) are yours to free. Ask the
-document for its root and walk from there:</p>
+tag (<code>OCI_JNT_*</code>). Ask the document for its root and walk from there:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonGetRoot</span><span class="p">(</span><span class="n">json</span><span class="p">);</span>
 <span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">emp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"employee"</span><span class="p">));</span>
 <span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">emp</span><span class="p">,</span><span class="w">  </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"name"</span><span class="p">));</span>
@@ -74,7 +71,7 @@ document for its root and walk from there:</p>
 <span class="n">printf</span><span class="p">(</span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JsonNodeGetString</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">));</span>
 <span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
 <span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">emp</span><span class="p">);</span>
-<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">root</span><span class="p">);</span><span class="w">  </span><span class="cm">/* every node handle is caller-owned, root included */</span>
+<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">root</span><span class="p">);</span><span class="w">  </span><span class="cm">/* every node handle is owned by the caller, root included */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">JsonNode</span><span class="w"> </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">GetRoot</span><span class="p">();</span>
 <span class="n">JsonNode</span><span class="w"> </span><span class="n">emp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">root</span><span class="p">[</span><span class="s">"employee"</span><span class="p">];</span><span class="w">                 </span><span class="cm">/* or GetFieldByName        */</span>
@@ -83,6 +80,108 @@ document for its root and walk from there:</p>
 <span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">GetString</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span><span class="w">            </span><span class="cm">/* RAII — nothing to free   */</span>
 </pre></div>
 </div></div>
+<h2 id="ownership-and-lifetime-wrapper-versus-dom-node">Ownership and lifetime — wrapper versus DOM node</h2>
+<p>An <code>OCI_JsonNode*</code> is <strong>not</strong> the DOM node itself. It is a small wrapper around
+a DOM node allocated in a document arena. Every successful C API call returning
+an <code>OCI_JsonNode*</code> creates a distinct wrapper owned by the caller, including root and
+navigation results; release each wrapper exactly once with <code>OCI_JsonNodeFree</code>.
+Several wrappers may refer to the same underlying DOM node. In C++, <code>JsonNode</code>
+RAII releases the wrapper for you, but the DOM lifetime rules are the same.
+In C, the document must outlive every node wrapper obtained from it:
+<code>OCI_JsonFree</code> destroys the DOM and invalidates all those wrappers. The C++
+parent-handle graph keeps the owning document alive while dependent <code>JsonNode</code>
+objects exist.</p>
+<p>A <strong>detached</strong> or <strong>orphan</strong> node is the root of a subtree that is not reachable
+from the document root: it has no parent and is not itself the document root.
+Created nodes start in this state. Nodes below an orphan are linked to that
+orphan subtree; destroying the orphan destroys the whole subtree.</p>
+<table>
+<thead>
+<tr>
+<th>Operation or state</th>
+<th>Underlying DOM node state</th>
+<th>Releasing the wrapper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_JsonGetRoot</code> / <code>Json::GetRoot</code></td>
+<td>Document root</td>
+<td>Releases only the wrapper; the tree is unchanged</td>
+</tr>
+<tr>
+<td>Navigation inside the document tree: <code>GetFieldByName</code>, <code>GetFieldByIndex</code>, <code>GetItem</code>, <code>GetParent</code>, <code>GetByPath</code></td>
+<td>Reachable from the document root</td>
+<td>Releases only that navigation wrapper; other wrappers and the tree are unchanged</td>
+</tr>
+<tr>
+<td>Navigation inside a detached subtree</td>
+<td>Linked below the detached root</td>
+<td>Releases only that wrapper, but the node dies if the detached root is destroyed</td>
+</tr>
+<tr>
+<td>Creation: <code>OCI_JsonNodeCreate*</code> / <code>Json::Create*</code> before insertion</td>
+<td>Detached orphan root</td>
+<td>Also destroys the orphan DOM node and its descendants</td>
+</tr>
+<tr>
+<td>Successful insertion or root assignment</td>
+<td>Linked into the receiving tree</td>
+<td>Releases only the wrapper; the inserted node remains in that tree</td>
+</tr>
+<tr>
+<td><code>JsonNode::Clone()</code> result</td>
+<td>Detached deep copy</td>
+<td>Until attached, destroying the wrapper destroys the copy</td>
+</tr>
+<tr>
+<td><code>OCI_JsonNodeCopy</code> / <code>CopyFrom</code> target</td>
+<td>Preserves the target attachment state</td>
+<td>The target wrapper remains valid and is repointed at the copy</td>
+</tr>
+<tr>
+<td>Removed or replaced subtree</td>
+<td>Destroyed by the DOM</td>
+<td>No wrapper to that subtree remains valid</td>
+</tr>
+</tbody>
+</table>
+<p>Insertion functions (<code>OCI_JsonSetRoot</code>, <code>OCI_JsonNodeSetField</code>,
+<code>OCI_JsonNodeSetItem</code>, <code>OCI_JsonNodeAppendItem</code>, <code>OCI_JsonNodeInsertItem</code> and
+their C++ equivalents) <strong>attach the same DOM node; they do not deep-copy it</strong>.
+The inserted node must belong to the same document and must be detached. After
+a successful insertion you may release the wrapper immediately: the receiving
+tree keeps the DOM node. If the receiving container is itself detached, the
+inserted node remains part of that detached subtree until the container is
+attached to the document. If you need the same value in two places, copy it explicitly —
+for example use <code>JsonNode::Clone()</code> in C++, or copy into a created node with
+<code>OCI_JsonNodeCopy</code> in C — and insert the copy.</p>
+<p>Replacement and removal are destructive at the DOM level. Replacing the root,
+replacing an existing field or array item, removing fields/items, clearing a
+container, calling a scalar setter, or copying into a node with
+<code>OCI_JsonNodeCopy</code> destroys the previous underlying DOM node. Any <em>other</em>
+wrapper referring to that node or one of its descendants becomes invalid — it
+must not be used, and it cannot even be safely freed after the mutation. Keep
+wrappers short-lived and release aliases <strong>before</strong> the mutation:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">child</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"child"</span><span class="p">));</span>
+<span class="cm">/* inspect or update child here */</span>
+<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">child</span><span class="p">);</span><span class="w">                 </span><span class="cm">/* released while still attached   */</span>
+
+<span class="n">OCI_JsonNodeRemoveField</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"child"</span><span class="p">));</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="n">JsonNode</span><span class="w"> </span><span class="n">child</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">root</span><span class="p">.</span><span class="n">GetField</span><span class="p">(</span><span class="s">"child"</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// inspect or update child here</span>
+<span class="p">}</span><span class="w">                                        </span><span class="c1">// destroyed while still attached</span>
+
+<span class="n">root</span><span class="p">.</span><span class="n">RemoveField</span><span class="p">(</span><span class="s">"child"</span><span class="p">);</span>
+</pre></div>
+</div></div>
+<p>The same rule applies to aliases of a scalar node: a scalar setter replaces
+the scalar DOM node and repoints only the wrapper on which it was called.
+Within a detached subtree, release descendant wrappers before releasing the
+wrapper that owns the detached root: destroying that root wrapper destroys the
+whole subtree and invalidates the descendant wrappers.</p>
 <h2 id="scalars-get-set">Scalars — get &amp; set</h2>
 <table>
 <thead>
@@ -188,7 +287,10 @@ parameter.</p>
 </pre></div>
 </div></div>
 <p><code>OCI_JsonNodeCreate{,Null,Boolean,String,Number,Date,Timestamp,Interval,Binary,
-Object,Array}</code> — build detached nodes then attach them to the tree.</p>
+Object,Array}</code> — build detached nodes then attach them to a tree. Before
+attachment the wrapper owns the detached DOM node; after attachment the
+receiving tree owns it. Releasing the wrapper is required in C in both states,
+but only the detached state destroys the underlying node.</p>
 <h2 id="navigation-deep-ops">Navigation &amp; deep ops</h2>
 <table>
 <thead>
@@ -254,8 +356,9 @@ Object,Array}</code> — build detached nodes then attach them to the tree.</p>
    number, boolean, or null. Every getter below depends on getting this right.</li>
 <li><strong>Navigate</strong>: <code>GetFieldByName</code> for named fields, <code>GetItem</code> for
    positional access, <code>GetFieldCount</code>/<code>GetItemCount</code> to loop, <code>GetParent</code> to
-   climb back up. In C every returned node handle is yours to free with
-   <code>OCI_JsonNodeFree</code> — the tree never notices.</li>
+   climb back up. In C every returned node wrapper is yours to free with
+   <code>OCI_JsonNodeFree</code>; freeing a wrapper to an attached node leaves the tree
+   unchanged.</li>
 <li><strong>Read scalars</strong> with <code>GetString</code>/<code>GetInt32</code>/<code>GetBoolean</code>/… — or <code>GetNumeric</code>
    for a <code>Number</code> when precision matters.</li>
 <li><strong>Edit — only on a mutable document</strong>: <code>Set*</code> replaces values, <code>SetField</code>/
@@ -264,12 +367,13 @@ Object,Array}</code> — build detached nodes then attach them to the tree.</p>
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Hints</p>
-<p>In C a <code>JsonNode</code> handle is a small caller-owned wrapper — freeing it
-detaches nothing, but <em>not</em> freeing it leaks; the tree data itself lives
-and dies with its document; asking a node for the wrong type fails cleanly
-(FALSE / exception), so <code>GetType</code> first when the schema isn't fully
-trusted; and use <code>GetFieldByName</code> defensively — a missing key returns NULL,
-not an empty node.</p>
+<p>In C a <code>JsonNode</code> handle is a small wrapper owned by the caller — not freeing it
+leaks the wrapper, and for a detached node it can also keep a whole orphan
+subtree alive. Attached tree nodes live and die with their document or with
+the removal/replacement operation that destroys them. Asking a node for the
+wrong type fails cleanly (FALSE / exception), so use <code>GetType</code> first when
+the schema isn't fully trusted; and use <code>GetFieldByName</code> defensively — a
+missing key returns NULL, not an empty node.</p>
 </div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
@@ -279,8 +383,14 @@ not an empty node.</p>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Leaking extracted nodes</strong> — every node handle you extract or create, root
-  included, is caller-owned in C; free them all. C++ RAII covers this.</li>
+<li><strong>Leaking node wrappers</strong> — every node handle you extract or create, root
+  included, is owned by the caller in C; free them all. C++ RAII covers wrapper
+  destruction, but not the DOM invalidation rules.</li>
+<li><strong>Keeping wrappers across destructive mutation</strong> — removal/replacement
+  invalidates other wrappers to the affected subtree. Release or scope those
+  wrappers before mutating.</li>
+<li><strong>Assuming insertion copies</strong> — insertion attaches the same detached DOM
+  node. Copy explicitly when you need a duplicate.</li>
 <li><strong>Editing immutable docs</strong> — mark the document mutable first.</li>
 <li><strong>Indexing</strong> — <code>node[i]</code>, iterators and all index-taking methods
   (<code>GetItem</code>, <code>GetFieldByIndex</code>) are 0-based uniformly.</li>

@@ -40,6 +40,16 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTypeInfoFree
     OCI_TypeInfo *typinf
 );
 
+OCI_SYM_LOCAL OCI_Boolean OcilibTypeInfoIsJson
+(
+    const OCI_TypeInfo *typinf
+);
+
+OCI_SYM_LOCAL OCI_Boolean OcilibTypeInfoIsObject
+(
+    const OCI_TypeInfo *typinf
+);
+
 OCI_SYM_LOCAL OCI_TypeInfoType OcilibTypeInfoGetType
 (
     OCI_TypeInfo *typinf
@@ -59,6 +69,18 @@ OCI_SYM_LOCAL OCI_Column * OcilibTypeInfoGetColumn
 (
     OCI_TypeInfo *typinf,
     OCI_UInt32    index
+);
+
+OCI_SYM_LOCAL OCI_Int32 OcilibTypeInfoGetColumnIndex
+(
+    OCI_TypeInfo  *typinf,
+    const OCI_Char *name
+);
+
+OCI_SYM_LOCAL OCI_Column * OcilibTypeInfoGetColumnByName
+(
+    OCI_TypeInfo  *typinf,
+    const OCI_Char *name
 );
 
 OCI_SYM_LOCAL const OCI_Char * OcilibTypeInfoGetName

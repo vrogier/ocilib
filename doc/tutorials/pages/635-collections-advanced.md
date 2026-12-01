@@ -113,7 +113,7 @@ Advanced collection work adds ordering, trimming, and nested shapes:
 ## Common pitfalls
 
 - **Iterating past the end** — returns NULL/end, not an error; end your loop on it.
-- **Leaking elements** — elements pulled from a coll are owned refs to free.
+- **Freeing pulled elements** — elements pulled from a collection are borrowed and reused by subsequent access; do not free them.
 - **Setting elem type mismatch** — a string setter on an object-element coll fails.
 
 ## Recap

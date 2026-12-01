@@ -44,8 +44,8 @@ while (OCI_ResultsetFetchNext(rs))
 ```cpp
 st.Prepare("update employees set sal = sal * 1.1 "
            "returning empno, sal into :id, :new_sal");
-st.Register(":id");           // Register() returns BindInfo for the OUT target
-st.Register(":new_sal");
+st.Register<Int32>(":id");       // template argument selects the target type
+st.Register<Double>(":new_sal");
 st.ExecutePrepared();
 for (auto &&row : st.GetResultset().Rows())
 {
@@ -62,10 +62,13 @@ declaring an **output** placeholder:
 `OCI_StatementRegister{Int16,Int32,UInt16,UInt32,Int64,UInt64,Float,Double,
 String,Raw,Number,Date,Timestamp,Interval,Lob,File,Object,Ref,Coll,Json,Vector,
 Boolean}` — `RegisterBoolean` / `Register<bool>` covers `BOOLEAN` output
-placeholders on 23ai.
+placeholders on 23ai. See [PL/SQL types](plsql-types.html#return-boolean-with-returning)
+for a complete boolean `RETURNING` example.
 
-In C++ a single `st.Register(":name")` covers them — the returned `BindInfo` marks
-the target.
+In C++ the same method name covers them, but the target type must be explicit:
+`st.Register<Int32>(":id")`, `st.Register<bool>(":flag")`, and so on. Types
+that need extra metadata use the corresponding overload — strings/raw sizes,
+timestamp/interval subtypes, and object/reference `TypeInfo`.
 
 Why not just an OUT bind? Because `RETURNING` can produce **multiple rows**
 (`update … returning` fires once per affected row) — a resultset is the natural

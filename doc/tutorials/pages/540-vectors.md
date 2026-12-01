@@ -56,6 +56,7 @@ A `Vector` carries a typed numeric array plus a **format** (element type) and **
 | `OCI_VectorArrayCreate` / `OCI_VectorArrayFree` | — | bulk arrays |
 | `OCI_VectorSetValues` | `Set<T>` | typed array → vector |
 | `OCI_VectorGetValues` | `Get<T>` | vector → array (caller buffer) |
+| `OCI_VectorGetValuesSize` | — | exact dense output byte count |
 | `OCI_VectorGetInfo` | `GetFormat`/`GetDimensionCount` | format + dimension count |
 | `OCI_VectorFromText` | `FromString` | `'[0.1, 0.2]'` → vector |
 | `OCI_VectorToText` | `ToString` | vector → text |
@@ -70,7 +71,7 @@ Formats select the element type:
 | `OCI_VEC_FLOAT32` | 32-bit floating point |
 | `OCI_VEC_FLOAT64` | 64-bit floating point |
 | `OCI_VEC_INT8` | 8-bit int |
-| `OCI_VEC_BINARY` | binary-packed (23.5+) |
+| `OCI_VEC_BINARY` | packed bits in `unsigned char` bytes (23.5+) |
 | `OCI_VEC_FLEX` | server-decided (describe-only) |
 
 :::sample
@@ -100,6 +101,50 @@ v.FromString("[0.1, 0.2, 0.3]", Vector::Float32, 3);
     `VECTOR` type needs a **23ai client and server** — check both
     (`OCI_EnvironmentGetOCIRuntimeVersion`, `OCI_ConnectionGetServerVersionString` — see [library introspection](library-info.html)).
 
+## Binary vectors are packed bytes
+
+`OCI_VEC_BINARY` does **not** use one byte per dimension.
+
+It packs eight dimensions into each `unsigned char` byte, most-significant bit first: dimension `n` is byte `n / 8`, bit `7 - (n % 8)`.
+
+A 128-dimension binary vector therefore occupies 16 bytes.
+
+`OCI_VectorGetValuesSize()` gives the exact output-buffer size for every dense format.
+
+Use it instead of deriving the size by hand.
+
+:::sample
+```c
+/* 16 dimensions => 2 packed bytes: dimension 0 and dimension 15 are set */
+
+unsigned char packed[2] = { 0x80, 0x01 };
+
+OCI_Vector *bits = OCI_VectorCreate(env);
+OCI_VectorSetValues(bits, OCI_VEC_BINARY, 16, packed);
+
+OCI_UInt32 nbytes = OCI_VectorGetValuesSize(bits);   /* 2 */
+unsigned char out[2];
+OCI_VectorGetValues(bits, out);
+```
+
+```cpp
+/* std::vector<unsigned char> contains packed bytes, not one byte per bit */
+
+std::vector<unsigned char> packed{ 0x80, 0x01 };
+
+Vector bits(env);
+bits.Set(packed);                                        /* 16 dimensions */
+
+auto out = bits.Get<unsigned char>();                    /* 2 bytes */
+```
+:::
+
+Binary textual input is also expressed as packed byte values, not as eight separate 0/1 dimensions.
+
+`'[128,1]'` is the textual form of the 16-dimension vector above.
+
+`BINARY` cannot be combined with sparse storage; sparse vectors support only `FLOAT32`, `FLOAT64`, and `INT8`.
+
 ## Round-trip
 
 :::sample
@@ -116,8 +161,10 @@ OCI_Vector *got = OCI_ResultsetGetVector(rs, 0);            /* borrowed */
 OCI_VectorFormat fmt;
 OCI_UInt32 dims;
 OCI_VectorGetInfo(got, &fmt, &dims);
-OCI_Float vals[768];
-OCI_VectorGetValues(got, vals);                    /* buffer ≥ dims floats */
+OCI_UInt32 nbytes = OCI_VectorGetValuesSize(got);
+OCI_Float *vals = malloc(nbytes);                  /* exact dense byte count */
+OCI_VectorGetValues(got, vals);
+free(vals);
 ```
 
 ```cpp
@@ -129,8 +176,7 @@ st.Execute("select embedding from docs where id = 1");
 if (st.GetResultset().Next())
 {
     Vector got = st.GetResultset().Get<Vector>(0); /* borrowed */
-    std::vector<Float> vals(got.GetDimensionCount());
-    got.Get<Float>(vals.data());
+    auto vals = got.Get<Float>();                  /* exact dense size */
 }
 ```
 :::
@@ -280,21 +326,26 @@ bag-of-words features that can reach tens of thousands of dimensions.
 
 Storing those densely would waste space and bandwidth: Oracle 23ai RU **23.7**
 added `VECTOR(n, format, SPARSE)` columns that persist only the non-zero
-dimensions, as a list of **1-based** dimension indices plus the values at those
-positions.
+dimensions and the values at those positions.
 
 A sparse vector's textual form spells the storage out:
-`'[5,[2,4],[1.0,1.0]]'` means a 5-dimension vector whose only non-zero
-components are 1.0 at positions 2 and 4.
+`'[5,[0,3],[1.5,2.5]]'` means a 5-dimension vector whose only non-zero
+components are 1.5 at index 0 and 2.5 at index 3.
+
+OCILIB's array-based sparse APIs use the same **0-based** indexing convention as
+the rest of v5 and pass those indices directly to OCI. They are also the indices
+returned by `OCI_VectorGetSparseValues()`.
 
 Reading a sparse vector is a capacity-based call — you hand over arrays sized
 for the worst case (the non-zero count is at most the total dimension count)
 and get back how many entries were actually populated; setting one takes the
-dimension count and the non-zero list in one shot:
+dimension count and the non-zero list in one shot. The index and value arrays
+are positional pairs and must have the same length. In the C++ API, passing
+different lengths is a usage error; only their common prefix is consumed:
 
 :::sample
 ```c
-OCI_UInt32 idx[2] = { 2, 4 };            /* 1-based positions */
+OCI_UInt32 idx[2] = { 0, 3 };            /* 0-based positions */
 OCI_Float  val[2] = { 1.5f, 2.5f };
 
 OCI_Vector *v = OCI_VectorCreate(env);
@@ -312,7 +363,7 @@ if (OCI_VectorIsSparse(v)) { /* stored sparsely */ }
 ```
 
 ```cpp
-std::vector<UInt32> idx{ 2, 4 };          /* 1-based positions */
+std::vector<UInt32> idx{ 0, 3 };          /* 0-based positions */
 std::vector<Float>  val{ 1.5f, 2.5f };
 
 Vector v(env);
@@ -368,17 +419,17 @@ A vector round-trip has four stages, and each has its own pitfall to avoid:
 
 - **Dimension mismatch** — `vector(768)` rejects other sizes; `vector(*)` accepts any.
 - **Using it on pre-23ai** — feature-gate; see the version matrix appendix.
-- **Under-sized `GetValues` buffer** — read `dims` from `GetInfo` first.
+- **Under-sized `GetValues` buffer** — allocate `OCI_VectorGetValuesSize()` bytes; binary vectors use one byte per eight dimensions, not one per dimension.
 - **Under-sized sparse arrays** — `GetSparseValues` takes the *capacity* in `count`;
   size it to the dimension count and read the actual non-zero count it returns.
-- **0-based indices** — sparse indices are **1-based** dimension positions, not C offsets.
+- **0-based indices** — sparse indices are **0-based** dimension positions, like every other v5 index.
 
 ## Recap
 
 - `OCI_Vector` = format + dims + typed values; `SetValues`/`FromText` to build,
   `GetValues`/`ToText`/`GetInfo` to read; bind/fetch like any column.
 - Sparse vectors (23.7+) store only non-zero dims — `SetSparseValues` with
-  1-based indices, `GetSparseValues` with capacity-in/count-out, `IsSparse` to
-  check what you fetched.
+  0-based indices, `GetSparseValues` with capacity-in/count-out, `IsSparse` to
+  check what you fetched; sparse supports `FLOAT32`/`FLOAT64`/`INT8`, not `BINARY`.
 
 **Next:** LOBs — the streaming workhorse for big text and binary.

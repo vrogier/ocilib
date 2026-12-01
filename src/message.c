@@ -22,10 +22,12 @@
 
 #include "agent.h"
 #include "date.h"
+#include "json.h"
 #include "macros.h"
 #include "memory.h"
 #include "object.h"
 #include "stringutils.h"
+#include "typeinfo.h"
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibMessageCreate
@@ -66,12 +68,24 @@ OCI_Message * OcilibMessageCreate
         )
     );
 
-    /* allocate internal OCI_Object handle if payload is not RAW */
+    /* allocate internal payload object for object and JSON payload types */
 
-    if (OCI_UNKNOWN != msg->typinf->typecode)
+    if (OcilibTypeInfoIsObject(msg->typinf))
     {
         msg->obj = OcilibObjectCreate(typinf);
         CHECK_NULL(msg->obj);
+    }
+    else if (OcilibTypeInfoIsJson(msg->typinf))
+    {
+        msg->json = OcilibJsonCreate(typinf->con);
+        CHECK_NULL(msg->json);
+
+        /* unlike object payloads, OCI does not allocate JSON descriptors on dequeue:
+           it fills in place a caller-provided descriptor and silently drops the
+           payload when none is supplied. Pre-seed the payload slot so that it always
+           points to the message's own JSON descriptor */
+
+        msg->payload = msg->json->handle;
     }
 
     CLEANUP_AND_EXIT_FUNC
@@ -117,20 +131,31 @@ OCI_Boolean OcilibMessageFree
         OcilibDateFree(msg->date);
     }
 
-    /* free internal OCI_Object handle if payload is not RAW */
+    /* free internal payload, depending on payload type */
 
-    if (NULL != msg->obj)
+    if (OcilibTypeInfoIsObject(msg->typinf))
     {
-        msg->obj->hstate =  OCI_OBJECT_ALLOCATED;
+        if (NULL != msg->obj)
+        {
+            msg->obj->hstate = OCI_OBJECT_ALLOCATED;
 
-        OcilibObjectFree(msg->obj);
+            OcilibObjectFree(msg->obj);
 
-        msg->obj = NULL;
+            msg->obj = NULL;
+        }
     }
+    else if (OcilibTypeInfoIsJson(msg->typinf))
+    {
+        if (NULL != msg->json)
+        {
+            msg->json->hstate = OCI_OBJECT_ALLOCATED;
 
-    /* free message RAW payload if necessary */
+            OcilibJsonFree(msg->json);
 
-    if (NULL != msg->payload && (OCI_UNKNOWN == msg->typinf->typecode))
+            msg->json = NULL;
+        }
+    }
+    else if (NULL != msg->payload)
     {
         CHECK_OCI
         (
@@ -201,13 +226,17 @@ OCI_Boolean OcilibMessageReset
 
     if (res)
     {
-        if (OCI_UNKNOWN == msg->typinf->typecode)
+        if (OcilibTypeInfoIsObject(msg->typinf))
         {
-            res = OcilibMessageSetRaw(msg, NULL, len);
+            res = OcilibMessageSetObject(msg, NULL);
+        }
+        else if (OcilibTypeInfoIsJson(msg->typinf))
+        {
+            res = OcilibMessageSetJson(msg, NULL);
         }
         else
         {
-            res = OcilibMessageSetObject(msg, NULL);
+            res = OcilibMessageSetRaw(msg, NULL, len);
         }
     }
 
@@ -277,6 +306,67 @@ OCI_Boolean OcilibMessageSetObject
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibMessageGetJson
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Json * OcilibMessageGetJson
+(
+    OCI_Message *msg
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Json*, NULL,
+        /* context */ OCI_IPC_MSG, msg
+    );
+
+    CHECK_PTR(OCI_IPC_MSG, msg);
+    CHECK_COMPAT(OcilibTypeInfoIsJson(msg->typinf));
+
+    CHECK(OCI_IND_NULL != msg->ind);
+
+    SET_RETVAL(msg->json);
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibMessageSetJson
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibMessageSetJson
+(
+    OCI_Message *msg,
+    OCI_Json    *json
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_MSG, msg
+    );
+
+    CHECK_PTR(OCI_IPC_MSG, msg);
+    CHECK_COMPAT(OcilibTypeInfoIsJson(msg->typinf));
+
+    if (NULL != json)
+    {
+        CHECK(OcilibJsonCopy(msg->json, json));
+
+        msg->payload = msg->json->handle;
+        msg->ind     = OCI_IND_NOTNULL;
+    }
+    else
+    {
+        msg->ind = OCI_IND_NULL;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibMessageGetRaw
  * --------------------------------------------------------------------------------------------- */
 
@@ -295,7 +385,7 @@ OCI_Boolean OcilibMessageGetRaw
 
     CHECK_PTR(OCI_IPC_MSG,  msg);
     CHECK_PTR(OCI_IPC_VOID, size);
-    CHECK_COMPAT(msg->typinf->typecode == OCI_UNKNOWN);
+    CHECK_COMPAT(msg->typinf->typecode == OCI_UNKNOWN && !OcilibTypeInfoIsJson(msg->typinf));
 
     if ((msg->payload) && (OCI_IND_NULL != msg->ind))
     {
@@ -351,6 +441,7 @@ OCI_Boolean OcilibMessageSetRaw
     );
 
     CHECK_PTR(OCI_IPC_MSG, msg);
+    CHECK_COMPAT(msg->typinf->typecode == OCI_UNKNOWN && !OcilibTypeInfoIsJson(msg->typinf));
 
     CHECK_OCI
     (

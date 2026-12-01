@@ -40,7 +40,7 @@ create table dept_obj  of dept_t;
 - `select * from dept_obj` shows the row; `select value(m) from dept_obj d,
    table(d.members) m` lists member attrs.
 - Your program prints the same tree it inserted.
-- No handle leaks: handles you **created** (`TypeInfo`/`Object`/`Collection`/`Element`/`Iterator`/`Reference` Create calls) are freed — while fetched rows, object attributes and iterator/index-pulled elements are borrowed and must NOT be freed.
+- No handle leaks: handles you **created** (`Object`/`Collection`/`Element`/`Iterator`/`Reference` Create calls) are freed — while `TypeInfo`, fetched rows, object attributes and iterator/index-pulled elements are borrowed and must NOT be freed.
 
 ## What it exercises
 

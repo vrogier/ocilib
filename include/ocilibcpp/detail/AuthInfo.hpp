@@ -27,11 +27,10 @@ namespace ocilib
 
     inline AuthInfo::AuthInfo(const Environment& env)
     {
-        AcquireAllocatedWithNotification
+        AcquireAllocated
         (
             core::Check(OCI_AuthInfoCreate(env.GetHandle())),
-            env.GetEnvironmentHandle(),
-            OnFreeSmartHandle
+            env.GetEnvironmentHandle()
         );
     }
 
@@ -40,22 +39,38 @@ namespace ocilib
         SetCredentials(user, password);
     }
 
+    inline AuthInfo::AuthInfo(const AuthInfo& other)
+    {
+        if (!other.IsNull())
+        {
+            AcquireAllocated
+            (
+                core::Check(OCI_AuthInfoClone(other)),
+                other.GetParent()
+            );
+        }
+    }
+
+    inline AuthInfo& AuthInfo::operator=(const AuthInfo& other)
+    {
+        if (this != &other)
+        {
+            AuthInfo copy(other);
+            *this = std::move(copy);
+        }
+
+        return *this;
+    }
+
+    inline AuthInfo AuthInfo::Clone() const
+    {
+        return AuthInfo(*this);
+    }
+
     inline AuthInfo& AuthInfo::SetSessionMode(Environment::SessionFlags mode)
     {
         core::Check(OCI_AuthInfoSetSessionMode(*this, mode.GetValues()));
         return *this;
-    }
-
-    inline void AuthInfo::OnFreeSmartHandle(core::Handle* smartHandle)
-    {
-        if (smartHandle)
-        {
-            auto* callback = static_cast<TokenCallback*>(smartHandle->GetExtraInfos());
-
-            smartHandle->SetExtraInfos(nullptr);
-
-            delete core::OnDeallocate(callback);
-        }
     }
 
     inline AuthInfo& AuthInfo::SetCredentials(const String& user, const String& password)
@@ -126,56 +141,20 @@ namespace ocilib
         return *this;
     }
 
-    inline AuthInfo& AuthInfo::SetTokenCallback(TokenCallback callback)
+    inline void AuthInfo::TokenCallbackHandler(void* ctx, OCI_AuthTokenRenewal* renewal)
     {
-        /* the callback is stored in a heap object attached to the handle control block:
-           its lifetime is exactly the underlying C handle lifetime, whatever happens
-           to the C++ wrapper instances sharing it */
+        const auto callback = reinterpret_cast<TokenCallbackProc>(ctx);
 
-        TokenCallback* stored = static_cast<TokenCallback*>(GetHandleControl()->GetExtraInfos());
+        TokenRenewal carrier(*renewal);
 
-        if (nullptr == stored)
-        {
-            stored = core::OnAllocate(new TokenCallback());
-            GetHandleControl()->SetExtraInfos(stored);
-        }
+        callback(carrier);
+    }
 
-        *stored = std::move(callback);
-
-        if (*stored)
-        {
-            core::Check(OCI_AuthInfoSetTokenCallback(*this,
-                                                     [](void* ctx, OCI_AuthTokenRenewal* renewal) -> OCI_Boolean
-                                                     {
-                                                         /* the user callback must never let an exception
-                                                            propagate through the C library and OCI frames:
-                                                            the unwind is undefined behavior across the C
-                                                            boundary */
-
-                                                         try
-                                                         {
-                                                             const TokenCallback* func = static_cast<TokenCallback*>(ctx);
-
-                                                             if (nullptr == func || !*func)
-                                                             {
-                                                                 return FALSE;
-                                                             }
-
-                                                             TokenRenewal carrier(*renewal);
-
-                                                             return (*func)(carrier) ? TRUE : FALSE;
-                                                         }
-                                                         catch (...)
-                                                         {
-                                                             return FALSE;
-                                                         }
-                                                     },
-                                                     stored));
-        }
-        else
-        {
-            core::Check(OCI_AuthInfoSetTokenCallback(*this, nullptr, nullptr));
-        }
+    inline AuthInfo& AuthInfo::SetTokenCallback(TokenCallbackProc callback)
+    {
+        core::Check(OCI_AuthInfoSetTokenCallback(*this,
+                                                 nullptr != callback ? TokenCallbackHandler : nullptr,
+                                                 reinterpret_cast<void*>(callback)));
 
         return *this;
     }

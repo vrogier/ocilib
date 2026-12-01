@@ -103,7 +103,7 @@ OCI_Interval * OcilibIntervalInitialize
     OCI_NOT_USED(type);
     OCI_NOT_USED(buffer);
 
-    CHECK(FALSE);
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_TIMESTAMP);
 
     EXIT_FUNC();
 
@@ -221,6 +221,8 @@ OCI_Interval ** OcilibIntervalCreateArray
     OCI_NOT_USED(arr);
     OCI_NOT_USED(type);
     OCI_NOT_USED(nbelem);
+
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_TIMESTAMP);
 
 #endif
 

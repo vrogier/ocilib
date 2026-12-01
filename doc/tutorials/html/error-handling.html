@@ -305,6 +305,12 @@ tell them apart:</p>
 <h2 id="c-error-handling">C++ error handling</h2>
 <p><code>ocilib::Exception</code> derives from <code>std::exception</code> — catch it specifically when you need the OCILIB fields (<code>GetType</code>, <code>GetCategory</code>, <code>GetRow</code>…); <code>std::exception</code> suffices otherwise.</p>
 <p>There is no "last error" polling and no callback — the exception <em>is</em> the error object.</p>
+<h2 id="errors-raised-on-callback-threads">Errors raised on callback threads</h2>
+<p>Some callbacks — database change notifications, AQ notifications, HA events and failover callbacks — can execute on threads managed by the Oracle client rather than on your main application thread.</p>
+<p>If an OCILIB call fails on one of those threads, the error is stored in <strong>that callback thread's</strong> thread-local error slot. Another thread cannot retrieve it later with <code>OCI_GetLastError()</code>, and the callback thread may reuse or destroy its error slot after the callback returns.</p>
+<p>Therefore, process the error before leaving the callback or error handler. If your application deliberately centralizes logging, metrics or recovery on another thread, copy the needed scalar fields and strings into your own structure owned by the application while the callback is still executing, then transfer that structure with your own synchronization mechanism.</p>
+<p>Do not store or transfer the <code>OCI_Error*</code> itself: it is a borrowed handle owned by the raising thread's error slot. OCILIB does not automatically propagate errors across threads.</p>
+<p>The same rule applies to C++ callbacks: catch or inspect <code>ocilib::Exception</code> inside the callback. If deferred processing is required, transport a copy owned by the application of the diagnostic information, not a borrowed OCILIB handle.</p>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Error handling is a contract, learned once and applied everywhere:</p>
 <ol>

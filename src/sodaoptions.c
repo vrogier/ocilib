@@ -120,6 +120,9 @@ OCI_Boolean OcilibSodaOptionsFree
     CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
 
     OcilibSodaOptionsClearKeys(options);
+    FREE(options->version);
+    FREE(options->filter);
+    FREE(options->hint);
 
     if (NULL != options->handle)
     {
@@ -191,6 +194,7 @@ OCI_Boolean OcilibSodaOptionsSetKey
     /* single key setting overrides any previously set key list */
 
     OcilibSodaOptionsClearKeys(options);
+    options->key_list_set = FALSE;
 
     CHECK(OcilibSodaOptionsSetKeyAttr(options, key));
 
@@ -219,7 +223,12 @@ OCI_Boolean OcilibSodaOptionsSetKeys
     OCI_UInt32 i = 0;
 
     CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
-    CHECK_PTR(OCI_IPC_VOID, keys);
+
+    if (count > 0)
+    {
+        CHECK_PTR(OCI_IPC_VOID, keys);
+    }
+
     CHECK_PTR(OCI_IPC_SODA_DB, options->sdb);
     CHECK_SODA_ENABLED(options->sdb->con);
 
@@ -246,6 +255,8 @@ OCI_Boolean OcilibSodaOptionsSetKeys
 
         options->key_count = count;
     }
+
+    options->key_list_set = TRUE;
 
     SET_SUCCESS();
 
@@ -289,6 +300,13 @@ OCI_Boolean OcilibSodaOptionsSetVersion
         options->sdb->con->err
     );
 
+    OCI_Char *cached_version = OcilibStringDuplicate(options->env, version, 0);
+    CHECK(NULL != cached_version);
+
+    FREE(options->version);
+    options->version     = cached_version;
+    options->version_set = TRUE;
+
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -324,6 +342,13 @@ OCI_Boolean OcilibSodaOptionsSetFilter
         (ub4)OcilibStringDBSize(filterSpec),
         options->sdb->con->err
     );
+
+    OCI_Char *cached_filter = OcilibStringDuplicate(options->env, filterSpec, 0);
+    CHECK(NULL != cached_filter);
+
+    FREE(options->filter);
+    options->filter     = cached_filter;
+    options->filter_set = TRUE;
 
     SET_SUCCESS();
 
@@ -362,6 +387,9 @@ OCI_Boolean OcilibSodaOptionsSetSkip
         options->sdb->con->err
     );
 
+    options->skip     = count;
+    options->skip_set = TRUE;
+
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -399,6 +427,9 @@ OCI_Boolean OcilibSodaOptionsSetLimit
         options->sdb->con->err
     );
 
+    options->limit     = count;
+    options->limit_set = TRUE;
+
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -435,6 +466,9 @@ OCI_Boolean OcilibSodaOptionsSetFetchArraySize
         sizeof(val),
         options->sdb->con->err
     );
+
+    options->fetch_array_size     = count;
+    options->fetch_array_size_set = TRUE;
 
     SET_SUCCESS();
 
@@ -481,6 +515,13 @@ OCI_Boolean OcilibSodaOptionsSetHint
         options->sdb->con->err
     );
 
+    OCI_Char *cached_hint = OcilibStringDuplicate(options->env, hint, 0);
+    CHECK(NULL != cached_hint);
+
+    FREE(options->hint);
+    options->hint     = cached_hint;
+    options->hint_set = TRUE;
+
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -518,7 +559,80 @@ OCI_Boolean OcilibSodaOptionsSetLock
         options->sdb->con->err
     );
 
+    options->lock     = lock;
+    options->lock_set = TRUE;
+
     SET_SUCCESS();
 
     EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibSodaOptionsCloneWithoutKey
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_SodaOptions * OcilibSodaOptionsCloneWithoutKey
+(
+    OCI_SodaOptions *options
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_SodaOptions*, NULL,
+        /* context */ OCI_IPC_SODA_OPTIONS, options
+    );
+
+    OCI_SodaOptions *clone = NULL;
+
+    CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
+    CHECK_PTR(OCI_IPC_SODA_DB, options->sdb);
+    CHECK_SODA_ENABLED(options->sdb->con);
+
+    clone = OcilibSodaOptionsCreate(options->sdb);
+    CHECK_NULL(clone);
+
+    if (options->version_set)
+    {
+        CHECK(OcilibSodaOptionsSetVersion(clone, options->version));
+    }
+
+    if (options->filter_set)
+    {
+        CHECK(OcilibSodaOptionsSetFilter(clone, options->filter));
+    }
+
+    if (options->skip_set)
+    {
+        CHECK(OcilibSodaOptionsSetSkip(clone, options->skip));
+    }
+
+    if (options->limit_set)
+    {
+        CHECK(OcilibSodaOptionsSetLimit(clone, options->limit));
+    }
+
+    if (options->fetch_array_size_set)
+    {
+        CHECK(OcilibSodaOptionsSetFetchArraySize(clone, options->fetch_array_size));
+    }
+
+    if (options->hint_set)
+    {
+        CHECK(OcilibSodaOptionsSetHint(clone, options->hint));
+    }
+
+    if (options->lock_set)
+    {
+        CHECK(OcilibSodaOptionsSetLock(clone, options->lock));
+    }
+
+    SET_RETVAL(clone);
+
+    CLEANUP_AND_EXIT_FUNC
+    (
+        if (FAILURE && NULL != clone)
+        {
+            OcilibSodaOptionsFree(clone);
+        }
+    );
 }

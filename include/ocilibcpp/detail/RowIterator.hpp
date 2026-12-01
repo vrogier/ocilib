@@ -57,20 +57,19 @@ namespace ocilib
     inline RowIterator RowIterator::operator -- (Int32)
     {
         RowIterator other = *this;
-        _rs->Prev();
+        _eof = !_rs->Prev();
         return other;
     }
 
     inline RowIterator& RowIterator::operator += (Int32 offset)
     {
-        _rs->Seek(Resultset::SeekRelative, offset);
-        _eof = false;
+        _eof = !_rs->Seek(Resultset::SeekRelative, offset);
         return *this;
     }
 
     inline RowIterator& RowIterator::operator -= (Int32 offset)
     {
-        _rs->Seek(Resultset::SeekRelative, -offset);
+        _eof = !_rs->Seek(Resultset::SeekRelative, -offset);
         return *this;
     }
 

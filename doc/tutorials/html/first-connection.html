@@ -85,9 +85,9 @@ user name and password:</p>
 <ul>
 <li>the authentication object is <strong>write-only</strong> — you populate it through setters,
   never read it back;</li>
-<li>everything is <strong>copied internally</strong> when the connection is created, so the object
-  can be freed right away (C) or be a temporary (C++) — or be reused for further
-  connections;</li>
+<li>scalar authentication material is a <strong>retained copy</strong> when the connection is
+  created, so the object can be freed right away (C) or be a temporary (C++) —
+  or be reused for further connections;</li>
 <li>the connection creation does <strong>not</strong> take the environment as a parameter: it is
   derived from the authentication object, which was itself created on the environment.</li>
 </ul>

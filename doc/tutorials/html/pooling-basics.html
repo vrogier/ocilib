@@ -60,7 +60,7 @@ out connections on demand:</p>
 <span class="w">    </span><span class="mi">10</span><span class="p">,</span><span class="w">                        </span><span class="cm">/* max connections    */</span>
 <span class="w">    </span><span class="mi">1</span><span class="p">);</span><span class="w">                        </span><span class="cm">/* grow by            */</span>
 
-<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span><span class="w">        </span><span class="cm">/* copied at creation — safe to release */</span>
+<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span><span class="w">        </span><span class="cm">/* retained as copies at creation — safe to release */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ocilib</span><span class="o">::</span><span class="n">Pool</span><span class="w"> </span><span class="n">pool</span><span class="p">(</span>
 <span class="w">    </span><span class="n">ocilib</span><span class="o">::</span><span class="n">AuthInfo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">),</span><span class="w"> </span><span class="n">db</span><span class="p">,</span>
@@ -74,7 +74,7 @@ time</strong> — it governs all pooled sessions uniformly; there is no per-chec
 <span class="cm">/* … work … */</span>
 <span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span><span class="w">        </span><span class="cm">/* returns to the pool — does NOT disconnect! */</span>
 
-<span class="n">OCI_PoolFree</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">pool</span><span class="p">);</span><span class="w">       </span><span class="cm">/* closes all pooled sessions */</span>
+<span class="n">OCI_PoolFree</span><span class="p">(</span><span class="n">pool</span><span class="p">);</span><span class="w">            </span><span class="cm">/* closes all pooled sessions */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">GetConnection</span><span class="p">();</span><span class="w">       </span><span class="cm">/* check out */</span>
@@ -155,6 +155,51 @@ the credentials live:</p>
 <li><strong>sharding keys and proxy identities are rejected at pool creation</strong> — they
   are inherently per-checkout material.</li>
 </ul>
+<p>Use this table to choose where authentication material belongs:</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Pool type</th>
+<th>Material at pool creation</th>
+<th>Material at checkout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same database user, many reusable sessions</td>
+<td>connection pool, or session pool when tagging/session reuse matters</td>
+<td>base user/password</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Application server proxying end users</td>
+<td>session pool created <strong>without</strong> base credentials</td>
+<td>none — heterogeneous pool</td>
+<td>application-server credentials + proxy client identity</td>
+</tr>
+<tr>
+<td>Shard-routed acquisition</td>
+<td>pool type appropriate for the application topology</td>
+<td>base credentials when identity is fixed; no sharding keys</td>
+<td>sharding key / super-sharding key only</td>
+</tr>
+<tr>
+<td>Token-authenticated pool</td>
+<td>session pool</td>
+<td>initial token and optional renewal callback</td>
+<td>none — token material is pool-wide</td>
+</tr>
+<tr>
+<td>Different database users through one pool</td>
+<td>session pool created <strong>without</strong> base credentials</td>
+<td>none — heterogeneous pool</td>
+<td>user/password for the acquired identity</td>
+</tr>
+</tbody>
+</table>
+<p>Rule of thumb: <strong>shared identity and pool-wide security material belong at creation;
+routing directives and end-user identity belong at checkout.</strong></p>
 <h2 id="rules">Rules</h2>
 <ul>
 <li>Freeing a pooled connection = <strong>release</strong>, not close. The same session can come
@@ -202,7 +247,7 @@ pool per database service, not per query.</p>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
-<li><code>OCI_PoolCreate(auth, …)</code> → <code>OCI_PoolGetConnection(pool, tag, NULL)</code> → <code>OCI_PoolFree(env, pool)</code>
+<li><code>OCI_PoolCreate(auth, …)</code> → <code>OCI_PoolGetConnection(pool, tag, NULL)</code> → <code>OCI_PoolFree(pool)</code>
   releases.</li>
 <li>CONNECTION pools for speed, SESSION pools for stateful reuse via tags.</li>
 </ul>

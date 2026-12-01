@@ -157,6 +157,80 @@ namespace TestCApi
 
     }
 
+    TEST(TestVector, GetValuesSizeOnDenseFormats_ReturnsPackedStorageSize)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_5, "binary vector descriptors require Oracle client 23.5+");
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        char      int8_values[5]    = {};
+        OCI_Float float32_values[5] = {};
+        OCI_Double float64_values[5] = {};
+        unsigned char binary_values[2] = {};
+
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_INT8, 5, int8_values));
+        EXPECT_EQ(5, OCI_VectorGetValuesSize(vect));
+
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_FLOAT32, 5, float32_values));
+        EXPECT_EQ(20, OCI_VectorGetValuesSize(vect));
+
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_FLOAT64, 5, float64_values));
+        EXPECT_EQ(40, OCI_VectorGetValuesSize(vect));
+
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_BINARY, 16, binary_values));
+        EXPECT_EQ(2, OCI_VectorGetValuesSize(vect));
+
+        ASSERT_TRUE(OCI_VectorFree(vect));
+    }
+
+    TEST(TestVector, BinaryVectorFromText_UsesPackedMostSignificantBitFirstLayout)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_5, "binary vector descriptors require Oracle client 23.5+");
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        unsigned char values[2] = {};
+
+        ASSERT_TRUE(OCI_VectorFromText(vect, OCI_TEXT("[128,0]"), 0, OCI_VEC_BINARY, 16));
+        ASSERT_EQ(2, OCI_VectorGetValuesSize(vect));
+        ASSERT_TRUE(OCI_VectorGetValues(vect, values));
+        EXPECT_EQ(0x80, values[0]);
+        EXPECT_EQ(0x00, values[1]);
+
+        ASSERT_TRUE(OCI_VectorFromText(vect, OCI_TEXT("[0,1]"), 0, OCI_VEC_BINARY, 16));
+        ASSERT_TRUE(OCI_VectorGetValues(vect, values));
+        EXPECT_EQ(0x00, values[0]);
+        EXPECT_EQ(0x01, values[1]);
+
+        ASSERT_TRUE(OCI_VectorFree(vect));
+    }
+
+    TEST(TestVector, SetSparseValuesWithBinaryFormat_Fails)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        OCI_UInt32 indices[1] = { 0 };
+        unsigned char values[1] = { 0x80 };
+
+        EXPECT_FALSE(OCI_VectorSetSparseValues(vect, OCI_VEC_BINARY, 8, 1, indices, values));
+
+        ASSERT_TRUE(OCI_VectorFree(vect));
+    }
+
     TEST(TestVector, ToTextOnVector_RendersValues)
     {
         SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
@@ -539,7 +613,7 @@ namespace TestCApi
         const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
-        OCI_UInt32 indices[2] = { 2, 4 };
+        OCI_UInt32 indices[2] = { 0, 3 };
         OCI_Float  values[2]  = { 1.5f, 2.5f };
 
         ASSERT_TRUE(OCI_VectorSetSparseValues(vect, OCI_VEC_FLOAT32, 5, 2, indices, values));
@@ -567,7 +641,7 @@ namespace TestCApi
         const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
-        OCI_UInt32 indices_in[2] = { 2, 4 };
+        OCI_UInt32 indices_in[2] = { 0, 3 };
         OCI_Float  values_in[2]  = { 1.5f, 2.5f };
 
         ASSERT_TRUE(OCI_VectorSetSparseValues(vect, OCI_VEC_FLOAT32, 5, 2, indices_in, values_in));
@@ -579,8 +653,8 @@ namespace TestCApi
         ASSERT_TRUE(OCI_VectorGetSparseValues(vect, indices_out, values_out, &count));
 
         EXPECT_EQ(2u, count);
-        EXPECT_EQ(2u, indices_out[0]);
-        EXPECT_EQ(4u, indices_out[1]);
+        EXPECT_EQ(0u, indices_out[0]);
+        EXPECT_EQ(3u, indices_out[1]);
         EXPECT_FLOAT_EQ(1.5f, values_out[0]);
         EXPECT_FLOAT_EQ(2.5f, values_out[1]);
 
@@ -598,7 +672,7 @@ namespace TestCApi
         const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
-        OCI_UInt32 indices_in[2] = { 2, 4 };
+        OCI_UInt32 indices_in[2] = { 0, 3 };
         OCI_Float  values_in[2]  = { 1.5f, 2.5f };
 
         ASSERT_TRUE(OCI_VectorSetSparseValues(vect, OCI_VEC_FLOAT32, 5, 2, indices_in, values_in));
@@ -721,6 +795,48 @@ namespace TestCApi
         ExecDML(OCI_TEXT("DROP TABLE TestBindSparseVector"));
     }
 
+    TEST(TestVector, ImmediateWithBinaryVectorArg_CopiesPackedBytes)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_5 && GetTestCaps().server_ver >= OCI_23_5,
+                    "binary vectors require Oracle client and server 23.5+");
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+
+        ExecDML(OCI_TEXT("CREATE TABLE TestAssignBinaryVector (value VECTOR(16, BINARY))"));
+        ExecDML(OCI_TEXT("INSERT INTO TestAssignBinaryVector values('[128,1]')"));
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        /* OCI_ARG_VECTOR fetch goes through OcilibVectorAssign */
+
+        ASSERT_TRUE(OCI_ConnectionImmediate(conn,
+            OCI_TEXT("select value from TestAssignBinaryVector"),
+            OCI_ARG_VECTOR, vect));
+
+        OCI_VectorFormat format = OCI_VEC_FLEX;
+        OCI_UInt32 dimensions = 0;
+        ASSERT_TRUE(OCI_VectorGetInfo(vect, &format, &dimensions));
+        EXPECT_EQ(OCI_VEC_BINARY, format);
+        EXPECT_EQ(16, dimensions);
+        EXPECT_EQ(2, OCI_VectorGetValuesSize(vect));
+
+        unsigned char values[2] = {};
+        ASSERT_TRUE(OCI_VectorGetValues(vect, values));
+        EXPECT_EQ(0x80, values[0]);
+        EXPECT_EQ(0x01, values[1]);
+
+        ASSERT_TRUE(OCI_VectorFree(vect));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+
+        ExecDML(OCI_TEXT("DROP TABLE TestAssignBinaryVector"));
+    }
+
     TEST(TestVector, ImmediateWithSparseVectorArg_PreservesSparsity)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
@@ -832,6 +948,7 @@ namespace TestCApi
             { "VectorGetInfo", [] { return !OCI_VectorGetInfo(nullptr, nullptr /* OCI_VectorFormat * */, NullArgOut<OCI_UInt32>()); } },
             { "VectorGetSparseValues", [] { return !OCI_VectorGetSparseValues(nullptr, NullArgOut<OCI_UInt32>(), NullArgBuffer(), NullArgOut<OCI_UInt32>()); } },
             { "VectorGetValues", [] { return !OCI_VectorGetValues(nullptr, NullArgBuffer()); } },
+            { "VectorGetValuesSize", [] { return 0 == OCI_VectorGetValuesSize(nullptr); } },
             { "VectorIsSparse", [] { return !OCI_VectorIsSparse(nullptr); } },
             { "VectorSetSparseValues", [] { return !OCI_VectorSetSparseValues(nullptr, 1, 1, 1, NullArgOut<OCI_UInt32>(), NullArgBuffer()); } },
             { "VectorSetValues", [] { return !OCI_VectorSetValues(nullptr, 1, 1, NullArgBuffer()); } },

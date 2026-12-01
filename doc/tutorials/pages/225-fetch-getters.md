@@ -61,6 +61,13 @@ for (auto &&row : rs.Rows())
 Index access is faster (no name lookup) — use names for readability, indexes in hot
 loops.
 
+!!! warning "`Row` and `RowIterator` are cursor views, not row copies"
+    `rs.Rows()` does not materialize rows. Its iterator is a single-pass input
+    iterator over the resultset cursor: iterator copies share the same position,
+    and advancing one advances them all. Each yielded `Row` is a transient proxy
+    valid only until the next fetch or seek — copy out the values you need with
+    `Get<T>()` rather than storing `Row` objects.
+
 ## NULL handling — the rules
 
 | C function | C++ method | Role |

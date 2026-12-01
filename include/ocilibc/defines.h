@@ -93,6 +93,7 @@
 #define OCI_23_5                            OCI_VER_MAKE(23,  5,  0)
 #define OCI_23_6                            OCI_VER_MAKE(23,  6,  0)
 #define OCI_23_7                            OCI_VER_MAKE(23,  7,  0)
+#define OCI_23_9                            OCI_VER_MAKE(23,  9,  0)
 
 /* OCILIB Error type (OCI_ErrorGetType) */
 
@@ -750,11 +751,11 @@
 #define OCI_LOG_TRACE                       5
 
 /* log categories â€” bitmask; OCILIB_LOG_CATEGORIES accepts a comma list         */
-/*   LIB = OCILIB diagnostics, exceptions, connect / prepare / execute,          */
-/*         API ENTER / LEAVE call trace                                         */
-/*   MEM = OcilibMemory* alloc / free, OCI handle alloc / free, leak reports    */
-/*   OCI = ENTER / LEAVE trace of raw env->api->Xxx OCI calls                   */
-/*   ALL = LIB | MEM | OCI                                                     */
+/*   LIB = OCILIB diagnostics, exceptions, connect / prepare / execute,           */
+/*         API ENTER / LEAVE call trace                                           */
+/*   MEM = OcilibMemory* alloc / free, OCI handle alloc / free, leak reports      */
+/*   OCI = ENTER / LEAVE trace of raw env->api->Xxx OCI calls                     */
+/*   ALL = LIB | MEM | OCI                                                        */
 
 #define OCI_LOG_CAT_LIB                     0x01
 #define OCI_LOG_CAT_MEM                     0x02

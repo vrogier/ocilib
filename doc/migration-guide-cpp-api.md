@@ -16,6 +16,15 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 > it compiles silently but changes runtime behaviour. Steps 6–10 are mechanical or
 > feature-scoped. Steps 11–12 only affect users of specific features.
 
+> **Ownership vocabulary used in this guide:** **owned** means the recipient must
+> release the object/handle; **borrowed** means a non-owning reference that must not
+> be released and is valid only for a documented lifetime; **retained copy** means
+> the library keeps an independent copy after the call; **retained borrowed reference**
+> means the library keeps a non-owning reference and the referenced object must stay
+> alive; **shared** means C++ wrappers share one underlying handle until the last
+> wrapper release.
+
+
 > **The big renaming:** v5 normalizes the entire public **C** API on the
 > `OCI_<Type><Action>` handle model (~460 functions, 11 typedefs, 12 constants —
 > see `migration-guide-c-api.md`, Appendix A). On the **C++** side, class and
@@ -49,6 +58,11 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 17 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()`; `JsonNode::Assign()` renamed `CopyFrom()` | Low (compile-time) |
 | 18 | `Connection::GetDatabase()` renamed `Connection::GetDatabaseName()` | Trivial (mechanical) |
 | 19 | Public `Set*` methods return their enclosing object reference (`T&`) instead of `void`, enabling chained configuration | None (source-compatible) |
+
+> **ABI warning:** v5 is source-migration oriented, not binary compatible.
+> Compatibility macros preserve many old *source* names, but a v4-built executable,
+> static library, or plugin cannot use a v5 OCILIB binary without being recompiled
+> and relinked against the v5 headers/library.
 
 **Overall estimate:** a typical app migrates in **under an hour**; the work is
 mechanical and compiler-driven. The real risk is **Step 5 (0-based indexes)** —
@@ -107,6 +121,27 @@ The flag enum is unchanged: `Environment::Default`, `Environment::Threaded`,
 > **Note:** v5 supports multiple `Environment` instances (each owns its OCI symbol
 > table and handle store). The singleton/global-state assumption is gone — keep a
 > reference to `env` and pass it to factories that need it.
+>
+> Object provenance is the application's responsibility: OCILIB does not
+> systematically validate at runtime that composed objects were created from the
+> same environment, connection, or statement. Do not mix independent handle
+> hierarchies unless an API explicitly documents that combination as supported.
+>
+> **Lifetime ordering is contractual.** `env` must be constructed before and
+> destroyed after every object belonging to it. For local objects, declare `env`
+> first and rely on reverse destruction order:
+>
+> ```cpp
+> {
+>     Environment env;        // destroyed last
+>     Connection con(...);    // destroyed before env
+>     Statement st(con);      // destroyed before con
+> }
+> ```
+>
+> Do not store dependent objects in locations that outlive `env` (members, static
+> objects, shared ownership captured elsewhere) unless their lifetimes are explicitly
+> ended first.
 
 ---
 
@@ -206,7 +241,7 @@ vector operations; SQL errors still surface through their statement/connection c
 > `Allocate(OCI_Environment*, core::Handle*)` is private. Always construct value
 > types through the `const Environment&` constructors (or `SysDate`/`SysTimestamp`).
 
-### Parent-owned objects: unchanged (no `env` needed)
+### Objects owned by parents: unchanged (no `env` needed)
 
 Objects created from a `Connection`, `Statement` or `TypeInfo` do **not** take
 `env` — the environment is deduced from the parent handle:
@@ -259,17 +294,22 @@ Environment env(Environment::Threaded);
 
 AuthInfo auth(env, OCI_TEXT("usr"), OCI_TEXT("pwd"));   // credentials ctor
 Connection con(auth, OCI_TEXT("db"));
-// auth may go out of scope here — everything is copied internally at creation
+// auth may go out of scope here — scalar material is a retained copy
 ```
 
 Key facts:
 
 - `AuthInfo` is a small RAII handle object. It is **write-only**: populated
   exclusively through fluent setters that return `AuthInfo&`.
-- **Everything is copied internally** — the connection or pool copies what it
-  needs at creation time. The `AuthInfo` object may be a temporary or go out of
-  scope right after creation; it can also be reused for any number of
-  connections and pools.
+- **Scalar values are retained copies** — the connection or pool copies the
+  scalar material it needs at creation time. The `AuthInfo` object may be a
+  temporary or go out of scope right after creation; it can also be reused for
+  any number of connections and pools.
+- Copy construction, copy assignment and `Clone()` create independent retained
+  copies of the scalar authentication material: mutating the copy does not
+  mutate the source. Proxy connections and sharding keys remain retained
+  borrowed references owned by the application. The token renewal callback
+  function pointer is copied as a scalar value.
 - The **environment is derived from the handle** — `Connection`/`Pool`
   constructors have *no* `const Environment&` parameter.
 - An **empty** `AuthInfo` (no credentials set) means external (operating system)
@@ -293,7 +333,7 @@ Migration recipe per call site:
    `SessionDefault`, nothing to do (default state).
 3. Replace the construction: `Connection con(auth, db);` or `con.Open(auth, db);`
 
-Inline form is fine too, since everything is copied at creation:
+Inline form is fine too, because scalar material is retained as a copy at creation:
 
 ```cpp
 Connection con(AuthInfo(env, OCI_TEXT("usr"), OCI_TEXT("pwd")), OCI_TEXT("db"));
@@ -412,14 +452,37 @@ setters on `AuthInfo`:
   requires Oracle client 19.16+ or 23ai+ — not supported on 21c), `SetIAMToken()`
   (OCI IAM proof-of-possession token plus its PEM private key; requires Oracle
   client 19.13+, 21.5+ with a limited feature set, or 23ai+),
-  `SetTokenCallback()` (token renewal — a
-  `std::function<bool(OCI_AuthTokenRenewal&)>`, session pools only, requires an
-  initial token). Token authentication cannot be combined with password
+  `SetTokenCallback()` (token renewal — a plain function pointer
+  `void (*)(TokenRenewal&)`, session pools only, requires an
+  initial token). Capturing lambdas, bound member functions and stateful
+  function objects are not supported; use a non-capturing lambda or a
+  free/static function. The callback has no user-context parameter: application
+  state must be reached through static/global state or another mechanism owned
+  by the application. The callback is invoked through a C/Oracle callback
+  boundary and must never throw: OCILIB does not catch exceptions escaping the
+  callback, and letting one cross the boundary is undefined behavior. Catch all
+  exceptions inside it and leave the token unset if renewal cannot be performed.
+  Token authentication cannot be combined with password
   credentials; tokens and sharding keys cannot be combined with preliminary
   authentication or administrative modes other than plain SYSDBA.
 - **Sharding keys** — `SetShardingKeys(skey)` / `SetShardingKeys(skey, sskey)`:
   shard routing directives for standalone connections, or per-acquisition
   routing on pools.
+
+### 5.7a Choosing where authentication material belongs
+
+| Scenario | Pool type | Material at pool creation | Material at acquisition |
+|---|---|---|---|
+| Same database user, many reusable sessions | `Pool::ConnectionPool`, or `Pool::SessionPool` when tagging/session reuse matters | base user/password | omitted |
+| Application server proxying end users | `Pool::SessionPool` created **without** base credentials | none (heterogeneous pool) | application-server credentials + proxy client identity |
+| Shard-routed acquisition | supported pool type for the application topology | base credentials when identity is fixed; no sharding keys | sharding key / super-sharding key only |
+| Token-authenticated pool | `Pool::SessionPool` | initial token and optional renewal callback | omitted; token material is pool-wide |
+| Different database users through one pool | `Pool::SessionPool` created **without** base credentials | none (heterogeneous pool) | user/password for the acquired identity |
+
+The rule of thumb is: **shared identity and pool-wide security material belong at
+creation; routing directives and end-user identity belong at acquisition.** Supplying
+material in the wrong place throws because it would otherwise be silently ignored
+or create the wrong session shape.
 
 ### 5.8 Mechanical transformation summary (for automated migration)
 
@@ -536,10 +599,11 @@ while (rs++)
 for (auto&& row : rs.Rows())
     ocout << row.Get<String>(0) << oendl;
 
-auto row = *rs.Rows().begin();            // first row
+rows.FetchedCount();                      // rows fetched so far
 Row  r   = rs.Rows()[2];                  // 0-based absolute seek — scrollable
-                                          // only; throws OCI-10002 forward-only
-rows.Size();                              // rows fetched so far
+                                          // only; throws OCI-10002 forward-only.
+                                          // transient proxy — use it before the
+                                          // next cursor movement
 
 auto cols = rs.Columns();                 // ResultsetColumns — descriptor view
 cols.Size();                              // column count
@@ -554,7 +618,7 @@ for (auto&& col : ti.Columns()) { /* TypeInfoColumns — same surface */ }
 
 | New member | Purpose |
 |------------|---------|
-| `rs.Rows()` → `ResultsetRows` | `begin()`/`end()` (`RowIterator`), `Size()`, `rows[i]` (0-based seek) |
+| `rs.Rows()` → `ResultsetRows` | `begin()`/`end()` (`RowIterator`), `FetchedCount()`, `rows[i]` (0-based seek) |
 | `rs.Columns()` → `ResultsetColumns` | `begin()`/`end()` (`ColumnIterator`), `Size()`, `[i]`/`["name"]` (0-based), `At`, `Contains`, `IndexOf` (−1 miss) |
 | `ti.Columns()` → `TypeInfoColumns` | same view on type columns |
 | `ti.GetColumnIndex(name)` | 0-based column index, -1 = not found |
@@ -564,7 +628,9 @@ for (auto&& col : ti.Columns()) { /* TypeInfoColumns — same surface */ }
 
 `Row` is a lightweight proxy bound to the resultset's *current* row — it owns
 no data and is cheap to copy. It is produced by dereferencing a `RowIterator`
-(`*it`) or by `rows[i]`:
+(`*it`) or by `rows[i]`. **Treat it as transient:** any subsequent fetch, seek,
+or iterator movement changes the underlying row and invalidates the proxy. Copy
+out the column values you need with `Get<T>()`; do not store `Row` objects.
 
 ```cpp
 for (auto&& row : rs.Rows())
@@ -587,11 +653,16 @@ for (auto&& row : rs.Rows())
 - `rs.Rows()` is a **view**, not a copy — iterating it fetches rows through the
   underlying `Resultset`, which must outlive the view.
 - `begin()` performs the first `Next()`; `end()` is the past-the-end sentinel.
-  `RowIterator` is an input iterator: `*it` → `Row`, `++` → `Next()`.
+  `RowIterator` is a single-pass input iterator: `*it` → `Row`, `++` → `Next()`.
+- Iterator copies do **not** have independent positions. `auto it2 = it` still
+  points at the same resultset cursor; advancing either copy advances both.
+  Use one active traversal per resultset.
 - Scrollable resultsets also get `--`, `+=`, `-=` on the iterator and
-  `rows[i]` absolute seek (0-based). All seek operations throw `Exception`
+  `rows[i]` absolute seek (0-based). These are cursor-movement operations, not
+  independent random access: they mutate the resultset position and invalidate
+  previously returned `Row` proxies. All seek operations throw `Exception`
   (OCI-10002) on forward-only resultsets.
-- `rows.Size()` = number of rows fetched so far (`GetCurrentRow()+1`), i.e.
+- `rows.FetchedCount()` = number of rows fetched so far (`GetCurrentRow()+1`), i.e.
   the rows already consumed — not a total count for forward-only resultsets.
 
 #### `ColumnView` / `ColumnIterator` — `rs.Columns()` and `ti.Columns()`
@@ -679,15 +750,19 @@ Do not rely on the compiler alone — these compile fine but behave differently:
 3. **Row-level notifications now fire.** If you subscribe with `ChangeType::Row`
    (`OCI_CNT_ROWS`), you now actually receive per-row events with rowids. Audit
    handlers that assumed rows were never delivered.
-4. **AQ dequeue registration is atomic.** `Dequeue::Subscribe` registers all queues in
-   one OCI call — fixes `ORA-24915` (listener restart) failures.
+4. **AQ dequeue registration is transactional at the OCILIB level.**
+   `Dequeue::Subscribe` validates the batch before changing state, registers all
+   queues in one OCI call, and rolls back callback registration/partial Oracle
+   registrations on failure — while also fixing `ORA-24915` listener-restart
+   failures.
 5. **`Statement::GetBindIndex` no longer reports registered binds.** In v4, names
    created by `RegisterXxx()` leaked through the shared name map, returning an
    internal position that could not be used with `GetBind()`. In v5 it returns
    **`-1`** for register names — registers are out-params, not binds.
-6. **Copy semantics are now `std::shared_ptr`-backed.** Handle wrappers still behave
-   as reference-counted smart handles — semantics are preserved, but the old manual
-   reference-list internals are gone. No source change expected.
+6. **Copy semantics use shared ownership backed by `std::shared_ptr`.** Handle
+   wrappers still behave as reference-counted smart handles — semantics are
+   preserved, but the old manual reference-list internals are gone. No source
+   change expected.
 7. **New opt-in logging** (process-wide, env-var driven): `OCILIB_LOG`,
    `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT` — set before constructing
    `Environment`. Useful for debugging a migration.
@@ -734,7 +809,23 @@ Dequeue::Subscribe(con, queues, timeout, handler);
 ```
 
 `Environment::Events` must still be passed to the `Environment` constructor for
-notifications to work.
+notifications to work. It cannot be enabled later on an existing environment;
+without it, registration fails when attempted because the Oracle client
+notification machinery was never started.
+
+Lifecycle rules are explicit in v5:
+
+- all entries are validated before any dequeue subscription state is changed;
+- a dequeue that is already subscribed is rejected instead of being silently
+  unsubscribed and re-registered — call `Unsubscribe()` first when replacement
+  is intended;
+- passing the same dequeue twice in one batch is rejected;
+- if registration throws, no subscription is attached to the dequeues and OCILIB
+  performs a best-effort rollback of partially registered Oracle handles and of
+  the C++ callback registry;
+- an empty consumer string is treated as no consumer when composing
+  `[schema.]queue[:consumer]`, so it no longer produces an invalid trailing
+  colon.
 
 ---
 
@@ -940,24 +1031,41 @@ which genuinely return independent copies.
   literals passed to the API are written `OCI_TEXT("...")`. The old names remain
   available through `include/ocilibc/compat.h` (unless `OCI_NO_COMPAT` is defined),
   so existing code compiles unchanged — but prefer the new names in new code.
+  Use the aliases only as a transition aid: once migration is complete, compile
+  all configurations with `OCI_NO_COMPAT` so any remaining old C spelling fails
+  at compile time.
 - **C callback typedefs renamed** — `POCI_ERROR` → `OCI_ErrorHandler`,
   `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`,
   `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`. This
-  is invisible to pure C++ consumers (the C++ API uses its own `std::function`-based
-  handler types internally) unless you reference the C typedefs directly; the old
-  names are aliased in `compat.h`.
+  is invisible to pure C++ consumers unless you reference the C typedefs directly;
+  the old names are aliased in `compat.h`.
 - **Sparse vector additions** (sparse SQL usage requires Oracle 23ai RU 23.7
   client *and* server; local sparse descriptor conversion requires a 23.7+ client):
 
   ```cpp
   bool sparse = v.IsSparse();
-  v.SetSparse(indices, values, dims);     // std::vector<UInt32> indices (1-based), std::vector<T> values
+  v.SetSparse(indices, values, dims);     // std::vector<UInt32> indices (0-based), std::vector<T> values
   v.GetSparse(indices_out, values_out);   // resized to the actual non-zero count
   bool sparseCol = col.IsVectorSparse();  // VECTOR(n, fmt, SPARSE) column
   ```
 
+  Sparse vectors support only `Float32`, `Float64` and `Int8`; `Binary` is not
+  supported by Oracle sparse storage. As in the C API, attempting to use it fails
+  at runtime through the normal OCILIB error path rather than through a distinct
+  C++ exception type. `indices` and `values` are positional pairs and must have
+  the same size. Passing different sizes is a usage error; only their common
+  prefix is consumed.
+
+  Dense binary vectors use packed bytes: eight dimensions per byte,
+  most-significant bit first. `Vector::Set(std::vector<unsigned char>)` and
+  `Vector::Get<unsigned char>()` therefore use `dimensions / 8` bytes rather
+  than one byte per dimension, and `Get<unsigned char>()` returns exactly the
+  packed byte count. Dense `Get<T>()` does not densify sparse vectors; use
+  `GetSparse<T>()` for sparse storage.
+
   `Vector::Float16` is also new — a client-side descriptor format only, not a
   valid column format (and not usable with `SetSparse`).
+
 - **SQL `BOOLEAN` additions** (pure additions, require Oracle 23ai client *and*
   server): `Resultset::Get<bool>(index)` and `Resultset::Get<bool>(name)` now
   fetch SQL `BOOLEAN` columns, and `Statement::Register<bool>(name)` registers

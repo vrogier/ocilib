@@ -38,7 +38,7 @@ create table sales of t_sale;
 ```c
 OCI_TypeInfo *tiv = OCI_TypeInfoGet(cn, OCI_TEXT("t_vendor"), OCI_TIF_TYPE);
 OCI_Object *vendor = OCI_ObjectCreate(tiv);
-OCI_TypeInfoFree(tiv);
+/* tiv is borrowed — no free */
 
 OCI_ObjectSetInt32   (vendor, OCI_TEXT("CODE"), 134);
 OCI_ObjectSetString(vendor, OCI_TEXT("NAME"), OCI_TEXT("JOHN SMITH"));

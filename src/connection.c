@@ -106,30 +106,23 @@ static void OcilibConnectionDetachSubscriptions
 
         if (NULL != con->auth)
         {
-            sub->saved_auth = OcilibAuthInfoCopy(con->auth);
+            sub->saved_auth = OcilibAuthInfoClone(con->auth);
 
             /* token renewal callbacks are only valid for session pools and the
                reconnection is a standalone connection: strip the callback so
                validation does not systematically reject the reconnection of
                subscriptions detached from token authenticated pooled sessions */
 
-            /* proxy connections and sharding keys are borrowed references only
-               valid for the original creation call: they are caller owned and
-               may not exist anymore when the reconnection happens. Stripping
+            /* proxy connections and sharding keys are retained borrowed
+               references owned by the caller and may not exist anymore when the
+               reconnection happens. Stripping
                them avoids use-after-free in the reconnection path — which
                needs neither shard routing nor session sharing to unregister.
                Note: reconnection of subscriptions detached from token
                authenticated pooled sessions has no token material (it is pool
                wide) and becomes an external credential logon */
 
-            if (NULL != sub->saved_auth)
-            {
-                sub->saved_auth->token_callback      = NULL;
-                sub->saved_auth->token_callback_ctx  = NULL;
-                sub->saved_auth->proxy_connection    = NULL;
-                sub->saved_auth->sharding_key        = NULL;
-                sub->saved_auth->sharding_super_key  = NULL;
-            }
+            OcilibAuthInfoStripBorrowedReferences(sub->saved_auth);
         }
     }
 
@@ -210,11 +203,11 @@ OCI_Connection * OcilibConnectionAllocate
     con->pool     = pool;
     con->sess_tag = NULL;
 
-    /* credentials are always owned copies: pooled connections used to borrow
-       the pool or caller authentication strings, but per acquisition overrides
-       are caller-owned material whose lifetime ends with the caller handle.
-       Uniform ownership keeps OCI_ConnectionGetUserName() lifetime guarantee
-       and makes password replacement safe for every kind of connection */
+    /* credentials are always retained copies: pooled connections used to
+       borrow the pool or caller authentication strings, but per acquisition
+       overrides are owned by the caller and their lifetime ends with the caller
+       handle. Uniform ownership keeps OCI_ConnectionGetUserName() lifetime
+       guarantee and makes password replacement safe for every kind of connection */
 
     con->db   = OcilibStringDuplicate(env, db   ? db   : OCI_TEXT(""), 0);
     con->user = OcilibStringDuplicate(env, user ? user : OCI_TEXT(""), 0);
@@ -1009,7 +1002,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
        OCISessionBegin() over a virtual connection, OCISessionGet() in
        OCI_SESSGET_CPOOL mode does not fall back to the pool base credentials.
        Credential overrides are detected by value comparison: connection
-       credentials are owned copies, so identical values mean the acquisition
+       credentials are retained copies, so identical values mean the acquisition
        uses the pool base credentials verbatim and needs no authp. The
        comparison cannot distinguish an intended override identical in value
        to the pool base credentials — it is treated as no override, which is
@@ -1676,11 +1669,18 @@ OCI_Connection * OcilibConnectionCreate
 
     /* retain a copy of the creation authentication material: subscriptions
        need it to reestablish a session for unregistering when their parent
-       connection is gone. The original handle is caller-owned and does not
-       outlive the creation call */
+       connection is gone. The original handle is owned by the caller and does
+       not outlive the creation call */
 
-    con->auth = OcilibAuthInfoCopy(auth);
+    con->auth = OcilibAuthInfoClone(auth);
     CHECK_NULL(con->auth);
+
+    /* the retained copy is only used later to reestablish a standalone session
+       for subscription unregistration. Object references borrowed by the
+       original authentication handle are not needed after creation and must
+       never be kept in this long-lived copy */
+
+    OcilibAuthInfoStripBorrowedReferences(con->auth);
 
     /* n-tier shared client session: multiplex on the proxy connection physical
        connection by borrowing its attached server handle. Shared sessions use

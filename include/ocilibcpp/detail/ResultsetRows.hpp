@@ -40,7 +40,7 @@ namespace ocilib
         return RowIterator(_rs, true);
     }
 
-    inline UInt32 ResultsetRows::Size() const
+    inline UInt32 ResultsetRows::FetchedCount() const
     {
         return static_cast<UInt32>(_rs->GetCurrentRow() + 1);
     }

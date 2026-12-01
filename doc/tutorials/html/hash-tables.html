@@ -103,7 +103,7 @@
 </table>
 <h2 id="multiple-values-are-appended">Multiple values are appended</h2>
 <p>Adding the same key twice does <strong>not</strong> replace the old value. The implementation allows multiple values per key and appends each new value to that key's chain; the <code>Get*</code> functions return the first value in the chain. There is no public remove or replace API.</p>
-<p>Keys and string values are copied into the table. Pointer values are stored as-is: the table does not own or free the pointed-to objects.</p>
+<p>Keys and string values are <strong>retained copies</strong> inside the table. Pointer values are <strong>retained borrowed references</strong>: the table stores them as-is and does not own or free the pointed-to objects.</p>
 <h2 id="iterating">Iterating</h2>
 <p><code>OCI_HashTableGetSize</code> is the slot count. Each slot contains a chain of entries (collision chain), and each entry contains a chain of values. Iteration is therefore nested:</p>
 <div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">OCI_HashTableGetSize</span><span class="p">(</span><span class="n">ht</span><span class="p">);</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>

@@ -660,9 +660,8 @@ OCI_Char* OcilibStringDuplicateFromDBString
     if (NULL != dst)
     {
         OcilibStringCopyOracleToNative(src, dst, len);
+        dst[len] = 0;
     }
-
-    dst[len] = 0;
 
     return dst;
 }

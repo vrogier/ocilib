@@ -53,19 +53,15 @@ namespace ocilib
         );
 
         Environment* env = Environment::GetInstance(connection.GetEnvironment());
-        if (env)
-        {
-            env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), handler);
-        }
+
+        env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), handler);
     }
 
     inline void Subscription::Unregister()
     {
         Environment* env = Environment::GetInstance(GetEnvironment());
-        if (env)
-        {
-            env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), nullptr);
-        }
+
+        env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), nullptr);
 
         Release();
     }

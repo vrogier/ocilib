@@ -80,6 +80,19 @@ static OCI_TypeInfo* OcilibTypeInfoFindOrCreate(OCI_Connection* con, TypeInfoFin
         typinf->struct_size = 0;
         typinf->align       = 0;
 
+        /* on allocation failure, drop the half-initialized entry rather than
+           leaving it in the connection cache with NULL name/schema fields */
+
+        if ((NULL != p_find_params->name   && NULL == typinf->name) ||
+            (NULL != p_find_params->schema && NULL == typinf->schema))
+        {
+            OcilibMemoryFree(con->env, typinf->name);
+            OcilibMemoryFree(con->env, typinf->schema);
+            OcilibListRemove(con->tinfs, typinf);
+
+            return NULL;
+        }
+
         *p_is_created = TRUE;
     }
 
@@ -667,6 +680,33 @@ OCI_Boolean OcilibTypeInfoFree
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibTypeInfoIsJson
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibTypeInfoIsJson
+(
+    const OCI_TypeInfo *typinf
+)
+{
+    return
+        typinf &&
+        OcilibStringCaseCompare(typinf->schema, OCI_TEXT("SYS"))  == 0 &&
+        OcilibStringCaseCompare(typinf->name,   OCI_TEXT("JSON")) == 0;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibTypeInfoIsObject
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibTypeInfoIsObject
+(
+    const OCI_TypeInfo *typinf
+)
+{
+    return typinf && (OCI_UNKNOWN != typinf->typecode);
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibTypeInfoGetType
  * --------------------------------------------------------------------------------------------- */
 
@@ -735,6 +775,72 @@ OCI_Column * OcilibTypeInfoGetColumn
 
     CHECK_PTR(OCI_IPC_TYPE_INFO, typinf);
     CHECK_INDEX(index, typinf->nb_cols);
+
+    SET_RETVAL(&(typinf->cols[index]));
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibTypeInfoGetColumnIndex
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Int32 OcilibTypeInfoGetColumnIndex
+(
+    OCI_TypeInfo  *typinf,
+    const OCI_Char *name
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Int32, -1,
+        /* context */ OCI_IPC_TYPE_INFO, typinf
+    );
+
+    CHECK_PTR(OCI_IPC_TYPE_INFO, typinf);
+    CHECK_PTR(OCI_IPC_STRING,    name);
+
+    OCI_Int32 index = -1;
+
+    for (ub2 i = 0; i < typinf->nb_cols; i++)
+    {
+        if (0 == OcilibStringCaseCompare(typinf->cols[i].name, name))
+        {
+            index = (OCI_Int32) i;
+            break;
+        }
+    }
+
+    SET_RETVAL(index);
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibTypeInfoGetColumnByName
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Column * OcilibTypeInfoGetColumnByName
+(
+    OCI_TypeInfo  *typinf,
+    const OCI_Char *name
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Column*, NULL,
+        /* context */ OCI_IPC_TYPE_INFO, typinf
+    );
+
+    CHECK_PTR(OCI_IPC_TYPE_INFO, typinf);
+    CHECK_PTR(OCI_IPC_STRING,    name);
+
+    const OCI_Int32 index = OcilibTypeInfoGetColumnIndex(typinf, name);
+
+    if (index < 0)
+    {
+        THROW(OcilibExceptionItemNotFound, name, OCI_IPC_COLUMN);
+    }
 
     SET_RETVAL(&(typinf->cols[index]));
 

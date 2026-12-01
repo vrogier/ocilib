@@ -84,7 +84,7 @@ OCI_Json * OcilibJsonInitialize
     OCI_NOT_USED(json);
     OCI_NOT_USED(handle);
 
-    CHECK(FALSE);
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_JSON);
 
 #endif
 
@@ -125,6 +125,8 @@ OCI_Json * OcilibJsonCreate
 #else
 
     OCI_NOT_USED(con);
+
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_JSON);
 
 #endif
 
@@ -170,6 +172,8 @@ OCI_Json ** OcilibJsonArrayCreate
 
     OCI_NOT_USED(con);
     OCI_NOT_USED(nbelem);
+
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_JSON);
 
 #endif
 

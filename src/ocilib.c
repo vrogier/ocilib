@@ -770,6 +770,14 @@ OCI_AuthInfo * OCI_API OCI_AuthInfoCreate
     CALL_IMPL_NO_ARGS_E(OcilibAuthInfoCreate, env);
 }
 
+OCI_AuthInfo * OCI_API OCI_AuthInfoClone
+(
+    const OCI_AuthInfo *auth
+)
+{
+    CALL_IMPL(OcilibAuthInfoClone, auth);
+}
+
 OCI_Boolean OCI_API OCI_AuthInfoFree
 (
     OCI_AuthInfo *auth
@@ -1565,6 +1573,7 @@ OCI_Message * OCI_API OCI_DequeueGet
 {
     CALL_IMPL(OcilibDequeueGetMessage, dequeue);
 }
+
 OCI_Boolean OCI_API OCI_DequeueSubscribe
 (
     OCI_Connection    * con,
@@ -3123,7 +3132,7 @@ OCI_UInt64 OCI_API OCI_EnvironmentGetStats
     OCI_Stat         stat
 )
 {
-    return OcilibEnvironmentGetStats(env, stat);
+    CALL_IMPL(OcilibEnvironmentGetStats, env, stat);
 }
 
 OCI_Error* OCI_API OCI_GetLastError
@@ -3610,6 +3619,23 @@ OCI_Boolean OCI_API OCI_MessageSetObject
 )
 {
     CALL_IMPL(OcilibMessageSetObject, msg, obj);
+}
+
+OCI_Json* OCI_API OCI_MessageGetJson
+(
+    OCI_Message* msg
+)
+{
+    CALL_IMPL(OcilibMessageGetJson, msg);
+}
+
+OCI_Boolean OCI_API OCI_MessageSetJson
+(
+    OCI_Message * msg,
+    OCI_Json    * json
+)
+{
+    CALL_IMPL(OcilibMessageSetJson, msg, json);
 }
 
 OCI_Boolean OCI_API OCI_MessageGetRaw
@@ -4870,6 +4896,14 @@ OCI_Boolean OCI_API OCI_VectorGetInfo
     CALL_IMPL(OcilibVectorGetInfo, vect, format, dimensions);
 }
 
+OCI_UInt32 OCI_API OCI_VectorGetValuesSize
+(
+    OCI_Vector *vect
+)
+{
+    CALL_IMPL(OcilibVectorGetValuesSize, vect);
+}
+
 OCI_Boolean OCI_API OCI_VectorGetValues
 (
     OCI_Vector *vect,
@@ -5794,6 +5828,18 @@ OCI_Bind* OCI_API OCI_StatementBindBoolean
 )
 {
     CALL_IMPL(OcilibStatementBindBoolean, stmt, name, data, direction);
+}
+
+OCI_Bind* OCI_API OCI_StatementBindBooleanArray
+(
+    OCI_Statement   * stmt,
+    const OCI_Char  * name,
+    OCI_Boolean     * data,
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
+)
+{
+    CALL_IMPL(OcilibStatementBindBooleanArray, stmt, name, data, nbelem, direction);
 }
 
 OCI_Bind* OCI_API OCI_StatementBindNumber
@@ -7195,6 +7241,24 @@ OCI_Column* OCI_API OCI_TypeInfoGetColumn
 )
 {
     CALL_IMPL(OcilibTypeInfoGetColumn, typinf, index);
+}
+
+OCI_Int32 OCI_API OCI_TypeInfoGetColumnIndex
+(
+    OCI_TypeInfo* typinf,
+    const OCI_Char* name
+)
+{
+    CALL_IMPL(OcilibTypeInfoGetColumnIndex, typinf, name);
+}
+
+OCI_Column* OCI_API OCI_TypeInfoGetColumnByName
+(
+    OCI_TypeInfo* typinf,
+    const OCI_Char* name
+)
+{
+    CALL_IMPL(OcilibTypeInfoGetColumnByName, typinf, name);
 }
 
 const OCI_Char* OCI_API OCI_TypeInfoGetName

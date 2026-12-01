@@ -62,7 +62,8 @@ patterns where a broker would otherwise be a separate infrastructure piece.</p>
 <li><strong>Message</strong> — the unit of communication. It has a <em>payload</em> (the business data)
   plus <em>properties</em> (priority, expiration, delivery delay, correlation id…).
   The payload is either a <strong>typed object</strong> (a schema <code>CREATE TYPE</code>, so messages
-  are structured and self-describing) or opaque <strong><code>RAW</code> bytes</strong> for free-form content.</li>
+  are structured and self-describing), a <strong>JSON document</strong> (Oracle 21c+ native
+  <code>JSON</code> type), or opaque <strong><code>RAW</code> bytes</strong> for free-form content.</li>
 <li><strong>Producer / consumer</strong> — roles, not objects. Any session can enqueue (produce)
   or dequeue (consume). <strong>Agents</strong> name producers/consumers explicitly in
   publish-subscribe scenarios.</li>
@@ -98,7 +99,7 @@ is what the rest of this part covers.</p>
 <p>Every queue needs two server-side objects:</p>
 <ol>
 <li><strong>Queue table</strong> — storage for messages of a given payload type (an object type,
-   or <code>RAW</code> for opaque payloads).</li>
+   <code>JSON</code> for native JSON documents, or <code>RAW</code> for opaque payloads).</li>
 <li><strong>Queue</strong> — the logical channel over the table; must be <em>started</em> before use.</li>
 </ol>
 <div class="highlight"><pre><span></span><code><span class="k">create</span><span class="w"> </span><span class="k">type</span><span class="w"> </span><span class="n">message_t</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="k">object</span><span class="w"> </span><span class="p">(</span><span class="n">title</span><span class="w"> </span><span class="n">varchar2</span><span class="p">(</span><span class="mi">50</span><span class="p">),</span><span class="w"> </span><span class="n">content</span><span class="w"> </span><span class="n">varchar2</span><span class="p">(</span><span class="mi">100</span><span class="p">));</span>
@@ -223,9 +224,19 @@ queue over it, then start it. In C++ they are <strong>static</strong> methods of
 <li><strong>TypeInfo</strong> — the payload descriptor (<code>TypeInfo(con, "message_t", TypeInfo::Type)</code>).</li>
 <li><strong>Enqueue / Dequeue</strong> — endpoints bound to the queue, one per direction
   (<code>EnqueueCreate(ti, name)</code> / <code>Enqueue(ti, name)</code>).</li>
-<li><strong>Msg / Message</strong> — a message shell carrying an <code>Object</code> payload (or raw bytes
-  for RAW queues).</li>
+<li><strong>Msg / Message</strong> — a message shell carrying an <code>Object</code> payload, a <code>Json</code>
+  document (JSON queues), or raw bytes (RAW queues).</li>
 </ul>
+<div class="admonition note">
+<p class="admonition-title">JSON payloads (Oracle 21c+)</p>
+<p>AQ queues can be declared with the native <code>JSON</code> payload type
+(<code>DBMS_AQADM.CREATE_QUEUE_TABLE(..., queue_payload_type =&gt; 'JSON')</code>). On the
+OCILIB side, describe the payload with <code>TypeInfoGet(con, "SYS.JSON", TypeInfo::Type)</code>
+— the canonical <code>SYS.JSON</code> spelling is required (user-defined synonyms of
+<code>SYS.JSON</code> are not recognized). Messages then carry <code>OCI_Json</code> documents
+instead of objects — see the enqueue/dequeue pages. Array dequeue operations
+are not supported for JSON payloads (OCI limitation).</p>
+</div>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>AQ needs server setup before any client call:</p>
 <ol>

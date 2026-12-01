@@ -40,8 +40,7 @@ static OCI_UInt32 VectorSparseFormatValues[] =
 {
     OCI_VEC_FLOAT32,
     OCI_VEC_FLOAT64,
-    OCI_VEC_INT8,
-    OCI_VEC_BINARY
+    OCI_VEC_INT8
 };
 
 /* Oracle clients >= 23.7 exchange vector text in the environment charset
@@ -76,6 +75,30 @@ static ub4 OcilibVectorGetFormatSize
     }
 
     return 0;
+}
+
+static OCI_Size OcilibVectorGetFormatBufferSize
+(
+    OCI_UInt32 format,
+    OCI_UInt32 dimensions
+)
+{
+    const ub4 elem_size = OcilibVectorGetFormatSize(format);
+
+    if (0 == elem_size)
+    {
+        return 0;
+    }
+
+    if (OCI_VEC_BINARY == format)
+    {
+        /* BINARY vectors pack eight dimensions per byte. Oracle requires
+           dimensions to be a multiple of eight; round up defensively for
+           malformed/flexible descriptors. */
+        return ((OCI_Size) dimensions + 7u) / 8u;
+    }
+
+    return (OCI_Size) elem_size * (OCI_Size) dimensions;
 }
 
 #endif
@@ -138,7 +161,7 @@ OCI_Vector * OcilibVectorInitialize
     OCI_NOT_USED(env);
     OCI_NOT_USED(handle);
 
-    CHECK(FALSE);
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_VECTOR);
 
 #endif
 
@@ -175,6 +198,10 @@ OCI_Vector * OcilibVectorCreate
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
     SET_RETVAL(OcilibVectorInitialize(env, NULL, NULL));
+
+#else
+
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_VECTOR);
 
 #endif
 
@@ -263,6 +290,8 @@ OCI_Vector ** OcilibVectorCreateArray
     OCI_NOT_USED(arr);
     OCI_NOT_USED(nbelem);
 
+    THROW(OcilibExceptionNotAvailable, OCI_FEATURE_VECTOR);
+
 #endif
 
     EXIT_FUNC();
@@ -338,6 +367,42 @@ OCI_Boolean OcilibVectorGetInfo
 
     OCI_NOT_USED(format);
     OCI_NOT_USED(dimensions);
+
+    CHECK(FALSE);
+
+#endif
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibVectorGetValuesSize
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_UInt32 OcilibVectorGetValuesSize
+(
+    OCI_Vector *vect
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_UInt32, 0,
+        /* context */ OCI_IPC_VECTOR, vect
+    );
+
+    CHECK_PTR(OCI_IPC_VECTOR, vect);
+    CHECK_VECTOR_ENV_ENABLED();
+
+#if OCI_VERSION_COMPILE >= OCI_23_4
+
+    OCI_UInt32 dimensions = 0;
+    OCI_UInt32 format     = OCI_VEC_FLEX;
+
+    CHECK(OcilibVectorGetInfo(vect, &format, &dimensions));
+
+    SET_RETVAL((OCI_UInt32) OcilibVectorGetFormatBufferSize(format, dimensions));
+
+#else
 
     CHECK(FALSE);
 
@@ -957,10 +1022,10 @@ OCI_Boolean OcilibVectorAssign
     {
         /* dense array copy — lossless and charset-free */
 
-        ub4 elem_size = OcilibVectorGetFormatSize(format);
+        const OCI_Size byte_size = OcilibVectorGetFormatBufferSize(format, dimensions);
 
         buffer = OcilibMemoryAlloc(vect->env, OCI_IPC_BUFF_ARRAY,
-                                   (OCI_Size) elem_size, (OCI_Size) dimensions, TRUE);
+                                   byte_size, (OCI_Size) 1, TRUE);
         CHECK_NULL(buffer);
 
         CHECK(OcilibVectorGetValues(vect_src, buffer));

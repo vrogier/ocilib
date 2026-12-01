@@ -272,10 +272,9 @@ namespace ocilib
         core::Check(OCI_ConnectionSetTAFHandler(*this, static_cast<OCI_TAFHandler>(handler != nullptr ? Environment::TAFHandler : nullptr)));
 
         Environment* env = Environment::GetInstance(GetEnvironment());
-        if (env)
-        {
-            env->SetUserCallback<Connection::TAFHandlerProc>(static_cast<OCI_Connection*>(*this), handler);
-        }
+
+        env->SetUserCallback<Connection::TAFHandlerProc>(static_cast<OCI_Connection*>(*this), handler);
+
         return *this;
     }
 

@@ -202,7 +202,7 @@ on it.</p>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
 <li><strong>Iterating past the end</strong> — returns NULL/end, not an error; end your loop on it.</li>
-<li><strong>Leaking elements</strong> — elements pulled from a coll are owned refs to free.</li>
+<li><strong>Freeing pulled elements</strong> — elements pulled from a collection are borrowed and reused by subsequent access; do not free them.</li>
 <li><strong>Setting elem type mismatch</strong> — a string setter on an object-element coll fails.</li>
 </ul>
 <h2 id="recap">Recap</h2>

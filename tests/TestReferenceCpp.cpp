@@ -13,6 +13,7 @@ static void CleanupTestRef()
 {
     ExecDML(OCI_TEXT("drop table vendors"));
 }
+
 namespace TestCppApi
 {
     TEST(TestRefCpp, ToStringOnRef_RendersRef)

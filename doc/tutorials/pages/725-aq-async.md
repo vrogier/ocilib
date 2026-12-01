@@ -130,10 +130,19 @@ That's pub/sub on a multi-consumer queue: enqueue to a consumer list, and each n
    do not, the Oracle client assigns one automatically.
 3. Create dequeues and set consumer, navigation, visibility, and wait behavior.
 4. Subscribe an array of dequeues with one `OCI_DequeueSubscribe` /
-   `Dequeue::Subscribe` call.
+   `Dequeue::Subscribe` call. All entries are validated before any dequeue
+   state changes; duplicates and already-subscribed dequeues are rejected.
 5. When a message arrives, the callback receives the matching dequeue — not an
    `OCI_Event` — and `Get` retrieves the message.
 6. Unsubscribe explicitly, or let `OCI_DequeueFree`/RAII unsubscribe the dequeue.
+   To replace a subscription, unsubscribe first and then subscribe again; a
+   second subscribe without an intervening unsubscribe fails instead of silently
+   replacing the first registration.
+
+If batch registration fails, OCILIB does not mark any of the dequeues as
+subscribed and performs a best-effort rollback of partially registered Oracle
+subscription handles. A failure can therefore be handled by correcting the
+input and retrying the batch.
 
 ## Putting it together — the typical sequence
 
@@ -163,8 +172,10 @@ Async dequeue is a callback, not a loop:
 ## Common pitfalls
 
 - **No `OCI_ENV_EVENTS`** — subscription registration fails; the flag is mandatory.
+- **Implicitly replacing a subscription** — re-subscribing an already
+  subscribed dequeue fails; call unsubscribe first when replacement is intended.
 - **Freeing the message in the callback** — `OCI_DequeueGet` returns a
-  dequeue-owned message, not a caller-owned copy.
+  message owned by the dequeue, not a copy owned by the caller.
 - **Callback doing too much** — it's a notification context; dequeue quickly and
   defer heavy work.
 - **Port conflicts** — an explicitly configured subscription port must be free

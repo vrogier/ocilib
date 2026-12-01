@@ -178,6 +178,15 @@ OCI_SYM_LOCAL OCI_Bind* OcilibStatementBindBoolean
     OCI_BindDirection direction
 );
 
+OCI_SYM_LOCAL OCI_Bind* OcilibStatementBindBooleanArray
+(
+    OCI_Statement   * stmt,
+    const OCI_Char  * name,
+    OCI_Boolean     * data,
+    OCI_UInt32        nbelem,
+    OCI_BindDirection direction
+);
+
 OCI_SYM_LOCAL OCI_Bind* OcilibStatementBindNumber
 (
     OCI_Statement   * stmt,

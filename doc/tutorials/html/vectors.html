@@ -107,6 +107,11 @@ mistake.</p>
 <td>vector → array (caller buffer)</td>
 </tr>
 <tr>
+<td><code>OCI_VectorGetValuesSize</code></td>
+<td>—</td>
+<td>exact dense output byte count</td>
+</tr>
+<tr>
 <td><code>OCI_VectorGetInfo</code></td>
 <td><code>GetFormat</code>/<code>GetDimensionCount</code></td>
 <td>format + dimension count</td>
@@ -161,7 +166,7 @@ mistake.</p>
 </tr>
 <tr>
 <td><code>OCI_VEC_BINARY</code></td>
-<td>binary-packed (23.5+)</td>
+<td>packed bits in <code>unsigned char</code> bytes (23.5+)</td>
 </tr>
 <tr>
 <td><code>OCI_VEC_FLEX</code></td>
@@ -192,6 +197,36 @@ mistake.</p>
 <code>VECTOR</code> type needs a <strong>23ai client and server</strong> — check both
 (<code>OCI_EnvironmentGetOCIRuntimeVersion</code>, <code>OCI_ConnectionGetServerVersionString</code> — see <a href="library-info.html">library introspection</a>).</p>
 </div>
+<h2 id="binary-vectors-are-packed-bytes">Binary vectors are packed bytes</h2>
+<p><code>OCI_VEC_BINARY</code> does <strong>not</strong> use one byte per dimension.</p>
+<p>It packs eight dimensions into each <code>unsigned char</code> byte, most-significant bit first: dimension <code>n</code> is byte <code>n / 8</code>, bit <code>7 - (n % 8)</code>.</p>
+<p>A 128-dimension binary vector therefore occupies 16 bytes.</p>
+<p><code>OCI_VectorGetValuesSize()</code> gives the exact output-buffer size for every dense format.</p>
+<p>Use it instead of deriving the size by hand.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* 16 dimensions =&gt; 2 packed bytes: dimension 0 and dimension 15 are set */</span>
+
+<span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">packed</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="w"> </span><span class="p">};</span>
+
+<span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_VectorSetValues</span><span class="p">(</span><span class="n">bits</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_BINARY</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="n">packed</span><span class="p">);</span>
+
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nbytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorGetValuesSize</span><span class="p">(</span><span class="n">bits</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 2 */</span>
+<span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">bits</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="cm">/* std::vector&lt;unsigned char&gt; contains packed bytes, not one byte per bit */</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="w"> </span><span class="n">packed</span><span class="p">{</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="w"> </span><span class="p">};</span>
+
+<span class="n">Vector</span><span class="w"> </span><span class="nf">bits</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">bits</span><span class="p">.</span><span class="n">Set</span><span class="p">(</span><span class="n">packed</span><span class="p">);</span><span class="w">                                        </span><span class="cm">/* 16 dimensions */</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">();</span><span class="w">                    </span><span class="cm">/* 2 bytes */</span>
+</pre></div>
+</div></div>
+<p>Binary textual input is also expressed as packed byte values, not as eight separate 0/1 dimensions.</p>
+<p><code>'[128,1]'</code> is the textual form of the 16-dimension vector above.</p>
+<p><code>BINARY</code> cannot be combined with sparse storage; sparse vectors support only <code>FLOAT32</code>, <code>FLOAT64</code>, and <code>INT8</code>.</p>
 <h2 id="round-trip">Round-trip</h2>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into docs(id, embedding) values(1, :v)"</span><span class="p">));</span>
 <span class="n">OCI_StatementBindVector</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":v"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
@@ -205,8 +240,10 @@ mistake.</p>
 <span class="n">OCI_VectorFormat</span><span class="w"> </span><span class="n">fmt</span><span class="p">;</span>
 <span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">dims</span><span class="p">;</span>
 <span class="n">OCI_VectorGetInfo</span><span class="p">(</span><span class="n">got</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">fmt</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">dims</span><span class="p">);</span>
-<span class="n">OCI_Float</span><span class="w"> </span><span class="n">vals</span><span class="p">[</span><span class="mi">768</span><span class="p">];</span>
-<span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">got</span><span class="p">,</span><span class="w"> </span><span class="n">vals</span><span class="p">);</span><span class="w">                    </span><span class="cm">/* buffer ≥ dims floats */</span>
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nbytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorGetValuesSize</span><span class="p">(</span><span class="n">got</span><span class="p">);</span>
+<span class="n">OCI_Float</span><span class="w"> </span><span class="o">*</span><span class="n">vals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="n">nbytes</span><span class="p">);</span><span class="w">                  </span><span class="cm">/* exact dense byte count */</span>
+<span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">got</span><span class="p">,</span><span class="w"> </span><span class="n">vals</span><span class="p">);</span>
+<span class="n">free</span><span class="p">(</span><span class="n">vals</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"insert into docs(id, embedding) values(1, :v)"</span><span class="p">);</span>
 <span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":v"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
@@ -216,8 +253,7 @@ mistake.</p>
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Next</span><span class="p">())</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">Vector</span><span class="w"> </span><span class="n">got</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Vector</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="cm">/* borrowed */</span>
-<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">vals</span><span class="p">(</span><span class="n">got</span><span class="p">.</span><span class="n">GetDimensionCount</span><span class="p">());</span>
-<span class="w">    </span><span class="n">got</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">vals</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">vals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">got</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">();</span><span class="w">                  </span><span class="cm">/* exact dense size */</span>
 <span class="p">}</span>
 </pre></div>
 </div></div>
@@ -342,16 +378,20 @@ dimension is zero — learned sparse lexical representations like SPLADE, or pla
 bag-of-words features that can reach tens of thousands of dimensions.</p>
 <p>Storing those densely would waste space and bandwidth: Oracle 23ai RU <strong>23.7</strong>
 added <code>VECTOR(n, format, SPARSE)</code> columns that persist only the non-zero
-dimensions, as a list of <strong>1-based</strong> dimension indices plus the values at those
-positions.</p>
+dimensions and the values at those positions.</p>
 <p>A sparse vector's textual form spells the storage out:
-<code>'[5,[2,4],[1.0,1.0]]'</code> means a 5-dimension vector whose only non-zero
-components are 1.0 at positions 2 and 4.</p>
+<code>'[5,[0,3],[1.5,2.5]]'</code> means a 5-dimension vector whose only non-zero
+components are 1.5 at index 0 and 2.5 at index 3.</p>
+<p>OCILIB's array-based sparse APIs use the same <strong>0-based</strong> indexing convention as
+the rest of v5 and pass those indices directly to OCI. They are also the indices
+returned by <code>OCI_VectorGetSparseValues()</code>.</p>
 <p>Reading a sparse vector is a capacity-based call — you hand over arrays sized
 for the worst case (the non-zero count is at most the total dimension count)
 and get back how many entries were actually populated; setting one takes the
-dimension count and the non-zero list in one shot:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">idx</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span><span class="w">            </span><span class="cm">/* 1-based positions */</span>
+dimension count and the non-zero list in one shot. The index and value arrays
+are positional pairs and must have the same length. In the C++ API, passing
+different lengths is a usage error; only their common prefix is consumed:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">idx</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span><span class="w">            </span><span class="cm">/* 0-based positions */</span>
 <span class="n">OCI_Float</span><span class="w">  </span><span class="n">val</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mf">1.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5f</span><span class="w"> </span><span class="p">};</span>
 
 <span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
@@ -367,7 +407,7 @@ dimension count and the non-zero list in one shot:</p>
 
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_VectorIsSparse</span><span class="p">(</span><span class="n">v</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* stored sparsely */</span><span class="w"> </span><span class="p">}</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">UInt32</span><span class="o">&gt;</span><span class="w"> </span><span class="n">idx</span><span class="p">{</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="p">};</span><span class="w">          </span><span class="cm">/* 1-based positions */</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">UInt32</span><span class="o">&gt;</span><span class="w"> </span><span class="n">idx</span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span><span class="w">          </span><span class="cm">/* 0-based positions */</span>
 <span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="w">  </span><span class="n">val</span><span class="p">{</span><span class="w"> </span><span class="mf">1.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5f</span><span class="w"> </span><span class="p">};</span>
 
 <span class="n">Vector</span><span class="w"> </span><span class="nf">v</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
@@ -422,18 +462,18 @@ client-gated, but SQL use is 23ai-only — check <code>ServerVersion</code> befo
 <ul>
 <li><strong>Dimension mismatch</strong> — <code>vector(768)</code> rejects other sizes; <code>vector(*)</code> accepts any.</li>
 <li><strong>Using it on pre-23ai</strong> — feature-gate; see the version matrix appendix.</li>
-<li><strong>Under-sized <code>GetValues</code> buffer</strong> — read <code>dims</code> from <code>GetInfo</code> first.</li>
+<li><strong>Under-sized <code>GetValues</code> buffer</strong> — allocate <code>OCI_VectorGetValuesSize()</code> bytes; binary vectors use one byte per eight dimensions, not one per dimension.</li>
 <li><strong>Under-sized sparse arrays</strong> — <code>GetSparseValues</code> takes the <em>capacity</em> in <code>count</code>;
   size it to the dimension count and read the actual non-zero count it returns.</li>
-<li><strong>0-based indices</strong> — sparse indices are <strong>1-based</strong> dimension positions, not C offsets.</li>
+<li><strong>0-based indices</strong> — sparse indices are <strong>0-based</strong> dimension positions, like every other v5 index.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><code>OCI_Vector</code> = format + dims + typed values; <code>SetValues</code>/<code>FromText</code> to build,
   <code>GetValues</code>/<code>ToText</code>/<code>GetInfo</code> to read; bind/fetch like any column.</li>
 <li>Sparse vectors (23.7+) store only non-zero dims — <code>SetSparseValues</code> with
-  1-based indices, <code>GetSparseValues</code> with capacity-in/count-out, <code>IsSparse</code> to
-  check what you fetched.</li>
+  0-based indices, <code>GetSparseValues</code> with capacity-in/count-out, <code>IsSparse</code> to
+  check what you fetched; sparse supports <code>FLOAT32</code>/<code>FLOAT64</code>/<code>INT8</code>, not <code>BINARY</code>.</li>
 </ul>
 <p><strong>Next:</strong> LOBs — the streaming workhorse for big text and binary.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="raw.html"><span class="pn-dir">← Previous</span>RAW</a><a class="pn-link pn-next" href="lobs-basics.html"><span class="pn-dir">Next →</span>LOBs basics</a></nav>

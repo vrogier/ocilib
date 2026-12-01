@@ -266,6 +266,8 @@
     <ClCompile Include="TestJsonNodeObjectCpp.cpp" />
     <ClCompile Include="TestJsonNodeType.cpp" />
     <ClCompile Include="TestJsonNodeTypeCpp.cpp" />
+    <ClCompile Include="TestJsonAq.cpp" />
+    <ClCompile Include="TestJsonAqCpp.cpp" />
     <ClCompile Include="TestJsonText.cpp" />
     <ClCompile Include="TestJsonTextCpp.cpp" />
     <ClCompile Include="TestLob.cpp" />

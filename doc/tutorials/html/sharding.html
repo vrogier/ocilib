@@ -85,7 +85,7 @@ order of the sharding key:</p>
 <tr>
 <td><code>OCI_ShardingKeyCreate</code></td>
 <td><code>ShardingKey(env)</code></td>
-<td>create a key object on the environment (caller-owned handle in C)</td>
+<td>create a key object on the environment (owned handle in C)</td>
 </tr>
 <tr>
 <td><code>OCI_ShardingKeyFree</code></td>
@@ -109,8 +109,45 @@ order of the sharding key:</p>
 </tr>
 </tbody>
 </table>
-<p>C++ <code>AddColumn&lt;T&gt;</code> supports <code>String</code>, <code>Number</code>, <code>Date</code>, <code>Timestamp</code>, and
-<code>std::vector&lt;unsigned char&gt;</code> for RAW values. <code>ToText</code>/<code>ToString</code> is a rendering
+<p>Use the OCILIB type matching the Oracle key column family:</p>
+<table>
+<thead>
+<tr>
+<th>Oracle key column family</th>
+<th>C input</th>
+<th>C++ input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CHAR</code> / <code>VARCHAR2</code> / <code>NCHAR</code> / <code>NVARCHAR2</code></td>
+<td><code>OCI_Char</code> string with <code>OCI_ShardingKeyAddString</code></td>
+<td><code>String</code></td>
+</tr>
+<tr>
+<td><code>NUMBER</code> / <code>INTEGER</code> / <code>FLOAT</code> and other numeric key types</td>
+<td><code>OCI_Number</code> with <code>OCI_ShardingKeyAddNumber</code></td>
+<td><code>Number</code></td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td><code>OCI_Date</code> with <code>OCI_ShardingKeyAddDate</code></td>
+<td><code>Date</code></td>
+</tr>
+<tr>
+<td><code>TIMESTAMP</code> family</td>
+<td><code>OCI_Timestamp</code> with <code>OCI_ShardingKeyAddTimestamp</code></td>
+<td><code>Timestamp</code></td>
+</tr>
+<tr>
+<td><code>RAW</code></td>
+<td>bytes with <code>OCI_ShardingKeyAddRaw</code></td>
+<td><code>std::vector&lt;unsigned char&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>C++ <code>AddColumn&lt;T&gt;</code> therefore supports exactly <code>String</code>, <code>Number</code>, <code>Date</code>,
+<code>Timestamp</code>, and <code>std::vector&lt;unsigned char&gt;</code>. <code>ToText</code>/<code>ToString</code> is a rendering
 of the already-encoded structured key; it is not how applications normally pass
 the key to Oracle.</p>
 <div class="admonition note">
@@ -172,6 +209,38 @@ connection with <code>OCI_ConnectionFree</code> (or C++ RAII) to return it to th
 <li><strong>Work normally</strong> — routing has already happened when the session was established.</li>
 <li><strong>Reset and reuse</strong> key objects for subsequent connections when convenient.</li>
 </ol>
+<p>Key objects are environment-scoped objects owned by the caller and are not single-use. Reuse them when
+acquiring connections in a loop instead of allocating a fresh key each time:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_ShardingKey</span><span class="w"> </span><span class="o">*</span><span class="n">skey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ShardingKeyCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_ShardingKeyReset</span><span class="p">(</span><span class="n">skey</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_ShardingKeyAddNumber</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">customer_ids</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+
+<span class="w">    </span><span class="n">OCI_AuthInfoSetShardingKeys</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_PoolGetConnection</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="cm">/* ... use cn, then release it back to the pool ... */</span>
+<span class="w">    </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">OCI_ShardingKeyFree</span><span class="p">(</span><span class="n">skey</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ShardingKey</span><span class="w"> </span><span class="nf">skey</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Number</span><span class="o">&amp;</span><span class="w"> </span><span class="n">customer_id</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">customer_ids</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">skey</span><span class="p">.</span><span class="n">Reset</span><span class="p">();</span>
+<span class="w">    </span><span class="n">skey</span><span class="p">.</span><span class="n">AddColumn</span><span class="p">(</span><span class="n">customer_id</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">auth</span><span class="p">.</span><span class="n">SetShardingKeys</span><span class="p">(</span><span class="n">skey</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Connection</span><span class="w"> </span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">GetConnection</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// ... use cn; RAII returns it to the pool at the end of the iteration</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<p>Do not mutate or reset a key concurrently while another thread is using it for a
+connection acquisition.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li>On a sharded sandbox, connect with a key and verify which shard answered

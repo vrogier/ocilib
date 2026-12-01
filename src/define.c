@@ -64,7 +64,8 @@ OCI_Define * OcilibDefineGet
 OCI_Int32 OcilibDefineGetIndex
 (
     OCI_Resultset  *rs,
-    const OCI_Char *name
+    const OCI_Char *name,
+    OCI_Boolean     raise_error
 )
 {
     ENTER_FUNC
@@ -107,7 +108,7 @@ OCI_Int32 OcilibDefineGetIndex
         he = he->next;
     }
 
-    if (index < 0)
+    if (index < 0 && raise_error)
     {
         THROW(OcilibExceptionItemNotFound, name, OCI_IPC_COLUMN);
     }

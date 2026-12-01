@@ -67,8 +67,8 @@ come back as a <strong>resultset</strong> you fetch normally:</p>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"update employees set sal = sal * 1.1 "</span>
 <span class="w">           </span><span class="s">"returning empno, sal into :id, :new_sal"</span><span class="p">);</span>
-<span class="n">st</span><span class="p">.</span><span class="n">Register</span><span class="p">(</span><span class="s">":id"</span><span class="p">);</span><span class="w">           </span><span class="c1">// Register() returns BindInfo for the OUT target</span>
-<span class="n">st</span><span class="p">.</span><span class="n">Register</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Register</span><span class="o">&lt;</span><span class="n">Int32</span><span class="o">&gt;</span><span class="p">(</span><span class="s">":id"</span><span class="p">);</span><span class="w">       </span><span class="c1">// template argument selects the target type</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Register</span><span class="o">&lt;</span><span class="n">Double</span><span class="o">&gt;</span><span class="p">(</span><span class="s">":new_sal"</span><span class="p">);</span>
 <span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="n">row</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Rows</span><span class="p">())</span>
 <span class="p">{</span>
@@ -82,9 +82,12 @@ declaring an <strong>output</strong> placeholder:</p>
 <p><code>OCI_StatementRegister{Int16,Int32,UInt16,UInt32,Int64,UInt64,Float,Double,
 String,Raw,Number,Date,Timestamp,Interval,Lob,File,Object,Ref,Coll,Json,Vector,
 Boolean}</code> — <code>RegisterBoolean</code> / <code>Register&lt;bool&gt;</code> covers <code>BOOLEAN</code> output
-placeholders on 23ai.</p>
-<p>In C++ a single <code>st.Register(":name")</code> covers them — the returned <code>BindInfo</code> marks
-the target.</p>
+placeholders on 23ai. See <a href="plsql-types.html#return-boolean-with-returning">PL/SQL types</a>
+for a complete boolean <code>RETURNING</code> example.</p>
+<p>In C++ the same method name covers them, but the target type must be explicit:
+<code>st.Register&lt;Int32&gt;(":id")</code>, <code>st.Register&lt;bool&gt;(":flag")</code>, and so on. Types
+that need extra metadata use the corresponding overload — strings/raw sizes,
+timestamp/interval subtypes, and object/reference <code>TypeInfo</code>.</p>
 <p>Why not just an OUT bind? Because <code>RETURNING</code> can produce <strong>multiple rows</strong>
 (<code>update … returning</code> fires once per affected row) — a resultset is the natural
 container, so the API models it that way.</p>

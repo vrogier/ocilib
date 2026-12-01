@@ -31,11 +31,8 @@
 #define OCI_ERR_TEXT_MAX_LEN ((OCI_Size) 65536)
 
 static tss_t     error_tss;
-static once_flag error_tss_once      = ONCE_FLAG_INIT;
-static OCI_Int32 error_tss_status    = thrd_error;
-static OCI_Int32 error_tss_ref_count = 0;
-static mtx_t     error_ref_mtx;
-static once_flag error_ref_mtx_once = ONCE_FLAG_INIT;
+static once_flag error_tss_once   = ONCE_FLAG_INIT;
+static OCI_Int32 error_tss_status = thrd_error;
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibErrorTssDtor
@@ -64,14 +61,6 @@ static void OcilibErrorTssCreate
     error_tss_status = tss_create(&error_tss, OcilibErrorTssDtor);
 }
 
-static void OcilibErrorRefMutexCreate
-(
-    void
-)
-{
-    mtx_init(&error_ref_mtx, mtx_plain);
-}
-
 /* --------------------------------------------------------------------------------------------- *
  * OcilibErrorInitialize
  * --------------------------------------------------------------------------------------------- */
@@ -82,44 +71,8 @@ OCI_Boolean OcilibErrorInitialize
 )
 {
     call_once(&error_tss_once, OcilibErrorTssCreate);
-    call_once(&error_ref_mtx_once, OcilibErrorRefMutexCreate);
-
-    mtx_lock(&error_ref_mtx);
-    error_tss_ref_count++;
-    mtx_unlock(&error_ref_mtx);
 
     return error_tss_status == thrd_success;
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibErrorCleanup
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibErrorCleanup
-(
-    void
-)
-{
-    OCI_Boolean last = FALSE;
-
-    call_once(&error_ref_mtx_once, OcilibErrorRefMutexCreate);
-
-    mtx_lock(&error_ref_mtx);
-    last = (--error_tss_ref_count == 0);
-    mtx_unlock(&error_ref_mtx);
-
-    if (last)
-    {
-        OCI_Error* err = (OCI_Error*)tss_get(error_tss);
-
-        if (err != NULL)
-        {
-            tss_set(error_tss, NULL);
-            OcilibErrorFree(err);
-        }
-    }
-
-    return TRUE;
 }
 
 /* --------------------------------------------------------------------------------------------- *

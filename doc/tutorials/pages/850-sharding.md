@@ -55,14 +55,24 @@ sskey.AddColumn(String(OCI_TEXT("EUROPE")));
 
 | C function | C++ method | Purpose |
 |------------|------------|---------|
-| `OCI_ShardingKeyCreate` | `ShardingKey(env)` | create a key object on the environment (caller-owned handle in C) |
+| `OCI_ShardingKeyCreate` | `ShardingKey(env)` | create a key object on the environment (owned handle in C) |
 | `OCI_ShardingKeyFree` | — (RAII) | release the key object |
 | `OCI_ShardingKeyReset` | `Reset()` | discard all appended column values so the key can be reused |
 | `OCI_ShardingKeyAddString` / `AddNumber` / `AddDate` / `AddTimestamp` / `AddRaw` | `AddColumn<T>` | append a typed key column in order |
 | `OCI_ShardingKeyToText` | `ToString()` | base64 rendering of the encoded key values, useful for diagnostics |
 
-C++ `AddColumn<T>` supports `String`, `Number`, `Date`, `Timestamp`, and
-`std::vector<unsigned char>` for RAW values. `ToText`/`ToString` is a rendering
+Use the OCILIB type matching the Oracle key column family:
+
+| Oracle key column family | C input | C++ input |
+|---|---|---|
+| `CHAR` / `VARCHAR2` / `NCHAR` / `NVARCHAR2` | `OCI_Char` string with `OCI_ShardingKeyAddString` | `String` |
+| `NUMBER` / `INTEGER` / `FLOAT` and other numeric key types | `OCI_Number` with `OCI_ShardingKeyAddNumber` | `Number` |
+| `DATE` | `OCI_Date` with `OCI_ShardingKeyAddDate` | `Date` |
+| `TIMESTAMP` family | `OCI_Timestamp` with `OCI_ShardingKeyAddTimestamp` | `Timestamp` |
+| `RAW` | bytes with `OCI_ShardingKeyAddRaw` | `std::vector<unsigned char>` |
+
+C++ `AddColumn<T>` therefore supports exactly `String`, `Number`, `Date`,
+`Timestamp`, and `std::vector<unsigned char>`. `ToText`/`ToString` is a rendering
 of the already-encoded structured key; it is not how applications normally pass
 the key to Oracle.
 
@@ -140,6 +150,45 @@ Sharding adds routing values to the connection story:
    connection with it — standalone or per-acquisition on a pool.
 4. **Work normally** — routing has already happened when the session was established.
 5. **Reset and reuse** key objects for subsequent connections when convenient.
+
+Key objects are environment-scoped objects owned by the caller and are not single-use. Reuse them when
+acquiring connections in a loop instead of allocating a fresh key each time:
+
+:::sample
+```c
+OCI_ShardingKey *skey = OCI_ShardingKeyCreate(env);
+
+for (int i = 0; i < count; i++)
+{
+    OCI_ShardingKeyReset(skey);
+    OCI_ShardingKeyAddNumber(skey, customer_ids[i]);
+
+    OCI_AuthInfoSetShardingKeys(auth, skey, NULL);
+    OCI_Connection *cn = OCI_PoolGetConnection(pool, NULL, auth);
+    /* ... use cn, then release it back to the pool ... */
+    OCI_ConnectionFree(cn);
+}
+
+OCI_ShardingKeyFree(skey);
+```
+
+```cpp
+ShardingKey skey(env);
+
+for (const Number& customer_id : customer_ids)
+{
+    skey.Reset();
+    skey.AddColumn(customer_id);
+
+    auth.SetShardingKeys(skey);
+    Connection cn = pool.GetConnection("", auth);
+    // ... use cn; RAII returns it to the pool at the end of the iteration
+}
+```
+:::
+
+Do not mutate or reset a key concurrently while another thread is using it for a
+connection acquisition.
 
 ## Try it yourself
 

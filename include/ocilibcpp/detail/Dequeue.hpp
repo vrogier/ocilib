@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <algorithm>
+
 #include "ocilibcpp/types.hpp"
 
 namespace ocilib
@@ -149,33 +151,57 @@ namespace ocilib
         core::Check(OCI_DequeueSetAgentList(*this, buffer.data(), static_cast<UInt32>(size)));
         return *this;
     }
+
     inline void Dequeue::Subscribe(const Connection& connection, std::vector<Dequeue>& dequeues, UInt32 timeout, NotifyAQHandlerProc handler)
     {
         const Size                size = dequeues.size();
         std::vector<OCI_Dequeue*> handles(size);
 
+        std::transform(dequeues.begin(), dequeues.end(), handles.begin(),
+                       [](Dequeue& dequeue) { return static_cast<OCI_Dequeue*>(dequeue); });
+
+        Environment* cpp_env = Environment::GetInstance(connection.GetEnvironment());
+
+        std::vector<NotifyAQHandlerProc> previous_handlers(size);
+
         for (Size i = 0; i < size; ++i)
         {
-            handles[i] = static_cast<OCI_Dequeue*>(dequeues[i]);
+            auto previous = cpp_env->GetUserCallback<NotifyAQHandlerProc>(handles[i]);
+
+            if (const auto target = previous.target<NotifyAQHandlerProc>())
+            {
+                previous_handlers[i] = *target;
+            }
         }
 
-        OCI_Environment* env = connection.GetEnvironment();
+        for (auto handle : handles)
+        {
+            cpp_env->SetUserCallback<NotifyAQHandlerProc>(handle, handler);
+        }
 
-        core::Check(OCI_DequeueSubscribe(connection, handles.data(), static_cast<UInt32>(size), timeout,
-                                         static_cast<OCI_AQNotifyHandler>(handler != nullptr ? Environment::NotifyHandlerAQ : nullptr)));
-
-        Environment* cpp_env = Environment::GetInstance(env);
-        if (cpp_env)
+        try
+        {
+            core::Check(OCI_DequeueSubscribe(connection, handles.data(), static_cast<UInt32>(size), timeout,
+                                             static_cast<OCI_AQNotifyHandler>(handler != nullptr ? Environment::NotifyHandlerAQ : nullptr)));
+        }
+        catch (...)
         {
             for (Size i = 0; i < size; ++i)
             {
-                cpp_env->SetUserCallback<NotifyAQHandlerProc>(handles[i], handler);
+                cpp_env->SetUserCallback<NotifyAQHandlerProc>(handles[i], previous_handlers[i]);
             }
+
+            throw;
         }
     }
+
     inline void Dequeue::Unsubscribe()
     {
         core::Check(OCI_DequeueUnsubscribe(*this));
+
+        Environment* env = Environment::GetInstance(GetEnvironment());
+
+        env->SetUserCallback<NotifyAQHandlerProc>(static_cast<OCI_Dequeue*>(*this), nullptr);
     }
 
 }

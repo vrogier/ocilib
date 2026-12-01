@@ -32,7 +32,8 @@ OCI_SYM_LOCAL OCI_Define* OcilibDefineGet
 OCI_SYM_LOCAL OCI_Int32 OcilibDefineGetIndex
 (
     OCI_Resultset  * rs,
-    const OCI_Char * name
+    const OCI_Char * name,
+    OCI_Boolean      raise_error
 );
 
 OCI_SYM_LOCAL void* OcilibDefineGetData

@@ -27,6 +27,11 @@ namespace TestCppApi
         ASSERT_FALSE(col.GetName().empty());
         ASSERT_TRUE(col.GetType() == TypeString);
 
+        ASSERT_EQ(0, typeInfo.GetColumnIndex(OCI_TEXT("code")));
+        ASSERT_EQ(1, typeInfo.GetColumnIndex(OCI_TEXT("NAME")));
+        ASSERT_EQ(-1, typeInfo.GetColumnIndex(OCI_TEXT("NOSUCHCOL")));
+        ASSERT_EQ(String(OCI_TEXT("NAME")), typeInfo.GetColumn(OCI_TEXT("name")).GetName());
+
         ASSERT_FALSE(typeInfo.GetSuperType());
 
         ExecDML(OCI_TEXT("DROP TYPE TestTypeInfoCovType"));

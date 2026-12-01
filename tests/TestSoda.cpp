@@ -1395,6 +1395,30 @@ namespace TestCApi
         ASSERT_TRUE(OCI_SodaOptionsFree(options));
     }
 
+    TEST_F(TestSodaMultiKey, MultiKeyOperation_DoesNotMutateOptions)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
+        /* regression: per-key emulation must use a private options copy. Once
+           the key list is cleared, the original options must again represent
+           an unrestricted operation instead of retaining the last emulated key. */
+        auto* options = OCI_SodaOptionsCreate(sdb);
+        ASSERT_NE(nullptr, options);
+
+        const auto unrestrictedCount = OCI_SodaCollectionDocumentCount(coll, NULL);
+        ASSERT_TRUE(unrestrictedCount > 0);
+
+        ASSERT_TRUE(OCI_SodaOptionsSetKey(options, keys[0]));
+
+        const OCI_Char* countKeys[] = { keys[0], keys[1] };
+        ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, countKeys, 2));
+        EXPECT_EQ(2u, OCI_SodaCollectionDocumentCount(coll, options));
+
+        ASSERT_TRUE(OCI_SodaOptionsSetKeys(options, NULL, 0));
+        EXPECT_EQ(unrestrictedCount, OCI_SodaCollectionDocumentCount(coll, options));
+
+        ASSERT_TRUE(OCI_SodaOptionsFree(options));
+    }
+
     /* --- NULL options / miss paths --- */
 
     class TestSodaNullOptions : public ::testing::Test

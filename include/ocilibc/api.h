@@ -43,6 +43,18 @@
    */
 
 /**
+    * @par Ownership vocabulary
+    * Ownership labels used throughout this API reference:
+    * - <b>Ownership: owned</b> — the caller owns the returned object or handle and must release it with the documented cleanup function.
+    * - <b>Ownership: borrowed</b> — the returned object, handle, or pointer is non-owning; do not free it. It is valid only for the documented owner lifetime.
+    * - <b>Ownership: retained copy</b> — the library copies input data or configuration and keeps that independent copy beyond the call.
+    * - <b>Ownership: retained borrowed reference</b> — the library keeps a non-owning reference beyond the call; the referenced object must remain valid for the documented lifetime.
+    *
+    * JSON DOM documentation additionally uses <b>attached</b> and <b>detached</b> for structural node state. Those terms describe where a DOM node is linked, independently from ownership of its wrapper.
+    *
+    */
+
+/**
     * @defgroup OcilibCApiInitialization Initializing the library
     * @{
     *
@@ -50,7 +62,9 @@
     *
     * Once initialized, the application can connect to Oracle databases, execute statements, fetch data, etc.
     *
-    * When the application is done, all OCILIB resources must be released by calling OCI_EnvironmentFree().
+    * When the application is done, OCILIB resources should be released in leaf-to-root order before calling
+    * OCI_EnvironmentFree(). OCI_EnvironmentFree() attempts to dispose remaining registered arrays, subscriptions,
+    * connections, and pools, but this is a cleanup safety net, not the ownership model.
     *
     * @note
     *
@@ -62,8 +76,9 @@
     *
     * @warning
     *
-    * All other standalone object instances (dates, lobs, ...) <b>ARE NOT</b> automatically freed
+    * All other standalone object instances (dates, lobs, vectors, sharding keys, ...) <b>ARE NOT</b> automatically freed
     * and must be explicitly released by the application before calling OCI_EnvironmentFree().
+    * Once an environment is freed, every handle belonging to it is invalid and must not be used.
     *
     */
 
@@ -80,6 +95,15 @@
      * - OCI_ENV_THREADED : Enable multi-threading support
      * - OCI_ENV_EVENTS   : Enable events for subscriptions, HA events, and AQ notifications
      *
+     * @warning
+     * OCI_ENV_EVENTS must be decided when the environment is created. It cannot
+     * be enabled later on an existing environment. Subscription registration,
+     * HA event notification, and AQ asynchronous notification require this flag;
+     * without it, these operations fail when registration is attempted because
+     * the Oracle client notification machinery was never started. If events may
+     * be needed later, either pass the flag upfront or create a separate
+     * environment with the flag.
+     *
      * @note
      * This function must be called before any other OCILIB function.
      *
@@ -90,7 +114,8 @@
      * - If the parameter 'lib_path' is NULL, the Oracle library is loaded from system environment variables.
      *
      * @warning
-     * OCI_EnvironmentCreate() should be called <b>ONCE</b> per application.
+     * Most applications create one environment. Multiple independent environments are supported;
+     * each environment must eventually be released by its own OCI_EnvironmentFree() call.
      *
      * @return
      * TRUE on success, otherwise FALSE.
@@ -103,7 +128,7 @@
      *    - OCI_ERR_NOT_AVAILABLE : OCILIB was built with OCI_CHARSET_WIDE and the Oracle shared library does not support UTF16 (Oracle 8i).
      *    - OCI_ERR_CREATE_OCI_ENVIRONMENT : Oracle OCI environment initialization failed (in such cases, the underlying reason cannot be determined).
      *
-     * The returned handle is caller-owned; release it with the matching
+     * Ownership: owned — release the returned handle with the matching
      * OCI_*Free() function when no longer needed.
       */
 
@@ -121,11 +146,17 @@ OCI_SYM_PUBLIC OCI_Environment* OCI_API OCI_EnvironmentCreate
  * @param env - Environment handle
  * @note
  * This function must be the last OCILIB function call in the application.
- * - It deallocates objects not explicitly freed by the program (connections, statements, etc.).
+ * - It attempts to dispose registered arrays, subscriptions, connections, and pools not explicitly freed by the program.
+ * - Standalone datatype objects (dates, timestamps, numbers, intervals, vectors, lobs, files, objects, collections,
+ *   sharding keys, ...) are owned by the application and must be released before calling this function.
  * - It unloads the Oracle shared library if it was dynamically loaded.
  *
  * @warning
- * OCI_EnvironmentFree() should be called <b>ONCE</b> per application.
+ * Prefer deterministic leaf-to-root destruction: free all derived and standalone objects before freeing their environment.
+ * After this call, every handle belonging to the environment is invalid.
+ *
+ * @warning
+ * OCI_EnvironmentFree() must be called at most once for each environment handle.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -441,6 +472,13 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
   * @note
   * Thread-contextual error handling is also available in single-threaded applications.
   *
+  * @note
+  * Errors raised while a notification, AQ, HA, failover or error callback executes on an
+  * Oracle/client-managed thread are stored in that callback thread's thread-local error slot.
+  * They are not automatically propagated to another application thread. Inspect the error before
+  * leaving the callback. If deferred processing is required, copy the needed fields into an
+  * structure owned by the application; do not store the borrowed OCI_Error handle itself.
+  *
   * @par Oracle Warnings
   *
   * Oracle warnings are raised through the OCI_Error API.
@@ -490,9 +528,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetErrorHandler
  * The localized error message string, or NULL if the code is invalid.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Environment handle and remains valid until
- * OCI_EnvironmentFree() is called on that environment.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Environment handle. Do not free or modify it.
+ * It remains valid until OCI_EnvironmentFree() is called on that environment.
  *
  */
 
@@ -520,8 +557,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_EnvironmentGetLocaleString
  * A pointer to the OCI_Error handle for the last error or warning, or NULL if none occurred.
  *
  * @par Returned object lifetime
- * The returned handle is owned by the calling thread's error slot and remains valid
- * until the next OCILIB call on that thread records an error, or the thread exits.
+ * Ownership: borrowed — the returned handle belongs to the calling thread's error slot
+ * and remains valid until the next OCILIB call on that thread, or the thread exits. Do not free it.
  *
  */
 
@@ -540,9 +577,8 @@ OCI_SYM_PUBLIC OCI_Error* OCI_API OCI_GetLastError
  * The error message string, or NULL if the input handle is NULL.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Error handle and remains valid until
- * the next error is raised on the same error handle (or thread error slot), or the error/environment is freed.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Error handle. Do not free or modify it.
+ * It remains valid until the next error is raised on the same error handle (or thread error slot), or the error/environment is freed.
  *
  */
 
@@ -616,6 +652,7 @@ OCI_SYM_PUBLIC OCI_ErrorCode OCI_API OCI_ErrorGetCode
  * @return
  * The connection handle, or NULL if the error did not occur within a connection context.
  *
+ * Ownership: borrowed — the returned source handle is non-owning; do not free it. It remains valid only while the source object itself is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_ErrorGetConnection
@@ -632,6 +669,7 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_ErrorGetConnection
  * @return
  * The statement handle, or NULL if the error did not occur within a statement context.
  *
+ * Ownership: borrowed — the returned source handle is non-owning; do not free it. It remains valid only while the source object itself is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Statement* OCI_API OCI_ErrorGetStatement
@@ -669,9 +707,8 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_ErrorGetRow
  * The name of the OCILIB function in which the error was raised, or NULL if the input handle is NULL.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Error handle and remains valid until
- * the next error is raised on the same error handle (or thread error slot), or the error/environment is freed.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Error handle. Do not free or modify it.
+ * It remains valid until the next error is raised on the same error handle (or thread error slot), or the error/environment is freed.
  *
  */
 
@@ -709,19 +746,43 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ErrorGetLocation
  * The handle carries authentication and connection routing material for
  * OCI_ConnectionCreate(), OCI_PoolCreate() and OCI_PoolGetConnection().
  * It is populated through the OCI_AuthInfoSet*() functions.
- * All values set on the handle are copied internally: memory passed to the
- * setters only needs to outlive the setter call.
+ * Ownership: retained copy — scalar values set on the handle are copied by the handle; memory passed to the
+ * setters only needs to outlive the setter call. Proxy connections, sharding keys
+ * and callback context pointers are retained borrowed references with the lifetimes
+ * documented on their setters.
  *
  * @return
  * Authentication information handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with OCI_AuthInfoFree().
+ * Ownership: owned — release the returned handle with OCI_AuthInfoFree().
  *
  */
 
 OCI_SYM_PUBLIC OCI_AuthInfo* OCI_API OCI_AuthInfoCreate
 (
     OCI_Environment *env
+);
+
+/**
+ * @brief
+ * Clone an authentication information handle
+ *
+ * @param auth - Authentication information handle to clone
+ *
+ * @return
+ * A new authentication information handle on success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_AuthInfoFree().
+ *
+ * Ownership: retained copy — scalar authentication material is copied independently. Proxy connections and sharding
+ * keys are retained borrowed references and must outlive the clone. Token renewal
+ * callback context pointers are also retained borrowed references.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_AuthInfo* OCI_API OCI_AuthInfoClone
+(
+    const OCI_AuthInfo *auth
 );
 
 /**
@@ -895,7 +956,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetProxyInitialRoles
  * @note
  * Client sessions created with such a handle are lightweight sessions
  * multiplexed on the proxy connection physical connection.
- * The proxy connection must be a regular standalone connection and must
+ * The proxy connection must belong to the same environment as the
+ * authentication information handle, be a regular standalone connection and
  * outlive all client sessions derived from it.
  * It cannot be combined with credentials, tokens or sharding keys.
  *
@@ -919,8 +981,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetProxyConnection
  * @param sskey - Super sharding key (optional, NULL otherwise)
  *
  * @note
- * Sharding keys are borrowed references: they must remain valid until the
- * connection creation call using the handle returns.
+ * Ownership: retained borrowed reference — the handle stores the sharding key
+ * references without owning them. Keys must belong to the same environment as
+ * the authentication information handle and remain valid while referenced by
+ * it; they are consumed during each connection creation or pool acquisition
+ * call using the handle.
  * Requires Oracle 12cR2 or above.
  *
  * @return
@@ -997,12 +1062,15 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetIAMToken
  *
  * @note
  * The callback receives an OCI_AuthTokenRenewal carrier in which it sets
- * the renewed token (and IAM private key when applicable).
+ * the renewed token (and IAM private key when applicable). Renewal fails when
+ * the callback returns without setting the token.
  * Only supported for session pools (OCI_POOL_SESSION): it is invoked when
  * the pool creates a new session and the current token has expired.
  * It requires an initial token (OCI_AuthInfoSetBearerToken() or
- * OCI_AuthInfoSetIAMToken()). The callback and its context must remain valid
- * for the pool lifetime.
+ * OCI_AuthInfoSetIAMToken()).
+ *
+ * Ownership: retained borrowed reference — the callback context is kept as a
+ * non-owning reference and must remain valid for the pool lifetime.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -1043,7 +1111,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
    * No transaction is created for connections retrieved from session pools.
    *
    * @note
-   * All authentication material is copied or consumed during the call:
+   * Ownership: retained copy — authentication material needed by the operation is copied independently:
    * the authentication information handle can be freed with OCI_AuthInfoFree()
    * as soon as this function returns.
    * Objects referenced by the handle have their own lifetime requirements:
@@ -1053,7 +1121,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
    * @return
    * Connection handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
    * OCI_*Free() function when no longer needed.
     */
 
@@ -1108,6 +1176,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionIsAlive
  * @return
  * The user data pointer, or NULL if none was previously set.
  *
+ * Ownership: borrowed — the returned pointer is the non-owned application pointer previously stored on the handle.
  */
 
 OCI_SYM_PUBLIC void* OCI_API OCI_HandleGetUserData
@@ -1172,9 +1241,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionSetSessionTag
  * The session tag string, or NULL if no tag has been set.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionSetSessionTag() is called on it or OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionSetSessionTag() is called on it or OCI_ConnectionFree() is called.
  *
  */
 
@@ -1193,9 +1261,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetSessionTag
  * The database/service name string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1214,9 +1281,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetConnectionString
  * The user name string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1235,9 +1301,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetUserName
  * The password string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionSetPassword() is called on it or OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionSetPassword() is called on it or OCI_ConnectionFree() is called.
  *
  */
 
@@ -1318,9 +1383,8 @@ OCI_SYM_PUBLIC OCI_SessionMode OCI_API OCI_ConnectionGetSessionMode
  * The server version banner string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1439,9 +1503,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetFormat
  * The format string for the specified type, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Environment handle and remains valid until
- * OCI_EnvironmentSetFormat() is called for the same format type or OCI_EnvironmentFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Environment handle. Do not free or modify it.
+ * It remains valid until OCI_EnvironmentSetFormat() is called for the same format type or OCI_EnvironmentFree() is called.
  *
  */
 
@@ -1463,6 +1526,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_EnvironmentGetFormat
  * @return
  * The transaction handle, or NULL if no transaction is associated with the connection.
  *
+ * Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Transaction* OCI_API OCI_ConnectionGetTransaction
@@ -1578,9 +1642,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionSetTrace
  * The trace string value, or NULL if not set or on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionSetTrace() is called on it or OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionSetTrace() is called on it or OCI_ConnectionFree() is called.
  *
  */
 
@@ -1698,9 +1761,8 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetTimeout
  * The database name string, or NULL on failure or if not supported.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1723,9 +1785,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetDatabaseName
  * The instance name string, or NULL on failure or if not supported.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1748,9 +1809,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetInstanceName
  * The service name string, or NULL on failure or if not supported.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1773,9 +1833,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetServiceName
  * The server machine name string, or NULL on failure or if not supported.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1798,9 +1857,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetServerName
  * The domain name string, or NULL on failure or if not supported.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until OCI_ConnectionFree() is called.
  *
  */
 
@@ -1822,6 +1880,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetDomainName
  * @return
  * A timestamp handle representing the instance start time, or NULL on failure or if not supported.
  *
+ * Ownership: borrowed — the returned timestamp belongs to the connection; do not free it. It remains valid until the connection is freed.
  */
 
 OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ConnectionGetInstanceStartTime
@@ -2026,7 +2085,10 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
   * the pool can increase dynamically.
   *
   * @note
-  * OCILIB implements homogeneous session pools only.
+  * OCILIB supports homogeneous session pools and heterogeneous acquisition through
+  * session pools created without base credentials. Per acquisition credentials,
+  * proxy identities, and sharding keys are validated as documented for
+  * OCI_PoolGetConnection().
   *
   * @par When using Pools (from Oracle Call Interface Programmer's Guide)
   *
@@ -2082,7 +2144,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
    * @return
    * Pool handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -2167,7 +2229,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolFree
  * per acquisition handle.
  *
  * @note
- * All authentication material is copied or consumed during the call:
+ * Ownership: retained copy — authentication material needed by the operation is copied independently:
  * the authentication information handle can be freed with OCI_AuthInfoFree()
  * as soon as this function returns.
  * Sharding keys referenced by the handle must remain valid until this
@@ -2424,13 +2486,23 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolSetStatementCacheSize
  * The routing itself is performed by Oracle during connection establishment;
  * OCILIB only supplies the key values.
  *
+ * Key column values are supplied using the OCILIB type matching the Oracle
+ * key column family:
+ *
+ * - character key columns: OCI_ShardingKeyAddString()
+ * - numeric key columns: OCI_ShardingKeyAddNumber() (all numeric key column
+ *   types are supplied as Oracle NUMBER values)
+ * - DATE key columns: OCI_ShardingKeyAddDate()
+ * - TIMESTAMP key columns: OCI_ShardingKeyAddTimestamp()
+ * - RAW key columns: OCI_ShardingKeyAddRaw()
+ *
  * @note
  * Sharding key objects are independent from connections: they are created
  * against an environment handle, can be reused across multiple connections
  * and reset with OCI_ShardingKeyReset().
  *
  * @note
- * The OCI_ShardingKey handle is caller-owned; release it with
+ * Ownership: owned — release the sharding key handle with
  * OCI_ShardingKeyFree() when no longer needed.
  *
  */
@@ -2442,12 +2514,12 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolSetStatementCacheSize
  * @param env - Environment handle
  *
  * @note
- * The returned object must be freed with OCI_ShardingKeyFree().
+ * Ownership: owned — release the returned object with OCI_ShardingKeyFree().
  *
  * @return
  * A new sharding key handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  *
  */
@@ -2614,10 +2686,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ShardingKeyAddRaw
  * on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_ShardingKey handle and remains
- * valid until the next OCI_ShardingKeyToText(), OCI_ShardingKeyReset() or
- * OCI_ShardingKeyFree() call on the same handle.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_ShardingKey handle. Do not free or modify it.
+ * It remains valid until the next OCI_ShardingKeyToText(), OCI_ShardingKeyReset() or OCI_ShardingKeyFree() call on the same handle.
  *
  */
 
@@ -2760,7 +2830,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionGetAutoCommit
  * @return
  * Transaction handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -2952,7 +3022,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_TransactionGetTimeout
    * @return
    * A statement handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -3061,6 +3131,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementExecute
  *   set. Call OCI_GetLastError() to distinguish an error from a statement
  *   legitimately returning no result set.
  *
+ * Ownership: borrowed — the returned result set belongs to the statement; do not free it. It remains valid until the statement is freed or the result set is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Resultset* OCI_API OCI_StatementExecutePreparedAndGetResultset
@@ -3085,6 +3156,7 @@ OCI_SYM_PUBLIC OCI_Resultset* OCI_API OCI_StatementExecutePreparedAndGetResultse
  *   set. Call OCI_GetLastError() to distinguish an error from a statement
  *   legitimately returning no result set.
  *
+ * Ownership: borrowed — the returned result set belongs to the statement; do not free it. It remains valid until the statement is freed or the result set is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Resultset* OCI_API OCI_StatementExecuteAndGetResultset
@@ -3171,9 +3243,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementDescribe
  * The SQL text string, or NULL if no statement has been prepared.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Statement handle and remains valid until
- * OCI_StatementPrepare(), OCI_StatementExecutePrepared() or OCI_StatementExecute() is called on it, or OCI_StatementFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Statement handle. Do not free or modify it.
+ * It remains valid until OCI_StatementPrepare(), OCI_StatementExecutePrepared() or OCI_StatementExecute() is called on it, or OCI_StatementFree() is called.
  *
  */
 
@@ -3199,9 +3270,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_StatementGetSql
  * The SQL_ID string, or NULL if not available.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Statement handle and remains valid until
- * OCI_StatementPrepare(), OCI_StatementExecutePrepared() or OCI_StatementExecute() is called on it, or OCI_StatementFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Statement handle. Do not free or modify it.
+ * It remains valid until OCI_StatementPrepare(), OCI_StatementExecutePrepared() or OCI_StatementExecute() is called on it, or OCI_StatementFree() is called.
  *
  */
 
@@ -3296,9 +3366,9 @@ OCI_SYM_PUBLIC OCI_SQLCommand OCI_API OCI_StatementGetSqlCommand
  * The SQL command verb string (e.g., "SELECT", "INSERT", "UPDATE"), or NULL if not available.
  *
  * @par Returned string lifetime
- * The returned pointer is a string constant:
- * it has static storage duration and remains valid for the lifetime of the program.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer is a string constant with static
+ * storage duration. Do not free or modify it; it remains valid for the lifetime
+ * of the program.
  *
  */
 
@@ -3564,8 +3634,13 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementIsRebindingAllowed
 * has been set to OCI_BAM_INTERNAL.
 *
 * @note
-* With an Oracle 23ai or later server and client, this call also binds
-* SQL BOOLEAN values used in queries and PL/SQL blocks.
+* Boolean values are supported in PL/SQL since Oracle 12.1 and in SQL
+* (SQL BOOLEAN type) since Oracle 23ai. OCILIB gates this call at Oracle 12.1
+* because it cannot know at bind time whether the target is SQL or PL/SQL.
+* Consequently, when running against Oracle 12.1 up to 21c, using this call
+* to bind a boolean within a SQL statement is not rejected by OCILIB but
+* fails later with an Oracle server error. On Oracle 23ai or later, the same
+* call binds SQL BOOLEAN values used in queries and PL/SQL blocks.
 *
 * @warning
 * - OCI_StatementBindBoolean() can only be used for boolean type variables when calling PL/SQL procedures/functions or, on Oracle 23ai+, statements using SQL BOOLEAN values
@@ -3573,6 +3648,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementIsRebindingAllowed
 *
 * @return
 * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindBoolean
@@ -3580,6 +3657,59 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindBoolean
     OCI_Statement   * stmt,
     const OCI_Char  * name,
     OCI_Boolean     * data,
+    OCI_BindDirection direction
+);
+
+/**
+* @brief
+* Bind an array of OCI_Boolean
+*
+* @param stmt   - Statement handle
+* @param name   - Variable name
+* @param data   - Array of booleans
+* @param nbelem - Number of elements in the array (must be 0, see notes)
+* @param direction - Bind direction (OCI_BDM_IN, OCI_BDM_OUT or OCI_BDM_IN_OUT)
+*
+* @warning
+* Parameter 'nbelem' is kept for consistency with other array bind calls.
+* It must be passed 0 because boolean arrays cannot be used for PL/SQL
+* tables (see notes below).
+*
+* @note
+* Parameter 'data' can be NULL if the statement bind allocation mode
+* has been set to OCI_BAM_INTERNAL.
+*
+* @note
+* Boolean values are supported in PL/SQL since Oracle 12.1 and in SQL
+* (SQL BOOLEAN type) since Oracle 23ai. OCILIB gates this call at Oracle 12.1
+* because it cannot know at bind time whether the target is SQL or PL/SQL.
+* Consequently, when running against Oracle 12.1 up to 21c, using this call
+* to bind booleans within a SQL statement is not rejected by OCILIB but
+* fails later with an Oracle server error. On Oracle 23ai or later, the same
+* call binds SQL BOOLEAN values used in queries and PL/SQL blocks.
+*
+* @note
+* Oracle does not support arrays of booleans for PL/SQL index-by table
+* parameters (the server fails such executions with an internal error
+* ORA-06544). This call is therefore only usable for SQL DML array
+* operations on Oracle 23ai or later.
+*
+* @warning
+* - OCI_StatementBindBooleanArray() can only be used for boolean type variables in statements using SQL BOOLEAN values
+* - ONLY supported by Oracle 23ai and above for SQL DML array operations !
+*
+* @return
+* The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
+ */
+
+OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindBooleanArray
+(
+    OCI_Statement   * stmt,
+    const OCI_Char  * name,
+    OCI_Boolean     * data,
+    OCI_UInt32        nbelem,
     OCI_BindDirection direction
 );
 
@@ -3598,6 +3728,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindBoolean
 *
 * @return
 * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumber
@@ -3628,6 +3760,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumber
 *
 * @return
 * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumberArray
@@ -3654,6 +3788,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindNumberArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16
@@ -3684,6 +3820,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16Array
@@ -3710,6 +3848,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt16Array
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16
@@ -3740,6 +3880,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16Array
@@ -3766,6 +3908,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt16Array
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32
@@ -3796,6 +3940,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32Array
@@ -3822,6 +3968,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt32Array
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32
@@ -3852,6 +4000,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32Array
@@ -3878,6 +4028,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt32Array
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64
@@ -3908,6 +4060,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64Array
@@ -3934,6 +4088,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInt64Array
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64
@@ -3964,6 +4120,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64Array
@@ -3995,6 +4153,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindUInt64Array
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindString
@@ -4031,6 +4191,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindString
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindStringArray
@@ -4062,6 +4224,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindStringArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRaw
@@ -4100,6 +4264,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRaw
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRawArray
@@ -4127,6 +4293,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindRawArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDouble
@@ -4157,6 +4325,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDouble
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDoubleArray
@@ -4183,6 +4353,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDoubleArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloat
@@ -4213,6 +4385,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloat
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloatArray
@@ -4239,6 +4413,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFloatArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDate
@@ -4269,6 +4445,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDate
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDateArray
@@ -4294,6 +4472,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindDateArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestamp
@@ -4328,6 +4508,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestamp
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestampArray
@@ -4355,6 +4537,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindTimestampArray
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInterval
@@ -4390,6 +4573,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindInterval
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindIntervalArray
@@ -4416,6 +4600,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindIntervalArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLob
@@ -4440,6 +4626,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLob
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJson
@@ -4470,6 +4658,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJson
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJsonArray
@@ -4505,6 +4695,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindJsonArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLobArray
@@ -4531,6 +4723,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLobArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFile
@@ -4565,6 +4759,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFile
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFileArray
@@ -4592,6 +4788,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindFileArray
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObject
@@ -4624,6 +4821,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObject
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObjectArray
@@ -4651,6 +4849,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindObjectArray
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVector
@@ -4682,6 +4881,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVector
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVectorArray
@@ -4713,6 +4913,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindVectorArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollection
@@ -4754,6 +4956,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollection
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollectionArray
@@ -4780,6 +4983,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCollectionArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReference
@@ -4812,6 +5017,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReference
  * @return
  * The bind handle on success, otherwise NULL.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReferenceArray
@@ -4838,6 +5044,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindReferenceArray
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCursor
@@ -4868,6 +5076,8 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindCursor
  *
  * @return
  * The bind handle on success, otherwise NULL.
+ *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLong
@@ -4888,6 +5098,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementBindLong
  * @return
  * The first or next error handle, or NULL when no more errors are available.
  *
+ * Ownership: borrowed — the returned error handle belongs to the statement batch-error state; do not free it. It remains valid until the next batch execution or until the statement is freed.
  */
 
 OCI_SYM_PUBLIC OCI_Error* OCI_API OCI_StatementGetBatchError
@@ -4941,8 +5152,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_StatementGetBindCount
  * @return
  * The bind handle, or NULL if the index is out of bounds.
  *
- *
- * The returned handle is owned by its parent handle and must NOT be freed by the application (calling OCI_XxxFree() on it is a no-op).
+ * Ownership: borrowed — the returned handle belongs to its parent handle; do not free it (calling OCI_XxxFree() on it is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementGetBind
@@ -4964,6 +5174,7 @@ OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementGetBind
  * @return
  * The bind handle, or NULL if not found.
  *
+ * Ownership: borrowed — the returned bind handle belongs to the statement; do not free it. It remains valid until the statement is freed or the bind is released by the statement.
  */
 
 OCI_SYM_PUBLIC OCI_Bind* OCI_API OCI_StatementGetBindByName
@@ -5011,9 +5222,8 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_StatementGetBindIndex
  * The bind name string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Bind handle and remains valid until
- * the bind is freed (explicitly or through its parent OCI_Statement).
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Bind handle. Do not free or modify it.
+ * It remains valid until the bind is freed (explicitly or through its parent OCI_Statement).
  *
  */
 
@@ -5163,6 +5373,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_BindGetDataCount
  * - The pointer to variable/array passed to an OCI_BindXXX() or
  *   OCI_BindArrayOfXXX() call
  *
+ * Ownership: borrowed — the returned pointer is the bind data buffer; do not free it through the bind API. Its storage is owned either by the application or by the bind according to the bind allocation mode.
  */
 
 OCI_SYM_PUBLIC void* OCI_API OCI_BindGetData
@@ -5179,6 +5390,7 @@ OCI_SYM_PUBLIC void* OCI_API OCI_BindGetData
  * @return
  * The statement handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Statement* OCI_API OCI_BindGetStatement
@@ -5540,15 +5752,14 @@ OCI_SYM_PUBLIC OCI_BindAllocationMode OCI_API OCI_BindGetAllocationMode
   *   type of data you want to fetch.
   *
   * @note
-  * Handles returned by OCI_GetXXX() calls on a result set (OCI_Object,
-  * OCI_Collection, OCI_Reference, OCI_File, OCI_Lob, OCI_Interval, OCI_Date,
-  * OCI_Timestamp, OCI_Long, OCI_Element, ...) are owned by the result set and
-  * released when the result set is freed. They must NOT be freed by the
-  * application. Calling OCI_XxxFree() on such handles is harmless � the
-  * call is a no-op. Only handles created by OCI_XxxCreate()/
-  * OCI_XxxCreateFromXxx() functions are caller-owned and must be freed.
-  * Scalar getters (OCI_ResultsetGetString(), OCI_ResultsetGetRaw(), ...) return borrowed
-  * pointers that must not be freed either.
+  * Ownership: borrowed — handles returned by OCI_GetXXX() calls on a result set
+  * (OCI_Object, OCI_Collection, OCI_Reference, OCI_File, OCI_Lob, OCI_Interval,
+  * OCI_Date, OCI_Timestamp, OCI_Long, OCI_Element, ...) belong to the result set
+  * and are released when it is freed. Do not free them. Calling OCI_XxxFree() on
+  * such handles is harmless — the call is a no-op. Only handles created by
+  * OCI_XxxCreate()/OCI_XxxCreateFromXxx() functions are owned by the caller and
+  * must be released. Scalar getters (OCI_ResultsetGetString(),
+  * OCI_ResultsetGetRaw(), ...) also return borrowed pointers that must not be freed.
   *
   * @note
   * For statements that execute PL/SQL calls or blocks returning implicit result sets:
@@ -5914,8 +6125,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ResultsetGetColumnCount
  * @return
  * The column handle on success, or NULL if the index is out of bounds.
  *
- *
- * The returned handle is owned by its parent handle and must NOT be freed by the application (calling OCI_XxxFree() on it is a no-op).
+ * Ownership: borrowed — the returned handle belongs to its parent handle; do not free it (calling OCI_XxxFree() on it is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_ResultsetGetColumn
@@ -5937,6 +6147,7 @@ OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_ResultsetGetColumn
  * @return
  * The column handle on success, or NULL if no column is found with the given name.
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_ResultsetGetColumnByName
@@ -5979,9 +6190,8 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_ResultsetGetColumnIndex
  * The column name string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Column handle and remains valid until
- * the column is freed (explicitly or through its parent describe/type-info object).
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Column handle. Do not free or modify it.
+ * It remains valid until the column is freed (explicitly or through its parent describe/type-info object).
  *
  */
 
@@ -6062,9 +6272,9 @@ OCI_SYM_PUBLIC OCI_CharsetForm OCI_API OCI_ColumnGetCharsetForm
  * The SQL type name string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is a string constant:
- * it has static storage duration and remains valid for the lifetime of the program.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer is a string constant with static
+ * storage duration. Do not free or modify it; it remains valid for the lifetime
+ * of the program.
  *
  */
 
@@ -6317,6 +6527,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ColumnGetDimension
  * @return
  * The type info handle, or NULL if the column is not a Named Object or a collection.
  *
+ * Ownership: borrowed — the returned type-info handle belongs to the connection metadata cache; do not free it. It remains valid until the owning connection is freed.
  */
 
 OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_ColumnGetTypeInfo
@@ -6575,6 +6786,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ResultsetGetStruct
 * @return
 * The column current row value or 0 if index is out of bounds
 *
+* Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Number* OCI_API OCI_ResultsetGetNumber
@@ -6596,6 +6808,7 @@ OCI_SYM_PUBLIC OCI_Number* OCI_API OCI_ResultsetGetNumber
 * @return
 * The column current row value or 0 if no column found with the given name
 *
+* Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Number* OCI_API OCI_ResultsetGetNumberByName
@@ -6951,9 +7164,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ResultsetGetBooleanByName
  * The column current row value or NULL if index is out of bounds
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Resultset handle and remains valid until
- * the next fetch call (OCI_ResultsetFetchNext(), OCI_ResultsetFetchPrev(), ...) or scroll on the resultset, or the resultset/statement is freed.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Resultset handle. Do not free or modify it.
+ * It remains valid until the next fetch call (OCI_ResultsetFetchNext(), OCI_ResultsetFetchPrev(), ...) or scroll on the resultset, or the resultset/statement is freed.
  *
  */
 
@@ -6981,9 +7193,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ResultsetGetString
  * The column current row value or NULL if no column found with the given name
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Resultset handle and remains valid until
- * the next fetch call (OCI_ResultsetFetchNext(), OCI_ResultsetFetchPrev(), ...) or scroll on the resultset, or the resultset/statement is freed.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Resultset handle. Do not free or modify it.
+ * It remains valid until the next fetch call (OCI_ResultsetFetchNext(), OCI_ResultsetFetchPrev(), ...) or scroll on the resultset, or the resultset/statement is freed.
  *
  */
 
@@ -7140,8 +7351,8 @@ OCI_SYM_PUBLIC OCI_Float OCI_API OCI_ResultsetGetFloatByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ResultsetGetDate
@@ -7160,6 +7371,7 @@ OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ResultsetGetDate
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ResultsetGetDateByName
@@ -7181,8 +7393,8 @@ OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ResultsetGetDateByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ResultsetGetTimestamp
@@ -7201,6 +7413,7 @@ OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ResultsetGetTimestamp
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ResultsetGetTimestampByName
@@ -7222,8 +7435,8 @@ OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ResultsetGetTimestampByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ResultsetGetInterval
@@ -7242,6 +7455,7 @@ OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ResultsetGetInterval
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ResultsetGetIntervalByName
@@ -7263,8 +7477,7 @@ OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ResultsetGetIntervalByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- *
- * The returned handle is owned by its parent handle and must NOT be freed by the application (calling OCI_XxxFree() on it is a no-op).
+ * Ownership: borrowed — the returned handle belongs to its parent handle; do not free it (calling OCI_XxxFree() on it is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Statement* OCI_API OCI_ResultsetGetCursor
@@ -7283,6 +7496,7 @@ OCI_SYM_PUBLIC OCI_Statement* OCI_API OCI_ResultsetGetCursor
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Statement* OCI_API OCI_ResultsetGetCursorByName
@@ -7304,8 +7518,8 @@ OCI_SYM_PUBLIC OCI_Statement* OCI_API OCI_ResultsetGetCursorByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ResultsetGetLob
@@ -7324,6 +7538,7 @@ OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ResultsetGetLob
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ResultsetGetLobByName
@@ -7345,6 +7560,7 @@ OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ResultsetGetLobByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Json* OCI_API OCI_ResultsetGetJson
@@ -7363,6 +7579,7 @@ OCI_SYM_PUBLIC OCI_Json* OCI_API OCI_ResultsetGetJson
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Json* OCI_API OCI_ResultsetGetJsonByName
@@ -7384,8 +7601,8 @@ OCI_SYM_PUBLIC OCI_Json* OCI_API OCI_ResultsetGetJsonByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_File* OCI_API OCI_ResultsetGetFile
@@ -7404,6 +7621,7 @@ OCI_SYM_PUBLIC OCI_File* OCI_API OCI_ResultsetGetFile
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_File* OCI_API OCI_ResultsetGetFileByName
@@ -7425,8 +7643,8 @@ OCI_SYM_PUBLIC OCI_File* OCI_API OCI_ResultsetGetFileByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ResultsetGetObject
@@ -7445,6 +7663,7 @@ OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ResultsetGetObject
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ResultsetGetObjectByName
@@ -7466,8 +7685,8 @@ OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ResultsetGetObjectByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetColl
@@ -7486,6 +7705,7 @@ OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetColl
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetCollByName
@@ -7507,8 +7727,8 @@ OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetCollByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Reference* OCI_API OCI_ResultsetGetReference
@@ -7527,6 +7747,7 @@ OCI_SYM_PUBLIC OCI_Reference* OCI_API OCI_ResultsetGetReference
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Reference* OCI_API OCI_ResultsetGetReferenceByName
@@ -7548,6 +7769,7 @@ OCI_SYM_PUBLIC OCI_Reference* OCI_API OCI_ResultsetGetReferenceByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_XmlType* OCI_API OCI_ResultsetGetXmlType
@@ -7566,6 +7788,7 @@ OCI_SYM_PUBLIC OCI_XmlType* OCI_API OCI_ResultsetGetXmlType
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_XmlType* OCI_API OCI_ResultsetGetXmlTypeByName
@@ -7587,6 +7810,7 @@ OCI_SYM_PUBLIC OCI_XmlType* OCI_API OCI_ResultsetGetXmlTypeByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Vector* OCI_API OCI_ResultsetGetVector
@@ -7605,6 +7829,7 @@ OCI_SYM_PUBLIC OCI_Vector* OCI_API OCI_ResultsetGetVector
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Vector* OCI_API OCI_ResultsetGetVectorByName
@@ -7626,8 +7851,8 @@ OCI_SYM_PUBLIC OCI_Vector* OCI_API OCI_ResultsetGetVectorByName
  * @return
  * The column current row value or NULL if index is out of bounds
  *
- * The returned handle is owned by the result set (or parent handle)
- * and must NOT be freed by the application (OCI_XxxFree() is a no-op).
+ * Ownership: borrowed — the returned handle belongs to the result set (or parent handle);
+ * do not free it (OCI_XxxFree() is a no-op).
  */
 
 OCI_SYM_PUBLIC OCI_Long* OCI_API OCI_ResultsetGetLong
@@ -7646,6 +7871,7 @@ OCI_SYM_PUBLIC OCI_Long* OCI_API OCI_ResultsetGetLong
  * @return
  * The column current row value or NULL if no column found with the given name
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Long* OCI_API OCI_ResultsetGetLongByName
@@ -7749,6 +7975,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ResultsetIsColumnNullByName
  * @return
  * The statement handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
 OCI_SYM_PUBLIC OCI_Statement* OCI_API OCI_ResultsetGetStatement
@@ -7882,9 +8109,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionDisableServerOutput
  * A server output buffer line, or NULL if the server buffer is empty.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Connection handle and remains valid until
- * the next OCI_ConnectionGetServerOutput() call on it, or OCI_ConnectionDisableServerOutput()/OCI_ConnectionFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
+ * It remains valid until the next OCI_ConnectionGetServerOutput() call on it, or OCI_ConnectionDisableServerOutput()/OCI_ConnectionFree() is called.
  *
  */
 
@@ -7942,7 +8168,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetServerOutput
    * @return
    * The collection object handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -7984,7 +8210,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionFree
  * @return
  * The Collection handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -8044,6 +8270,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionCopy
  * @return
  * The type info handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned type-info handle belongs to the connection metadata cache; do not free it. It remains valid until the owning connection is freed.
  */
 
 OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_CollectionGetTypeInfo
@@ -8177,6 +8404,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionClear
  * @return
  * The element handle on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned element belongs to the collection and is reused by subsequent element access on the same collection; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_CollectionGetElementByIndex
@@ -8364,6 +8592,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionKeyExists
  * The element handle on success, or NULL if the key does not exist or on
  * failure.
  *
+ * Ownership: borrowed — the returned element belongs to the collection and is reused by subsequent element access on the same collection; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_CollectionGetElementByKey
@@ -8439,7 +8668,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionDeleteElementByKey
  * @return
  * The iterator handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -8476,6 +8705,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IteratorFree
  * - The iterator is already positioned on the last element.
  * - An error occurred.
  *
+ * Ownership: borrowed — the returned element belongs to the iterator and is reused by iterator navigation; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_IteratorGetNext
@@ -8495,6 +8725,7 @@ OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_IteratorGetNext
  * - The iterator is already positioned on the first element.
  * - An error occurred.
  *
+ * Ownership: borrowed — the returned element belongs to the iterator and is reused by iterator navigation; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_IteratorGetPrev
@@ -8513,6 +8744,7 @@ OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_IteratorGetPrev
  * - The collection is empty.
  * - An error occurred.
  *
+ * Ownership: borrowed — the returned element belongs to the iterator and is reused by iterator navigation; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_IteratorGetCurrent
@@ -8531,9 +8763,9 @@ OCI_SYM_PUBLIC OCI_Element* OCI_API OCI_IteratorGetCurrent
  * associative array (IBVC) collection.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Iterator handle and remains valid
- * until the next iterator navigation/key call on the same iterator or until the
- * iterator is freed. It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Iterator handle.
+ * Do not free or modify it. It remains valid until the next iterator navigation/key
+ * call on the same iterator or until the iterator is freed.
  *
  * @return
  * The current key, or NULL if the iterator is not positioned on an element or
@@ -8556,7 +8788,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_IteratorGetCurrentKey
  * @return
  * The collection element handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -8613,6 +8845,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ElementGetBoolean
 * @return
 * The Number handle, or NULL on failure.
 *
+* Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Number* OCI_API OCI_ElementGetNumber
@@ -8758,9 +8991,8 @@ OCI_SYM_PUBLIC OCI_Float OCI_API OCI_ElementGetFloat
  * The string value, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Element handle and remains valid until
- * the next getter call on the same element or the element is freed.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Element handle. Do not free or modify it.
+ * It remains valid until the next getter call on the same element or the element is freed.
  *
  */
 
@@ -8814,6 +9046,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ElementGetRawSize
  * @return
  * The Date handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ElementGetDate
@@ -8830,6 +9063,7 @@ OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ElementGetDate
  * @return
  * The Timestamp handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ElementGetTimestamp
@@ -8846,6 +9080,7 @@ OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ElementGetTimestamp
  * @return
  * The Interval handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ElementGetInterval
@@ -8862,6 +9097,7 @@ OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ElementGetInterval
  * @return
  * The Lob handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ElementGetLob
@@ -8878,6 +9114,7 @@ OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ElementGetLob
  * @return
  * The File handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_File* OCI_API OCI_ElementGetFile
@@ -8894,6 +9131,7 @@ OCI_SYM_PUBLIC OCI_File* OCI_API OCI_ElementGetFile
  * @return
  * The Object handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ElementGetObject
@@ -8910,6 +9148,7 @@ OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ElementGetObject
  * @return
  * The Collection handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ElementGetCollection
@@ -8926,6 +9165,7 @@ OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ElementGetCollection
  * @return
  * The Ref handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the element; do not free it. It remains valid until the element is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Reference* OCI_API OCI_ElementGetReference
@@ -9252,9 +9492,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ElementSetCollection
  * @param value  - Object handle
  *
  * @warning
- * This function assigns a copy of the object to the given attribute.
- * Any further modifications of the object passed as the parameter 'value'
- * will not be reflected in the object's attribute set with this call.
+ * Ownership: retained copy — this function assigns a copy of the object to the
+ * given attribute. Any further modifications of the object passed as the
+ * parameter 'value' will not be reflected in the object's attribute set with this call.
  *
  * @note
  * Passing a NULL pointer for value calls OCI_ElementSetNull().
@@ -9440,6 +9680,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ElementSetNull
    * @return
    * A result set handle on success, or NULL on failure.
    *
+   * Ownership: borrowed — the returned result set belongs to the statement; do not free it. It remains valid until the statement is freed or the result set is released by the statement.
     */
 
 OCI_SYM_PUBLIC OCI_Resultset* OCI_API OCI_StatementGetNextResultset
@@ -10280,6 +10521,7 @@ OCI_SYM_PUBLIC OCI_LongMode OCI_API OCI_StatementGetLongMode
  * @return
  * The connection handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_StatementGetConnection
@@ -10356,7 +10598,7 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_StatementGetConnection
    * @return
    * The LOB handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -10399,7 +10641,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobFree
  * @return
  * The LOB handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -10951,6 +11193,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobEnableBuffering
 * @return
 * The connection handle, or NULL on failure.
 *
+* Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_LobGetConnection
@@ -11034,7 +11277,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobIsRemote
    * @return
    * The File handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -11077,7 +11320,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_FileFree
  * @return
  * The File handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -11261,9 +11504,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_FileSetName
  * The directory name, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_File handle and remains valid until
- * OCI_FileFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_File handle. Do not free or modify it.
+ * It remains valid until OCI_FileFree() is called.
  *
  */
 
@@ -11282,9 +11524,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_FileGetDirectory
  * The file name, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_File handle and remains valid until
- * OCI_FileFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_File handle. Do not free or modify it.
+ * It remains valid until OCI_FileFree() is called.
  *
  */
 
@@ -11391,6 +11632,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_FileAssign
 * @return
 * The connection handle, or NULL on failure.
 *
+* Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_FileGetConnection
@@ -11448,7 +11690,7 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_FileGetConnection
    * @return
    * The Long handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -11574,6 +11816,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_LongGetSize
  * @return
  * The internal buffer pointer, or NULL on failure.
  *
+ * Ownership: borrowed — the returned pointer belongs to the object internal storage; do not free or modify it. It remains valid until the object is modified or freed.
  */
 
 OCI_SYM_PUBLIC void* OCI_API OCI_LongGetBuffer
@@ -11608,7 +11851,7 @@ OCI_SYM_PUBLIC void* OCI_API OCI_LongGetBuffer
  * @return
  * The Number handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -11649,8 +11892,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberFree
 * @return
 * The Number handle array on success, or NULL on failure.
 *
-*
-* The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+* Ownership: owned — release the returned handle with the matching OCI_*Free() function when no longer needed.
  */
 
 OCI_SYM_PUBLIC OCI_Number** OCI_API OCI_NumberArrayCreate
@@ -11762,6 +12004,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberFromText
 * @return
 * The raw content buffer, or NULL on failure.
 *
+* Ownership: borrowed — the returned pointer belongs to the object internal storage; do not free or modify it. It remains valid until the object is modified or freed.
  */
 
 OCI_SYM_PUBLIC unsigned char* OCI_API OCI_NumberGetContent
@@ -11984,7 +12227,7 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_NumberCompare
    * @return
    * The Date handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -12025,7 +12268,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateFree
  * @return
  * The Date handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -12507,7 +12750,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateFromCTime
    * @return
    * The Timestamp handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
    * OCI_*Free() function when no longer needed.
    */
 
@@ -12550,7 +12793,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampFree
  * @return
  * The Timestamp handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -13007,7 +13250,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampFromCTime
  * @return
  * The Interval handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -13051,7 +13294,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalFree
  * @return
  * The Interval handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -13400,7 +13643,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalSubtract
    * @return
    * The object handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
    * OCI_*Free() function when no longer needed.
    */
 
@@ -13442,7 +13685,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectFree
  * @return
  * The Object handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -13554,6 +13797,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectGetSelfReference
  * @return
  * The type info handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned type-info handle belongs to the connection metadata cache; do not free it. It remains valid until the owning connection is freed.
  */
 
 OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_ObjectGetTypeInfo
@@ -13602,6 +13846,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectGetBoolean
 * @return
 * The attribute value, or NULL on failure or wrong attribute type.
 *
+* Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Number* OCI_API OCI_ObjectGetNumber
@@ -13810,9 +14055,8 @@ OCI_SYM_PUBLIC OCI_Float OCI_API OCI_ObjectGetFloat
  * The attribute value, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Object handle and remains valid until
- * the next attribute getter call for the same attribute, or OCI_ObjectFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Object handle. Do not free or modify it.
+ * It remains valid until the next attribute getter call for the same attribute, or OCI_ObjectFree() is called.
  *
  */
 
@@ -13888,6 +14132,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ObjectGetRawSize
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ObjectGetDate
@@ -13911,6 +14156,7 @@ OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_ObjectGetDate
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ObjectGetTimestamp
@@ -13934,6 +14180,7 @@ OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_ObjectGetTimestamp
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ObjectGetInterval
@@ -13957,6 +14204,7 @@ OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_ObjectGetInterval
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ObjectGetColl
@@ -13980,6 +14228,7 @@ OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ObjectGetColl
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Reference* OCI_API OCI_ObjectGetReference
@@ -14003,6 +14252,7 @@ OCI_SYM_PUBLIC OCI_Reference* OCI_API OCI_ObjectGetReference
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ObjectGetObject
@@ -14026,6 +14276,7 @@ OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ObjectGetObject
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ObjectGetLob
@@ -14049,6 +14300,7 @@ OCI_SYM_PUBLIC OCI_Lob* OCI_API OCI_ObjectGetLob
  * @return
  * The attribute value, or NULL on failure or wrong attribute type.
  *
+ * Ownership: borrowed — the returned handle belongs to the object; do not free it. It remains valid until the object is reset or freed.
  */
 
 OCI_SYM_PUBLIC OCI_File* OCI_API OCI_ObjectGetFile
@@ -14409,9 +14661,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectSetColl
  * @param value  - Object Handle
  *
  * @warning
- * This function assigns a copy of the object to the given attribute.
- * Any further modifications of the object passed as the parameter 'value'
- * will not be reflected to the object's attribute set with this call.
+ * Ownership: retained copy — this function assigns a copy of the object to the
+ * given attribute. Any further modifications of the object passed as the
+ * parameter 'value' will not be reflected in the object's attribute set with this call.
  *
  * @note
  * Passing a null pointer for value calls OCI_ObjectSetNull().
@@ -14600,7 +14852,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectToText
  * @return
  * The Ref handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -14642,7 +14894,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ReferenceFree
  * @return
  * The Ref handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -14706,6 +14958,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ReferenceAssign
  * @return
  * The type info handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned type-info handle belongs to the connection metadata cache; do not free it. It remains valid until the owning connection is freed.
  */
 
 OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_ReferenceGetTypeInfo
@@ -14722,6 +14975,7 @@ OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_ReferenceGetTypeInfo
  * @return
  * The object handle if the Ref is not null, otherwise NULL.
  *
+ * Ownership: borrowed — the returned object belongs to the reference pin state; do not free it. It remains valid until the reference is freed, unpinned, or used to pin another object.
  */
 
 OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ReferenceGetObject
@@ -14814,9 +15068,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ReferenceToText
  * The XML string content, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_XmlType handle and remains valid until
- * OCI_XmlTypeFree() is called or the content is reloaded.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_XmlType handle. Do not free or modify it.
+ * It remains valid until OCI_XmlTypeFree() is called or the content is reloaded.
  *
  */
 
@@ -14851,14 +15104,14 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_XmlTypeGetContentSize
  * Support for SQL VECTOR type has been introduced in Oracle 23ai (Oracle 23.4)
  *
  * @note
- * Vector instances are local client-side objects owned by the environment.
+ * Vector instances are local client-side objects scoped to an environment.
  * Using them in SQL statements still requires a connection to a database
  * server supporting the VECTOR type.
  *
  * @return
  * The Vector handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -14906,7 +15159,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorFree
  * @return
  * The Vector handle array on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -14975,7 +15228,32 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorGetInfo
 
 /**
  * @brief
- * Returns the content of the vector
+ * Returns the size in bytes of the dense buffer required by OCI_VectorGetValues()
+ *
+ * @param vect - Vector handle
+ *
+ * @warning
+ * Support for SQL VECTOR type has been introduced in Oracle 23ai (Oracle 23.4).
+ *
+ * @note
+ * For non-binary formats, the returned size is the number of dimensions
+ * multiplied by the element size. For OCI_VEC_BINARY, dimensions are packed
+ * eight per byte and the returned size is ceil(dimensions / 8) bytes.
+ *
+ * @return
+ * The required buffer size in bytes, or 0 on failure or when the vector format
+ * is flexible/unknown.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_VectorGetValuesSize
+(
+    OCI_Vector * vect
+);
+
+/**
+ * @brief
+ * Returns the content of a dense vector
  *
  * @param vect       - Vector handle
  * @param values     - Pointer to an array of values
@@ -14984,12 +15262,19 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorGetInfo
  * Support for SQL VECTOR type has been introduced in Oracle 23ai (Oracle 23.4).
  *
  * @note
+ * The output buffer must contain at least OCI_VectorGetValuesSize() bytes.
+ * Sparse vectors must be read with OCI_VectorGetSparseValues(); Oracle OCI
+ * does not densify sparse vectors through this conversion function.
  * Depending on the vector format:
  *
  * - OCI_VEC_FLOAT32 : array value type is OCI_Float.
  * - OCI_VEC_FLOAT64 : array value type is OCI_Double.
  * - OCI_VEC_INT8    : array value type is char.
- * - OCI_VEC_BINARY  : array value type is void.
+ * - OCI_VEC_BINARY  : packed unsigned char bytes, eight dimensions per byte.
+ *
+ * For OCI_VEC_BINARY, dimension n is stored in byte n / 8 at bit
+ * 7 - (n % 8) (most-significant bit first). Oracle requires binary vector
+ * dimensions to be a multiple of 8.
  *
  * @warning
  * OCI_VEC_BINARY only supported from Oracle 23.5.
@@ -15023,7 +15308,13 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorGetValues
  * - OCI_VEC_FLOAT32 : array value type is OCI_Float.
  * - OCI_VEC_FLOAT64 : array value type is OCI_Double.
  * - OCI_VEC_INT8    : array value type is char.
- * - OCI_VEC_BINARY  : array value type is void.
+ * - OCI_VEC_BINARY  : packed unsigned char bytes, eight dimensions per byte.
+ *
+ * For OCI_VEC_BINARY, dimension n is read from byte n / 8 at bit
+ * 7 - (n % 8) (most-significant bit first). Oracle requires binary vector
+ * dimensions to be a multiple of 8. The input buffer must contain
+ * ceil(dimensions / 8) bytes for binary vectors, or dimensions elements for
+ * the other formats.
  *
  * @warning
  * OCI_VEC_BINARY only supported from Oracle 23.5.
@@ -15139,7 +15430,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorIsSparse
  * Returns the content of a sparse vector
  *
  * @param vect    - Vector handle
- * @param indices - Pointer to an array receiving the 1-based dimension
+ * @param indices - Pointer to an array receiving the 0-based dimension
  *                  indices of the non-zero values
  * @param values  - Pointer to an array receiving the non-zero values
  * @param count   - IN: capacity of the indices and values arrays.
@@ -15152,6 +15443,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorIsSparse
  * The indices and values arrays must be large enough to receive the
  * non-zero values. The number of non-zero values is always lower or
  * equal to the total number of dimensions returned by OCI_VectorGetInfo().
+ *
+ * OCILIB exposes sparse dimension indices using the uniform 0-based indexing
+ * convention. OCI sparse index arrays are treated as zero-based for all
+ * sparse-capable clients.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -15175,22 +15470,25 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorGetSparseValues
  * @param dimensions - Vector total number of dimensions
  * @param count      - Number of non-zero values (size of the indices and
  *                     values arrays)
- * @param indices    - Array of 1-based dimension indices of the non-zero values
+ * @param indices    - Array of 0-based dimension indices of the non-zero values
  * @param values     - Array of non-zero values to set
  *
  * @warning
  * Sparse vectors are supported from Oracle 23ai RU 23.7.
  *
  * @note
+ * OCILIB exposes sparse dimension indices using the uniform 0-based indexing
+ * convention. OCI sparse index arrays are treated as zero-based for all
+ * sparse-capable clients.
+ *
  * Depending on the vector format:
  *
  * - OCI_VEC_FLOAT32 : array value type is OCI_Float.
  * - OCI_VEC_FLOAT64 : array value type is OCI_Double.
  * - OCI_VEC_INT8    : array value type is char.
- * - OCI_VEC_BINARY  : binary format.
  *
  * @warning
- * OCI_VEC_FLOAT16 is not supported for sparse vectors.
+ * OCI_VEC_FLOAT16 and OCI_VEC_BINARY are not supported for sparse vectors.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -15288,11 +15586,20 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionBreak
    * - OCI_TIF_VIEW
    * - OCI_TIF_TYPE
    *
+   * @note
+   * Schema-level types are described through Oracle type descriptors when
+   * possible. Package-level records and index-by tables require a fully
+   * qualified schema.package.type name and are described through the fallback
+   * name-based path because Oracle type-descriptor lookup does not support
+   * them. Package-level metadata can therefore differ in fidelity from
+   * schema-level type metadata depending on object kind and client version.
+   *
    * @return
    * - Type info handle on success.
    * - NULL if the object does not exist.
    * - NULL on failure.
    *
+   * Ownership: borrowed — the returned type-info handle belongs to the connection metadata cache; do not free it. It remains valid until the connection is freed.
     */
 
 OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_TypeInfoGet
@@ -15335,6 +15642,7 @@ OCI_SYM_PUBLIC OCI_TypeInfoType OCI_API OCI_TypeInfoGetType
  * @return
  * The connection handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_TypeInfoGetConnection
@@ -15391,12 +15699,59 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_TypeInfoGetColumnCount
  * - Column handle on success
  * - NULL if index is out of bounds or on error
  *
+ * Ownership: borrowed — the returned column belongs to the type-info object; do not free it. It remains valid until the owning connection is freed.
  */
 
 OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_TypeInfoGetColumn
 (
     OCI_TypeInfo* typinf,
     OCI_UInt32    index
+);
+
+/**
+ * @brief
+ * Return the index of a column in a table/view/object from its name
+ *
+ * @param typinf - Type info handle
+ * @param name   - Column name
+ *
+ * @note
+ * The column name is case-insensitive.
+ *
+ * @note
+ * Column indexes are 0-based in OCILIB.
+ *
+ * @return
+ * The 0-based column index on success, or -1 if no column has the given name.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_TypeInfoGetColumnIndex
+(
+    OCI_TypeInfo* typinf,
+    const OCI_Char* name
+);
+
+/**
+ * @brief
+ * Return the column object handle from its name in a table/view/object
+ *
+ * @param typinf - Type info handle
+ * @param name   - Column name
+ *
+ * @note
+ * The column name is case-insensitive.
+ *
+ * @return
+ * The column handle on success, or NULL if no column is found with the given name.
+ *
+ * Ownership: borrowed — the returned column belongs to the type-info object; do not free it. It remains valid until the owning connection is freed.
+ */
+
+OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_TypeInfoGetColumnByName
+(
+    OCI_TypeInfo* typinf,
+    const OCI_Char* name
 );
 
 /**
@@ -15409,9 +15764,8 @@ OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_TypeInfoGetColumn
  * The type info name, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_TypeInfo handle and remains valid until
- * OCI_TypeInfoFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_TypeInfo handle. Do not free or modify it.
+ * It remains valid until OCI_TypeInfoFree() is called.
  *
  */
 
@@ -15459,6 +15813,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TypeInfoIsFinalType
 *   returns the TypeInfo handle wrapping the parent super type,
 *   or NULL if the given type is not deriving from a base type.
 *
+* Ownership: borrowed — the returned type-info handle belongs to the connection metadata cache; do not free it. It remains valid until the connection is freed.
  */
 
 OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_TypeInfoGetSuperType
@@ -15844,7 +16199,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_StatementDescribeFormat
    * @return
    * The Hash handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -15918,6 +16273,9 @@ OCI_SYM_PUBLIC OCI_HashType OCI_API OCI_HashTableGetType
  * @param key    - String key
  * @param value  - String value
  *
+ * @note
+ * Ownership: retained copy — the key and string value are copied into the table.
+ *
  * @return
  * TRUE on success, otherwise FALSE.
  *
@@ -15941,9 +16299,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_HashTableAddString
  * The stored string associated with the key, or NULL if not found.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_HashTable handle and remains valid until
- * the entry is removed or OCI_HashTableFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_HashTable handle. Do not free or modify it.
+ * It remains valid until the entry is removed or OCI_HashTableFree() is called.
  *
  */
 
@@ -15960,6 +16317,9 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_HashTableGetString
  * @param table  - Table handle
  * @param key    - String key
  * @param value  - Integer value
+ *
+ * @note
+ * Ownership: retained copy — the key string and integer value are copied into the table.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -15999,6 +16359,11 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_HashTableGetInt32
  * @param key    - String key
  * @param value  - Pointer value
  *
+ * @note
+ * Ownership: retained copy — the key string is copied into the table.
+ * Ownership: retained borrowed reference — the pointer value is stored as a
+ * non-owning pointer; the table never frees the pointed-to object.
+ *
  * @return
  * TRUE on success, otherwise FALSE.
  *
@@ -16021,6 +16386,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_HashTableAddPointer
  * @return
  * The stored pointer associated with the key, or NULL if not found.
  *
+ * Ownership: borrowed — the returned pointer is the non-owned application pointer stored in the table; the table does not free the pointed-to object.
  */
 
 OCI_SYM_PUBLIC void* OCI_API OCI_HashTableGetPointer
@@ -16040,6 +16406,9 @@ OCI_SYM_PUBLIC void* OCI_API OCI_HashTableGetPointer
  * @return
  * The entry handle if key found/added, or NULL otherwise.
  *
+ * Ownership: borrowed — the returned entry belongs to the table; do not free or
+ * modify it. It remains valid until OCI_HashTableFree() is called.
+ *
  */
 
 OCI_SYM_PUBLIC OCI_HashEntry* OCI_API OCI_HashTableLookup
@@ -16058,6 +16427,9 @@ OCI_SYM_PUBLIC OCI_HashEntry* OCI_API OCI_HashTableLookup
  *
  * @return
  * The value handle if key found, or NULL otherwise.
+ *
+ * Ownership: borrowed — the returned value node belongs to the table; do not
+ * free or modify it. It remains valid until OCI_HashTableFree() is called.
  *
  */
 
@@ -16079,6 +16451,9 @@ OCI_SYM_PUBLIC OCI_HashValue* OCI_API OCI_HashTableGetValue
  *
  * @return
  * The entry handle, or NULL if index is out of bounds.
+ *
+ * Ownership: borrowed — the returned entry belongs to the table; do not free or
+ * modify it. It remains valid until OCI_HashTableFree() is called.
  *
  */
 
@@ -16180,7 +16555,7 @@ OCI_SYM_PUBLIC OCI_HashEntry* OCI_API OCI_HashTableGetEntry
    * @return
    * The direct path handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -16396,7 +16771,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DirectPathReset
  *
  * @warning
  * The direct path handle cannot be used anymore after this call for any more
- * loading operations and must be freed with OCI_DirectPathFree().
+ * loading operations; the owned handle must be released with OCI_DirectPathFree().
  *
  * @note
  * Some properties functions of the direct path handle, such as
@@ -16424,7 +16799,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DirectPathFinish
  *
  * @warning
  * The direct path handle cannot be used anymore after this call for any more
- * loading operations and must be freed with OCI_DirectPathFree().
+ * loading operations; the owned handle must be released with OCI_DirectPathFree().
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -16899,7 +17274,7 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_DirectPathGetErrorRow
    * @return
    * The message handle on success, or NULL on failure.
    *
-   * The returned handle is caller-owned; release it with the matching
+   * Ownership: owned — release the returned handle with the matching
    * OCI_*Free() function when no longer needed.
    */
 
@@ -16960,6 +17335,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageReset
  * @return
  * The object handle on success, or NULL on failure or if the payload is NULL.
  *
+ * Ownership: borrowed — the returned handle belongs to the message; do not free it. It remains valid until the message is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_MessageGetObject
@@ -16983,6 +17359,56 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageSetObject
 (
     OCI_Message * msg,
     OCI_Object  * obj
+);
+
+/**
+ * @brief
+ * Get the JSON payload of the given message
+ *
+ * @param msg - Message handle
+ *
+ * @note
+ * JSON payloads are supported on Oracle 21c and above. The message must have
+ * been created with the canonical type information name `SYS.JSON`.
+ * Ownership: borrowed — the returned JSON handle belongs to the message;
+ * do not free it.
+ *
+ * @return
+ * The JSON handle on success, or NULL on failure or if the payload is NULL.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Json* OCI_API OCI_MessageGetJson
+(
+    OCI_Message* msg
+);
+
+/**
+ * @brief
+ * Set the JSON payload of the given message
+ *
+ * @param msg  - Message handle
+ * @param json - JSON handle, or NULL to clear the payload
+ *
+ * @note
+ * JSON payloads are supported on Oracle 21c and above. The message must have
+ * been created with the canonical type information name `SYS.JSON`.
+ * Ownership: retained copy — the input document is copied into the message
+ * internal payload and can be reused or freed after this call.
+ *
+ * @warning
+ * Oracle AQ does not accept an empty JSON descriptor as a payload. A JSON
+ * message must have a valid non-null document assigned before enqueueing it.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageSetJson
+(
+    OCI_Message * msg,
+    OCI_Json    * json
 );
 
 /**
@@ -17109,6 +17535,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageSetEnqueueDelay
  * @return
  * The enqueue time as a Date handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to the message; do not free it. It remains valid until the message is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_MessageGetEnqueueTime
@@ -17315,6 +17742,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageSetOriginalID
  * @return
  * The Sender handle (OCI_Agent *) on success (if set at enqueue time), or NULL otherwise.
  *
+ * Ownership: borrowed — the returned handle belongs to the message; do not free it. It remains valid until the message is reused or freed.
  */
 
 OCI_SYM_PUBLIC OCI_Agent* OCI_API OCI_MessageGetSender
@@ -17377,9 +17805,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageSetConsumers
  * The correlation identifier string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Message handle and remains valid until
- * OCI_MessageSetCorrelation() is called on it or OCI_MessageFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Message handle. Do not free or modify it.
+ * It remains valid until OCI_MessageSetCorrelation() is called on it or OCI_MessageFree() is called.
  *
  */
 
@@ -17427,9 +17854,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageSetCorrelation
  * The exception queue name, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Message handle and remains valid until
- * OCI_MessageSetExceptionQueue() is called on it or OCI_MessageFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Message handle. Do not free or modify it.
+ * It remains valid until OCI_MessageSetExceptionQueue() is called on it or OCI_MessageFree() is called.
  *
  */
 
@@ -17500,7 +17926,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_MessageSetExceptionQueue
  * @return
  * The Enqueue handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -17724,7 +18150,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnqueueGetRelativeMsgID
  * @return
  * The Dequeue handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -17768,6 +18194,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DequeueFree
  * @return
  * The Message handle on success, or NULL on failure or on timeout.
  *
+ * Ownership: borrowed — the returned message belongs to the dequeue and is reset by the next dequeue operation; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Message* OCI_API OCI_DequeueGet
@@ -17794,12 +18221,30 @@ OCI_SYM_PUBLIC OCI_Message* OCI_API OCI_DequeueGet
  * OCI_EnvironmentSetSubscriptionPort() before the first subscription is registered.
  *
  * @note
- * All dequeues are registered at once. The handler will be called for
- * any of the subscribed dequeues.
+ * All dequeues are validated before any subscription state is changed, then
+ * registered at once. The handler will be called for any of the subscribed
+ * dequeues.
+ *
+ * @note
+ * A dequeue that is already subscribed is rejected. To replace an existing
+ * subscription, explicitly call OCI_DequeueUnsubscribe() first. Passing the
+ * same dequeue more than once in the batch is also rejected.
+ *
+ * @note
+ * If registration fails, OCILIB does not attach any subscription to the
+ * dequeues and performs a best-effort rollback of any partially registered
+ * Oracle subscription handles.
+ *
+ * @note
+ * Queue and consumer names are composed as "[schema.]queue[:consumer]". An
+ * empty consumer string is treated the same as no consumer: no trailing colon
+ * is included.
  *
  * @note
  * Each subscribed dequeue can later be unsubscribed with OCI_DequeueUnsubscribe().
  * OCI_DequeueFree() will also automatically unsubscribe a dequeue if needed.
+ * Destruction-time unregistration is best effort: local resources are still
+ * released if the server-side unregistration cannot be performed.
  *
  * @note
  * Requires Oracle Client 10gR2 or above.
@@ -17827,6 +18272,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DequeueSubscribe
  * @note
  * OCI_DequeueFree() automatically unsubscribes the dequeue if it is still subscribed,
  * so an explicit call to OCI_DequeueUnsubscribe() is not required before freeing.
+ * Destruction-time unregistration is best effort: local resources are still
+ * released if the server-side unregistration cannot be performed.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -17873,9 +18320,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DequeueSetConsumer
  * The consumer name, or NULL if not set.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Dequeue handle and remains valid until
- * OCI_DequeueSetConsumer() is called on it or OCI_DequeueFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Dequeue handle. Do not free or modify it.
+ * It remains valid until OCI_DequeueSetConsumer() is called on it or OCI_DequeueFree() is called.
  *
  */
 
@@ -17919,9 +18365,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DequeueSetCorrelation
  * The correlation identifier, or NULL if not set.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Dequeue handle and remains valid until
- * OCI_DequeueSetCorrelation() is called on it or OCI_DequeueFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Dequeue handle. Do not free or modify it.
+ * It remains valid until OCI_DequeueSetCorrelation() is called on it or OCI_DequeueFree() is called.
  *
  */
 
@@ -18221,6 +18666,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DequeueSetAgentList
  *
  * @return
  * An Agent handle for whom messages are available on success, or NULL otherwise.
+ *
+ * Ownership: borrowed — the returned agent belongs to the dequeue and is reused by the next listen operation; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Agent* OCI_API OCI_DequeueListen
@@ -18250,7 +18697,7 @@ OCI_SYM_PUBLIC OCI_Agent* OCI_API OCI_DequeueListen
  * @return
  * The AQ agent handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -18315,9 +18762,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AgentSetName
  * The AQ agent name on success, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Agent handle and remains valid until
- * OCI_AgentSetName() is called on it or OCI_AgentFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Agent handle. Do not free or modify it.
+ * It remains valid until OCI_AgentSetName() is called on it or OCI_AgentFree() is called.
  *
  */
 
@@ -18363,9 +18809,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AgentSetAddress
  * The AQ agent address on success, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Agent handle and remains valid until
- * OCI_AgentSetAddress() is called on it or OCI_AgentFree() is called.
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Agent handle. Do not free or modify it.
+ * It remains valid until OCI_AgentSetAddress() is called on it or OCI_AgentFree() is called.
  *
  */
 
@@ -18879,6 +19324,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_QueueTableMigrate
    * @return
    * The Subscription handle on success, or NULL on failure.
    *
+   * Ownership: owned — release the returned subscription handle with OCI_SubscriptionFree().
     */
 
 OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_SubscriptionCreate
@@ -18963,9 +19409,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SubscriptionAddStatement
  * The subscription name, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Subscription handle and remains valid until
- * OCI_SubscriptionUnregister() is called (which frees the subscription).
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Subscription handle. Do not free or modify it.
+ * It remains valid until OCI_SubscriptionUnregister() is called (which frees the subscription).
  *
  */
 
@@ -19006,6 +19451,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_SubscriptionGetTimeout
  * @return
  * The connection handle, or NULL if not available.
  *
+ * Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_SubscriptionGetConnection
@@ -19112,9 +19558,8 @@ OCI_SYM_PUBLIC OCI_EventOperation OCI_API OCI_EventGetOperation
  * The database name, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Event handle and remains valid until
- * the notification callback returns (the event is only valid during the callback).
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Event handle. Do not free or modify it.
+ * It remains valid until the notification callback returns (the event is only valid during the callback).
  *
  */
 
@@ -19137,9 +19582,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_EventGetDatabase
  * The object name, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Event handle and remains valid until
- * the notification callback returns (the event is only valid during the callback).
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Event handle. Do not free or modify it.
+ * It remains valid until the notification callback returns (the event is only valid during the callback).
  *
  */
 
@@ -19162,9 +19606,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_EventGetObject
  * The rowid string, or NULL on failure.
  *
  * @par Returned string lifetime
- * The returned pointer is owned by the OCI_Event handle and remains valid until
- * the notification callback returns (the event is only valid during the callback).
- * It must not be freed or modified by the caller.
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Event handle. Do not free or modify it.
+ * It remains valid until the notification callback returns (the event is only valid during the callback).
  *
  */
 
@@ -19186,6 +19629,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_EventGetRowid
  * @return
  * The subscription handle, or NULL on failure.
  *
+ * Ownership: borrowed — the returned subscription handle is non-owning; do not free it through the event. It remains valid while the subscription owned by the application is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_EventGetSubscription
@@ -19387,6 +19831,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseShutdown
    * @return
    * The OCILIB Environment handle, or NULL on failure.
    *
+   * Ownership: borrowed — the returned environment handle is the owning root environment; do not free it through the child handle.
     */
 
 OCI_SYM_PUBLIC OCI_Environment* OCI_API OCI_HandleGetEnvironment
@@ -19470,7 +19915,7 @@ OCI_SYM_PUBLIC OCI_Environment* OCI_API OCI_HandleGetEnvironment
  * @return
  * The SODA database handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -19504,6 +19949,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaDatabaseFree
  * @return
  * The connection handle on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_SodaDatabaseGetConnection
@@ -19522,7 +19968,7 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_SodaDatabaseGetConnection
  * @return
  * The SODA collection handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -19544,6 +19990,7 @@ OCI_SYM_PUBLIC OCI_SodaCollection* OCI_API OCI_SodaDatabaseCreateCollection
  * The SODA collection handle on success, or NULL if the collection does not
  * exist or on failure.
  *
+ * Ownership: owned — release the returned collection handle with OCI_SodaCollectionFree().
  */
 
 OCI_SYM_PUBLIC OCI_SodaCollection* OCI_API OCI_SodaDatabaseOpenCollection
@@ -19563,6 +20010,7 @@ OCI_SYM_PUBLIC OCI_SodaCollection* OCI_API OCI_SodaDatabaseOpenCollection
  * @return
  * The SODA collection cursor handle on success, or NULL on failure.
  *
+ * Ownership: owned — release the returned cursor handle with OCI_SodaCollectionCursorFree().
  */
 
 OCI_SYM_PUBLIC OCI_SodaCollectionCursor* OCI_API OCI_SodaDatabaseGetCollections
@@ -19580,8 +20028,8 @@ OCI_SYM_PUBLIC OCI_SodaCollectionCursor* OCI_API OCI_SodaDatabaseGetCollections
  *
  * @return
  * An array of `count` collection name strings on success, NULL on failure.
- * Each returned string and the array itself are allocated by the library and
- * must be freed by the caller using OCI_SodaDatabaseFreeCollectionNames().
+ * Ownership: owned — each returned string and the array itself must be released
+ * by the caller using OCI_SodaDatabaseFreeCollectionNames().
  *
  */
 
@@ -19625,7 +20073,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaDatabaseFreeCollectionNames
  * @return
  * The SODA document handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -19651,7 +20099,7 @@ OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaDocumentCreateFromText
  * @return
  * The SODA document handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -19687,6 +20135,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaDocumentFree
  * @return
  * The collection name on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned string belongs to the collection; do not free or modify it. It remains valid until the collection is freed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaCollectionGetName
@@ -19703,6 +20152,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaCollectionGetName
  * @return
  * The metadata descriptor on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned string belongs to the collection; do not free or modify it. It remains valid until the collection is freed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaCollectionGetMetadata
@@ -19719,6 +20169,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaCollectionGetMetadata
  * @return
  * The connection handle on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned handle belongs to its parent or owner object; do not free it. It remains valid only while that owner is alive.
  */
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_SodaCollectionGetConnection
@@ -19811,6 +20262,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionFree
  * @return
  * The document key on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetKey
@@ -19827,6 +20279,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetKey
  * @return
  * The document version on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetVersion
@@ -19843,8 +20296,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetVersion
  * @return
  * The creation timestamp on success, or NULL on failure.
  *
- *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — release the returned handle with the matching OCI_*Free() function when no longer needed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetCreatedOn
@@ -19861,6 +20313,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetCreatedOn
  * @return
  * The last modification timestamp on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetLastModified
@@ -19877,6 +20330,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetLastModified
  * @return
  * The media type on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetMediaType
@@ -19914,6 +20368,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaDocumentGetIsJson
  * @return
  * The document text content on success, or NULL on failure.
  *
+ * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetText
@@ -19931,7 +20386,8 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetText
  * Requires an Oracle client 23.4 or higher.
  *
  * @note
- * The returned OCI_Json handle is owned by the document and must not be freed.
+ * Ownership: borrowed — the returned OCI_Json handle belongs to the document;
+ * do not free it.
  * It remains valid until the document is freed or updated by an insert or
  * replace operation.
  *
@@ -19954,7 +20410,7 @@ OCI_SYM_PUBLIC OCI_Json* OCI_API OCI_SodaDocumentGetJson
  * @return
  * The SODA options handle on success, or NULL on failure.
  *
- * The returned handle is caller-owned; release it with the matching
+ * Ownership: owned — release the returned handle with the matching
  * OCI_*Free() function when no longer needed.
  */
 
@@ -20002,11 +20458,19 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaOptionsSetKey
  * Set multiple document keys on a SODA options handle
  *
  * @param options - SODA options handle
- * @param keys    - Array of document keys
- * @param count   - Number of keys in the array
+ * @param keys    - Array of document keys (may be NULL when count is zero)
+ * @param count   - Number of keys in the array; zero clears the key list
  *
  * @warning
  * Requires an Oracle client 18.3 or higher.
+ *
+ * @note
+ * Setting a key list overrides a previously set single key, and setting a
+ * single key overrides a previously set key list. Because the native OCI
+ * multi-key operation is unreliable on tested clients, OCILIB emulates key
+ * lists by performing one operation per key. The cost is proportional to the
+ * number of keys; find results are grouped by input key order and duplicate
+ * keys are processed once per occurrence.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -20157,6 +20621,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaOptionsSetLock
  * The SODA collection handle on success, or NULL when there is no more
  * collection or on failure.
  *
+ * Ownership: owned — release each returned collection handle with OCI_SodaCollectionFree().
  */
 
 OCI_SYM_PUBLIC OCI_SodaCollection* OCI_API OCI_SodaCollectionCursorGetNext
@@ -20190,6 +20655,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionCursorFree
  * The SODA document handle on success, or NULL when there is no more
  * document or on failure.
  *
+ * Ownership: owned — release each returned document handle with OCI_SodaDocumentFree().
  */
 
 OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaDocumentCursorGetNext
@@ -20247,6 +20713,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionInsertDocument
  * @return
  * The SODA document cursor handle on success, or NULL on failure.
  *
+ * Ownership: owned — release the returned document cursor with OCI_SodaDocumentCursorFree().
  */
 
 OCI_SYM_PUBLIC OCI_SodaDocumentCursor* OCI_API OCI_SodaCollectionFind
@@ -20266,6 +20733,7 @@ OCI_SYM_PUBLIC OCI_SodaDocumentCursor* OCI_API OCI_SodaCollectionFind
  * The SODA document handle on success, or NULL if no document matches or on
  * failure.
  *
+ * Ownership: owned — release the returned document handle with OCI_SodaDocumentFree().
  */
 
 OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaCollectionFindOne
@@ -20285,6 +20753,7 @@ OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaCollectionFindOne
  * The SODA document handle on success, or NULL if the document does not
  * exist or on failure.
  *
+ * Ownership: owned — release the returned document handle with OCI_SodaDocumentFree().
  */
 
 OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaCollectionFindOneByKey
@@ -20452,7 +20921,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionInsertMany
  * @warning
  * Oracle client bug (not an OCILIB bug): the OCISodaIndexCreate() OCI call
  * fails inside the Oracle client itself when the library is built in
- * OCI_CHARSET_WIDE mode (wide builds) � ORA-40671 is returned. MBCS
+ * OCI_CHARSET_WIDE mode (wide builds) — ORA-40671 is returned. MBCS
  * builds work correctly. Verified with Oracle 23ai; a future Oracle client
  * release may fix this.
  *
@@ -20477,7 +20946,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionCreateIndex
  * @warning
  * Oracle client bug (not an OCILIB bug): the OCISodaIndexDrop() OCI call
  * fails inside the Oracle client itself when the library is built in
-* OCI_CHARSET_WIDE mode (wide builds) � it can even crash the process.
+* OCI_CHARSET_WIDE mode (wide builds) — it can even crash the process.
  * MBCS builds work correctly. Verified with Oracle 23ai; a future Oracle
  * client release may fix this.
  *
@@ -20500,8 +20969,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionDropIndex
  *
  * @note
  * A data guide must have been created on the collection (JSON search index
- * with data guide support). The returned document handle must be freed with
- * OCI_SodaDocumentFree().
+ * with data guide support). Ownership: owned — release the returned document
+ * handle with OCI_SodaDocumentFree().
  *
  * @return
  * The SODA document handle containing the data guide on success, or NULL if
@@ -20524,14 +20993,14 @@ OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaCollectionGetDataGuide
  * @warning
  * Oracle client bug (not an OCILIB bug): the OCISodaIndexList() OCI call
  * fails inside the Oracle client itself when the library is built in
- * OCI_CHARSET_WIDE mode (wide builds) � OCI-22303 is returned. MBCS
+ * OCI_CHARSET_WIDE mode (wide builds) — OCI-22303 is returned. MBCS
  * builds work correctly. Verified with Oracle 23ai; a future Oracle client
  * release may fix this.
  *
  * @return
  * An array of `count` index name strings on success, NULL on failure.
- * Each returned string and the array itself are allocated by the library and
- * must be freed by the caller using OCI_SodaCollectionFreeIndexNames().
+ * Ownership: owned — each returned string and the array itself must be released
+ * by the caller using OCI_SodaCollectionFreeIndexNames().
  *
  */
 
@@ -20630,6 +21099,35 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionSave
  *   immutable fetched document must be cloned or made mutable before its
  *   tree can be edited.
  *
+ * @par JSON DOM node ownership and lifetime
+ * An OCI_JsonNode handle is a small wrapper around a DOM node; it is not the
+ * DOM node itself. Every OCI_JsonNode handle returned by the API, including
+ * the document root and nodes returned by navigation, is owned by the caller
+ * and must be released exactly once with OCI_JsonNodeFree().
+ *
+ * A node created with an OCI_JsonNodeCreate*() function is initially
+ * detached (an orphan). While it is detached, its wrapper owns the underlying
+ * DOM node: freeing the wrapper destroys that node and its descendants. A
+ * successful OCI_JsonSetRoot(), OCI_JsonNodeSetField(),
+ * OCI_JsonNodeSetItem(), OCI_JsonNodeAppendItem() or
+ * OCI_JsonNodeInsertItem() call attaches the same DOM node to the tree; it
+ * does not deep-copy it. Once attached, the DOM structure owns the node and
+ * freeing the wrapper releases only the wrapper. If the receiving container
+ * is itself detached, the inserted node remains part of that detached subtree.
+ * Inserted nodes must belong to the same document and must be detached when
+ * inserted. The document must outlive all node wrappers: OCI_JsonFree()
+ * destroys the DOM and invalidates every wrapper obtained from it.
+ *
+ * Structural replacement and removal destroy the replaced or removed DOM
+ * subtree. This includes replacing the root or an existing field/item,
+ * removing fields/items, clearing a container, and scalar setters or
+ * OCI_JsonNodeCopy() replacing the node they mutate. Freeing the wrapper of a
+ * detached node likewise destroys its whole detached subtree. Every other
+ * wrapper referring to the destroyed node or one of its descendants becomes
+ * invalid and cannot be safely used or freed afterwards. Keep node wrappers short-lived:
+ * release aliases before performing a mutation that can destroy their DOM
+ * node.
+ *
  * @par Example
  * The OCILIB JSON/DOM usage example in demo/json.c
  * @example json.c
@@ -20645,7 +21143,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionSave
  * @return New JSON document handle on success, NULL otherwise
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — release the returned handle with the matching OCI_*Free() function when no longer needed.
  */
 
 OCI_SYM_PUBLIC OCI_Json * OCI_API OCI_JsonCreate
@@ -20663,7 +21161,7 @@ OCI_SYM_PUBLIC OCI_Json * OCI_API OCI_JsonCreate
  * @return Array of JSON document handles on success, NULL otherwise
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — release the returned handle with the matching OCI_*Free() function when no longer needed.
  */
 
 OCI_SYM_PUBLIC OCI_Json ** OCI_API OCI_JsonArrayCreate
@@ -20677,6 +21175,11 @@ OCI_SYM_PUBLIC OCI_Json ** OCI_API OCI_JsonArrayCreate
  * Free a JSON document
  *
  * @param json - JSON document handle
+ *
+ * @note
+ * Freeing the document destroys its DOM and invalidates every OCI_JsonNode
+ * wrapper obtained from it. Release all node wrappers before freeing the
+ * document.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -20707,6 +21210,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonArrayFree
  * @param json - JSON document handle
  *
  * @return Connection handle, or NULL if environment-owned
+ *
+ * Ownership: borrowed — the returned connection handle belongs to the JSON
+ * document hierarchy; do not free it.
  */
 
 OCI_SYM_PUBLIC OCI_Connection * OCI_API OCI_JsonGetConnection
@@ -20866,6 +21372,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonIsMutable
  *
  * @param json - JSON document handle
  *
+ * @note
+ * Ownership: owned — the returned wrapper refers to the root DOM node owned by
+ * the document; release the wrapper with OCI_JsonNodeFree(). Freeing this wrapper
+ * does not alter the document.
+ *
  * @return Root JSON node, or NULL on error
  */
 
@@ -20879,7 +21390,13 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonGetRoot
  * Set the root node of a JSON document
  *
  * @param json - JSON document handle
- * @param node - JSON node to set as root
+ * @param node - Detached JSON node to set as root; it must belong to the
+ *               same document
+ *
+ * @note
+ * The node is attached, not deep-copied. The previous root DOM node and its
+ * descendants are destroyed; existing wrappers to that subtree become
+ * invalid and must already have been released.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -20900,7 +21417,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonSetRoot
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreate
@@ -20920,7 +21439,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreate
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateString
@@ -20940,7 +21461,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateString
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateNumber
@@ -20959,7 +21482,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateNumber
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateBoolean
@@ -20977,7 +21502,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateBoolean
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateNull
@@ -20996,7 +21523,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateNull
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateBinary
@@ -21016,7 +21545,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateBinary
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateDate
@@ -21035,7 +21566,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateDate
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateTimestamp
@@ -21054,7 +21587,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateTimestamp
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateInterval
@@ -21072,7 +21607,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateInterval
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateObject
@@ -21089,7 +21626,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateObject
  * @return New JSON node, or NULL on error
 
  *
- * The returned handle is caller-owned; release it with the matching OCI_*Free() function when no longer needed.
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
  */
 
 OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateArray
@@ -21099,9 +21638,18 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeCreateArray
 
 /**
  * @brief
- * Free a JSON node
+ * Free a JSON node wrapper
  *
  * @param node - JSON node handle
+ *
+ * @note
+ * This function always releases the wrapper itself. If the underlying DOM
+ * node is linked into a tree (the document tree or a detached subtree), that
+ * tree is unchanged. If the node itself is detached (for example a created
+ * node that was never inserted), the DOM node and its descendants are
+ * destroyed as well. The handle must not be used if its DOM node has
+ * already been destroyed by a removal or
+ * replacement operation.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -21161,6 +21709,8 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_JsonNodeGetFieldCount
  * @param index - Field index (0-based)
  *
  * @return Field name, or NULL on error
+ *
+ * Ownership: borrowed — the returned pointer belongs to the node wrapper cache; do not free or modify it. It remains valid until the next string or field-name getter call on the same wrapper, or until the wrapper is freed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char * OCI_API OCI_JsonNodeGetFieldName
@@ -21181,6 +21731,9 @@ OCI_SYM_PUBLIC const OCI_Char * OCI_API OCI_JsonNodeGetFieldName
  * error. Use OCI_JsonNodeHasField() first to test for the presence of a
  * field without raising an error.
  *
+ * Ownership: owned — the returned wrapper refers to the DOM node; release it
+ * with OCI_JsonNodeFree().
+ *
  * @return Field node, or NULL on error or if the field does not exist
  */
 
@@ -21196,6 +21749,10 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeGetFieldByName
  *
  * @param node  - JSON object node handle
  * @param index - Field index (0-based)
+ *
+ * @note
+ * Ownership: owned — the returned wrapper refers to the DOM node; release it
+ * with OCI_JsonNodeFree().
  *
  * @return Field node, or NULL on error
  */
@@ -21227,6 +21784,10 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_JsonNodeGetItemCount
  * @param node  - JSON array node handle
  * @param index - Item index (0-based)
  *
+ * @note
+ * Ownership: owned — the returned wrapper refers to the DOM node; release it
+ * with OCI_JsonNodeFree().
+ *
  * @return Item node, or NULL on error
  */
 
@@ -21244,6 +21805,8 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeGetItem
  * @param length - Optional output length
  *
  * @return String value, or NULL on error
+ *
+ * Ownership: borrowed — the returned pointer belongs to the node wrapper cache; do not free or modify it. It remains valid until the next string or field-name getter call on the same wrapper, or until the wrapper is freed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char * OCI_API OCI_JsonNodeGetString
@@ -21259,7 +21822,7 @@ OCI_SYM_PUBLIC const OCI_Char * OCI_API OCI_JsonNodeGetString
  * @param node - JSON number node handle
  *
  * @note
- * The returned OCI_Number handle is allocated by the call and must be freed with OCI_NumberFree().
+ * Ownership: owned — release the returned OCI_Number handle with OCI_NumberFree().
  *
  * @return Number value, or NULL on error
  */
@@ -21291,6 +21854,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeGetBoolean
  * @param length - Optional output length
  *
  * @return Binary value, or NULL on error
+ *
+ * Ownership: borrowed — the returned pointer refers to DOM storage; do not free or modify it. It remains valid until the node or its document is mutated or destroyed.
  */
 
 OCI_SYM_PUBLIC const void * OCI_API OCI_JsonNodeGetBinary
@@ -21306,7 +21871,7 @@ OCI_SYM_PUBLIC const void * OCI_API OCI_JsonNodeGetBinary
  * @param node - JSON date node handle
  *
  * @note
- * The returned OCI_Date handle is allocated by the call and must be freed with OCI_DateFree().
+ * Ownership: owned — release the returned OCI_Date handle with OCI_DateFree().
  *
  * @return Date value, or NULL on error
  */
@@ -21323,7 +21888,7 @@ OCI_SYM_PUBLIC OCI_Date * OCI_API OCI_JsonNodeGetDate
  * @param node - JSON timestamp node handle
  *
  * @note
- * The returned OCI_Timestamp handle is allocated by the call and must be freed with OCI_TimestampFree().
+ * Ownership: owned — release the returned OCI_Timestamp handle with OCI_TimestampFree().
  *
  * @return Timestamp value, or NULL on error
  */
@@ -21340,7 +21905,7 @@ OCI_SYM_PUBLIC OCI_Timestamp * OCI_API OCI_JsonNodeGetTimestamp
  * @param node - JSON interval node handle
  *
  * @note
- * The returned OCI_Interval handle is allocated by the call and must be freed with OCI_IntervalFree().
+ * Ownership: owned — release the returned OCI_Interval handle with OCI_IntervalFree().
  *
  * @return Interval value, or NULL on error
  */
@@ -21486,7 +22051,12 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetInterval
  *
  * @param obj   - JSON object node handle
  * @param name  - Field name
- * @param value - Field value
+ * @param value - Detached field value belonging to the same document
+ *
+ * @note
+ * The value is attached, not deep-copied. If the field already exists, its
+ * previous DOM subtree is destroyed and existing wrappers to that subtree
+ * become invalid.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -21504,7 +22074,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetField
  *
  * @param arr   - JSON array node handle
  * @param index - Item index (0-based)
- * @param value - Item value
+ * @param value - Detached item value belonging to the same document
+ *
+ * @note
+ * The value is attached, not deep-copied. The replaced DOM subtree is
+ * destroyed and existing wrappers to that subtree become invalid.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -21521,7 +22095,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetItem
  * Append an item to a JSON array
  *
  * @param arr   - JSON array node handle
- * @param value - Item value
+ * @param value - Detached item value belonging to the same document
+ *
+ * @note
+ * The value is attached, not deep-copied. Once attached, the receiving DOM
+ * structure owns its node; the caller still owns only the OCI_JsonNode wrapper.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -21539,8 +22117,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeAppendItem
  * @param arr   - JSON array node handle
  * @param index - Position at which to insert the item (0-based). Index may
  *                be equal to the item count to append at the end
- * @param value - JSON node handle to insert; it must belong to the same
- *                JSON document and must not already be linked to a parent
+ * @param value - Detached JSON node handle to insert; it must belong to
+ *                the same JSON document. The node is attached, not
+ *                deep-copied.
  *
  * @note
  * All items at and after the given index are shifted by one position.
@@ -21561,6 +22140,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeInsertItem
  *
  * @param arr   - JSON array node handle
  * @param index - Index of the item to remove (0-based)
+ *
+ * @note
+ * The removed DOM subtree is destroyed. Existing wrappers to that subtree
+ * become invalid and must already have been released.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -21598,6 +22181,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeHasField
  * @param arr   - JSON array node handle
  * @param start - Index of the first item to remove (0-based)
  * @param count - Number of items to remove
+ *
+ * @note
+ * The removed DOM subtrees are destroyed. Existing wrappers to those
+ * subtrees become invalid and must already have been released.
  *
  * @return The number of items actually removed.
  */
@@ -21652,7 +22239,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeEquals
  *
  * @note
  * \p src is deep-copied into \p node's document and \p node is repointed at the
- * copy. The source node is left unchanged.
+ * copy. The source node is left unchanged. If \p node was attached, the copy
+ * takes its place in the tree; if it was detached, the copy remains detached.
+ * The previous DOM node is destroyed, so other wrappers to it or its
+ * descendants become invalid.
  *
  * @return TRUE on success, FALSE on error.
  */
@@ -21669,7 +22259,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeCopy
  *
  * @param node - JSON node handle
  *
- * @return The owning document (borrowed handle, do not free).
+ * @return The owning document.
+ *
+ * Ownership: borrowed — do not free the returned document handle; it remains
+ * valid until the document is freed.
  */
 
 OCI_SYM_PUBLIC OCI_Json * OCI_API OCI_JsonNodeGetJson
@@ -21687,6 +22280,8 @@ OCI_SYM_PUBLIC OCI_Json * OCI_API OCI_JsonNodeGetJson
  * @note
  * If the field does not exist, the function returns FALSE and an error is
  * raised. Use OCI_JsonNodeHasField() to check for presence beforehand.
+ * On success, the removed DOM subtree is destroyed; existing wrappers to
+ * that subtree become invalid and must already have been released.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -21705,6 +22300,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeRemoveField
  *
  * @note
  * For scalar nodes, the function fails with a type compatibility error.
+ * Removed child DOM subtrees are destroyed; existing wrappers to those
+ * subtrees become invalid and must already have been released.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -21721,7 +22318,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeClear
  * @param node - JSON node handle
  *
  * @note
- * The returned node handle must be freed with OCI_JsonNodeFree().
+ * Ownership: owned — release the returned node wrapper with OCI_JsonNodeFree().
+ * It refers to the parent DOM node owned by the document; freeing the wrapper does
+ * not alter the tree.
  *
  * @return
  * The parent node handle on success, or NULL on error or if the node is the
@@ -21753,6 +22352,9 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeGetParent
  * The path is resolved client-side by walking the DOM. A missing field or
  * an out-of-range index is not an error: NULL is returned without error in
  * that case.
+ *
+ * Ownership: owned — the returned wrapper refers to the DOM node; release it
+ * with OCI_JsonNodeFree().
  *
  * @return The node handle on success, or NULL if the path does not match
  *         any node or on failure.
@@ -21966,12 +22568,12 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetDouble
  *
  * Every line carries a severity + category + function + message:
  *   `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [step] fn: message`
- *   `[LVL]` 3 chars �`ERR` `WRN` `INF` `DBG` `TRC`; `[step]` is `ENTER`/`LEAVE`
+ *   `[LVL]` 3 chars — `ERR` `WRN` `INF` `DBG` `TRC`; `[step]` is `ENTER`/`LEAVE`
  *   on call-trace lines only.
  *
- * Levels are cumulative � a level shows itself plus every lower level:
+ * Levels are cumulative — a level shows itself plus every lower level:
  *
- *   OCI_LOG_NONE    � logging disabled
+ *   OCI_LOG_NONE    — logging disabled
  *   OCI_LOG_ERROR   — ocilib exceptions, memory leaks
  *   OCI_LOG_WARN    — OCI exception warnings
  *   OCI_LOG_INFO    — connect / disconnect, statement prepared / executed,

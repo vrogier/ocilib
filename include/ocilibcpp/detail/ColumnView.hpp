@@ -59,7 +59,7 @@ namespace ocilib
     template<class T>
     inline Column ColumnView<T>::operator[](const String& name) const
     {
-        return _owner->GetColumn(static_cast<UInt32>(IndexOf(name)));
+        return _owner->GetColumn(name);
     }
 
     template<class T>
@@ -77,15 +77,7 @@ namespace ocilib
     template<class T>
     inline Int32 ColumnView<T>::IndexOf(const String& name) const
     {
-        const UInt32 count = Size();
-        for (UInt32 i = 0; i < count; i++)
-        {
-            if (_owner->GetColumn(i).GetName() == name)
-            {
-                return static_cast<Int32>(i);
-            }
-        }
-        return -1;
+        return _owner->GetColumnIndex(name);
     }
 
 }

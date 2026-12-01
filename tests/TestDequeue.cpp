@@ -239,15 +239,58 @@ namespace TestCApi
         }
     };
 
-    TEST_F(TestDeqSub, SubscribeTwiceThenFree_UnsubscribesCleanly)
+    TEST_F(TestDeqSub, SubscribeTwice_IsRejectedAndOriginalSubscriptionIsKept)
     {
-        /* second subscribe runs the internal unsubscribe first; freeing a
-           still-subscribed dequeue covers the unsubscribe-on-free arm */
-
         OCI_Dequeue* deqs[] = { deq };
 
         ASSERT_TRUE(OCI_DequeueSubscribe(conn, deqs, 1, 5, DequeueNotifyHandler));
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler));
+
+        /* if the first subscription had been silently removed, subscribing
+           again would succeed. It must still be rejected, proving that the
+           original registration was preserved */
+
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler));
+
+        ASSERT_TRUE(OCI_DequeueUnsubscribe(deq));
         EXPECT_TRUE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler));
+    }
+
+    TEST_F(TestDeqSub, DuplicateDequeueInBatch_IsRejectedBeforeAnyStateChange)
+    {
+        OCI_Dequeue* duplicate_batch[] = { deq, deq };
+        OCI_Dequeue* single[] = { deq };
+
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, duplicate_batch, 2, 0, DequeueNotifyHandler));
+
+        /* the failed batch must not have changed the dequeue: subscribing it
+           normally afterwards must still succeed */
+
+        EXPECT_TRUE(OCI_DequeueSubscribe(conn, single, 1, 0, DequeueNotifyHandler));
+        EXPECT_TRUE(OCI_DequeueUnsubscribe(deq));
+    }
+
+    TEST_F(TestDeqSub, BatchContainingSubscribedDequeue_LeavesOtherEntriesUnchanged)
+    {
+        const auto deq2 = OCI_DequeueCreate(inf, OCI_TEXT("TestDeqSubQueue"));
+        ASSERT_NE(nullptr, deq2);
+        ASSERT_TRUE(OCI_DequeueSetConsumer(deq2, OCI_TEXT("other_consumer")));
+
+        OCI_Dequeue* first[] = { deq };
+        OCI_Dequeue* batch[] = { deq2, deq };
+        OCI_Dequeue* second_only[] = { deq2 };
+
+        ASSERT_TRUE(OCI_DequeueSubscribe(conn, first, 1, 0, DequeueNotifyHandler));
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, batch, 2, 0, DequeueNotifyHandler));
+
+        /* validation must happen before any state change: the valid first entry
+           remains unsubscribed and can still be subscribed independently */
+
+        EXPECT_TRUE(OCI_DequeueSubscribe(conn, second_only, 1, 0, DequeueNotifyHandler));
+
+        EXPECT_TRUE(OCI_DequeueUnsubscribe(deq2));
+        EXPECT_TRUE(OCI_DequeueUnsubscribe(deq));
+        EXPECT_TRUE(OCI_DequeueFree(deq2));
     }
 
     TEST_F(TestDeqSub, ListenForConsumerMessage_ReturnsConsumerAgent)

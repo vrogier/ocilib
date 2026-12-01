@@ -74,6 +74,7 @@ namespace ocilib
 
         return *this;
     }
+
     inline void Exception::CopyWhat(const char* value) noexcept
     {
         if (_what)

@@ -278,7 +278,6 @@ static int cmd_jobs_submit(const OCI_Char *title, const OCI_Char *content)
     OCI_ObjectFree(job);
     OCI_MessageFree(msg);
     OCI_EnqueueFree(enq);
-    OCI_TypeInfoFree(inf);
     OCI_ConnectionFree(cn);
     return 0;
 }
@@ -302,7 +301,6 @@ static int cmd_jobs_work(void)
     OCI_ConnectionCommit(cn);
 
     OCI_DequeueFree(deq);
-    OCI_TypeInfoFree(inf);
     OCI_ConnectionFree(cn);
     return 0;
 }
@@ -336,7 +334,7 @@ static int cmd_profile(int empno)
                empno, OCI_JsonNodeGetFieldCount(root),
                first ? OCI_JsonNodeGetString(first, NULL) : OCI_TEXT("<none>"));
 
-        /* every node wrapper returned by the DOM API is caller-owned */
+        /* every node wrapper returned by the DOM API is owned by the caller */
         if (first)  OCI_JsonNodeFree(first);
         if (skills) OCI_JsonNodeFree(skills);
         OCI_JsonNodeFree(root);
