@@ -467,6 +467,15 @@ client-gated, but SQL use is 23ai-only — check <code>ServerVersion</code> befo
   size it to the dimension count and read the actual non-zero count it returns.</li>
 <li><strong>0-based indices</strong> — sparse indices are <strong>0-based</strong> dimension positions, like every other v5 index.</li>
 </ul>
+<h2 id="performance-notes">Performance notes</h2>
+<p>Typed <code>SetValues</code>/<code>GetValues</code> calls copy the native binary representation and are
+the preferred hot-path API. Text conversion (<code>ToText</code>/<code>FromText</code>) additionally
+serializes and parses every dimension; use it for debugging, fixtures, and
+interchange rather than bulk processing. Internal vector copies use the native
+array conversion routines when available. On client versions where those
+routines are unavailable, sparse copy paths can fall back to the text
+representation, with the corresponding conversion cost and runtime-version
+dependence.</p>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><code>OCI_Vector</code> = format + dims + typed values; <code>SetValues</code>/<code>FromText</code> to build,

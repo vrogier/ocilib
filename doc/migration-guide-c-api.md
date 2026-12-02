@@ -542,8 +542,16 @@ index-returning functions are 0-based**, and lookups that can miss return
    `OCI_ENV_CONTEXT`. In v5 it **always** returns the calling thread's `OCI_Error`;
    the flag is gone and there is no global error slot. Code that read "the last error
    produced anywhere" must be reworked to read errors on the thread that produced them.
-2. **`OCI_EnableWarnings(env, value)`** — beyond the new `env` parameter, warnings are
-   now scoped per-environment; enabling them no longer affects other environments.
+2. **`OCI_EnvironmentEnableWarnings(env, value)`** — beyond the new `env`
+   parameter, warnings are now scoped per-environment; enabling them no longer
+   affects other environments.
+   Disabled warnings are also suppressed at emission time. In v4 they were still
+   recorded internally and could invoke the error handler even though
+   `OCI_GetLastError()` hid them. In v5 no `OCI_Error` is created for a disabled
+   warning, the error handler is not invoked, and no warning diagnostic is logged.
+   Enable warnings on the environment if the application wants warning notifications.
+   The setting is evaluated when the warning is raised; toggling it later does not
+   retroactively hide or reveal the diagnostic.
 3. **Row-level change notifications now fire.** `OCI_SubscriptionRegister` with
    `OCI_CNT_ROWS` now actually delivers per-row events with rowids — previously they
    were silently dropped. Audit notification handlers for assumptions.
@@ -582,6 +590,7 @@ index-returning functions are 0-based**, and lookups that can miss return
     - `OCILIB_LOG` — `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
     - `OCILIB_LOG_CATEGORIES` — `LIB`, `MEM`, `OCI`, `ALL` (default `ALL`)
     - `OCILIB_LOG_OUTPUT` — `STDERR` (default), `STDOUT`, or a file path
+    - `OCILIB_LOG_FLUSH` — `ON` (default) flushes every line; `OFF` reduces hot-path I/O cost but can lose buffered lines if the process terminates abnormally
 
 ---
 
@@ -622,6 +631,15 @@ across two getters. v5 exposes three independent axes:
 - `OCI_ErrorGetCode()` returns a single code whose namespace is given by the
   category: ORA-XXXXX for `OCI_ERR_CAT_OCI`, an `OCI_ERR_*` internal code for
   `OCI_ERR_CAT_LIB`, a JZN `jsonerr` for `OCI_ERR_CAT_JZN`.
+
+### Source handles are borrowed diagnostics
+
+`OCI_ErrorGetConnection()` and `OCI_ErrorGetStatement()` return non-owning
+source handles. They do not extend the lifetime of the underlying connection or
+statement and must not be stored or used after that source object has been freed.
+For deferred processing, copy the scalar/string diagnostic fields needed by the
+application — type, category, code, message and row — or keep the source object
+alive until error handling is complete.
 
 ### Error handler example
 

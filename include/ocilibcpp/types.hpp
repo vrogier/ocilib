@@ -438,14 +438,26 @@ namespace ocilib
 
         /**
          * @brief
-         * Return the statement within the error occurred
+         * Return the statement within which the error occurred
+         *
+         * Ownership: borrowed — the returned wrapper is non-owning diagnostic
+         * context and does not extend the lifetime of the source statement. It is
+         * valid only while the original source statement is alive. Do not use or
+         * store it after that object has been destroyed. For deferred processing,
+         * copy the scalar fields and message needed by the application.
          *
          */
         [[nodiscard]] Statement GetStatement() const;
 
         /**
          * @brief
-         * Return the connection within the error occurred
+         * Return the connection within which the error occurred
+         *
+         * Ownership: borrowed — the returned wrapper is non-owning diagnostic
+         * context and does not extend the lifetime of the source connection. It is
+         * valid only while the original source connection is alive. Do not use or
+         * store it after that object has been destroyed. For deferred processing,
+         * copy the scalar fields and message needed by the application.
          *
          */
         [[nodiscard]] Connection GetConnection() const;
@@ -6334,6 +6346,11 @@ namespace ocilib
         *
         * @return The string value
         *
+        * @note
+        * JSON DOM strings are stored as UTF-8 and converted to the native string
+        * encoding. Wide-character builds pay this conversion cost; avoid repeated
+        * getter calls for the same value in hot paths.
+        *
         */
         [[nodiscard]] String GetString() const;
 
@@ -6387,6 +6404,11 @@ namespace ocilib
         * Set the string value of a JSON string node
         *
         * @param value - New string value
+        *
+        * @note
+        * The native string input is converted to the UTF-8 representation used by
+        * the JSON DOM. This conversion is inherent in wide-character builds;
+        * avoid repeatedly rewriting the same node in hot paths.
         *
         */
         JsonNode& SetString(const String& value);
@@ -7063,6 +7085,11 @@ namespace ocilib
         *
         * @param key - Key of the element
         *
+        * @note
+        * Checking KeyExists() and then calling Get() performs two key lookups.
+        * That pattern is simple and correct for occasional access; repeated
+        * high-volume access may benefit from a future optional-access API.
+        *
         * @warning
         * Only valid for string-indexed associative arrays
         * (e.g. when collection key type is Collection::KeyTypeString)
@@ -7080,6 +7107,12 @@ namespace ocilib
         * @note
         * If the key already exists, its value is updated. Otherwise a new
         * key/value pair is added to the collection.
+        *
+        * @note
+        * The generic typed implementation materializes the value through a
+        * temporary OCI_Element before calling the keyed OCI operation. This is
+        * an accepted v5 conversion cost; applications performing very large
+        * numbers of keyed writes should batch or reuse values where possible.
         *
         * @warning
         * Only valid for string-indexed associative arrays

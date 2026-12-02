@@ -105,19 +105,16 @@ ocilib::Environment& GetEnvironmentCpp();
 #define SKIP_SODA_MULTIKEY_IF_WIDE() ((void)0)
 #endif
 
-/* Known Oracle client issue: in UTF-16 (OCI_CHARSET_WIDE) environments,
-   OCIVectorToText from clients >= 23.7 only writes as many bytes as there
-   are characters, so vector to text returns the first half of the text */
-inline String ExpectedVectorText(OCI_Environment* env, const String& text)
-{
+/* Known Oracle client defect: in UTF-16 (OCI_CHARSET_WIDE) environments,
+   OCIVectorToText on clients >= 23.7 writes only as many bytes as there are
+   characters, so half of the UTF-16 text is never written and the output is
+   unrecoverable (verified with raw OCI; no workaround exists through this API).
+   Vector-to-text assertions are therefore meaningless there and the tests are
+   skipped in wide builds on affected clients. MBCS builds and older clients
+   are unaffected. */
 #ifdef OCI_CHARSET_WIDE
-    if (OCI_EnvironmentGetOCIRuntimeVersion(env) >= OCI_23_7)
-    {
-        return text.substr(0, text.size() / 2);
-    }
+#define SKIP_VECTOR_TEXT_IF_TRUNCATING(env) do { if (OCI_EnvironmentGetOCIRuntimeVersion(env) >= OCI_23_7) { SkipTest("OCIVectorToText writes only half the text in UTF-16 environments on clients >= 23.7 (Oracle client defect)"); return; } } while (0)
 #else
-    (void) env;
+#define SKIP_VECTOR_TEXT_IF_TRUNCATING(env) ((void)0)
 #endif
-    return text;
-}
 

@@ -313,7 +313,6 @@ namespace TestCApi
         SetLogEnvVar("OCILIB_LOG", nullptr);
         SetLogEnvVar("OCILIB_LOG_CATEGORIES", nullptr);
         SetLogEnvVar("OCILIB_LOG_OUTPUT", nullptr);
-
         DrainLogRefCount();
 
         SetLogEnvVar("OCILIB_LOG", level);
@@ -417,6 +416,72 @@ namespace TestCApi
         ASSERT_TRUE(OCI_LongFree(lg));
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
+    }
+
+    static int warning_handler_calls = 0;
+    static OCI_ErrorType warning_handler_type = OCI_UNKNOWN;
+    static OCI_ErrorCategory warning_handler_category = OCI_UNKNOWN;
+    static OCI_ErrorCode warning_handler_code = 0;
+
+    static void warning_handler(OCI_Error* err)
+    {
+        ++warning_handler_calls;
+        warning_handler_type     = OCI_ErrorGetType(err);
+        warning_handler_category = OCI_ErrorGetCategory(err);
+        warning_handler_code     = OCI_ErrorGetCode(err);
+    }
+
+    TEST(TestError, WarningEmission_RespectsEnvironmentSetting)
+    {
+        ExecDML(OCI_TEXT("drop user TestWarnUser"));
+        ExecDML(OCI_TEXT("drop profile TestWarnProfile"));
+        ExecDML(OCI_TEXT("create profile TestWarnProfile limit password_life_time 0.00001158 password_grace_time 1"));
+        ExecDML(OCI_TEXT("create user TestWarnUser identified by TestWarnUser"));
+        ExecDML(OCI_TEXT("grant create session to TestWarnUser"));
+        ExecDML(OCI_TEXT("alter user TestWarnUser profile TestWarnProfile"));
+
+        Sleep(2000);
+
+        const auto env = OCI_EnvironmentCreate(warning_handler, nullptr, OCI_ENV_DEFAULT);
+        ASSERT_NE(nullptr, env);
+
+        auto* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, OCI_TEXT("TestWarnUser"), OCI_TEXT("TestWarnUser")));
+
+        warning_handler_calls = 0;
+
+        const auto con = OCI_ConnectionCreate(auth, DBS);
+        ASSERT_NE(nullptr, con);
+        ASSERT_EQ(0, warning_handler_calls);
+        ASSERT_EQ(nullptr, OCI_GetLastError());
+        ASSERT_TRUE(OCI_ConnectionFree(con));
+
+        ASSERT_TRUE(OCI_EnvironmentEnableWarnings(env, TRUE));
+
+        warning_handler_calls    = 0;
+        warning_handler_type     = OCI_UNKNOWN;
+        warning_handler_category = OCI_UNKNOWN;
+        warning_handler_code     = 0;
+
+        const auto warned_con = OCI_ConnectionCreate(auth, DBS);
+        ASSERT_EQ(nullptr, warned_con);
+        ASSERT_EQ(1, warning_handler_calls);
+        ASSERT_EQ(OCI_ERR_TYPE_WARNING, warning_handler_type);
+        ASSERT_EQ(OCI_ERR_CAT_OCI, warning_handler_category);
+        ASSERT_TRUE(28098 == warning_handler_code || 28002 == warning_handler_code);
+
+        const auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        ASSERT_EQ(OCI_ERR_TYPE_WARNING, OCI_ErrorGetType(err));
+        ASSERT_EQ(OCI_ERR_CAT_OCI, OCI_ErrorGetCategory(err));
+        ASSERT_TRUE(28098 == OCI_ErrorGetCode(err) || 28002 == OCI_ErrorGetCode(err));
+
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
+        ASSERT_TRUE(OCI_EnvironmentFree(env));
+
+        ExecDML(OCI_TEXT("drop user TestWarnUser"));
+        ExecDML(OCI_TEXT("drop profile TestWarnProfile"));
     }
 
     static int handler_calls = 0;

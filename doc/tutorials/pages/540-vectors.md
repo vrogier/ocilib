@@ -424,6 +424,17 @@ A vector round-trip has four stages, and each has its own pitfall to avoid:
   size it to the dimension count and read the actual non-zero count it returns.
 - **0-based indices** — sparse indices are **0-based** dimension positions, like every other v5 index.
 
+## Performance notes
+
+Typed `SetValues`/`GetValues` calls copy the native binary representation and are
+the preferred hot-path API. Text conversion (`ToText`/`FromText`) additionally
+serializes and parses every dimension; use it for debugging, fixtures, and
+interchange rather than bulk processing. Internal vector copies use the native
+array conversion routines when available. On client versions where those
+routines are unavailable, sparse copy paths can fall back to the text
+representation, with the corresponding conversion cost and runtime-version
+dependence.
+
 ## Recap
 
 - `OCI_Vector` = format + dims + typed values; `SetValues`/`FromText` to build,

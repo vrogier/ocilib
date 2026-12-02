@@ -308,6 +308,14 @@ OCI_SYM_PUBLIC OCI_UInt64 OCI_API OCI_EnvironmentGetStats
  * @note
  * By default, warnings are disabled (FALSE).
  *
+ * @note
+ * When warnings are disabled, Oracle warnings are suppressed when they are raised:
+ * no OCI_Error is stored, the error handler is not invoked and no warning diagnostic
+ * is logged. When warnings are enabled, they are reported through the regular error
+ * handler, thread-local error and logging channels with type OCI_ERR_TYPE_WARNING.
+ * The setting is evaluated when the warning is raised; changing it later does not
+ * retroactively hide or reveal diagnostics already recorded.
+ *
  * @return
  * TRUE on success, otherwise FALSE.
  *
@@ -478,9 +486,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
   *
   * @par Oracle Warnings
   *
-  * Oracle warnings are raised through the OCI_Error API.
+  * Oracle warnings are raised through the OCI_Error API when warning handling is enabled.
   * Such error handles have their error type property (OCI_ErrorGetType()) set to OCI_ERR_TYPE_WARNING.
-  * Warning handling is disabled by default. To enable or disable it, use OCI_EnvironmentEnableWarnings().
+  * Warning handling is disabled by default. Disabled warnings are suppressed when raised:
+  * no error handle is stored and the error handler is not invoked. To enable or disable
+  * warning reporting, use OCI_EnvironmentEnableWarnings().
   *
   * @par Example with callbacks
   * @include err.c
@@ -3072,7 +3082,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementPrepare
  * @param stmt - Statement handle
  *
  * @warning
- * If a SQL warning occurs:
+ * If a SQL warning occurs while warnings are enabled on the environment:
  * - The function still returns TRUE.
  * - The warning triggers the global error handler with an OCI_Error whose OCI_ErrorGetType()
  *   returns OCI_ERR_TYPE_WARNING.
@@ -3096,7 +3106,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementExecutePrepared
  * @param sql  - SQL statement or PL/SQL block
  *
  * @warning
- * If a SQL warning occurs:
+ * If a SQL warning occurs while warnings are enabled on the environment:
  * - The function still returns TRUE.
  * - The warning triggers the global error handler with an OCI_Error whose OCI_ErrorGetType()
  *   returns OCI_ERR_TYPE_WARNING.
@@ -16036,7 +16046,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_StatementPrepareFormat
  * TRUE on success, otherwise FALSE.
  *
  * @warning
- * If a SQL warning occurs:
+ * If a SQL warning occurs while warnings are enabled on the environment:
  * - the function returns TRUE
  * - the SQL warning triggers the global error handler with an OCI_Error having its OCI_ErrorGetType()
  *   attribute set to OCI_ERR_TYPE_WARNING
@@ -20953,7 +20963,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionCreateIndex
  * @warning
  * Oracle client bug (not an OCILIB bug): the OCISodaIndexDrop() OCI call
  * fails inside the Oracle client itself when the library is built in
-* OCI_CHARSET_WIDE mode (wide builds) — it can even crash the process.
+ * OCI_CHARSET_WIDE mode (wide builds) — it can even crash the process.
  * MBCS builds work correctly. Verified with Oracle 23ai; a future Oracle
  * client release may fix this.
  *
@@ -21813,6 +21823,13 @@ OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeGetItem
  *
  * @return String value, or NULL on error
  *
+ * @note
+ * JSON DOM strings are stored as UTF-8. OCILIB converts them to the native
+ * OCI_Char encoding and caches the converted value in the node wrapper. In
+ * wide-character builds, repeated accesses or mutations of many strings therefore
+ * have an inherent UTF-8/native conversion cost; reuse the returned value while
+ * it remains valid instead of repeatedly calling the getter in hot paths.
+ *
  * Ownership: borrowed — the returned pointer belongs to the node wrapper cache; do not free or modify it. It remains valid until the next string or field-name getter call on the same wrapper, or until the wrapper is freed.
  */
 
@@ -21929,6 +21946,12 @@ OCI_SYM_PUBLIC OCI_Interval * OCI_API OCI_JsonNodeGetInterval
  * @param node   - JSON string node handle
  * @param value  - New string value
  * @param length - String length in characters
+ *
+ * @note
+ * JSON DOM strings are stored as UTF-8. Setting a string converts the native
+ * OCI_Char input to UTF-8; in wide-character builds this conversion cost is
+ * inherent. Applications performing bulk mutations should batch application-side
+ * work and avoid repeatedly rewriting the same node.
  *
  * @return TRUE on success, FALSE otherwise
  */
@@ -22572,6 +22595,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetDouble
  *   OCILIB_LOG            = ERROR | WARN | INFO | DEBUG | TRACE  (default: off)
  *   OCILIB_LOG_CATEGORIES = LIB | MEM | OCI | ALL, comma list    (default: ALL)
  *   OCILIB_LOG_OUTPUT     = file path | STDERR | STDOUT          (default: stderr)
+ *   OCILIB_LOG_FLUSH      = ON | OFF                             (default: ON)
  *
  * Every line carries a severity + category + function + message:
  *   `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [step] fn: message`

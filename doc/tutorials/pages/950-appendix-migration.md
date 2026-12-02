@@ -14,6 +14,7 @@ These tutorials target **v5**. If you know OCILIB 4.x, the map is short:
 | `OCI_Initialize(err, lib, mode)` | `OCI_EnvironmentCreate(err, lib, mode)` → `OCI_Environment*` | pages 060/150 |
 | `OCI_Cleanup()` | `OCI_EnvironmentFree(env)` | everywhere |
 | global error handler/state | per-`OCI_Environment` state + `OCI_HandleGetEnvironment` | 080/150 |
+| disabled warnings hidden from polling but still delivered to the error handler | disabled warnings suppressed at emission — no handler, error object, warning log diagnostic, or C++ exception | 080/915 |
 | `OCI_ErrorGetType` (err vs warning) + `GetOCICode`/`GetInternalCode` | `GetType` (severity), `GetCategory` (`LIB`/`OCI`/`JZN`), unified `GetCode` | 080/915 |
 | XA transactions, public `OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey` | **removed** — C11 threads inside; `OCI_Transaction` covers local/global tx | 415/430 |
 | `ocilib::ostring` | `ocilib::String` (`ostring` kept as alias) | 510 |

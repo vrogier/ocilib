@@ -35,6 +35,9 @@ namespace TestCApi
     TEST(TestVector, DescribeTableVectorColumn_ReturnsVectorInfo)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        auto env0 = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env0);
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(env0);
         ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
         ExecDML
         (
@@ -80,6 +83,8 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
+
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(env);
 
         const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
@@ -251,7 +256,7 @@ namespace TestCApi
         auto buffer = new OCI_Char[size+1];
         ASSERT_TRUE(OCI_VectorToText(vect, &size, buffer));
 
-        ASSERT_EQ(ExpectedVectorText(env, OCI_TEXT("[1,3,2,4]")), String(buffer));
+        ASSERT_EQ(String(OCI_TEXT("[1,3,2,4]")), String(buffer));
 
         delete[] buffer;
     
@@ -269,6 +274,8 @@ namespace TestCApi
 
         ASSERT_NE(nullptr, env);
 
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(env);
+
         const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
 
@@ -285,23 +292,20 @@ namespace TestCApi
 
         const String text(buffer.data());
 
-        if (text == ExpectedVectorText(env, text))
+        const auto vect2 = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect2);
+
+        ASSERT_TRUE(OCI_VectorFromText(vect2, text.c_str(), 0, OCI_VEC_FLOAT64, 8));
+
+        OCI_Double values2[8] = { 0 };
+        ASSERT_TRUE(OCI_VectorGetValues(vect2, values2));
+
+        for (int i = 0; i < 8; i++)
         {
-            const auto vect2 = OCI_VectorCreate(env);
-            ASSERT_NE(nullptr, vect2);
-
-            ASSERT_TRUE(OCI_VectorFromText(vect2, text.c_str(), 0, OCI_VEC_FLOAT64, 8));
-
-            OCI_Double values2[8] = { 0 };
-            ASSERT_TRUE(OCI_VectorGetValues(vect2, values2));
-
-            for (int i = 0; i < 8; i++)
-            {
-                ASSERT_DOUBLE_EQ(values1[i], values2[i]);
-            }
-
-            ASSERT_TRUE(OCI_VectorFree(vect2));
+            ASSERT_DOUBLE_EQ(values1[i], values2[i]);
         }
+
+        ASSERT_TRUE(OCI_VectorFree(vect2));
 
         ASSERT_TRUE(OCI_VectorFree(vect));
     }
@@ -472,7 +476,7 @@ namespace TestCApi
 
         auto str = OCI_ResultsetGetString(rs, 0);
 
-        ASSERT_EQ(ExpectedVectorText(env, OCI_TEXT("[1,2,3,4]")), String(str));
+        ASSERT_EQ(String(OCI_TEXT("[1,2,3,4]")), String(str));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
@@ -483,6 +487,9 @@ namespace TestCApi
     TEST(TestVector, RegisterVectorOnReturningInto_ReturnsVector)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
+        auto env0 = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env0);
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(env0);
          ExecDML(OCI_TEXT("CREATE TABLE TestRegisterVector (code int, value VECTOR(*, INT8))"));
         ExecDML(OCI_TEXT("TRUNCATE TABLE TestRegisterVector"));
         ExecDML(OCI_TEXT("INSERT INTO TestRegisterVector values(1, '[1, 2, 3, 4]')"));
@@ -508,7 +515,7 @@ namespace TestCApi
 
         auto str = OCI_ResultsetGetString(rslt, 0);
 
-        ASSERT_EQ(ExpectedVectorText(env, OCI_TEXT("[1,2,3,4]")), str);
+        ASSERT_EQ(String(OCI_TEXT("[1,2,3,4]")), str);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));

@@ -189,9 +189,9 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
             dbkeylen = OcilibStringDBSize(key);
         }
 
-        /* an empty key must not be passed to OCISodaDocCreateWithKey() : */
-        /* with a UTF-16 environment, it produces a document handle that  */
-        /* crashes OCIHandleFree() after an insert-and-get (OCI bug)      */
+        /* an empty key is invalid input for OCISodaDocCreateWithKey() — */
+        /* it is semantically meaningless for a keyed document and insert */
+        /* operations reject it server-side; create keyless docs instead  */
 
         if (NULL != dbkey && dbkeylen > 0)
         {

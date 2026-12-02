@@ -156,6 +156,20 @@ coll.DropIndex("ix_age");
 Index creation and dropping use Oracle's atomic-commit mode in OCILIB; unlike
 document operations, they commit as atomic index operations.
 
+!!! warning "Wide builds: index operations are unavailable"
+
+    The underlying `OCISodaIndexCreate`, `OCISodaIndexList` and `OCISodaIndexDrop`
+    OCI calls fail inside the Oracle client library itself when the OCI environment
+    is UTF-16 — that is, in wide/Unicode builds of OCILIB (`OCI_CHARSET_WIDE`) —
+    on all tested client versions (23.6 to 23.26). `CreateIndex` and `ListIndexes`
+    return errors (ORA-40671, OCI-22303); `DropIndex` **crashes the process**.
+    This is an Oracle client defect, not an OCILIB bug: correct UTF-16 input is
+    mishandled inside the client library (the index paths fail to resolve the
+    collection name internally), and Oracle's own drivers never hit it because
+    they only run UTF-8 client environments. There is no workaround OCILIB can
+    apply. In wide builds, do not use the index management API. MBCS builds are
+    unaffected.
+
 ## Data guide
 
 `GetDataGuide` does not infer a schema on demand. It returns the persistent JSON

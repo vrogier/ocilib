@@ -68,6 +68,14 @@ unrelated meanings in the Oracle, OCILIB and JZN namespaces.
 | `OCI_ErrorGetLocation` | — | the internal OCILIB function that raised it |
 | — | `what()` | `std::exception` message (same text) |
 
+## Source handles are borrowed context
+
+The connection and statement accessors answer “which object was involved?”, but they do not transfer ownership and they do not keep that object alive.
+
+In C, the handles returned by `OCI_ErrorGetConnection()` and `OCI_ErrorGetStatement()` are borrowed. In C++, the wrappers returned by `Exception::GetConnection()` and `Exception::GetStatement()` are also non-owning diagnostic context. Use them only while the original source object is alive; do not store them for later use after that object has been freed or destroyed.
+
+The portable diagnostic data are severity, category, code, message and row. If deferred processing is needed, copy those values — or your own application-specific object identifier — instead of relying on the borrowed source handles. Keeping the original source object alive until error handling is complete is also valid.
+
 ## Anatomy of an error message
 
 `OCI_ErrorGetString()` does not return only the underlying database or library text.
@@ -194,6 +202,17 @@ OCI_EnvironmentEnableWarnings(env, TRUE);
 env.EnableWarnings(true);
 ```
 :::
+
+The setting is evaluated when Oracle raises the warning. If warnings are disabled at
+that moment, OCILIB suppresses the notice completely: no error object is stored, the
+error handler is not invoked, no warning diagnostic is logged, and C++ code does not
+throw. Changing the setting later does not retroactively hide or reveal a diagnostic.
+
+!!! note "Migration from OCILIB 4.x"
+
+    In v4, a disabled warning could still invoke the error handler while remaining
+    hidden from `OCI_GetLastError()`. In v5, disabled means suppressed everywhere.
+    Enable warnings on the environment if your application wants these notices.
 
 ## C++ error handling
 

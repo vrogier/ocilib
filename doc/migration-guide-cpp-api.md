@@ -170,6 +170,15 @@ Environment::SetHAHandler(h);    →    env.SetHAHandler(h);
 `GetCompileMajorVersion`/`GetCompileMinorVersion`/`GetCompileRevisionVersion` and the
 runtime equivalents follow the same rule.
 
+> **Warning delivery migration note.** `env.EnableWarnings(false)` now suppresses
+> Oracle warnings at emission time. In v4 a disabled warning was still recorded
+> internally and could invoke the C error handler even though `OCI_GetLastError()`
+> hid it. In v5 no error object is created for a disabled warning, the error handler
+> is not invoked, no warning diagnostic is logged, and no C++ exception is thrown.
+> Enabled warnings remain `Exception::Warning` diagnostics. The setting is evaluated
+> when the warning is raised; toggling it later does not retroactively hide or reveal
+> the diagnostic.
+
 ### Memory / resource statistics
 
 `Environment::GetAllocatedBytes` has been replaced by `Environment::GetStats`.
@@ -719,6 +728,15 @@ across two getters. v5 separates the three axes:
   against a category value no longer compiles (`core::Enum` only compares
   against its own enum type) — the compiler catches every stale site.
 
+### Source wrappers are borrowed diagnostics
+
+`Exception::GetConnection()` and `Exception::GetStatement()` return non-owning
+diagnostic wrappers. They do not extend the lifetime of the underlying source
+object and must not be stored or used after that object has been destroyed. The
+durable exception data are the copied scalar/string fields — type, category,
+code, message and row. Copy those values for deferred processing, or keep the
+source object alive until error handling is complete.
+
 ```cpp
 /* v4 */
 catch (Exception& e)
@@ -764,7 +782,7 @@ Do not rely on the compiler alone — these compile fine but behave differently:
    preserved, but the old manual reference-list internals are gone. No source
    change expected.
 7. **New opt-in logging** (process-wide, env-var driven): `OCILIB_LOG`,
-   `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT` — set before constructing
+   `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT`, `OCILIB_LOG_FLUSH` — set before constructing
    `Environment`. Useful for debugging a migration.
 
 ---

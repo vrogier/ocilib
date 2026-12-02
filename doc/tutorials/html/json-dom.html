@@ -237,6 +237,11 @@ whole subtree and invalidates the descendant wrappers.</p>
 <p>The C integer/decimal getters are conversion wrappers over the number value:
 they return <code>TRUE</code>/<code>FALSE</code> and write the converted value through an output
 parameter.</p>
+<p>JSON DOM strings are stored as UTF-8 regardless of the application charset.
+OCILIB converts them to or from native <code>OCI_Char</code> strings and caches converted
+getter values in the node wrapper. In wide-character builds this conversion cost
+is inherent: in hot paths, reuse a fetched string while it remains valid and
+avoid repeatedly rewriting the same node.</p>
 <h2 id="objects-arrays">Objects &amp; arrays</h2>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* object ops */</span>
 <span class="n">OCI_JsonNodeGetFieldCount</span><span class="p">(</span><span class="n">node</span><span class="p">);</span>

@@ -179,7 +179,6 @@ void OcilibErrorSet
     err->source_ptr  = source_ptr;
     err->source_type = source_type;
     err->row         = row;
-    err->warnings_on = (NULL != err->env) ? err->env->warnings_on : FALSE;
 
     const OCI_Char* format = OCI_TEXT("Error occurred at %s: %s");
 
@@ -388,15 +387,6 @@ OCI_ErrorType OcilibErrorGetType
 )
 {
     if (NULL == err) return (OCI_UNKNOWN);
-
-    /* warnings are reported only when they were enabled on the environment
-       that raised the error (snapshotted at raise time -- the environment may
-       have been freed since) */
-
-    if (OCI_ERR_TYPE_WARNING == err->type && !err->warnings_on)
-    {
-        return OCI_UNKNOWN;
-    }
 
     return err->type;
 }

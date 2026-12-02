@@ -254,8 +254,6 @@ struct OCI_Error
     OCI_UInt32        message_len;  /* length of error message */
     ub4               row;          /* Error row offset (array DML) */
     OCI_Boolean       active;       /* to avoid recursive exceptions */
-    OCI_Boolean       warnings_on;  /* snapshot of the raising env's warnings flag --
-                                           OCI_Error may outlive its environment */
 };
 
 /*

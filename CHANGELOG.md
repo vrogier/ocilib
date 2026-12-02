@@ -82,7 +82,7 @@
   - Added C++ API: `ocilib::ShardingKey` (templated `AddColumn<T>` for `ostring`, `Number`, `Date`, `Timestamp`, and `std::vector<unsigned char>`) and `ocilib::AuthInfo::SetShardingKeys()`
 
 - Added optional runtime logging
-  - Controlled by environment variables `OCILIB_LOG`, `OCILIB_LOG_CATEGORIES`, and `OCILIB_LOG_OUTPUT`
+  - Controlled by environment variables `OCILIB_LOG`, `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT`, and `OCILIB_LOG_FLUSH`
   - Selectable levels (`ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`) and categories (`LIB`, `MEM`, `OCI`) covering OCILIB entry/exit call tracing, connection and statement lifecycle events, memory allocation and leak reports, raw OCI call tracing, and error information
 
 - Added diagnostic statistics API
@@ -113,10 +113,8 @@
 
 - Oracle 23ai string-indexed associative array (IBVC) additions (requires Oracle client 23.6+)
   - Added `OCI_CollectionGetKeyType()` — reports `OCI_CKT_STRING`/`OCI_CKT_NUMBER`/`OCI_CKT_UNKNOWN`; works on any client version
-  - Added element access by string key: `OCI_CollectionKeyExists()`, `OCI_CollectionGetKeyElement()`, `OCI_CollectionSetKeyElement()`, `OCI_CollectionDeleteKey()`
-  - Added lexical key navigation: `OCI_CollectionGetFirstKey()`, `OCI_CollectionGetLastKey()`, `OCI_CollectionGetNextKey()`, `OCI_CollectionGetPrevKey()`
+  - Added element access by string key: `OCI_CollectionKeyExists()`, `OCI_CollectionGetElementByKey()`, `OCI_CollectionSetElementByKey()`, `OCI_CollectionDeleteElementByKey()`
   - Added `OCI_IteratorGetCurrentKey()` — key of the current element when iterating an IBVC collection
-  - Note: `OCITableKeyNext()`/`OCITableKeyPrev()` crash inside the Oracle client when the given key does not exist or has no successor/predecessor (verified on Oracle 23.6/23.26) — an OCI defect; OCILIB guards the native call and returns NULL in those cases
 
 - Oracle 21c JSON payload support in Advanced Queuing
   - Added `OCI_MessageGetJson()` / `OCI_MessageSetJson()` — JSON payload accessors for AQ messages built on a queue type described with `OCI_TypeInfoGet(con, "SYS.JSON", OCI_TIF_TYPE)`
@@ -186,8 +184,7 @@
 
 - String-indexed associative array (IBVC) additions (see C API — requires Oracle client 23.6+)
   - `Collection<T>::GetKeyType()` — `KeyTypeString`/`KeyTypeNumber`/`KeyTypeUnknown`
-  - `Collection<T>::KeyExists()`, `Get(key)`, `Set(key, value)`, `DeleteKey(key)`, `IsElementNull(key)`, `SetElementNull(key)`
-  - `Collection<T>::GetFirstKey()`, `GetLastKey()`, `GetNextKey(key)`, `GetPrevKey(key)`
+  - `Collection<T>::KeyExists()`, `Get(key)`, `Set(key, value)`, `Delete(key)`, `IsElementNull(key)`, `SetElementNull(key)`, `Keys()`
 
 - Sparse vector additions (see C API — sparse SQL usage requires Oracle 23ai RU 23.7 client and database; local sparse descriptor conversion requires a 23.7+ client)
   - `Vector::IsSparse()` — reports whether a vector uses sparse storage

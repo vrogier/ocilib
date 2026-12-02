@@ -151,6 +151,12 @@ The C integer/decimal getters are conversion wrappers over the number value:
 they return `TRUE`/`FALSE` and write the converted value through an output
 parameter.
 
+JSON DOM strings are stored as UTF-8 regardless of the application charset.
+OCILIB converts them to or from native `OCI_Char` strings and caches converted
+getter values in the node wrapper. In wide-character builds this conversion cost
+is inherent: in hot paths, reuse a fetched string while it remains valid and
+avoid repeatedly rewriting the same node.
+
 ## Objects & arrays
 
 :::sample

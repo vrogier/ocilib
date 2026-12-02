@@ -188,6 +188,10 @@ unrelated meanings in the Oracle, OCILIB and JZN namespaces.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="source-handles-are-borrowed-context">Source handles are borrowed context</h2>
+<p>The connection and statement accessors answer “which object was involved?”, but they do not transfer ownership and they do not keep that object alive.</p>
+<p>In C, the handles returned by <code>OCI_ErrorGetConnection()</code> and <code>OCI_ErrorGetStatement()</code> are borrowed. In C++, the wrappers returned by <code>Exception::GetConnection()</code> and <code>Exception::GetStatement()</code> are also non-owning diagnostic context. Use them only while the original source object is alive; do not store them for later use after that object has been freed or destroyed.</p>
+<p>The portable diagnostic data are severity, category, code, message and row. If deferred processing is needed, copy those values — or your own application-specific object identifier — instead of relying on the borrowed source handles. Keeping the original source object alive until error handling is complete is also valid.</p>
 <h2 id="anatomy-of-an-error-message">Anatomy of an error message</h2>
 <p><code>OCI_ErrorGetString()</code> does not return only the underlying database or library text.</p>
 <p>OCILIB formats every error message as:</p>
@@ -302,6 +306,16 @@ tell them apart:</p>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">env</span><span class="p">.</span><span class="n">EnableWarnings</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
 </pre></div>
 </div></div>
+<p>The setting is evaluated when Oracle raises the warning. If warnings are disabled at
+that moment, OCILIB suppresses the notice completely: no error object is stored, the
+error handler is not invoked, no warning diagnostic is logged, and C++ code does not
+throw. Changing the setting later does not retroactively hide or reveal a diagnostic.</p>
+<div class="admonition note">
+<p class="admonition-title">Migration from OCILIB 4.x</p>
+<p>In v4, a disabled warning could still invoke the error handler while remaining
+hidden from <code>OCI_GetLastError()</code>. In v5, disabled means suppressed everywhere.
+Enable warnings on the environment if your application wants these notices.</p>
+</div>
 <h2 id="c-error-handling">C++ error handling</h2>
 <p><code>ocilib::Exception</code> derives from <code>std::exception</code> — catch it specifically when you need the OCILIB fields (<code>GetType</code>, <code>GetCategory</code>, <code>GetRow</code>…); <code>std::exception</code> suffices otherwise.</p>
 <p>There is no "last error" polling and no callback — the exception <em>is</em> the error object.</p>

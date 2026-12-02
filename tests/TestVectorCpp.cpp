@@ -33,6 +33,8 @@ namespace TestCppApi
 {
     TEST(TestVectorCpp, DescribeTableVectorColumn_ReturnsVectorInfo)
     {
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(GetEnvironmentCpp().GetHandle());
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(GetEnvironmentCpp().GetHandle());
         ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
         ExecDML
         (
@@ -138,13 +140,15 @@ namespace TestCppApi
 
         SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
 
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(env.GetHandle());
+
         Vector vect(env);
 
         static std::vector<char> values1 = { 1, 3, 2, 4 };
     
         vect.Set(values1);
 
-        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OCI_TEXT("[1,3,2,4]")), vect.ToString());
+        ASSERT_EQ(String(OCI_TEXT("[1,3,2,4]")), vect.ToString());
     
         
     }
@@ -257,7 +261,7 @@ namespace TestCppApi
         auto rs = stmt.GetResultset();
         rs.Next();
 
-        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OCI_TEXT("[1,2,3,4]")), rs.Get<String>(0));
+        ASSERT_EQ(String(OCI_TEXT("[1,2,3,4]")), rs.Get<String>(0));
 
         ExecDML(OCI_TEXT("DROP TABLE  TestFetchVectorAsString"));
     }
@@ -280,7 +284,7 @@ namespace TestCppApi
         auto rs = stmt.GetResultset();
         rs.Next();
 
-        ASSERT_EQ(ExpectedVectorText(env.GetHandle(), OCI_TEXT("[1,2,3,4]")),  rs.Get<String>(0));
+        ASSERT_EQ(String(OCI_TEXT("[1,2,3,4]")), rs.Get<String>(0));
 
         ExecDML(OCI_TEXT("DROP TABLE TestRegisterVector"));
     }

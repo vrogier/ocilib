@@ -51,12 +51,9 @@ namespace ocilib
         template<class T>
         T Check(T result)
         {
-            /* a suppressed warning stays in the error slot but reports
-               OCI_UNKNOWN via OCI_ErrorGetType() -- it must not raise */
-
             OCI_Error* err = OCI_GetLastError();
 
-            if (NULL != err && OCI_UNKNOWN != OCI_ErrorGetType(err))
+            if (NULL != err)
             {
                 throw Exception(err);
             }

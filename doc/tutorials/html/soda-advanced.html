@@ -158,6 +158,20 @@ on a scalar field:</p>
 </div></div>
 <p>Index creation and dropping use Oracle's atomic-commit mode in OCILIB; unlike
 document operations, they commit as atomic index operations.</p>
+<div class="admonition warning">
+<p class="admonition-title">Wide builds: index operations are unavailable</p>
+<p>The underlying <code>OCISodaIndexCreate</code>, <code>OCISodaIndexList</code> and <code>OCISodaIndexDrop</code>
+OCI calls fail inside the Oracle client library itself when the OCI environment
+is UTF-16 — that is, in wide/Unicode builds of OCILIB (<code>OCI_CHARSET_WIDE</code>) —
+on all tested client versions (23.6 to 23.26). <code>CreateIndex</code> and <code>ListIndexes</code>
+return errors (ORA-40671, OCI-22303); <code>DropIndex</code> <strong>crashes the process</strong>.
+This is an Oracle client defect, not an OCILIB bug: correct UTF-16 input is
+mishandled inside the client library (the index paths fail to resolve the
+collection name internally), and Oracle's own drivers never hit it because
+they only run UTF-8 client environments. There is no workaround OCILIB can
+apply. In wide builds, do not use the index management API. MBCS builds are
+unaffected.</p>
+</div>
 <h2 id="data-guide">Data guide</h2>
 <p><code>GetDataGuide</code> does not infer a schema on demand. It returns the persistent JSON
 data guide only when the collection has a JSON search index with data-guide

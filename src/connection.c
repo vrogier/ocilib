@@ -1320,8 +1320,7 @@ OCI_Boolean OcilibConnectionLogon
        fail now. The CLEANUP block will dispose the partially created con. */
     OCI_Error *err = OcilibErrorGet(con->env, FALSE, FALSE);
 
-    if (NULL != err &&  OCI_UNKNOWN != err->code &&
-        (OCI_ERR_TYPE_WARNING != err->type || err->warnings_on))
+    if (NULL != err && OCI_UNKNOWN != err->code)
     {
         CHECK(FALSE);
     }

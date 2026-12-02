@@ -423,13 +423,15 @@ void OcilibExceptionOCI
     sword        call_ret
 )
 {
-    OCI_Error *err = OcilibExceptionGetError(ctx->env);
+    const OCI_Boolean warning           = OCI_SUCCESS_WITH_INFO == call_ret;
+    const OCI_Boolean report_diagnostic = !warning || (NULL != ctx->env && ctx->env->warnings_on);
+    OCI_Error        *err               = report_diagnostic ? OcilibExceptionGetError(ctx->env) : NULL;
+
     if (err)
     {
         sb4               err_code                = 0;
         OCI_Char          buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
         OCI_Int32         err_size                = (OCI_Int32)OCI_SIZE_BUFFER* (OCI_Int32)sizeof(OCI_Char);
-        const OCI_Boolean warning                 = OCI_SUCCESS_WITH_INFO == call_ret;
 
         dbtext * err_msg = (dbtext *) (buffer);
 
