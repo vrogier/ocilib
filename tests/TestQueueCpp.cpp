@@ -14,24 +14,16 @@ namespace TestCppApi
         ++QueueCppNotificationCount;
     }
 
-    static void QueueCppCheckpoint(int n)
-    {
-        fprintf(stderr, "AQCP%02d", n);
-        fputc(10, stderr);
-        fflush(stderr);
-    }
 
     TEST(TestQueueCpp, EnqueueThenDequeueSingleRawMessage_RoundTripsPayload)
     {
         const String queueTableName = OCI_TEXT("TestQueueCppRawTable");
         const String queueName = OCI_TEXT("TestQueueCppRaw");
 
-        QueueCppCheckpoint(1);
         try
         {
             Environment& env = GetEnvironmentCpp();
             auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
-            QueueCppCheckpoint(2);
 
             // Best-effort cleanup of objects left by a previous run
             try
@@ -44,18 +36,13 @@ namespace TestCppApi
             {
             }
 
-            QueueCppCheckpoint(3);
             QueueTable::Create(conn, queueTableName, OCI_TEXT("RAW"), false);
-            QueueCppCheckpoint(4);
             Queue::Create(conn, queueName, queueTableName);
             Queue::Start(conn, queueName);
-            QueueCppCheckpoint(5);
 
             Queue::Alter(conn, queueName, 0, 0, 0, OCI_TEXT("test comment"));
 
-            QueueCppCheckpoint(6);
             auto rawType = TypeInfo(conn, OCI_TEXT("SYS.RAW"), TypeInfo::TypeInfoType(TypeInfo::Type));
-            QueueCppCheckpoint(7);
 
             auto msg = Message(rawType);
             Raw payload{ 'a', 'b', 'c' };
@@ -73,9 +60,7 @@ namespace TestCppApi
             enq.SetRelativeMsgID(relativeMsgID);
             (void)enq.GetRelativeMsgID();
 
-            QueueCppCheckpoint(8);
             enq.Put(msg);
-            QueueCppCheckpoint(9);
             conn.Commit();
 
             auto deq = Dequeue(rawType, queueName);
@@ -85,9 +70,7 @@ namespace TestCppApi
             deq.SetWaitTime(5);
             deq.SetConsumer(OCI_TEXT(""));
 
-            QueueCppCheckpoint(10);
             auto out = deq.Get();
-            QueueCppCheckpoint(11);
             ASSERT_TRUE(out);
             ASSERT_EQ(payload, out.GetPayload<Raw>());
             ASSERT_EQ(5, out.GetPriority());
@@ -101,14 +84,10 @@ namespace TestCppApi
             ASSERT_EQ(Dequeue::Immediate, deq.GetVisibility());
             ASSERT_EQ(Dequeue::FirstMessage, deq.GetNavigation());
             ASSERT_EQ(5, deq.GetWaitTime());
-            QueueCppCheckpoint(12);
 
             std::vector<Dequeue> deqs{ deq };
-            QueueCppCheckpoint(13);
             Dequeue::Subscribe(conn, deqs, 0, QueueCppNotifyHandler);
-            QueueCppCheckpoint(14);
             EXPECT_THROW(Dequeue::Subscribe(conn, deqs, 0, QueueCppNotifyHandler), ocilib::Exception);
-            QueueCppCheckpoint(15);
 
             /* the failed re-subscription must preserve the first registration,
                including its C++ callback registry entry */
@@ -117,9 +96,7 @@ namespace TestCppApi
 
             auto notifyMsg = Message(rawType);
             notifyMsg.SetPayload<Raw>(payload);
-            QueueCppCheckpoint(16);
             enq.Put(notifyMsg);
-            QueueCppCheckpoint(17);
             conn.Commit();
 
             const int MaxRetries = 15;
@@ -131,16 +108,13 @@ namespace TestCppApi
             }
 
             EXPECT_GE(QueueCppNotificationCount.load(), 1);
-            QueueCppCheckpoint(18);
             deq.Unsubscribe();
-            QueueCppCheckpoint(19);
 
             QueueTable::Purge(conn, queueTableName, QueueTable::PurgeMode(QueueTable::All), OCI_TEXT(""), false);
 
             Queue::Stop(conn, queueName, true, true, false);
             Queue::Drop(conn, queueName);
             QueueTable::Drop(conn, queueTableName, true);
-            QueueCppCheckpoint(20);
         }
         catch (const ocilib::Exception& e)
         {

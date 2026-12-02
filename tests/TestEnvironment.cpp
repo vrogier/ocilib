@@ -171,7 +171,11 @@ namespace TestCppApi
 
     TEST(TestEnvironment, SetThenGetSubscriptionPort_RoundTripsPort)
     {
-        Environment& env = GetEnvironmentCpp();
+        /* use a dedicated environment: the port attribute cannot be cleared
+           on the OCI handle once set, and notification tests share the
+           default environment */
+
+        Environment env(Environment::Default, HOME ? HOME : OCI_TEXT(""));
 
         env.SetSubscriptionPort(12345);
         ASSERT_EQ(12345u, env.GetSubscriptionPort());
