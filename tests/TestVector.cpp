@@ -35,9 +35,6 @@ namespace TestCApi
     TEST(TestVector, DescribeTableVectorColumn_ReturnsVectorInfo)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
-        auto env0 = GetEnvironment(nullptr);
-        ASSERT_NE(nullptr, env0);
-        SKIP_VECTOR_TEXT_IF_TRUNCATING(env0);
         ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
         ExecDML
         (
@@ -83,8 +80,6 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
-
-        SKIP_VECTOR_TEXT_IF_TRUNCATING(env);
 
         const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
@@ -242,6 +237,8 @@ namespace TestCApi
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
+
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(env);
 
         const auto vect = OCI_VectorCreate(env);
         ASSERT_NE(nullptr, vect);
@@ -454,12 +451,15 @@ namespace TestCApi
     TEST(TestVector, FetchVectorAsString_ReturnsText)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_VECTOR);
-        ExecDML(OCI_TEXT("CREATE TABLE TestFetchVectorAsString (value VECTOR(*, INT8))"));
-        ExecDML(OCI_TEXT("INSERT INTO TestFetchVectorAsString values('[1, 2, 3, 4]')"));
 
         auto env = GetEnvironment(nullptr);
 
         ASSERT_NE(nullptr, env);
+
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(env);
+
+        ExecDML(OCI_TEXT("CREATE TABLE TestFetchVectorAsString (value VECTOR(*, INT8))"));
+        ExecDML(OCI_TEXT("INSERT INTO TestFetchVectorAsString values('[1, 2, 3, 4]')"));
 
         const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);

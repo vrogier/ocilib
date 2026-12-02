@@ -33,8 +33,6 @@ namespace TestCppApi
 {
     TEST(TestVectorCpp, DescribeTableVectorColumn_ReturnsVectorInfo)
     {
-        SKIP_VECTOR_TEXT_IF_TRUNCATING(GetEnvironmentCpp().GetHandle());
-        SKIP_VECTOR_TEXT_IF_TRUNCATING(GetEnvironmentCpp().GetHandle());
         ExecDML(OCI_TEXT("DROP TABLE TestDescribeVector"));
         ExecDML
         (
@@ -247,6 +245,8 @@ namespace TestCppApi
 
     TEST(TestVectorCpp, FetchVectorAsString_ReturnsText)
     {
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(GetEnvironmentCpp().GetHandle());
+
         ExecDML(OCI_TEXT("CREATE TABLE TestFetchVectorAsString (value VECTOR(*, INT8))"));
         ExecDML(OCI_TEXT("INSERT INTO TestFetchVectorAsString values('[1, 2, 3, 4]')"));
 
@@ -268,6 +268,8 @@ namespace TestCppApi
 
     TEST(TestVectorCpp, RegisterVectorOnReturningInto_ReturnsVector)
     {
+        SKIP_VECTOR_TEXT_IF_TRUNCATING(GetEnvironmentCpp().GetHandle());
+
         ExecDML(OCI_TEXT("CREATE TABLE TestRegisterVector (code int, value VECTOR(*, INT8))"));
         ExecDML(OCI_TEXT("TRUNCATE TABLE TestRegisterVector"));
         ExecDML(OCI_TEXT("INSERT INTO TestRegisterVector values(1, '[1, 2, 3, 4]')"));
