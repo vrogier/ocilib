@@ -30,6 +30,13 @@
 #include "stringutils.h"
 #include "typeinfo.h"
 
+static void OcilibSubscribeCheckpoint(int n)
+{
+    fprintf(stderr, "SUBCP%02d", n);
+    fputc(10, stderr);
+    fflush(stderr);
+}
+
 static const OCI_UInt32 NavigationModeValues[] =
 {
     OCI_ADN_FIRST_MSG,
@@ -916,9 +923,9 @@ OCI_Boolean OcilibDequeueSubscribe
     OCI_AQNotifyHandler callback
 )
 {
-    OCISubscription** subs   = NULL;
-    dbtext          * dbstr  = NULL;
-    OCI_Int32         dbsize = -1;
+    OCISubscription** subs                   = NULL;
+    dbtext          * dbstr                  = NULL;
+    OCI_Int32         dbsize                 = -1;
     OCI_Boolean       registration_attempted = FALSE;
 
     ENTER_FUNC
@@ -931,6 +938,7 @@ OCI_Boolean OcilibDequeueSubscribe
     CHECK_PTR(OCI_IPC_ARRAY, dequeues);
     CHECK_DATABASE_NOTIFY_ENABLED();
     CHECK_MIN(count, 1);
+    OcilibSubscribeCheckpoint(1);
 
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
@@ -966,7 +974,9 @@ OCI_Boolean OcilibDequeueSubscribe
         }
     }
 
+    OcilibSubscribeCheckpoint(2);
     ALLOC_DATA(OCI_IPC_VOID, subs, count);
+    OcilibSubscribeCheckpoint(3);
 
     /* allocate and configure all subscription handles before registering the
        batch. Handles are attached to their dequeue only after a successful
@@ -976,6 +986,7 @@ OCI_Boolean OcilibDequeueSubscribe
     {
         OCI_Dequeue* dequeue = dequeues[i];
 
+        OcilibSubscribeCheckpoint(4);
         CHECK(OcilibMemoryAllocHandle(con->env,
                                       con->env->handle,
                                       (dvoid**)(void*)&subs[i],
@@ -1052,12 +1063,14 @@ OCI_Boolean OcilibDequeueSubscribe
             dbstr  = (dbtext *) (buffer);
             dbsize = OcilibStringDBSize(buffer);
 
+            OcilibSubscribeCheckpoint(6);
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_NAME,
                 subs[i], dbstr, dbsize,
                 con->err
             );
+            OcilibSubscribeCheckpoint(7);
 
             dbstr = NULL;
         }
@@ -1070,6 +1083,7 @@ OCI_Boolean OcilibDequeueSubscribe
             subs[i], &oci_namespace, sizeof(oci_namespace),
             con->err
         );
+        OcilibSubscribeCheckpoint(8);
 
         /* set context pointer to dequeue structure */
 
@@ -1079,6 +1093,7 @@ OCI_Boolean OcilibDequeueSubscribe
             subs[i], dequeue, 0,
             con->err
         );
+        OcilibSubscribeCheckpoint(9);
 
         /* On MSVC, casting a function pointer to a data pointer generates a warning.
             As there is no other way to do regarding the OCI API, let's disable this
@@ -1098,13 +1113,15 @@ OCI_Boolean OcilibDequeueSubscribe
             0,
             con->err
         );
+        OcilibSubscribeCheckpoint(10);
 
         WARNING_RESTORE_CAST_FUNC_TYPE
-        WARNING_RESTORE_PEDANTIC
+            WARNING_RESTORE_PEDANTIC
     }
 
     registration_attempted = TRUE;
 
+    OcilibSubscribeCheckpoint(11);
     CHECK_OCI
     (
         con->err,
@@ -1112,6 +1129,8 @@ OCI_Boolean OcilibDequeueSubscribe
         con->handle, subs, (ub2) count,
         con->err,(ub4) OCI_DEFAULT
     );
+
+    OcilibSubscribeCheckpoint(12);
 
     /* registration succeeded: the configured handles become owned by their
        dequeues. The temporary slots are nulled so cleanup does not release them */
@@ -1123,6 +1142,7 @@ OCI_Boolean OcilibDequeueSubscribe
         subs[i]               = NULL;
     }
 
+    OcilibSubscribeCheckpoint(13);
     SET_SUCCESS();
 
     CLEANUP_AND_EXIT_FUNC

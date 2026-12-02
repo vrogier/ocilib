@@ -143,8 +143,8 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_EnvironmentGetLocaleString(GetHandle(), code)));
     }
 
-    inline void Environment::StartDatabase(const AuthInfo& auth, const String& db, Environment::StartFlags startFlags,
-                                           Environment::StartMode startMode, const String& spfile)
+    inline void Environment::StartDatabase(const AuthInfo& auth, const String& db, Environment::StartFlags startFlags,Environment::StartMode startMode,
+                                           const String& spfile)
     {
         core::Check(OCI_DatabaseStartup(GetHandle(), auth, db.c_str(),
                                         startMode.GetValues(), startFlags.GetValues(), spfile.c_str()));

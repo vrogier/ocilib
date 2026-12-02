@@ -1008,8 +1008,8 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
        to the pool base credentials — it is treated as no override, which is
        benign: the OCI outcome is the same session either way */
 
-    const OCI_Boolean is_standalone      = (NULL == con->pool);
-    const OCI_Boolean has_sharding_keys  = (NULL != auth &&
+    const OCI_Boolean is_standalone     = (NULL == con->pool);
+    const OCI_Boolean has_sharding_keys = (NULL != auth &&
         (NULL != auth->sharding_key || NULL != auth->sharding_super_key));
     const OCI_Boolean has_proxy_identity = OcilibAuthInfoHasProxyIdentity(auth);
     const OCI_Boolean has_token_material = (NULL != auth && OcilibAuthInfoHasTokenMaterial(auth));
@@ -1025,7 +1025,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
         const OCI_Char *con_pwd   = NULL != con->pwd        ? con->pwd        : OCI_TEXT("");
 
         has_credential_override = (0 != ostrcmp(con_user, pool_user) ||
-                                      0 != ostrcmp(con_pwd,  pool_pwd));
+            0 != ostrcmp(con_pwd,  pool_pwd));
     }
 
     if (is_standalone || has_sharding_keys || has_proxy_identity || has_token_material ||

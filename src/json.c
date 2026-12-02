@@ -773,7 +773,10 @@ OCI_Boolean OcilibJsonEnsureDoc
         );
     }
 
-    CHECK_NULL(json->jdoc);
+    if (NULL == json->jdoc)
+    {
+        THROW(OcilibExceptionNullPointer, OCI_IPC_JSON);
+    }
 
     SET_SUCCESS();
 

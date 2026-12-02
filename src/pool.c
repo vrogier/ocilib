@@ -606,7 +606,8 @@ OCI_Connection * OcilibPoolGetConnection
             (NULL != auth->user || NULL != auth->password))
         {
             THROW(OcilibExceptionInvalidCombination,
-                  OCI_TEXT("credential overrides cannot be used with connection pools: they are homogeneous, use a session pool for heterogeneous acquisition"));
+                  OCI_TEXT(
+                      "credential overrides cannot be used with connection pools: they are homogeneous, use a session pool for heterogeneous acquisition"));
         }
 
         /* pooled sessions share the pool session mode: a per acquisition mode

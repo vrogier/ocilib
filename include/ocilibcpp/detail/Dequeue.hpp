@@ -158,7 +158,9 @@ namespace ocilib
         std::vector<OCI_Dequeue*> handles(size);
 
         std::transform(dequeues.begin(), dequeues.end(), handles.begin(),
-                       [](Dequeue& dequeue) { return static_cast<OCI_Dequeue*>(dequeue); });
+                       [](Dequeue& dequeue) {
+                           return static_cast<OCI_Dequeue*>(dequeue);
+                       });
 
         Environment* cpp_env = Environment::GetInstance(connection.GetEnvironment());
 

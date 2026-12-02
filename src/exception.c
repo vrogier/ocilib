@@ -429,9 +429,9 @@ void OcilibExceptionOCI
 
     if (err)
     {
-        sb4               err_code                = 0;
-        OCI_Char          buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        OCI_Int32         err_size                = (OCI_Int32)OCI_SIZE_BUFFER* (OCI_Int32)sizeof(OCI_Char);
+        sb4       err_code                = 0;
+        OCI_Char  buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
+        OCI_Int32 err_size                = (OCI_Int32)OCI_SIZE_BUFFER* (OCI_Int32)sizeof(OCI_Char);
 
         dbtext * err_msg = (dbtext *) (buffer);
 

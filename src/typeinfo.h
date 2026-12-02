@@ -73,13 +73,13 @@ OCI_SYM_LOCAL OCI_Column * OcilibTypeInfoGetColumn
 
 OCI_SYM_LOCAL OCI_Int32 OcilibTypeInfoGetColumnIndex
 (
-    OCI_TypeInfo  *typinf,
+    OCI_TypeInfo   *typinf,
     const OCI_Char *name
 );
 
 OCI_SYM_LOCAL OCI_Column * OcilibTypeInfoGetColumnByName
 (
-    OCI_TypeInfo  *typinf,
+    OCI_TypeInfo   *typinf,
     const OCI_Char *name
 );
 

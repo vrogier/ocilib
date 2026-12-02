@@ -15735,7 +15735,7 @@ OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_TypeInfoGetColumn
 
 OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_TypeInfoGetColumnIndex
 (
-    OCI_TypeInfo* typinf,
+    OCI_TypeInfo  * typinf,
     const OCI_Char* name
 );
 
@@ -15757,7 +15757,7 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_TypeInfoGetColumnIndex
 
 OCI_SYM_PUBLIC OCI_Column* OCI_API OCI_TypeInfoGetColumnByName
 (
-    OCI_TypeInfo* typinf,
+    OCI_TypeInfo  * typinf,
     const OCI_Char* name
 );
 

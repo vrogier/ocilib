@@ -99,7 +99,7 @@ OCI_SYM_LOCAL sword OcilibCallbackTokenRenewal
 (
     void *ictx,
     void *authhp,
-    ub4 mode
+    ub4   mode
 );
 
 #endif /* OCILIB_CALLBACK_H_INCLUDED */

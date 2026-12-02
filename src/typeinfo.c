@@ -787,7 +787,7 @@ OCI_Column * OcilibTypeInfoGetColumn
 
 OCI_Int32 OcilibTypeInfoGetColumnIndex
 (
-    OCI_TypeInfo  *typinf,
+    OCI_TypeInfo   *typinf,
     const OCI_Char *name
 )
 {
@@ -822,7 +822,7 @@ OCI_Int32 OcilibTypeInfoGetColumnIndex
 
 OCI_Column * OcilibTypeInfoGetColumnByName
 (
-    OCI_TypeInfo  *typinf,
+    OCI_TypeInfo   *typinf,
     const OCI_Char *name
 )
 {

@@ -61,7 +61,7 @@ static OCI_UInt32 SeekModeValues[] =
         CHECK_PTR(OCI_IPC_RESULTSET, rs);                                     \
         CHECK_PTR(OCI_IPC_STRING,    name);                                   \
                                                                               \
-        OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);                     \
+        OCI_Int32 index = OcilibDefineGetIndex(rs, name, TRUE);               \
         CHECK(index >= 0);                                                    \
                                                                               \
         OCI_Error *err = OcilibErrorGet(ocilib_call_context.env, TRUE, TRUE); \

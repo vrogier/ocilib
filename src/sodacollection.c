@@ -662,7 +662,6 @@ OCI_UInt64 OcilibSodaCollectionDocumentCount
 
     opthandle = workopts->handle;
 
-
     CHECK_OCI
     (
         coll->sdb->con->err,
@@ -674,7 +673,6 @@ OCI_UInt64 OcilibSodaCollectionDocumentCount
         coll->sdb->con->err,
         OCI_DEFAULT
     );
-
 
     SET_RETVAL((OCI_UInt64)numdocs);
 

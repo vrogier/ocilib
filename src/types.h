@@ -361,8 +361,10 @@ struct OCI_Connection
     OCI_Boolean       autocom;                  /* auto commit mode */
     OCI_Boolean       alloc_handles;            /* do new need to allocate OCI handles ? */
     OCI_UInt32        nb_files;                 /* number of OCI_File opened by the connection */
-    OCI_AuthInfo     *auth;                     /* copy of the creation authentication material (owned) */
-    OCI_Boolean       shared_server;            /* server handle is borrowed from a proxy connection */
+    OCI_AuthInfo     *auth;                     /* copy of the creation authentication material
+                                                 * (owned) */
+    OCI_Boolean       shared_server;            /* server handle is borrowed from a proxy connection
+                                                */
     OCI_SessionMode   mode;                     /* session mode */
     OCI_Int32         cstate;                   /* connection state */
     OCI_UInt32        ver_num;                  /* numeric server version */
@@ -1037,8 +1039,8 @@ struct OCI_SodaOptions
     OraText         **keys;                 /* key byte strings passed to OCISodaOperKeysSet(),
                                                owned because OCI references them until the
                                                operation executes or new keys are set */
-    ub4              *key_lengths;          /* byte lengths of the keys entries */
-    OCI_UInt32        key_count;            /* number of key entries */
+    ub4       *key_lengths;                 /* byte lengths of the keys entries */
+    OCI_UInt32 key_count;                   /* number of key entries */
 };
 
 /*

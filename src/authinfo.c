@@ -679,11 +679,11 @@ void OcilibAuthInfoStripBorrowedReferences
 {
     if (NULL != auth)
     {
-        auth->token_callback      = NULL;
-        auth->token_callback_ctx  = NULL;
-        auth->proxy_connection    = NULL;
-        auth->sharding_key        = NULL;
-        auth->sharding_super_key  = NULL;
+        auth->token_callback     = NULL;
+        auth->token_callback_ctx = NULL;
+        auth->proxy_connection   = NULL;
+        auth->sharding_key       = NULL;
+        auth->sharding_super_key = NULL;
     }
 }
 

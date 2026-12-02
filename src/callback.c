@@ -810,7 +810,7 @@ sword OcilibCallbackTokenRenewal
 (
     void *ictx,
     void *authhp,
-    ub4 mode
+    ub4   mode
 )
 {
     /* raw OCI renewal callback: OCI invokes it on the pool authentication
@@ -856,17 +856,17 @@ sword OcilibCallbackTokenRenewal
 
     OcilibAuthInfoNormalizePrivateKey(pkey_buf);
 
-    const OCI_Boolean has_token       = (NULL != token_buf && 0 != token_buf[0]);
-    const OCI_Boolean token_fits      = has_token && (OcilibStringDBSize(token_buf) <= OCI_TOKEN_BUFFER_SIZE);
-    const OCI_Boolean renewal_is_iam  = (NULL != renewal.iam_private_key);
-    const OCI_Boolean has_valid_pkey  = (NULL != pkey_buf && 0 != pkey_buf[0]);
-    const OCI_Boolean key_pairing_ok  = (!renewal_is_iam || has_valid_pkey);
+    const OCI_Boolean has_token      = (NULL != token_buf && 0 != token_buf[0]);
+    const OCI_Boolean token_fits     = has_token && (OcilibStringDBSize(token_buf) <= OCI_TOKEN_BUFFER_SIZE);
+    const OCI_Boolean renewal_is_iam = (NULL != renewal.iam_private_key);
+    const OCI_Boolean has_valid_pkey = (NULL != pkey_buf && 0 != pkey_buf[0]);
+    const OCI_Boolean key_pairing_ok = (!renewal_is_iam || has_valid_pkey);
 
     /* the renewal token type must match the pool initial token type:
        mixing bearer and IAM material on the same pool is rejected.
        An IAM renewal carries a private key, a bearer renewal does not */
 
-    const OCI_Boolean type_matches    = (renewal_is_iam != pool->token_is_bearer);
+    const OCI_Boolean type_matches = (renewal_is_iam != pool->token_is_bearer);
 
     if (!has_token)
     {

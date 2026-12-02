@@ -1231,8 +1231,7 @@ namespace ocilib
          * If the param 'db' is empty then a connection to the default local DB is done.
          *
          */
-        void ShutdownDatabase(const AuthInfo& auth, const String& db, Environment::ShutdownFlags shutdownFlags,
-                              Environment::ShutdownMode shutdownMode);
+        void ShutdownDatabase(const AuthInfo& auth, const String& db, Environment::ShutdownFlags shutdownFlags,Environment::ShutdownMode shutdownMode);
 
         /**
          * @brief
@@ -1640,8 +1639,8 @@ namespace ocilib
                the underlying C structure borrows it until the library copies it
                when the callback returns */
 
-            _token              = token;
-            _carrier.token      = _token.c_str();
+            _token = token;
+            _carrier.token = _token.c_str();
             _carrier.token_size = 0;
 
             return *this;
@@ -1654,8 +1653,8 @@ namespace ocilib
          */
         TokenRenewal& SetIAMPrivateKey(const String& iamPrivateKey)
         {
-            _iamPrivateKey                  = iamPrivateKey;
-            _carrier.iam_private_key      = _iamPrivateKey.c_str();
+            _iamPrivateKey = iamPrivateKey;
+            _carrier.iam_private_key = _iamPrivateKey.c_str();
             _carrier.iam_private_key_size = 0;
 
             return *this;
@@ -1664,8 +1663,8 @@ namespace ocilib
     private:
 
         OCI_AuthTokenRenewal& _carrier;
-        String                _token;
-        String                _iamPrivateKey;
+        String _token;
+        String _iamPrivateKey;
     };
 
     /**
@@ -5539,7 +5538,6 @@ namespace ocilib
          */
         template<class T, core::SupportedVectorNumericT<T>* = nullptr>
         [[nodiscard]] std::vector<T> Get();
-
 
         /**
          * @brief

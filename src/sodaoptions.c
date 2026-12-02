@@ -269,9 +269,9 @@ OCI_Boolean OcilibSodaOptionsSetKeys
             klen = ostrlen(keys[i]);
 
             options->keys[i] = (OraText*)OcilibMemoryAlloc
-            (
-                env, OCI_IPC_STRING, sizeof(OCI_Char), (klen + 1), TRUE
-            );
+                               (
+                                   env, OCI_IPC_STRING, sizeof(OCI_Char), (klen + 1), TRUE
+                               );
             CHECK(NULL != options->keys[i]);
 
             memcpy(options->keys[i], keys[i], klen * sizeof(OCI_Char));
@@ -281,7 +281,6 @@ OCI_Boolean OcilibSodaOptionsSetKeys
 
         options->key_count = count;
     }
-
 
     CHECK_OCI
     (
@@ -294,7 +293,6 @@ OCI_Boolean OcilibSodaOptionsSetKeys
         options->sdb->con->err,
         OCI_DEFAULT
     );
-
 
     SET_SUCCESS();
 
@@ -411,7 +409,6 @@ OCI_Boolean OcilibSodaOptionsSetSkip
         options->sdb->con->err
     );
 
-
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -449,7 +446,6 @@ OCI_Boolean OcilibSodaOptionsSetLimit
         options->sdb->con->err
     );
 
-
     SET_SUCCESS();
 
     EXIT_FUNC();
@@ -486,7 +482,6 @@ OCI_Boolean OcilibSodaOptionsSetFetchArraySize
         sizeof(val),
         options->sdb->con->err
     );
-
 
     SET_SUCCESS();
 
@@ -569,7 +564,6 @@ OCI_Boolean OcilibSodaOptionsSetLock
         sizeof(val),
         options->sdb->con->err
     );
-
 
     SET_SUCCESS();
 
