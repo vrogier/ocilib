@@ -27,7 +27,7 @@ OCILIB keeps the power and removes the pain:
 - **Full Oracle coverage** — scalar and LOB types, dates/timestamps/intervals, objects,
   collections, REFs, AQ messaging, change notification, direct path loading, JSON DOM,
   SODA document store, sharding, and more.
-- **Cross-platform** — Windows, Linux and Unixes; 32/64-bit; MBCS
+- **Cross-platform** — Windows, Linux, macOS and other Unixes; 32/64-bit; MBCS
   (*multi-byte character set*) or wide builds; Oracle client linked at compile
   time **or loaded at runtime** (no Oracle SDK needed to build).
 - **Two APIs, one engine** — a C API for maximum portability and a header-only C++17
@@ -78,12 +78,12 @@ a complete code example → short exercises → pitfalls → recap. Code is alwa
 ```c
 OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
 OCI_AuthInfoSetCredentials(auth, "scott", "tiger");
-OCI_Connection *cn = OCI_ConnectionCreate(auth, "localhost/XEPDB1");
+OCI_Connection *cn = OCI_ConnectionCreate(auth, "localhost:1521/XEPDB1");
 OCI_AuthInfoFree(auth);
 ```
 
 ```cpp
-ocilib::Connection con(ocilib::AuthInfo(env, "scott", "tiger"), "localhost/XEPDB1");
+ocilib::Connection con(ocilib::AuthInfo(env, "scott", "tiger"), "localhost:1521/XEPDB1");
 ```
 :::
 

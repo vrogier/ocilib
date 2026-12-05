@@ -119,7 +119,7 @@ Connecting is a two-line operation, but the decisions happen before the call:
 
 ## Common pitfalls
 
-- **Service vs SID** — `dbhost/XEPDB1` is a *service*; SIDs need
+- **Service vs SID** — `dbhost:1521/XEPDB1` is a *service*; SIDs need
   `dbhost:1521:SID`-style descriptors.
 - **Privileged mode on a normal account** — `SYSDBA` modes fail unless the user
   actually holds them.

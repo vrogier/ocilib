@@ -55,7 +55,7 @@ the API"</em>, step by step.</p>
 <li><strong>Full Oracle coverage</strong> — scalar and LOB types, dates/timestamps/intervals, objects,
   collections, REFs, AQ messaging, change notification, direct path loading, JSON DOM,
   SODA document store, sharding, and more.</li>
-<li><strong>Cross-platform</strong> — Windows, Linux and Unixes; 32/64-bit; MBCS
+<li><strong>Cross-platform</strong> — Windows, Linux, macOS and other Unixes; 32/64-bit; MBCS
   (<em>multi-byte character set</em>) or wide builds; Oracle client linked at compile
   time <strong>or loaded at runtime</strong> (no Oracle SDK needed to build).</li>
 <li><strong>Two APIs, one engine</strong> — a C API for maximum portability and a header-only C++17
@@ -99,10 +99,10 @@ a complete code example → short exercises → pitfalls → recap. Code is alwa
 <strong>both C and C++</strong> — click the tabs on any code card:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
 <span class="n">OCI_AuthInfoSetCredentials</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="s">"scott"</span><span class="p">,</span><span class="w"> </span><span class="s">"tiger"</span><span class="p">);</span>
-<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="s">"localhost/XEPDB1"</span><span class="p">);</span>
+<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="s">"localhost:1521/XEPDB1"</span><span class="p">);</span>
 <span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ocilib</span><span class="o">::</span><span class="n">Connection</span><span class="w"> </span><span class="n">con</span><span class="p">(</span><span class="n">ocilib</span><span class="o">::</span><span class="n">AuthInfo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="s">"scott"</span><span class="p">,</span><span class="w"> </span><span class="s">"tiger"</span><span class="p">),</span><span class="w"> </span><span class="s">"localhost/XEPDB1"</span><span class="p">);</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ocilib</span><span class="o">::</span><span class="n">Connection</span><span class="w"> </span><span class="n">con</span><span class="p">(</span><span class="n">ocilib</span><span class="o">::</span><span class="n">AuthInfo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="s">"scott"</span><span class="p">,</span><span class="w"> </span><span class="s">"tiger"</span><span class="p">),</span><span class="w"> </span><span class="s">"localhost:1521/XEPDB1"</span><span class="p">);</span>
 </pre></div>
 </div></div>
 <p>Your choice is remembered across all pages.</p>
