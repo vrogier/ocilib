@@ -22,16 +22,16 @@ namespace
 
     String GetJsonText(OCI_Json* json)
     {
-        OCI_UInt32 len = 0;
-        if (!OCI_JsonToText(json, nullptr, &len, 0))
+        OCI_Size len = 0;
+        if (!OCI_JsonToText(json, 0, nullptr, &len))
         {
             ADD_FAILURE() << "OCI_JsonToText size query failed";
             return String();
         }
 
         OCI_Char* buffer = new OCI_Char[len + 1];
-        OCI_UInt32 len2 = len + 1;
-        if (!OCI_JsonToText(json, buffer, &len2, 0))
+        OCI_Size len2 = len + 1;
+        if (!OCI_JsonToText(json, 0, buffer, &len2))
         {
             delete[] buffer;
             ADD_FAILURE() << "OCI_JsonToText failed";
@@ -63,8 +63,8 @@ namespace TestCApi
         ASSERT_NE(String::npos, text.find(OCI_TEXT("value")));
         ASSERT_NE(String::npos, text.find(OCI_TEXT("42")));
 
-        OCI_UInt32 prettyLen = 0;
-        ASSERT_TRUE(OCI_JsonToText(json, nullptr, &prettyLen, OCI_JTP_PRETTY));
+        OCI_Size prettyLen = 0;
+        ASSERT_TRUE(OCI_JsonToText(json, OCI_JTP_PRETTY, nullptr, &prettyLen));
         ASSERT_GT(prettyLen, 0u);
 
         ASSERT_TRUE(OCI_JsonFree(json));
@@ -156,7 +156,7 @@ namespace TestCApi
             { "JsonLoadBinary", [] { return !OCI_JsonLoadBinary(nullptr, NullArgBuffer(), 1); } },
             { "JsonLoadText", [] { return !OCI_JsonLoadText(nullptr, OCI_TEXT("x"), 1, 1, 1); } },
             { "JsonToBinary", [] { return !OCI_JsonToBinary(nullptr, NullArgBuffer(), NullArgOut<OCI_UInt32>()); } },
-            { "JsonToText", [] { return !OCI_JsonToText(nullptr, NullArgText(), NullArgOut<OCI_UInt32>(), 1); } },
+            { "JsonToText", [] { return !OCI_JsonToText(nullptr, 1, NullArgText(), NullArgOut<OCI_Size>()); } },
             { "JsonValidate", [] { return !OCI_JsonValidate(nullptr, nullptr, nullptr); } },
         }));
 

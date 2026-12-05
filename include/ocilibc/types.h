@@ -587,12 +587,14 @@ typedef struct OCI_Enqueue OCI_Enqueue;
  * @brief
  * Error procedure prototype
  *
+ * @param ctx - User context pointer given when registering the callback
  * @param err - Error handle
  *
  */
 
 typedef void (*OCI_ErrorHandler)
 (
+    void             *ctx,
     OCI_Error *err
 );
 
@@ -602,12 +604,14 @@ typedef void (*OCI_ErrorHandler)
  * @brief
  * Database Change Notification User callback prototype.
  *
+ * @param ctx - User context pointer given when registering the callback
  * @param event - Event handle
  *
  */
 
 typedef void (*OCI_NotifyHandler)
 (
+    void             *ctx,
     OCI_Event *event
 );
 
@@ -617,12 +621,14 @@ typedef void (*OCI_NotifyHandler)
  * @brief
  * AQ notification callback prototype.
  *
+ * @param ctx - User context pointer given when registering the callback
  * @param dequeue - dequeue handle
  *
  */
 
 typedef void (*OCI_AQNotifyHandler)
 (
+    void             *ctx,
     OCI_Dequeue *dequeue
 );
 
@@ -765,6 +771,7 @@ typedef OCI_UInt32 OCI_ErrorCode;             /* error code in the category's na
 
 typedef OCI_FailoverCode (*OCI_TAFHandler)
 (
+    void             *ctx,
     OCI_Connection   *con,
     OCI_FailoverType  type,
     OCI_FailoverEvent event
@@ -776,6 +783,7 @@ typedef OCI_FailoverCode (*OCI_TAFHandler)
  * @brief
  * HA (High Availability) events Notification User callback prototype.
  *
+ * @param ctx - User context pointer given when registering the callback
  * @param con    - Connection handle related to the event
  * @param source - source of the event
  * @param event  - type of the event
@@ -803,6 +811,7 @@ typedef OCI_FailoverCode (*OCI_TAFHandler)
 
 typedef void (*OCI_HAHandler)
 (
+    void             *ctx,
     OCI_Connection   *con,
     OCI_HAEventSource source,
     OCI_HAEventType   event,

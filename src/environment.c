@@ -1494,6 +1494,7 @@ static void OcilibEnvironmentReleaseCreateFailure
 OCI_Environment * OcilibEnvironmentCreate
 (
     OCI_ErrorHandler err_handler,
+    void            *err_ctx,
     const OCI_Char  *lib_path,
     OCI_EnvMode      mode,
     OCI_UInt32       version
@@ -1560,7 +1561,8 @@ OCI_Environment * OcilibEnvironmentCreate
         env->mutex_initialized = TRUE;
     }
 
-    env->error_handler   = err_handler;
+    env->error_handler     = err_handler;
+    env->error_handler_ctx = err_ctx;
     env->version_compile = OCI_VERSION_COMPILE;
     env->env_mode        = mode;
     env->charset         = (sizeof(OCI_Char) == sizeof(wchar_t)) ? OCI_CHAR_WIDE : OCI_CHAR_MBCS;
@@ -2129,15 +2131,24 @@ OCI_Boolean OcilibEnvironmentEnableWarnings
 OCI_Boolean OcilibEnvironmentSetErrorHandler
 (
     OCI_Environment *env,
-    OCI_ErrorHandler handler
+    OCI_ErrorHandler handler,
+    void            *ctx
 )
 {
-    SET_LIB_PROP
+    ENTER_FUNC
     (
-        env,
-        /* member */ env->error_handler,
-        /* value  */ handler
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_ENVIRONMENT, env
     );
+
+    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
+
+    env->error_handler     = handler;
+    env->error_handler_ctx = ctx;
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -2147,7 +2158,8 @@ OCI_Boolean OcilibEnvironmentSetErrorHandler
 OCI_Boolean OcilibEnvironmentSetHAHandler
 (
     OCI_Environment *env,
-    OCI_HAHandler    handler
+    OCI_HAHandler    handler,
+    void            *ctx
 )
 {
     ENTER_FUNC
@@ -2182,7 +2194,8 @@ OCI_Boolean OcilibEnvironmentSetHAHandler
         env->err
     );
 
-    env->ha_handler = handler;
+    env->ha_handler     = handler;
+    env->ha_handler_ctx = ctx;
 
     WARNING_RESTORE_CAST_FUNC_TYPE
     WARNING_RESTORE_PEDANTIC

@@ -3,7 +3,7 @@
 int main(void)
 {
 
-    OCI_Environment *env = OCI_EnvironmentCreate(NULL, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(NULL, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {

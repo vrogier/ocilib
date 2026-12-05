@@ -54,7 +54,7 @@
 <div class="admonition important">
 <p class="admonition-title">No <code>;</code> at the end — unlike SQL*Plus</p>
 <p>SQL text passed to <code>Prepare</code>/<code>Execute</code> must <strong>not</strong> end with <code>;</code>. In
-SQL*Plus the <code>;</code> is a <em>tool-level</em> terminator telling the client to send
+SQL<em>Plus the <code>;</code> is a </em>tool-level* terminator telling the client to send
 the statement — it is not part of the SQL. OCILIB hands your string
 verbatim to the server, so <code>select 1 from dual;</code> is a syntax error
 (<code>ORA-00911: invalid character</code>). Drop the <code>;</code> (and the <code>/</code> on PL/SQL
@@ -162,12 +162,12 @@ Convenient — but prefer <a href="bind-basics.html">bind variables</a> for anyt
 </tr>
 <tr>
 <td><code>OCI_StatementGetSqlVerb</code></td>
-<td><code>GetSQLVerb()</code></td>
+<td><code>GetSqlVerb()</code></td>
 <td><code>"SELECT"</code>, <code>"INSERT"</code>, …</td>
 </tr>
 <tr>
 <td><code>OCI_StatementGetSqlCommand</code></td>
-<td><code>GetSQLCommand()</code></td>
+<td><code>GetSqlCommand()</code></td>
 <td>OCI command code</td>
 </tr>
 <tr>
@@ -201,7 +201,7 @@ Convenient — but prefer <a href="bind-basics.html">bind variables</a> for anyt
 <span class="n">printf</span><span class="p">(</span><span class="s">"%s -&gt; %u row(s)</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_StatementGetSqlVerb</span><span class="p">(</span><span class="n">st</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_StatementGetAffectedRows</span><span class="p">(</span><span class="n">st</span><span class="p">));</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"update employees set sal = sal * 1.05 where deptno = 20"</span><span class="p">);</span>
-<span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetSQLVerb</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" -&gt; "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetAffectedRows</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" row(s)</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetSqlVerb</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" -&gt; "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetAffectedRows</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" row(s)</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
 </pre></div>
 </div></div>
 <h2 id="which-calls-reach-the-server">Which calls reach the server?</h2>

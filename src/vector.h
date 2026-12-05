@@ -67,7 +67,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorSetValues
     OCI_Vector      *vect,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions,
-    void            *values
+    const void            *values
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorGetProperties
@@ -95,8 +95,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorSetSparseValues
     OCI_VectorFormat format,
     OCI_UInt32       dimensions,
     OCI_UInt32       count,
-    OCI_UInt32      *indices,
-    void            *values
+    const OCI_UInt32      *indices,
+    const void            *values
 );
 
 OCI_SYM_LOCAL OCI_Vector ** OcilibVectorCreateArray
@@ -130,6 +130,14 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorAssign
 (
     OCI_Vector *vect,
     OCI_Vector *vect_src
+);
+
+
+OCI_SYM_LOCAL OCI_Boolean OcilibVectorToText
+(
+    OCI_Vector *vect,
+    OCI_Char   *buffer,
+    OCI_Size   *length
 );
 
 #endif /* OCILIB_VECTOR_H_INCLUDED */

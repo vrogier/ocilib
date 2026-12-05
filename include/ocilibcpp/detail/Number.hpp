@@ -69,7 +69,7 @@ namespace ocilib
         AcquireTransient(pNumber, parent);
     }
 
-    inline Number::Number(const Environment& env, const String& str, const String& format)
+    inline Number::Number(const Environment& env, StringArg str, StringArg format)
     {
         Allocate(env.GetHandle(), env.GetEnvironmentHandle());
 
@@ -92,24 +92,21 @@ namespace ocilib
         );
     }
 
-    inline void Number::FromString(const String& str, const String& format) const
+    inline void Number::FromString(StringArg str, StringArg format) const
     {
         core::Check(OCI_NumberFromText(*this, str.c_str(),
                                        format.empty() ? core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(),
                                                                                                               FormatNumeric))).c_str() : format.c_str()));
     }
 
-    inline String Number::ToString(const String& format) const
+    inline String Number::ToString(StringArg format) const
     {
         if (!IsNull())
         {
-            const Size size = OCI_SIZE_BUFFER;
-
-            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
-
-            core::Check(OCI_NumberToText(*this, format.c_str(), static_cast<Int32>(size), buffer.data()));
-
-            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
+            return core::GetBoundedText([&](OCI_Char* buffer, Size* length)
+            {
+                return OCI_NumberToText(*this, format.c_str(), buffer, length);
+            });
         }
 
         return OCI_STRING_NULL;

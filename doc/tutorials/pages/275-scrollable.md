@@ -69,7 +69,7 @@ Seek directions:
 :::sample
 ```c
 OCI_ResultsetFetchLast(rs);                                  /* land on last row        */
-printf("total rows: %u\n", OCI_ResultsetGetRowCount(rs));    /* full count now known    */
+printf("total rows: %llu\n", OCI_ResultsetGetRowCount(rs));    /* full count now known    */
 
 OCI_ResultsetFetchSeek(rs, OCI_SFD_ABSOLUTE, 2);             /* row 3                   */
 OCI_ResultsetFetchSeek(rs, OCI_SFD_RELATIVE, -1);            /* back one → row 2        */
@@ -81,7 +81,7 @@ while (OCI_ResultsetFetchPrev(rs))                           /* walk to the top 
 
 ```cpp
 rs.Last();
-std::cout << "total rows: " << rs.GetCount() << "\n";
+std::cout << "total rows: " << rs.GetRowCount() << "\n";
 
 rs.Seek(Resultset::SeekAbsolute, 2);
 rs.Seek(Resultset::SeekRelative, -1);
@@ -102,7 +102,7 @@ Beyond mirroring the C verbs, the `RowIterator` from `begin()`/`end()` becomes
 
 ```cpp
 rs.Last();
-std::cout << "total: " << rs.GetCount() << "\n";
+std::cout << "total: " << rs.GetRowCount() << "\n";
 
 auto it = rs.Rows().begin();
 it += 2;              // absolute-ish navigation

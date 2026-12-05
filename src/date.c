@@ -849,7 +849,7 @@ OCI_Boolean OcilibDateToCTime
 OCI_Boolean OcilibDateFromCTime
 (
     OCI_Date  *date,
-    struct tm *ptm,
+    const struct tm *ptm,
     time_t     t
 )
 {
@@ -885,6 +885,39 @@ OCI_Boolean OcilibDateFromCTime
     {
         THROW(OcilibExceptionNullPointer, OCI_IPC_TM);
     }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibDateToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibDateToText
+(
+    OCI_Date       *date,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_DATE, date
+    );
+
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
+
+    CHECK_PTR(OCI_IPC_DATE, date);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    text[0] = 0;
+
+    CHECK(OcilibDateToString(date, fmt, OCI_SIZE_BUFFER, text));
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
 
     SET_SUCCESS();
 

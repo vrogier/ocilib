@@ -113,8 +113,8 @@ covers it in C++; in C, one setter call:</p>
 </div></div>
 <h2 id="scenario-external-authentication">Scenario — external authentication</h2>
 <p>Oracle can authenticate against the operating system or a network service instead
-of a password — the classic <code>connect /</code> of SQL*Plus. With no credentials at all,
-the session is external: use an <strong>empty</strong> authentication object.</p>
+of a password — the classic <code>connect /</code> of SQL<em>Plus. With no credentials at all,
+the session is external: use an </em><em>empty</em>* authentication object.</p>
 <p>Combined with an administrative session mode, this yields the equivalent of
 <code>connect / as sysdba</code> — the standard way to administer a local database:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* connect / as sysdba — empty credentials + administrative mode */</span>

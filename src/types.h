@@ -281,7 +281,9 @@ struct OCI_Environment
     OCI_Char        *formats[OCI_FMT_COUNT];         /* string conversion default formats */
     OCI_LocaleInfo   locale_strings[OCI_LSI_COUNT]; /* per-environment locale string cache */
     OCI_ErrorHandler error_handler;                     /* user defined error handler */
+    void            *error_handler_ctx;                 /* user context for error handler */
     OCI_HAHandler    ha_handler;                /* HA event callback*/
+    void            *ha_handler_ctx;            /* user context for HA callback */
 #ifdef OCI_IMPORT_RUNTIME
     LIB_HANDLE lib_handle;                        /* handle of runtime shared library */
 #endif
@@ -358,6 +360,7 @@ struct OCI_Connection
     OCI_Char         *domain_name;                 /* server domain name */
     OCI_Timestamp    *inst_startup;             /* instance startup timestamp */
     OCI_TAFHandler    taf_handler;            /* failover call back */
+    void             *taf_handler_ctx;        /* user context for failover callback */
     OCI_Boolean       autocom;                  /* auto commit mode */
     OCI_Boolean       alloc_handles;            /* do new need to allocate OCI handles ? */
     OCI_UInt32        nb_files;                 /* number of OCI_File opened by the connection */
@@ -499,7 +502,7 @@ struct OCI_Resultset
     ub4            nb_defs;         /* number of elements */
     ub4            row_cur;         /* actual position in the array of rows */
     ub4            row_abs;         /* absolute position in the resultset */
-    ub4            row_count;       /* number of rows fetched so far */
+    OCI_UInt64     row_count;       /* number of rows fetched so far */
     ub4            row_fetched;     /* rows fetched by last call (scrollable) */
     ub4            fetch_size;      /* internal array size */
     OCI_Boolean    eof;             /* end of resultset reached ?  */
@@ -902,6 +905,7 @@ struct OCI_Subscription
     OCI_AuthInfo   *saved_auth;         /* authentication material copy for reconnection if needed
                                         */
     OCI_NotifyHandler    handler;          /* user callback */
+    void                *handler_ctx;      /* user context for callback */
     OCI_Event            event;      /* event object for user callback */
     OCI_SubscriptionType type;       /* notification type */
     OCI_SubscriptionMode mode;       /* registration mode (OCI_SRM_*) */
@@ -973,6 +977,7 @@ struct OCI_Dequeue
     OCI_Agent          *agent;           /* pointer to agent object for listen call */
     OCISubscription    *subhp;           /* AQ subscription for async dequeueing */
     OCI_AQNotifyHandler callback;             /* user callback */
+    void               *callback_ctx;         /* user context for callback */
     ub4                 agent_count;     /* number of agents objects */
 };
 

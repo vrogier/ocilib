@@ -34,7 +34,7 @@ namespace ocilib
         );
     }
 
-    inline AuthInfo::AuthInfo(const Environment& env, const String& user, const String& password) : AuthInfo(env)
+    inline AuthInfo::AuthInfo(const Environment& env, StringArg user, StringArg password) : AuthInfo(env)
     {
         SetCredentials(user, password);
     }
@@ -73,19 +73,19 @@ namespace ocilib
         return *this;
     }
 
-    inline AuthInfo& AuthInfo::SetCredentials(const String& user, const String& password)
+    inline AuthInfo& AuthInfo::SetCredentials(StringArg user, StringArg password)
     {
         core::Check(OCI_AuthInfoSetCredentials(*this, user.c_str(), password.c_str()));
         return *this;
     }
 
-    inline AuthInfo& AuthInfo::SetProxyClientName(const String& name)
+    inline AuthInfo& AuthInfo::SetProxyClientName(StringArg name)
     {
         core::Check(OCI_AuthInfoSetProxyClientName(*this, name.c_str()));
         return *this;
     }
 
-    inline AuthInfo& AuthInfo::SetProxyDistinguishedName(const String& name)
+    inline AuthInfo& AuthInfo::SetProxyDistinguishedName(StringArg name)
     {
         core::Check(OCI_AuthInfoSetProxyDistinguishedName(*this, name.c_str()));
         return *this;
@@ -129,13 +129,13 @@ namespace ocilib
         return *this;
     }
 
-    inline AuthInfo& AuthInfo::SetBearerToken(const String& token)
+    inline AuthInfo& AuthInfo::SetBearerToken(StringArg token)
     {
         core::Check(OCI_AuthInfoSetBearerToken(*this, token.c_str()));
         return *this;
     }
 
-    inline AuthInfo& AuthInfo::SetIAMToken(const String& token, const String& iamPrivateKey)
+    inline AuthInfo& AuthInfo::SetIAMToken(StringArg token, StringArg iamPrivateKey)
     {
         core::Check(OCI_AuthInfoSetIAMToken(*this, token.c_str(), iamPrivateKey.c_str()));
         return *this;
@@ -143,18 +143,33 @@ namespace ocilib
 
     inline void AuthInfo::TokenCallbackHandler(void* ctx, OCI_AuthTokenRenewal* renewal)
     {
-        const auto callback = reinterpret_cast<TokenCallbackProc>(ctx);
+        const auto callback = static_cast<Environment::Callback<TokenCallbackProc>*>(ctx);
 
-        TokenRenewal carrier(*renewal);
+        if (callback && callback->func && renewal)
+        {
+            TokenRenewal carrier(*renewal);
 
-        callback(carrier);
+            callback->func(carrier);
+        }
     }
 
     inline AuthInfo& AuthInfo::SetTokenCallback(TokenCallbackProc callback)
     {
-        core::Check(OCI_AuthInfoSetTokenCallback(*this,
-                                                 nullptr != callback ? TokenCallbackHandler : nullptr,
-                                                 reinterpret_cast<void*>(callback)));
+        void* ctx = nullptr;
+
+        if (callback)
+        {
+            Environment* env = Environment::GetInstance(OCI_HandleGetEnvironment(*this));
+
+            if (!env)
+            {
+                throw std::invalid_argument("AuthInfo::SetTokenCallback(): no C++ environment");
+            }
+
+            ctx = env->StoreCallback<TokenCallbackProc>(std::move(callback));
+        }
+
+        core::Check(OCI_AuthInfoSetTokenCallback(*this, ctx ? TokenCallbackHandler : nullptr, ctx));
 
         return *this;
     }

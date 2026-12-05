@@ -247,11 +247,12 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_INT8, 4, values));
 
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_VectorToText(vect, &size, NULL));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_VectorToText(vect, nullptr, &size));
 
         auto buffer = new OCI_Char[size+1];
-        ASSERT_TRUE(OCI_VectorToText(vect, &size, buffer));
+        size += 1;
+        ASSERT_TRUE(OCI_VectorToText(vect, buffer, &size));
 
         ASSERT_EQ(String(OCI_TEXT("[1,3,2,4]")), String(buffer));
 
@@ -280,12 +281,13 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_FLOAT64, 8, values1));
 
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_VectorToText(vect, &size, NULL));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_VectorToText(vect, nullptr, &size));
         ASSERT_GT(size, 0u);
 
         std::vector<OCI_Char> buffer(size + 1);
-        ASSERT_TRUE(OCI_VectorToText(vect, &size, buffer.data()));
+        size += 1;
+        ASSERT_TRUE(OCI_VectorToText(vect, buffer.data(), &size));
 
         const String text(buffer.data());
 
@@ -959,7 +961,7 @@ namespace TestCApi
             { "VectorIsSparse", [] { return !OCI_VectorIsSparse(nullptr); } },
             { "VectorSetSparseValues", [] { return !OCI_VectorSetSparseValues(nullptr, 1, 1, 1, NullArgOut<OCI_UInt32>(), NullArgBuffer()); } },
             { "VectorSetValues", [] { return !OCI_VectorSetValues(nullptr, 1, 1, NullArgBuffer()); } },
-            { "VectorToText", [] { return !OCI_VectorToText(nullptr, NullArgOut<OCI_UInt32>(), NullArgText()); } },
+            { "VectorToText", [] { return !OCI_VectorToText(nullptr, NullArgText(), NullArgOut<OCI_Size>()); } },
         }));
 
 }

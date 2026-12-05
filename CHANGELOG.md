@@ -13,6 +13,13 @@
   - Renamed the portable character type `otext` to `OCI_Char` and the string literal macro `OTEXT(x)` to `OCI_TEXT(x)`; both old names are aliased in `include/ocilibc/compat.h` (`#define otext OCI_Char`, `#define OTEXT(x) OCI_TEXT(x)`) unless `OCI_NO_COMPAT` is defined
   - Renamed the callback typedefs to match the public naming model: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`; old names are aliased in `include/ocilibc/compat.h` unless `OCI_NO_COMPAT` is defined
   - Renamed value/content copy functions to use the `Copy` verb, reserving `Assign` for locator/reference assignment semantics: `OCI_DateAssign()` → `OCI_DateCopy()`, `OCI_TimestampAssign()` → `OCI_TimestampCopy()`, `OCI_IntervalAssign()` → `OCI_IntervalCopy()`, `OCI_NumberAssign()` → `OCI_NumberCopy()`, `OCI_ObjectAssign()` → `OCI_ObjectCopy()`, `OCI_CollectionAssign()` → `OCI_CollectionCopy()`; old names are aliased in `include/ocilibc/compat.h` unless `OCI_NO_COMPAT` is defined. `OCI_LobAssign()`, `OCI_FileAssign()` and `OCI_ReferenceAssign()` are unchanged — they assign a locator/reference to the same target, they do not copy content
+  - All user callback typedefs now take a leading `void* ctx` user-context parameter; registration functions store the context immediately after the callback (`OCI_EnvironmentCreate`, `OCI_EnvironmentSetErrorHandler`, `OCI_EnvironmentSetHAHandler`, `OCI_ConnectionSetTAFHandler`, `OCI_SubscriptionCreate`, `OCI_DequeueSubscribe`)
+  - Unified all `*ToText` conversion functions on `(OCI_Char* buffer, OCI_Size* length)`: input capacity includes the terminating NUL, output length excludes it, `buffer == NULL` queries the required size, and a too-small buffer fails with the new `OCI_ERR_BUFFER_TOO_SMALL`
+  - Input buffers that are only read are now `const` across LOB/Long writes, raw content, number arithmetic, vector values, and date/time conversion inputs
+  - `OCI_StatementGetAffectedRows()` and `OCI_ResultsetGetRowCount()` now return `OCI_UInt64`
+  - `OCI_ResultsetGetColl()`/`OCI_ResultsetGetCollByName()` are renamed `OCI_ResultsetGetCollection()`/`OCI_ResultsetGetCollectionByName()`; old names are aliased in `compat.h`
+  - Default statement fetch and prefetch sizes increased from 20 to 100 rows
+  - Thread-local error lookup now uses a compiler TLS fast path where available, reducing per-call overhead
 
 - `OCI_Environment` is now a public, first-class handle
   - Added `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`, replacing `OCI_Initialize()` and `OCI_Cleanup()`
@@ -100,7 +107,7 @@
   - Errors raised directly by vector descriptor operations no longer expose a connection through `OCI_ErrorGetConnection()` because vectors are environment-scoped
   - Sparse vector storage support (sparse SQL usage requires Oracle 23ai RU 23.7 client and database; local sparse descriptor conversion requires a 23.7+ client)
     - Added `OCI_VectorIsSparse()` — reports whether a vector uses sparse storage
-    - Added `OCI_VectorSetSparseValues()` / `OCI_VectorGetSparseValues()` — build/read sparse vectors as 1-based dimension indices plus non-zero values (`count` is buffer capacity in / actual non-zero count out)
+    - Added `OCI_VectorSetSparseValues()` / `OCI_VectorGetSparseValues()` — build/read sparse vectors as 0-based dimension indices plus non-zero values (`count` is buffer capacity in / actual non-zero count out)
     - Added `OCI_ColumnIsVectorSparse()` — reports whether a VECTOR column is declared with SPARSE storage
     - `OCI_ColumnGetFullSqlType()` now reports `VECTOR(n, format, SPARSE)` for sparse columns
   - Added `OCI_VEC_FLOAT16` element format — a client-side descriptor format only, not a valid column format
@@ -162,6 +169,10 @@
   - Added `[[nodiscard]]` to all value-returning getters and factories
   - `ocilib::core::HandleHolder` now has `noexcept` move constructor and move-assignment — handle types are movable (refcount-free returns, container moves)
   - Renamed `ocilib::ostring` typedef to `ocilib::String` (an `ostring` alias is kept for compatibility); added `ocilib::StringView` (`std::basic_string_view<OCI_Char>`)
+  - Added non-owning `ocilib::StringArg` for input string parameters: APIs accept either `const OCI_Char*` or `const String&` without constructing/copied temporaries in normal call sites
+  - Added typed row tuples: `Row::As<T...>()` and `ResultsetRows::As<T...>()` return `std::tuple` values suitable for structured bindings; `std::optional<T>` elements map SQL NULL to `std::nullopt`
+  - C++ callback properties now use `std::function` throughout and accept capturing lambdas/stateful function objects
+  - Transient handle lookup uses `std::shared_mutex` so concurrent wrapper lookups do not serialize behind unrelated inserts
   - `Resultset::Get<T>`/`Object::Get<T>`/`Collection::Get<T>` now `static_assert` on unsupported types instead of silently treating them as collections
   - RAW getters (`Resultset`/`Object`/`Collection`) fill the returned `Raw` buffer directly, removing a temporary vector and copy
   - Removed redundant `ocilib::` namespace qualification throughout the headers
@@ -209,10 +220,11 @@
 - `OCI_PoolCreate()` signature changed from `(db, user, pwd, type, mode, min_con, max_con, incr_con)` to `(auth, db, type, min_con, max_con, incr_con)`; the pool session mode is read from the authentication handle
 - `OCI_PoolGetConnection()` gained a trailing optional `const OCI_AuthInfo*` parameter carrying per-acquisition proxy client identity, sharding keys, or credential overrides; invalid usage is rejected up front: credential overrides on connection pools and homogeneous session pools (Oracle would silently ignore them), proxy identities on homogeneous session pools (Oracle does not support them there), and non-default session modes at acquisition time (the pool mode governs all its sessions)
 - `OCI_DatabaseStartup()` / `OCI_DatabaseShutdown()` now take an `OCI_Environment*` first argument and replace their `user`/`pwd`/`sess_mode` scalar arguments with a single `const OCI_AuthInfo*` authentication handle. The handle must belong to the given environment and carry `OCI_SESSION_SYSDBA | OCI_SESSION_PRELIM_AUTH` or `OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH` — preliminary authentication is now supplied explicitly by the caller instead of being added internally; OCILIB normalizes it away for the phases where Oracle does not use it, so the same handle can drive both operations. Proxy authentication, sharding keys and token authentication material are rejected for database administration
+- `OCI_ConnectionGetPassword()` has been removed; passwords are write-only authentication secrets. Use `OCI_DatabaseChangePassword(env, auth, db, new_pwd)` for password changes.
 - The following constructors and functions now take an explicit `OCI_Environment*` first argument:
   - `OCI_DateCreate()` / `OCI_DateArrayCreate()`, `OCI_NumberCreate()` / `OCI_NumberArrayCreate()`, `OCI_TimestampCreate()` / `OCI_TimestampArrayCreate()`, `OCI_IntervalCreate()` / `OCI_IntervalArrayCreate()`, `OCI_VectorCreate()` / `OCI_VectorArrayCreate()`
   - `OCI_HashTableCreate()`
-  - `OCI_EnvironmentSetUserPassword()`
+  - `OCI_DatabaseChangePassword()`
   - `OCI_EnvironmentGetOCICompileVersion()`, `OCI_EnvironmentGetOCIRuntimeVersion()`, `OCI_EnvironmentGetImportMode()`, `OCI_EnvironmentGetCharset()`, `OCI_EnvironmentGetStats()`, `OCI_EnvironmentGetLocaleString()`, `OCI_EnvironmentSetFormat()`, `OCI_EnvironmentGetFormat()`, `OCI_EnvironmentEnableWarnings()`, `OCI_EnvironmentSetErrorHandler()`, `OCI_EnvironmentSetHAHandler()`
 - `OCI_GetLastError()` always returns the calling thread's `OCI_Error`; the `OCI_ENV_CONTEXT` flag has been removed.
 - The error model now separates error type, origin category, and code:
@@ -224,7 +236,7 @@
 - All `OCI_StatementBind*()` functions now return `OCI_Bind*` instead of `OCI_Boolean` and take a trailing `OCI_BindDirection` parameter. Bind direction is immutable: `OCI_BindSetDirection()` has been removed, while `OCI_BindGetDirection()` remains available. `OCI_StatementRegister*()` functions are unchanged.
 - The `*2` by-name resultset/getter suffixes have been renamed to `*ByName` (e.g. `OCI_GetString2()` -> `OCI_ResultsetGetStringByName()`).
 - LOB read/write/append functions now take `OCI_UInt32 *char_count` and `OCI_UInt32 *byte_count` out-parameters; the old `*2` variants are promoted to the primary names.
-- `OCI_CollGetElem2()` has been removed; use `OCI_CollectionGetElement()`.
+- `OCI_CollGetElem2()` has been removed; use `OCI_CollectionGetElementByIndex()`.
 - `OCI_GetAllocatedBytes()` has been removed; use `OCI_EnvironmentGetStats(env, OCI_UST_BYTES)`.
 - `include/ocilibc/compat.h` has been recreated with v4-to-v5 aliases (functions, handle typedefs, integer constants); all v3-era compatibility macros are gone. `big_int`/`big_uint` remain available as compatibility typedefs for `OCI_Int64`/`OCI_UInt64` in `platform.h`.
 - All `OCI_HandleGet*` raw OCI handle accessors have been removed except `OCI_HandleGetEnvironment()`, which now returns the owning `OCI_Environment*`.
@@ -245,9 +257,15 @@
 - `Environment::StartDatabase()` / `Environment::ShutdownDatabase()` now take a `const AuthInfo&` first argument instead of the v4 `(db, user, pwd, ..., sessionFlags)` parameter set. The session mode must combine `SessionSysDba` or `SessionSysOper` with `SessionPreAuth` — preliminary authentication is now explicit (see the C API entry)
 - `Environment::SetFormat()` now returns `Environment&` instead of `bool` (see the fluent-configuration enhancement entry)
 - `Connection::GetDatabase()` has been renamed `Connection::GetDatabaseName()` to match `OCI_ConnectionGetDatabaseName()` and avoid confusion with `GetConnectionString()`
+- `Connection::GetPassword()` has been removed; use `Environment::ChangePassword(auth, db, newPwd)` for password changes
+- `Statement::GetSQLCommand()`/`GetSQLVerb()` are renamed `GetSqlCommand()`/`GetSqlVerb()`; `GetSqlCommand()` returns the typed `SqlCommand` enum
+- `Resultset::GetCount()` is renamed `Resultset::GetRowCount()` and returns `UInt64`
+- `Environment::GetStats()` takes the typed `Environment::Stat` enum instead of raw `OCI_Stat`/constants
+- `Statement::GetBatchErrors()` returns `std::vector<Exception>` by value
+- Legacy boolean-fetch `Resultset::operator++`/`--`/`+=`/`-=` operators are removed; use explicit navigation or `Rows()`
 - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` have been removed.
 - `ocilib::Exception` follows the new error model: `GetType()` returns `Exception::Error`/`Exception::Warning`, `GetCategory()` returns `Exception::OracleError`/`OcilibError`/`JsonError`, and `GetCode()` returns the unified category-specific code; `GetOracleErrorCode()` and `GetInternalErrorCode()` are removed.
-- `Environment::GetAllocatedBytes()` has been removed; use `GetStats(OCI_UST_BYTES)`.
+- `Environment::GetAllocatedBytes()` has been removed; use `GetStats(Environment::StatBytes)`.
 - `Subscription::Register()` no longer takes a `port` argument; use `Environment::SetSubscriptionPort()`.
 - `Dequeue::Subscribe()` is now a static batch call.
 - `Statement::Bind*()` overloads now return `BindInfo` instead of `void`. Bind direction remains part of the `Statement::Bind()` call and is immutable; `BindInfo::SetDirection()` has been removed.

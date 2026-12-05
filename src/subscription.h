@@ -34,6 +34,7 @@ OCI_SYM_LOCAL OCI_Subscription * OcilibSubscriptionCreate
     const OCI_Char      *name,
     OCI_SubscriptionType type,
     OCI_NotifyHandler    handler,
+    void                *ctx,
     OCI_SubscriptionMode mode,
     OCI_UInt32           timeout
 );

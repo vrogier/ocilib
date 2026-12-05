@@ -53,13 +53,18 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 12 | Raw `OCI_HandleGet*` accessors removed | Low–Medium |
 | 13 | XA / `OCI_SESSION_XA` removed | Low |
 | 14 | `compat.h` recreated with v4→v5 aliases — v3-era macros are gone | Low–Medium |
-| 15 | `OCI_GetAllocatedBytes` removed; use `OCI_GetStats(env, OCI_UST_BYTES)` | Trivial |
+| 15 | `OCI_GetAllocatedBytes` removed; use `OCI_EnvironmentGetStats(env, OCI_UST_BYTES)` | Trivial |
 | 16 | New typed typedefs replace bare `unsigned int` parameters | None (source-compatible) |
 | 17 | Charset build flag `OCI_CHARSET_ANSI` → `OCI_CHARSET_MBCS` (binaries `ociliba`/`ocilibm` → `ocilib` for MBCS, `ocilibw` for wide; configs `Release - ANSI` → `Release - MBCS`) | Trivial (old names still work) |
 | 18 | `OCI_CHARSET_WIDE` is now **Windows-only** — it is a compile-time error on Unix/macOS, and `configure --with-oracle-charset` is removed (Unix builds are always MBCS) | High if you built OCILIB wide on Unix (switch to MBCS + `NLS_LANG=…AL32UTF8`) |
 | 19 | `otext` → `OCI_Char`; `OTEXT(x)` → `OCI_TEXT(x)` | Trivial (mechanical; old names still work via `compat.h`) |
 | 20 | Callback typedefs renamed: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` | Trivial (mechanical; old names still work via `compat.h`) |
 | 21 | Copy semantics: `*{Type}*Assign` value/content copies renamed `*{Type}*Copy` (date, timestamp, interval, number, object, collection) — `Assign` is now reserved for locator/reference assignment | None (source-compatible via `compat.h`) |
+| 22 | All user callbacks take a leading `void *ctx`; registration calls take that context immediately after the callback | Low (compile-time) |
+| 23 | `*ToText` functions use a uniform `(buffer, OCI_Size *length)` tail contract | Low–Medium |
+| 24 | `OCI_ConnectionGetPassword` removed; password changes use `OCI_DatabaseChangePassword(env, auth, db, new_pwd)` | Low |
+| 25 | `OCI_StatementGetAffectedRows` and `OCI_ResultsetGetRowCount` return `OCI_UInt64` | Low |
+| 26 | `OCI_ResultsetGetColl[ByName]` renamed `OCI_ResultsetGetCollection[ByName]` | Trivial (mechanical; old names aliased) |
 
 > **ABI warning:** v5 is source-migration oriented, not binary compatible.
 > Compatibility macros preserve many old *source* names, but a v4-built executable,
@@ -92,9 +97,9 @@ OCI_Cleanup();
 ### v5
 
 ```c
-void err_handler(OCI_Error *err) { /* ... */ }
+void err_handler(void *ctx, OCI_Error *err) { /* ... */ }
 
-OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 /* ... work ... */
 OCI_EnvironmentFree(env);
 ```
@@ -103,7 +108,7 @@ OCI_EnvironmentFree(env);
 
 | v4 | v5 |
 |----|----|
-| `OCI_Initialize(POCI_ERROR, const OCI_Char*, unsigned int mode)` | `OCI_Environment* OCI_EnvironmentCreate(OCI_ErrorHandler, const OCI_Char*, OCI_EnvMode mode)` — **returns a handle**, not a boolean. Check `env != NULL` instead of `== TRUE`. |
+| `OCI_Initialize(POCI_ERROR, const OCI_Char*, unsigned int mode)` | `OCI_Environment* OCI_EnvironmentCreate(OCI_ErrorHandler, void *err_ctx, const OCI_Char*, OCI_EnvMode mode)` — **returns a handle**, not a boolean. Check `env != NULL` instead of `== TRUE`. |
 | `OCI_Cleanup(void)` | `OCI_Boolean OCI_EnvironmentFree(OCI_Environment *env)` — takes the handle. |
 | `OCI_ENV_CONTEXT` flag | **Removed** — thread-local error storage is always on. Just delete the flag. |
 
@@ -121,7 +126,7 @@ OCI_EnvironmentFree(env);
 >   to dispose.
 > - A failed create returns `NULL`. A failed free returns `FALSE` — typically because
 >   objects are still alive or it was called twice.
-> - Error-handler signature shape is unchanged — `void (*)(OCI_Error *err)`; the typedef is now named `OCI_ErrorHandler` (`POCI_ERROR` is aliased in `compat.h`).
+> - Error-handler signatures gain a leading user context: `void (*)(void *ctx, OCI_Error *err)`; the typedef is now named `OCI_ErrorHandler` (`POCI_ERROR` is aliased in `compat.h`). Pass the context to `OCI_EnvironmentCreate` immediately after the handler (`NULL` when unused).
 
 ---
 
@@ -145,13 +150,13 @@ OCI_ImportMode OCI_GetImportMode(OCI_Environment *env);
 OCI_Charset    OCI_GetCharset(OCI_Environment *env);
 OCI_UInt64     OCI_GetStats(OCI_Environment *env, OCI_Stat stat); /* see §16 */
 OCI_Boolean    OCI_EnableWarnings(OCI_Environment *env, OCI_Boolean value);
-OCI_Boolean    OCI_SetErrorHandler(OCI_Environment *env, OCI_ErrorHandler handler);
-OCI_Boolean    OCI_SetHAHandler(OCI_Environment *env, OCI_HAHandler handler);
+OCI_Boolean    OCI_SetErrorHandler(OCI_Environment *env, OCI_ErrorHandler handler, void *ctx);
+OCI_Boolean    OCI_SetHAHandler(OCI_Environment *env, OCI_HAHandler handler, void *ctx);
 const OCI_Char*   OCI_GetLocaleString(OCI_Environment *env, OCI_LocaleCode code);
 OCI_Boolean    OCI_SetFormat(OCI_Environment *env, OCI_FormatType type, const OCI_Char *format);
 const OCI_Char*   OCI_GetFormat(OCI_Environment *env, OCI_FormatType type);
-OCI_Boolean    OCI_SetUserPassword(OCI_Environment *env, const OCI_Char *db,
-                                   const OCI_Char *user, const OCI_Char *pwd, const OCI_Char *new_pwd);
+OCI_Boolean    OCI_DatabaseChangePassword(OCI_Environment *env, const OCI_AuthInfo *auth,
+                                   const OCI_Char *db, const OCI_Char *new_pwd);
 ```
 
 New functions that also take `env` (no v4 equivalent — see §11):
@@ -569,12 +574,12 @@ index-returning functions are 0-based**, and lookups that can miss return
    connection, `OCI_ErrorGetConnection()` returns `NULL` for errors raised directly
    by vector descriptor operations. SQL errors still surface through the statement
    or connection that caused them.
-7. **`OCI_GetBindIndex` no longer reports registered binds.** In v4, names created
-   by `OCI_RegisterXxx()` leaked through the shared name map: the call returned a
-   `rbinds[]` position that could not be fed back into `OCI_GetBind()` (which only
+7. **`OCI_StatementGetBindIndex` no longer reports registered binds.** In v4, names created
+   by `OCI_StatementRegisterXxx()` leaked through the shared name map: the call returned a
+   `rbinds[]` position that could not be fed back into `OCI_StatementGetBind()` (which only
    indexes `ubinds[]`). In v5 it returns **`-1`** for register names — as was always
    intended; registers are out-params, not binds. Code relying on the leaked index
-   should iterate register results via `OCI_Execute()` + `OCI_GetResultset()`/
+   should iterate register results via `OCI_StatementExecutePrepared()` + `OCI_StatementGetResultset()`/
    `OCI_RegisterGetXxx()` instead.
 8. **`OCI_IPC_*` values were renumbered** (and thread/mutex/thread-key IDs removed).
    Never hard-code the numeric values; use the macros.
@@ -631,6 +636,10 @@ across two getters. v5 exposes three independent axes:
 - `OCI_ErrorGetCode()` returns a single code whose namespace is given by the
   category: ORA-XXXXX for `OCI_ERR_CAT_OCI`, an `OCI_ERR_*` internal code for
   `OCI_ERR_CAT_LIB`, a JZN `jsonerr` for `OCI_ERR_CAT_JZN`.
+- **Last-error lifetime rule:** every OCILIB call, including `*Free` cleanup calls,
+  resets the calling thread's last-error slot on entry. Read or copy the error
+  immediately after the failing call and before any other OCILIB call. Prefer the
+  error handler callback as the primary diagnostics mechanism.
 
 ### Source handles are borrowed diagnostics
 
@@ -654,8 +663,10 @@ void err_handler(OCI_Error *err)
 }
 
 /* v5 */
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
+    (void) ctx;
+
     if (OCI_ErrorGetType(err) == OCI_ERR_TYPE_WARNING)
         return; /* warning — OCI_ErrorGetCategory() still identifies the origin */
 
@@ -865,14 +876,14 @@ OCI_Boolean OCI_SetSubscriptionPort(OCI_Environment *env, OCI_UInt32 port);
 OCI_UInt32  OCI_GetSubscriptionPort(OCI_Environment *env);
 ```
 
-### 10.2 `OCI_SubscriptionRegister` lost its `port` parameter, gained `mode`
+### 10.2 `OCI_SubscriptionCreate` lost its `port` parameter, gained `ctx` and `mode`
 
 ```c
 /* v4 */
 OCI_SubscriptionRegister(con, name, type, handler, port, timeout);
 
 /* v5 */
-OCI_SubscriptionRegister(con, name, type, handler, mode, timeout);
+OCI_SubscriptionCreate(con, name, type, handler, ctx, mode, timeout);
 ```
 
 `mode` is an `OCI_SubscriptionMode` (typed `OCI_UInt32` typedef): `OCI_SRM_DEFAULT`
@@ -887,7 +898,7 @@ Use `OCI_SRM_DEFAULT` to keep v4 behavior.
 OCI_DequeueSubscribe(dequeue, port, timeout, callback);
 
 /* v5 — array of dequeues from a connection */
-OCI_DequeueSubscribe(con, dequeues /* OCI_Dequeue** */, count, timeout, callback);
+OCI_DequeueSubscribe(con, dequeues /* OCI_Dequeue** */, count, timeout, callback, ctx);
 ```
 
 Build an `OCI_Dequeue*[]` array of the queues you want notifications for and register
@@ -1052,7 +1063,7 @@ The **v3-era** backward-compatibility macros that the old file contained are gon
 
 ```c
 /* v4 */ big_uint OCI_GetAllocatedBytes(unsigned int mem_type);   /* OCI_MEM_* */
-/* v5 */ OCI_UInt64 OCI_GetStats(OCI_Environment *env, OCI_Stat stat);
+/* v5 */ OCI_UInt64 OCI_EnvironmentGetStats(OCI_Environment *env, OCI_Stat stat);
 ```
 
 The `OCI_MEM_ORACLE` / `OCI_MEM_OCILIB` / `OCI_MEM_ALL` constants are **removed**.
@@ -1069,7 +1080,7 @@ Replacement for the old byte counter:
 
 ```c
 /* v4 */ OCI_GetAllocatedBytes(OCI_MEM_OCILIB);
-/* v5 */ OCI_GetStats(env, OCI_UST_BYTES);
+/* v5 */ OCI_EnvironmentGetStats(env, OCI_UST_BYTES);
 ```
 
 The OCI-client-side figure is no longer exposed.
@@ -1091,8 +1102,8 @@ The OCI-client-side figure is no longer exposed.
   implementations to the typed signatures:
 
   ```c
-  OCI_FailoverCode my_taf(OCI_Connection *con, OCI_FailoverType type, OCI_FailoverEvent event);
-  void my_ha(OCI_Connection *con, OCI_HAEventSource src, OCI_HAEventType evt, OCI_Timestamp *t);
+  OCI_FailoverCode my_taf(void *ctx, OCI_Connection *con, OCI_FailoverType type, OCI_FailoverEvent event);
+  void my_ha(void *ctx, OCI_Connection *con, OCI_HAEventSource src, OCI_HAEventType evt, OCI_Timestamp *time);
   ```
 
 - **Copy-semantics renames** — value/content copies now use the `Copy` verb:
@@ -1108,12 +1119,12 @@ The OCI-client-side figure is no longer exposed.
 - **New convenience helpers** (pure additions, adopt if useful):
 
   ```c
-  OCI_Resultset *OCI_ExecuteAndGetResultset(OCI_Statement *stmt);
-  OCI_Resultset *OCI_ExecuteStmtAndGetResultset(OCI_Statement *stmt, const OCI_Char *sql);
+  OCI_Resultset *OCI_StatementExecutePreparedAndGetResultset(OCI_Statement *stmt);
+  OCI_Resultset *OCI_StatementExecuteAndGetResultset(OCI_Statement *stmt, const OCI_Char *sql);
   ```
 
-  `OCI_Execute` + `OCI_GetResultset` and `OCI_ExecuteStmt` + `OCI_GetResultset` in
-  one call. `NULL` = failure *or* no result set — check `OCI_GetLastError()` to
+  `OCI_StatementExecutePrepared` + `OCI_StatementGetResultset` and
+  `OCI_StatementExecute` + `OCI_StatementGetResultset` in one call. `NULL` = failure *or* no result set — check `OCI_GetLastError()` to
   disambiguate.
 
 - **`OCI_ARG_OF(ptr)`** — compile-time-checked placeholder for `OCI_Immediate*` /
@@ -1135,7 +1146,7 @@ The OCI-client-side figure is no longer exposed.
                                         void *values, OCI_UInt32 *count);
   OCI_Boolean OCI_VectorSetSparseValues(OCI_Vector *vect, OCI_VectorFormat format,
                                         OCI_UInt32 dimensions, OCI_UInt32 count,
-                                        OCI_UInt32 *indices, void *values);
+                                        const OCI_UInt32 *indices, const void *values);
   OCI_Boolean OCI_ColumnIsVectorSparse(OCI_Column *col);
   OCI_UInt32 OCI_VectorGetValuesSize(OCI_Vector *vect);
   ```
@@ -1199,21 +1210,99 @@ The OCI-client-side figure is no longer exposed.
 
 ---
 
-## 18. Migration checklist (agent-friendly order)
+
+## 18. Step 16 — Final API usability refinements
+
+### Callback context pointers
+
+Every user callback typedef now takes `void *ctx` as its first parameter, and the
+registration function stores one opaque context pointer alongside the callback:
+
+```c
+void error_handler(void *ctx, OCI_Error *err);
+void notify_handler(void *ctx, OCI_Event *event);
+void aq_handler(void *ctx, OCI_Dequeue *dequeue);
+OCI_FailoverCode taf_handler(void *ctx, OCI_Connection *con,
+                             OCI_FailoverType type, OCI_FailoverEvent event);
+void ha_handler(void *ctx, OCI_Connection *con, OCI_HAEventSource source,
+                OCI_HAEventType type, OCI_Timestamp *time);
+```
+
+Add the context argument immediately after the callback:
+
+```c
+OCI_EnvironmentCreate(handler, ctx, lib_path, mode);
+OCI_EnvironmentSetErrorHandler(env, handler, ctx);
+OCI_EnvironmentSetHAHandler(env, handler, ctx);
+OCI_ConnectionSetTAFHandler(con, handler, ctx);
+OCI_SubscriptionCreate(con, name, type, handler, ctx, mode, timeout);
+OCI_DequeueSubscribe(con, dequeues, count, timeout, handler, ctx);
+```
+
+Pass `NULL` when no context is needed. The context is never interpreted or owned by
+OCILIB; keep pointed-to state alive until the callback is unregistered or its owner is
+destroyed.
+
+### Uniform `*ToText` buffers
+
+`OCI_DateToText`, `OCI_NumberToText`, `OCI_TimestampToText`, `OCI_IntervalToText`,
+`OCI_CollectionToText`, `OCI_ObjectToText`, `OCI_VectorToText`, `OCI_ReferenceToText`
+and `OCI_JsonToText` now end with `(OCI_Char *buffer, OCI_Size *length)`.
+
+- input: `*length` is the buffer capacity in characters, terminating NUL included;
+- output: `*length` is the number of characters written or required, NUL excluded;
+- `buffer == NULL` is a size query;
+- a too-small buffer returns `FALSE` with `OCI_ERR_BUFFER_TOO_SMALL`.
+
+Typical migration:
+
+```c
+OCI_Size len = 0;
+OCI_NumberToText(n, fmt, NULL, &len);      /* required size */
+buffer = malloc((len + 1) * sizeof(OCI_Char));
+len++;
+OCI_NumberToText(n, fmt, buffer, &len);    /* write */
+```
+
+### Count widening, password API and collection getter rename
+
+- `OCI_StatementGetAffectedRows()` and `OCI_ResultsetGetRowCount()` return
+  `OCI_UInt64`; update narrow receiving variables and printf formats.
+- `OCI_ConnectionGetPassword()` is removed. Passwords are write-only authentication
+  secrets. Change a password with:
+
+  ```c
+  OCI_DatabaseChangePassword(env, auth, db, new_pwd);
+  ```
+
+  `auth` identifies the user and carries the current password; it is not updated
+  with the new password.
+- `OCI_ResultsetGetColl[ByName]` is renamed
+  `OCI_ResultsetGetCollection[ByName]`; compatibility aliases remain available.
+- Input buffers that are only read are now `const` (`OCI_LobWrite`,
+  `OCI_LobAppend`, `OCI_LongWrite`, number arithmetic inputs, vector values,
+  raw element/object content, `struct tm` inputs). This is source-compatible for
+  normal callers and enables passing const data.
+- Default statement fetch and prefetch sizes increased from 20 to 100 rows. This
+  changes client memory use and fetch batching, not API shape.
+
+## 19. Migration checklist (agent-friendly order)
 
 ```
 1. [ ] Introduce `OCI_Environment *env` at program start.
-2. [ ] Replace OCI_Initialize(...)      → env = OCI_EnvironmentCreate(err, lib, mode);
+2. [ ] Replace OCI_Initialize(...)      → env = OCI_EnvironmentCreate(err, ctx, lib, mode);
 3. [ ] Remove OCI_ENV_CONTEXT from mode flags.
 4. [ ] Replace OCI_Cleanup()            → OCI_EnvironmentFree(env);
 5. [ ] Add `env` as first arg to: OCI_DateCreate/ArrayCreate,
         OCI_NumberCreate/ArrayCreate, OCI_TimestampCreate/ArrayCreate,
         OCI_IntervalCreate/ArrayCreate, OCI_HashCreate,
-        OCI_SetUserPassword,
-        OCI_GetOCICompileVersion, OCI_GetOCIRuntimeVersion, OCI_GetImportMode,
-        OCI_GetCharset, OCI_GetStats, OCI_GetLocaleString, OCI_SetFormat,
-        OCI_GetFormat, OCI_EnableWarnings, OCI_SetErrorHandler,
-        OCI_SetHAHandler.
+        OCI_DatabaseChangePassword,
+        OCI_EnvironmentGetOCICompileVersion, OCI_EnvironmentGetOCIRuntimeVersion,
+        OCI_EnvironmentGetImportMode, OCI_EnvironmentGetCharset,
+        OCI_EnvironmentGetStats, OCI_EnvironmentGetLocaleString,
+        OCI_EnvironmentSetFormat, OCI_EnvironmentGetFormat,
+        OCI_EnvironmentEnableWarnings, OCI_EnvironmentSetErrorHandler,
+        OCI_EnvironmentSetHAHandler.
 6. [ ] Convert every OCI_ConnectionCreate/OCI_PoolCreate call to the
         OCI_AuthInfo model (see §4): create the handle with
         OCI_AuthInfoCreate(env), move user/pwd into OCI_AuthInfoSetCredentials
@@ -1227,27 +1316,27 @@ The OCI-client-side figure is no longer exposed.
         authentication is now explicit).
 7. [ ] Rename every `boolean` → `OCI_Boolean` (no compatibility alias exists).
 8. [ ] Rebase every index to 0-based (see §5): resultset column indexes in
-        OCI_Get*/OCI_GetColumn, bind indexes/positions, collection indexes,
-        JSON item/field indexes, direct-path rows/columns, OCI_FetchSeek
+        OCI_ResultsetGet*/OCI_ResultsetGetColumn, bind indexes/positions, collection indexes,
+        JSON item/field indexes, direct-path rows/columns, OCI_ResultsetFetchSeek
         absolute offsets — and every `for (i = 1; i <= n)` loop.
-9. [ ] Update lookups: OCI_GetColumnIndex / OCI_GetBindIndex /
-        OCI_GetCurrentRow / OCI_ErrorGetRow are OCI_Int32 with -1 = miss;
-        OCI_GetSqlErrorPos is 0-based.
+9. [ ] Update lookups: OCI_ResultsetGetColumnIndex / OCI_StatementGetBindIndex /
+        OCI_ResultsetGetCurrentRow / OCI_ErrorGetRow are OCI_Int32 with -1 = miss;
+        OCI_StatementGetSqlErrorPos is 0-based.
 10. [ ] Audit silent behaviour changes (see §6): OCI_GetLastError thread
-        scope, OCI_CNT_ROWS notification handlers, OCI_GetBindIndex on
+        scope, OCI_CNT_ROWS notification handlers, OCI_StatementGetBindIndex on
         register names.
 11. [ ] Error handling (see §7): OCI_ERR_ORACLE/OCI_ERR_OCILIB checks →
         OCI_ErrorGetCategory() == OCI_ERR_CAT_OCI / OCI_ERR_CAT_LIB;
         OCI_ERR_WARNING checks → OCI_ErrorGetType() == OCI_ERR_TYPE_WARNING;
         OCI_ErrorGetOCICode / OCI_ErrorGetInternalCode → OCI_ErrorGetCode.
 12. [ ] Rename every `Xxx2` → `XxxByName`; convert OCI_LobRead/Write/Append
-        to the char_count/byte_count form; OCI_CollGetElem2 → OCI_CollGetElem.
+        to the char_count/byte_count form; use OCI_CollectionGetElementByIndex.
 13. [ ] Check OCI_Bind*/OCI_BindArrayOf* call sites: they return OCI_Bind*,
         require a direction argument, and any OCI_BindSetDirection call must be
         folded into that direction and removed.
-14. [ ] Call OCI_SetSubscriptionPort(env, port) before subscriptions;
-        drop `port` arg from OCI_SubscriptionRegister;
-        convert OCI_DequeueSubscribe to (con, array, count, timeout, cb).
+14. [ ] Call OCI_EnvironmentSetSubscriptionPort(env, port) before subscriptions;
+        drop `port` and add `ctx` in OCI_SubscriptionCreate;
+        convert OCI_DequeueSubscribe to (con, array, count, timeout, cb, ctx).
 15. [ ] Replace OCI_Mutex*/OCI_Thread*/OCI_ThreadKey* with <threads.h>.
 16. [ ] Remove OCI_SESSION_XA.
 17. [ ] Remove all OCI_HandleGet* except OCI_HandleGetEnvironment(handle)
@@ -1255,15 +1344,15 @@ The OCI-client-side figure is no longer exposed.
 18. [ ] Replace any v3-era compat macros (OCI_ConnPool*, OCI_Schema*,
         OCI_GetColumn*, OCI_SetNull*, mts*/dts* string helpers, MT/DT, …)
         with the modern names — see §15.
-19. [ ] OCI_GetAllocatedBytes(mem_type) → OCI_GetStats(env, OCI_UST_BYTES);
+19. [ ] OCI_GetAllocatedBytes(mem_type) → OCI_EnvironmentGetStats(env, OCI_UST_BYTES);
         use OCI_UST_* for other counters.
-20. [ ] Update TAF/HA handler signatures to typed params (typedefs are now `OCI_TAFHandler` / `OCI_HAHandler`).
+20. [ ] Update every callback signature with leading void *ctx; update TAF/HA handlers to typed params (typedefs are now `OCI_TAFHandler` / `OCI_HAHandler`).
 21. [ ] Recompile; fix remaining errors (all remaining breaks are compile-time).
 ```
 
 ---
 
-## 19. Worked example — before / after
+## 20. Worked example — before / after
 
 ```c
 /* --------------------------- v4 --------------------------- */
@@ -1298,7 +1387,7 @@ int main(void)
 /* --------------------------- v5 --------------------------- */
 #include "ocilib.h"
 
-static void err_handler(OCI_Error *err) { /* ... */ }
+static void err_handler(void *ctx, OCI_Error *err) { (void) ctx; /* ... */ }
 
 int main(void)
 {
@@ -1307,7 +1396,7 @@ int main(void)
     OCI_Statement   *st;
     OCI_Date        *d;
 
-    env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
     if (env == NULL)
         return 1;
 
@@ -1451,7 +1540,7 @@ names — they were already locator/reference assignments, never content copies.
 | `OCI_GetInstanceName` | `OCI_ConnectionGetInstanceName` |
 | `OCI_GetInstanceStartTime` | `OCI_ConnectionGetInstanceStartTime` |
 | `OCI_GetMaxCursors` | `OCI_ConnectionGetMaxCursors` |
-| `OCI_GetPassword` | `OCI_ConnectionGetPassword` |
+| `OCI_GetPassword` | **removed** — no password getter exists in v5 |
 | `OCI_GetServerMajorVersion` | `OCI_ConnectionGetServerMajorVersion` |
 | `OCI_GetServerMinorVersion` | `OCI_ConnectionGetServerMinorVersion` |
 | `OCI_GetServerName` | `OCI_ConnectionGetServerName` |
@@ -1582,7 +1671,7 @@ names — they were already locator/reference assignments, never content copies.
 | `OCI_SetFormat` | `OCI_EnvironmentSetFormat` |
 | `OCI_SetHAHandler` | `OCI_EnvironmentSetHAHandler` |
 | `OCI_SetSubscriptionPort` | `OCI_EnvironmentSetSubscriptionPort` |
-| `OCI_SetUserPassword` | `OCI_EnvironmentSetUserPassword` |
+| `OCI_SetUserPassword` | `OCI_DatabaseChangePassword` |
 
 ### Handle
 
@@ -1714,8 +1803,8 @@ names — they were already locator/reference assignments, never content copies.
 | `OCI_FetchSeek` | `OCI_ResultsetFetchSeek` |
 | `OCI_GetBigInt` | `OCI_ResultsetGetInt64` |
 | `OCI_GetBigIntByName` | `OCI_ResultsetGetInt64ByName` |
-| `OCI_GetColl` | `OCI_ResultsetGetColl` |
-| `OCI_GetCollByName` | `OCI_ResultsetGetCollByName` |
+| `OCI_GetColl` | `OCI_ResultsetGetCollection` |
+| `OCI_GetCollByName` | `OCI_ResultsetGetCollectionByName` |
 | `OCI_GetColumn` | `OCI_ResultsetGetColumn` |
 | `OCI_GetColumnByName` | `OCI_ResultsetGetColumnByName` |
 | `OCI_GetColumnCount` | `OCI_ResultsetGetColumnCount` |

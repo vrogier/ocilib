@@ -667,7 +667,7 @@ namespace TestCApi
 
     TEST_F(TestResultsetByName, GetCollByName_ReturnsColl)
     {
-        ASSERT_NE(nullptr, OCI_ResultsetGetCollByName(rs, OCI_TEXT("COLL_COL")));
+        ASSERT_NE(nullptr, OCI_ResultsetGetCollectionByName(rs, OCI_TEXT("COLL_COL")));
     }
 
     TEST_F(TestResultsetByName, GetRefByName_ReturnsRef)
@@ -887,8 +887,8 @@ namespace TestCApi
             { "FetchSeek", [] { return !OCI_ResultsetFetchSeek(nullptr, 1, 1); } },
             { "GetBigInt", [] { return 0 == OCI_ResultsetGetInt64(nullptr, 1); } },
             { "GetBigIntByName", [] { return 0 == OCI_ResultsetGetInt64ByName(nullptr, OCI_TEXT("x")); } },
-            { "GetColl", [] { return nullptr == OCI_ResultsetGetColl(nullptr, 1); } },
-            { "GetCollByName", [] { return nullptr == OCI_ResultsetGetCollByName(nullptr, OCI_TEXT("x")); } },
+            { "GetColl", [] { return nullptr == OCI_ResultsetGetCollection(nullptr, 1); } },
+            { "GetCollByName", [] { return nullptr == OCI_ResultsetGetCollectionByName(nullptr, OCI_TEXT("x")); } },
             { "GetColumn", [] { return nullptr == OCI_ResultsetGetColumn(nullptr, 1); } },
             { "GetColumnByName", [] { return nullptr == OCI_ResultsetGetColumnByName(nullptr, OCI_TEXT("x")); } },
             { "GetColumnCount", [] { return 0 == OCI_ResultsetGetColumnCount(nullptr); } },

@@ -53,14 +53,16 @@ We query `employees` from `tutorial-schema.sql` and print a small report. Steps:
 #include <stdio.h>
 #include <stdlib.h>
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
+    (void) ctx;
+
     printf("%s\n", OCI_ErrorGetString(err));
 }
 
 int main(void)
 {
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
     if (!env) return EXIT_FAILURE;
 
     OCI_AuthInfo *auth = OCI_AuthInfoCreate(env);
@@ -86,7 +88,7 @@ int main(void)
         printf("\n");
     }
 
-    printf("=> %u row(s)\n", OCI_ResultsetGetRowCount(rs));
+    printf("=> %llu row(s)\n", OCI_ResultsetGetRowCount(rs));
 
     OCI_StatementFree(st);                      /* frees rs with it */
     OCI_ConnectionFree(cn);
@@ -126,7 +128,7 @@ int main()
 
             std::cout << "\n";
         }
-        std::cout << "=> " << rs.GetCount() << " row(s)\n";
+        std::cout << "=> " << rs.GetRowCount() << " row(s)\n";
     }
     catch (const std::exception &ex)
     {

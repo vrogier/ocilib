@@ -207,7 +207,7 @@ OCI_UInt32 OcilibLongRead
 OCI_UInt32 OcilibLongWrite
 (
     OCI_Long  *lg,
-    void      *buffer,
+    const void      *buffer,
     OCI_UInt32 len
 )
 {
@@ -237,7 +237,7 @@ OCI_UInt32 OcilibLongWrite
     }
     else
     {
-        obuf = buffer;
+        obuf = (void *) buffer;
     }
 
     /* get piece info */

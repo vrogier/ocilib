@@ -171,6 +171,19 @@ namespace TestCppApi
         }
     }
 
+    TEST(TestAuthInfoCpp, TokenCallbackCapturingLambda_IsAccepted)
+    {
+        int calls = 0;
+
+        AuthInfo auth(GetEnvironmentCpp());
+        auth.SetBearerToken(EXPIRED_JWT)
+            .SetTokenCallback([&calls](TokenRenewal&) { ++calls; });
+
+        auth.SetTokenCallback(nullptr);
+
+        ASSERT_EQ(0, calls);
+    }
+
     TEST(TestAuthInfoCpp, TokenWithUser_Throws)
     {
         AuthInfo auth(GetEnvironmentCpp(), USR, OTEXT(""));

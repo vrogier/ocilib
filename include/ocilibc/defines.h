@@ -141,9 +141,10 @@
 #define OCI_ERR_BIND_EXTERNAL_NOT_ALLOWED   28
 #define OCI_ERR_UNFREED_BYTES               29
 #define OCI_ERR_MUTEX                       30
-#define OCI_ERR_INVALID_COMBINATION       31
+#define OCI_ERR_INVALID_COMBINATION         31
+#define OCI_ERR_BUFFER_TOO_SMALL            32
 
-#define OCI_ERR_COUNT                       32
+#define OCI_ERR_COUNT                       33
 
 /* Public OCILIB handles */
 
@@ -196,8 +197,8 @@
 
 /* fetching */
 
-#define OCI_FETCH_SIZE                      20
-#define OCI_PREFETCH_SIZE                   20
+#define OCI_FETCH_SIZE                      100
+#define OCI_PREFETCH_SIZE                   100
 #define OCI_LONG_EXPLICIT                   1
 #define OCI_LONG_IMPLICIT                   2
 

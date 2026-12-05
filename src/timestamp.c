@@ -1226,7 +1226,7 @@ OCI_Boolean OcilibTimestampToCTime
 OCI_Boolean OcilibTimestampFromCTime
 (
     OCI_Timestamp *tmsp,
-    struct tm     *ptm,
+    const struct tm     *ptm,
     time_t         t
 )
 {
@@ -1252,6 +1252,40 @@ OCI_Boolean OcilibTimestampFromCTime
     CHECK(OcilibTimestampConstruct(tmsp, ptm->tm_year + 1900,  ptm->tm_mon  + 1,
                                    ptm->tm_mday,  ptm->tm_hour,  ptm->tm_min,
                                    ptm->tm_sec, (OCI_Int32) 0, (const OCI_Char *) NULL));
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibTimestampToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibTimestampToText
+(
+    OCI_Timestamp  *tmsp,
+    const OCI_Char *fmt,
+    OCI_Int32       precision,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_TIMESTAMP, tmsp
+    );
+
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
+
+    CHECK_PTR(OCI_IPC_TIMESTAMP, tmsp);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    text[0] = 0;
+
+    CHECK(OcilibTimestampToString(tmsp, fmt, OCI_SIZE_BUFFER, text, precision));
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
 
     SET_SUCCESS();
 

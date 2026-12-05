@@ -66,6 +66,43 @@ namespace ocilib
             return result ? (size >= 0 ? String(result, result + size) : String(result)) : String();
         }
 
+        template<class F>
+        String GetText(F&& func)
+        {
+            Size length = 0;
+
+            Check(func(static_cast<OCI_Char*>(nullptr), &length));
+
+            String result(length + 1, OCI_Char{});
+
+            if (length > 0)
+            {
+                Size capacity = length + 1;
+
+                Check(func(result.data(), &capacity));
+
+                result.resize(capacity);
+            }
+            else
+            {
+                result.clear();
+            }
+
+            return result;
+        }
+
+        template<class F>
+        String GetBoundedText(F&& func)
+        {
+            OCI_Char buffer[OCI_SIZE_BUFFER + 1];
+
+            Size length = OCI_SIZE_BUFFER + 1;
+
+            Check(func(buffer, &length));
+
+            return String(buffer, length);
+        }
+
         inline Raw MakeRaw(AnyPointer result, UInt32 size)
         {
             unsigned char* ptr = static_cast<unsigned char*>(result);

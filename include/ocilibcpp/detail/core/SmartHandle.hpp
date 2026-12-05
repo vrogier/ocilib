@@ -163,24 +163,44 @@ namespace ocilib
         template<class T>
         inline std::shared_ptr<HandleControl<T> > HandleStore::Find(AnyPointer handle)
         {
-            std::lock_guard<std::mutex> lock(_mutex);
+            {
+                std::shared_lock<std::shared_mutex> lock(_mutex);
+
+                auto it = _map.find(handle);
+
+                if (it == _map.end())
+                {
+                    return nullptr;
+                }
+
+                auto base = it->second.lock();
+
+                if (base)
+                {
+                    return std::dynamic_pointer_cast<HandleControl<T> >(base);
+                }
+            }
+
+            /* expired entry: purge it under exclusive lock (re-checked as another
+               thread may have registered a new control for the same handle) */
+
+            std::unique_lock<std::shared_mutex> lock(_mutex);
 
             auto it = _map.find(handle);
 
-            if (it == _map.end())
+            if (it != _map.end())
             {
-                return nullptr;
-            }
+                auto base = it->second.lock();
 
-            auto base = it->second.lock();
+                if (base)
+                {
+                    return std::dynamic_pointer_cast<HandleControl<T> >(base);
+                }
 
-            if (!base)
-            {
                 _map.erase(it);
-                return nullptr;
             }
 
-            return std::dynamic_pointer_cast<HandleControl<T> >(base);
+            return nullptr;
         }
 
         inline void HandleControlBase::FreeChildren(const std::function<bool(HandleControlBase*)>& predicate)

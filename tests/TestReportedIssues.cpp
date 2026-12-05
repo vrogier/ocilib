@@ -150,7 +150,7 @@ namespace TestCApi
         {
             String expected = TO_STRING(i + 1 + 10);
             OCI_Char buffer[100];
-            ASSERT_NE(0, OCI_NumberToText(numbers[i], NULL, 100, buffer));
+            ASSERT_NE(0, OCI_NumberToText(numbers[i], NULL, buffer, TextCapacity(100)));
             ASSERT_EQ(expected, String(buffer));
             ASSERT_TRUE(OCI_NumberFree(numbers[i]));
         }
@@ -215,7 +215,7 @@ namespace TestCApi
     static std::vector<OCI_UInt32> TimestampTypes{ OCI_TIMESTAMP, OCI_TIMESTAMP_TZ, OCI_TIMESTAMP_LTZ };
     static Context contextIssue247NoNullPointerException;
 
-    static void AddErrorIssue247NoNullPointerException(OCI_Error* err)
+    static void AddErrorIssue247NoNullPointerException(void *ctx, OCI_Error* err)
     {
         contextIssue247NoNullPointerException.Errs.emplace_back(Error{ OCI_ErrorGetCode(err), OCI_ErrorGetCategory(err) });
     }

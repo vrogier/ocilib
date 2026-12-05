@@ -9,7 +9,7 @@
 #define SIZE_COL3  8
 #define NUM_COLS   3
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -24,7 +24,7 @@ int main(void)
     OCI_Int32   i = 0, j = 0, nb_rows = SIZE_ARRAY;
     OCI_Boolean res = TRUE;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {

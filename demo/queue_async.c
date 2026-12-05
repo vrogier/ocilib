@@ -2,12 +2,12 @@
 
 /* requires script demo/queue.sql */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
 
-void on_message(OCI_Dequeue *deq)
+void on_message(void *ctx, OCI_Dequeue *deq)
 {
     OCI_Message *msg = OCI_DequeueGet(deq);
     OCI_Object  *obj = OCI_MessageGetObject(msg);
@@ -19,7 +19,7 @@ int main(OCI_Int32 argc, char *argv[])
 {
     OCI_Agent *agents[2];
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT | OCI_ENV_EVENTS);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT | OCI_ENV_EVENTS);
 
     if (!env)
     {
@@ -57,7 +57,7 @@ int main(OCI_Int32 argc, char *argv[])
 
     {
         OCI_Dequeue *deqs[2] = { deq1, deq2 };
-        OCI_DequeueSubscribe(con, deqs, 2, 0, on_message);
+        OCI_DequeueSubscribe(con, deqs, 2, 0, on_message, NULL);
     }
 
     OCI_Message * msg = OCI_MessageCreate(inf);

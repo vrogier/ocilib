@@ -49,6 +49,15 @@
 <p>The <strong>error</strong> is different from every other handle in this tutorial: <em>you</em> never create or free one.</p>
 <p>When a call fails, the library builds a small record describing exactly what went wrong and hands it to you through one of two channels — your error callback, or the thread's "last error" slot.</p>
 <p>It's transient: read it, extract what you need, move on — the next failure replaces it.</p>
+<div class="admonition warning">
+<p class="admonition-title">Read the error before any other OCILIB call</p>
+<p>Every operational OCILIB call — including cleanup and free calls — resets the
+calling thread's last-error slot on entry; <code>OCI_GetLastError()</code> and the
+<code>OCI_ErrorGet*()</code> accessors do not. After a failing call, inspect or copy the
+error before invoking any other operational OCILIB function. Prefer the error
+handler callback for reliable logging: it receives the error before cleanup
+code can overwrite the thread slot.</p>
+</div>
 <p>In v5 every error answers three questions — how bad is it, who raised it, and which
 code identifies it — plus context about <em>where</em> it occurred.</p>
 <p><strong>Severity</strong> — the error's type:</p>
@@ -261,8 +270,10 @@ In C++, use the accessors that <code>ocilib::Exception</code> exposes, such as <
 <p><strong>1. The error handler</strong> — the callback you registered when creating the environment.
 It fires <em>immediately</em> inside the failing call, before control returns to you; you
 can swap it at any time on the environment.</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">err_handler</span><span class="p">(</span><span class="n">OCI_Error</span><span class="w"> </span><span class="o">*</span><span class="n">err</span><span class="p">)</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">err_handler</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Error</span><span class="w"> </span><span class="o">*</span><span class="n">err</span><span class="p">)</span>
 <span class="p">{</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="n">ctx</span><span class="p">;</span>
+
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">OCI_ErrorCategory</span><span class="w"> </span><span class="n">cat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ErrorGetCategory</span><span class="p">(</span><span class="n">err</span><span class="p">);</span>
 
 <span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"[%s/%s] code %u: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
@@ -329,7 +340,7 @@ Enable warnings on the environment if your application wants these notices.</p>
 <p>Error handling is a contract, learned once and applied everywhere:</p>
 <ol>
 <li><strong>Register the handler</strong> at <code>EnvironmentCreate</code> — <code>void
-   err_handler(OCI_Error *err)</code> receives every failure.</li>
+   err_handler(void *ctx, OCI_Error *err)</code> receives every failure.</li>
 <li><strong>Check return codes</strong> — <code>OCI_Boolean</code> FALSE means failure; NULL means
    no-handle. <em>That</em> is the error signal in C, not an exception.</li>
 <li><strong>Ask <code>OCI_GetLastError</code></strong> for the details — <code>OCI_ErrorGet*</code> gives the

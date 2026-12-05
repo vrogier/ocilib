@@ -2,7 +2,7 @@
 
 /* requires script demo/super_types.sql */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -11,9 +11,9 @@ int main(void)
 {
 
     char       buffer[512];
-    OCI_UInt32 size = sizeof(buffer) - 1;
+    OCI_Size size = sizeof(buffer) / sizeof(buffer[0]);
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -35,7 +35,7 @@ int main(void)
     OCI_StatementPrepare(st, "begin :obj := racing_car_type(1,'Formula1', 123456789, 300); end;");
     OCI_StatementBindObject(st, "obj", racing_car, OCI_BDM_OUT);
     OCI_StatementExecutePrepared(st);
-    OCI_ObjectToText(racing_car, &size, buffer);
+    OCI_ObjectToText(racing_car, buffer, &size);
     printf("Object => %s\n", buffer);
 
     OCI_TypeInfo * racing_car_type_inf = OCI_ObjectGetTypeInfo(racing_car);

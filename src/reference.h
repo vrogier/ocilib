@@ -83,7 +83,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibReferenceSetNull
     OCI_Reference *ref
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibReferenceToText
+OCI_SYM_LOCAL OCI_Boolean OcilibReferenceToString
 (
     OCI_Reference *ref,
     OCI_UInt32     size,
@@ -98,6 +98,14 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibReferenceGetHexSize
 OCI_SYM_LOCAL OCI_TypeInfo * OcilibReferenceGetTypeInfo
 (
     OCI_Reference *ref
+);
+
+
+OCI_SYM_LOCAL OCI_Boolean OcilibReferenceToText
+(
+    OCI_Reference *ref,
+    OCI_Char      *buffer,
+    OCI_Size      *length
 );
 
 #endif /* OCILIB_REF_H_INCLUDED */

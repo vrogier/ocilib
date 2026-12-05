@@ -778,3 +778,37 @@ OCI_Boolean OcilibIntervalSubtract
 
     EXIT_FUNC();
 }
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibIntervalToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibIntervalToText
+(
+    OCI_Interval *itv,
+    OCI_Int32     leading_prec,
+    OCI_Int32     fraction_prec,
+    OCI_Char     *buffer,
+    OCI_Size     *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_INTERVAL, itv
+    );
+
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
+
+    CHECK_PTR(OCI_IPC_INTERVAL, itv);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    text[0] = 0;
+
+    CHECK(OcilibIntervalToString(itv, leading_prec, fraction_prec, OCI_SIZE_BUFFER, text));
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}

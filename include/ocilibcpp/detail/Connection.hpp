@@ -30,7 +30,7 @@ namespace ocilib
 
     }
 
-    inline Connection::Connection(const AuthInfo& auth, const String& db)
+    inline Connection::Connection(const AuthInfo& auth, StringArg db)
     {
         Open(auth, db);
     }
@@ -47,7 +47,7 @@ namespace ocilib
         }
     }
 
-    inline void Connection::Open(const AuthInfo& auth, const String& db)
+    inline void Connection::Open(const AuthInfo& auth, StringArg db)
     {
         AcquireAllocated
         (
@@ -107,11 +107,6 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_ConnectionGetUserName(*this)));
     }
 
-    inline String Connection::GetPassword() const
-    {
-        return core::MakeString(core::Check(OCI_ConnectionGetPassword(*this)));
-    }
-
     inline OracleVersion Connection::GetVersion() const
     {
         return OracleVersion(static_cast<OracleVersion::Type>(core::Check(OCI_ConnectionGetVersion(*this))));
@@ -137,7 +132,7 @@ namespace ocilib
         return core::Check(OCI_ConnectionGetServerRevisionVersion(*this));
     }
 
-    inline void Connection::ChangePassword(const String& newPwd)
+    inline void Connection::ChangePassword(StringArg newPwd)
     {
         core::Check(OCI_ConnectionSetPassword(*this, newPwd.c_str()));
     }
@@ -147,7 +142,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_ConnectionGetSessionTag(*this)));
     }
 
-    inline Connection& Connection::SetSessionTag(const String& tag)
+    inline Connection& Connection::SetSessionTag(StringArg tag)
     {
         core::Check(OCI_ConnectionSetSessionTag(*this, tag.c_str()));
         return *this;
@@ -194,7 +189,7 @@ namespace ocilib
         }
     }
 
-    inline Connection& Connection::SetTrace(SessionTrace trace, const String& value)
+    inline Connection& Connection::SetTrace(SessionTrace trace, StringArg value)
     {
         core::Check(OCI_ConnectionSetTrace(*this, trace, value.c_str()));
         return *this;
@@ -269,11 +264,11 @@ namespace ocilib
 
     inline Connection& Connection::SetTAFHandler(TAFHandlerProc handler)
     {
-        core::Check(OCI_ConnectionSetTAFHandler(*this, static_cast<OCI_TAFHandler>(handler != nullptr ? Environment::TAFHandler : nullptr)));
-
         Environment* env = Environment::GetInstance(GetEnvironment());
 
-        env->SetUserCallback<Connection::TAFHandlerProc>(static_cast<OCI_Connection*>(*this), handler);
+        core::Check(OCI_ConnectionSetTAFHandler(*this, static_cast<OCI_TAFHandler>(handler != nullptr ? Environment::TAFHandler : nullptr), env));
+
+        env->SetUserCallback<Connection::TAFHandlerProc>(static_cast<OCI_Connection*>(*this), std::move(handler));
 
         return *this;
     }

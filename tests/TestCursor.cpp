@@ -37,7 +37,7 @@ namespace TestCApi
                 ASSERT_NE(nullptr, date);
 
                 OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-                ASSERT_TRUE(OCI_DateToText(date, OCI_TEXT("yyyymmdd"), OCI_SIZE_BUFFER, buffer));
+                ASSERT_TRUE(OCI_DateToText(date, OCI_TEXT("yyyymmdd"), buffer, TextCapacity(OCI_SIZE_BUFFER)));
 
                 ASSERT_EQ(String(OCI_TEXT("19780430")), String(buffer));
             }

@@ -89,8 +89,8 @@ OCI_ResultsetFetchNext(rs);
 OCI_Json *got = OCI_ResultsetGetJson(rs, 0);                /* borrowed */
 
 OCI_Char buf[2048];
-OCI_UInt32 n = sizeof(buf)/sizeof(OCI_Char);   /* length is in characters */
-OCI_JsonToText(got, buf, &n, OCI_JTP_PRETTY);
+OCI_Size n = sizeof(buf)/sizeof(OCI_Char);   /* length is in characters */
+OCI_JsonToText(got, OCI_JTP_PRETTY, buf, &n);
 ```
 
 ```cpp

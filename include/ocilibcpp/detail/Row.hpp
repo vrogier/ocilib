@@ -37,7 +37,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline T Row::Get(const String& name) const
+    inline T Row::Get(StringArg name) const
     {
         return _rs->Get<T>(name);
     }
@@ -49,7 +49,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline std::optional<T> Row::GetOptional(const String& name) const
+    inline std::optional<T> Row::GetOptional(StringArg name) const
     {
         return _rs->GetOptional<T>(name);
     }

@@ -914,7 +914,8 @@ OCI_Boolean OcilibDequeueSubscribe
     OCI_Dequeue      ** dequeues,
     OCI_UInt32          count,
     OCI_UInt32          timeout,
-    OCI_AQNotifyHandler callback
+    OCI_AQNotifyHandler callback,
+    void               *ctx
 )
 {
     OCISubscription** subs                   = NULL;
@@ -1121,7 +1122,8 @@ OCI_Boolean OcilibDequeueSubscribe
     for (OCI_UInt32 i = 0; i < count; i++)
     {
         dequeues[i]->subhp    = subs[i];
-        dequeues[i]->callback = callback;
+        dequeues[i]->callback     = callback;
+        dequeues[i]->callback_ctx = ctx;
         subs[i]               = NULL;
     }
 
@@ -1196,7 +1198,8 @@ OCI_Boolean OcilibDequeueUnsubscribe
         dequeue->subhp = NULL;
     }
 
-    dequeue->callback = NULL;
+    dequeue->callback     = NULL;
+    dequeue->callback_ctx = NULL;
 
     SET_SUCCESS();
 

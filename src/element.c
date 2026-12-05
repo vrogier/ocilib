@@ -1073,7 +1073,7 @@ OCI_Boolean OcilibElementSetString
 OCI_Boolean OcilibElementSetRaw
 (
     OCI_Element *elem,
-    void       * value,
+    const void       * value,
     OCI_UInt32   len
 )
 {

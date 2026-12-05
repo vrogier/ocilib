@@ -144,4 +144,14 @@ OCI_SYM_LOCAL OCI_Boolean OcilibIntervalSubtract
     OCI_Interval *itv2
 );
 
+
+OCI_SYM_LOCAL OCI_Boolean OcilibIntervalToText
+(
+    OCI_Interval *itv,
+    OCI_Int32     leading_prec,
+    OCI_Int32     fraction_prec,
+    OCI_Char     *buffer,
+    OCI_Size     *length
+);
+
 #endif /* OCILIB_INTERVAL_H_INCLUDED */

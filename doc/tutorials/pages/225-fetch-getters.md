@@ -28,7 +28,7 @@ that drive it:
 |------------|------------|------|
 | `OCI_ResultsetFetchNext` | `Next()` | advance to the next row; `FALSE`/`false` at the end |
 | `OCI_ResultsetGetCurrentRow` | `GetCurrentRow()` | 0-based index of the row you're on |
-| `OCI_ResultsetGetRowCount` | `GetCount()` | rows fetched so far |
+| `OCI_ResultsetGetRowCount` | `GetRowCount()` | rows fetched so far |
 | `OCI_ResultsetGetColumnCount` | `GetColumnCount()` | how many columns the row has |
 | `OCI_ResultsetGetColumnIndex` | `GetColumnIndex(name)` | resolve a column name to its index |
 

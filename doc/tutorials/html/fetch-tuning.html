@@ -67,9 +67,9 @@ paying that latency <strong>once per row</strong> — 10,000 rows at 1 ms latenc
 Batching amortizes it: with 100 rows per batch the same query pays only 100 round-trips.</p>
 <p>But the payoff curve flattens fast, because of how Oracle Net transmits the batch:</p>
 <ul>
-<li>The client and server exchange data in <strong>packets</strong> (SQL*Net SDU — session data unit,
+<li>The client and server exchange data in <strong>packets</strong> (SQL<em>Net SDU — session data unit,
   ~8 KB by default). Whether your batch fits in one packet or fifty, it is still
-  <em>one round-trip</em>: once the server starts streaming the batch back, packets flow
+  </em>one round-trip*: once the server starts streaming the batch back, packets flow
   back-to-back without extra latency.</li>
 <li>So the only thing that matters is that the batch be <strong>big enough that latency stops
   dominating</strong>. Once batch bytes exceed what the pipe delivers in one round-trip time,

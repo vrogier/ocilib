@@ -1100,8 +1100,8 @@ namespace TestCApi
             OCI_TEXT("select json('{\"a\":1}') from dual"),
             OCI_ARG_JSON, json));
 
-        OCI_UInt32 jsize = 0;
-        ASSERT_TRUE(OCI_JsonToText(json, nullptr, &jsize, 0));
+        OCI_Size jsize = 0;
+        ASSERT_TRUE(OCI_JsonToText(json, 0, nullptr, &jsize));
         ASSERT_GT(jsize, 0u);
 
         ASSERT_TRUE(OCI_JsonFree(json));

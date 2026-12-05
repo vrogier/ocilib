@@ -99,13 +99,13 @@ namespace TestCppApi
         st.ExecutePrepared();
 
         auto rs = st.GetResultset();
-        while (rs++)
+        while (rs.Next())
         {
             xmlRowValues.push_back({ rs.Get<OCI_Int32>(0), ToUpper(rs.Get<String>(1)) });
         }
 
         const auto expectedRows = 100u;
-        const auto rows = rs.GetCount();
+        const auto rows = rs.GetRowCount();
         const auto xmlrows = static_cast<decltype(expectedRows)>(xmlRowValues.size());
         ASSERT_EQ(expectedRows, rows);
         ASSERT_EQ(expectedRows, xmlrows);

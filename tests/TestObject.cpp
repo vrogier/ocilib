@@ -195,12 +195,13 @@ namespace TestCApi
         const auto fetched = OCI_ResultsetGetObject(rs, 0);
         ASSERT_NE(nullptr, fetched);
 
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_ObjectToText(fetched, &size, nullptr));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_ObjectToText(fetched, nullptr, &size));
         ASSERT_GT(size, 0u);
 
         std::vector<OCI_Char> buf(size + 1, 0);
-        ASSERT_TRUE(OCI_ObjectToText(fetched, &size, buf.data()));
+        size += 1;
+        ASSERT_TRUE(OCI_ObjectToText(fetched, buf.data(), &size));
         const String out(buf.data());
         EXPECT_NE(String::npos, out.find(OCI_TEXT("TESTOBJECT_FULLTYPE(")));
 
@@ -332,11 +333,12 @@ namespace TestCApi
     TEST_F(TestObjectAttrs, ObjectToText_RendersNonEmptyText)
     {
         ASSERT_TRUE(OCI_ObjectSetInt32(obj, OCI_TEXT("I"), 99));
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, nullptr));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_ObjectToText(obj, nullptr, &size));
         std::vector<OCI_Char> text(size + 1);
 
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, text.data()));
+        size += 1;
+        ASSERT_TRUE(OCI_ObjectToText(obj, text.data(), &size));
 
         EXPECT_GT(size, 0u);
     }
@@ -572,10 +574,11 @@ namespace TestCApi
         ASSERT_EQ(1, OCI_ObjectGetInt32(obj, OCI_TEXT("CODE")));
         ASSERT_EQ(String(OCI_TEXT("subvalue")), String(OCI_ObjectGetString(obj, OCI_TEXT("NAME"))));
 
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, nullptr));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_ObjectToText(obj, nullptr, &size));
         static std::vector<OCI_Char> text(size + 1);
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, text.data()));
+        size += 1;
+        ASSERT_TRUE(OCI_ObjectToText(obj, text.data(), &size));
         ASSERT_NE(String::npos, String(text.data()).find(OCI_TEXT("TESTOBJECT_SUBNF")));
 
         unsigned char buffer[256] = {};
@@ -736,11 +739,12 @@ namespace TestCApi
 
     TEST_F(TestObjectNullAttrs, ObjectToTextOnNullObject_RendersNonEmptyText)
     {
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, nullptr));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_ObjectToText(obj, nullptr, &size));
         std::vector<OCI_Char> text(size + 1);
 
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, text.data()));
+        size += 1;
+        ASSERT_TRUE(OCI_ObjectToText(obj, text.data(), &size));
 
         EXPECT_GT(size, 0u);
     }
@@ -826,11 +830,12 @@ namespace TestCApi
     TEST_F(TestObjectFileRef, ObjectToTextOnFileRefObject_RendersNonEmptyText)
     {
         ASSERT_TRUE(OCI_ObjectSetInt32(obj, OCI_TEXT("CODE"), 7));
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, nullptr));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_ObjectToText(obj, nullptr, &size));
         std::vector<OCI_Char> text(size + 1);
 
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, text.data()));
+        size += 1;
+        ASSERT_TRUE(OCI_ObjectToText(obj, text.data(), &size));
 
         EXPECT_GT(size, 0u);
     }
@@ -1025,10 +1030,11 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ObjectSetBoolean(obj, OCI_TEXT("B"), FALSE));
         ASSERT_EQ(FALSE, OCI_ObjectGetBoolean(obj, OCI_TEXT("B")));
 
-        OCI_UInt32 size = 0;
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, nullptr));
+        OCI_Size size = 0;
+        ASSERT_TRUE(OCI_ObjectToText(obj, nullptr, &size));
         static std::vector<OCI_Char> text(size + 1);
-        ASSERT_TRUE(OCI_ObjectToText(obj, &size, text.data()));
+        size += 1;
+        ASSERT_TRUE(OCI_ObjectToText(obj, text.data(), &size));
         ASSERT_GT(size, 0u);
 
         ASSERT_TRUE(OCI_ObjectFree(obj));
@@ -1162,7 +1168,7 @@ namespace TestCApi
             { "ObjectSetUnsignedBigInt", [] { return !OCI_ObjectSetUInt64(nullptr, OCI_TEXT("x"), 1); } },
             { "ObjectSetUnsignedInt", [] { return !OCI_ObjectSetUInt32(nullptr, OCI_TEXT("x"), 1); } },
             { "ObjectSetUnsignedShort", [] { return !OCI_ObjectSetUInt16(nullptr, OCI_TEXT("x"), 1); } },
-            { "ObjectToText", [] { return !OCI_ObjectToText(nullptr, NullArgOut<OCI_UInt32>(), NullArgText()); } },
+            { "ObjectToText", [] { return !OCI_ObjectToText(nullptr, NullArgText(), NullArgOut<OCI_Size>()); } },
         }));
 
 }

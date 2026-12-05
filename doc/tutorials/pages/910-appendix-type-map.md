@@ -27,7 +27,7 @@ The cheat sheet for picking a getter, a bind, and a `Get<T>`.
 | `JSON` | `OCI_ResultsetGetJson` | `OCI_StatementBindJson` | `Get<Json>` |
 | `VECTOR` (23ai) | `OCI_ResultsetGetVector` | `OCI_StatementBindVector` | `Get<Vector>` |
 | object types | `OCI_ResultsetGetObject` | `OCI_StatementBindObject` | `Get<Object>` |
-| `VARRAY`/nested table | `OCI_ResultsetGetColl` | `OCI_StatementBindCollection` | `Get<Collection<T>>` |
+| `VARRAY`/nested table | `OCI_ResultsetGetCollection` | `OCI_StatementBindCollection` | `Get<Collection<T>>` |
 | `REF` | `OCI_ResultsetGetReference` | `OCI_StatementBindReference` | `Get<Reference>` |
 | `REF CURSOR` column | `OCI_ResultsetGetCursor` | `OCI_StatementBindCursor` | `Get<Statement>` |
 | `ROWID` | `OCI_ResultsetGetString` | `OCI_StatementBindString` | `Get<String>` |

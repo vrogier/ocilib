@@ -124,7 +124,7 @@ lifetimes explicitly before the <code>Environment</code> is destroyed.</p>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Environment setup happens once, at process start, before anything else:</p>
 <ol>
-<li><strong>Create the environment</strong> — <code>OCI_EnvironmentCreate(handler, NULL, flags)</code>:
+<li><strong>Create the environment</strong> — <code>OCI_EnvironmentCreate(handler, NULL, NULL, flags)</code>:
    the error handler callback goes here, the mode flags (threaded, events)
    lock in the OCILIB feature set.</li>
 <li><strong>Register the error handler</strong> — the C API reports via return codes; the

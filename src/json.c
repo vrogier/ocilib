@@ -398,10 +398,10 @@ OCI_Boolean OcilibJsonLoadBinary
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibJsonToText
+ * OcilibJsonToString
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibJsonToText
+OCI_Boolean OcilibJsonToString
 (
     OCI_Json     *json,
     OCI_Char     *buffer,
@@ -952,4 +952,44 @@ OCI_Boolean OcilibJsonValidate
             OcilibJsonFree(errdoc);
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibJsonToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibJsonToText
+(
+    OCI_Json      *json,
+    OCI_JsonPrint  print,
+    OCI_Char      *buffer,
+    OCI_Size      *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_JSON, json
+    );
+
+    OCI_UInt32 size = 0;
+
+    CHECK_PTR(OCI_IPC_JSON, json);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    CHECK(OcilibJsonToString(json, NULL, &size, print));
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, (OCI_Size) size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        size = (OCI_UInt32) (*length - 1);
+
+        CHECK(OcilibJsonToString(json, buffer, &size, print));
+
+        *length = (OCI_Size) size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

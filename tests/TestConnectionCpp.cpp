@@ -19,7 +19,6 @@ namespace TestCppApi
 
         ASSERT_EQ(DBS, conn.GetConnectionString());
         ASSERT_EQ(USR, conn.GetUserName());
-        ASSERT_EQ(PWD, conn.GetPassword());
 
         ASSERT_FALSE(conn.GetServerVersion().empty());
         ASSERT_NE(OracleVersion(), conn.GetVersion());

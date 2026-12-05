@@ -7,7 +7,7 @@ namespace TestCApi
 {
     static Context context;
 
-    static inline void AddError(OCI_Error* err)
+    static inline void AddError(void *ctx, OCI_Error* err)
     {
         context.Errs.emplace_back(Error{ OCI_ErrorGetCode(err), OCI_ErrorGetCategory(err) });
     }

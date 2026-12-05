@@ -100,7 +100,7 @@ coll.Append(String("hello"));               /* scalar collections append values 
 
 :::sample
 ```c
-OCI_Collection *c = OCI_ResultsetGetColl(rs, 0);                 /* borrowed */
+OCI_Collection *c = OCI_ResultsetGetCollection(rs, 0);                 /* borrowed */
 for (OCI_UInt32 i = 0; i < OCI_CollectionGetSize(c); ++i)
 {
     OCI_Element *e = OCI_CollectionGetElementByIndex(c, i);   /* borrowed — do not free */

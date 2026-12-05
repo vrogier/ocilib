@@ -130,11 +130,6 @@ OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetUserName
     OCI_Connection* con
 );
 
-OCI_SYM_LOCAL const OCI_Char* OcilibConnectionGetPassword
-(
-    OCI_Connection* con
-);
-
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetPassword
 (
     OCI_Connection * con,
@@ -274,7 +269,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionIsTAFCapable
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetTAFHandler
 (
     OCI_Connection * con,
-    OCI_TAFHandler   handler
+    OCI_TAFHandler   handler,
+    void           *ctx
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibConnectionGetStatementCacheSize

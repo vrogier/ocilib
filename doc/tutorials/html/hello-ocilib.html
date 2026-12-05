@@ -64,13 +64,14 @@ plugin needing its own error handler, a component needing different flags) and
 handles never cross environment boundaries — the
 <a href="environments.html">environments page</a> in Part 1 covers when a second one is
 worth it.</p>
-<p>Creating it takes three inputs — your error callback, an optional path to the
+<p>Creating it takes four inputs — your error callback, its user context, an optional path to the
 Oracle client, and a set of flags:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">OCI_EnvironmentCreate</span>
 <span class="p">(</span>
 <span class="w">    </span><span class="n">OCI_ErrorHandler</span><span class="w">       </span><span class="n">handler</span><span class="p">,</span><span class="w">   </span><span class="cm">/* your error callback (may be NULL) */</span>
+<span class="w">    </span><span class="kt">void</span><span class="w">                </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w">       </span><span class="cm">/* user context passed to handler (may be NULL) */</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">OCI_Char</span><span class="w">      </span><span class="o">*</span><span class="n">libpath</span><span class="p">,</span><span class="w">   </span><span class="cm">/* Oracle client path (may be NULL) */</span>
-<span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w">      </span><span class="n">mode</span><span class="w">       </span><span class="cm">/* environment flags */</span>
+<span class="w">    </span><span class="n">OCI_EnvMode</span><span class="w">          </span><span class="n">mode</span><span class="w">       </span><span class="cm">/* environment flags */</span>
 <span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ocilib</span><span class="o">::</span><span class="n">Environment</span><span class="w"> </span><span class="nf">env</span><span class="p">(</span><span class="n">mode</span><span class="p">);</span><span class="w">            </span><span class="cm">/* flags + optional libpath ctor arg */</span>
@@ -78,7 +79,7 @@ Oracle client, and a set of flags:</p>
 </pre></div>
 </div></div>
 <ul>
-<li><strong><code>handler</code></strong> — a function of type <code>void (*)(OCI_Error *err)</code> called on every error.
+<li><strong><code>handler</code></strong> — a function of type <code>void (*)(void *ctx, OCI_Error *err)</code> called on every error; <strong><code>ctx</code></strong> is the opaque user pointer passed back to it.
   C++ has no callback: failures arrive as <code>ocilib::Exception</code>.</li>
 <li><strong><code>libpath</code></strong> — directory or file where the Oracle client library lives; empty means
   "search the usual places" (<code>PATH</code>, <code>LD_LIBRARY_PATH</code>, registry on Windows).</li>
@@ -124,15 +125,16 @@ page. For now, printing the message is plenty:</p>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
 
-<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">err_handler</span><span class="p">(</span><span class="n">OCI_Error</span><span class="w"> </span><span class="o">*</span><span class="n">err</span><span class="p">)</span>
+<span class="k">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">err_handler</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Error</span><span class="w"> </span><span class="o">*</span><span class="n">err</span><span class="p">)</span>
 <span class="p">{</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="n">ctx</span><span class="p">;</span>
+
 <span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"[ocilib] %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ErrorGetString</span><span class="p">(</span><span class="n">err</span><span class="p">));</span>
 <span class="p">}</span>
 
 <span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="n">err_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
-<span class="w">                                                 </span><span class="n">OCI_ENV_DEFAULT</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="n">err_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ENV_DEFAULT</span><span class="p">);</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">env</span><span class="p">)</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"Cannot initialize OCILIB — is the Oracle client on PATH?</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
@@ -180,7 +182,7 @@ error channel, so the <code>Environment</code> takes only flags and an optional 
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Every OCILIB program — hello-world or production — runs the same five steps:</p>
 <ol>
-<li><strong>Create the environment</strong> — <code>OCI_EnvironmentCreate(handler, NULL, flags)</code>
+<li><strong>Create the environment</strong> — <code>OCI_EnvironmentCreate(handler, NULL, NULL, flags)</code>
    or <code>Environment env;</code> in C++. Nothing works without it.</li>
 <li><strong>Connect</strong> — populate an authentication object with user and password,
    then <code>OCI_ConnectionCreate</code> with it and the db string.</li>

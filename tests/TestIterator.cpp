@@ -23,7 +23,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         const auto iter = OCI_IteratorCreate(coll);

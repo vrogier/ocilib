@@ -26,7 +26,7 @@
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberTranslateValue
 (
     OCI_Environment* env,
-    void           * in_value,
+    const void           * in_value,
     uword            in_type,
     void           * out_value,
     uword            out_type
@@ -108,14 +108,14 @@ OCI_SYM_LOCAL unsigned char * OcilibNumberGetContent
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberSetContent
 (
     OCI_Number   * number,
-    unsigned char* content
+    const unsigned char* content
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberSetValue
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberGetValue
@@ -129,34 +129,43 @@ OCI_SYM_LOCAL OCI_Boolean OcilibNumberAdd
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberSub
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberMultiply
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberDivide
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 OCI_SYM_LOCAL OCI_Int32 OcilibNumberCompare
 (
     OCI_Number* number1,
     OCI_Number* number2
+);
+
+
+OCI_SYM_LOCAL OCI_Boolean OcilibNumberToText
+(
+    OCI_Number     *number,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 #endif /* OCILIB_NUMBER_H_INCLUDED */

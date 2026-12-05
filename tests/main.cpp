@@ -31,7 +31,7 @@ static EnvironmentManager& GetEnvironmentManager()
 /* internal test hook (src/environment.h) — version != 0 makes the env
    emulate an older client so backward-compat paths can be exercised on
    the current client */
-extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(OCI_ErrorHandler, const OCI_Char*, OCI_EnvMode, OCI_UInt32);
+extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(OCI_ErrorHandler, void*, const OCI_Char*, OCI_EnvMode, OCI_UInt32);
 
 static String ToOtext(const char* str)
 {
@@ -111,7 +111,7 @@ static bool LoadTestConfig()
 OCI_Environment* GetEnvironment(OCI_ErrorHandler err_handler)
 {
     auto env = GetEnvironmentManager().GetEnvironmentCApi();
-    OCI_EnvironmentSetErrorHandler(env, err_handler);
+    OCI_EnvironmentSetErrorHandler(env, err_handler, nullptr);
     return env;
 }
 
@@ -141,7 +141,7 @@ OCI_AuthInfo* CreateAuthInfo(OCI_Environment* env)
 
 OCI_Environment* GetSpecificEnvironment(OCI_ErrorHandler err_handler, OCI_UInt32 version, OCI_EnvMode mode)
 {
-    return OcilibEnvironmentCreate(err_handler, HOME, mode, version);
+    return OcilibEnvironmentCreate(err_handler, nullptr, HOME, mode, version);
 }
 
 static TestCaps g_caps;

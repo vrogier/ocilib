@@ -2,7 +2,7 @@
 
 /* JSON DOM demo : requires Oracle client library 21c or higher */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -67,9 +67,9 @@ int main(void)
 {
     OCI_JsonNode *root, *emp, *skills, *item;
     OCI_Char     *text;
-    OCI_UInt32    len;
+    OCI_Size      len;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -123,11 +123,11 @@ int main(void)
 
     /* serialize the document back to text */
 
-    OCI_JsonToText(json, NULL, &len, 0);
+    OCI_JsonToText(json, 0, NULL, &len);
     text = (OCI_Char *) malloc((len + 1) * sizeof(OCI_Char));
 
     len++;
-    OCI_JsonToText(json, text, &len, 0);
+    OCI_JsonToText(json, 0, text, &len);
 
     printf("serialized: %s\n", text);
     free(text);

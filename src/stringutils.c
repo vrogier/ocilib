@@ -24,6 +24,7 @@
 #include "date.h"
 #include "environment.h"
 #include "error.h"
+#include "exception.h"
 #include "json.h"
 #include "file.h"
 #include "interval.h"
@@ -1185,7 +1186,7 @@ OCI_UInt32 OcilibStringGetFromType
             if (NULL != ptr)
             {
                 OCI_Reference* ref = (OCI_Reference*)data;
-                res = ref ? OcilibReferenceToText(ref, buffer_size, ptr) : FALSE;
+                res = ref ? OcilibReferenceToString(ref, buffer_size, ptr) : FALSE;
             }
             else
             {
@@ -1222,7 +1223,7 @@ OCI_UInt32 OcilibStringGetFromType
             OCI_UInt32 real_size = buffer_size;
 
             quote = FALSE;
-            res   = coll ? OcilibCollectionToText(coll, &real_size, ptr) : FALSE;
+            res   = coll ? OcilibCollectionToString(coll, &real_size, ptr) : FALSE;
             len   = real_size;
             break;
         }
@@ -1250,7 +1251,7 @@ OCI_UInt32 OcilibStringGetFromType
             OCI_UInt32 real_size = (OCI_UInt32)(buffer_size / sizeof(OCI_Char));
 
             quote = FALSE;
-            res   = json ? OcilibJsonToText(json, ptr, &real_size, 0) : FALSE;
+            res   = json ? OcilibJsonToString(json, ptr, &real_size, 0) : FALSE;
             len   = real_size;
             break;
         }
@@ -1728,4 +1729,70 @@ OCI_Int32 OcilibStringFormat
     va_end(args);
 
     return n;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibStringCheckTextBuffer
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibStringCheckTextBuffer
+(
+    OCI_Context *ctx,
+    OCI_Size     required,
+    OCI_Char    *buffer,
+    OCI_Size    *length
+)
+{
+    if (NULL == buffer)
+    {
+        *length = required;
+
+        return TRUE;
+    }
+
+    if (*length <= required)
+    {
+        if (*length > 0)
+        {
+            buffer[0] = 0;
+        }
+
+        *length = required;
+
+        OcilibExceptionBufferTooSmall(ctx, (OCI_Int32) required);
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibStringCopyToTextBuffer
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibStringCopyToTextBuffer
+(
+    OCI_Context    *ctx,
+    const OCI_Char *src,
+    OCI_Size        src_len,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    if (!OcilibStringCheckTextBuffer(ctx, src_len, buffer, length))
+    {
+        return FALSE;
+    }
+
+    if (NULL != buffer)
+    {
+        memcpy(buffer, src, src_len * sizeof(OCI_Char));
+
+        buffer[src_len] = 0;
+
+        *length = src_len;
+    }
+
+    return TRUE;
 }

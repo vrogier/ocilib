@@ -409,10 +409,10 @@ OCI_Boolean OcilibReferenceSetNull
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibReferenceToText
+ * OcilibReferenceToString
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibReferenceToText
+OCI_Boolean OcilibReferenceToString
 (
     OCI_Reference *ref,
     OCI_UInt32     size,
@@ -518,4 +518,42 @@ OCI_TypeInfo * OcilibReferenceGetTypeInfo
         OCI_IPC_REF, ref,
         typinf
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibReferenceToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibReferenceToText
+(
+    OCI_Reference *ref,
+    OCI_Char      *buffer,
+    OCI_Size      *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_REF, ref
+    );
+
+    OCI_Size required = 0;
+
+    CHECK_PTR(OCI_IPC_REF, ref);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    required = (OCI_Size) OcilibReferenceGetHexSize(ref);
+
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, required, buffer, length));
+
+    if (NULL != buffer)
+    {
+        CHECK(OcilibReferenceToString(ref, (OCI_UInt32) (*length - 1), buffer));
+
+        *length = (OCI_Size) ostrlen(buffer);
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

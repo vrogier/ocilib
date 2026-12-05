@@ -565,7 +565,7 @@ void test_fetch(void)
         (void)row;
     }
 
-    ocout << oendl << rs.GetCount() << OCI_Char(" row(s) fetched") << oendl;
+    ocout << oendl << rs.GetRowCount() << OCI_Char(" row(s) fetched") << oendl;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -594,7 +594,7 @@ void test_fetch_translate(void)
         (void)row;
     }
 
-    ocout << oendl << rs.GetCount() << OCI_Char(" row(s) fetched") << oendl;
+    ocout << oendl << rs.GetRowCount() << OCI_Char(" row(s) fetched") << oendl;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -748,7 +748,7 @@ void test_piecewise_fetch(void)
         ocout << oendl << lg.GetLength() << OCI_Char(" bytes read") << oendl;
     }
 
-    ocout << oendl << rs1.GetCount() << OCI_Char(" row(s) fetched") << oendl;
+    ocout << oendl << rs1.GetRowCount() << OCI_Char(" row(s) fetched") << oendl;
 
     ocout << OCI_Char("\n>>>>> TEST LONG MAPPED TO STRING\n\n");
 
@@ -764,7 +764,7 @@ void test_piecewise_fetch(void)
         ocout << str.size() << OCI_Char(" bytes read") << oendl;
     }
 
-    ocout << oendl << rs2.GetCount() << OCI_Char(" row(s) fetched") << oendl;
+    ocout << oendl << rs2.GetRowCount() << OCI_Char(" row(s) fetched") << oendl;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -792,7 +792,7 @@ void test_lob(void)
 
     con.Commit();
 
-    ocout << oendl << rs.GetCount() << OCI_Char(" row(s) fetched") << oendl;
+    ocout << oendl << rs.GetRowCount() << OCI_Char(" row(s) fetched") << oendl;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -840,7 +840,7 @@ void test_ref_cursor(void)
         (void)row;
     }
 
-    ocout << oendl << rs.GetCount() << OCI_Char(" row(s) fetched") << oendl;
+    ocout << oendl << rs.GetRowCount() << OCI_Char(" row(s) fetched") << oendl;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -1014,7 +1014,7 @@ void test_returning(void)
 
     con.Commit();
 
-    ocout << oendl << rs.GetCount() << OCI_Char(" row(s) fetched") << oendl;
+    ocout << oendl << rs.GetRowCount() << OCI_Char(" row(s) fetched") << oendl;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -1237,19 +1237,19 @@ void test_scrollable_cursor(void)
         Resultset rs = st.GetResultset();
 
         rs.Last();
-        ocout << OCI_Char("Total rows : ") << rs.GetCount() << oendl;
+        ocout << OCI_Char("Total rows : ") << rs.GetRowCount() << oendl;
 
         ocout << OCI_Char("... Go to row 1\n");
         rs.First();
         ocout << OCI_Char("table ") << rs.Rows()[0].Get<String>(0) << oendl;
 
-        ocout << OCI_Char("... Enumerate from row 2 to row ") << rs.GetCount() << OCI_Char(" ") << oendl;
+        ocout << OCI_Char("... Enumerate from row 2 to row ") << rs.GetRowCount() << OCI_Char(" ") << oendl;
         for (auto&& row : rs.Rows())
         {
             ocout << OCI_Char("table ") << row.Get<String>(0) << oendl;
         }
 
-        ocout << OCI_Char("... Enumerate from row ") << rs.GetCount() - 1 << OCI_Char(" back to row 1") << oendl;
+        ocout << OCI_Char("... Enumerate from row ") << rs.GetRowCount() - 1 << OCI_Char(" back to row 1") << oendl;
         while (rs.Prev())
         {
             ocout << OCI_Char("table ") << rs.Rows()[rs.GetCurrentRow()].Get<String>(0) << oendl;

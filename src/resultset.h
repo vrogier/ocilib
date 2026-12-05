@@ -66,7 +66,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibResultsetFetchSeek
     OCI_Int32         offset
 );
 
-OCI_SYM_LOCAL OCI_UInt32 OcilibResultsetGetRowCount
+OCI_SYM_LOCAL OCI_UInt64 OcilibResultsetGetRowCount
 (
     OCI_Resultset* rs
 );
@@ -316,13 +316,13 @@ OCI_SYM_LOCAL OCI_Object * OcilibResultsetGetObjectByName
     const OCI_Char * name
 );
 
-OCI_SYM_LOCAL OCI_Collection * OcilibResultsetGetColl
+OCI_SYM_LOCAL OCI_Collection * OcilibResultsetGetCollection
 (
     OCI_Resultset* rs,
     OCI_UInt32     index
 );
 
-OCI_SYM_LOCAL OCI_Collection * OcilibResultsetGetCollByName
+OCI_SYM_LOCAL OCI_Collection * OcilibResultsetGetCollectionByName
 (
     OCI_Resultset  * rs,
     const OCI_Char * name

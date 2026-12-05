@@ -5,14 +5,14 @@
 #define MAX_CONN    10
 #define SIZE_STR   260
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
 
 int pool_worker(void *data)
 {
-    OCI_Connection *cn                = OCI_PoolGetConnection(OCI_HandleGetEnvironment(data), data, NULL);
+    OCI_Connection *cn                = OCI_PoolGetConnection((OCI_Pool *) data, NULL, NULL);
     char            str[SIZE_STR + 1] = "";
 
     OCI_ConnectionImmediate(cn, "select to_char(sysdate, 'YYYYMMDD HH24:MI:SS') from dual", OCI_ARG_TEXT, str);
@@ -31,7 +31,7 @@ int main(void)
 
     OCI_Int32 i;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT | OCI_ENV_THREADED);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT | OCI_ENV_THREADED);
 
     if (!env)
     {

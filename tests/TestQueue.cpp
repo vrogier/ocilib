@@ -99,7 +99,7 @@ namespace TestCApi
         EXPECT_TRUE(OCI_QueueTablePurge(conn, OCI_TEXT("TestQueueOpsTable"), NULL, FALSE, OCI_APM_PERSISTENT));
     }
 
-    static void OnMessage(OCI_Dequeue* deq)
+    static void OnMessage(void *ctx, OCI_Dequeue* deq)
     {
         ++MessageWithConsumersCount;
         const auto msg_out = OCI_DequeueGet(deq);
@@ -191,7 +191,7 @@ namespace TestCApi
     {
         std::array<OCI_Dequeue*, 2> dequeues{ deq1, deq2 };
 
-        ASSERT_TRUE(OCI_DequeueSubscribe(conn, dequeues.data(), static_cast<OCI_UInt32>(dequeues.size()), 0, OnMessage));
+        ASSERT_TRUE(OCI_DequeueSubscribe(conn, dequeues.data(), static_cast<OCI_UInt32>(dequeues.size()), 0, OnMessage, nullptr));
 
         EXPECT_TRUE(OCI_DequeueUnsubscribe(deq1));
         EXPECT_TRUE(OCI_DequeueUnsubscribe(deq2));
@@ -200,7 +200,7 @@ namespace TestCApi
     TEST_F(TestQueueConsumers, EnqueueForConsumers_DeliversToBothCallbacks)
     {
         std::array<OCI_Dequeue*, 2> dequeues{ deq1, deq2 };
-        ASSERT_TRUE(OCI_DequeueSubscribe(conn, dequeues.data(), static_cast<OCI_UInt32>(dequeues.size()), 0, OnMessage));
+        ASSERT_TRUE(OCI_DequeueSubscribe(conn, dequeues.data(), static_cast<OCI_UInt32>(dequeues.size()), 0, OnMessage, nullptr));
 
         const auto msg_in = OCI_MessageCreate(inf);
         ASSERT_NE(nullptr, msg_in);

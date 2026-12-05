@@ -84,6 +84,7 @@
      * Initialize the library
      *
      * @param err_handler  - Pointer to error handler procedure (optional)
+     * @param err_ctx      - User context pointer passed back to the error handler (optional)
      * @param lib_path     - Oracle shared library path (optional)
      * @param mode         - Environment mode
      *
@@ -132,6 +133,7 @@
 OCI_SYM_PUBLIC OCI_Environment* OCI_API OCI_EnvironmentCreate
 (
     OCI_ErrorHandler err_handler,
+    void            *err_ctx,
     const OCI_Char * lib_path,
     OCI_EnvMode      mode
 );
@@ -333,6 +335,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentEnableWarnings
  *
  * @param env - Environment handle
  * @param handler - Pointer to the HA handler procedure (see OCI_HAHandler)
+ * @param ctx     - User context pointer passed back to the HA handler (optional)
  *
  * @note
  * The OCI_ENV_EVENTS flag must be passed to OCI_EnvironmentCreate() to enable HA event notifications.
@@ -349,7 +352,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentEnableWarnings
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetHAHandler
 (
     OCI_Environment *env,
-    OCI_HAHandler    handler
+    OCI_HAHandler    handler,
+    void            *ctx
 );
 
 /**
@@ -477,6 +481,13 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
   * @note
   * Thread-contextual error handling is also available in single-threaded applications.
   *
+  * @important
+  * Every operational OCILIB call, including cleanup and free calls, resets the calling thread's
+  * last-error slot on entry; OCI_GetLastError() and the OCI_ErrorGet*() accessors do not. After a
+  * failing call, inspect or copy the error before invoking any other operational OCILIB function.
+  * Prefer the error handler callback for reliable logging; it receives the error before subsequent
+  * cleanup code can overwrite the thread slot.
+  *
   * @note
   * Errors raised while a notification, AQ, HA, failover or error callback executes on an
   * Oracle/client-managed thread are stored in that callback thread's thread-local error slot.
@@ -509,6 +520,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
    *
    * @param env - Environment handle
    * @param handler  - Pointer to the error handler procedure, or NULL to remove the current handler
+   * @param ctx      - User context pointer passed back to the error handler (optional)
    *
    * @note
    * Use this function to change or remove the error handler callback initially installed by OCI_EnvironmentCreate().
@@ -521,7 +533,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetErrorHandler
 (
     OCI_Environment *env,
-    OCI_ErrorHandler handler
+    OCI_ErrorHandler handler,
+    void            *ctx
 );
 
 /**
@@ -1300,26 +1313,6 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetUserName
 
 /**
  * @brief
- * Return the password of the currently logged-in session
- *
- * @param con - Connection handle
- *
- * @return
- * The password string, or NULL on failure.
- *
- * @par Returned string lifetime
- * Ownership: borrowed — the returned pointer belongs to the OCI_Connection handle. Do not free or modify it.
- * It remains valid until OCI_ConnectionSetPassword() is called on it or OCI_ConnectionFree() is called.
- *
- */
-
-OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetPassword
-(
-    OCI_Connection* con
-);
-
-/**
- * @brief
  * Change the password of the currently logged-in user
  *
  * @param con      - Connection handle
@@ -1334,34 +1327,6 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionSetPassword
 (
     OCI_Connection * con,
     const OCI_Char * password
-);
-
-/**
- * @brief
- * Change the password of the given user on the specified database
- *
- * @param env - Environment handle
- * @param db      - Oracle Service Name
- * @param user    - Oracle user name
- * @param pwd     - Current Oracle user password
- * @param new_pwd - New Oracle user password
- *
- * @note
- * This function does not require an active connection; it connects internally
- * to perform the password change.
- *
- * @return
- * TRUE on success, otherwise FALSE.
- *
- */
-
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetUserPassword
-(
-    OCI_Environment *env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    const OCI_Char * new_pwd
 );
 
 /**
@@ -1921,6 +1886,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionIsTAFCapable
  *
  * @param con     - Connection handle
  * @param handler - Pointer to the TAF handler procedure (see OCI_TAFHandler)
+ * @param ctx     - User context pointer passed back to the TAF handler (optional)
  *
  * @warning
  * This feature requires Oracle 10gR2 or later.
@@ -1934,7 +1900,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionIsTAFCapable
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionSetTAFHandler
 (
     OCI_Connection * con,
-    OCI_TAFHandler   handler
+    OCI_TAFHandler   handler,
+    void           *ctx
 );
 
 /**
@@ -3331,7 +3298,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_StatementGetSqlErrorPos
  *
  */
 
-OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_StatementGetAffectedRows
+OCI_SYM_PUBLIC OCI_UInt64 OCI_API OCI_StatementGetAffectedRows
 (
     OCI_Statement* stmt
 );
@@ -6080,7 +6047,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ResultsetFetchSeek
  *
  */
 
-OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ResultsetGetRowCount
+OCI_SYM_PUBLIC OCI_UInt64 OCI_API OCI_ResultsetGetRowCount
 (
     OCI_Resultset* rs
 );
@@ -7696,7 +7663,7 @@ OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ResultsetGetObjectByName
  * do not free it (OCI_XxxFree() is a no-op).
  */
 
-OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetColl
+OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetCollection
 (
     OCI_Resultset* rs,
     OCI_UInt32     index
@@ -7715,7 +7682,7 @@ OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetColl
  * Ownership: borrowed — the returned handle belongs to the result set; do not free it. It remains valid until the result set is freed, while its content follows the current row.
  */
 
-OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetCollByName
+OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_ResultsetGetCollectionByName
 (
     OCI_Resultset  * rs,
     const OCI_Char * name
@@ -8470,13 +8437,15 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionAppend
  * @brief
  * Convert a collection handle value to a string
  *
- * @param coll - Collection handle
- * @param size - Destination string length pointer in characters
- * @param str  - Destination string
+ * @param coll   - Collection handle
+ * @param buffer - Destination buffer (NULL to query the required length)
+ * @param length - In: buffer capacity in characters, terminating NUL included
+ *                 Out: number of characters written (or required), NUL excluded
  *
  * @note
- * To compute the required string length, call this function with a NULL string.
- * Then call it again with a valid buffer.
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
  *
  * @note
  * The resulting string is similar to the SQL*Plus output for collections.
@@ -8493,9 +8462,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionAppend
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionToText
 (
-    OCI_Collection * coll,
-    OCI_UInt32     * size,
-    OCI_Char       * str
+    OCI_Collection *coll,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 /**
@@ -9403,7 +9372,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ElementSetString
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ElementSetRaw
 (
     OCI_Element * elem,
-    void        * value,
+    const void        * value,
     OCI_UInt32    len
 );
 
@@ -10809,7 +10778,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobRead
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobWrite
 (
     OCI_Lob   * lob,
-    void      * buffer,
+    const void      * buffer,
     OCI_UInt32* char_count,
     OCI_UInt32* byte_count
 );
@@ -10939,7 +10908,7 @@ OCI_SYM_PUBLIC OCI_UInt64 OCI_API OCI_LobErase
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobAppend
 (
     OCI_Lob   * lob,
-    void      * buffer,
+    const void      * buffer,
     OCI_UInt32* char_count,
     OCI_UInt32* byte_count
 );
@@ -11794,7 +11763,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_LongRead
 OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_LongWrite
 (
     OCI_Long * lg,
-    void     * buffer,
+    const void     * buffer,
     OCI_UInt32 len
 );
 
@@ -11951,8 +11920,14 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberCopy
 *
 * @param number - Source Number handle
 * @param fmt    - Number format
-* @param size   - Destination string size in characters
-* @param str    - Destination string
+* @param buffer - Destination buffer (NULL to query the required length)
+* @param length - In: buffer capacity in characters, terminating NUL included
+*                 Out: number of characters written (or required), NUL excluded
+*
+* @note
+* Uses the unified text output convention: call it with a NULL buffer to get the required length.
+* If the buffer is too small, \p length receives the required length, the buffer is set to an
+* empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
 *
 * @note
 * Output string can be one of the following special strings:
@@ -11966,10 +11941,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberCopy
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberToText
 (
-    OCI_Number    * number,
-    const OCI_Char* fmt,
-    OCI_Int32       size,
-    OCI_Char      * str
+    OCI_Number     *number,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 /**
@@ -12037,7 +12012,7 @@ OCI_SYM_PUBLIC unsigned char* OCI_API OCI_NumberGetContent
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberSetContent
 (
     OCI_Number   * number,
-    unsigned char* content
+    const unsigned char* content
 );
 
 /**
@@ -12070,7 +12045,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberSetValue
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 /**
@@ -12116,7 +12091,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberAdd
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 /**
@@ -12139,7 +12114,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberSub
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 /**
@@ -12162,7 +12137,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberMultiply
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 /**
@@ -12185,7 +12160,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberDivide
 (
     OCI_Number    * number,
     OCI_NumericType type,
-    void          * value
+    const void          * value
 );
 
 /**
@@ -12439,10 +12414,16 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateFromText
  * @brief
  * Convert a Date value from the given date handle to a string
  *
- * @param date - Source Date handle
- * @param fmt  - Date format
- * @param size - Destination string size in characters
- * @param str  - Destination date string
+ * @param date   - Source Date handle
+ * @param fmt    - Date format
+ * @param buffer - Destination buffer (NULL to query the required length)
+ * @param length - In: buffer capacity in characters, terminating NUL included
+ *                 Out: number of characters written (or required), NUL excluded
+ *
+ * @note
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -12451,10 +12432,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateFromText
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateToText
 (
-    OCI_Date      * date,
-    const OCI_Char* fmt,
-    OCI_Int32       size,
-    OCI_Char      * str
+    OCI_Date       *date,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 /**
@@ -12715,7 +12696,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateToCTime
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateFromCTime
 (
     OCI_Date * date,
-    struct tm* ptm,
+    const struct tm* ptm,
     time_t     t
 );
 
@@ -12984,9 +12965,15 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampFromText
  *
  * @param tmsp      - Source Timestamp handle
  * @param fmt       - Timestamp format
- * @param size      - Destination string size in characters
- * @param str       - Destination date string
  * @param precision - Precision for fractional part of the seconds
+ * @param buffer    - Destination buffer (NULL to query the required length)
+ * @param length    - In: buffer capacity in characters, terminating NUL included
+ *                    Out: number of characters written (or required), NUL excluded
+ *
+ * @note
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -12995,11 +12982,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampFromText
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampToText
 (
-    OCI_Timestamp  * tmsp,
-    const OCI_Char * fmt,
-    OCI_Int32        size,
-    OCI_Char       * str,
-    OCI_Int32        precision
+    OCI_Timestamp  *tmsp,
+    const OCI_Char *fmt,
+    OCI_Int32       precision,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 /**
@@ -13238,7 +13225,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampToCTime
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampFromCTime
 (
     OCI_Timestamp* tmsp,
-    struct tm    * ptm,
+    const struct tm    * ptm,
     time_t         t
 );
 
@@ -13431,8 +13418,14 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalFromText
  * @param itv           - Source Interval handle
  * @param leading_prec  - Precision of the leading part
  * @param fraction_prec - Precision of the fractional part
- * @param size          - Destination string size in characters
- * @param str           - Destination date string
+ * @param buffer        - Destination buffer (NULL to query the required length)
+ * @param length        - In: buffer capacity in characters, terminating NUL included
+ *                        Out: number of characters written (or required), NUL excluded
+ *
+ * @note
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -13441,11 +13434,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalFromText
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalToText
 (
-    OCI_Interval* itv,
+    OCI_Interval *itv,
     OCI_Int32     leading_prec,
     OCI_Int32     fraction_prec,
-    OCI_Int32     size,
-    OCI_Char    * str
+    OCI_Char     *buffer,
+    OCI_Size     *length
 );
 
 /**
@@ -14563,7 +14556,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectSetRaw
 (
     OCI_Object    * obj,
     const OCI_Char* attr,
-    void          * value,
+    const void          * value,
     OCI_UInt32      len
 );
 
@@ -14822,13 +14815,15 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectGetStruct
  * @brief
  * Convert an object handle value to a string
  *
- * @param obj  - Object handle
- * @param size - Destination string length pointer in characters
- * @param str  - Destination string
+ * @param obj    - Object handle
+ * @param buffer - Destination buffer (NULL to query the required length)
+ * @param length - In: buffer capacity in characters, terminating NUL included
+ *                 Out: number of characters written (or required), NUL excluded
  *
  * @note
- * In order to compute the needed string length, call the method with a NULL string.
- * Then call the method again with a valid buffer.
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
  *
  * @note
  * The resulting string is similar to the SQL*PLUS output for UDTs (user types and objects).
@@ -14845,9 +14840,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectGetStruct
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectToText
 (
-    OCI_Object * obj,
-    OCI_UInt32 * size,
-    OCI_Char   * str
+    OCI_Object *obj,
+    OCI_Char   *buffer,
+    OCI_Size   *length
 );
 
 /**
@@ -15049,9 +15044,15 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ReferenceGetHexSize
  * @brief
  * Converts a Ref handle value to a hexadecimal string.
  *
- * @param ref   - Ref handle
- * @param size - Destination string size in characters
- * @param str  - Destination string
+ * @param ref    - Ref handle
+ * @param buffer - Destination buffer (NULL to query the required length)
+ * @param length - In: buffer capacity in characters, terminating NUL included
+ *                 Out: number of characters written (or required), NUL excluded
+ *
+ * @note
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
  *
  * @return
  * TRUE on success, otherwise FALSE.
@@ -15060,9 +15061,9 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ReferenceGetHexSize
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ReferenceToText
 (
-    OCI_Reference * ref,
-    OCI_UInt32      size,
-    OCI_Char      * str
+    OCI_Reference *ref,
+    OCI_Char      *buffer,
+    OCI_Size      *length
 );
 
 /**
@@ -15336,7 +15337,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorSetValues
     OCI_Vector     * vect,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions,
-    void           * values
+    const void           * values
 );
 
 /**
@@ -15381,17 +15382,19 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorFromText
  * @brief
  * Returns a string representation of the vector
  *
- * @param vect       - Vector handle
- * @param size       - String buffer length (number of characters)
- * @param str        - String that will be filled with the textual representation of the vector
+ * @param vect   - Vector handle
+ * @param buffer - Destination buffer (NULL to query the required length)
+ * @param length - In: buffer capacity in characters, terminating NUL included
+ *                 Out: number of characters written (or required), NUL excluded
+ *
+ * @note
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
+ * For vectors, the length returned by a size query is an upper bound (maximum vector text size).
  *
  * @warning
  * Support for SQL VECTOR type has been introduced in Oracle 23ai (Oracle 23.4).
- *
- * @note
- * In order to compute the needed string length, call the method with a NULL string and 'size' will
- * be filled with the number of characters needed.
- * Then call the method again with a valid buffer.
  *
  * @warning
  * OCI_VEC_BINARY only supported from Oracle 23.5.
@@ -15407,9 +15410,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorFromText
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorToText
 (
-    OCI_Vector * vect,
-    OCI_UInt32 * size,
-    OCI_Char   * str
+    OCI_Vector *vect,
+    OCI_Char   *buffer,
+    OCI_Size   *length
 );
 
 /**
@@ -15508,8 +15511,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorSetSparseValues
     OCI_VectorFormat format,
     OCI_UInt32       dimensions,
     OCI_UInt32       count,
-    OCI_UInt32     * indices,
-    void           * values
+    const OCI_UInt32     * indices,
+    const void           * values
 );
 
 /**
@@ -18218,6 +18221,7 @@ OCI_SYM_PUBLIC OCI_Message* OCI_API OCI_DequeueGet
  * @param count    - Number of dequeues in the array
  * @param timeout  - Notification timeout
  * @param callback - User handler callback fired when messages are ready to be dequeued
+ * @param ctx      - User context pointer passed back to the callback (optional)
  *
  * @note
  * OCI_ENV_EVENTS flag must be passed to OCI_EnvironmentCreate() to be able to use
@@ -18267,7 +18271,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DequeueSubscribe
     OCI_Dequeue      ** dequeues,
     OCI_UInt32          count,
     OCI_UInt32          timeout,
-    OCI_AQNotifyHandler callback
+    OCI_AQNotifyHandler callback,
+    void               *ctx
 );
 
 /**
@@ -19276,6 +19281,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_QueueTableMigrate
    * @param name     - Notification name
    * @param type     - Subscription type
    * @param handler  - User handler callback
+   * @param ctx      - User context pointer passed back to the handler (optional)
    * @param mode     - Subscription registration mode
    * @param timeout  - Notification timeout
    *
@@ -19340,6 +19346,7 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_SubscriptionCreate
     const OCI_Char     * name,
     OCI_SubscriptionType type,
     OCI_NotifyHandler    handler,
+    void                *ctx,
     OCI_SubscriptionMode mode,
     OCI_UInt32           timeout
 );
@@ -19792,6 +19799,39 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseShutdown
     const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
+);
+
+/**
+ * @brief
+ * Change the password of a user on the given database
+ *
+ * @param env     - Environment handle
+ * @param auth    - Authentication information handle carrying the user name and current password
+ * @param db      - Oracle Service Name
+ * @param new_pwd - New Oracle user password
+ *
+ * @note
+ * This function does not require an active connection; it connects internally
+ * to perform the password change (works with expired passwords).
+ * It replaces the v4 OCI_SetUserPassword() / OCI_EnvironmentSetUserPassword().
+ *
+ * @note
+ * The authentication information handle must belong to the given environment and
+ * must carry user/password credentials (see OCI_AuthInfoSetCredentials()).
+ * Its retained password is not updated: call OCI_AuthInfoSetCredentials() with the new
+ * password before reusing it to connect.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseChangePassword
+(
+    OCI_Environment    *env,
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db,
+    const OCI_Char     *new_pwd
 );
 
 /**
@@ -21303,20 +21343,26 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonLoadBinary
  * @brief
  * Serialize a JSON document to text
  *
- * @param json         - JSON document handle
- * @param buffer       - Output buffer (can be NULL to request length)
- * @param length       - In: buffer size, Out: number of characters written
- * @param print        - Print flags (see OCI_JTP_* values)
+ * @param json   - JSON document handle
+ * @param print  - Print flags (see OCI_JTP_* values)
+ * @param buffer - Destination buffer (NULL to query the required length)
+ * @param length - In: buffer capacity in characters, terminating NUL included
+ *                 Out: number of characters written (or required), NUL excluded
+ *
+ * @note
+ * Uses the unified text output convention: call it with a NULL buffer to get the required length.
+ * If the buffer is too small, \p length receives the required length, the buffer is set to an
+ * empty string and the call fails with OCI_ERR_BUFFER_TOO_SMALL.
  *
  * @return TRUE on success, FALSE otherwise
  */
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonToText
 (
-    OCI_Json     *json,
-    OCI_Char     *buffer,
-    OCI_UInt32   *length,
-    OCI_JsonPrint print
+    OCI_Json      *json,
+    OCI_JsonPrint  print,
+    OCI_Char      *buffer,
+    OCI_Size      *length
 );
 
 /**

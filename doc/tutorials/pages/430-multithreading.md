@@ -22,7 +22,7 @@ synchronization:
 :::sample
 ```c
 OCI_Environment *env = OCI_EnvironmentCreate(
-    err_handler, NULL,
+    err_handler, NULL, NULL,
     OCI_ENV_THREADED);     /* enables internal synchronization */
 ```
 

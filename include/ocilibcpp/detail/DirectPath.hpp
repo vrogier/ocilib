@@ -25,7 +25,7 @@
 namespace ocilib
 {
 
-    inline DirectPath::DirectPath(const TypeInfo &typeInfo, UInt32 nbCols, UInt32 nbRows, const String& partition)
+    inline DirectPath::DirectPath(const TypeInfo &typeInfo, UInt32 nbCols, UInt32 nbRows, StringArg partition)
     {
         auto connection = typeInfo.GetConnection();
 
@@ -36,7 +36,7 @@ namespace ocilib
         );
     }
 
-    inline DirectPath& DirectPath::SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize,  const String& format)
+    inline DirectPath& DirectPath::SetColumn(UInt32 colIndex, StringArg name, UInt32 maxSize,  StringArg format)
     {
         core::Check(OCI_DirectPathSetColumn(*this, colIndex, name.c_str(), maxSize, format.c_str()));
         return *this;
@@ -117,7 +117,7 @@ namespace ocilib
         return core::Check(OCI_DirectPathGetAffectedRows(*this));
     }
 
-    inline DirectPath& DirectPath::SetDateFormat(const String& format)
+    inline DirectPath& DirectPath::SetDateFormat(StringArg format)
     {
         core::Check(OCI_DirectPathSetDateFormat(*this, format.c_str()));
         return *this;

@@ -275,6 +275,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="TestLong.cpp" />
     <ClCompile Include="TestNotifications.cpp" />
+    <ClCompile Include="TestTextBuffer.cpp" />
     <ClCompile Include="TestNumber.cpp" />
     <ClCompile Include="TestNumberCpp.cpp" />
     <ClCompile Include="TestObject.cpp" />
@@ -330,6 +331,7 @@
     <ClCompile Include="TestResultset.cpp" />
     <ClCompile Include="TestResultsetCpp.cpp" />
     <ClCompile Include="TestRowIteratorCpp.cpp" />
+    <ClCompile Include="TestStringArgCpp.cpp" />
     <ClCompile Include="TestColumnsViewCpp.cpp" />
     <ClCompile Include="TestStringutils.cpp" />
     <ClCompile Include="TestSubscription.cpp" />

@@ -59,7 +59,7 @@ namespace ocilib
         return *this;
     }
 
-    inline Interval::Interval(const Environment& env, IntervalType type, const String& data)
+    inline Interval::Interval(const Environment& env, IntervalType type, StringArg data)
     {
         AcquireAllocated
         (
@@ -279,12 +279,12 @@ namespace ocilib
         return *this;
     }
 
-    inline void Interval::UpdateTimeZone(const String& timeZone)
+    inline void Interval::UpdateTimeZone(StringArg timeZone)
     {
         core::Check(OCI_IntervalFromTimeZone(*this, timeZone.c_str()));
     }
 
-    inline void Interval::FromString(const String& data)
+    inline void Interval::FromString(StringArg data)
     {
         core::Check(OCI_IntervalFromText(*this, data.c_str()));
     }
@@ -293,13 +293,10 @@ namespace ocilib
     {
         if (!IsNull())
         {
-            const Size size = OCI_SIZE_BUFFER;
-
-            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
-
-            core::Check(OCI_IntervalToText(*this, leadingPrecision, fractionPrecision, static_cast<Int32>(size), buffer.data()));
-
-            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
+            return core::GetBoundedText([&](OCI_Char* buffer, Size* length)
+            {
+                return OCI_IntervalToText(*this, leadingPrecision, fractionPrecision, buffer, length);
+            });
         }
 
         return OCI_STRING_NULL;

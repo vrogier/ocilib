@@ -91,7 +91,8 @@ OCI_NumberSetValue(n, OCI_NUM_DOUBLE, &dval);       /* C → Number   */
 OCI_NumberGetValue(n, OCI_NUM_INT64, &bval);       /* Number → C   */
 
 OCI_Char buf[64];
-OCI_NumberToText(n, OCI_TEXT("999999999.999999999"), sizeof(buf)/sizeof(OCI_Char), buf);
+OCI_Size len = sizeof(buf)/sizeof(OCI_Char);   /* in: capacity, out: written */
+OCI_NumberToText(n, OCI_TEXT("999999999.999999999"), buf, &len);
 ```
 
 ```cpp
@@ -158,7 +159,8 @@ OCI_NumberCopy  (total, qty);
 OCI_NumberMultiply(total, OCI_NUM_NUMBER, price);   /* 59.97 exact */
 
 OCI_Char buf[64];
-OCI_NumberToText(total, OCI_TEXT("999D99"), sizeof(buf)/sizeof(OCI_Char), buf);   /* "59.97" */
+OCI_Size len = sizeof(buf)/sizeof(OCI_Char);
+OCI_NumberToText(total, OCI_TEXT("999D99"), buf, &len);   /* "59.97" */
 ```
 
 ```cpp

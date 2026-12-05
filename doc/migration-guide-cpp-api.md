@@ -49,7 +49,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 8 | `Statement::Bind*` returns `BindInfo` instead of `void`; bind direction is immutable (`Register*` unchanged) | None (source-compatible) |
 | 9 | `ocilib::Mutex`, `ocilib::Thread`, `ocilib::ThreadKey` removed | Low–High |
 | 10 | `Environment::SessionXA` removed | Low |
-| 11 | `Environment::GetAllocatedBytes(type)` removed; use `GetStats(OCI_UST_BYTES)` | Trivial |
+| 11 | `Environment::GetAllocatedBytes(type)` removed; use `GetStats(Environment::StatBytes)` | Trivial |
 | 12 | C++17 baseline required | None–Low |
 | 13 | New views `rs.Rows()`, `rs.Columns()`, `ti.Columns()` — `Row`-based access + column descriptors | None (additive) |
 | 14 | `OTEXT(x)` → `OCI_TEXT(x)`; underlying `otext` type → `OCI_Char` | Trivial (mechanical; old names still work via `compat.h`) |
@@ -58,6 +58,10 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 17 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()`; `JsonNode::Assign()` renamed `CopyFrom()` | Low (compile-time) |
 | 18 | `Connection::GetDatabase()` renamed `Connection::GetDatabaseName()` | Trivial (mechanical) |
 | 19 | Public `Set*` methods return their enclosing object reference (`T&`) instead of `void`, enabling chained configuration | None (source-compatible) |
+| 20 | `Connection::GetPassword()` removed; password changes use `Environment::ChangePassword(auth, db, newPwd)` | Low |
+| 21 | `GetSQLCommand()`/`GetSQLVerb()` renamed `GetSqlCommand()`/`GetSqlVerb()`; `Resultset::GetCount()` renamed `GetRowCount()` | Trivial (compile-time) |
+| 22 | Legacy boolean-fetch `Resultset::operator++/--/+=/-=` removed; use `Next()`/`Prev()`/`Seek()` or `Rows()` | Low |
+| 23 | Most input string parameters accept `StringArg` (`const OCI_Char*` or `const String&`) | None (source-compatible) |
 
 > **ABI warning:** v5 is source-migration oriented, not binary compatible.
 > Compatibility macros preserve many old *source* names, but a v4-built executable,
@@ -163,7 +167,7 @@ Environment::GetFormat(t);       →    env.GetFormat(t);
 Environment::GetLocaleString(c); →    env.GetLocaleString(c);
 Environment::StartDatabase(...); →    env.StartDatabase(...);
 Environment::ShutdownDatabase(..);→   env.ShutdownDatabase(...);
-Environment::ChangeUserPassword(.);→  env.ChangeUserPassword(...);
+Environment::ChangeUserPassword(.);→  env.ChangePassword(auth, db, newPwd);
 Environment::SetHAHandler(h);    →    env.SetHAHandler(h);
 ```
 
@@ -185,7 +189,7 @@ runtime equivalents follow the same rule.
 
 ```cpp
 /* v4 */ Environment::GetAllocatedBytes(Environment::AllocatedBytesAll);
-/* v5 */ env.GetStats(OCI_UST_BYTES);
+/* v5 */ env.GetStats(Environment::StatBytes);
 ```
 
 `Environment::AllocatedBytesFlags` (`AllocatedBytesOracle`, `AllocatedBytesOCILIB`,
@@ -193,13 +197,13 @@ runtime equivalents follow the same rule.
 
 | `stat` value | Meaning |
 |--------------|---------|
-| `OCI_UST_BYTES`      | Bytes allocated internally by OCILIB for that environment |
+| `Environment::StatBytes` | Bytes allocated internally by OCILIB for that environment |
 | `OCI_UST_HANDLES`    | OCI handles allocated for that environment |
 | `OCI_UST_DESCRIPTORS`| OCI descriptors allocated for that environment |
 | `OCI_UST_OBJECTS`    | OCILIB object instances allocated for that environment |
 
 ```cpp
-OCI_UInt64 bytes = env.GetStats(OCI_UST_BYTES);
+OCI_UInt64 bytes = env.GetStats(Environment::StatBytes);
 ```
 
 ---
@@ -595,8 +599,10 @@ for (; it != coll.end(); ++it) { /* ... */ }  // unchanged — iterators self-ad
 
 ### 5.2 Additive — `rs.Rows()`, `rs.Columns()`, `ti.Columns()` and `Row`-based access
 
-v4's `while (rs++)`/`rs.Next()`/`rs.Get<T>(i)` still compiles and works —
-`Resultset` keeps its navigation methods and direct getters. v5 *adds* a
+v4's `rs.Next()`/`rs.Get<T>(i)` still compiles and works —
+`Resultset` keeps its navigation methods and direct getters. The legacy
+boolean-fetch `operator++`/`--`/`+=`/`-=` on `Resultset` itself was removed; use
+`Next()`/`Prev()`/`Seek()` or the `Rows()` view. v5 *adds* a
 `Row` view + column views; the new idiom keeps data access on `row`:
 
 ```cpp
@@ -631,7 +637,7 @@ for (auto&& col : ti.Columns()) { /* TypeInfoColumns — same surface */ }
 | `rs.Columns()` → `ResultsetColumns` | `begin()`/`end()` (`ColumnIterator`), `Size()`, `[i]`/`["name"]` (0-based), `At`, `Contains`, `IndexOf` (−1 miss) |
 | `ti.Columns()` → `TypeInfoColumns` | same view on type columns |
 | `ti.GetColumnIndex(name)` | 0-based column index, -1 = not found |
-| `Row` | proxy for the current row — `Get<T>(i)`/`Get<T>(name)`/`GetOptional<T>` |
+| `Row` | proxy for the current row — `Get<T>(i)`/`Get<T>(name)`/`GetOptional<T>`/`As<T...>()` |
 
 #### The `Row` proxy
 
@@ -654,8 +660,21 @@ for (auto&& row : rs.Rows())
 | `Row` member | Notes |
 |--------------|-------|
 | `Get<T>(UInt32 index)` | column value by 0-based index — same typed getters as `Resultset::Get<T>` |
-| `Get<T>(const String& name)` | column value by name |
+| `Get<T>(StringArg name)` | column value by name |
 | `GetOptional<T>(index)` / `GetOptional<T>(name)` | `std::optional<T>`; `std::nullopt` on SQL NULL |
+| `As<T...>()` | tuple of the first columns, starting at index 0; use `std::optional<U>` elements for nullable columns |
+
+Typed tuple extraction is the concise form for fixed SELECT lists:
+
+```cpp
+for (auto [id, name, salary] : rs.Rows().As<int, String, std::optional<double>>())
+{
+    /* id/name/salary are copied values for the current row */
+}
+```
+
+Column positions are 0-based. `row.As<T...>()` reads columns `0..sizeof...(T)-1`;
+`rs.Rows().As<T...>()` is a typed single-pass view yielding `std::tuple<T...>`.
 
 #### `ResultsetRows` / `RowIterator`
 
@@ -722,6 +741,10 @@ across two getters. v5 separates the three axes:
   `Exception::GetInternalErrorCode()` — use `UInt32 Exception::GetCode()`,
   whose namespace is given by `GetCategory()` (ORA-XXXXX for `OracleError`,
   an `OCI_ERR_*` code for `OcilibError`, a JZN `jsonerr` for `JsonError`).
+- The underlying C thread-error slot is reset on entry to every OCILIB call,
+  including cleanup calls. C++ exceptions copy the diagnostic fields before they
+  propagate, but mixed C/C++ code must read `OCI_GetLastError()` before invoking
+  any further OCILIB function.
 - `Exception::OracleError` / `Exception::OcilibError` keep their names but moved
   from `ExceptionTypeValues` to `ExceptionCategoryValues`; `OracleWarning` was
   replaced by the type value `Exception::Warning`. Comparing `GetType()`
@@ -981,7 +1004,73 @@ which genuinely return independent copies.
 
 ---
 
-## 15. Non-breaking details
+
+## 15. Step 14 — Final API usability refinements
+
+### Passwords are write-only
+
+`Connection::GetPassword()` is removed. Do not read back authentication secrets;
+keep them in application-owned secure storage when needed. Password changes use the
+environment-level operation:
+
+```cpp
+env.ChangePassword(auth, db, newPwd);
+```
+
+`auth` identifies the user and carries the current password; it is not updated with
+the new password.
+
+### Naming and row-count cleanup
+
+| v4/early-v5 spelling | v5 spelling |
+|---|---|
+| `Statement::GetSQLCommand()` | `Statement::GetSqlCommand()` |
+| `Statement::GetSQLVerb()` | `Statement::GetSqlVerb()` |
+| `Resultset::GetCount()` | `Resultset::GetRowCount()` |
+| `Environment::GetStats(OCI_UST_BYTES)` | `Environment::GetStats(Environment::StatBytes)` |
+
+`Statement::GetSqlCommand()` now returns the typed SQL command enum rather than a
+raw integer-like value. `Statement::GetBatchErrors()` returns `std::vector<Exception>`
+by value; consume the vector directly instead of using an output parameter.
+
+### Resultset navigation operators removed
+
+The legacy boolean-fetch operators on `Resultset` (`operator++`, `operator--`,
+`operator+=`, `operator-=`) are removed because they hid fetches inside boolean
+conversion and were easy to confuse with ordinary iterator arithmetic. Use explicit
+navigation:
+
+```cpp
+while (rs.Next()) { /* ... */ }
+```
+
+or the row view:
+
+```cpp
+for (auto&& row : rs.Rows()) { /* ... */ }
+```
+
+`RowIterator` retains iterator arithmetic because it is explicitly an iterator type.
+
+### `StringArg` input parameters
+
+Most input string parameters now use the lightweight non-owning `StringArg` type.
+It accepts both `const OCI_Char*` and `const String&` without copying:
+
+```cpp
+stmt.Execute(OCI_TEXT("select 1 from dual"));   // no temporary String required
+stmt.Execute(sql_string);                        // unchanged call site
+```
+
+This is source-compatible for normal callers. Strings that are stored by the library
+still use ownership-appropriate types internally.
+
+### Defaults
+
+The default statement fetch and prefetch sizes increased from 20 to 100 rows. This
+can reduce server round-trips while increasing client-side row-buffer memory.
+
+## 16. Non-breaking details
 
 - **`ocilib::Exception`** still derives from `std::exception` and is thrown on C API
   failures — `try`/`catch` structure is unchanged, but the error accessors were
@@ -1031,10 +1120,10 @@ which genuinely return independent copies.
   Lifecycle actions (`Open`, `Close`, `Commit`, `Rollback`, `Execute*`, ...)
   intentionally remain non-fluent.
 - **Lob read/write unchanged at the C++ level** — the underlying C calls
-  (`OCI_LobRead`/`Write`/`Append`) now take char/byte count out-params, but the
+  (`OCI_LobRead`/`OCI_LobWrite`/`OCI_LobAppend`) now take char/byte count out-params, but the
   `Lob<>::Read`/`Write`/`Append` method signatures are unchanged.
-- **`Collection<T>` accessors unchanged** — the C `OCI_CollGetElem2` was removed
-  (`OCI_CollGetElem` keeps its v4 form); `Collection<T>::Get/Set/IsElementNull/
+- **`Collection<T>` accessors unchanged** — the early C `OCI_CollectionGetElement` by-reference variant was removed
+  (`OCI_CollectionGetElementByIndex` is the remaining indexed accessor); `Collection<T>::Get/Set/IsElementNull/
   SetElementNull` signatures and semantics are unchanged.
 - **Short scalar aliases added** (pure additions) — `ocilib::Int16`, `UInt16`,
   `Int32`, `UInt32`, `Int64`, `UInt64`, `Float`, `Double`, `Size` alias the C
@@ -1112,7 +1201,7 @@ which genuinely return independent copies.
 
 ---
 
-## 16. Migration checklist (agent-friendly order)
+## 17. Migration checklist (agent-friendly order)
 
 ```
 1. [ ] Create `ocilib::Environment env(flags)` at program start; store it
@@ -1122,7 +1211,7 @@ which genuinely return independent copies.
         (GetMode, GetImportMode, GetCharset, GetCharMaxSize, version getters,
         EnableWarnings, SetFormat, GetFormat, GetLocaleString, StartDatabase,
         ShutdownDatabase, ChangeUserPassword, SetHAHandler).
-4. [ ] GetAllocatedBytes(type) → env.GetStats(OCI_UST_BYTES); drop AllocatedBytesFlags and use OCI_UST_* for other counters.
+4. [ ] GetAllocatedBytes(type) → env.GetStats(Environment::StatBytes); drop AllocatedBytesFlags and use the other Environment::Stat* values for other counters.
 5. [ ] Convert every Connection/Pool constructor and Open() call to the
         AuthInfo model (see §5): build an AuthInfo (or use the
         AuthInfo(env, user, pwd) constructor), move a non-default session
@@ -1151,7 +1240,7 @@ which genuinely return independent copies.
 
 ---
 
-## 17. Worked example — before / after
+## 18. Worked example — before / after
 
 ```cpp
 /* --------------------------- v4 --------------------------- */

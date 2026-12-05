@@ -2,7 +2,7 @@
 
 /* requires script demo/collections.sql */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -56,7 +56,7 @@ void fetch_coll(OCI_Connection *cn, OCI_Char * table_name)
     {
         printf("#%s\n", OCI_ResultsetGetString(rs, 0));
 
-        print_coll(OCI_ResultsetGetColl(rs, 1));
+        print_coll(OCI_ResultsetGetCollection(rs, 1));
     }
 
     OCI_StatementFree(st);
@@ -65,7 +65,7 @@ void fetch_coll(OCI_Connection *cn, OCI_Char * table_name)
 int main(void)
 {
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {

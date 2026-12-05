@@ -277,7 +277,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibObjectSetRaw
 (
     OCI_Object     *obj,
     const OCI_Char *attr,
-    void          * value,
+    const void          * value,
     OCI_UInt32      len
 );
 
@@ -377,6 +377,14 @@ OCI_SYM_LOCAL OCI_Boolean OcilibObjectToString
     OCI_Object *obj,
     OCI_UInt32 *size,
     OCI_Char   *str
+);
+
+
+OCI_SYM_LOCAL OCI_Boolean OcilibObjectToText
+(
+    OCI_Object *obj,
+    OCI_Char   *buffer,
+    OCI_Size   *length
 );
 
 #endif /* OCILIB_OBJECT_H_INCLUDED */

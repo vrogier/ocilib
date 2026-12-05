@@ -34,7 +34,7 @@ namespace ocilib
         AcquireAllocated(core::Check(OCI_SodaOptionsCreate(sdb)), sdb.GetHandle());
     }
 
-    inline SodaOptions& SodaOptions::SetKey(const String& key)
+    inline SodaOptions& SodaOptions::SetKey(StringArg key)
     {
         core::Check(OCI_SodaOptionsSetKey(*this, key.c_str()));
         return *this;
@@ -53,13 +53,13 @@ namespace ocilib
         return *this;
     }
 
-    inline SodaOptions& SodaOptions::SetVersion(const String& version)
+    inline SodaOptions& SodaOptions::SetVersion(StringArg version)
     {
         core::Check(OCI_SodaOptionsSetVersion(*this, version.c_str()));
         return *this;
     }
 
-    inline SodaOptions& SodaOptions::SetFilter(const String& filter)
+    inline SodaOptions& SodaOptions::SetFilter(StringArg filter)
     {
         core::Check(OCI_SodaOptionsSetFilter(*this, filter.c_str()));
         return *this;
@@ -83,7 +83,7 @@ namespace ocilib
         return *this;
     }
 
-    inline SodaOptions& SodaOptions::SetHint(const String& hint)
+    inline SodaOptions& SodaOptions::SetHint(StringArg hint)
     {
         core::Check(OCI_SodaOptionsSetHint(*this, hint.c_str()));
         return *this;

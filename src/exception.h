@@ -60,6 +60,12 @@ OCI_SYM_LOCAL void OcilibExceptionInvalidCombination
     const OCI_Char* detail
 );
 
+OCI_SYM_LOCAL void OcilibExceptionBufferTooSmall
+(
+    OCI_Context* ctx,
+    OCI_Int32    required
+);
+
 OCI_SYM_LOCAL void OcilibExceptionNullPointer
 (
     OCI_Context   * ctx,

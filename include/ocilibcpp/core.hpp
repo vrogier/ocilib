@@ -24,6 +24,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <string>
 #include <type_traits>
 #include <unordered_map>
@@ -61,6 +62,22 @@ namespace ocilib
         * Constructs a C++ Raw object from the given OCILIB raw buffer
         */
         Raw MakeRaw(AnyPointer result, UInt32 size);
+
+        /**
+         * @brief Internal usage.
+         * Builds a string from a C *ToText call following the unified text output convention
+         * (size query with a NULL buffer, then fill). func is invoked as func(OCI_Char*, Size*)
+         */
+        template<class F>
+        String GetText(F&& func);
+
+        /**
+         * @brief Internal usage.
+         * Same as GetText() for values with a bounded textual representation (dates, numbers, ...),
+         * using a single call with a stack buffer of OCI_SIZE_BUFFER characters
+         */
+        template<class F>
+        String GetBoundedText(F&& func);
 
         /**
          * @brief Internal usage.
@@ -288,7 +305,9 @@ namespace ocilib
 
         private:
 
-            mutable std::mutex _mutex;
+            /* readers (Find) vastly outnumber writers: transient wrappers created on
+               every row (Get<Date>, Get<Clob>, ...) only look the handle up */
+            mutable std::shared_mutex _mutex;
             std::unordered_map<AnyPointer, std::weak_ptr<HandleControlBase> > _map;
         };
 

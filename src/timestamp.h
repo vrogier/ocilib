@@ -189,8 +189,18 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTimestampToCTime
 OCI_SYM_LOCAL OCI_Boolean OcilibTimestampFromCTime
 (
     OCI_Timestamp *tmsp,
-    struct tm     *ptm,
+    const struct tm     *ptm,
     time_t         t
+);
+
+
+OCI_SYM_LOCAL OCI_Boolean OcilibTimestampToText
+(
+    OCI_Timestamp  *tmsp,
+    const OCI_Char *fmt,
+    OCI_Int32       precision,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 #endif /* OCILIB_TIMESTAMP_H_INCLUDED */

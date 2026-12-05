@@ -103,7 +103,7 @@ static uword OcilibGetNumericTypeSize
 OCI_Boolean OcilibNumberTranslateValue
 (
     OCI_Environment *env,
-    void            *in_value,
+    const void            *in_value,
     uword            in_type,
     void            *out_value,
     uword            out_type
@@ -825,7 +825,7 @@ unsigned char * OcilibNumberGetContent
 OCI_Boolean OcilibNumberSetContent
 (
     OCI_Number    *number,
-    unsigned char *content
+    const unsigned char *content
 )
 {
     ENTER_FUNC
@@ -855,7 +855,7 @@ OCI_Boolean OcilibNumberSetValue
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void           *value
 )
 {
     ENTER_FUNC
@@ -905,7 +905,7 @@ OCI_Boolean OcilibNumberAdd
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void           *value
 )
 {
     NUMBER_OPERATION(OCINumberAdd);
@@ -919,7 +919,7 @@ OCI_Boolean OcilibNumberSub
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void           *value
 )
 {
     NUMBER_OPERATION(OCINumberSub);
@@ -933,7 +933,7 @@ OCI_Boolean OcilibNumberMultiply
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void           *value
 )
 {
     NUMBER_OPERATION(OCINumberMul);
@@ -947,7 +947,7 @@ OCI_Boolean OcilibNumberDivide
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void           *value
 )
 {
     NUMBER_OPERATION(OCINumberDiv);
@@ -983,6 +983,39 @@ OCI_Int32 OcilibNumberCompare
     );
 
     SET_RETVAL((OCI_Int32) value);
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibNumberToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibNumberToText
+(
+    OCI_Number     *number,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_NUMBER, number
+    );
+
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
+
+    CHECK_PTR(OCI_IPC_NUMBER, number);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    text[0] = 0;
+
+    CHECK(OcilibNumberToString(number, fmt, OCI_SIZE_BUFFER, text));
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
+
+    SET_SUCCESS();
 
     EXIT_FUNC();
 }

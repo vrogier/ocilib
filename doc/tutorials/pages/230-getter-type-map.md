@@ -41,7 +41,7 @@ level: beginner
 | `BFILE` | `OCI_ResultsetGetFile` | `Get<File>` | `OCI_File` / `File` |
 | `LONG`, `LONG RAW` | `OCI_ResultsetGetLong` | `Get<Clong>`/`Get<Blong>` | `OCI_Long` / `Clong`/`Blong` |
 | object types | `OCI_ResultsetGetObject` | `Get<Object>` | `OCI_Object` / `Object` |
-| `VARRAY` / nested table | `OCI_ResultsetGetColl` | `Get<Collection<T>>` | `OCI_Collection` / `Collection` |
+| `VARRAY` / nested table | `OCI_ResultsetGetCollection` | `Get<Collection<T>>` | `OCI_Collection` / `Collection` |
 | `REF` | `OCI_ResultsetGetReference` | `Get<Reference>` | `OCI_Reference` / `Reference` |
 | `SYS.XMLTYPE` | `OCI_ResultsetGetXmlType` | `Get<XmlType>` | `OCI_XmlType` / `XmlType` |
 | `JSON` | `OCI_ResultsetGetJson` | `Get<Json>` | `OCI_Json` / `Json` |

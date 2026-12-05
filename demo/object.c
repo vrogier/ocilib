@@ -2,7 +2,7 @@
 
 /* requires script demo/object.sql */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -12,7 +12,7 @@ int main(void)
     OCI_Object *sale, *vendor;
     OCI_Date   *date;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -50,7 +50,7 @@ int main(void)
     OCI_StatementBindObject(st, ":sale", sale, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
-    printf("\n%d row(s) inserted\n", OCI_StatementGetAffectedRows(st));
+    printf("\n%llu row(s) inserted\n", OCI_StatementGetAffectedRows(st));
 
     OCI_ObjectFree(sale);
     OCI_ObjectFree(vendor);

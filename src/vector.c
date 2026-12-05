@@ -475,7 +475,7 @@ OCI_Boolean OcilibVectorSetValues
     OCI_Vector      *vect,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions,
-    void            *values
+    const void            *values
 )
 {
     ENTER_FUNC
@@ -500,7 +500,7 @@ OCI_Boolean OcilibVectorSetValues
         vect->env->err,
         (ub1) format,
         (ub4) dimensions,
-        values,
+        (void *) values,
         OCI_DEFAULT
     );
 
@@ -674,8 +674,8 @@ OCI_Boolean OcilibVectorSetSparseValues
     OCI_VectorFormat format,
     OCI_UInt32       dimensions,
     OCI_UInt32       count,
-    OCI_UInt32      *indices,
-    void            *values
+    const OCI_UInt32      *indices,
+    const void            *values
 )
 {
     ENTER_FUNC
@@ -702,8 +702,8 @@ OCI_Boolean OcilibVectorSetSparseValues
         (ub1) format,
         (ub4) dimensions,
         (ub4) count,
-        indices,
-        values,
+        (ub4 *) indices,
+        (void *) values,
         OCI_DEFAULT
     );
 
@@ -1075,4 +1075,43 @@ OCI_Boolean OcilibVectorAssign
             OcilibMemoryFree(vect->env, buffer);
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibVectorToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibVectorToText
+(
+    OCI_Vector *vect,
+    OCI_Char   *buffer,
+    OCI_Size   *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_VECTOR, vect
+    );
+
+    OCI_UInt32 size = 0;
+
+    CHECK_PTR(OCI_IPC_VECTOR, vect);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    CHECK(OcilibVectorToString(vect, &size, NULL));
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, (OCI_Size) size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        size = (OCI_UInt32) (*length - 1);
+
+        CHECK(OcilibVectorToString(vect, &size, buffer));
+
+        *length = (OCI_Size) size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

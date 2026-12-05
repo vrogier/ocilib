@@ -25,7 +25,7 @@
  * --------------------------------------------------------------------------------------------- */
 
 void err_handler
-(
+(void *ctx,
     OCI_Error *err
 );
 void print_version
@@ -200,6 +200,7 @@ static OCI_Resultset   *rs   = NULL;
 
 static OCI_Char str[SIZE_STR+1];
 static OCI_Char temp[SIZE_STR+1];
+static OCI_Size len;
 
 static OCI_Int32 nb_err  = 0;
 static OCI_Int32 nb_warn = 0;
@@ -208,7 +209,7 @@ static OCI_Int32 nb_warn = 0;
  * err_handler
  * --------------------------------------------------------------------------------------------- */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     OCI_Int32 err_type = OCI_ErrorGetType(err);
 
@@ -262,7 +263,7 @@ OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
 
     /* INITIALIZE OCI ------------------------------------------------------- */
 
-    env = OCI_EnvironmentCreate(err_handler, home, OCI_ENV_DEFAULT | OCI_ENV_THREADED);
+    env = OCI_EnvironmentCreate(err_handler, NULL, home, OCI_ENV_DEFAULT | OCI_ENV_THREADED);
 
     if (!env)
     {
@@ -545,7 +546,7 @@ void test_format(void)
         print_text("\n");
     }
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -621,7 +622,7 @@ void test_fetch(void)
         print_text("\n");
     }
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -651,7 +652,7 @@ void test_bind1(void)
         print_text("\n");
     }
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -721,7 +722,7 @@ void test_bind2(void)
 
     OCI_StatementExecutePrepared(st);
 
-    print_frmt("Row inserted : %u\n\n", OCI_StatementGetAffectedRows(st));
+    print_frmt("Row inserted : %llu\n\n", OCI_StatementGetAffectedRows(st));
 
     /* free objets */
 
@@ -810,7 +811,7 @@ void test_piecewise_fetch(void)
         print_frmt("\n%u bytes read\n", OCI_LongGetSize(lg));
     }
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 
     print_text("\n>>>>> TEST LONG MAPPED TO STRING\n\n");
 
@@ -827,7 +828,7 @@ void test_piecewise_fetch(void)
         print_frmt("\n%d bytes read\n", (OCI_Int32) ostrlen(long_str));
     }
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -871,7 +872,7 @@ void test_lob(void)
 
     OCI_ConnectionCommit(cn);
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -927,7 +928,7 @@ void test_ref_cursor(void)
         print_text("\n");
     }
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 
     OCI_StatementFree(st2);
 }
@@ -999,21 +1000,25 @@ void test_dates(void)
     date2 = OCI_DateCreate(env);
 
     OCI_DateFromText(date, OCI_TEXT("1978-04-13 20:20:12"), OCI_TEXT("YYYY-MM-DD HH24:MI:SS"));
-    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), str, &len);
     print_text("\nDate                     : "); print_ostr(str);
 
     OCI_DateSysDate(date);
-    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), str, &len);
     print_text("\nSysdate                  : "); print_ostr(str);
 
     OCI_DateAddDays(date, 5);
     OCI_DateAddMonths(date, 2);
-    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), str, &len);
     print_text("\nDate + 5 days + 2 months : "); print_ostr(str);
 
     OCI_DateCopy(date2, date);
     OCI_DateLastDay(date);
-    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD"), SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD"), str, &len);
     print_text("\nLast day of the month    : "); print_ostr(str);
 
     print_frmt("\nEnd of the month - date  : %i days",
@@ -1050,7 +1055,8 @@ void test_timestamp(void)
 
         OCI_TimestampSysTimestamp(tmsp);
 
-        OCI_TimestampToText(tmsp, OCI_TEXT("YYYY-MM-DD HH24:MI:SS:FF\n"), SIZE_STR, str, 3);
+        len = SIZE_STR;
+        OCI_TimestampToText(tmsp, OCI_TEXT("YYYY-MM-DD HH24:MI:SS:FF\n"), 3, str, &len);
 
         print_text("Current timestamp            : "); print_ostr(str);
 
@@ -1066,14 +1072,16 @@ void test_timestamp(void)
 
             OCI_IntervalSetDaySecond(itv, 1,1,1,1,0);
 
-            OCI_IntervalToText(itv, 3, 3, SIZE_STR, str);
+            len = SIZE_STR;
+            OCI_IntervalToText(itv, 3, 3, str, &len);
 
             print_text("Interval                     : "); print_ostr(str);
             print_text("\n");
 
             OCI_TimestampIntervalAdd(tmsp, itv);
 
-            OCI_TimestampToText(tmsp, OCI_TEXT("YYYY-MM-DD HH24:MI:SS:FF\n"), SIZE_STR, str, 3);
+            len = SIZE_STR;
+            OCI_TimestampToText(tmsp, OCI_TEXT("YYYY-MM-DD HH24:MI:SS:FF\n"), 3, str, &len);
 
             print_text("Current timestamp + Interval : "); print_ostr(str);
 
@@ -1199,7 +1207,7 @@ void test_returning(void)
         print_text("\n");
     }
 
-    print_frmt("\n%u row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    print_frmt("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 
     OCI_ConnectionCommit(cn);
 }
@@ -1304,7 +1312,7 @@ void test_returning_array(void)
 
     OCI_StatementExecutePrepared(st);
 
-    print_frmt("Row inserted : %u\n\n", OCI_StatementGetAffectedRows(st));
+    print_frmt("Row inserted : %llu\n\n", OCI_StatementGetAffectedRows(st));
 
     /* free objects */
 
@@ -1334,7 +1342,8 @@ void test_returning_array(void)
             print_text("\n");
 
             date = OCI_ResultsetGetDateByName(rs, OCI_TEXT(":OUT_DATE"));
-            OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), SIZE_STR, str);
+            len = SIZE_STR;
+            OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), str, &len);
             print_text(".... val_date   : "); print_ostr(str);
             print_text("\n");
 
@@ -1407,7 +1416,7 @@ void test_object_insert(void)
     OCI_StatementBindObject(st, OCI_TEXT(":obj"), obj, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
-    print_frmt("\n%u row(s) inserted\n", OCI_StatementGetAffectedRows(st));
+    print_frmt("\n%llu row(s) inserted\n", OCI_StatementGetAffectedRows(st));
 
     OCI_ConnectionCommit(cn);
 
@@ -1448,7 +1457,8 @@ void test_object_fetch(void)
         print_text("\n");
 
         OCI_Date * date = OCI_ObjectGetDate(obj, OCI_TEXT("VAL_DATE"));
-        OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), SIZE_STR, str);
+        len = SIZE_STR;
+        OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), str, &len);
         print_text("val_date       : "); print_ostr(str);
         print_text("\n");
 
@@ -1527,7 +1537,7 @@ void test_scrollable_cursor(void)
         rs = OCI_StatementGetResultset(st);
 
         if (OCI_ResultsetFetchLast(rs))
-            print_frmt("... Resultset contains %u rows\n\n", OCI_ResultsetGetRowCount(rs));
+            print_frmt("... Resultset contains %llu rows\n\n", OCI_ResultsetGetRowCount(rs));
 
         print_text("... Go to row 1\n");
         if (OCI_ResultsetFetchFirst(rs))
@@ -1536,14 +1546,14 @@ void test_scrollable_cursor(void)
             print_text("\n");
         }
 
-        print_frmt("... Enumerate from row 2 to row %u\n", OCI_ResultsetGetRowCount(rs));
+        print_frmt("... Enumerate from row 2 to row %llu\n", OCI_ResultsetGetRowCount(rs));
         while (OCI_ResultsetFetchNext(rs))
         {
             print_ostr(OCI_ResultsetGetString(rs, 0));
             print_text("\n");
         }
 
-        print_frmt("... Enumerate from row %u back to row 1\n", OCI_ResultsetGetRowCount(rs)-1);
+        print_frmt("... Enumerate from row %llu back to row 1\n", OCI_ResultsetGetRowCount(rs)-1);
         while (OCI_ResultsetFetchPrev(rs))
         {
             print_ostr(OCI_ResultsetGetString(rs, 0));
@@ -1575,6 +1585,7 @@ void test_scrollable_cursor(void)
 void test_collection(void)
 {
     OCI_UInt32 i, n;
+    OCI_Size   text_len = 0;
 
     print_text("\n>>>>> TEST VARRAY BINDING \n\n");
 
@@ -1619,7 +1630,7 @@ void test_collection(void)
 
     while (OCI_ResultsetFetchNext(rs))
     {
-        coll = OCI_ResultsetGetColl(rs, 1);
+        coll = OCI_ResultsetGetCollection(rs, 1);
 
         iter = OCI_IteratorCreate(coll);
         elem = OCI_IteratorGetNext(iter);
@@ -1640,13 +1651,14 @@ void test_collection(void)
 
     print_text("\n>>>>> TEST VARRAY PRINTING \n\n");
 
-    if (OCI_CollectionToText(coll, &n, NULL))
+    if (OCI_CollectionToText(coll, NULL, &text_len))
     {
-        OCI_Char *tmp_str = (OCI_Char* ) calloc(n+1, sizeof(OCI_Char));
+        OCI_Char *tmp_str = (OCI_Char* ) calloc(text_len + 1, sizeof(OCI_Char));
 
         if (tmp_str)
         {
-            OCI_CollectionToText(coll, &n, tmp_str);
+            text_len++;
+            OCI_CollectionToText(coll, tmp_str, &text_len);
             print_ostr(tmp_str);
             print_text("\n");
 
@@ -1662,7 +1674,7 @@ void test_collection(void)
 
     while (OCI_ResultsetFetchNext(rs))
     {
-        coll = OCI_ResultsetGetColl(rs, 1);
+        coll = OCI_ResultsetGetCollection(rs, 1);
 
         print_frmt("\nDepartment ID #%d\n\n", OCI_ResultsetGetInt32(rs, 0));
 
@@ -1670,7 +1682,7 @@ void test_collection(void)
 
         for(i = 0; i < n; i++)
         {
-            elem = OCI_CollectionGetElement(coll, i);
+            elem = OCI_CollectionGetElementByIndex(coll, i);
 
             print_text("... Employee : ");
             print_ostr(OCI_ElementGetString(elem));
@@ -1886,7 +1898,8 @@ void test_number()
         OCI_Number     *num = OCI_ResultsetGetNumber(rs, 0);
         const OCI_Char *buf = OCI_ResultsetGetString(rs, 0);
 
-        OCI_NumberToText(num, NULL, SIZE_STR, str);
+        len = SIZE_STR;
+        OCI_NumberToText(num, NULL, str, &len);
 
         print_ostr(str);
         print_text(" - ");
@@ -1899,7 +1912,8 @@ void test_number()
     OCI_StatementBindNumber(st, OCI_TEXT(":1"), nm, OCI_BDM_IN_OUT);
     OCI_NumberFromText(nm, OCI_TEXT("1234.4321"), NULL);
     OCI_StatementExecutePrepared(st);
-    OCI_NumberToText(nm, NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(nm, NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 
@@ -1910,7 +1924,8 @@ void test_number()
     nt = OCI_BindGetData(OCI_StatementGetBind(st, 0));
     OCI_NumberFromText(nt, OCI_TEXT("1234.4321"), NULL);
     OCI_StatementExecutePrepared(st);
-    OCI_NumberToText(nt, NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(nt, NULL, str, &len);
     print_ostr(str);
     print_text("\n");
     OCI_StatementSetBindAllocation(st, OCI_BAM_EXTERNAL);
@@ -1936,21 +1951,24 @@ void test_number()
 
     for (i = 0, n = OCI_CollectionGetCount(cl); i < n; i++)
     {
-        OCI_Element *e = OCI_CollectionGetElement(cl, i);
+        OCI_Element *e = OCI_CollectionGetElementByIndex(cl, i);
         OCI_Number  *num = OCI_ElementGetNumber(e);
-        OCI_NumberToText(num, NULL, SIZE_STR, str);
+        len = SIZE_STR;
+        OCI_NumberToText(num, NULL, str, &len);
         print_ostr(str);
         print_text("\n");
     }
 
     /* Testing objects */
     OCI_NumberFromText(nm, OCI_TEXT("5555.6666"), NULL);
-    OCI_NumberToText(nm, NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(nm, NULL, str, &len);
     print_ostr(str);
     print_text("\n");
     OCI_ObjectSetNumber(ob, OCI_TEXT("value"), nm);
     no = OCI_ObjectGetNumber(ob, OCI_TEXT("value"));
-    OCI_NumberToText(no, NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(no, NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 
@@ -1972,7 +1990,8 @@ void test_number()
     /* Testing formatting */
     OCI_NumberFromText(nm, OCI_TEXT("1234.4321"), NULL);
     OCI_ConnectionImmediateFormat(cn, OCI_TEXT("select %n * 2 from dual"), nm, OCI_ARG_OF(nm));
-    OCI_NumberToText(nm, NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(nm, NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 
@@ -1983,23 +2002,28 @@ void test_number()
     OCI_NumberFromText(ar[3], OCI_TEXT("-~"), NULL);
     OCI_NumberFromText(ar[4], OCI_TEXT("9.2"), NULL);
 
-    OCI_NumberToText(ar[0], NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(ar[0], NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 
-    OCI_NumberToText(ar[1], NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(ar[1], NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 
-    OCI_NumberToText(ar[2], NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(ar[2], NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 
-    OCI_NumberToText(ar[3], NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(ar[3], NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 
-    OCI_NumberToText(ar[4], NULL, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_NumberToText(ar[4], NULL, str, &len);
     print_ostr(str);
     print_text("\n");
 

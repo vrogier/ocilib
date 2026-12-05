@@ -84,7 +84,8 @@ learning this API:
 :::sample
 ```c
 OCI_Char buf[4096];
-OCI_ObjectToText(obj, sizeof(buf), buf);    /* "t_sale(1, 'x', t_vendor(134,…))" */
+OCI_Size len = sizeof(buf) / sizeof(buf[0]);
+OCI_ObjectToText(obj, buf, &len);    /* "t_sale(1, 'x', t_vendor(134,…))" */
 printf("%s\n", buf);
 ```
 

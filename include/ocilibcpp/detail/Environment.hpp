@@ -27,10 +27,10 @@
 
 namespace ocilib
 {
-    inline Environment::Environment(EnvironmentFlags mode, const String& libpath) : _mode(mode), _charMaxSize(0), _initialized(false),
+    inline Environment::Environment(EnvironmentFlags mode, StringArg libpath) : _mode(mode), _charMaxSize(0), _initialized(false),
         _store(std::make_shared<core::HandleStore>())
     {
-        OCI_Environment* env = OCI_EnvironmentCreate(nullptr, libpath.c_str(), _mode.GetValues());
+        OCI_Environment* env = OCI_EnvironmentCreate(nullptr, nullptr, libpath.c_str(), _mode.GetValues());
 
         if (!env)
         {
@@ -77,9 +77,9 @@ namespace ocilib
         return _charMaxSize;
     }
 
-    inline UInt64 Environment::GetStats(OCI_Stat stat) const
+    inline UInt64 Environment::GetStats(Stat stat) const
     {
-        return core::Check(OCI_EnvironmentGetStats(GetHandle(), stat));
+        return core::Check(OCI_EnvironmentGetStats(GetHandle(), stat.GetValue()));
     }
 
     inline OracleVersion Environment::GetCompileVersion() const
@@ -122,12 +122,14 @@ namespace ocilib
         return OCI_VER_REV(core::Check(OCI_EnvironmentGetOCIRuntimeVersion(GetHandle())));
     }
 
-    inline void Environment::EnableWarnings(bool value)
+    inline Environment& Environment::EnableWarnings(bool value)
     {
-        OCI_EnvironmentEnableWarnings(GetHandle(), static_cast<OCI_Boolean>(value));
+        core::Check(OCI_EnvironmentEnableWarnings(GetHandle(), static_cast<OCI_Boolean>(value)) == TRUE);
+
+        return *this;
     }
 
-    inline Environment& Environment::SetFormat(FormatType formatType, const String& format)
+    inline Environment& Environment::SetFormat(FormatType formatType, StringArg format)
     {
         core::Check(OCI_EnvironmentSetFormat(GetHandle(), formatType, format.c_str()) == TRUE);
         return *this;
@@ -143,30 +145,30 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_EnvironmentGetLocaleString(GetHandle(), code)));
     }
 
-    inline void Environment::StartDatabase(const AuthInfo& auth, const String& db, Environment::StartFlags startFlags,Environment::StartMode startMode,
-                                           const String& spfile)
+    inline void Environment::StartDatabase(const AuthInfo& auth, StringArg db, Environment::StartFlags startFlags,Environment::StartMode startMode,
+                                           StringArg spfile)
     {
         core::Check(OCI_DatabaseStartup(GetHandle(), auth, db.c_str(),
                                         startMode.GetValues(), startFlags.GetValues(), spfile.c_str()));
     }
 
-    inline void Environment::ShutdownDatabase(const AuthInfo& auth, const String& db, Environment::ShutdownFlags shutdownFlags,
+    inline void Environment::ShutdownDatabase(const AuthInfo& auth, StringArg db, Environment::ShutdownFlags shutdownFlags,
                                               Environment::ShutdownMode shutdownMode)
     {
         core::Check(OCI_DatabaseShutdown(GetHandle(), auth, db.c_str(),
                                          shutdownMode.GetValues(), shutdownFlags.GetValues()));
     }
 
-    inline void Environment::ChangeUserPassword(const String& db, const String& user, const String& pwd, const String& newPwd)
+    inline void Environment::ChangePassword(const AuthInfo& auth, StringArg db, StringArg newPwd)
     {
-        core::Check(OCI_EnvironmentSetUserPassword(GetHandle(), db.c_str(), user.c_str(), pwd.c_str(), newPwd.c_str()));
+        core::Check(OCI_DatabaseChangePassword(GetHandle(), auth, db.c_str(), newPwd.c_str()));
     }
 
     inline Environment& Environment::SetHAHandler(HAHandlerProc handler)
     {
-        core::Check(OCI_EnvironmentSetHAHandler(GetHandle(), static_cast<OCI_HAHandler>(handler != nullptr ? Environment::HAHandler : nullptr)) == TRUE);
+        core::Check(OCI_EnvironmentSetHAHandler(GetHandle(), static_cast<OCI_HAHandler>(handler != nullptr ? Environment::HAHandler : nullptr), this) == TRUE);
 
-        SetUserCallback<HAHandlerProc>(GetEnvironmentHandle(), handler);
+        SetUserCallback<HAHandlerProc>(GetEnvironmentHandle(), std::move(handler));
         return *this;
     }
 
@@ -181,7 +183,7 @@ namespace ocilib
         return core::Check(OCI_EnvironmentGetSubscriptionPort(GetHandle()));
     }
 
-    inline Environment& Environment::SetSubscriptionAddress(const String& address)
+    inline Environment& Environment::SetSubscriptionAddress(StringArg address)
     {
         core::Check(OCI_EnvironmentSetSubscriptionAddress(GetHandle(), address.c_str()) == TRUE);
         return *this;
@@ -215,10 +217,10 @@ namespace ocilib
         }
     }
 
-    inline void Environment::HAHandler(OCI_Connection *pConnection, UInt32 source, UInt32 event, OCI_Timestamp  *pTimestamp)
+    inline void Environment::HAHandler(void* ctx, OCI_Connection *pConnection, UInt32 source, UInt32 event, OCI_Timestamp  *pTimestamp)
     {
         OCI_Environment* env = pConnection ? OCI_HandleGetEnvironment(pConnection) : nullptr;
-        Environment    * self = GetInstance(env);
+        Environment    * self = ctx ? static_cast<Environment*>(ctx) : GetInstance(env);
 
         if (!self)
         {
@@ -236,10 +238,10 @@ namespace ocilib
         }
     }
 
-    inline UInt32 Environment::TAFHandler(OCI_Connection *pConnection, UInt32 type, UInt32 event)
+    inline UInt32 Environment::TAFHandler(void* ctx, OCI_Connection *pConnection, UInt32 type, UInt32 event)
     {
         OCI_Environment* env = pConnection ? OCI_HandleGetEnvironment(pConnection) : nullptr;
-        Environment    * self = GetInstance(env);
+        Environment    * self = ctx ? static_cast<Environment*>(ctx) : GetInstance(env);
 
         if (!self)
         {
@@ -259,11 +261,11 @@ namespace ocilib
         return OCI_FOC_OK;
     }
 
-    inline void Environment::NotifyHandler(OCI_Event *pEvent)
+    inline void Environment::NotifyHandler(void* ctx, OCI_Event *pEvent)
     {
         OCI_Subscription* sub = pEvent ? OCI_EventGetSubscription(pEvent) : nullptr;
         OCI_Environment * env = pEvent ? OCI_HandleGetEnvironment(pEvent) : nullptr;
-        Environment     * self = GetInstance(env);
+        Environment     * self = ctx ? static_cast<Environment*>(ctx) : GetInstance(env);
 
         if (!self)
         {
@@ -280,10 +282,10 @@ namespace ocilib
         }
     }
 
-    inline void Environment::NotifyHandlerAQ(OCI_Dequeue *pDequeue)
+    inline void Environment::NotifyHandlerAQ(void* ctx, OCI_Dequeue *pDequeue)
     {
         OCI_Environment* env = pDequeue ? OCI_HandleGetEnvironment(pDequeue) : nullptr;
-        Environment    * self = GetInstance(env);
+        Environment    * self = ctx ? static_cast<Environment*>(ctx) : GetInstance(env);
 
         if (!self)
         {
@@ -300,34 +302,47 @@ namespace ocilib
         }
     }
 
-    template<class T>
-    inline std::function<typename std::remove_pointer<T>::type> Environment::GetUserCallback(AnyPointer ptr)
+    template<class F>
+    inline F Environment::GetUserCallback(AnyPointer ptr)
     {
-        using Signature = typename std::remove_pointer<T>::type;
-
         std::lock_guard<std::mutex> lock(_callbacksMutex);
 
         auto it = _callbacks.find(ptr);
         if (it == _callbacks.end())
         {
-            return std::function<Signature>();
+            return F();
         }
 
-        const Callback<Signature>* cb = dynamic_cast<Callback<Signature>*>(it->second.get());
-        return cb ? cb->func : std::function<Signature>();
+        const Callback<F>* cb = dynamic_cast<Callback<F>*>(it->second.get());
+        return cb ? cb->func : F();
     }
 
-    template<class T>
-    inline void Environment::SetUserCallback(AnyPointer ptr, T callback)
+    template<class F>
+    inline Environment::Callback<F>* Environment::StoreCallback(F callback)
     {
-        using Signature = typename std::remove_pointer<T>::type;
+        /* storage kept until the environment is destroyed: the C layer may copy the
+           context pointer (e.g. a pool copies the AuthInfo token callback) */
 
+        auto cb = std::make_unique<Callback<F> >();
+        cb->func = std::move(callback);
+
+        Callback<F>* ptr = cb.get();
+
+        std::lock_guard<std::mutex> lock(_callbacksMutex);
+        _callbacks[ptr] = std::move(cb);
+
+        return ptr;
+    }
+
+    template<class F>
+    inline void Environment::SetUserCallback(AnyPointer ptr, F callback)
+    {
         std::lock_guard<std::mutex> lock(_callbacksMutex);
 
         if (callback)
         {
-            auto cb = std::make_unique<Callback<Signature> >();
-            cb->func = std::function<Signature>(callback);
+            auto cb = std::make_unique<Callback<F> >();
+            cb->func = std::move(callback);
             _callbacks[ptr] = std::move(cb);
         }
         else

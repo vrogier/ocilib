@@ -4,7 +4,7 @@
 
 namespace TestCApi
 {
-    static void OnSubscriptionEvent(OCI_Event* event)
+    static void OnSubscriptionEvent(void *ctx, OCI_Event* event)
     {
         (void) event;
     }
@@ -32,7 +32,7 @@ namespace TestCApi
         const auto stmt = OCI_StatementCreate(conn);
         ASSERT_NE(nullptr, stmt);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("TestRegisterSecureModeId"), OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 120);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("TestRegisterSecureModeId"), OCI_CNT_ALL, OnSubscriptionEvent, nullptr, OCI_SRM_SECURE_NOTIFICATION, 120);
         ASSERT_NE(nullptr, sub);
     
         ASSERT_EQ(String(OCI_TEXT("TestRegisterSecureModeId")), String(OCI_SubscriptionGetName(sub)));
@@ -66,7 +66,7 @@ namespace TestCApi
             { "SubscriptionGetConnection", [] { return nullptr == OCI_SubscriptionGetConnection(nullptr); } },
             { "SubscriptionGetName", [] { return nullptr == OCI_SubscriptionGetName(nullptr); } },
             { "SubscriptionGetTimeout", [] { return 0 == OCI_SubscriptionGetTimeout(nullptr); } },
-            { "SubscriptionRegister", [] { return nullptr == OCI_SubscriptionCreate(nullptr, OCI_TEXT("x"), 1, nullptr, 1, 1); } },
+            { "SubscriptionRegister", [] { return nullptr == OCI_SubscriptionCreate(nullptr, OCI_TEXT("x"), 1, nullptr, nullptr, 1, 1); } },
             { "SubscriptionUnregister", [] { return !OCI_SubscriptionUnregister(nullptr); } },
         }));
 
@@ -86,7 +86,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OCI_TEXT("TestSecureSubNotAvail"),
-            OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 0));
+            OCI_CNT_ALL, OnSubscriptionEvent, nullptr, OCI_SRM_SECURE_NOTIFICATION, 0));
 
         const auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);
@@ -110,7 +110,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_AuthInfoFree(auth));
 
         ASSERT_EQ(nullptr, OCI_SubscriptionCreate(conn, OCI_TEXT("TestSecureSubNotAvail"),
-            OCI_CNT_ALL, OnSubscriptionEvent, OCI_SRM_SECURE_NOTIFICATION, 0));
+            OCI_CNT_ALL, OnSubscriptionEvent, nullptr, OCI_SRM_SECURE_NOTIFICATION, 0));
 
         const auto err = OCI_GetLastError();
         ASSERT_NE(nullptr, err);

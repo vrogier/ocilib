@@ -867,10 +867,10 @@ OCI_UInt32 OcilibCollectionGetCount
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibCollectionToText
+ * OcilibCollectionToString
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibCollectionToText
+OCI_Boolean OcilibCollectionToString
 (
     OCI_Collection *coll,
     OCI_UInt32     *size,
@@ -1050,4 +1050,43 @@ OCI_Boolean OcilibCollectionToText
             }
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibCollectionToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibCollectionToText
+(
+    OCI_Collection *coll,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_COLLECTION, coll
+    );
+
+    OCI_UInt32 size = 0;
+
+    CHECK_PTR(OCI_IPC_COLLECTION, coll);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    CHECK(OcilibCollectionToString(coll, &size, NULL));
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, (OCI_Size) size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        size = (OCI_UInt32) (*length - 1);
+
+        CHECK(OcilibCollectionToString(coll, &size, buffer));
+
+        *length = (OCI_Size) size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

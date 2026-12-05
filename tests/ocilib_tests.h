@@ -61,6 +61,17 @@ extern const OCI_Char* SUBSCR_ADDR;
 using Mutex = std::recursive_mutex;
 using Guard = std::lock_guard<::Mutex>;
 
+/* Capacity argument for the unified *ToText buffer convention:
+   OCI_DateToText(date, fmt, buffer, TextCapacity(64)) */
+struct TextCapacity
+{
+    explicit TextCapacity(OCI_Size capacity) : value(capacity) {}
+
+    operator OCI_Size*() { return &value; }
+
+    OCI_Size value;
+};
+
 struct Error
 {
     OCI_ErrorCode Code;

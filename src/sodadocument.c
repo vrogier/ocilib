@@ -528,13 +528,13 @@ const OCI_Char* OcilibSodaDocumentGetText
 
             doc->content_text_size = 0;
 
-            CHECK(OcilibJsonToText(json, NULL, &doc->content_text_size, 0));
+            CHECK(OcilibJsonToString(json, NULL, &doc->content_text_size, 0));
 
             ALLOC_DATA(OCI_IPC_STRING, doc->content_text, doc->content_text_size + 1);
 
             OCI_UInt32 len = doc->content_text_size + 1;
 
-            CHECK(OcilibJsonToText(json, doc->content_text, &len, 0));
+            CHECK(OcilibJsonToString(json, doc->content_text, &len, 0));
 
             OcilibJsonFree(json);
             json = NULL;

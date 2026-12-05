@@ -47,8 +47,10 @@
 <h2 id="concepts">Concepts</h2>
 <p>Polling wastes round-trips.</p>
 <p><strong>Subscribing</strong> your dequeues once lets Oracle call your callback when a message arrives — needs the environment's events flag (like all async features):</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="n">OCI_Dequeue</span><span class="w"> </span><span class="o">*</span><span class="n">deq</span><span class="p">)</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Dequeue</span><span class="w"> </span><span class="o">*</span><span class="n">deq</span><span class="p">)</span>
 <span class="p">{</span>
+<span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="n">ctx</span><span class="p">;</span>
+
 <span class="w">    </span><span class="n">OCI_Message</span><span class="w"> </span><span class="o">*</span><span class="n">msg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DequeueGet</span><span class="p">(</span><span class="n">deq</span><span class="p">);</span><span class="w">        </span><span class="cm">/* the message that woke us */</span>
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 <span class="w">    </span><span class="p">{</span>
@@ -70,7 +72,7 @@
 </pre></div>
 </div></div>
 <p>The examples below set immediate dequeue visibility, so each remove-mode dequeue inside the callback is an independent transaction. With the default on-commit visibility, the consumer workflow must commit the dequeue instead.</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="n">err</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ENV_EVENTS</span><span class="p">);</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="n">err</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ENV_EVENTS</span><span class="p">);</span>
 <span class="cm">/* … multi-consumer queue table/queue started, dequeues created … */</span>
 
 <span class="n">OCI_DequeueSetConsumer</span><span class="p">(</span><span class="n">deq1</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"C1"</span><span class="p">));</span>
@@ -83,7 +85,7 @@
 
 <span class="n">OCI_Dequeue</span><span class="w"> </span><span class="o">*</span><span class="n">deqs</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">deq1</span><span class="p">,</span><span class="w"> </span><span class="n">deq2</span><span class="w"> </span><span class="p">};</span>
 <span class="n">OCI_EnvironmentSetSubscriptionPort</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="mi">9998</span><span class="p">);</span><span class="w">      </span><span class="cm">/* optional fixed port */</span>
-<span class="n">OCI_DequeueSubscribe</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">deqs</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">on_message</span><span class="p">);</span><span class="w">  </span><span class="cm">/* async! */</span>
+<span class="n">OCI_DequeueSubscribe</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">deqs</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">on_message</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span><span class="w">  </span><span class="cm">/* async! */</span>
 
 <span class="cm">/* … later … */</span>
 <span class="n">OCI_DequeueUnsubscribe</span><span class="p">(</span><span class="n">deq1</span><span class="p">);</span>
@@ -155,8 +157,8 @@ input and retrying the batch.</p>
 <p>Async dequeue is a callback, not a loop:</p>
 <ol>
 <li><strong>Register the callback</strong> — <code>OCI_DequeueSubscribe(con, deqs, count, timeout,
-   handler)</code> for the whole dequeue set.</li>
-<li><strong>Receive the dequeue</strong> — the handler signature is <code>void (*)(OCI_Dequeue *)</code>
+   handler, ctx)</code> for the whole dequeue set.</li>
+<li><strong>Receive the dequeue</strong> — the handler signature is <code>void (*)(void *ctx, OCI_Dequeue *)</code>
    in C and <code>void (*)(Dequeue&amp;)</code> in C++.</li>
 <li><strong>Process the message</strong> — call <code>OCI_DequeueGet</code>/<code>Get</code>, then use the normal
    message getters. The returned message remains owned by the dequeue.</li>

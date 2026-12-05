@@ -426,7 +426,7 @@ namespace TestCppApi
 
             stmt.Execute(OCI_TEXT("select value from TestIssue377"));
             auto rs = stmt.GetResultset();
-            while (rs++)
+            while (rs.Next())
             {
                 ASSERT_EQ(values[insertedCount], rs.Get<OCI_Int64>(0));
                 insertedCount++;

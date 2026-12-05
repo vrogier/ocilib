@@ -6,7 +6,7 @@
 #define SIZE_NAME  20
 #define SIZE_VALUE 100
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -19,7 +19,7 @@ int main(void)
     char tab_values[SIZE_ARRAY][SIZE_VALUE + 1];
     char tab_results[SIZE_ARRAY][SIZE_VALUE + 1];
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {

@@ -157,6 +157,9 @@
     <ClCompile Include="TestLobCpp.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
+    <ClCompile Include="TestTextBuffer.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
     <ClCompile Include="TestNumber.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
@@ -455,6 +458,9 @@
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestRowIteratorCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestStringArgCpp.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestSoda.cpp">

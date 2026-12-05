@@ -25,7 +25,7 @@
 namespace ocilib
 {
 
-    inline Enqueue::Enqueue(const TypeInfo &typeInfo, const String& queueName)
+    inline Enqueue::Enqueue(const TypeInfo &typeInfo, StringArg queueName)
     {
         auto connection = typeInfo.GetConnection();
 

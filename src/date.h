@@ -190,8 +190,17 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDateToCTime
 OCI_SYM_LOCAL OCI_Boolean OcilibDateFromCTime
 (
     OCI_Date * date,
-    struct tm* ptm,
+    const struct tm* ptm,
     time_t     t
+);
+
+
+OCI_SYM_LOCAL OCI_Boolean OcilibDateToText
+(
+    OCI_Date       *date,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 #endif /* OCILIB_DATE_H_INCLUDED */

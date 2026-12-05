@@ -379,7 +379,7 @@ OCI_Int32 OcilibFormatParseSql
 
                 if (ref)
                 {
-                    CHECK(OcilibReferenceToText( ref, (OCI_UInt32) osizeof(temp) - 1, temp));
+                    CHECK(OcilibReferenceToString( ref, (OCI_UInt32) osizeof(temp) - 1, temp));
 
                     len = (OCI_Int32) ostrlen(temp);
 
@@ -410,7 +410,7 @@ OCI_Int32 OcilibFormatParseSql
 
                     OCI_UInt32 json_size = 0;
 
-                    CHECK(OcilibJsonToText(json, NULL, &json_size, 0));
+                    CHECK(OcilibJsonToString(json, NULL, &json_size, 0));
 
                     len = (OCI_Int32) json_size + 2;
 
@@ -420,7 +420,7 @@ OCI_Int32 OcilibFormatParseSql
 
                         pb[0] = OCI_TEXT('\'');
 
-                        CHECK(OcilibJsonToText(json, pb + 1, &out_size, 0));
+                        CHECK(OcilibJsonToString(json, pb + 1, &out_size, 0));
 
                         pb[out_size + 1] = OCI_TEXT('\'');
 

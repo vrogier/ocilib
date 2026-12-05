@@ -57,7 +57,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline Column ColumnView<T>::operator[](const String& name) const
+    inline Column ColumnView<T>::operator[](StringArg name) const
     {
         return _owner->GetColumn(name);
     }
@@ -69,13 +69,13 @@ namespace ocilib
     }
 
     template<class T>
-    inline bool ColumnView<T>::Contains(const String& name) const
+    inline bool ColumnView<T>::Contains(StringArg name) const
     {
         return IndexOf(name) != -1;
     }
 
     template<class T>
-    inline Int32 ColumnView<T>::IndexOf(const String& name) const
+    inline Int32 ColumnView<T>::IndexOf(StringArg name) const
     {
         return _owner->GetColumnIndex(name);
     }

@@ -623,7 +623,7 @@ namespace ocilib
          * environment with it.
          *
          */
-        Environment(EnvironmentFlags mode = Environment::Default, const String& libpath = OCI_TEXT(""));
+        Environment(EnvironmentFlags mode = Environment::Default, StringArg libpath = OCI_TEXT(""));
 
         /**
         * @brief
@@ -740,6 +740,32 @@ namespace ocilib
         *
         */
         typedef core::Enum<CharsetModeValues> CharsetMode;
+
+        /**
+        * @brief
+        * Environment statistics enumerated values
+        *
+        */
+        enum StatValues
+        {
+            /** Bytes allocated by OCILIB and by the Oracle client for the environment */
+            StatBytes       = OCI_UST_BYTES,
+            /** Number of allocated OCI handles */
+            StatHandles     = OCI_UST_HANDLES,
+            /** Number of allocated OCI descriptors */
+            StatDescriptors = OCI_UST_DESCRIPTORS,
+            /** Number of allocated OCI object instances */
+            StatObjects     = OCI_UST_OBJECTS
+        };
+
+        /**
+        * @brief
+        * Environment statistic
+        *
+        * Possible values are Environment::StatValues
+        *
+        */
+        typedef core::Enum<StatValues> Stat;
 
         /**
         * @brief
@@ -992,8 +1018,11 @@ namespace ocilib
         * @brief
         * User callback for HA event notifications
         *
+        * @note
+        * Any callable can be used: free functions, capturing lambdas, bound member functions, function objects
+        *
         */
-        typedef void (*HAHandlerProc) (Connection& con, HAEventSource eventSource, HAEventType eventType, Timestamp& time);
+        using HAHandlerProc = std::function<void(Connection& con, HAEventSource eventSource, HAEventType eventType, Timestamp& time)>;
 
         /**
          * @brief
@@ -1034,10 +1063,10 @@ namespace ocilib
         * @brief
         * Return the requested internal environment statistic
         *
-        * @param stat : statistic to retrieve (see OCI_UST_*)
+        * @param stat : statistic to retrieve (see Environment::StatValues)
         *
         */
-        [[nodiscard]] UInt64 GetStats(OCI_Stat stat) const;
+        [[nodiscard]] UInt64 GetStats(Stat stat) const;
 
         /**
          * @brief
@@ -1114,7 +1143,7 @@ namespace ocilib
          * Default value is false
          *
          */
-        void EnableWarnings(bool value);
+        Environment& EnableWarnings(bool value);
 
         /**
         * @brief
@@ -1142,7 +1171,7 @@ namespace ocilib
         * For BINARY_DOUBLE and BINARY_FLOAT, refer to the C Standard Library printf() family documentation
         *
         */
-        Environment& SetFormat(FormatType formatType, const String& format);
+        Environment& SetFormat(FormatType formatType, StringArg format);
 
         /**
         * @brief
@@ -1196,8 +1225,8 @@ namespace ocilib
          * If the client side spfile is not provided, the database is started with its server-side spfile.
          *
          */
-        void StartDatabase(const AuthInfo& auth, const String& db, Environment::StartFlags startFlags, Environment::StartMode startMode,
-                           const String& spfile = OCI_TEXT(""));
+        void StartDatabase(const AuthInfo& auth, StringArg db, Environment::StartFlags startFlags, Environment::StartMode startMode,
+                           StringArg spfile = OCI_TEXT(""));
 
         /**
          * @brief
@@ -1231,19 +1260,22 @@ namespace ocilib
          * If the param 'db' is empty then a connection to the default local DB is done.
          *
          */
-        void ShutdownDatabase(const AuthInfo& auth, const String& db, Environment::ShutdownFlags shutdownFlags,Environment::ShutdownMode shutdownMode);
+        void ShutdownDatabase(const AuthInfo& auth, StringArg db, Environment::ShutdownFlags shutdownFlags,Environment::ShutdownMode shutdownMode);
 
         /**
          * @brief
-         * Change the password of the given user on the given database
+         * Change the password of a user on the given database
          *
+         * @param auth    - Authentication information carrying the user name and current password
          * @param db      - Oracle Service Name
-         * @param user    - Oracle User name
-         * @param pwd     - Oracle User password
          * @param newPwd  - Oracle User New password
          *
+         * @note
+         * No active connection is required (works with expired passwords).
+         * The authentication information is not updated with the new password.
+         *
          */
-        void ChangeUserPassword(const String& db, const String& user, const String& pwd, const String& newPwd);
+        void ChangePassword(const AuthInfo& auth, StringArg db, StringArg newPwd);
 
         /**
          * @brief
@@ -1314,7 +1346,7 @@ namespace ocilib
          * This call is supported from Oracle 10gR2.
          *
          */
-        Environment& SetSubscriptionAddress(const String& address);
+        Environment& SetSubscriptionAddress(StringArg address);
 
     private:
 
@@ -1323,10 +1355,10 @@ namespace ocilib
         friend class Environment;
         };
 
-        static void HAHandler(OCI_Connection* pConnection, UInt32 source, UInt32 event, OCI_Timestamp* pTimestamp);
-        static UInt32 TAFHandler(OCI_Connection* pConnection, UInt32 type, UInt32 event);
-        static void NotifyHandler(OCI_Event* pEvent);
-        static void NotifyHandlerAQ(OCI_Dequeue* pDequeue);
+        static void HAHandler(void* ctx, OCI_Connection* pConnection, UInt32 source, UInt32 event, OCI_Timestamp* pTimestamp);
+        static UInt32 TAFHandler(void* ctx, OCI_Connection* pConnection, UInt32 type, UInt32 event);
+        static void NotifyHandler(void* ctx, OCI_Event* pEvent);
+        static void NotifyHandlerAQ(void* ctx, OCI_Dequeue* pDequeue);
 
         [[nodiscard]] static Environment* GetInstance(OCI_Environment* env);
 
@@ -1336,18 +1368,21 @@ namespace ocilib
             virtual ~CallbackBase() = default;
         };
 
-        template<class Sig>
+        template<class F>
         class Callback : public CallbackBase
         {
         public:
-            std::function<Sig> func;
+            F func;
         };
 
-        template<class T>
-        std::function<typename std::remove_pointer<T>::type> GetUserCallback(AnyPointer ptr);
+        template<class F>
+        F GetUserCallback(AnyPointer ptr);
 
-        template<class T>
-        void SetUserCallback(AnyPointer ptr, T callback);
+        template<class F>
+        void SetUserCallback(AnyPointer ptr, F callback);
+
+        template<class F>
+        Callback<F>* StoreCallback(F callback);
 
     public:
 
@@ -1421,7 +1456,7 @@ namespace ocilib
          * it calls Open() with the given parameters
          *
          */
-        Pool(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize, UInt32 increment = 1);
+        Pool(const AuthInfo& auth, StringArg db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize, UInt32 increment = 1);
 
         /**
          * @brief
@@ -1442,7 +1477,7 @@ namespace ocilib
          * fully before opening the pool.
          *
          */
-        void Open(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize,UInt32 increment = 1);
+        void Open(const AuthInfo& auth, StringArg db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize,UInt32 increment = 1);
 
         /**
          * @brief
@@ -1479,7 +1514,7 @@ namespace ocilib
          *   session with the same attributes"
          *
          */
-        [[nodiscard]] Connection GetConnection(const String& sessionTag = OCI_TEXT(""));
+        [[nodiscard]] Connection GetConnection(StringArg sessionTag = OCI_TEXT(""));
 
         /**
          * @brief
@@ -1495,7 +1530,7 @@ namespace ocilib
          * Sharding keys require Oracle 12cR2 or above.
          *
          */
-        [[nodiscard]] Connection GetConnection(const String& sessionTag, const AuthInfo& auth);
+        [[nodiscard]] Connection GetConnection(StringArg sessionTag, const AuthInfo& auth);
 
         /**
          * @brief
@@ -1633,7 +1668,7 @@ namespace ocilib
          * Set the renewed token
          *
          */
-        TokenRenewal& SetToken(const String& token)
+        TokenRenewal& SetToken(StringArg token)
         {
             /* Ownership: retained copy — the carrier owns this member string;
                the underlying C structure borrows it until the library copies it
@@ -1651,7 +1686,7 @@ namespace ocilib
          * Set the renewed IAM PKCS#8 private key (full PEM content or its base64 body)
          *
          */
-        TokenRenewal& SetIAMPrivateKey(const String& iamPrivateKey)
+        TokenRenewal& SetIAMPrivateKey(StringArg iamPrivateKey)
         {
             _iamPrivateKey = iamPrivateKey;
             _carrier.iam_private_key = _iamPrivateKey.c_str();
@@ -1685,10 +1720,8 @@ namespace ocilib
         /**
          * Token renewal callback invoked when a fresh token is required.
          *
-         * This is a plain function pointer, like the HA/TAF/notification callback
-         * types: capturing lambdas, bound member functions and stateful function
-         * objects cannot be used. Use a non-capturing lambda or a free/static
-         * function.
+         * Any callable can be used: free functions, capturing lambdas, bound
+         * member functions and stateful function objects.
          *
          * @warning
          * The callback is invoked through a C/Oracle callback boundary and must
@@ -1697,7 +1730,7 @@ namespace ocilib
          * behavior. User code must catch and handle its own exceptions internally,
          * leaving the token unset if renewal cannot be performed.
          */
-        typedef void (*TokenCallbackProc) (TokenRenewal&);
+        using TokenCallbackProc = std::function<void(TokenRenewal&)>;
 
         /**
          * @brief
@@ -1717,7 +1750,7 @@ namespace ocilib
          * @param password - User password
          *
          */
-        AuthInfo(const Environment& env, const String& user, const String& password);
+        AuthInfo(const Environment& env, StringArg user, StringArg password);
 
         /**
          * @brief
@@ -1757,7 +1790,7 @@ namespace ocilib
          * Set the database credentials
          *
          */
-        AuthInfo& SetCredentials(const String& user, const String& password);
+        AuthInfo& SetCredentials(StringArg user, StringArg password);
 
         /**
          * @brief
@@ -1772,14 +1805,14 @@ namespace ocilib
          * Set the proxy client (end user) name for middle tier authentication
          *
          */
-        AuthInfo& SetProxyClientName(const String& name);
+        AuthInfo& SetProxyClientName(StringArg name);
 
         /**
          * @brief
          * Set the proxy client X.509 distinguished name for middle tier authentication
          *
          */
-        AuthInfo& SetProxyDistinguishedName(const String& name);
+        AuthInfo& SetProxyDistinguishedName(StringArg name);
 
         /**
          * @brief
@@ -1844,7 +1877,7 @@ namespace ocilib
          * Set a bearer token (Azure Entra ID / OAuth2)
          *
          */
-        AuthInfo& SetBearerToken(const String& token);
+        AuthInfo& SetBearerToken(StringArg token);
 
         /**
          * @brief
@@ -1855,7 +1888,7 @@ namespace ocilib
          * PEM armor lines and whitespaces are removed from the key
          *
          */
-        AuthInfo& SetIAMToken(const String& token, const String& iamPrivateKey);
+        AuthInfo& SetIAMToken(StringArg token, StringArg iamPrivateKey);
 
         /**
          * @brief
@@ -2068,7 +2101,7 @@ namespace ocilib
         * User callback for TAF event notifications
         *
         */
-        typedef FailoverResult (*TAFHandlerProc) (Connection& con, FailoverRequest failoverRequest, FailoverEvent failoverEvent);
+        using TAFHandlerProc = std::function<FailoverResult(Connection& con, FailoverRequest failoverRequest, FailoverEvent failoverEvent)>;
 
         /**
          * @brief
@@ -2087,7 +2120,7 @@ namespace ocilib
          * @param db     - Oracle Service Name
          *
          */
-        Connection(const AuthInfo& auth, const String& db);
+        Connection(const AuthInfo& auth, StringArg db);
 
         /**
          * @brief
@@ -2101,7 +2134,7 @@ namespace ocilib
          * @param db     - Oracle Service name or TNS alias
          *
          */
-        void Open(const AuthInfo& auth, const String& db);
+        void Open(const AuthInfo& auth, StringArg db);
 
         /**
          * @brief
@@ -2193,17 +2226,6 @@ namespace ocilib
 
         /**
          * @brief
-         * Return the current logged user password
-         *
-         * @note
-         * The returned value is the password held by the authentication information
-         * the connection was opened with
-         *
-         */
-        [[nodiscard]] String GetPassword() const;
-
-        /**
-         * @brief
          * Return the connected database server string version
          *
          * @note
@@ -2250,7 +2272,7 @@ namespace ocilib
          * @param newPwd - New password
          *
          */
-        void ChangePassword(const String& newPwd);
+        void ChangePassword(StringArg newPwd);
 
         /**
          * @brief
@@ -2273,7 +2295,7 @@ namespace ocilib
          * To untag a session, call SetSessionTag() with an empty 'tag' parameter
          *
          */
-        Connection& SetSessionTag(const String& tag);
+        Connection& SetSessionTag(StringArg tag);
 
         /**
          * @brief
@@ -2373,7 +2395,7 @@ namespace ocilib
          * - TraceDetail   : 64 bytes
          *
          */
-        Connection& SetTrace(SessionTrace trace, const String& value);
+        Connection& SetTrace(SessionTrace trace, StringArg value);
 
         /**
          * @brief
@@ -2840,7 +2862,7 @@ namespace ocilib
         * Default connection Number format is computed from Environment::GetFormat()
         *
         */
-        Number(const Environment& env, const String& str, const String& format = OCI_TEXT(""));
+        Number(const Environment& env, StringArg str, StringArg format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -2856,7 +2878,7 @@ namespace ocilib
         * Default connection number format is computed from Environment::GetFormat()
         *
         */
-        void FromString(const String& str, const String& format = OCI_TEXT("")) const;
+        void FromString(StringArg str, StringArg format = OCI_TEXT("")) const;
 
         /**
         * @brief
@@ -2868,7 +2890,7 @@ namespace ocilib
         * For number formats, refer to the Oracle SQL documentation
         *
         */
-        [[nodiscard]] String ToString(const String& format) const;
+        [[nodiscard]] String ToString(StringArg format) const;
 
         /**
         * @brief
@@ -3053,7 +3075,7 @@ namespace ocilib
         *
         */
 
-        Date(const Environment& env, const String& str, const String& format = OCI_TEXT(""));
+        Date(const Environment& env, StringArg str, StringArg format = OCI_TEXT(""));
 
         /**
          * @brief
@@ -3252,7 +3274,7 @@ namespace ocilib
          * @param day - Day of the week
          *
          */
-        Date NextDay(const String& day) const;
+        Date NextDay(StringArg day) const;
 
         /**
          * @brief
@@ -3269,7 +3291,7 @@ namespace ocilib
          * @param tzDst - Destination zone
          *
          */
-        void ChangeTimeZone(const String& tzSrc, const String& tzDst);
+        void ChangeTimeZone(StringArg tzSrc, StringArg tzDst);
 
         /**
         * @brief
@@ -3285,7 +3307,7 @@ namespace ocilib
         * Default connection date format is computed from Environment::GetFormat()
         *
         */
-        void FromString(const String& str, const String& format = OCI_TEXT(""));
+        void FromString(StringArg str, StringArg format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -3297,7 +3319,7 @@ namespace ocilib
         * For date time formats, refer to the Oracle SQL documentation
         *
         */
-        [[nodiscard]] String ToString(const String& format) const;
+        [[nodiscard]] String ToString(StringArg format) const;
 
         /**
         * @brief
@@ -3515,7 +3537,7 @@ namespace ocilib
         * For interval format, refer to the Oracle SQL documentation
         *
         */
-        Interval(const Environment& env, IntervalType type, const String& data);
+        Interval(const Environment& env, IntervalType type, StringArg data);
 
         /**
         * @brief
@@ -3744,7 +3766,7 @@ namespace ocilib
         * @param timeZone - Time zone name
         *
         */
-        void UpdateTimeZone(const String& timeZone);
+        void UpdateTimeZone(StringArg timeZone);
 
         /**
         * @brief
@@ -3756,7 +3778,7 @@ namespace ocilib
         * For interval format, refer to the Oracle SQL documentation
         *
         */
-        void FromString(const String& data);
+        void FromString(StringArg data);
 
         /**
         * @brief
@@ -3969,7 +3991,7 @@ namespace ocilib
         * For date time formats, refer to the Oracle SQL documentation
         *
         */
-        Timestamp(const Environment& env, TimestampType type, const String& data, const String& format = OCI_TEXT(""));
+        Timestamp(const Environment& env, TimestampType type, StringArg data, StringArg format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -4167,7 +4189,7 @@ namespace ocilib
         * @param timeZone   - name of a time zone to use [optional]
         *
         */
-        Timestamp& SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone = OCI_TEXT(""));
+        Timestamp& SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, StringArg timeZone = OCI_TEXT(""));
 
         /**
         * @brief
@@ -4188,7 +4210,7 @@ namespace ocilib
         * - Applies to TimeStamp::WithTimeZone only
         *
         */
-        Timestamp& SetTimeZone(const String& timeZone);
+        Timestamp& SetTimeZone(StringArg timeZone);
 
         /**
         * @brief
@@ -4227,7 +4249,7 @@ namespace ocilib
         * For date time formats, refer to the Oracle SQL documentation
         *
         */
-        void FromString(const String& data, const String& format = OCI_STRING_FORMAT_DATE);
+        void FromString(StringArg data, StringArg format = OCI_STRING_FORMAT_DATE);
 
         /**
         * @brief
@@ -4240,7 +4262,7 @@ namespace ocilib
         * For date time / timestamp formats, refer to the Oracle SQL documentation
         *
         */
-        [[nodiscard]] String ToString(const String& format, Int32 precision) const;
+        [[nodiscard]] String ToString(StringArg format, Int32 precision) const;
 
         /**
         * @brief
@@ -4781,7 +4803,7 @@ namespace ocilib
         * the file object must not be accessed anymore once the parent connection object gets out of scope
         *
         */
-        File(const Connection& connection, const String& directory, const String& name);
+        File(const Connection& connection, StringArg directory, StringArg name);
 
         /**
         * @brief
@@ -4854,7 +4876,7 @@ namespace ocilib
         * - Files fetched from resultset can't be assigned a new directory and name
         *
         */
-        File& SetInfos(const String& directory, const String& name);
+        File& SetInfos(StringArg directory, StringArg name);
 
         /**
         * @brief
@@ -4993,7 +5015,7 @@ namespace ocilib
         * it must not be used after the parent connection is destroyed.
         *
         */
-        TypeInfo(const Connection& connection, const String& name, TypeInfoType type);
+        TypeInfo(const Connection& connection, StringArg name, TypeInfoType type);
 
         /**
         * @brief
@@ -5053,7 +5075,7 @@ namespace ocilib
         * The column name is case-insensitive.
         *
         */
-        [[nodiscard]] Column GetColumn(const String& name) const;
+        [[nodiscard]] Column GetColumn(StringArg name) const;
 
         /**
         * @brief
@@ -5068,7 +5090,7 @@ namespace ocilib
         * The 0-based column index or -1 if no column has the given name.
         *
         */
-        [[nodiscard]] Int32 GetColumnIndex(const String& name) const;
+        [[nodiscard]] Int32 GetColumnIndex(StringArg name) const;
 
         /**
         * @brief
@@ -5089,7 +5111,7 @@ namespace ocilib
         * - For types, it returns true if the type is final and false if it is virtual
         *
         */
-        [[nodiscard]] OCI_Boolean IsFinalType() const;
+        [[nodiscard]] bool IsFinalType() const;
 
         /**
         * @brief
@@ -5178,7 +5200,7 @@ namespace ocilib
         * @param name - Attribute name
         *
         */
-        [[nodiscard]] bool IsAttributeNull(const String& name) const;
+        [[nodiscard]] bool IsAttributeNull(StringArg name) const;
 
         /**
         * @brief
@@ -5187,7 +5209,7 @@ namespace ocilib
         * @param name - Attribute name
         *
         */
-        Object& SetAttributeNull(const String& name);
+        Object& SetAttributeNull(StringArg name);
 
         /**
         * @brief
@@ -5227,7 +5249,7 @@ namespace ocilib
         *
         */
         template<class T>
-        [[nodiscard]] T Get(const String& name) const;
+        [[nodiscard]] T Get(StringArg name) const;
 
         /**
         * @brief
@@ -5247,7 +5269,7 @@ namespace ocilib
         *
         */
         template<class T>
-        [[nodiscard]] std::optional<T> GetOptional(const String& name) const;
+        [[nodiscard]] std::optional<T> GetOptional(StringArg name) const;
 
         /**
         * @brief
@@ -5263,7 +5285,7 @@ namespace ocilib
         *
         */
         template<class T>
-        void Get(const String& name, T& value) const;
+        void Get(StringArg name, T& value) const;
 
         /**
         * @brief
@@ -5279,7 +5301,7 @@ namespace ocilib
         *
         */
         template<class T>
-        void Get(const String& name, Collection<T>& value) const;
+        void Get(StringArg name, Collection<T>& value) const;
 
         /**
         * @brief
@@ -5295,7 +5317,7 @@ namespace ocilib
         *
         */
         template<class T>
-        Object& Set(const String& name, const T& value);
+        Object& Set(StringArg name, const T& value);
 
         /**
         * @brief
@@ -5624,7 +5646,7 @@ namespace ocilib
          *
          *
          */
-        void FromString(const String& str, VectorFormat format, UInt32 dimensions);
+        void FromString(StringArg str, VectorFormat format, UInt32 dimensions);
 
         /**
         * @brief
@@ -5809,7 +5831,7 @@ namespace ocilib
         * @param encoding   - Text encoding option
         *
         */
-        void LoadText(const String& text, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
+        void LoadText(StringArg text, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
 
         /**
         * @brief
@@ -5821,7 +5843,7 @@ namespace ocilib
         * @param encoding   - Text encoding option
         *
         */
-        void LoadText(const OCI_Char* text, UInt32 length, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
+        void LoadText(const String::value_type* text, UInt32 length, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
 
         /**
         * @brief
@@ -6011,7 +6033,7 @@ namespace ocilib
         * owns the DOM node.
         *
         */
-        JsonNode CreateString(const String& value);
+        JsonNode CreateString(StringArg value);
 
         /**
         * @brief
@@ -6258,7 +6280,7 @@ namespace ocilib
         * @return The field JsonNode
         *
         */
-        [[nodiscard]] JsonNode GetFieldByName(const String& name) const;
+        [[nodiscard]] JsonNode GetFieldByName(StringArg name) const;
 
         /**
         * @brief
@@ -6276,7 +6298,7 @@ namespace ocilib
         * Return a JSON object field by name
         *
         */
-        [[nodiscard]] JsonNode GetField(const String& name) const;
+        [[nodiscard]] JsonNode GetField(StringArg name) const;
 
         /**
         * @brief
@@ -6314,7 +6336,7 @@ namespace ocilib
         * @return The field JsonNode
         *
         */
-        JsonNode operator[](const String& name) const;
+        JsonNode operator[](StringArg name) const;
 
         /**
         * @brief
@@ -6409,7 +6431,7 @@ namespace ocilib
         * avoid repeatedly rewriting the same node in hot paths.
         *
         */
-        JsonNode& SetString(const String& value);
+        JsonNode& SetString(StringArg value);
 
         /**
         * @brief
@@ -6496,7 +6518,7 @@ namespace ocilib
         * @param value - Field value
         *
         */
-        JsonNode& SetField(const String& name, const JsonNode& value);
+        JsonNode& SetField(StringArg name, const JsonNode& value);
 
         /**
         * @brief
@@ -6570,7 +6592,7 @@ namespace ocilib
         * @param oldName - Current field name
         * @param newName - New field name
         */
-        void RenameField(const String& oldName, const String& newName);
+        void RenameField(StringArg oldName, StringArg newName);
 
         /**
         * @brief
@@ -6626,7 +6648,7 @@ namespace ocilib
         *
         * @return true if the field exists, false otherwise
         */
-        [[nodiscard]] bool HasField(const String& name) const;
+        [[nodiscard]] bool HasField(StringArg name) const;
 
         /**
         * @brief
@@ -6638,7 +6660,7 @@ namespace ocilib
         * @param name - Field name to remove
         *
         */
-        JsonNode& RemoveField(const String& name);
+        JsonNode& RemoveField(StringArg name);
 
         /**
         * @brief
@@ -6676,7 +6698,7 @@ namespace ocilib
         *
         * @return The matching node, or a null JsonNode if the path matches nothing
         */
-        [[nodiscard]] JsonNode GetByPath(const String& path) const;
+        [[nodiscard]] JsonNode GetByPath(StringArg path) const;
 
         /**
         * @brief
@@ -7038,7 +7060,7 @@ namespace ocilib
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
         */
-        [[nodiscard]] bool IsElementNull(const String& key) const;
+        [[nodiscard]] bool IsElementNull(StringArg key) const;
 
         /**
         * @brief
@@ -7051,7 +7073,7 @@ namespace ocilib
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
         */
-        Collection& SetElementNull(const String& key);
+        Collection& SetElementNull(StringArg key);
 
         /**
         * @brief
@@ -7064,7 +7086,7 @@ namespace ocilib
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
         */
-        [[nodiscard]] bool KeyExists(const String& key) const;
+        [[nodiscard]] bool KeyExists(StringArg key) const;
 
         /**
         * @brief
@@ -7093,7 +7115,7 @@ namespace ocilib
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
         */
-        [[nodiscard]] T Get(const String& key) const;
+        [[nodiscard]] T Get(StringArg key) const;
 
         /**
         * @brief
@@ -7117,7 +7139,7 @@ namespace ocilib
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
         */
-        Collection& Set(const String& key, const T& value);
+        Collection& Set(StringArg key, const T& value);
 
         /**
         * @brief
@@ -7133,7 +7155,7 @@ namespace ocilib
         * true if the element is successfully deleted
         *
         */
-        bool Delete(const String& key) const;
+        bool Delete(StringArg key) const;
 
         /**
         * @brief
@@ -7546,6 +7568,279 @@ namespace ocilib
 
         /**
         * @brief
+        * Oracle SQL command codes enumerated values (OCI_SFC_* constants)
+        *
+        */
+        enum SqlCommandValues
+        {
+            CommandCreateTable               = OCI_SFC_CREATE_TABLE,
+            CommandInsert                    = OCI_SFC_INSERT,
+            CommandSelect                    = OCI_SFC_SELECT,
+            CommandCreateCluster             = OCI_SFC_CREATE_CLUSTER,
+            CommandAlterCluster              = OCI_SFC_ALTER_CLUSTER,
+            CommandUpdate                    = OCI_SFC_UPDATE,
+            CommandDelete                    = OCI_SFC_DELETE,
+            CommandDropCluster               = OCI_SFC_DROP_CLUSTER,
+            CommandCreateIndex               = OCI_SFC_CREATE_INDEX,
+            CommandDropIndex                 = OCI_SFC_DROP_INDEX,
+            CommandAlterIndex                = OCI_SFC_ALTER_INDEX,
+            CommandDropTable                 = OCI_SFC_DROP_TABLE,
+            CommandCreateSequence            = OCI_SFC_CREATE_SEQUENCE,
+            CommandAlterSequence             = OCI_SFC_ALTER_SEQUENCE,
+            CommandAlterTable                = OCI_SFC_ALTER_TABLE,
+            CommandDropSequence              = OCI_SFC_DROP_SEQUENCE,
+            CommandGrantObject               = OCI_SFC_GRANT_OBJECT,
+            CommandRevokeObject              = OCI_SFC_REVOKE_OBJECT,
+            CommandCreateSynonym             = OCI_SFC_CREATE_SYNONYM,
+            CommandDropSynonym               = OCI_SFC_DROP_SYNONYM,
+            CommandCreateView                = OCI_SFC_CREATE_VIEW,
+            CommandDropView                  = OCI_SFC_DROP_VIEW,
+            CommandValidateIndex             = OCI_SFC_VALIDATE_INDEX,
+            CommandCreateProcedure           = OCI_SFC_CREATE_PROCEDURE,
+            CommandAlterProcedure            = OCI_SFC_ALTER_PROCEDURE,
+            CommandLock                      = OCI_SFC_LOCK,
+            CommandNoOp                      = OCI_SFC_NO_OP,
+            CommandRename                    = OCI_SFC_RENAME,
+            CommandComment                   = OCI_SFC_COMMENT,
+            CommandAuditObject               = OCI_SFC_AUDIT_OBJECT,
+            CommandNoauditObject             = OCI_SFC_NOAUDIT_OBJECT,
+            CommandCreateDatabaseLink        = OCI_SFC_CREATE_DATABASE_LINK,
+            CommandDropDatabaseLink          = OCI_SFC_DROP_DATABASE_LINK,
+            CommandCreateDatabase            = OCI_SFC_CREATE_DATABASE,
+            CommandAlterDatabase             = OCI_SFC_ALTER_DATABASE,
+            CommandCreateRollbackSeg         = OCI_SFC_CREATE_ROLLBACK_SEG,
+            CommandAlterRollbackSeg          = OCI_SFC_ALTER_ROLLBACK_SEG,
+            CommandDropRollbackSeg           = OCI_SFC_DROP_ROLLBACK_SEG,
+            CommandCreateTablespace          = OCI_SFC_CREATE_TABLESPACE,
+            CommandAlterTablespace           = OCI_SFC_ALTER_TABLESPACE,
+            CommandDropTablespace            = OCI_SFC_DROP_TABLESPACE,
+            CommandAlterSession              = OCI_SFC_ALTER_SESSION,
+            CommandAlterUser                 = OCI_SFC_ALTER_USER,
+            CommandCommit                    = OCI_SFC_COMMIT,
+            CommandRollback                  = OCI_SFC_ROLLBACK,
+            CommandSavepoint                 = OCI_SFC_SAVEPOINT,
+            CommandPlSqlExecute              = OCI_SFC_PL_SQL_EXECUTE,
+            CommandSetTransaction            = OCI_SFC_SET_TRANSACTION,
+            CommandAlterSystem               = OCI_SFC_ALTER_SYSTEM,
+            CommandExplain                   = OCI_SFC_EXPLAIN,
+            CommandCreateUser                = OCI_SFC_CREATE_USER,
+            CommandCreateRole                = OCI_SFC_CREATE_ROLE,
+            CommandDropUser                  = OCI_SFC_DROP_USER,
+            CommandDropRole                  = OCI_SFC_DROP_ROLE,
+            CommandSetRole                   = OCI_SFC_SET_ROLE,
+            CommandCreateSchema              = OCI_SFC_CREATE_SCHEMA,
+            CommandCreateControlFile         = OCI_SFC_CREATE_CONTROL_FILE,
+            CommandAlterTracing              = OCI_SFC_ALTER_TRACING,
+            CommandCreateTrigger             = OCI_SFC_CREATE_TRIGGER,
+            CommandAlterTrigger              = OCI_SFC_ALTER_TRIGGER,
+            CommandDropTrigger               = OCI_SFC_DROP_TRIGGER,
+            CommandAnalyzeTable              = OCI_SFC_ANALYZE_TABLE,
+            CommandAnalyzeIndex              = OCI_SFC_ANALYZE_INDEX,
+            CommandAnalyzeCluster            = OCI_SFC_ANALYZE_CLUSTER,
+            CommandCreateProfile             = OCI_SFC_CREATE_PROFILE,
+            CommandDropProfile               = OCI_SFC_DROP_PROFILE,
+            CommandAlterProfile              = OCI_SFC_ALTER_PROFILE,
+            CommandDropProcedure             = OCI_SFC_DROP_PROCEDURE,
+            CommandAlterResourceCost         = OCI_SFC_ALTER_RESOURCE_COST,
+            CommandCreateMaterializedViewLog = OCI_SFC_CREATE_MATERIALIZED_VIEW_LOG,
+            CommandAlterMaterializedViewLog  = OCI_SFC_ALTER_MATERIALIZED_VIEW_LOG,
+            CommandDropMaterializedViewLog   = OCI_SFC_DROP_MATERIALIZED_VIEW_LOG,
+            CommandCreateMaterializedView    = OCI_SFC_CREATE_MATERIALIZED_VIEW,
+            CommandAlterMaterializedView     = OCI_SFC_ALTER_MATERIALIZED_VIEW,
+            CommandDropMaterializedView      = OCI_SFC_DROP_MATERIALIZED_VIEW,
+            CommandCreateType                = OCI_SFC_CREATE_TYPE,
+            CommandDropType                  = OCI_SFC_DROP_TYPE,
+            CommandAlterRole                 = OCI_SFC_ALTER_ROLE,
+            CommandAlterType                 = OCI_SFC_ALTER_TYPE,
+            CommandCreateTypeBody            = OCI_SFC_CREATE_TYPE_BODY,
+            CommandAlterTypeBody             = OCI_SFC_ALTER_TYPE_BODY,
+            CommandDropTypeBody              = OCI_SFC_DROP_TYPE_BODY,
+            CommandDropLibrary               = OCI_SFC_DROP_LIBRARY,
+            CommandTruncateTable             = OCI_SFC_TRUNCATE_TABLE,
+            CommandTruncateCluster           = OCI_SFC_TRUNCATE_CLUSTER,
+            CommandAlterView                 = OCI_SFC_ALTER_VIEW,
+            CommandSetConstraints            = OCI_SFC_SET_CONSTRAINTS,
+            CommandCreateFunction            = OCI_SFC_CREATE_FUNCTION,
+            CommandAlterFunction             = OCI_SFC_ALTER_FUNCTION,
+            CommandDropFunction              = OCI_SFC_DROP_FUNCTION,
+            CommandCreatePackage             = OCI_SFC_CREATE_PACKAGE,
+            CommandAlterPackage              = OCI_SFC_ALTER_PACKAGE,
+            CommandDropPackage               = OCI_SFC_DROP_PACKAGE,
+            CommandCreatePackageBody         = OCI_SFC_CREATE_PACKAGE_BODY,
+            CommandAlterPackageBody          = OCI_SFC_ALTER_PACKAGE_BODY,
+            CommandDropPackageBody           = OCI_SFC_DROP_PACKAGE_BODY,
+            CommandLogon                     = OCI_SFC_LOGON,
+            CommandLogoff                    = OCI_SFC_LOGOFF,
+            CommandLogoffByCleanup           = OCI_SFC_LOGOFF_BY_CLEANUP,
+            CommandSessionRec                = OCI_SFC_SESSION_REC,
+            CommandSystemAudit               = OCI_SFC_SYSTEM_AUDIT,
+            CommandSystemNoaudit             = OCI_SFC_SYSTEM_NOAUDIT,
+            CommandAuditDefault              = OCI_SFC_AUDIT_DEFAULT,
+            CommandNoauditDefault            = OCI_SFC_NOAUDIT_DEFAULT,
+            CommandSystemGrant               = OCI_SFC_SYSTEM_GRANT,
+            CommandSystemRevoke              = OCI_SFC_SYSTEM_REVOKE,
+            CommandCreatePublicSynonym       = OCI_SFC_CREATE_PUBLIC_SYNONYM,
+            CommandDropPublicSynonym         = OCI_SFC_DROP_PUBLIC_SYNONYM,
+            CommandCreatePublicDatabaseLink  = OCI_SFC_CREATE_PUBLIC_DATABASE_LINK,
+            CommandDropPublicDatabaseLink    = OCI_SFC_DROP_PUBLIC_DATABASE_LINK,
+            CommandGrantRole                 = OCI_SFC_GRANT_ROLE,
+            CommandRevokeRole                = OCI_SFC_REVOKE_ROLE,
+            CommandExecuteProcedure          = OCI_SFC_EXECUTE_PROCEDURE,
+            CommandUserComment               = OCI_SFC_USER_COMMENT,
+            CommandEnableTrigger             = OCI_SFC_ENABLE_TRIGGER,
+            CommandDisableTrigger            = OCI_SFC_DISABLE_TRIGGER,
+            CommandEnableAllTriggers         = OCI_SFC_ENABLE_ALL_TRIGGERS,
+            CommandDisableAllTriggers        = OCI_SFC_DISABLE_ALL_TRIGGERS,
+            CommandNetworkError              = OCI_SFC_NETWORK_ERROR,
+            CommandExecuteType               = OCI_SFC_EXECUTE_TYPE,
+            CommandReadDirectory             = OCI_SFC_READ_DIRECTORY,
+            CommandWriteDirectory            = OCI_SFC_WRITE_DIRECTORY,
+            CommandFlashback                 = OCI_SFC_FLASHBACK,
+            CommandBecomeUser                = OCI_SFC_BECOME_USER,
+            CommandAlterMiningModel          = OCI_SFC_ALTER_MINING_MODEL,
+            CommandSelectMiningModel         = OCI_SFC_SELECT_MINING_MODEL,
+            CommandUseEdition                = OCI_SFC_USE_EDITION,
+            CommandCreateMiningModel         = OCI_SFC_CREATE_MINING_MODEL,
+            CommandAlterPublicSynonym        = OCI_SFC_ALTER_PUBLIC_SYNONYM,
+            CommandExecuteDirectory          = OCI_SFC_EXECUTE_DIRECTORY,
+            CommandSqlLoaderDirectPathLoad   = OCI_SFC_SQL_LOADER_DIRECT_PATH_LOAD,
+            CommandDatapumpDirectPathUnload  = OCI_SFC_DATAPUMP_DIRECT_PATH_UNLOAD,
+            CommandDatabaseStartup           = OCI_SFC_DATABASE_STARTUP,
+            CommandDatabaseShutdown          = OCI_SFC_DATABASE_SHUTDOWN,
+            CommandCreateSqlTxlnProfile      = OCI_SFC_CREATE_SQL_TXLN_PROFILE,
+            CommandAlterSqlTxlnProfile       = OCI_SFC_ALTER_SQL_TXLN_PROFILE,
+            CommandUseSqlTxlnProfile         = OCI_SFC_USE_SQL_TXLN_PROFILE,
+            CommandDropSqlTxlnProfile        = OCI_SFC_DROP_SQL_TXLN_PROFILE,
+            CommandCreateMeasureFolder       = OCI_SFC_CREATE_MEASURE_FOLDER,
+            CommandAlterMeasureFolder        = OCI_SFC_ALTER_MEASURE_FOLDER,
+            CommandDropMeasureFolder         = OCI_SFC_DROP_MEASURE_FOLDER,
+            CommandCreateCubeBuildProcess    = OCI_SFC_CREATE_CUBE_BUILD_PROCESS,
+            CommandAlterCubeBuildProcess     = OCI_SFC_ALTER_CUBE_BUILD_PROCESS,
+            CommandDropCubeBuildProcess      = OCI_SFC_DROP_CUBE_BUILD_PROCESS,
+            CommandCreateCube                = OCI_SFC_CREATE_CUBE,
+            CommandAlterCube                 = OCI_SFC_ALTER_CUBE,
+            CommandDropCube                  = OCI_SFC_DROP_CUBE,
+            CommandCreateCubeDimension       = OCI_SFC_CREATE_CUBE_DIMENSION,
+            CommandAlterCubeDimension        = OCI_SFC_ALTER_CUBE_DIMENSION,
+            CommandDropCubeDimension         = OCI_SFC_DROP_CUBE_DIMENSION,
+            CommandCreateDirectory           = OCI_SFC_CREATE_DIRECTORY,
+            CommandDropDirectory             = OCI_SFC_DROP_DIRECTORY,
+            CommandCreateLibrary             = OCI_SFC_CREATE_LIBRARY,
+            CommandCreateJava                = OCI_SFC_CREATE_JAVA,
+            CommandAlterJava                 = OCI_SFC_ALTER_JAVA,
+            CommandDropJava                  = OCI_SFC_DROP_JAVA,
+            CommandCreateOperator            = OCI_SFC_CREATE_OPERATOR,
+            CommandCreateIndextype           = OCI_SFC_CREATE_INDEXTYPE,
+            CommandDropIndextype             = OCI_SFC_DROP_INDEXTYPE,
+            CommandAlterIndextype            = OCI_SFC_ALTER_INDEXTYPE,
+            CommandDropOperator              = OCI_SFC_DROP_OPERATOR,
+            CommandAssociateStatistics       = OCI_SFC_ASSOCIATE_STATISTICS,
+            CommandDisassociateStatistics    = OCI_SFC_DISASSOCIATE_STATISTICS,
+            CommandCallMethod                = OCI_SFC_CALL_METHOD,
+            CommandCreateSummary             = OCI_SFC_CREATE_SUMMARY,
+            CommandAlterSummary              = OCI_SFC_ALTER_SUMMARY,
+            CommandDropSummary               = OCI_SFC_DROP_SUMMARY,
+            CommandCreateDimension           = OCI_SFC_CREATE_DIMENSION,
+            CommandAlterDimension            = OCI_SFC_ALTER_DIMENSION,
+            CommandDropDimension             = OCI_SFC_DROP_DIMENSION,
+            CommandCreateContext             = OCI_SFC_CREATE_CONTEXT,
+            CommandDropContext               = OCI_SFC_DROP_CONTEXT,
+            CommandAlterOutline              = OCI_SFC_ALTER_OUTLINE,
+            CommandCreateOutline             = OCI_SFC_CREATE_OUTLINE,
+            CommandDropOutline               = OCI_SFC_DROP_OUTLINE,
+            CommandUpdateIndexes             = OCI_SFC_UPDATE_INDEXES,
+            CommandAlterOperator             = OCI_SFC_ALTER_OPERATOR,
+            CommandCreateSpfile              = OCI_SFC_CREATE_SPFILE,
+            CommandCreatePfile               = OCI_SFC_CREATE_PFILE,
+            CommandMerge                     = OCI_SFC_MERGE,
+            CommandPasswordChange            = OCI_SFC_PASSWORD_CHANGE,
+            CommandAlterSynonym              = OCI_SFC_ALTER_SYNONYM,
+            CommandAlterDiskgroup            = OCI_SFC_ALTER_DISKGROUP,
+            CommandCreateDiskgroup           = OCI_SFC_CREATE_DISKGROUP,
+            CommandDropDiskgroup             = OCI_SFC_DROP_DISKGROUP,
+            CommandPurgeRecyclebin           = OCI_SFC_PURGE_RECYCLEBIN,
+            CommandPurgeDbaRecyclebin        = OCI_SFC_PURGE_DBA_RECYCLEBIN,
+            CommandPurgeTablespace           = OCI_SFC_PURGE_TABLESPACE,
+            CommandPurgeTable                = OCI_SFC_PURGE_TABLE,
+            CommandPurgeIndex                = OCI_SFC_PURGE_INDEX,
+            CommandUndropObject              = OCI_SFC_UNDROP_OBJECT,
+            CommandDropDatabase              = OCI_SFC_DROP_DATABASE,
+            CommandFlashbackDatabase         = OCI_SFC_FLASHBACK_DATABASE,
+            CommandFlashbackTable            = OCI_SFC_FLASHBACK_TABLE,
+            CommandCreateRestorePoint        = OCI_SFC_CREATE_RESTORE_POINT,
+            CommandDropRestorePoint          = OCI_SFC_DROP_RESTORE_POINT,
+            CommandProxyAuthenticationOnly   = OCI_SFC_PROXY_AUTHENTICATION_ONLY,
+            CommandDeclareRewriteEquivalence = OCI_SFC_DECLARE_REWRITE_EQUIVALENCE,
+            CommandAlterRewriteEquivalence   = OCI_SFC_ALTER_REWRITE_EQUIVALENCE,
+            CommandDropRewriteEquivalence    = OCI_SFC_DROP_REWRITE_EQUIVALENCE,
+            CommandCreateEdition             = OCI_SFC_CREATE_EDITION,
+            CommandAlterEdition              = OCI_SFC_ALTER_EDITION,
+            CommandDropEdition               = OCI_SFC_DROP_EDITION,
+            CommandDropAssembly              = OCI_SFC_DROP_ASSEMBLY,
+            CommandCreateAssembly            = OCI_SFC_CREATE_ASSEMBLY,
+            CommandAlterAssembly             = OCI_SFC_ALTER_ASSEMBLY,
+            CommandCreateFlashbackArchive    = OCI_SFC_CREATE_FLASHBACK_ARCHIVE,
+            CommandAlterFlashbackArchive     = OCI_SFC_ALTER_FLASHBACK_ARCHIVE,
+            CommandDropFlashbackArchive      = OCI_SFC_DROP_FLASHBACK_ARCHIVE,
+            CommandDebugConnect              = OCI_SFC_DEBUG_CONNECT,
+            CommandDebugProcedure            = OCI_SFC_DEBUG_PROCEDURE,
+            CommandAlterDatabaseLink         = OCI_SFC_ALTER_DATABASE_LINK,
+            CommandCreatePluggableDatabase   = OCI_SFC_CREATE_PLUGGABLE_DATABASE,
+            CommandAlterPluggableDatabase    = OCI_SFC_ALTER_PLUGGABLE_DATABASE,
+            CommandDropPluggableDatabase     = OCI_SFC_DROP_PLUGGABLE_DATABASE,
+            CommandCreateAuditPolicy         = OCI_SFC_CREATE_AUDIT_POLICY,
+            CommandAlterAuditPolicy          = OCI_SFC_ALTER_AUDIT_POLICY,
+            CommandDropAuditPolicy           = OCI_SFC_DROP_AUDIT_POLICY,
+            CommandCodeBasedGrant            = OCI_SFC_CODE_BASED_GRANT,
+            CommandCodeBasedRevoke           = OCI_SFC_CODE_BASED_REVOKE,
+            CommandCreateLockdownProfile     = OCI_SFC_CREATE_LOCKDOWN_PROFILE,
+            CommandDropLockdownProfile       = OCI_SFC_DROP_LOCKDOWN_PROFILE,
+            CommandAlterLockdownProfile      = OCI_SFC_ALTER_LOCKDOWN_PROFILE,
+            CommandTranslateSql              = OCI_SFC_TRANSLATE_SQL,
+            CommandAdministerKeyManagement   = OCI_SFC_ADMINISTER_KEY_MANAGEMENT,
+            CommandCreateMaterializedZonemap = OCI_SFC_CREATE_MATERIALIZED_ZONEMAP,
+            CommandAlterMaterializedZonemap  = OCI_SFC_ALTER_MATERIALIZED_ZONEMAP,
+            CommandDropMaterializedZonemap   = OCI_SFC_DROP_MATERIALIZED_ZONEMAP,
+            CommandDropMiningModel           = OCI_SFC_DROP_MINING_MODEL,
+            CommandCreateAttributeDimension  = OCI_SFC_CREATE_ATTRIBUTE_DIMENSION,
+            CommandAlterAttributeDimension   = OCI_SFC_ALTER_ATTRIBUTE_DIMENSION,
+            CommandDropAttributeDimension    = OCI_SFC_DROP_ATTRIBUTE_DIMENSION,
+            CommandCreateHierarchy           = OCI_SFC_CREATE_HIERARCHY,
+            CommandAlterHierarchy            = OCI_SFC_ALTER_HIERARCHY,
+            CommandDropHierarchy             = OCI_SFC_DROP_HIERARCHY,
+            CommandCreateAnalyticView        = OCI_SFC_CREATE_ANALYTIC_VIEW,
+            CommandAlterAnalyticView         = OCI_SFC_ALTER_ANALYTIC_VIEW,
+            CommandDropAnalyticView          = OCI_SFC_DROP_ANALYTIC_VIEW,
+            CommandCreateMleModule           = OCI_SFC_CREATE_MLE_MODULE,
+            CommandDropMleModule             = OCI_SFC_DROP_MLE_MODULE,
+            CommandCreateMleEnv              = OCI_SFC_CREATE_MLE_ENV,
+            CommandDropMleEnv                = OCI_SFC_DROP_MLE_ENV,
+            CommandCreateLanguage            = OCI_SFC_CREATE_LANGUAGE,
+            CommandDropLanguage              = OCI_SFC_DROP_LANGUAGE,
+            CommandCreatePropertyGraph       = OCI_SFC_CREATE_PROPERTY_GRAPH,
+            CommandAlterPropertyGraph        = OCI_SFC_ALTER_PROPERTY_GRAPH,
+            CommandDropPropertyGraph         = OCI_SFC_DROP_PROPERTY_GRAPH,
+            CommandCreateTrueCache           = OCI_SFC_CREATE_TRUE_CACHE,
+            CommandAlterMleModule            = OCI_SFC_ALTER_MLE_MODULE,
+            CommandAlterMleEnv               = OCI_SFC_ALTER_MLE_ENV,
+            CommandCreateDomain              = OCI_SFC_CREATE_DOMAIN,
+            CommandAlterDomain               = OCI_SFC_ALTER_DOMAIN,
+            CommandDropDomain                = OCI_SFC_DROP_DOMAIN,
+            CommandCollectDebugInfo          = OCI_SFC_COLLECT_DEBUG_INFO,
+            CommandAlterPublicDatabaseLink   = OCI_SFC_ALTER_PUBLIC_DATABASE_LINK
+        };
+
+        /**
+        * @brief
+        * Oracle SQL command code
+        *
+        * Possible values are Statement::SqlCommandValues
+        *
+        */
+        typedef core::Enum<SqlCommandValues> SqlCommand;
+
+        /**
+        * @brief
         * Fetch Modes enumerated values
         *
         */
@@ -7662,7 +7957,7 @@ namespace ocilib
         * leading to unnecessary server round trips and less performance
         *
         */
-        void Describe(const String& sql);
+        void Describe(StringArg sql);
 
         /**
         * @brief
@@ -7687,7 +7982,7 @@ namespace ocilib
         * unnecessary server round trips and less performance
         *
         */
-        void Parse(const String& sql);
+        void Parse(StringArg sql);
 
         /**
         * @brief
@@ -7699,7 +7994,7 @@ namespace ocilib
         * With version 1.3.0 and above, do not call this function for fetched statements (REF cursors)
         *
         */
-        void Prepare(const String& sql);
+        void Prepare(StringArg sql);
 
         /**
         * @brief
@@ -7715,7 +8010,7 @@ namespace ocilib
         * @param sql  - SQL order - PL/SQL block
         *
         */
-        void Execute(const String& sql);
+        void Execute(StringArg sql);
 
         /**
         * @brief
@@ -7737,7 +8032,7 @@ namespace ocilib
         * This call is equivalent to calling Execute() followed by GetResultset().
         *
         */
-        [[nodiscard]] Resultset ExecuteAndGetResultset(const String& sql);
+        [[nodiscard]] Resultset ExecuteAndGetResultset(StringArg sql);
 
         /**
         * @brief
@@ -7801,7 +8096,7 @@ namespace ocilib
         *
         */
         template<class T>
-        UInt32 Execute(const String& sql, T callback);
+        UInt32 Execute(StringArg sql, T callback);
 
         /**
         * @brief
@@ -7825,7 +8120,7 @@ namespace ocilib
         *
         */
         template<class T, class U>
-        UInt32 Execute(const String& sql, T callback, U adapter);
+        UInt32 Execute(StringArg sql, T callback, U adapter);
 
         /**
         * @brief
@@ -7841,7 +8136,7 @@ namespace ocilib
         * For SELECTs statements, use GetRowCount() instead
         *
         */
-        [[nodiscard]] UInt32 GetAffectedRows() const;
+        [[nodiscard]] UInt64 GetAffectedRows() const;
 
         /**
         * @brief
@@ -7941,7 +8236,7 @@ namespace ocilib
         * bind MUST be of the same data type !
         *
         */
-        void AllowRebinding(bool value);
+        Statement& AllowRebinding(bool value);
 
         /**
         * @brief
@@ -7969,7 +8264,7 @@ namespace ocilib
         * Bind index on success or -1 if the bind does not exists
         *
         */
-        [[nodiscard]] Int32 GetBindIndex(const String& name) const;
+        [[nodiscard]] Int32 GetBindIndex(StringArg name) const;
 
         /**
         * @brief
@@ -8004,7 +8299,7 @@ namespace ocilib
         * Bind names must include a semicolon at the beginning.
         *
         */
-        [[nodiscard]] BindInfo GetBind(const String& name) const;
+        [[nodiscard]] BindInfo GetBind(StringArg name) const;
 
         /**
         * @brief
@@ -8026,7 +8321,7 @@ namespace ocilib
         *
         */
         template<class T>
-        BindInfo Bind(const String& name, T& value, BindInfo::BindDirection mode);
+        BindInfo Bind(StringArg name, T& value, BindInfo::BindDirection mode);
 
         /**
         * @brief
@@ -8050,7 +8345,7 @@ namespace ocilib
         *
         */
         template<class T, class U>
-        BindInfo Bind(const String& name, T& value, U extraInfo, BindInfo::BindDirection mode);
+        BindInfo Bind(StringArg name, T& value, U extraInfo, BindInfo::BindDirection mode);
 
         /**
         * @brief
@@ -8064,7 +8359,7 @@ namespace ocilib
         *
         */
         template<class T>
-        BindInfo Bind(const String& name, Collection<T>& value, BindInfo::BindDirection mode);
+        BindInfo Bind(StringArg name, Collection<T>& value, BindInfo::BindDirection mode);
 
         /**
         * @brief
@@ -8087,7 +8382,7 @@ namespace ocilib
         *
         */
         template<class T>
-        BindInfo Bind(const String& name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type = BindInfo::AsArray);
+        BindInfo Bind(StringArg name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type = BindInfo::AsArray);
 
         /**
         * @brief
@@ -8110,7 +8405,7 @@ namespace ocilib
         *
         */
         template<class T>
-        BindInfo Bind(const String& name, std::vector<T>& values, TypeInfo& typeInfo, BindInfo::BindDirection mode,
+        BindInfo Bind(StringArg name, std::vector<T>& values, TypeInfo& typeInfo, BindInfo::BindDirection mode,
                       BindInfo::VectorType type = BindInfo::AsArray);
 
         /**
@@ -8127,7 +8422,7 @@ namespace ocilib
         *
         */
         template<class T>
-        BindInfo Bind(const String& name, std::vector<Collection<T> >& values, TypeInfo& typeInfo, BindInfo::BindDirection mode,
+        BindInfo Bind(StringArg name, std::vector<Collection<T> >& values, TypeInfo& typeInfo, BindInfo::BindDirection mode,
                       BindInfo::VectorType type = BindInfo::AsArray);
 
         /**
@@ -8154,7 +8449,7 @@ namespace ocilib
         *
         */
         template<class T, class U>
-        BindInfo Bind(const String& name, std::vector<T>& values, U extraInfo, BindInfo::BindDirection mode, BindInfo::VectorType type = BindInfo::AsArray);
+        BindInfo Bind(StringArg name, std::vector<T>& values, U extraInfo, BindInfo::BindDirection mode, BindInfo::VectorType type = BindInfo::AsArray);
 
         /**
         * @brief
@@ -8177,7 +8472,7 @@ namespace ocilib
         *
         */
         template<class T>
-        void Register(const String& name);
+        Statement& Register(StringArg name);
 
         /**
         * @brief
@@ -8197,7 +8492,7 @@ namespace ocilib
         *
         */
         template<class T, class U>
-        void Register(const String& name, U& extraInfo);
+        Statement& Register(StringArg name, U& extraInfo);
 
         /**
         * @brief
@@ -8218,7 +8513,7 @@ namespace ocilib
         *
         */
         template<class T, class U>
-        void Register(const String& name, U extraInfo);
+        Statement& Register(StringArg name, U extraInfo);
 
         /**
         * @brief
@@ -8393,28 +8688,28 @@ namespace ocilib
         * Return the Oracle SQL code the command held by the statement
         *
         * @warning
-        * GetSQLCommand() must be called after the statement has be executed
+        * GetSqlCommand() must be called after the statement has been executed
         * because that's the server engine that computes the SQL command code
         *
         * @note
         * The SQL command list is available in Oracle documentations and guides
         *
         */
-        [[nodiscard]] UInt32 GetSQLCommand() const;
+        [[nodiscard]] SqlCommand GetSqlCommand() const;
 
         /**
         * @brief
         * Return the verb of the SQL command held by the statement
         *
         * @warning
-        * GetSQLVerb() must be called after the statement has been executed
+        * GetSqlVerb() must be called after the statement has been executed
         * because that's the server engine that computes the SQL verb
         *
         * @note
         * The SQL verb list is available in Oracle documentations and guides
         *
         */
-        [[nodiscard]] String GetSQLVerb() const;
+        [[nodiscard]] String GetSqlVerb() const;
 
         /**
         * @brief
@@ -8436,10 +8731,13 @@ namespace ocilib
 
         /**
         * @brief
-        * Returns all errors that occurred within a DML array statement execution
+        * Return all errors that occurred within a DML array statement execution
+        *
+        * @note
+        * Errors are consumed: a second call returns an empty vector
         *
         */
-        void GetBatchErrors(std::vector<Exception>& exceptions);
+        [[nodiscard]] std::vector<Exception> GetBatchErrors() const;
 
     private:
 
@@ -8456,16 +8754,16 @@ namespace ocilib
         void ClearBinds() const;
 
         template<typename M, class T>
-        BindInfo Bind1(M& method, const String& name, T& value, BindInfo::BindDirection mode);
+        BindInfo Bind1(M& method, StringArg name, T& value, BindInfo::BindDirection mode);
 
         template<typename M, class T>
-        BindInfo Bind2(M& method, const String& name, T& value, BindInfo::BindDirection mode);
+        BindInfo Bind2(M& method, StringArg name, T& value, BindInfo::BindDirection mode);
 
         template<typename M, class T>
-        BindInfo BindVector1(M& method, const String& name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type);
+        BindInfo BindVector1(M& method, StringArg name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type);
 
         template<typename M, class T, class U>
-        BindInfo BindVector2(M& method, const String& name, std::vector<T>& values, BindInfo::BindDirection mode, U subType, BindInfo::VectorType type);
+        BindInfo BindVector2(M& method, StringArg name, std::vector<T>& values, BindInfo::BindDirection mode, U subType, BindInfo::VectorType type);
 
         template<typename T>
         UInt32 Fetch(T callback);
@@ -8496,6 +8794,9 @@ namespace ocilib
  * column values you need with Get<T>() instead.
  *
  */
+    template<class... T>
+    class ResultsetTypedRows;
+
     class Row
     {
     public:
@@ -8518,7 +8819,7 @@ namespace ocilib
         *
         */
         template<class T>
-        [[nodiscard]] T Get(const String& name) const;
+        [[nodiscard]] T Get(StringArg name) const;
 
         /**
         * @brief
@@ -8544,7 +8845,17 @@ namespace ocilib
         *
         */
         template<class T>
-        [[nodiscard]] std::optional<T> GetOptional(const String& name) const;
+        [[nodiscard]] std::optional<T> GetOptional(StringArg name) const;
+
+        /**
+        * @brief
+        * Return the first sizeof...(T) columns as a tuple, starting at index 0
+        *
+        * Use std::optional<U> tuple elements for nullable columns.
+        *
+        */
+        template<class... T>
+        [[nodiscard]] std::tuple<T...> As() const;
 
     private:
 
@@ -8785,7 +9096,7 @@ namespace ocilib
         *
         */
         template<class T>
-        [[nodiscard]] T Get(const String& name) const;
+        [[nodiscard]] T Get(StringArg name) const;
 
         /**
         * @brief
@@ -8825,7 +9136,7 @@ namespace ocilib
         *
         */
         template<class T>
-        [[nodiscard]] std::optional<T> GetOptional(const String& name) const;
+        [[nodiscard]] std::optional<T> GetOptional(StringArg name) const;
 
         /**
         * @brief
@@ -8838,7 +9149,7 @@ namespace ocilib
         *
         */
         template<class T>
-        void Get(const String& name, T& value) const;
+        void Get(StringArg name, T& value) const;
 
         /**
         * @brief
@@ -8983,7 +9294,7 @@ namespace ocilib
         * Retrieve the number of rows fetched so far
         *
         */
-        [[nodiscard]] UInt32 GetCount() const;
+        [[nodiscard]] UInt64 GetRowCount() const;
 
         /**
         * @brief
@@ -9010,7 +9321,7 @@ namespace ocilib
         * Column position is 0-based.
         *
         */
-        [[nodiscard]] Int32 GetColumnIndex(const String& name) const;
+        [[nodiscard]] Int32 GetColumnIndex(StringArg name) const;
 
         /**
         * @brief
@@ -9041,7 +9352,7 @@ namespace ocilib
         * The column name is case insensitive
         *
         */
-        [[nodiscard]] Column GetColumn(const String& name) const;
+        [[nodiscard]] Column GetColumn(StringArg name) const;
 
         /**
         * @brief
@@ -9062,7 +9373,7 @@ namespace ocilib
         * @param name  - Column name
         *
         */
-        [[nodiscard]] bool IsColumnNull(const String& name) const;
+        [[nodiscard]] bool IsColumnNull(StringArg name) const;
 
         /**
         * @brief
@@ -9071,35 +9382,9 @@ namespace ocilib
         */
         [[nodiscard]] Statement GetStatement() const;
 
-        /**
-        * @brief
-        * Convenient operator overloading that performs a call to Next()
-        *
-        */
-        bool operator ++ (Int32);
 
-        /**
-        * @brief
-        * Convenient operator overloading that performs a call to Prev()
-        *
-        */
-        bool operator -- (Int32);
 
-        /**
-        * @brief
-        * Convenient operator overloading that performs a call to Seek()
-        * with Resultset::SeekRelative and the given offset
-        *
-        */
-        bool operator += (Int32 offset);
 
-        /**
-        * @brief
-        * Convenient operator overloading that performs a call to Seek()
-        * with Resultset::SeekRelative and the given offset that is internally negated
-        *
-        */
-        bool operator -= (Int32 offset);
 
         /**
         * @brief
@@ -9444,7 +9729,7 @@ namespace ocilib
          * Return the column with the given name
          *
          */
-        [[nodiscard]] Column operator[](const String& name) const;
+        [[nodiscard]] Column operator[](StringArg name) const;
 
         /**
          * @brief
@@ -9458,7 +9743,7 @@ namespace ocilib
          * Return whether a column with the given name exists
          *
          */
-        [[nodiscard]] bool Contains(const String& name) const;
+        [[nodiscard]] bool Contains(StringArg name) const;
 
         /**
          * @brief
@@ -9468,7 +9753,7 @@ namespace ocilib
          * The 0-based index or -1 if no column has the given name.
          *
          */
-        [[nodiscard]] Int32 IndexOf(const String& name) const;
+        [[nodiscard]] Int32 IndexOf(StringArg name) const;
 
     private:
 
@@ -9542,6 +9827,66 @@ namespace ocilib
         Resultset* _rs;
 
         friend class Resultset;
+
+        template<class... T>
+        friend class ResultsetTypedRows;
+
+    public:
+
+        /**
+        * @brief
+        * Return a typed row view over this resultset
+        *
+        * Each row converts the first sizeof...(T) columns to a tuple of T...
+        * starting at index 0. Use std::optional<U> tuple elements for nullable
+        * columns.
+        *
+        */
+        template<class... T>
+        [[nodiscard]] ResultsetTypedRows<T...> As();
+    };
+
+    /**
+    * @brief
+    * Typed view over the rows of a Resultset
+    *
+    */
+    template<class... T>
+    class ResultsetTypedRows
+    {
+    public:
+
+        class Iterator
+        {
+        public:
+
+            typedef std::input_iterator_tag iterator_category;
+            typedef std::tuple<T...> value_type;
+            typedef std::ptrdiff_t difference_type;
+            typedef void pointer;
+            typedef value_type reference;
+
+            value_type operator * () const { return _it.operator*().As<T...>(); }
+            Iterator& operator ++ () { ++_it; return *this; }
+            Iterator operator ++ (int) { Iterator tmp(*this); ++*this; return tmp; }
+            bool operator == (const Iterator& other) const { return _it == other._it; }
+            bool operator != (const Iterator& other) const { return _it != other._it; }
+
+        private:
+
+            explicit Iterator(const RowIterator& it) : _it(it) {}
+            RowIterator _it;
+            friend class ResultsetTypedRows;
+        };
+
+        [[nodiscard]] Iterator begin() { return Iterator(_rows.begin()); }
+        [[nodiscard]] Iterator end() { return Iterator(_rows.end()); }
+
+    private:
+
+        explicit ResultsetTypedRows(Resultset* resultset) : _rows(resultset) {}
+        ResultsetRows _rows;
+        friend class ResultsetRows;
     };
 
     /**
@@ -9567,7 +9912,7 @@ namespace ocilib
          * User callback for subscriptions event notifications
          *
          */
-        typedef void (*NotifyHandlerProc) (Event& evt);
+        using NotifyHandlerProc = std::function<void(Event& evt)>;
 
         /**
         * @brief
@@ -9654,7 +9999,7 @@ namespace ocilib
         * Requires Oracle Client 10gR2 or above
         *
         */
-        void Register(const Connection& connection, const String& name, ChangeTypes changeTypes, NotifyHandlerProc handler,
+        void Register(const Connection& connection, StringArg name, ChangeTypes changeTypes, NotifyHandlerProc handler,
                       SubscriptionMode mode = ModeValues::ModeDefault, UInt32 timeout = 0);
 
         /**
@@ -9678,7 +10023,7 @@ namespace ocilib
         * Add a SQL query to monitor
         *
         */
-        void Watch(const String& sql);
+        void Watch(StringArg sql);
 
         /**
         * @brief
@@ -9875,7 +10220,7 @@ namespace ocilib
         * the Agent object must not be accessed anymore once the parent connection object gets out of scope
         *
         */
-        Agent(const Connection& connection, const String& name = OCI_TEXT(""), const String& address = OCI_TEXT(""));
+        Agent(const Connection& connection, StringArg name = OCI_TEXT(""), StringArg address = OCI_TEXT(""));
 
         /**
         * @brief
@@ -9897,7 +10242,7 @@ namespace ocilib
         * the AQ agent name can be any Oracle identifier, up to 30 bytes.
         *
         */
-        Agent& SetName(const String& value);
+        Agent& SetName(StringArg value);
 
         /**
         * @brief
@@ -9922,7 +10267,7 @@ namespace ocilib
         * the AQ agent address can be any Oracle identifier, up to 128 bytes.
         *
         */
-        Agent& SetAddress(const String& value);
+        Agent& SetAddress(StringArg value);
 
     private:
 
@@ -10196,7 +10541,7 @@ namespace ocilib
         * see Dequeue::SetCorrelation() for more details
         *
         */
-        Message& SetCorrelation(const String& value);
+        Message& SetCorrelation(StringArg value);
 
         /**
         * @brief
@@ -10239,7 +10584,7 @@ namespace ocilib
         * This attribute must refer to a valid queue name."
         *
         */
-        Message& SetExceptionQueue(const String& value);
+        Message& SetExceptionQueue(StringArg value);
 
         /**
         * @brief
@@ -10354,7 +10699,7 @@ namespace ocilib
         * - For RAW payload, you MUST pass the object type information object from the type name "SYS.RAW" as object type name
         *
         */
-        Enqueue(const TypeInfo& typeInfo, const String& queueName);
+        Enqueue(const TypeInfo& typeInfo, StringArg queueName);
 
         /**
         * @brief
@@ -10465,7 +10810,7 @@ namespace ocilib
          * User callback for dequeue event notifications
          *
          */
-        typedef void (*NotifyAQHandlerProc) (Dequeue& dequeue);
+        using NotifyAQHandlerProc = std::function<void(Dequeue& dequeue)>;
 
         /**
         * @brief
@@ -10549,7 +10894,7 @@ namespace ocilib
         * @param queueName - Queue name
         *
         */
-        Dequeue(const TypeInfo& typeInfo, const String& queueName);
+        Dequeue(const TypeInfo& typeInfo, StringArg queueName);
 
         /**
         * @brief
@@ -10604,7 +10949,7 @@ namespace ocilib
         * should not be called or called with an empty value
         *
         */
-        Dequeue& SetConsumer(const String& value);
+        Dequeue& SetConsumer(StringArg value);
 
         /**
         * @brief
@@ -10627,7 +10972,7 @@ namespace ocilib
         * If more than one message satisfies the pattern, the order of dequeuing is undetermined.
         *
         */
-        Dequeue& SetCorrelation(const String& value);
+        Dequeue& SetCorrelation(StringArg value);
 
         /**
         * @brief
@@ -10882,8 +11227,8 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Create(const Connection& connection, const String& queue, const String& table, QueueType type = NormalQueue,UInt32 maxRetries = 0,
-                           UInt32 retryDelay = 0, UInt32 retentionTime = 0,bool dependencyTracking = false, const String& comment = OCI_TEXT(""));
+        static void Create(const Connection& connection, StringArg queue, StringArg table, QueueType type = NormalQueue,UInt32 maxRetries = 0,
+                           UInt32 retryDelay = 0, UInt32 retentionTime = 0,bool dependencyTracking = false, StringArg comment = OCI_TEXT(""));
 
         /**
          * @brief
@@ -10905,8 +11250,8 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Alter(const Connection& connection, const String& queue,UInt32 maxRetries = 0, UInt32 retryDelay = 0,UInt32 retentionTime = 0,
-                          const String& comment = OCI_TEXT(""));
+        static void Alter(const Connection& connection, StringArg queue,UInt32 maxRetries = 0, UInt32 retryDelay = 0,UInt32 retentionTime = 0,
+                          StringArg comment = OCI_TEXT(""));
 
         /**
          * @brief
@@ -10923,7 +11268,7 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Drop(const Connection& connection, const String& queue);
+        static void Drop(const Connection& connection, StringArg queue);
 
         /**
          * @brief
@@ -10942,7 +11287,7 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Start(const Connection& connection, const String& queue, bool enableEnqueue = true, bool enableDequeue = true);
+        static void Start(const Connection& connection, StringArg queue, bool enableEnqueue = true, bool enableDequeue = true);
 
         /**
         * @brief
@@ -10962,7 +11307,7 @@ namespace ocilib
         * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
         *
         */
-        static void Stop(const Connection& connection, const String& queue, bool stopEnqueue = true, bool stopDequeue = true, bool wait = true);
+        static void Stop(const Connection& connection, StringArg queue, bool stopEnqueue = true, bool stopDequeue = true, bool wait = true);
     };
 
     /**
@@ -11058,10 +11403,10 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Create(const Connection& connection, const String& table, const String& payloadType, bool multipleConsumers,
-                           const String& storageClause = OCI_TEXT(""), const String& sortList = OCI_TEXT(""),GroupingMode groupingMode = None,
-                           const String& comment = OCI_TEXT(""),UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0,
-                           const String& compatible = OCI_TEXT(""));
+        static void Create(const Connection& connection, StringArg table, StringArg payloadType, bool multipleConsumers,
+                           StringArg storageClause = OCI_TEXT(""), StringArg sortList = OCI_TEXT(""),GroupingMode groupingMode = None,
+                           StringArg comment = OCI_TEXT(""),UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0,
+                           StringArg compatible = OCI_TEXT(""));
 
         /**
         * @brief
@@ -11081,7 +11426,7 @@ namespace ocilib
         * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
         *
         */
-        static void Alter(const Connection& connection, const String& table, const String& comment, UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0);
+        static void Alter(const Connection& connection, StringArg table, StringArg comment, UInt32 primaryInstance = 0, UInt32 secondaryInstance = 0);
 
         /**
         * @brief
@@ -11103,7 +11448,7 @@ namespace ocilib
         * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
         *
         */
-        static void Drop(const Connection& connection, const String& table, bool force = true);
+        static void Drop(const Connection& connection, StringArg table, bool force = true);
 
         /**
          * @brief
@@ -11128,7 +11473,7 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Purge(const Connection& connection, const String& table, PurgeMode mode, const String& condition = OCI_TEXT(""), bool block = true);
+        static void Purge(const Connection& connection, StringArg table, PurgeMode mode, StringArg condition = OCI_TEXT(""), bool block = true);
 
         /**
          * @brief
@@ -11147,7 +11492,7 @@ namespace ocilib
          * Refer to Oracle Streams - Advanced Queuing User's Guide for more details
          *
          */
-        static void Migrate(const Connection& connection, const String& table, const String& compatible = OCI_TEXT(""));
+        static void Migrate(const Connection& connection, StringArg table, StringArg compatible = OCI_TEXT(""));
     };
 
     /**
@@ -11232,7 +11577,7 @@ namespace ocilib
          * of rows used for the given direct path operation.
          *
          */
-        DirectPath(const TypeInfo& typeInfo, UInt32 nbCols, UInt32 nbRows, const String& partition = OCI_TEXT(""));
+        DirectPath(const TypeInfo& typeInfo, UInt32 nbCols, UInt32 nbRows, StringArg partition = OCI_TEXT(""));
 
         /**
          * @brief
@@ -11250,7 +11595,7 @@ namespace ocilib
          * - the index is out of bounds (= 0 or >= number of columns)
          *
          */
-        DirectPath& SetColumn(UInt32 colIndex, const String& name, UInt32 maxSize, const String& format = OCI_TEXT(""));
+        DirectPath& SetColumn(UInt32 colIndex, StringArg name, UInt32 maxSize, StringArg format = OCI_TEXT(""));
 
         /**
          * @brief
@@ -11448,7 +11793,7 @@ namespace ocilib
          * - Default global support environment setting
          *
          */
-        DirectPath& SetDateFormat(const String& format);
+        DirectPath& SetDateFormat(StringArg format);
 
         /**
          * @brief
@@ -11718,7 +12063,7 @@ namespace ocilib
          * Set a single document key on the options
          *
          */
-        SodaOptions& SetKey(const String& key);
+        SodaOptions& SetKey(StringArg key);
 
         /**
          * @brief
@@ -11750,14 +12095,14 @@ namespace ocilib
          * Set a document version on the options
          *
          */
-        SodaOptions& SetVersion(const String& version);
+        SodaOptions& SetVersion(StringArg version);
 
         /**
          * @brief
          * Set a query-by-example filter on the options
          *
          */
-        SodaOptions& SetFilter(const String& filter);
+        SodaOptions& SetFilter(StringArg filter);
 
         /**
          * @brief
@@ -11786,7 +12131,7 @@ namespace ocilib
          * Set a SQL hint on the options
          *
          */
-        SodaOptions& SetHint(const String& hint);
+        SodaOptions& SetHint(StringArg hint);
 
         /**
          * @brief
@@ -11839,21 +12184,21 @@ namespace ocilib
          * Create a SODA collection
          *
          */
-        SodaCollection CreateCollection(const String& name, const String& metadata = String());
+        SodaCollection CreateCollection(StringArg name, StringArg metadata = String());
 
         /**
          * @brief
          * Open an existing SODA collection
          *
          */
-        SodaCollection OpenCollection(const String& name);
+        SodaCollection OpenCollection(StringArg name);
 
         /**
          * @brief
          * Return a cursor over the SODA collections in the current schema
          *
          */
-        [[nodiscard]] SodaCollectionCursor GetCollections(const String& startName = OCI_TEXT(""));
+        [[nodiscard]] SodaCollectionCursor GetCollections(StringArg startName = OCI_TEXT(""));
 
         /**
          * @brief
@@ -11868,7 +12213,7 @@ namespace ocilib
          * Create a SODA document from raw text
          *
          */
-        SodaDocument CreateDocumentFromText(const String& content, const String& key = OCI_TEXT(""));
+        SodaDocument CreateDocumentFromText(StringArg content, StringArg key = OCI_TEXT(""));
 
         /**
          * @brief
@@ -11878,7 +12223,7 @@ namespace ocilib
          * Requires an Oracle client 23.4 or higher.
          *
          */
-        SodaDocument CreateDocumentFromJson(const Json& json, const String& key = OCI_TEXT(""));
+        SodaDocument CreateDocumentFromJson(const Json& json, StringArg key = OCI_TEXT(""));
     };
 
     /**
@@ -11990,7 +12335,7 @@ namespace ocilib
          * Find one document by key in the collection
          *
          */
-        [[nodiscard]] SodaDocument FindOne(const String& key);
+        [[nodiscard]] SodaDocument FindOne(StringArg key);
 
         /**
          * @brief
@@ -12004,7 +12349,7 @@ namespace ocilib
          * Return the number of documents matching a filter in the collection
          *
          */
-        [[nodiscard]] UInt64 GetCount(const String& filter);
+        [[nodiscard]] UInt64 GetCount(StringArg filter);
 
         /**
          * @brief
@@ -12028,7 +12373,7 @@ namespace ocilib
          *                  attributes (key, version, timestamps) of the replaced
          *                  document
          */
-        void ReplaceOneByKey(const String& key, SodaDocument& doc, bool refresh = false);
+        void ReplaceOneByKey(StringArg key, SodaDocument& doc, bool refresh = false);
 
         /**
          * @brief
@@ -12042,7 +12387,7 @@ namespace ocilib
          * Remove one document by key from the collection
          *
          */
-        bool RemoveOne(const String& key);
+        bool RemoveOne(StringArg key);
 
         /**
          * @brief
@@ -12064,7 +12409,7 @@ namespace ocilib
          * builds work. Verified with Oracle 23ai; a future client release
          * may fix this.
          */
-        void CreateIndex(const String& indexSpec);
+        void CreateIndex(StringArg indexSpec);
 
         /**
          * @brief
@@ -12078,7 +12423,7 @@ namespace ocilib
          *
          * @return true if the index was dropped
          */
-        bool DropIndex(const String& name);
+        bool DropIndex(StringArg name);
 
         /**
          * @brief

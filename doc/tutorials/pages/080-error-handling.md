@@ -22,6 +22,14 @@ When a call fails, the library builds a small record describing exactly what wen
 
 It's transient: read it, extract what you need, move on — the next failure replaces it.
 
+!!! warning "Read the error before any other OCILIB call"
+    Every operational OCILIB call — including cleanup and free calls — resets the
+    calling thread's last-error slot on entry; `OCI_GetLastError()` and the
+    `OCI_ErrorGet*()` accessors do not. After a failing call, inspect or copy the
+    error before invoking any other operational OCILIB function. Prefer the error
+    handler callback for reliable logging: it receives the error before cleanup
+    code can overwrite the thread slot.
+
 In v5 every error answers three questions — how bad is it, who raised it, and which
 code identifies it — plus context about *where* it occurred.
 
@@ -141,8 +149,10 @@ can swap it at any time on the environment.
 
 :::sample
 ```c
-static void err_handler(OCI_Error *err)
+static void err_handler(void *ctx, OCI_Error *err)
 {
+    (void) ctx;
+
     const OCI_ErrorCategory cat = OCI_ErrorGetCategory(err);
 
     fprintf(stderr, "[%s/%s] code %u: %s\n",
@@ -237,7 +247,7 @@ The same rule applies to C++ callbacks: catch or inspect `ocilib::Exception` ins
 Error handling is a contract, learned once and applied everywhere:
 
 1. **Register the handler** at `EnvironmentCreate` — `void
-   err_handler(OCI_Error *err)` receives every failure.
+   err_handler(void *ctx, OCI_Error *err)` receives every failure.
 2. **Check return codes** — `OCI_Boolean` FALSE means failure; NULL means
    no-handle. *That* is the error signal in C, not an exception.
 3. **Ask `OCI_GetLastError`** for the details — `OCI_ErrorGet*` gives the

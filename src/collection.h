@@ -149,11 +149,19 @@ OCI_SYM_LOCAL OCI_TypeInfo* OcilibCollectionGetTypeInfo
     OCI_Collection* coll
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibCollectionToText
+OCI_SYM_LOCAL OCI_Boolean OcilibCollectionToString
 (
     OCI_Collection * coll,
     OCI_UInt32     * size,
     OCI_Char       * str
+);
+
+
+OCI_SYM_LOCAL OCI_Boolean OcilibCollectionToText
+(
+    OCI_Collection *coll,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 #endif /* OCILIB_COLLECTION_H_INCLUDED */

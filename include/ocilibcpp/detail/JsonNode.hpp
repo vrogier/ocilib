@@ -53,7 +53,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_JsonNodeGetFieldName(*this, index)));
     }
 
-    inline JsonNode JsonNode::GetFieldByName(const String& name) const
+    inline JsonNode JsonNode::GetFieldByName(StringArg name) const
     {
         return JsonNode(core::Check(OCI_JsonNodeGetFieldByName(*this, name.c_str())), GetHandle());
     }
@@ -63,7 +63,7 @@ namespace ocilib
         return JsonNode(core::Check(OCI_JsonNodeGetFieldByIndex(*this, index)), GetHandle());
     }
 
-    inline JsonNode JsonNode::GetField(const String& name) const
+    inline JsonNode JsonNode::GetField(StringArg name) const
     {
         return GetFieldByName(name);
     }
@@ -83,7 +83,7 @@ namespace ocilib
         return JsonNode(core::Check(OCI_JsonNodeGetItem(*this, index)), GetHandle());
     }
 
-    inline JsonNode JsonNode::operator[](const String& name) const
+    inline JsonNode JsonNode::operator[](StringArg name) const
     {
         return GetField(name);
     }
@@ -138,7 +138,7 @@ namespace ocilib
         return iv;
     }
 
-    inline JsonNode& JsonNode::SetString(const String& value)
+    inline JsonNode& JsonNode::SetString(StringArg value)
     {
         core::Check(OCI_JsonNodeSetString(*this, value.c_str(), static_cast<UInt32>(value.size())));
         return *this;
@@ -186,7 +186,7 @@ namespace ocilib
         return *this;
     }
 
-    inline JsonNode& JsonNode::SetField(const String& name, const JsonNode& value)
+    inline JsonNode& JsonNode::SetField(StringArg name, const JsonNode& value)
     {
         core::Check(OCI_JsonNodeSetField(*this, name.c_str(), value));
         return *this;
@@ -221,7 +221,7 @@ namespace ocilib
         return core::Check(OCI_JsonNodeRemoveItems(*this, start, count));
     }
 
-    inline void JsonNode::RenameField(const String& oldName, const String& newName)
+    inline void JsonNode::RenameField(StringArg oldName, StringArg newName)
     {
         core::Check(OCI_JsonNodeRenameField(*this, oldName.c_str(), newName.c_str()));
     }
@@ -248,12 +248,12 @@ namespace ocilib
         return Json(core::Check(OCI_JsonNodeGetJson(*this)), GetHandle());
     }
 
-    inline bool JsonNode::HasField(const String& name) const
+    inline bool JsonNode::HasField(StringArg name) const
     {
         return TRUE == core::Check(OCI_JsonNodeHasField(*this, name.c_str()));
     }
 
-    inline JsonNode& JsonNode::RemoveField(const String& name)
+    inline JsonNode& JsonNode::RemoveField(StringArg name)
     {
         core::Check(OCI_JsonNodeRemoveField(*this, name.c_str()));
         return *this;
@@ -270,7 +270,7 @@ namespace ocilib
         return JsonNode(core::Check(OCI_JsonNodeGetParent(*this)), GetHandle());
     }
 
-    inline JsonNode JsonNode::GetByPath(const String& path) const
+    inline JsonNode JsonNode::GetByPath(StringArg path) const
     {
         return JsonNode(core::Check(OCI_JsonNodeGetByPath(*this, path.c_str())), GetHandle());
     }

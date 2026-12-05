@@ -502,7 +502,7 @@ OCI_Boolean OcilibLobRead
 OCI_Boolean OcilibLobWrite
 (
     OCI_Lob    *lob,
-    void       *buffer,
+    const void       *buffer,
     OCI_UInt32 *char_count,
     OCI_UInt32 *byte_count
 )
@@ -562,7 +562,7 @@ OCI_Boolean OcilibLobWrite
     }
     else
     {
-        obuf = buffer;
+        obuf = (void *) buffer;
     }
 
     csfrm = (OCI_NCLOB == lob->type) ? SQLCS_NCHAR : SQLCS_IMPLICIT;
@@ -970,7 +970,7 @@ OCI_Boolean OcilibLobCopyFromFile
 OCI_Boolean OcilibLobAppend
 (
     OCI_Lob    *lob,
-    void       *buffer,
+    const void       *buffer,
     OCI_UInt32 *char_count,
     OCI_UInt32 *byte_count
 )
@@ -1042,7 +1042,7 @@ OCI_Boolean OcilibLobAppend
     }
     else
     {
-        obuf = buffer;
+        obuf = (void *) buffer;
     }
 
     csfrm = (OCI_NCLOB == lob->type) ? SQLCS_NCHAR : SQLCS_IMPLICIT;

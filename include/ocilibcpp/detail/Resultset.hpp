@@ -59,7 +59,7 @@ namespace ocilib
         return (core::Check(OCI_ResultsetFetchSeek(*this, mode, offset)) == TRUE);
     }
 
-    inline UInt32 Resultset::GetCount() const
+    inline UInt64 Resultset::GetRowCount() const
     {
         return core::Check(OCI_ResultsetGetRowCount(*this));
     }
@@ -69,7 +69,7 @@ namespace ocilib
         return core::Check(OCI_ResultsetGetCurrentRow(*this));
     }
 
-    inline Int32 Resultset::GetColumnIndex(const String& name) const
+    inline Int32 Resultset::GetColumnIndex(StringArg name) const
     {
         return core::Check(OCI_ResultsetGetColumnIndex(*this, name.c_str()));
     }
@@ -84,7 +84,7 @@ namespace ocilib
         return Column(core::Check(OCI_ResultsetGetColumn(*this, index)), GetHandle());
     }
 
-    inline Column Resultset::GetColumn(const String& name) const
+    inline Column Resultset::GetColumn(StringArg name) const
     {
         return Column(core::Check(OCI_ResultsetGetColumnByName(*this, name.c_str())), GetHandle());
     }
@@ -94,7 +94,7 @@ namespace ocilib
         return (core::Check(OCI_ResultsetIsColumnNull(*this, index)) == TRUE);
     }
 
-    inline bool Resultset::IsColumnNull(const String& name) const
+    inline bool Resultset::IsColumnNull(StringArg name) const
     {
         return (core::Check(OCI_ResultsetIsColumnNullByName(*this, name.c_str())) == TRUE);
     }
@@ -102,26 +102,6 @@ namespace ocilib
     inline Statement Resultset::GetStatement() const
     {
         return Statement( core::Check(OCI_ResultsetGetStatement(*this)), nullptr);
-    }
-
-    inline bool Resultset::operator ++ (Int32)
-    {
-        return Next();
-    }
-
-    inline bool Resultset::operator -- (Int32)
-    {
-        return Prev();
-    }
-
-    inline bool Resultset::operator += (Int32 offset)
-    {
-        return Seek(SeekRelative, offset);
-    }
-
-    inline bool Resultset::operator -= (Int32 offset)
-    {
-        return Seek(SeekRelative, -offset);
     }
 
     inline ResultsetRows Resultset::Rows()
@@ -141,7 +121,7 @@ namespace ocilib
     }
 
     template<class T>
-    void Resultset::Get(const String &name, T& value) const
+    void Resultset::Get(StringArg name, T& value) const
     {
         value = Get<T>(name);
     }
@@ -187,7 +167,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline std::optional<T> Resultset::GetOptional(const String& name) const
+    inline std::optional<T> Resultset::GetOptional(StringArg name) const
     {
         return IsColumnNull(name) ? std::nullopt : std::optional<T>(Get<T>(name));
     }
@@ -242,12 +222,12 @@ namespace ocilib
         {
             static_assert(core::IsCollectionV<T>, "Resultset::Get<T> only supports scalar types, Oracle object types and Collection<U>");
 
-            return T(core::Check(OCI_ResultsetGetColl(*this, index)), GetHandle());
+            return T(core::Check(OCI_ResultsetGetCollection(*this, index)), GetHandle());
         }
     }
 
     template<class T>
-    inline T Resultset::Get(const String& name) const
+    inline T Resultset::Get(StringArg name) const
     {
         if      constexpr (std::is_same_v<T, Int16>)  { return core::Check(OCI_ResultsetGetInt16ByName(*this, name.c_str())); }
         else if constexpr (std::is_same_v<T, UInt16>) { return core::Check(OCI_ResultsetGetUInt16ByName(*this, name.c_str())); }
@@ -296,8 +276,64 @@ namespace ocilib
         {
             static_assert(core::IsCollectionV<T>, "Resultset::Get<T> only supports scalar types, Oracle object types and Collection<U>");
 
-            return T(core::Check(OCI_ResultsetGetCollByName(*this, name.c_str())), GetHandle());
+            return T(core::Check(OCI_ResultsetGetCollectionByName(*this, name.c_str())), GetHandle());
         }
+    }
+
+
+    namespace detail
+    {
+        template<class T>
+        struct IsOptional : std::false_type {};
+
+        template<class T>
+        struct IsOptional<std::optional<T>> : std::true_type {};
+
+        template<class T>
+        inline constexpr bool IsOptionalV = IsOptional<T>::value;
+
+        template<class T>
+        struct OptionalValue { typedef T type; };
+
+        template<class T>
+        struct OptionalValue<std::optional<T>> { typedef T type; };
+
+        template<class T>
+        using OptionalValueT = typename OptionalValue<T>::type;
+    }
+
+    namespace detail
+    {
+        template<class T, class TRow>
+        T RowAsValue(const TRow& row, UInt32 index)
+        {
+            if constexpr (IsOptionalV<T>)
+            {
+                return row.template GetOptional<OptionalValueT<T>>(index);
+            }
+            else
+            {
+                return row.template Get<T>(index);
+            }
+        }
+
+        template<class TRow, class Tuple, size_t... I>
+        Tuple RowAsImpl(const TRow& row, std::index_sequence<I...>)
+        {
+            return Tuple(RowAsValue<std::tuple_element_t<I, Tuple>>(row, static_cast<UInt32>(I))...);
+        }
+    }
+
+    template<class... T>
+    inline std::tuple<T...> Row::As() const
+    {
+        return detail::RowAsImpl<Row, std::tuple<T...>>(*this, std::index_sequence_for<T...>());
+    }
+
+    template<class... T>
+    inline ResultsetTypedRows<T...> ResultsetRows::As()
+    {
+        return ResultsetTypedRows<T...>(_rs);
     }
 
 }

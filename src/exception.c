@@ -143,7 +143,8 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("Binding '%ls': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
     OCI_TEXT("Found %d non freed allocated bytes"),
     OCI_TEXT("Mutex failure"),
-    OCI_TEXT("Invalid combination: %ls")
+    OCI_TEXT("Invalid combination: %ls"),
+    OCI_TEXT("Output buffer too small: %d characters required (terminating NUL excluded)")
 };
 
 #else
@@ -181,7 +182,8 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("Binding '%s': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
     OCI_TEXT("Found %d non freed allocated bytes"),
     OCI_TEXT("Mutex failure"),
-    OCI_TEXT("Invalid combination: %s")
+    OCI_TEXT("Invalid combination: %s"),
+    OCI_TEXT("Output buffer too small: %d characters required (terminating NUL excluded)")
 };
 
 #endif
@@ -368,7 +370,7 @@ static void OcilibExceptionCallHandler
 
         if (err->env != NULL && err->env->error_handler != NULL)
         {
-            err->env->error_handler(err);
+            err->env->error_handler(err->env->error_handler_ctx, err);
         }
 
         err->active = FALSE;
@@ -612,6 +614,19 @@ void OcilibExceptionInvalidCombination
 )
 {
     EXCEPTION_IMPL(OCI_ERR_INVALID_COMBINATION, detail);
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionBufferTooSmall
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibExceptionBufferTooSmall
+(
+    OCI_Context* ctx,
+    OCI_Int32    required
+)
+{
+    EXCEPTION_IMPL(OCI_ERR_BUFFER_TOO_SMALL, required);
 }
 
 /* --------------------------------------------------------------------------------------------- *

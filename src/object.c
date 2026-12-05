@@ -1898,7 +1898,7 @@ OCI_Boolean OcilibObjectSetRaw
 (
     OCI_Object     *obj,
     const OCI_Char *attr,
-    void          * value,
+    const void          * value,
     OCI_UInt32      len
 )
 {
@@ -2498,4 +2498,43 @@ OCI_Boolean OcilibObjectToString
             }
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibObjectToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibObjectToText
+(
+    OCI_Object *obj,
+    OCI_Char   *buffer,
+    OCI_Size   *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_OBJECT, obj
+    );
+
+    OCI_UInt32 size = 0;
+
+    CHECK_PTR(OCI_IPC_OBJECT, obj);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    CHECK(OcilibObjectToString(obj, &size, NULL));
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, (OCI_Size) size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        size = (OCI_UInt32) (*length - 1);
+
+        CHECK(OcilibObjectToString(obj, &size, buffer));
+
+        *length = (OCI_Size) size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

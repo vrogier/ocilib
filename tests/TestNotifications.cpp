@@ -136,7 +136,7 @@ namespace TestCApi
         EXPECT_EQ(ToUpper(evt.ObjectName), ToUpper(OCI_EventGetObject(event)));
     }
 
-    static void SingleDDL1EventEventHandler(OCI_Event* event)
+    static void SingleDDL1EventEventHandler(void *ctx, OCI_Event* event)
     {
         EXPECT_TRUE(SingleDDL1EventCount < SingleDDL1ExpectedEvents().size());
 
@@ -145,7 +145,7 @@ namespace TestCApi
         SingleDDL1EventCount++;
     }
 
-    static void SingleDDL2EventEventHandler(OCI_Event* event)
+    static void SingleDDL2EventEventHandler(void *ctx, OCI_Event* event)
     {
         EXPECT_TRUE(SingleDDL2EventCount < SingleDDL2ExpectedEvents().size());
 
@@ -155,7 +155,7 @@ namespace TestCApi
     }
 
 
-    static void MultipleDDLEventEventHandler(OCI_Event* event)
+    static void MultipleDDLEventEventHandler(void *ctx, OCI_Event* event)
     {
         EXPECT_TRUE(MultipleDDLEventCount < MultipleDDLExpectedEvents().size());
 
@@ -164,7 +164,7 @@ namespace TestCApi
         MultipleDDLEventCount++;
     }
 
-    static void MultipleDMLEventEventHandler(OCI_Event* event)
+    static void MultipleDMLEventEventHandler(void *ctx, OCI_Event* event)
     {
         EXPECT_TRUE(MultipleDMLEventCount < MultipleDMLExpectedEvents().size());
 
@@ -185,7 +185,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-1"), OCI_CNT_ALL, SingleDDL1EventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-1"), OCI_CNT_ALL, SingleDDL1EventEventHandler, nullptr, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -219,7 +219,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-2"), OCI_CNT_ALL, SingleDDL2EventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-2"), OCI_CNT_ALL, SingleDDL2EventEventHandler, nullptr, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -256,7 +256,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-3"), OCI_CNT_ALL, MultipleDDLEventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-3"), OCI_CNT_ALL, MultipleDDLEventEventHandler, nullptr, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);
@@ -296,7 +296,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-4"), OCI_CNT_ALL, MultipleDMLEventEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("sub-4"), OCI_CNT_ALL, MultipleDMLEventEventHandler, nullptr, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         const auto stmt = OCI_StatementCreate(conn);

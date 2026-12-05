@@ -30,7 +30,7 @@ int main()
             std::cout << "element with code " << row.Get<OCI_Int32>(0) << " has been updated" << std::endl;
         }
 
-        std::cout << "=> Total updated rows : " << rs.GetCount() << std::endl;
+        std::cout << "=> Total updated rows : " << rs.GetRowCount() << std::endl;
 
         st.Execute("select count(*) from products where name like '%updated'");
         rs = st.GetResultset();

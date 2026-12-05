@@ -34,8 +34,10 @@ int main()
         /* on a non-sharded database the keys are accepted and a regular
            connection is established */
 
-        Connection con(AuthInfo(env, usr ? usr : OCI_TEXT(""), pwd ? pwd : OCI_TEXT(""), db ? db : OCI_TEXT("")),
-                       Environment::SessionDefault, skey, sskey);
+        AuthInfo auth(env, usr ? usr : OCI_TEXT(""), pwd ? pwd : OCI_TEXT(""));
+        auth.SetShardingKeys(skey, sskey);
+
+        Connection con(auth, db ? db : OCI_TEXT(""));
 
         Statement st(con);
         st.Execute(OCI_TEXT("select cust_id, name, region from customers where rownum <= 5"));

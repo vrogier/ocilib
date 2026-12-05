@@ -32,14 +32,14 @@ namespace ocilib
 
         inline void HandleStore::Register(AnyPointer handle, std::shared_ptr<HandleControlBase> ctrl)
         {
-            std::lock_guard<std::mutex> lock(_mutex);
+            std::unique_lock<std::shared_mutex> lock(_mutex);
 
             _map[handle] = ctrl;
         }
 
         inline void HandleStore::Remove(AnyPointer handle, const HandleControlBase* ctrl)
         {
-            std::lock_guard<std::mutex> lock(_mutex);
+            std::unique_lock<std::shared_mutex> lock(_mutex);
 
             auto it = _map.find(handle);
 
@@ -47,7 +47,7 @@ namespace ocilib
             {
                 auto base = it->second.lock();
 
-                if (base.get() == ctrl)
+                if (!base || base.get() == ctrl)
                 {
                     _map.erase(it);
                 }

@@ -38,7 +38,7 @@ namespace ocilib
         );
     }
 
-    inline File::File(const Connection& connection, const String& directory, const String& name)
+    inline File::File(const Connection& connection, StringArg directory, StringArg name)
     {
         AcquireAllocated
         (
@@ -119,7 +119,7 @@ namespace ocilib
         return (core::Check(OCI_FileExists(*this)) == TRUE);
     }
 
-    inline File& File::SetInfos(const String& directory, const String& name)
+    inline File& File::SetInfos(StringArg directory, StringArg name)
     {
         core::Check(OCI_FileSetName(*this, directory.c_str(), name.c_str()));
         return *this;
