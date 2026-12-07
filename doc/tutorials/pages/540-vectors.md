@@ -318,6 +318,14 @@ v2.FromString(s, Vector::Float32, 3);
 ```
 :::
 
+!!! warning "Wide-build Oracle client defect"
+    In `OCI_CHARSET_WIDE` builds, Oracle clients **23.7+** truncate vector text
+    produced through the Oracle text conversion path: only the first half of the
+    UTF-16 output is returned. MBCS builds are unaffected. Prefer typed
+    value access (`OCI_VectorGetValues` / `Vector::Get<T>`) for data
+    processing and treat wide-build vector text as a debugging-only
+    representation on affected clients.
+
 ## Scenario — sparse vectors (23ai RU 23.7)
 
 Some embedding models produce very high-dimensional vectors where almost every

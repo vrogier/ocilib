@@ -75,7 +75,7 @@ OCI_FileSetName(f, OCI_TEXT("MEDIA_DIR"), OCI_TEXT("report.pdf"));   /* DIRECTOR
 
 if (OCI_FileExists(f))
 {
-    printf("size: %u\n", OCI_FileGetSize(f));
+    printf("size: %llu\n", OCI_FileGetSize(f));
 }
 ```
 
@@ -144,7 +144,7 @@ OCI_StatementExecute(st, OCI_TEXT("select content from documents where id = :i")
 OCI_ResultsetFetchNext(rs);
 
 OCI_File *f = OCI_ResultsetGetFile(rs, 0);            /* borrowed      */
-printf("%s/%s — %u bytes\n",
+printf("%s/%s — %llu bytes\n",
        OCI_FileGetDirectory(f), OCI_FileGetName(f), OCI_FileGetSize(f));
 
 if (OCI_FileExists(f))

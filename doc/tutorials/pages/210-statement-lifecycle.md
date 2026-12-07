@@ -102,7 +102,7 @@ After execution, the statement reports what the server did with it:
 :::sample
 ```c
 OCI_StatementExecute(st, OCI_TEXT("update employees set sal = sal * 1.05 where deptno = 20"));
-printf("%s -> %u row(s)\n", OCI_StatementGetSqlVerb(st), OCI_StatementGetAffectedRows(st));
+printf("%s -> %llu row(s)\n", OCI_StatementGetSqlVerb(st), OCI_StatementGetAffectedRows(st));
 ```
 
 ```cpp

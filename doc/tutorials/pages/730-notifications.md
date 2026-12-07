@@ -161,7 +161,7 @@ Database change notification is a subscription + callback model:
 ## Recap
 
 - `OCI_SubscriptionCreate` + `OCI_SubscriptionAddStatement` →
-  `event_handler(OCI_Event*)` receives matching changes; the event carries
+  `event_handler(void *ctx, OCI_Event*)` receives matching changes; the event carries
   type/database/object/operation and, for row-level events, rowid.
 
 **Next:** Checkpoint 6 — a job queue with workers and notifications.

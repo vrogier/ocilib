@@ -37,7 +37,7 @@ OCI_StatementBindDoubleArray(st, OCI_TEXT(":s"), sals,                 0, OCI_BD
 
 /* fill the first N elements of every array here */
 OCI_StatementExecutePrepared(st);                        /* N insert attempts, one call */
-printf("%u rows\n", OCI_StatementGetAffectedRows(st));
+printf("%llu rows\n", OCI_StatementGetAffectedRows(st));
 ```
 
 ```cpp
@@ -114,8 +114,7 @@ catch (const Exception&)
 
 for (const Exception& err : errors)
 {
-    std::cout << "row " << err.GetRow() << ": " << err.what() << "
-";
+    std::cout << "row " << err.GetRow() << ": " << err.what() << "\n";
 }
 ```
 

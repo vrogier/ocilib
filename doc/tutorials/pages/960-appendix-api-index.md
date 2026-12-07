@@ -18,7 +18,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_AuthInfo* — Authentication` → [authentication](authentication.html)
 
-`OCI_AuthInfoCreate`, `OCI_AuthInfoFree`, `OCI_AuthInfoSetCredentials`, `OCI_AuthInfoSetSessionMode`, `OCI_AuthInfoSetProxyClientName`, `OCI_AuthInfoSetProxyDistinguishedName`, `OCI_AuthInfoSetProxyCertificate`, `OCI_AuthInfoSetProxyInitialRoles`, `OCI_AuthInfoSetProxyConnection`, `OCI_AuthInfoSetShardingKeys`, `OCI_AuthInfoSetBearerToken`, `OCI_AuthInfoSetIAMToken`, `OCI_AuthInfoSetTokenCallback`
+`OCI_AuthInfoCreate`, `OCI_AuthInfoClone`, `OCI_AuthInfoFree`, `OCI_AuthInfoSetCredentials`, `OCI_AuthInfoSetSessionMode`, `OCI_AuthInfoSetProxyClientName`, `OCI_AuthInfoSetProxyDistinguishedName`, `OCI_AuthInfoSetProxyCertificate`, `OCI_AuthInfoSetProxyInitialRoles`, `OCI_AuthInfoSetProxyConnection`, `OCI_AuthInfoSetShardingKeys`, `OCI_AuthInfoSetBearerToken`, `OCI_AuthInfoSetIAMToken`, `OCI_AuthInfoSetTokenCallback`
 
 ## `OCI_StatementAllow*`
 
@@ -26,7 +26,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Bind* — Bind` → [bind-management](bind-management.html)
 
-`OCI_StatementBindArrayGetSize`, `OCI_StatementBindInt64Array`, `OCI_StatementBindCollectionArray`, `OCI_StatementBindDateArray`, `OCI_StatementBindDoubleArray`, `OCI_StatementBindFileArray`, `OCI_StatementBindFloatArray`, `OCI_StatementBindIntervalArray`, `OCI_StatementBindInt32Array`, `OCI_StatementBindJsonArray`, `OCI_StatementBindLobArray`, `OCI_StatementBindNumberArray`, `OCI_StatementBindObjectArray`, `OCI_StatementBindRawArray`, `OCI_StatementBindReferenceArray`, `OCI_StatementBindInt16Array`, `OCI_StatementBindStringArray`, `OCI_StatementBindTimestampArray`, `OCI_StatementBindUInt64Array`, `OCI_StatementBindUInt32Array`, `OCI_StatementBindUInt16Array`, `OCI_StatementBindVectorArray`, `OCI_StatementBindArraySetSize`, `OCI_StatementBindInt64`, `OCI_StatementBindBoolean`, `OCI_StatementBindCollection`, `OCI_StatementBindDate`, `OCI_StatementBindDouble`, `OCI_StatementBindFile`, `OCI_StatementBindFloat`, `OCI_BindGetAllocationMode`, `OCI_BindGetData`, `OCI_BindGetDataCount`, `OCI_BindGetDataSize`, `OCI_BindGetDataSizeAtPos`, `OCI_BindGetDirection`, `OCI_BindGetName`, `OCI_BindGetStatement`, `OCI_BindGetSubtype`, `OCI_BindGetType`, `OCI_StatementBindInt32`, `OCI_StatementBindInterval`, `OCI_BindIsNull`, `OCI_BindIsNullAtPos`, `OCI_StatementBindJson`, `OCI_StatementBindLob`, `OCI_StatementBindLong`, `OCI_StatementBindNumber`, `OCI_StatementBindObject`, `OCI_StatementBindRaw`, `OCI_StatementBindReference`, `OCI_BindSetCharsetForm`, `OCI_BindSetDataSize`, `OCI_BindSetDataSizeAtPos`, `OCI_BindSetNotNull`, `OCI_BindSetNotNullAtPos`, `OCI_BindSetNull`, `OCI_BindSetNullAtPos`, `OCI_StatementBindInt16`, `OCI_StatementBindCursor`, `OCI_StatementBindString`, `OCI_StatementBindTimestamp`, `OCI_StatementBindUInt64`, `OCI_StatementBindUInt32`, `OCI_StatementBindUInt16`, `OCI_StatementBindVector`
+`OCI_StatementBindArrayGetSize`, `OCI_StatementBindBooleanArray`, `OCI_StatementBindInt64Array`, `OCI_StatementBindCollectionArray`, `OCI_StatementBindDateArray`, `OCI_StatementBindDoubleArray`, `OCI_StatementBindFileArray`, `OCI_StatementBindFloatArray`, `OCI_StatementBindIntervalArray`, `OCI_StatementBindInt32Array`, `OCI_StatementBindJsonArray`, `OCI_StatementBindLobArray`, `OCI_StatementBindNumberArray`, `OCI_StatementBindObjectArray`, `OCI_StatementBindRawArray`, `OCI_StatementBindReferenceArray`, `OCI_StatementBindInt16Array`, `OCI_StatementBindStringArray`, `OCI_StatementBindTimestampArray`, `OCI_StatementBindUInt64Array`, `OCI_StatementBindUInt32Array`, `OCI_StatementBindUInt16Array`, `OCI_StatementBindVectorArray`, `OCI_StatementBindArraySetSize`, `OCI_StatementBindInt64`, `OCI_StatementBindBoolean`, `OCI_StatementBindCollection`, `OCI_StatementBindDate`, `OCI_StatementBindDouble`, `OCI_StatementBindFile`, `OCI_StatementBindFloat`, `OCI_BindGetAllocationMode`, `OCI_BindGetData`, `OCI_BindGetDataCount`, `OCI_BindGetDataSize`, `OCI_BindGetDataSizeAtPos`, `OCI_BindGetDirection`, `OCI_BindGetName`, `OCI_BindGetStatement`, `OCI_BindGetSubtype`, `OCI_BindGetType`, `OCI_StatementBindInt32`, `OCI_StatementBindInterval`, `OCI_BindIsNull`, `OCI_BindIsNullAtPos`, `OCI_StatementBindJson`, `OCI_StatementBindLob`, `OCI_StatementBindLong`, `OCI_StatementBindNumber`, `OCI_StatementBindObject`, `OCI_StatementBindRaw`, `OCI_StatementBindReference`, `OCI_BindSetCharsetForm`, `OCI_BindSetDataSize`, `OCI_BindSetDataSizeAtPos`, `OCI_BindSetNotNull`, `OCI_BindSetNotNullAtPos`, `OCI_BindSetNull`, `OCI_BindSetNullAtPos`, `OCI_StatementBindInt16`, `OCI_StatementBindCursor`, `OCI_StatementBindString`, `OCI_StatementBindTimestamp`, `OCI_StatementBindUInt64`, `OCI_StatementBindUInt32`, `OCI_StatementBindUInt16`, `OCI_StatementBindVector`
 
 ## `OCI_ConnectionBreak*`
 
@@ -150,7 +150,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Message* — Message` → [aq-enqueue](aq-enqueue.html)
 
-`OCI_MessageCreate`, `OCI_MessageFree`, `OCI_MessageGetAttemptCount`, `OCI_MessageGetCorrelation`, `OCI_MessageGetEnqueueDelay`, `OCI_MessageGetEnqueueTime`, `OCI_MessageGetExceptionQueue`, `OCI_MessageGetExpiration`, `OCI_MessageGetID`, `OCI_MessageGetObject`, `OCI_MessageGetOriginalID`, `OCI_MessageGetPriority`, `OCI_MessageGetRaw`, `OCI_MessageGetSender`, `OCI_MessageGetState`, `OCI_MessageReset`, `OCI_MessageSetConsumers`, `OCI_MessageSetCorrelation`, `OCI_MessageSetEnqueueDelay`, `OCI_MessageSetExceptionQueue`, `OCI_MessageSetExpiration`, `OCI_MessageSetObject`, `OCI_MessageSetOriginalID`, `OCI_MessageSetPriority`, `OCI_MessageSetRaw`, `OCI_MessageSetSender`
+`OCI_MessageCreate`, `OCI_MessageFree`, `OCI_MessageGetAttemptCount`, `OCI_MessageGetCorrelation`, `OCI_MessageGetEnqueueDelay`, `OCI_MessageGetEnqueueTime`, `OCI_MessageGetExceptionQueue`, `OCI_MessageGetExpiration`, `OCI_MessageGetID`, `OCI_MessageGetObject`, `OCI_MessageGetJson`, `OCI_MessageGetOriginalID`, `OCI_MessageGetPriority`, `OCI_MessageGetRaw`, `OCI_MessageGetSender`, `OCI_MessageGetState`, `OCI_MessageReset`, `OCI_MessageSetConsumers`, `OCI_MessageSetCorrelation`, `OCI_MessageSetEnqueueDelay`, `OCI_MessageSetExceptionQueue`, `OCI_MessageSetExpiration`, `OCI_MessageSetObject`, `OCI_MessageSetJson`, `OCI_MessageSetOriginalID`, `OCI_MessageSetPriority`, `OCI_MessageSetRaw`, `OCI_MessageSetSender`
 
 ## `OCI_Number* — Number` → [numbers](numbers.html)
 
@@ -258,7 +258,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_TypeInfo* — TypeInfo` → [describe-schema](describe-schema.html)
 
-`OCI_TypeInfoFree`, `OCI_TypeInfoGet`, `OCI_TypeInfoGetColumn`, `OCI_TypeInfoGetColumnCount`, `OCI_TypeInfoGetConnection`, `OCI_TypeInfoGetName`, `OCI_TypeInfoGetSuperType`, `OCI_TypeInfoGetType`, `OCI_TypeInfoIsFinalType`
+`OCI_TypeInfoFree`, `OCI_TypeInfoGet`, `OCI_TypeInfoGetColumn`, `OCI_TypeInfoGetColumnByName`, `OCI_TypeInfoGetColumnCount`, `OCI_TypeInfoGetColumnIndex`, `OCI_TypeInfoGetConnection`, `OCI_TypeInfoGetName`, `OCI_TypeInfoGetSuperType`, `OCI_TypeInfoGetType`, `OCI_TypeInfoIsFinalType`
 
 ## `OCI_Vector* — Vector` → [vectors](vectors.html)
 

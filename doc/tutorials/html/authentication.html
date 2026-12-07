@@ -66,7 +66,11 @@ free it. There are no getters — nothing ever reads your secrets back.</p>
   authentication object. Keep them alive for the lifetime documented with the
   corresponding setter;</li>
 <li><strong>it carries its environment with it</strong> — connection and pool creation derive
-  the environment from the object, so it never appears in their parameter lists.</li>
+  the environment from the object, so it never appears in their parameter lists;</li>
+<li><strong>it can be cloned</strong> — <code>OCI_AuthInfoClone</code> and the C++ copy constructor/<code>Clone()</code>
+  independently copy scalar material such as credentials, modes and tokens. Proxy
+  connections, sharding keys and token-callback context pointers remain borrowed
+  references and must stay valid for operations performed through the clone.</li>
 </ul>
 <table>
 <thead>
@@ -86,6 +90,11 @@ free it. There are no getters — nothing ever reads your secrets back.</p>
 <td><code>OCI_AuthInfoFree</code></td>
 <td>destructor</td>
 <td>release it</td>
+</tr>
+<tr>
+<td><code>OCI_AuthInfoClone</code></td>
+<td>copy constructor, <code>Clone()</code></td>
+<td>duplicate it independently</td>
 </tr>
 <tr>
 <td><code>OCI_AuthInfoSetCredentials</code></td>

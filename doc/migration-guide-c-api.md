@@ -51,7 +51,7 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 10 | Subscription port moved to the environment; `OCI_SubscriptionRegister` gained `mode`; `OCI_DequeueSubscribe` is now a batch call | Low–Medium |
 | 11 | Threading API removed (`OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey`) | Low–High (depends on usage) |
 | 12 | Raw `OCI_HandleGet*` accessors removed | Low–Medium |
-| 13 | XA / `OCI_SESSION_XA` removed | Low |
+| 13 | `OCI_SESSION_XA` session mode removed; explicit global transaction branches remain available | Low |
 | 14 | `compat.h` recreated with v4→v5 aliases — v3-era macros are gone | Low–Medium |
 | 15 | `OCI_GetAllocatedBytes` removed; use `OCI_EnvironmentGetStats(env, OCI_UST_BYTES)` | Trivial |
 | 16 | New typed typedefs replace bare `unsigned int` parameters | None (source-compatible) |
@@ -233,11 +233,12 @@ OCI_LobCreate / OCI_LobArrayCreate        (OCI_Connection *con, OCI_LobType, ...
 OCI_FileCreate / OCI_FileArrayCreate      (OCI_Connection *con, OCI_FileType, ...);
 OCI_LongCreate                            (OCI_Statement *stmt, OCI_LongType);
 OCI_CollectionCreate                            (OCI_TypeInfo *typinf);
-OCI_MessageCreate / OCI_EnqueueCreate / OCI_DequeueCreate  (OCI_TypeInfo *typinf);
+OCI_MessageCreate                            (OCI_TypeInfo *typinf);
+OCI_EnqueueCreate / OCI_DequeueCreate           (OCI_TypeInfo *typinf, const OCI_Char *name);
 OCI_AgentCreate                           (OCI_Connection *con, const OCI_Char *name, const OCI_Char *address);
 OCI_DirectPathCreate                         (OCI_TypeInfo *typinf, ...);
 OCI_TypeInfoGet                           (OCI_Connection *con, const OCI_Char *name, OCI_TypeInfoType);
-OCI_TransactionCreate                     (OCI_Connection *con, OCI_UInt32 timeout, OCI_UInt32 flags);
+OCI_TransactionCreate                     (OCI_Connection *con, OCI_UInt32 timeout, OCI_TransactionMode mode, OCI_XID *pxid);
 ```
 
 The following constructors **dropped their `OCI_Connection*` argument** — the owning
@@ -991,13 +992,18 @@ migration shim; grep your code for `OCI_HandleGet` and decide per site.
 
 ---
 
-## 14. Step 13 — XA removed
+## 14. Step 13 — XA session mode removed
 
-`OCI_SESSION_XA` and the associated documentation are removed. OCILIB no longer offers
-XA / distributed-transaction connections.
+`OCI_SESSION_XA` and the associated automatic XA session integration are removed.
+OCILIB still exposes Oracle transaction-branch primitives through
+`OCI_TransactionCreate()` — including caller-supplied `OCI_XID` values and the
+start/stop/resume/prepare/forget operations used by global transaction branches —
+but it does not implement XA resource-manager session integration.
 
-**Action:** delete `OCI_SESSION_XA` from session modes. If you need XA, manage the
-resource manager integration outside OCILIB (or stay on v4 for that component).
+**Action:** delete `OCI_SESSION_XA` from session modes. Use explicit `OCI_Transaction`
+objects for local/global transaction branches that OCILIB exposes directly. If you
+need full XA resource-manager integration, manage that integration outside OCILIB
+(or stay on v4 for that component).
 
 ---
 
@@ -1359,7 +1365,7 @@ OCI_NumberToText(n, fmt, buffer, &len);    /* write */
         drop `port` and add `ctx` in OCI_SubscriptionCreate;
         convert OCI_DequeueSubscribe to (con, array, count, timeout, cb, ctx).
 15. [ ] Replace OCI_Mutex*/OCI_Thread*/OCI_ThreadKey* with <threads.h>.
-16. [ ] Remove OCI_SESSION_XA.
+16. [ ] Remove OCI_SESSION_XA; use explicit OCI_Transaction branches where applicable.
 17. [ ] Remove all OCI_HandleGet* except OCI_HandleGetEnvironment(handle)
         (return type is now OCI_Environment*).
 18. [ ] Replace any v3-era compat macros (OCI_ConnPool*, OCI_Schema*,

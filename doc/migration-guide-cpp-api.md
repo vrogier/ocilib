@@ -48,7 +48,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 7 | Subscription port moved to `Environment::SetSubscriptionPort`; `Dequeue::Subscribe` is now a static batch call | Low–Medium |
 | 8 | `Statement::Bind*` returns `BindInfo` instead of `void`; bind direction is immutable (`Register*` unchanged) | None (source-compatible) |
 | 9 | `ocilib::Mutex`, `ocilib::Thread`, `ocilib::ThreadKey` removed | Low–High |
-| 10 | `Environment::SessionXA` removed | Low |
+| 10 | `Environment::SessionXA` removed; explicit transaction branches remain available | Low |
 | 11 | `Environment::GetAllocatedBytes(type)` removed; use `GetStats(Environment::StatBytes)` | Trivial |
 | 12 | C++17 baseline required | None–Low |
 | 13 | New views `rs.Rows()`, `rs.Columns()`, `ti.Columns()` — `Row`-based access + column descriptors | None (additive) |
@@ -62,6 +62,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 21 | `GetSQLCommand()`/`GetSQLVerb()` renamed `GetSqlCommand()`/`GetSqlVerb()`; `Resultset::GetCount()` renamed `GetRowCount()` | Trivial (compile-time) |
 | 22 | Legacy boolean-fetch `Resultset::operator++/--/+=/-=` removed; use `Next()`/`Prev()`/`Seek()` or `Rows()` | Low |
 | 23 | Most input string parameters accept `StringArg` (`const OCI_Char*` or `const String&`) | None (source-compatible) |
+| 24 | `Transaction` no longer exposes a caller-supplied `OCI_XID`; use the C API when one is required | Low |
 
 > **ABI warning:** v5 is source-migration oriented, not binary compatible.
 > Compatibility macros preserve many old *source* names, but a v4-built executable,
@@ -273,7 +274,7 @@ Enqueue eq(typeInfo, queueName);
 Dequeue dq(typeInfo, queueName);
 DirectPath dp(typeInfo, nbCols, nbRows, partition);
 TypeInfo ti(con, name, type);
-Transaction tr(con, timeout, flags); // via Connection::StartTransaction(...)
+Transaction tr(con, timeout, flags); // caller-supplied XID: C API only
 ```
 
 > **Why:** in v5, every `OCI_*` handle embeds its owning `OCI_Environment*`
@@ -921,10 +922,14 @@ The library itself is still thread-safe — pass `Environment::Threaded` to the
 
 ---
 
-## 12. Step 11 — XA removal
+## 12. Step 11 — XA session mode removal
 
-`Environment::SessionXA` / `OCI_SESSION_XA` is gone. Remove it from session flags; XA
-is no longer supported through OCILIB.
+`Environment::SessionXA` / `OCI_SESSION_XA` is gone. Remove it from session flags.
+This was the automatic XA session integration mode; it is not the same thing as the
+explicit transaction-branch API. `Transaction` objects still expose Oracle local and
+global branch operations, but the v5 C++ constructor always passes a null XID to the
+C API. Use `OCI_TransactionCreate()` directly when a caller-supplied `OCI_XID` is
+required. Full XA resource-manager integration remains outside OCILIB.
 
 ---
 
@@ -1240,7 +1245,7 @@ can reduce server round-trips while increasing client-side row-buffer memory.
 10. [ ] env.SetSubscriptionPort(port) before subscriptions; drop `port` arg from
         Subscription::Register; convert Dequeue::Subscribe to the static batch form.
 11. [ ] Replace ocilib::Mutex/Thread/ThreadKey with <mutex>/<thread>/thread_local.
-12. [ ] Remove Environment::SessionXA / XA usage.
+12. [ ] Remove Environment::SessionXA; use explicit Transaction/OCI_Transaction branches where applicable.
 13. [ ] Timestamp::Substract(lsh, rsh, result) → result = Timestamp::Substract(lsh, rsh, type).
 14. [ ] Recompile with C++17+; fix remaining errors.
 ```

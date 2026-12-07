@@ -194,8 +194,10 @@ validate:
    errors document it fills tells you exactly what failed.
 
 !!! tip "Hints"
-    `OCI_JsonToText` / `ToString` and `ToBinary` use in/out length counters —
-    grow the buffer and retry when they return FALSE; to edit a fetched document, clone → `SetMutable`
+    In C, call `OCI_JsonToText` or `OCI_JsonToBinary` with a `NULL` buffer to
+    query the required size; a too-small buffer reports the required length and
+    fails, so resize and retry. The C++ `ToString` and `ToBinary` methods size
+    their results internally and throw on failure. To edit a fetched document, clone → `SetMutable`
     → modify → bind — the fetched handle itself stays immutable; and `VARCHAR2`
     columns holding JSON text are *not* JSON columns — the `BindJson`/`GetJson`
     path doesn't apply to them.
@@ -211,7 +213,7 @@ validate:
 - **Mutating an immutable doc** — check `OCI_JsonIsMutable`; `SetMutable`/`Clone` first.
 - **`VARCHAR2` columns, not `JSON`** — DOM works client-side, but bind/fetch path
   differs (string vs `OCI_Json`).
-- **Under-sized text output buffer** — `length` is in/out; grow and retry.
+- **Under-sized text output buffer** — query with a `NULL` buffer first; on failure `length` receives the required size.
 
 ## Recap
 

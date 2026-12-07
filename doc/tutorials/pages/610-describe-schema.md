@@ -51,7 +51,9 @@ TypeInfo ti(con, "employees", TypeInfo::Table);
 | `OCI_TypeInfoGetName` | `GetName()` | object/type name |
 | `OCI_TypeInfoGetType` | `GetType()` | kind detail (varies by kind flag) |
 | `OCI_TypeInfoGetColumnCount` | `GetColumnCount()` | number of columns/attributes |
-| `OCI_TypeInfoGetColumn` | `GetColumn(i)` | column descriptor — see [column metadata](column-metadata.html) |
+| `OCI_TypeInfoGetColumn` | `GetColumn(i)` | column descriptor by 0-based index — see [column metadata](column-metadata.html) |
+| `OCI_TypeInfoGetColumnByName` | `GetColumn(name)` | column descriptor by case-insensitive name |
+| `OCI_TypeInfoGetColumnIndex` | `GetColumnIndex(name)` | 0-based column index, `-1` when absent |
 | `OCI_TypeInfoGetSuperType` | `GetSuperType()` | parent type for inherited types |
 | `OCI_TypeInfoIsFinalType` | `IsFinalType()` | whether the type can be extended |
 | `OCI_TypeInfoGetConnection` | `GetConnection()` | owning connection |
@@ -128,7 +130,7 @@ Schema describe is the dictionary-introspection entry point:
 ## Common pitfalls
 
 - **`Type` kind on a table** — returns NULL; match the kind flag to the object.
-- **Forgetting to free the handle** — owned, not borrowed (C++ RAII covers it).
+- **Trying to free the handle** — `TypeInfo` is borrowed from the connection metadata cache; `OCI_TypeInfoFree` is deprecated and does nothing.
 - **Off-by-one on columns** — `GetColumn` indexes are **0-based** (`0..count-1`), like all OCILIB indexes.
 
 ## Recap

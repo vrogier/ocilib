@@ -257,8 +257,10 @@ validate:</p>
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Hints</p>
-<p><code>OCI_JsonToText</code> / <code>ToString</code> and <code>ToBinary</code> use in/out length counters —
-grow the buffer and retry when they return FALSE; to edit a fetched document, clone → <code>SetMutable</code>
+<p>In C, call <code>OCI_JsonToText</code> or <code>OCI_JsonToBinary</code> with a <code>NULL</code> buffer to
+query the required size; a too-small buffer reports the required length and
+fails, so resize and retry. The C++ <code>ToString</code> and <code>ToBinary</code> methods size
+their results internally and throw on failure. To edit a fetched document, clone → <code>SetMutable</code>
 → modify → bind — the fetched handle itself stays immutable; and <code>VARCHAR2</code>
 columns holding JSON text are <em>not</em> JSON columns — the <code>BindJson</code>/<code>GetJson</code>
 path doesn't apply to them.</p>
@@ -274,7 +276,7 @@ path doesn't apply to them.</p>
 <li><strong>Mutating an immutable doc</strong> — check <code>OCI_JsonIsMutable</code>; <code>SetMutable</code>/<code>Clone</code> first.</li>
 <li><strong><code>VARCHAR2</code> columns, not <code>JSON</code></strong> — DOM works client-side, but bind/fetch path
   differs (string vs <code>OCI_Json</code>).</li>
-<li><strong>Under-sized text output buffer</strong> — <code>length</code> is in/out; grow and retry.</li>
+<li><strong>Under-sized text output buffer</strong> — query with a <code>NULL</code> buffer first; on failure <code>length</code> receives the required size.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>

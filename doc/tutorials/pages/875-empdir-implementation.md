@@ -140,7 +140,7 @@ static int cmd_add(int empno, const OCI_Char *name, const OCI_Char *job,
     OCI_StatementBindInt32(st, ":d", &deptno, OCI_BDM_IN);
     OCI_StatementExecutePrepared(st);
 
-    printf("%u row(s) inserted\n", OCI_StatementGetAffectedRows(st));
+    printf("%llu row(s) inserted\n", OCI_StatementGetAffectedRows(st));
     OCI_ConnectionCommit(cn);
 
     OCI_StatementFree(st);
@@ -163,7 +163,7 @@ static int cmd_raise(int deptno, OCI_Double pct)
     OCI_StatementRegisterInt32(st, ":e");
     OCI_StatementExecutePrepared(st);
 
-    printf("%u salary update(s)\n", OCI_StatementGetAffectedRows(st));
+    printf("%llu salary update(s)\n", OCI_StatementGetAffectedRows(st));
     OCI_ConnectionCommit(cn);
 
     OCI_StatementFree(st);
@@ -192,7 +192,7 @@ static int cmd_import(const char *csv)
     OCI_Char    ename[64][31];
     OCI_Double sal[64];
     int      count = 0;
-    unsigned int total = 0;
+    OCI_UInt64 total = 0;
 
     OCI_StatementBindArraySetSize(st, BATCH);
     OCI_StatementBindInt32Array(st, ":e", empno, 0, OCI_BDM_IN);
@@ -218,7 +218,7 @@ static int cmd_import(const char *csv)
         total += OCI_StatementGetAffectedRows(st);
     }
 
-    printf("%u row(s) imported\n", total);
+    printf("%llu row(s) imported\n", total);
     OCI_ConnectionCommit(cn);
 
     OCI_StatementFree(st);
@@ -358,9 +358,11 @@ int main(int argc, char **argv)
 {
     g_env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_THREADED | OCI_ENV_EVENTS);
     OCI_EnvironmentSetSubscriptionPort(g_env, 5468);
-    g_pool = OCI_PoolCreate(g_env, getenv("OCILIB_DEMO_DB"),
-                          getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD"),
-                          OCI_POOL_CONNECTION, OCI_SESSION_DEFAULT, 2, 8, 1);
+
+    OCI_AuthInfo *auth = OCI_AuthInfoCreate(g_env);
+    OCI_AuthInfoSetCredentials(auth, getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD"));
+    g_pool = OCI_PoolCreate(auth, getenv("OCILIB_DEMO_DB"), OCI_POOL_CONNECTION, 2, 8, 1);
+    OCI_AuthInfoFree(auth);
 
     int rc = 1;
     const char *cmd = argc > 1 ? argv[1] : "";
@@ -522,7 +524,7 @@ static int cmd_import(const char *csv)
     std::vector<String> ename(BATCH);
     std::vector<Double> sal(BATCH);
     size_t count = 0;
-    UInt32 total = 0;
+    UInt64 total = 0;
 
     st.SetBindArraySize(static_cast<UInt32>(BATCH));
     st.Bind(":e", empno, BindInfo::In);

@@ -114,7 +114,17 @@ remain valid until their connection is freed.</p>
 <tr>
 <td><code>OCI_TypeInfoGetColumn</code></td>
 <td><code>GetColumn(i)</code></td>
-<td>column descriptor — see <a href="column-metadata.html">column metadata</a></td>
+<td>column descriptor by 0-based index — see <a href="column-metadata.html">column metadata</a></td>
+</tr>
+<tr>
+<td><code>OCI_TypeInfoGetColumnByName</code></td>
+<td><code>GetColumn(name)</code></td>
+<td>column descriptor by case-insensitive name</td>
+</tr>
+<tr>
+<td><code>OCI_TypeInfoGetColumnIndex</code></td>
+<td><code>GetColumnIndex(name)</code></td>
+<td>0-based column index, <code>-1</code> when absent</td>
 </tr>
 <tr>
 <td><code>OCI_TypeInfoGetSuperType</code></td>
@@ -193,7 +203,7 @@ when you want the column list — easy to mix up.</p>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
 <li><strong><code>Type</code> kind on a table</strong> — returns NULL; match the kind flag to the object.</li>
-<li><strong>Forgetting to free the handle</strong> — owned, not borrowed (C++ RAII covers it).</li>
+<li><strong>Trying to free the handle</strong> — <code>TypeInfo</code> is borrowed from the connection metadata cache; <code>OCI_TypeInfoFree</code> is deprecated and does nothing.</li>
 <li><strong>Off-by-one on columns</strong> — <code>GetColumn</code> indexes are <strong>0-based</strong> (<code>0..count-1</code>), like all OCILIB indexes.</li>
 </ul>
 <h2 id="recap">Recap</h2>

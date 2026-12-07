@@ -98,8 +98,10 @@ tx.Stop();                    // end the transaction
     transaction by committing when the connection's autocommit mode is **on** and
     **rolling back** when it is off — and off is the default. Commit (or roll back)
     through the connection first when the outcome matters. `Prepare`/`Forget`/
-    `Resume` and two-phase commit concern **global** (XA) transaction branches —
-    pass an `OCI_XID` at creation for those.
+    `Resume` and two-phase commit concern **global** (XA) transaction branches.
+    In C, pass an `OCI_XID` at creation for those. The C++ `Transaction`
+    constructor intentionally does not expose `OCI_XID` and passes `NULL` to the
+    C API; use the C API when a caller-supplied XID is required.
 
 ## When you actually need this
 

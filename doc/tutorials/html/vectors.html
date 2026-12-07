@@ -372,6 +372,15 @@ then pick the right element type:</p>
 <span class="n">v2</span><span class="p">.</span><span class="n">FromString</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">Vector</span><span class="o">::</span><span class="n">Float32</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
 </pre></div>
 </div></div>
+<div class="admonition warning">
+<p class="admonition-title">Wide-build Oracle client defect</p>
+<p>In <code>OCI_CHARSET_WIDE</code> builds, Oracle clients <strong>23.7+</strong> truncate vector text
+produced through the Oracle text conversion path: only the first half of the
+UTF-16 output is returned. MBCS builds are unaffected. Prefer typed
+value access (<code>OCI_VectorGetValues</code> / <code>Vector::Get&lt;T&gt;</code>) for data
+processing and treat wide-build vector text as a debugging-only
+representation on affected clients.</p>
+</div>
 <h2 id="scenario-sparse-vectors-23ai-ru-237">Scenario — sparse vectors (23ai RU 23.7)</h2>
 <p>Some embedding models produce very high-dimensional vectors where almost every
 dimension is zero — learned sparse lexical representations like SPLADE, or plain

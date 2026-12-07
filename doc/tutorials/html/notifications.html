@@ -233,7 +233,7 @@ query-scoped — you watch specific statements, not an abstract table name.</p>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><code>OCI_SubscriptionCreate</code> + <code>OCI_SubscriptionAddStatement</code> →
-  <code>event_handler(OCI_Event*)</code> receives matching changes; the event carries
+  <code>event_handler(void *ctx, OCI_Event*)</code> receives matching changes; the event carries
   type/database/object/operation and, for row-level events, rowid.</li>
 </ul>
 <p><strong>Next:</strong> Checkpoint 6 — a job queue with workers and notifications.</p>

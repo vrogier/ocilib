@@ -39,12 +39,17 @@ Two properties make it easy to live with:
   authentication object. Keep them alive for the lifetime documented with the
   corresponding setter;
 - **it carries its environment with it** — connection and pool creation derive
-  the environment from the object, so it never appears in their parameter lists.
+  the environment from the object, so it never appears in their parameter lists;
+- **it can be cloned** — `OCI_AuthInfoClone` and the C++ copy constructor/`Clone()`
+  independently copy scalar material such as credentials, modes and tokens. Proxy
+  connections, sharding keys and token-callback context pointers remain borrowed
+  references and must stay valid for operations performed through the clone.
 
 | C function | C++ method | purpose |
 |---|---|---|
 | `OCI_AuthInfoCreate` | `AuthInfo` constructor | create the object on an environment |
 | `OCI_AuthInfoFree` | destructor | release it |
+| `OCI_AuthInfoClone` | copy constructor, `Clone()` | duplicate it independently |
 | `OCI_AuthInfoSetCredentials` | `SetCredentials` | user name + password |
 | `OCI_AuthInfoSetSessionMode` | `SetSessionMode` | administrative privileges, preliminary authentication |
 

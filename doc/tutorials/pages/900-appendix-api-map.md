@@ -15,7 +15,7 @@ wrapper class.
 | `OCI_Error`, `OCI_GetLastError`, `OCI_EnvironmentSetErrorHandler` | `ocilib::Exception` | thrown by `core::Check`; same fields |
 | `OCI_Connection*` create/free/ping/break/attrs | `ocilib::Connection` | `PingServer`, `IsServerAlive`, `SetTrace` |
 | `OCI_Statement*`, Execute/Prepare/Parse/Describe, `OCI_StatementExecute*` | `ocilib::Statement` | `Execute`, `Prepare`, `ExecutePrepared`, `ExecuteAndGetResultset`, `GetNextResultset` |
-| `OCI_Resultset`, `OCI_Fetch*`, `OCI_Get*` | `ocilib::Resultset` + `Row` | `Get<T>`, `GetOptional<T>`, `Rows()` range-for |
+| `OCI_Resultset*`, `OCI_ResultsetFetch*`, `OCI_ResultsetGet*` | `ocilib::Resultset` + `Row` | `Get<T>`, `GetOptional<T>`, `Rows()` range-for |
 | `OCI_Column*` | `ocilib::Column` | same attribute getters + `HasJsonSchema` |
 | `OCI_StatementBind*`, `OCI_StatementBind*Array`, `OCI_StatementRegister*`, `OCI_StatementAllowRebinding` | `BindInfo`, `Statement::Bind/Register`, `std::vector` binds | `Bind(name, T&, dir)` returns `BindInfo`; vectors + `SetBindArraySize` for arrays |
 | `OCI_ConnectionCommit`/`Rollback`/`SetAutoCommit` | `Connection::Commit/Rollback/SetAutoCommit` | |

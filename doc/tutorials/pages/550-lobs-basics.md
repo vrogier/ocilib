@@ -182,7 +182,7 @@ while (OCI_LobRead(body, buf, &nch, &nby) && nch > 0)
     nch = 8192;
     nby = sizeof(buf);                         /* refill capacities   */
 }
-printf("streamed %llu of %u chars\n",
+printf("streamed %llu of %llu chars\n",
        (unsigned long long) total, OCI_LobGetLength(body));
 ```
 

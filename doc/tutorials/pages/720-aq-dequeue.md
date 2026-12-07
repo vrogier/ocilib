@@ -98,8 +98,7 @@ Message msg = deq.Get();
 if (msg)
 {
     Json json = msg.GetPayload<Json>();
-    std::cout << json.ToString() << "
-";
+    std::cout << json.ToString() << "\n";
     con.Commit();
 }
 ```

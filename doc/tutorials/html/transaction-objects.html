@@ -186,8 +186,10 @@ serializable), or suspend/resume across calls.</p>
 transaction by committing when the connection's autocommit mode is <strong>on</strong> and
 <strong>rolling back</strong> when it is off — and off is the default. Commit (or roll back)
 through the connection first when the outcome matters. <code>Prepare</code>/<code>Forget</code>/
-<code>Resume</code> and two-phase commit concern <strong>global</strong> (XA) transaction branches —
-pass an <code>OCI_XID</code> at creation for those.</p>
+<code>Resume</code> and two-phase commit concern <strong>global</strong> (XA) transaction branches.
+In C, pass an <code>OCI_XID</code> at creation for those. The C++ <code>Transaction</code>
+constructor intentionally does not expose <code>OCI_XID</code> and passes <code>NULL</code> to the
+C API; use the C API when a caller-supplied XID is required.</p>
 </div>
 <h2 id="when-you-actually-need-this">When you actually need this</h2>
 <ul>
