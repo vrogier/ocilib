@@ -67,52 +67,61 @@
 #include "vector.h"
 #include "xmltype.h"
 
-static void OcilibCheckContext
-(
-    void
-)
-{
-    OcilibErrorReset(OcilibErrorGet(NULL, TRUE, TRUE));
-}
+#ifdef OCILIB_THREAD_LOCAL
+
+#define CALL_RESET_ERR()                                                       \
+        do {                                                                   \
+            const OCI_Error *call_err = OcilibErrorTls;                        \
+            if (NULL == call_err || OCI_UNKNOWN != call_err->type)             \
+            {                                                                  \
+                OcilibErrorGet(NULL, TRUE, TRUE);                              \
+            }                                                                  \
+        } while(0)
+
+#else
+
+#define CALL_RESET_ERR() OcilibErrorGet(NULL, TRUE, TRUE)
+
+#endif
 
 #define CALL_IMPL(impl, ...)                                                                   \
         do {                                                                                   \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
-            OcilibCheckContext();                                                              \
+            CALL_RESET_ERR();                                                                  \
             return impl(__VA_ARGS__);                                                          \
         } while(0);
 
 #define CALL_IMPL_NO_ARGS(impl)                                                                \
         do {                                                                                   \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
-            OcilibCheckContext();                                                              \
+            CALL_RESET_ERR();                                                                  \
             return impl();                                                                     \
         } while(0);
 
 #define CALL_IMPL_E(impl, env, ...)                                                            \
         do {                                                                                   \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
-            OcilibCheckContext();                                                              \
+            CALL_RESET_ERR();                                                                  \
             return impl(env, __VA_ARGS__);                                                     \
         } while(0);
 
 #define CALL_IMPL_NO_ARGS_E(impl, env)                                                         \
         do {                                                                                   \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
-            OcilibCheckContext();                                                              \
+            CALL_RESET_ERR();                                                                  \
             return impl(env);                                                                  \
         } while(0);
 
-#define CALL_IMPL_VA(impl, obj, fmt)                                           \
-        do {                                                                   \
+#define CALL_IMPL_VA(impl, obj, fmt)                                                           \
+        do {                                                                                   \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
-            OcilibCheckContext();                                              \
-            OCI_Boolean res = FALSE;                                           \
-            va_list args;                                                      \
-            va_start(args, fmt);                                               \
-            res = impl(obj, fmt, args);                                        \
-            va_end(args);                                                      \
-            return res;                                                        \
+            CALL_RESET_ERR();                                                                  \
+            OCI_Boolean res = FALSE;                                                           \
+            va_list args;                                                                      \
+            va_start(args, fmt);                                                               \
+            res = impl(obj, fmt, args);                                                        \
+            va_end(args);                                                                      \
+            return res;                                                                        \
         } while(0);
 
 /* --------------------------------------------------------------------------------------------- *
@@ -3074,7 +3083,7 @@ OCI_Environment* OCI_API OCI_EnvironmentCreate
     OCI_EnvMode      mode
 )
 {
-    OcilibCheckContext();
+    CALL_RESET_ERR();
     return OcilibEnvironmentCreate(err_handler, err_ctx, lib_path, mode, OCI_UNKNOWN);
 }
 
@@ -3083,7 +3092,7 @@ OCI_Boolean OCI_API OCI_EnvironmentFree
     OCI_Environment *env
 )
 {
-    OcilibCheckContext();
+    CALL_RESET_ERR();
     return OcilibEnvironmentFree(env);
 }
 

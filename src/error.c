@@ -37,7 +37,7 @@ static OCI_Int32 error_tss_status = thrd_error;
 #ifdef OCILIB_THREAD_LOCAL
 
 /* per-thread cache of the tss value, avoids call_once() + tss_get() on every call */
-static OCILIB_THREAD_LOCAL OCI_Error *error_tls = NULL;
+OCILIB_THREAD_LOCAL OCI_Error *OcilibErrorTls = NULL;
 
 #endif
 
@@ -54,9 +54,9 @@ static void OcilibErrorTssDtor
     {
 #ifdef OCILIB_THREAD_LOCAL
 
-        if (error_tls == value)
+        if (OcilibErrorTls == value)
         {
-            error_tls = NULL;
+            OcilibErrorTls = NULL;
         }
 
 #endif
@@ -145,7 +145,7 @@ void OcilibErrorReset
     OCI_Error* err
 )
 {
-    if (err)
+    if (err && OCI_UNKNOWN != err->type)
     {
         err->active      = FALSE;
         err->source_ptr  = NULL;
@@ -331,7 +331,7 @@ OCI_Error* OcilibErrorGet
 
 #ifdef OCILIB_THREAD_LOCAL
 
-    err = error_tls;
+    err = OcilibErrorTls;
 
     if (err == NULL)
 
@@ -360,7 +360,7 @@ OCI_Error* OcilibErrorGet
         /* cache only values owned by the tss destructor */
         if (err != NULL && error_tss_status == thrd_success && tss_get(error_tss) == err)
         {
-            error_tls = err;
+            OcilibErrorTls = err;
         }
 
 #endif

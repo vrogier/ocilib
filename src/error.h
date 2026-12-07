@@ -23,6 +23,11 @@
 
 #include "types.h"
 
+#ifdef OCILIB_THREAD_LOCAL
+
+
+#endif
+
 OCI_SYM_LOCAL OCI_Boolean OcilibErrorInitialize
 (
     void
