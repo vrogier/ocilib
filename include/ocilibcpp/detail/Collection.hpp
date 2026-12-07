@@ -189,20 +189,20 @@ namespace ocilib
     }
 
     template<class T>
-    bool Collection<T>::IsElementNull(const String &key) const
+    bool Collection<T>::IsElementNull(StringArg key) const
     {
         return (core::Check(OCI_ElementIsNull(core::Check(OCI_CollectionGetElementByKey(*this, key.c_str())))) == TRUE);
     }
 
     template<class T>
-    Collection<T>& Collection<T>::SetElementNull(const String &key)
+    Collection<T>& Collection<T>::SetElementNull(StringArg key)
     {
         core::Check(OCI_ElementSetNull(core::Check(OCI_CollectionGetElementByKey(*this, key.c_str()))));
         return *this;
     }
 
     template<class T>
-    bool Collection<T>::KeyExists(const String &key) const
+    bool Collection<T>::KeyExists(StringArg key) const
     {
         return (core::Check(OCI_CollectionKeyExists(*this, key.c_str())) == TRUE);
     }
@@ -225,13 +225,13 @@ namespace ocilib
     }
 
     template<class T>
-    T Collection<T>::Get(const String &key) const
+    T Collection<T>::Get(StringArg key) const
     {
         return GetElem(core::Check(OCI_CollectionGetElementByKey(*this, key.c_str())), GetHandle());
     }
 
     template<class T>
-    Collection<T>& Collection<T>::Set(const String &key, const T & value)
+    Collection<T>& Collection<T>::Set(StringArg key, const T & value)
     {
         OCI_Element * elem = core::Check(OCI_ElementCreate(OCI_CollectionGetTypeInfo(*this)));
 
@@ -243,7 +243,7 @@ namespace ocilib
     }
 
     template<class T>
-    bool Collection<T>::Delete(const String &key) const
+    bool Collection<T>::Delete(StringArg key) const
     {
         return (core::Check(OCI_CollectionDeleteElementByKey(*this, key.c_str())) == TRUE);
     }
@@ -477,7 +477,7 @@ namespace ocilib
         else if constexpr (std::is_same_v<T, Raw>)
         {
 
-            const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
+            const void* data = value.empty() ? nullptr : static_cast<const void*>(value.data());
 
             core::Check(OCI_ElementSetRaw(elem, data, static_cast<UInt32>(value.size())));
         }
@@ -493,19 +493,10 @@ namespace ocilib
     {
         if (!IsNull())
         {
-            UInt32 size{};
-
-            core::Check(OCI_CollectionToText(*this, &size, nullptr));
-
-            String result;
-
-            result.resize(static_cast<Size>(size));
-
-            core::Check(OCI_CollectionToText(*this, &size, const_cast<OCI_Char*>(result.data())));
-
-            result.resize(static_cast<Size>(size));
-
-            return result;
+            return core::GetText([this](OCI_Char* buffer, Size* length)
+                                 {
+                                     return OCI_CollectionToText(*this, buffer, length);
+                                 });
         }
 
         return OCI_STRING_NULL;

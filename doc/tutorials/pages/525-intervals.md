@@ -98,8 +98,9 @@ OCI_IntervalSubtract(ds, ds2);     /* ds -= ds2                      */
 OCI_IntervalCompare(ds, ds2);      /* -1/0/1                         */
 
 OCI_Char buf[64];
+OCI_Size len = sizeof(buf) / sizeof(OCI_Char);
 OCI_IntervalFromText(ds, OCI_TEXT("15 04:30:00.5"));
-OCI_IntervalToText (ym, 3, 0, sizeof(buf), buf);
+OCI_IntervalToText (ym, 3, 0, buf, &len);
 ```
 
 ```cpp

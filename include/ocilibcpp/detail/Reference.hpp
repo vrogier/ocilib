@@ -96,15 +96,10 @@ namespace ocilib
     {
         if (!IsNull())
         {
-            const UInt32 size = core::Check(OCI_ReferenceGetHexSize(*this));
-
-            String result;
-
-            result.resize(static_cast<Size>(size));
-
-            core::Check(OCI_ReferenceToText(*this, size, const_cast<OCI_Char*>(result.data())));
-
-            return result;
+            return core::GetText([this](OCI_Char* buffer, Size* length)
+                                 {
+                                     return OCI_ReferenceToText(*this, buffer, length);
+                                 });
         }
 
         return OCI_STRING_NULL;

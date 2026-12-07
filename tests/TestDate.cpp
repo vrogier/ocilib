@@ -200,7 +200,7 @@ namespace TestCApi
         const auto date = OCI_DateCreate(env);
 
         ASSERT_TRUE(OCI_DateSetDateTime(date, year, month, day, hour, min, sec));
-        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
+        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
@@ -294,7 +294,7 @@ namespace TestCApi
         const auto date = OCI_ResultsetGetDate(rslt, 0);
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
+        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
@@ -319,7 +319,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
+        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
@@ -351,7 +351,7 @@ namespace TestCApi
         const auto date = OCI_ResultsetGetDate(rslt, 0);
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, 512, buffer));
+        ASSERT_TRUE(OCI_DateToText(date, OCI_STRING_FORMAT_DATETIME, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15")), String(buffer));
 
@@ -378,7 +378,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("12/05/2020"), OCI_TEXT("DD/MM/YYYY")));
 
         OCI_Char buffer[64];
-        ASSERT_TRUE(OCI_DateToText(date, OCI_TEXT("DD/MM/YYYY"), 64, buffer));
+        ASSERT_TRUE(OCI_DateToText(date, OCI_TEXT("DD/MM/YYYY"), buffer, TextCapacity(64)));
         ASSERT_EQ(String(OCI_TEXT("12/05/2020")), String(buffer));
 
         ASSERT_TRUE(OCI_DateFree(date));
@@ -403,7 +403,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateFromCTime(date, &ptm, t));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = {};
-        ASSERT_TRUE(OCI_DateToText(date, nullptr, OCI_SIZE_BUFFER, buffer));
+        ASSERT_TRUE(OCI_DateToText(date, nullptr, buffer, TextCapacity(OCI_SIZE_BUFFER)));
         ASSERT_TRUE(OCI_DateFromText(date, buffer, nullptr));
 
         ASSERT_TRUE(OCI_DateFree(date));
@@ -523,7 +523,7 @@ namespace TestCApi
             { "DateSetTime", [] { return !OCI_DateSetTime(nullptr, 1, 1, 1); } },
             { "DateSysDate", [] { return !OCI_DateSysDate(nullptr); } },
             { "DateToCTime", [] { return !OCI_DateToCTime(nullptr, NullArgTm(), NullArgTime()); } },
-            { "DateToText", [] { return !OCI_DateToText(nullptr, OCI_TEXT("x"), 1, NullArgText()); } },
+            { "DateToText", [] { return !OCI_DateToText(nullptr, OCI_TEXT("x"), NullArgText(), NullArgOut<OCI_Size>()); } },
             { "DateZoneToZone", [] { return !OCI_DateZoneToZone(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
         }));
 

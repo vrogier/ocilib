@@ -34,6 +34,7 @@
 #include "number.h"
 #include "reference.h"
 #include "stringutils.h"
+#include "stringwriter.h"
 #include "timestamp.h"
 #include "typeinfo.h"
 
@@ -1898,7 +1899,7 @@ OCI_Boolean OcilibObjectSetRaw
 (
     OCI_Object     *obj,
     const OCI_Char *attr,
-    void          * value,
+    const void    * value,
     OCI_UInt32      len
 )
 {
@@ -2311,14 +2312,13 @@ OCI_Boolean OcilibObjectGetStruct
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibObjectToString
+ * OcilibObjectWriteText
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibObjectToString
+OCI_Boolean OcilibObjectWriteText
 (
-    OCI_Object *obj,
-    OCI_UInt32 *size,
-    OCI_Char   *str
+    OCI_Object     *obj,
+    OCI_TextWriter *writer
 )
 {
     ENTER_FUNC
@@ -2330,20 +2330,14 @@ OCI_Boolean OcilibObjectToString
     OCI_Error  *err   = NULL;
     OCI_Char   *attr  = NULL;
     OCI_Boolean quote = TRUE;
-    OCI_UInt32  len   = 0;
 
     CHECK_PTR(OCI_IPC_OBJECT, obj);
-    CHECK_PTR(OCI_IPC_VOID,   size);
+    CHECK_PTR(OCI_IPC_VOID,   writer);
 
     err = OcilibErrorGet(ocilib_call_context.env, TRUE, TRUE);
 
-    if (str)
-    {
-        *str = 0;
-    }
-
-    len += OcilibStringAddToBuffer(str, len, obj->typinf->name, (OCI_UInt32) ostrlen(obj->typinf->name), FALSE);
-    len += OcilibStringAddToBuffer(str, len, OCI_TEXT("("), 1, FALSE);
+    OcilibStringWriterAppendText(writer, obj->typinf->name, (OCI_UInt32) ostrlen(obj->typinf->name), FALSE);
+    OcilibStringWriterAppendText(writer, OCI_TEXT("("), 1, FALSE);
 
     for (OCI_Int32 i = 0; i < obj->typinf->nb_cols; i++)
     {
@@ -2352,7 +2346,7 @@ OCI_Boolean OcilibObjectToString
 
         if (OcilibObjectIsNull(obj, attr))
         {
-            len += OcilibStringAddToBuffer(str, len, OCI_STRING_NULL, OCI_STRING_NULL_SIZE, FALSE);
+            OcilibStringWriterAppendText(writer, OCI_STRING_NULL, OCI_STRING_NULL_SIZE, FALSE);
         }
         else
         {
@@ -2425,7 +2419,16 @@ OCI_Boolean OcilibObjectToString
                 }
                 case OCI_CDT_LOB:
                 {
+                    OCI_Lob         *cached_lob    = (OCI_Lob *) obj->objs[i];
+                    OCILobLocator   *cached_handle = cached_lob ? cached_lob->handle : NULL;
+                    const OCI_UInt64 cached_offset = cached_lob ? cached_lob->offset : 0;
+
                     data = (void *)OcilibObjectGetLob(obj, attr);
+
+                    if (cached_lob && data == cached_lob && cached_lob->handle == cached_handle)
+                    {
+                        cached_lob->offset = cached_offset;
+                    }
                     break;
                 }
                 case OCI_CDT_FILE:
@@ -2454,21 +2457,14 @@ OCI_Boolean OcilibObjectToString
             CHECK(NULL != data || OCI_CDT_TEXT == data_type);
             CHECK_ERROR(err);
 
-            OCI_Char *tmpbuf = str;
-
-            if (tmpbuf)
-            {
-                tmpbuf += len;
-            }
-
             if (data)
             {
-                len += OcilibStringGetFromType(obj->con, &obj->typinf->cols[i], data, data_size,
-                                               tmpbuf, tmpbuf && size ? *size - len : 0, quote);
+                CHECK(OcilibStringWriterWriteType(writer, obj->con, &obj->typinf->cols[i],
+                                                  data, data_size, quote));
             }
             else
             {
-                len += OcilibStringAddToBuffer(str, len, OCI_STRING_NULL, OCI_STRING_NULL_SIZE, FALSE);
+                OcilibStringWriterAppendText(writer, OCI_STRING_NULL, OCI_STRING_NULL_SIZE, FALSE);
             }
 
             CHECK(NULL == err || OCI_UNKNOWN == err->type);
@@ -2476,26 +2472,69 @@ OCI_Boolean OcilibObjectToString
 
         if (i < (obj->typinf->nb_cols-1))
         {
-            len += OcilibStringAddToBuffer(str, len, OCI_TEXT(", "), 2, quote);
+            OcilibStringWriterAppendText(writer, OCI_TEXT(", "), 2, FALSE);
         }
     }
 
-    len += OcilibStringAddToBuffer(str, len, OCI_TEXT(")"), 1, FALSE);
-
-    *size = len;
+    OcilibStringWriterAppendText(writer, OCI_TEXT(")"), 1, FALSE);
 
     SET_SUCCESS();
 
     CLEANUP_AND_EXIT_FUNC
     (
-        if (FAILURE)
+        if (FAILURE && NULL != writer && NULL != writer->buffer)
         {
-            *size = 0;
-
-            if (NULL != str)
-            {
-                *str = 0;
-            }
+            writer->buffer[0] = 0;
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibObjectToString
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibObjectToString
+(
+    OCI_Object *obj,
+    OCI_Char   *buffer,
+    OCI_Size   *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_OBJECT, obj
+    );
+
+    OCI_Size  size        = 0;
+    OCI_Char *work_buffer = NULL;
+
+    CHECK_PTR(OCI_IPC_OBJECT, obj);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    if (NULL != buffer && *length > 0)
+    {
+        const OCI_Size capacity = *length - 1;
+
+        size        = capacity;
+        work_buffer = buffer;
+    }
+
+    OCI_TextWriter writer;
+
+    OcilibStringWriterInit(&writer, work_buffer, size);
+    CHECK(OcilibObjectWriteText(obj, &writer));
+
+    size = writer.length;
+
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        *length = size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

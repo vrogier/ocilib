@@ -176,4 +176,18 @@ void OcilibThreadsCallOnce
 
 #endif /* !Windows || non-MSVC */
 
+/* Thread-local storage class keyword used as a fast path in front of tss_get().
+   Left undefined when no keyword is known; callers must then use tss_* only. */
+
+#if !defined(OCILIB_THREAD_LOCAL) && !defined(OCILIB_NO_THREAD_LOCAL)
+#  if defined(_MSC_VER)
+#    define OCILIB_THREAD_LOCAL __declspec(thread)
+#  elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
+#    define OCILIB_THREAD_LOCAL _Thread_local
+#  elif defined(__GNUC__) || defined(__clang__) || defined(__SUNPRO_C) || \
+    defined(__IBMC__) || defined(__xlc__) || defined(__HP_cc)
+#    define OCILIB_THREAD_LOCAL __thread
+#  endif
+#endif
+
 #endif /* OCILIB_THREADING_H_INCLUDED */

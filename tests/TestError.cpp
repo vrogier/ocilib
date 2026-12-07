@@ -167,21 +167,21 @@ namespace TestCApi
 
         OCI_Char buf[64];
 
-        ASSERT_FALSE(OCI_DateToText(date, OCI_TEXT("BAD_FMT"), 64, buf));
+        ASSERT_FALSE(OCI_DateToText(date, OCI_TEXT("BAD_FMT"), buf, TextCapacity(64)));
         auto err = OCI_GetLastError();
         if (err != nullptr)
         {
             ASSERT_EQ(nullptr, OCI_ErrorGetConnection(err));
         }
 
-        ASSERT_FALSE(OCI_TimestampToText(ts, OCI_TEXT("BAD_FMT"), 64, buf, 3));
+        ASSERT_FALSE(OCI_TimestampToText(ts, OCI_TEXT("BAD_FMT"), 3, buf, TextCapacity(64)));
         err = OCI_GetLastError();
         if (err != nullptr)
         {
             ASSERT_EQ(nullptr, OCI_ErrorGetConnection(err));
         }
 
-        ASSERT_FALSE(OCI_IntervalToText(iv, 2, 3, 1, buf));
+        ASSERT_FALSE(OCI_IntervalToText(iv, 2, 3, buf, TextCapacity(1)));
         err = OCI_GetLastError();
         if (err != nullptr)
         {
@@ -423,7 +423,7 @@ namespace TestCApi
     static OCI_ErrorCategory warning_handler_category = OCI_UNKNOWN;
     static OCI_ErrorCode warning_handler_code = 0;
 
-    static void warning_handler(OCI_Error* err)
+    static void warning_handler(void *ctx, OCI_Error* err)
     {
         ++warning_handler_calls;
         warning_handler_type     = OCI_ErrorGetType(err);
@@ -442,7 +442,7 @@ namespace TestCApi
 
         Sleep(2000);
 
-        const auto env = OCI_EnvironmentCreate(warning_handler, nullptr, OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(warning_handler, nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
 
         auto* auth = OCI_AuthInfoCreate(env);
@@ -485,15 +485,15 @@ namespace TestCApi
     }
 
     static int handler_calls = 0;
-    static void error_handler(OCI_Error*) { ++handler_calls; }
+    static void error_handler(void *ctx, OCI_Error*) { ++handler_calls; }
 
     TEST(TestError, Handler_InvokedOnError)
     {
         /* covers OcilibExceptionCallHandler - the app error-handler arm */
 
-        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
-        ASSERT_TRUE(OCI_EnvironmentSetErrorHandler(env, error_handler));
+        ASSERT_TRUE(OCI_EnvironmentSetErrorHandler(env, error_handler, nullptr));
         auto* auth = CreateAuthInfo(env);
         ASSERT_NE(nullptr, auth);
         const auto conn = OCI_ConnectionCreate(auth, DBS);
@@ -508,6 +508,65 @@ namespace TestCApi
 
         OCI_StatementFree(stmt);
         ASSERT_TRUE(OCI_ConnectionFree(conn));
+        ASSERT_TRUE(OCI_EnvironmentFree(env));
+    }
+
+    struct HandlerContext
+    {
+        int calls = 0;
+        OCI_Error* last = nullptr;
+    };
+
+    static void context_error_handler(void* ctx, OCI_Error* err)
+    {
+        auto* hc = static_cast<HandlerContext*>(ctx);
+        ++hc->calls;
+        hc->last = err;
+    }
+
+    static void RaiseStatementError(OCI_Environment* env)
+    {
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
+        ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
+        const auto stmt = OCI_StatementCreate(conn);
+        ASSERT_NE(nullptr, stmt);
+
+        OCI_StatementExecute(stmt, OCI_TEXT("select * from table_that_does_not_exist_xyz"));
+
+        OCI_StatementFree(stmt);
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
+    TEST(TestError, Handler_ReceivesContextFromEnvironmentCreate)
+    {
+        HandlerContext hc;
+
+        const auto env = OCI_EnvironmentCreate(context_error_handler, &hc, nullptr, OCI_ENV_DEFAULT);
+        ASSERT_NE(nullptr, env);
+
+        RaiseStatementError(env);
+
+        ASSERT_GT(hc.calls, 0);
+        ASSERT_NE(nullptr, hc.last);
+        ASSERT_TRUE(OCI_EnvironmentFree(env));
+    }
+
+    TEST(TestError, Handler_ReceivesContextFromSetErrorHandler)
+    {
+        HandlerContext first;
+        HandlerContext second;
+
+        const auto env = OCI_EnvironmentCreate(context_error_handler, &first, nullptr, OCI_ENV_DEFAULT);
+        ASSERT_NE(nullptr, env);
+        ASSERT_TRUE(OCI_EnvironmentSetErrorHandler(env, context_error_handler, &second));
+
+        RaiseStatementError(env);
+
+        ASSERT_EQ(0, first.calls);
+        ASSERT_GT(second.calls, 0);
         ASSERT_TRUE(OCI_EnvironmentFree(env));
     }
 

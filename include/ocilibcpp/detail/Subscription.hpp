@@ -35,9 +35,11 @@ namespace ocilib
         AcquireTransient(pSubscription, static_cast<core::Handle*>(nullptr));
     }
 
-    inline void Subscription::Register(const Connection& connection, const String& name, ChangeTypes changeTypes, NotifyHandlerProc handler,
-                                       SubscriptionMode mode, UInt32 timeout)
+    inline void Subscription::Register(const Connection& connection, StringArg name, ChangeTypes changeTypes, NotifyHandlerProc handler,SubscriptionMode mode,
+                                       UInt32 timeout)
     {
+        Environment* env = Environment::GetInstance(connection.GetEnvironment());
+
         AcquireAllocated
         (
             core::Check
@@ -46,15 +48,14 @@ namespace ocilib
                 (
                     connection, name.c_str(), changeTypes.GetValues(),
                     static_cast<OCI_NotifyHandler> (handler != nullptr ? Environment::NotifyHandler : nullptr),
+                    env,
                     mode.GetValue(), timeout
                 )
             ),
             connection.GetHandle()
         );
 
-        Environment* env = Environment::GetInstance(connection.GetEnvironment());
-
-        env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), handler);
+        env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), std::move(handler));
     }
 
     inline void Subscription::Unregister()
@@ -66,7 +67,7 @@ namespace ocilib
         Release();
     }
 
-    inline void Subscription::Watch(const String& sql)
+    inline void Subscription::Watch(StringArg sql)
     {
         auto      connection = GetConnection();
         Statement st(core::Check(OCI_StatementCreate(connection)), connection.GetHandle());

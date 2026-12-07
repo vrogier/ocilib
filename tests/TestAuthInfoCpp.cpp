@@ -102,13 +102,6 @@ namespace TestCppApi
     {
         const otext* EXPIRED_JWT = OTEXT("eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjEwMDAwMDAwMDB9.c2ln");
 
-        int TokenPoolCallbackCalls = 0;
-
-        void FailingTokenCallback(TokenRenewal&)
-        {
-            ++TokenPoolCallbackCalls;
-        }
-
         void AssertConnectionThrowsOracleError(const AuthInfo& auth)
         {
             try
@@ -171,6 +164,19 @@ namespace TestCppApi
         }
     }
 
+    TEST(TestAuthInfoCpp, TokenCallbackCapturingLambda_IsAccepted)
+    {
+        int calls = 0;
+
+        AuthInfo auth(GetEnvironmentCpp());
+        auth.SetBearerToken(EXPIRED_JWT)
+            .SetTokenCallback([&calls](TokenRenewal&) { ++calls; });
+
+        auth.SetTokenCallback(nullptr);
+
+        ASSERT_EQ(0, calls);
+    }
+
     TEST(TestAuthInfoCpp, TokenWithUser_Throws)
     {
         AuthInfo auth(GetEnvironmentCpp(), USR, OTEXT(""));
@@ -189,17 +195,14 @@ namespace TestCppApi
 
     TEST(TestAuthInfoCpp, TokenPoolCallbackAfterAuthInfoDestruction_ThrowsOracleError)
     {
-        TokenPoolCallbackCalls = 0;
+        const auto calls = std::make_shared<int>(0);
 
         Pool pool;
 
         {
-            /* the callback is a stateless function pointer: no AuthInfo-owned
-               callable storage is involved after the AuthInfo goes away */
-
             AuthInfo auth(GetEnvironmentCpp());
             auth.SetBearerToken(EXPIRED_JWT)
-                .SetTokenCallback(FailingTokenCallback);
+                .SetTokenCallback([calls](TokenRenewal&) { ++*calls; });
 
             pool.Open(auth, DBS, Pool::SessionPool, 0, 2, 1);
         }
@@ -214,7 +217,7 @@ namespace TestCppApi
             ASSERT_EQ(Exception::OracleError, ex.GetCategory());
         }
 
-        std::cout << "[   INFO   ] token pool callback calls: " << TokenPoolCallbackCalls << std::endl;
+        std::cout << "[   INFO   ] token pool callback calls: " << *calls << std::endl;
     }
 
     TEST(TestAuthInfoCpp, TokenWithSysoper_Throws)

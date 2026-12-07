@@ -2,14 +2,14 @@
 
 /* SODA demo : requires Oracle client library 18c or higher and Oracle Database 18c or higher */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
 
 int main(void)
 {
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {

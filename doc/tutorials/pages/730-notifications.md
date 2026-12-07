@@ -27,8 +27,10 @@ The **events flag** at environment creation is mandatory. A subscription port is
 
 :::sample
 ```c
-void event_handler(OCI_Event *event)
+void event_handler(void *ctx, OCI_Event *event)
 {
+    (void) ctx;
+
     const OCI_Char *rowid = OCI_EventGetRowid(event);
 
     printf("type=%u db=%s obj=%s\n",
@@ -40,12 +42,12 @@ void event_handler(OCI_Event *event)
     }
 }
 
-OCI_Environment *env = OCI_EnvironmentCreate(err, NULL, OCI_ENV_EVENTS);
+OCI_Environment *env = OCI_EnvironmentCreate(err, NULL, NULL, OCI_ENV_EVENTS);
 /* … connect … */
 OCI_EnvironmentSetSubscriptionPort(env, 5468);   /* optional fixed port */
 
 OCI_Subscription *sub = OCI_SubscriptionCreate(
-    con, OCI_TEXT("sub-00"), OCI_CNT_ALL, event_handler, OCI_SRM_DEFAULT, 0);
+    con, OCI_TEXT("sub-00"), OCI_CNT_ALL, event_handler, NULL, OCI_SRM_DEFAULT, 0);
 
 OCI_StatementPrepare(st, OCI_TEXT("select * from employees"));
 OCI_SubscriptionAddStatement(sub, st);       /* watch objects this stmt touches */
@@ -124,7 +126,7 @@ the environment: the Oracle client rejects that combination with ORA-24912.
 Database change notification is a subscription + callback model:
 
 1. **Create the subscription** — `OCI_SubscriptionCreate(con, name, type,
-   callback, mode, timeout)`.
+   callback, ctx, mode, timeout)`.
 2. **Add statements** — prepare each `SELECT`, then pass it to
    `OCI_SubscriptionAddStatement` before executing it yourself; in C++,
    `Subscription::Watch(sql)` wraps that pattern.

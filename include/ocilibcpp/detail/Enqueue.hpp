@@ -25,7 +25,7 @@
 namespace ocilib
 {
 
-    inline Enqueue::Enqueue(const TypeInfo &typeInfo, const String& queueName)
+    inline Enqueue::Enqueue(const TypeInfo &typeInfo, StringArg queueName)
     {
         auto connection = typeInfo.GetConnection();
 
@@ -76,7 +76,7 @@ namespace ocilib
 
     inline Enqueue& Enqueue::SetRelativeMsgID(const Raw &value)
     {
-        const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
+        const void* data = value.empty() ? nullptr : static_cast<const void*>(value.data());
 
         core::Check(OCI_EnqueueSetRelativeMsgID(*this, data, static_cast<UInt32>(value.size())));
         return *this;

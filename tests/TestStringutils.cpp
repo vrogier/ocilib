@@ -103,8 +103,8 @@ namespace TestCApi
 
         ASSERT_EQ(String(OCI_TEXT("12")), String(OCI_ResultsetGetString(rs, 0)));
         ASSERT_EQ(String(OCI_TEXT("12345")), String(OCI_ResultsetGetString(rs, 1)));
-        ASSERT_NE(nullptr, OCI_ResultsetGetString(rs, 2));
-        ASSERT_NE(nullptr, OCI_ResultsetGetString(rs, 3));
+        ASSERT_EQ(String(OCI_TEXT("3.14")), String(OCI_ResultsetGetString(rs, 2)));
+        ASSERT_EQ(String(OCI_TEXT("3.14")), String(OCI_ResultsetGetString(rs, 3)));
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));

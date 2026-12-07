@@ -80,9 +80,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonLoadBinary
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonToText
 (
     OCI_Json     *json,
+    OCI_JsonPrint print,
     OCI_Char     *buffer,
-    OCI_UInt32   *length,
-    OCI_JsonPrint print
+    OCI_Size     *length
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonToBinary
@@ -125,6 +125,13 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonSetRoot
 (
     OCI_Json     *json,
     OCI_JsonNode *node
+);
+
+OCI_SYM_LOCAL OCI_Boolean OcilibJsonWriteText
+(
+    OCI_Json       *json,
+    OCI_JsonPrint   print,
+    OCI_TextWriter *writer
 );
 
 #endif /* OCILIB_JSON_H_INCLUDED */

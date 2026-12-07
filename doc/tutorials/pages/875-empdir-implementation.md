@@ -51,7 +51,7 @@ privileges on the queue for non-owner users).
 static OCI_Environment *g_env;
 static OCI_Pool        *g_pool;
 
-void err_handler(OCI_Error *err) { fprintf(stderr, "%s\n", OCI_ErrorGetString(err)); }
+void err_handler(void *ctx, OCI_Error *err) { (void) ctx; fprintf(stderr, "%s\n", OCI_ErrorGetString(err)); }
 
 static OCI_Connection *checkout(void)
 {
@@ -107,7 +107,8 @@ static int cmd_get(int empno)
     {
         OCI_Date *d = OCI_ResultsetGetDate(rs, 3);
         OCI_Char buf[64];
-        OCI_DateToText(d, OCI_TEXT("YYYY-MM-DD"), 63, buf);
+        OCI_Size len = sizeof(buf) / sizeof(buf[0]);
+        OCI_DateToText(d, OCI_TEXT("YYYY-MM-DD"), buf, &len);
         printf("%s  %s  %.2f  %s\n",
                OCI_ResultsetGetString(rs, 0), OCI_ResultsetGetString(rs, 1),
                OCI_ResultsetGetDouble(rs, 2), buf);
@@ -228,8 +229,10 @@ static int cmd_import(const char *csv)
 
 /* ------------------------------------------------------------------ watch */
 
-static void on_change(OCI_Event *event)
+static void on_change(void *ctx, OCI_Event *event)
 {
+    (void) ctx;
+
     const OCI_Char *rowid = OCI_EventGetRowid(event);
 
     printf("[cqn] type=%u object=%s\n",
@@ -245,7 +248,7 @@ static int cmd_watch(void)
     OCI_Connection *cn = checkout();
     OCI_Statement  *st = OCI_StatementCreate(cn);
     OCI_Subscription *sub = OCI_SubscriptionCreate(
-        cn, OCI_TEXT("empdir-watch"), OCI_CNT_ALL, on_change, OCI_SRM_DEFAULT, 0);
+        cn, OCI_TEXT("empdir-watch"), OCI_CNT_ALL, on_change, NULL, OCI_SRM_DEFAULT, 0);
 
     OCI_StatementPrepare(st, "select empno from employees");
     OCI_SubscriptionAddStatement(sub, st);  /* registers AND executes the statement */
@@ -353,8 +356,7 @@ static int cmd_profile(int empno)
 
 int main(int argc, char **argv)
 {
-    g_env = OCI_EnvironmentCreate(err_handler, NULL,
-                                  OCI_ENV_THREADED | OCI_ENV_EVENTS);
+    g_env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_THREADED | OCI_ENV_EVENTS);
     OCI_EnvironmentSetSubscriptionPort(g_env, 5468);
     g_pool = OCI_PoolCreate(g_env, getenv("OCILIB_DEMO_DB"),
                           getenv("OCILIB_DEMO_USR"), getenv("OCILIB_DEMO_PWD"),

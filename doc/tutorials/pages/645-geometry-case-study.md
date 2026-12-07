@@ -137,8 +137,9 @@ The geometry case study shows the object API earning its keep:
 !!! tip "Hints"
     `SDO_ELEM_INFO`/`SDO_ORDINATES` are VARRAYs of number — the collection
     API fills them, not `Set` on a flat struct; the SDO type is nested 3 deep —
-    describe once, reuse the TypeInfos; and `ObjectGetStruct` fills a C struct
-    mirror of the object when you need the whole row at once.
+    describe once, reuse the TypeInfos; and typed attribute accessors are the
+    supported object walk — `OCI_ObjectGetStruct` is a low-level raw-OCI escape
+    hatch, not a general-purpose object reader.
 
 ## Try it yourself
 

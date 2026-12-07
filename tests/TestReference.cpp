@@ -221,7 +221,7 @@ namespace TestCApi
             const auto length = OCI_ReferenceGetHexSize(ref);
             ASSERT_TRUE(length > 0);
             OCI_Char buffer[128] = {};
-            OCI_ReferenceToText(ref, length, buffer);
+            OCI_ReferenceToText(ref, buffer, TextCapacity(length + 1));
             String value = buffer;
             ASSERT_EQ(length, value.size());
         }
@@ -245,7 +245,7 @@ namespace TestCApi
         const auto length = OCI_ReferenceGetHexSize(ref);
         ASSERT_TRUE(length == 0);
         OCI_Char buffer[128] = {};
-        OCI_ReferenceToText(ref, length, buffer);
+        OCI_ReferenceToText(ref, buffer, TextCapacity(length + 1));
         String value = buffer;
         ASSERT_EQ(length, value.size());
 
@@ -448,7 +448,7 @@ namespace TestCApi
             { "RefGetTypeInfo", [] { return nullptr == OCI_ReferenceGetTypeInfo(nullptr); } },
             { "RefIsNull", [] { return !OCI_ReferenceIsNull(nullptr); } },
             { "RefSetNull", [] { return !OCI_ReferenceSetNull(nullptr); } },
-            { "RefToText", [] { return !OCI_ReferenceToText(nullptr, 1, NullArgText()); } },
+            { "RefToText", [] { return !OCI_ReferenceToText(nullptr, NullArgText(), NullArgOut<OCI_Size>()); } },
         }));
 
 }

@@ -22,8 +22,10 @@ Polling wastes round-trips.
 
 :::sample
 ```c
-void on_message(OCI_Dequeue *deq)
+void on_message(void *ctx, OCI_Dequeue *deq)
 {
+    (void) ctx;
+
     OCI_Message *msg = OCI_DequeueGet(deq);        /* the message that woke us */
     if (msg)
     {
@@ -51,7 +53,7 @@ The examples below set immediate dequeue visibility, so each remove-mode dequeue
 
 :::sample
 ```c
-OCI_Environment *env = OCI_EnvironmentCreate(err, NULL, OCI_ENV_EVENTS);
+OCI_Environment *env = OCI_EnvironmentCreate(err, NULL, NULL, OCI_ENV_EVENTS);
 /* … multi-consumer queue table/queue started, dequeues created … */
 
 OCI_DequeueSetConsumer(deq1, OCI_TEXT("C1"));
@@ -64,7 +66,7 @@ OCI_DequeueSetVisibility(deq2, OCI_AMV_IMMEDIATE);
 
 OCI_Dequeue *deqs[2] = { deq1, deq2 };
 OCI_EnvironmentSetSubscriptionPort(env, 9998);      /* optional fixed port */
-OCI_DequeueSubscribe(con, deqs, 2, 0, on_message);  /* async! */
+OCI_DequeueSubscribe(con, deqs, 2, 0, on_message, NULL);  /* async! */
 
 /* … later … */
 OCI_DequeueUnsubscribe(deq1);
@@ -149,8 +151,8 @@ input and retrying the batch.
 Async dequeue is a callback, not a loop:
 
 1. **Register the callback** — `OCI_DequeueSubscribe(con, deqs, count, timeout,
-   handler)` for the whole dequeue set.
-2. **Receive the dequeue** — the handler signature is `void (*)(OCI_Dequeue *)`
+   handler, ctx)` for the whole dequeue set.
+2. **Receive the dequeue** — the handler signature is `void (*)(void *ctx, OCI_Dequeue *)`
    in C and `void (*)(Dequeue&)` in C++.
 3. **Process the message** — call `OCI_DequeueGet`/`Get`, then use the normal
    message getters. The returned message remains owned by the dequeue.

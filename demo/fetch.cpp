@@ -27,7 +27,7 @@ int main()
             std::cout << "code:" << row.Get<String>(0) << " name:" << row.Get<String>(1) << std::endl;
         }
 
-        std::cout << "=> Total fetched rows : " << rs.GetCount() << std::endl;
+        std::cout << "=> Total fetched rows : " << rs.GetRowCount() << std::endl;
 
     }
     catch (const std::exception &ex)

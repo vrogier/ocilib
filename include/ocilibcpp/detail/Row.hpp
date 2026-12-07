@@ -24,6 +24,45 @@
 
 namespace ocilib
 {
+    namespace detail
+    {
+        template<class T>
+        struct IsOptional : std::false_type {};
+
+        template<class T>
+        struct IsOptional<std::optional<T> > : std::true_type {};
+
+        template<class T>
+        inline constexpr bool IsOptionalV = IsOptional<T>::value;
+
+        template<class T>
+        struct OptionalValue { typedef T type; };
+
+        template<class T>
+        struct OptionalValue<std::optional<T> > { typedef T type; };
+
+        template<class T>
+        using OptionalValueT = typename OptionalValue<T>::type;
+
+        template<class T, class TRow>
+        T RowAsValue(const TRow& row, UInt32 index)
+        {
+            if constexpr (IsOptionalV<T>)
+            {
+                return row.template GetOptional<OptionalValueT<T> >(index);
+            }
+            else
+            {
+                return row.template Get<T>(index);
+            }
+        }
+
+        template<class TRow, class Tuple, size_t... I>
+        Tuple RowAsImpl(const TRow& row, std::index_sequence<I...>)
+        {
+            return Tuple(RowAsValue<std::tuple_element_t<I, Tuple> >(row, static_cast<UInt32>(I))...);
+        }
+    }
 
     inline Row::Row(Resultset* resultset)
         : _rs(resultset)
@@ -37,7 +76,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline T Row::Get(const String& name) const
+    inline T Row::Get(StringArg name) const
     {
         return _rs->Get<T>(name);
     }
@@ -49,9 +88,14 @@ namespace ocilib
     }
 
     template<class T>
-    inline std::optional<T> Row::GetOptional(const String& name) const
+    inline std::optional<T> Row::GetOptional(StringArg name) const
     {
         return _rs->GetOptional<T>(name);
     }
 
+    template<class ... T>
+    inline std::tuple<T...> Row::As() const
+    {
+        return detail::RowAsImpl<Row, std::tuple<T...> >(*this, std::index_sequence_for<T...>());
+    }
 }

@@ -34,9 +34,9 @@ st.Execute("select * from employees");
 ```
 :::
 
-The default is **20 rows per round-trip** (`OCI_FETCH_SIZE` — same default for the
+The default is **100 rows per round-trip** (`OCI_FETCH_SIZE` — same default for the
 prefetch size, `OCI_PREFETCH_SIZE`). Call `OCI_StatementGetFetchSize` on a fresh
-statement and you'll read 20 back.
+statement and you'll read 100 back.
 
 ## Why the batch size matters — and why bigger isn't better
 
@@ -68,7 +68,7 @@ The arithmetic, at 1 ms round-trip latency for 10,000 rows:
 | rows/batch | round-trips | latency cost | verdict |
 |-----------|-------------|--------------|---------|
 | 1 | 10,000 | 10 s | disaster |
-| 20 (default) | 500 | 0.5 s | fine for small results |
+| 20 | 500 | 0.5 s | fine for small results |
 | 100 | 100 | 0.1 s | sweet spot starts here |
 | 500 | 20 | 20 ms | still cheap on memory |
 | 5,000 | 2 | 2 ms | no gain left — pure memory cost |
@@ -105,7 +105,7 @@ the client stack and buffer rows in different memory:
 | Set by | `OCI_StatementSetFetchSize` | `OCI_StatementSetPrefetchSize` + `OCI_StatementSetPrefetchMemory` |
 | Who buffers the rows | **OCILIB's internal arrays** — allocated per statement, sized `rows × row width` | the **OCI client library itself**, in its own memory |
 | When rows travel | every `OCIStmtFetch` round-trip, for the whole life of the resultset | starting with the **execute round-trip itself** — rows piggyback on the execute response, before you even ask |
-| Default | 20 rows | 20 rows (memory cap unset) |
+| Default | 100 rows | 100 rows (memory cap unset) |
 
 The two compose like this:
 
@@ -152,16 +152,16 @@ views and old apps.
 Fetch performance is three tunables, applied in order:
 
 1. **`OCI_StatementSetFetchSize`** — how many rows come back per
-   round-trip; the single biggest fetch win. Default is 20; raise it on
-   bulk reads.
+   round-trip; the single biggest fetch win. Default is 100; raise it further on
+   very large bulk reads.
 2. **`OCI_StatementSetPrefetchSize`/`SetPrefetchMemory`** — how much data the
    client buffers ahead; bigger = fewer round-trips at more RAM.
 3. **Bind/output buffer strategy** — reuse buffers across fetches rather than
    reallocating per row.
 
 !!! tip "Hints"
-    Array size is a trade-off — the default 20 rows is fine for small results,
-    bulk reads want 100–500, and beyond that you spend memory without saving
+    Array size is a trade-off — the default 100 rows is a good general value,
+    very large bulk reads can use a few hundred rows, and beyond that you spend memory without saving
     round-trips; LOB and LONG columns don't prefetch — their content streams
     regardless; and measure before tuning — timing in your own wrapper beats
     guessing.
@@ -173,7 +173,7 @@ Fetch performance is three tunables, applied in order:
 2. Select `data_default from user_tab_columns` (a LONG) with both long modes and
    compare what the getter returns.
 3. Read `OCI_StatementGetFetchSize` on a fresh statement and confirm the documented
-   default (20).
+   default (100).
 
 ## Common pitfalls
 

@@ -25,7 +25,7 @@
 namespace ocilib
 {
 
-    inline Agent::Agent(const Connection &connection, const String& name, const String& address)
+    inline Agent::Agent(const Connection &connection, StringArg name, StringArg address)
     {
         AcquireAllocated
         (
@@ -44,7 +44,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_AgentGetName(*this)));
     }
 
-    inline Agent& Agent::SetName(const String& value)
+    inline Agent& Agent::SetName(StringArg value)
     {
         core::Check(OCI_AgentSetName(*this, value.c_str()));
         return *this;
@@ -55,7 +55,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_AgentGetAddress(*this)));
     }
 
-    inline Agent& Agent::SetAddress(const String& value)
+    inline Agent& Agent::SetAddress(StringArg value)
     {
         core::Check(OCI_AgentSetAddress(*this, value.c_str()));
         return *this;

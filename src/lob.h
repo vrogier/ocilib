@@ -82,7 +82,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibLobRead
 OCI_SYM_LOCAL OCI_Boolean OcilibLobWrite
 (
     OCI_Lob    *lob,
-    void       *buffer,
+    const void *buffer,
     OCI_UInt32 *char_count,
     OCI_UInt32 *byte_count
 );
@@ -131,7 +131,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibLobCopyFromFile
 OCI_SYM_LOCAL OCI_Boolean OcilibLobAppend
 (
     OCI_Lob    *lob,
-    void       *buffer,
+    const void *buffer,
     OCI_UInt32 *char_count,
     OCI_UInt32 *byte_count
 );

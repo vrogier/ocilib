@@ -102,6 +102,14 @@ namespace ocilib
         }
 
         template<class T>
+        void HandleHolder<T>::AcquireAllocatedWithLifetime(T handle, Handle* parent, std::shared_ptr<void> lifetime)
+        {
+            std::shared_ptr<HandleStore> store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
+
+            Acquire(handle, true, parent, store, nullptr, nullptr, std::move(lifetime));
+        }
+
+        template<class T>
         void HandleHolder<T>::Acquire(const HandleHolder<T>& other)
         {
             if (&other != this)
@@ -114,7 +122,7 @@ namespace ocilib
 
         template<class T>
         void HandleHolder<T>::Acquire(T handle, bool allocated, Handle* parent, std::shared_ptr<HandleStore> store, FreeNotifyFunc freeNotify,
-                                      AnyPointer extraInfo)
+                                      AnyPointer extraInfo, std::shared_ptr<void> lifetime)
         {
             if (_control && _control->GetHandle() == handle)
             {
@@ -158,7 +166,7 @@ namespace ocilib
                 return;
             }
 
-            _control = std::make_shared<HandleControl<T> >(handle, allocated, std::weak_ptr<HandleStore>(store), freeNotify, extraInfo);
+            _control = std::make_shared<HandleControl<T> >(handle, allocated, std::weak_ptr<HandleStore>(store), freeNotify, extraInfo, std::move(lifetime));
 
             if (store)
             {

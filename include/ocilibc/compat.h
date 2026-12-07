@@ -123,7 +123,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_GetInstanceName              OCI_ConnectionGetInstanceName
 #define OCI_GetInstanceStartTime         OCI_ConnectionGetInstanceStartTime
 #define OCI_GetMaxCursors                OCI_ConnectionGetMaxCursors
-#define OCI_GetPassword                  OCI_ConnectionGetPassword
 #define OCI_GetServerMajorVersion        OCI_ConnectionGetServerMajorVersion
 #define OCI_GetServerMinorVersion        OCI_ConnectionGetServerMinorVersion
 #define OCI_GetServerName                OCI_ConnectionGetServerName
@@ -149,7 +148,8 @@ typedef OCI_UInt64 big_uint;
 #define OCI_ServerGetOutput              OCI_ConnectionGetServerOutput
 #define OCI_SetAutoCommit                OCI_ConnectionSetAutoCommit
 #define OCI_SetDefaultLobPrefetchSize    OCI_ConnectionSetDefaultLobPrefetchSize
-#define OCI_SetPassword                  OCI_ConnectionSetPassword
+#define OCI_SetPassword                  OCI_ConnectionChangePassword
+#define OCI_ConnectionSetPassword        OCI_ConnectionChangePassword
 #define OCI_SetSessionTag                OCI_ConnectionSetSessionTag
 #define OCI_SetStatementCacheSize        OCI_ConnectionSetStatementCacheSize
 #define OCI_SetTAFHandler                OCI_ConnectionSetTAFHandler
@@ -248,7 +248,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_SetFormat                    OCI_EnvironmentSetFormat
 #define OCI_SetHAHandler                 OCI_EnvironmentSetHAHandler
 #define OCI_SetSubscriptionPort          OCI_EnvironmentSetSubscriptionPort
-#define OCI_SetUserPassword              OCI_EnvironmentSetUserPassword
 
 /* Handle */
 
@@ -364,8 +363,8 @@ typedef OCI_UInt64 big_uint;
 #define OCI_FetchSeek                    OCI_ResultsetFetchSeek
 #define OCI_GetBigInt                    OCI_ResultsetGetInt64
 #define OCI_GetBigIntByName              OCI_ResultsetGetInt64ByName
-#define OCI_GetColl                      OCI_ResultsetGetColl
-#define OCI_GetCollByName                OCI_ResultsetGetCollByName
+#define OCI_GetColl                      OCI_ResultsetGetCollection
+#define OCI_GetCollByName                OCI_ResultsetGetCollectionByName
 #define OCI_GetColumn                    OCI_ResultsetGetColumn
 #define OCI_GetColumnByName              OCI_ResultsetGetColumnByName
 #define OCI_GetColumnCount               OCI_ResultsetGetColumnCount
@@ -604,6 +603,11 @@ typedef OCI_UInt64 big_uint;
 #define OCI_NumberAssign                 OCI_NumberCopy
 #define OCI_ObjectAssign                 OCI_ObjectCopy
 #define OCI_CollectionAssign             OCI_CollectionCopy
+
+/* names renamed during the v5.0.0 development cycle */
+
+#define OCI_ResultsetGetColl             OCI_ResultsetGetCollection
+#define OCI_ResultsetGetCollByName       OCI_ResultsetGetCollectionByName
 
 #endif /* OCI_NO_COMPAT */
 

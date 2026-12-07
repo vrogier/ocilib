@@ -104,10 +104,10 @@ namespace ocilib
             return 0;
         }
 
-        UInt32           res = 0;
-        UInt32           charCount = 0;
-        UInt32           byteCount = static_cast<UInt32>(content.size() * sizeof(typename T::value_type));
-        const AnyPointer buffer = static_cast<AnyPointer>(const_cast<typename T::value_type*>(&content[0]));
+        UInt32      res = 0;
+        UInt32      charCount = 0;
+        UInt32      byteCount = static_cast<UInt32>(content.size() * sizeof(typename T::value_type));
+        const void* buffer = static_cast<const void*>(content.data());
 
         if (core::Check(OCI_LobWrite(*this, buffer, &charCount, &byteCount)))
         {
@@ -132,7 +132,7 @@ namespace ocilib
             return 0;
         }
 
-        const AnyPointer data = static_cast<AnyPointer>(const_cast<typename T::value_type*>(&content[0]));
+        const void* data = static_cast<const void*>(content.data());
 
         UInt32 charCount = 0;
         UInt32 byteCount = static_cast<UInt32>(content.size() * sizeof(typename T::value_type));
@@ -267,9 +267,10 @@ namespace ocilib
     }
 
     template<class T, Int32 U>
-    void Lob<T, U>::EnableBuffering(bool value)
+    Lob<T, U>& Lob<T, U>::EnableBuffering(bool value)
     {
         core::Check(OCI_LobEnableBuffering(*this, value));
+        return *this;
     }
 
     template<class T, Int32 U>

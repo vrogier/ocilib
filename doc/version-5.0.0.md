@@ -50,7 +50,7 @@ The release touches the C API, the C++ API, the internal handle/symbol architect
 The biggest user-visible change is the end of the global, static environment.
 
 - New lifecycle:
-  - `OCI_Environment* OCI_EnvironmentCreate(OCI_ErrorHandler err_handler, const OCI_Char* lib_path, unsigned int mode)`
+  - `OCI_Environment* OCI_EnvironmentCreate(OCI_ErrorHandler err_handler, void* err_ctx, const OCI_Char* lib_path, OCI_EnvMode mode)`
   - `OCI_Boolean OCI_EnvironmentFree(OCI_Environment* env)`
 - `OCI_Initialize()` / `OCI_Cleanup()` have been removed.
 - Most top-level constructors that previously relied on an implicit global environment now take an explicit `OCI_Environment*`: `OCI_NumberCreate`, `OCI_DateCreate`, `OCI_TimestampCreate`, `OCI_VectorCreate`, `OCI_ShardingKeyCreate`, etc. The exceptions are `OCI_ConnectionCreate()` and `OCI_PoolCreate()`, which take no environment parameter at all: they derive it from their `OCI_AuthInfo` authentication handle (see the authentication redesign highlight above).
@@ -152,7 +152,7 @@ Typical lines:
 - `OCI_GetAllocatedBytes()` and `Environment::GetAllocatedBytes()` have been removed.
 - Use the new generic diagnostic API:
   - C: `OCI_UInt64 OCI_EnvironmentGetStats(OCI_Environment* env, OCI_Stat stat);`
-  - C++: `OCI_UInt64 Environment::GetStats(OCI_Stat stat) const;`
+  - C++: `UInt64 Environment::GetStats(Environment::Stat stat) const;`
 - Supported `OCI_Stat` / `stat` values:
   - `OCI_UST_BYTES` — bytes allocated internally by OCILIB.
   - `OCI_UST_HANDLES` — OCI handles allocated for the environment.
@@ -180,7 +180,7 @@ In `src/callback.c`, the `OcilibCallbackNotifyChanges` callback now treats `OCI_
 ### AQ dequeue registration
 `OCI_DequeueSubscribe()` has been restructured:
 - Old signature took a single `OCI_Dequeue*` and a `port` argument.
-- New signature takes a connection, an array of `OCI_Dequeue*`, a count, a timeout, and a callback: `OCI_DequeueSubscribe(OCI_Connection*, OCI_Dequeue**, unsigned int, unsigned int, OCI_AQNotifyHandler)`.
+- New signature takes a connection, an array of `OCI_Dequeue*`, a count, a timeout, and a callback: `OCI_DequeueSubscribe(OCI_Connection*, OCI_Dequeue**, OCI_UInt32, OCI_UInt32, OCI_AQNotifyHandler, void*)`.
 - The notification port is now configured once per environment with `OCI_EnvironmentSetSubscriptionPort()`.
 - All dequeues are registered with a single `OCISubscriptionRegister()` call, eliminating the `ORA-24915` caused by repeated listener starts.
 - The batch lifecycle is transactional at the OCILIB level: entries are validated before any state changes, already-subscribed or duplicate dequeues are rejected, failed registration attaches no subscription to the dequeues, and partially registered Oracle handles are rolled back on a best-effort basis.
@@ -236,7 +236,7 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
    - A C++17 compiler is now required.
    - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` are removed.
    - `ocilib::Environment` is constructed explicitly and is not a singleton.
-   - Replace `Environment::GetAllocatedBytes()` with `Environment::GetStats(OCI_UST_BYTES)`.
+   - Replace `Environment::GetAllocatedBytes()` with `Environment::GetStats(Environment::StatBytes)`.
 
 10. **Error model**
    - `OCI_GetLastError()` takes no argument and always returns the calling thread's `OCI_Error` (thread-local storage is no longer opt-in).
@@ -247,7 +247,7 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
 
 11. **Boolean type**
    - The public boolean type is now `OCI_Boolean` (`typedef int OCI_Boolean`), replacing the `#define boolean int` macro that polluted every consumer translation unit.
-   - `boolean` remains available as a compatibility typedef (`typedef OCI_Boolean boolean`) so existing code still compiles; new code should use `OCI_Boolean`.
+   - `boolean` is removed entirely: there is no compatibility typedef or macro. Rename every occurrence to `OCI_Boolean`; `TRUE`/`FALSE` are unchanged.
 
 12. **Index convention — 1-based → 0-based**
    - All index parameters in the C and C++ APIs are now 0-based (resultset columns, binds, collection elements, JSON items/fields, type-info columns, direct-path rows/columns, bind array positions, absolute fetch seeks).
@@ -280,6 +280,30 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
    - Unix-wide users should move to `OCI_CHARSET_MBCS` with `NLS_LANG=….AL32UTF8` — `char*` strings then carry UTF-8 end to end.
    - JZN/JSON byte-string paths on wide builds now transcode through a shared UTF-8↔UTF-16 codec instead of byte-level widening.
 
+17. **Callbacks carry user context**
+   - Every C callback typedef takes a leading `void* ctx`: `OCI_ErrorHandler`, `OCI_NotifyHandler`, `OCI_AQNotifyHandler`, `OCI_TAFHandler`, and `OCI_HAHandler`.
+   - Registration calls store the context immediately after the callback: `OCI_EnvironmentCreate(handler, ctx, lib_path, mode)`, `OCI_EnvironmentSetErrorHandler(env, handler, ctx)`, `OCI_EnvironmentSetHAHandler(env, handler, ctx)`, `OCI_ConnectionSetTAFHandler(con, handler, ctx)`, `OCI_SubscriptionCreate(..., handler, ctx, mode, timeout)`, and `OCI_DequeueSubscribe(..., handler, ctx)`.
+   - C++ callback properties now use `std::function` and therefore accept capturing lambdas and other stateful function objects.
+
+18. **Uniform text-output buffers**
+   - `OCI_DateToText`, `OCI_NumberToText`, `OCI_TimestampToText`, `OCI_IntervalToText`, `OCI_CollectionToText`, `OCI_ObjectToText`, `OCI_VectorToText`, `OCI_ReferenceToText`, and `OCI_JsonToText` end with `(OCI_Char* buffer, OCI_Size* length)`.
+   - Input capacity includes the terminating NUL; output length excludes it. Passing `buffer == NULL` queries the required size; a too-small buffer fails with `OCI_ERR_BUFFER_TOO_SMALL`.
+
+19. **Credential and row-count cleanup**
+   - `OCI_ConnectionGetPassword()` and `Connection::GetPassword()` are removed. Passwords are write-only authentication secrets.
+   - Active connections use `OCI_ConnectionChangePassword(con, new_pwd)` / `Connection::ChangePassword(newPwd)`; the no-active-connection and expired-password path remains `OCI_DatabaseChangePassword(auth, db, new_pwd)` / `Environment::ChangePassword(auth, db, newPwd)`.
+   - `OCI_StatementGetAffectedRows()` and `OCI_ResultsetGetRowCount()` return `OCI_UInt64`; C++ mirrors return `UInt64`.
+   - `Resultset::GetCount()` is renamed `Resultset::GetRowCount()`.
+
+20. **C++ usability refinements**
+   - Most input string parameters accept non-owning `StringArg` (`const OCI_Char*` or `const String&` without copying).
+   - `Row::As<T...>()` and `ResultsetRows::As<T...>()` return typed row tuples for structured bindings; `std::optional<U>` tuple elements map SQL NULL to `std::nullopt`.
+   - `Statement::GetSQLCommand()`/`GetSQLVerb()` are renamed `GetSqlCommand()`/`GetSqlVerb()`; `GetSqlCommand()` returns a typed enum.
+   - Legacy boolean-fetch `Resultset::operator++`/`--`/`+=`/`-=` are removed; use explicit `Next()`/`Prev()`/`Seek()` or `Rows()`.
+   - `Environment::GetStats()` takes the typed `Environment::Stat` enum.
+   - `Statement::GetBatchErrors()` returns `std::vector<Exception>` by value.
+   - Default fetch and prefetch sizes increased from 20 to 100 rows.
+
 ---
 
 ## 9. Unit tests
@@ -305,17 +329,15 @@ The gtest-based suite was heavily expanded and updated for the v5.0 APIs.
 - `proj/dll/ocilib_dll.vcxproj` now builds the C sources with `stdc11`.
 - `src/Makefile.am` removes `mutex.c/thread.c/threadkey.c` and adds `log.c`.
 - `tests/ocilib_tests.vcxproj` removes the thread/thread-key test files and adds the new test modules.
-- Demos were updated to call `OCI_EnvironmentCreate`; samples that previously used `OCI_Thread`/`OCI_Mutex` still need to be ported to standard threading primitives.
+- Demos were updated to call `OCI_EnvironmentCreate` and to use standard threading primitives where needed.
 
 ---
 
-## 11. Source plans consulted
+## 11. Migration documentation
 
-This summary was assembled from the following design documents at the repository root:
+Detailed find-and-replace migration rules are maintained in:
 
-- `C11-PLAN.md`
-- `CPP-MIGRATION-PLAN.md`
-- `LOGGING-PLAN.md`
-- `OCI-SYMBOL-PLAN.md`
-- `POLYMORPHISM-PLAN.md`
-- `SUB-PORT-PLAN.md`
+- `doc/migration-guide-c-api.md`
+- `doc/migration-guide-cpp-api.md`
+
+These guides are the authoritative upgrade references for v5.0.0.

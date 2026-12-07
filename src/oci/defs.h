@@ -346,6 +346,7 @@
 #define OCI_ATTR_SUBSCR_PORTNO         390       /* port no to listen        */
 
 #define OCI_ATTR_SUBSCR_IPADDR         452       /* ip address to listen on  */
+#define OCI_ATTR_UB8_ROW_COUNT         457       /* 64-bit row count (12.1+) */
 
 #define OCI_ATTR_HOSTNAME              390           /* SYS_CONTEXT hostname */
 #define OCI_ATTR_DBNAME                391             /* SYS_CONTEXT dbname */

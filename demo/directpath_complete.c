@@ -67,7 +67,7 @@ int main(void)
 {
     OCI_Connection *con = NULL;
 
-    env = OCI_EnvironmentCreate(NULL, NULL, OCI_ENV_DEFAULT);
+    env = OCI_EnvironmentCreate(NULL, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {

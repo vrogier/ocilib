@@ -138,7 +138,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDequeueSubscribe
     OCI_Dequeue       **dequeues,
     OCI_UInt32          count,
     OCI_UInt32          timeout,
-    OCI_AQNotifyHandler callback
+    OCI_AQNotifyHandler callback,
+    void               *ctx
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDequeueUnsubscribe

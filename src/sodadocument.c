@@ -526,15 +526,18 @@ const OCI_Char* OcilibSodaDocumentGetText
             json = OcilibJsonInitialize(doc->sdb->con, json, (OCIJson*)doc->content);
             CHECK(NULL != json);
 
-            doc->content_text_size = 0;
+            OCI_Size text_size = 0;
 
-            CHECK(OcilibJsonToText(json, NULL, &doc->content_text_size, 0));
+            CHECK(OcilibJsonToText(json, 0, NULL, &text_size));
+            CHECK(text_size <= UINT_MAX);
+
+            doc->content_text_size = (ub4) text_size;
 
             ALLOC_DATA(OCI_IPC_STRING, doc->content_text, doc->content_text_size + 1);
 
-            OCI_UInt32 len = doc->content_text_size + 1;
+            text_size = (OCI_Size) doc->content_text_size + 1;
 
-            CHECK(OcilibJsonToText(json, doc->content_text, &len, 0));
+            CHECK(OcilibJsonToText(json, 0, doc->content_text, &text_size));
 
             OcilibJsonFree(json);
             json = NULL;

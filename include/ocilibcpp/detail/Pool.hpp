@@ -30,22 +30,23 @@ namespace ocilib
 
     }
 
-    inline Pool::Pool(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize,UInt32 increment)
+    inline Pool::Pool(const AuthInfo& auth, StringArg db, Pool::PoolType poolType, UInt32 minSize, UInt32 maxSize,UInt32 increment)
     {
         Open(auth, db, poolType, minSize, maxSize, increment);
     }
 
-    inline void Pool::Open(const AuthInfo& auth, const String& db, Pool::PoolType poolType, UInt32 minSize,UInt32 maxSize, UInt32 increment)
+    inline void Pool::Open(const AuthInfo& auth, StringArg db, Pool::PoolType poolType, UInt32 minSize,UInt32 maxSize, UInt32 increment)
     {
         Release();
 
-        AcquireAllocated
+        AcquireAllocatedWithLifetime
         (
             core::Check
             (
                 OCI_PoolCreate(auth, db.c_str(), poolType, minSize, maxSize, increment)
             ),
-            auth.GetParent()
+            auth.GetParent(),
+            auth.GetTokenCallbackState()
         );
     }
 
@@ -54,12 +55,12 @@ namespace ocilib
         Release();
     }
 
-    inline Connection Pool::GetConnection(const String& sessionTag)
+    inline Connection Pool::GetConnection(StringArg sessionTag)
     {
         return Connection(core::Check(OCI_PoolGetConnection(*this, sessionTag.c_str(), nullptr)), GetHandle(), true);
     }
 
-    inline Connection Pool::GetConnection(const String& sessionTag, const AuthInfo& auth)
+    inline Connection Pool::GetConnection(StringArg sessionTag, const AuthInfo& auth)
     {
         return Connection(core::Check(OCI_PoolGetConnection(*this, sessionTag.c_str(), auth)), GetHandle(), true);
     }

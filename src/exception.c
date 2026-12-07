@@ -108,46 +108,6 @@ static const OCI_Char * TypeNames[OCI_IPC_COUNT] =
     OCI_TEXT("Authentication information handle")
 };
 
-#if defined(OCI_CHARSET_WIDE) && !defined(_MSC_VER)
-
-static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
-{
-    OCI_TEXT("No error"),
-    OCI_TEXT("OCILIB has not been initialized"),
-    OCI_TEXT("Cannot load OCI shared library (%ls)"),
-    OCI_TEXT("Cannot load OCI symbols from shared library"),
-    OCI_TEXT("OCILIB has not been initialized in multi threaded mode"),
-    OCI_TEXT("Memory allocation failure (type %ls, size : %zu)"),
-    OCI_TEXT("Feature not available (%ls) "),
-    OCI_TEXT("A null %ls has been provided"),
-    OCI_TEXT("Oracle data type (sql code %d) not supported for this operation "),
-    OCI_TEXT("Unknown identifier %c while parsing SQL"),
-    OCI_TEXT("Unknown argument %d while retrieving data"),
-    OCI_TEXT("Index %d out of bounds"),
-    OCI_TEXT("Found %d non freed %ls"),
-    OCI_TEXT("Maximum number of binds (%d) already reached"),
-    OCI_TEXT("Object attribute '%ls' not found"),
-    OCI_TEXT("The integer parameter value must be at least %d"),
-    OCI_TEXT("Elements are not compatible"),
-    OCI_TEXT("The statement must be %ls to perform this operation"),
-    OCI_TEXT("The statement is not scrollable"),
-    OCI_TEXT("Name or position '%ls' already binded to the statement"),
-    OCI_TEXT("Invalid new size for bind arrays (initial %d, current %d, new %d)"),
-    OCI_TEXT("Column '%ls' not find in table '%ls'"),
-    OCI_TEXT("Unable to perform this operation on a %ls direct path process"),
-    OCI_TEXT("Cannot create OCI environment"),
-    OCI_TEXT("Name or position '%ls' previously binded with different data type"),
-    OCI_TEXT("Object '%ls' type does not match the requested object type"),
-    OCI_TEXT("Item '%ls' (type %d)  not found"),
-    OCI_TEXT("Argument '%ls' : Invalid value %d"),
-    OCI_TEXT("Binding '%ls': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
-    OCI_TEXT("Found %d non freed allocated bytes"),
-    OCI_TEXT("Mutex failure"),
-    OCI_TEXT("Invalid combination: %ls")
-};
-
-#else
-
 static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
 {
     OCI_TEXT("No error"),
@@ -181,10 +141,9 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("Binding '%s': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
     OCI_TEXT("Found %d non freed allocated bytes"),
     OCI_TEXT("Mutex failure"),
-    OCI_TEXT("Invalid combination: %s")
+    OCI_TEXT("Invalid combination: %s"),
+    OCI_TEXT("Output buffer too small: %llu characters required (terminating NUL excluded)")
 };
-
-#endif
 
 static const OCI_Char * OracleFeatures[OCI_FEATURE_COUNT] =
 {
@@ -368,7 +327,7 @@ static void OcilibExceptionCallHandler
 
         if (err->env != NULL && err->env->error_handler != NULL)
         {
-            err->env->error_handler(err);
+            err->env->error_handler(err->env->error_handler_ctx, err);
         }
 
         err->active = FALSE;
@@ -612,6 +571,19 @@ void OcilibExceptionInvalidCombination
 )
 {
     EXCEPTION_IMPL(OCI_ERR_INVALID_COMBINATION, detail);
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionBufferTooSmall
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibExceptionBufferTooSmall
+(
+    OCI_Context* ctx,
+    OCI_Size     required
+)
+{
+    EXCEPTION_IMPL(OCI_ERR_BUFFER_TOO_SMALL, (unsigned long long) required);
 }
 
 /* --------------------------------------------------------------------------------------------- *

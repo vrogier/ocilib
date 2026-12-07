@@ -34,7 +34,7 @@ namespace ocilib
         Allocate(env.GetHandle(), type, env.GetEnvironmentHandle());
     }
 
-    inline Timestamp::Timestamp(const Environment& env, TimestampType type, const String& data, const String& format)
+    inline Timestamp::Timestamp(const Environment& env, TimestampType type, StringArg data, StringArg format)
     {
         AcquireAllocated
         (
@@ -103,7 +103,7 @@ namespace ocilib
         return TimestampType(static_cast<TimestampType::Type>(core::Check(OCI_TimestampGetType(*this))));
     }
 
-    inline Timestamp& Timestamp::SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, const String& timeZone)
+    inline Timestamp& Timestamp::SetDateTime(Int32 year, Int32 month, Int32 day, Int32 hour, Int32 min, Int32 sec, Int32 fsec, StringArg timeZone)
     {
         core::Check(OCI_TimestampConstruct(*this, year, month, day, hour, min,sec, fsec, timeZone.c_str()));
         return *this;
@@ -278,7 +278,7 @@ namespace ocilib
         return *this;
     }
 
-    inline Timestamp& Timestamp::SetTimeZone(const String& timeZone)
+    inline Timestamp& Timestamp::SetTimeZone(StringArg timeZone)
     {
         if (GetType() == WithTimeZone)
         {
@@ -329,24 +329,21 @@ namespace ocilib
         return result;
     }
 
-    inline void Timestamp::FromString(const String& data, const String& format)
+    inline void Timestamp::FromString(StringArg data, StringArg format)
     {
         core::Check(OCI_TimestampFromText(*this, data.c_str(),
                                           format.empty() ?  core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(),
                                                                                                                   FormatTimestamp))).c_str() : format.c_str()));
     }
 
-    inline String Timestamp::ToString(const String& format, Int32 precision = OCI_STRING_DEFAULT_PREC) const
+    inline String Timestamp::ToString(StringArg format, Int32 precision = OCI_STRING_DEFAULT_PREC) const
     {
         if (!IsNull())
         {
-            const Size size = OCI_SIZE_BUFFER;
-
-            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
-
-            core::Check(OCI_TimestampToText(*this, format.c_str(), static_cast<Int32>(size), buffer.data(), precision));
-
-            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
+            return core::GetText([&](OCI_Char* buffer, Size* length)
+                                 {
+                                     return OCI_TimestampToText(*this, format.c_str(), precision, buffer, length);
+                                 });
         }
 
         return OCI_STRING_NULL;

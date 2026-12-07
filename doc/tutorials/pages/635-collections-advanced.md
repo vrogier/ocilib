@@ -79,7 +79,7 @@ auto inner = outer[i];                        /* Collection<X> element — index
 
 - The collection bind (`OCI_StatementBindCollection` / `Bind(":c", coll)`) passes a whole
   collection as one bind.
-- The coll getter on a row (`OCI_ResultsetGetColl` / `Get<Coll>` / `Get<Collection<T>>`)
+- The coll getter on a row (`OCI_ResultsetGetCollection` / `Get<Coll>` / `Get<Collection<T>>`)
   fetches collection columns.
 - `ObjectSetColl` wires a collection-valued object attribute.
 

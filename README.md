@@ -69,55 +69,71 @@ Feature availability also depends on the Oracle client version used by the appli
 
 ```C
 #include "ocilib.h"
- 
-int main(int argc, char *argv[])
+#include <stdio.h>
+#include <stdlib.h>
+
+static void err_handler(void *ctx, OCI_Error *err)
 {
-    OCI_Environment* env = OCI_EnvironmentCreate(NULL, NULL, OCI_ENV_DEFAULT);
-    OCI_Connection*  cn  = OCI_ConnectionCreate(env, "db", "usr", "pwd", OCI_SESSION_DEFAULT);
-    OCI_Statement*   st  = OCI_StatementCreate(cn);
- 
-    OCI_ExecuteStmt(st, "select intcol, strcol from table");
- 
-    OCI_Resultset* rs = OCI_GetResultset(st);
- 
-    while (OCI_FetchNext(rs))
+    fprintf(stderr, "%s\n", OCI_ErrorGetString(err));
+}
+
+int main(void)
+{
+    OCI_Environment* env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
+    if (!env)
     {
-        printf("%i - %s\n", OCI_GetInt(rs, 1), OCI_GetString(rs,2));
+        return EXIT_FAILURE;
     }
- 
+
+    OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+    OCI_AuthInfoSetCredentials(auth, "usr", "pwd");
+    
+    OCI_Connection* cn = OCI_ConnectionCreate(auth, "db");
+    OCI_Statement* st = OCI_StatementCreate(cn);
+    OCI_StatementExecute(st, "select intcol, strcol from table");
+
+    OCI_Resultset* rs = OCI_StatementGetResultset(st);
+    while (OCI_ResultsetFetchNext(rs))
+    {
+        printf("%i - %s\n", OCI_ResultsetGetInt32(rs, 0), OCI_ResultsetGetString(rs, 1));
+    }
+
+    OCI_StatementFree(st);
+    OCI_ConnectionFree(cn);
+    OCI_AuthInfoFree(auth);
     OCI_EnvironmentFree(env);
- 
+
     return EXIT_SUCCESS;
 }
 ```
 
 #### Minimal OCILIB C++ application
 
-
 ```C++
 #include "ocilib.hpp"
- 
-int main(void)
+#include <iostream>
+
+int main()
 {
     try
     {
         ocilib::Environment env;
-        ocilib::Connection  con(env, "db", "usr", "pwd");
+        ocilib::Connection  con(ocilib::AuthInfo(env, "usr", "pwd"), "db");
         ocilib::Statement   st(con);
 
         st.Execute("select intcol, strcol from table");
- 
+
         ocilib::Resultset rs = st.GetResultset();
-        for (auto&& row : rs)
+        for (auto&& row : rs.Rows())
         {
-            std::cout << row.Get<int>(1) << " - " << row.Get<ocilib::ostring>(2) << std::endl;
+            std::cout << row.Get<int>(0) << " - " << row.Get<ocilib::String>(1) << std::endl;
         }
     }
-    catch(ocilib::Exception &ex)
+    catch (ocilib::Exception& ex)
     {
-         std::cout << ex.what() << std::endl;
+        std::cout << ex.what() << std::endl;
     }
- 
+
     return EXIT_SUCCESS;
 }
 ```

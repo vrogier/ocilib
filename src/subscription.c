@@ -189,6 +189,7 @@ OCI_Subscription * OcilibSubscriptionCreate
     const OCI_Char      *name,
     OCI_SubscriptionType type,
     OCI_NotifyHandler    handler,
+    void                *ctx,
     OCI_SubscriptionMode mode,
     OCI_UInt32           timeout
 )
@@ -231,15 +232,16 @@ OCI_Subscription * OcilibSubscriptionCreate
 
     CHECK(OcilibMemoryAllocHandle(con->env, con->env->handle, (dvoid **)(void *)&sub->handle, OCI_HTYPE_SUBSCRIPTION));
 
-    sub->con       = con;
-    sub->env       = con->env;
-    sub->htype     = OCI_IPC_NOTIFY;
-    sub->timeout   = (ub4)timeout;
-    sub->handler   = handler;
-    sub->type      = type;
-    sub->mode      = mode;
-    sub->name      = OcilibStringDuplicate(sub->con->env, name, 0);
-    sub->event.sub = sub;
+    sub->con         = con;
+    sub->env         = con->env;
+    sub->htype       = OCI_IPC_NOTIFY;
+    sub->timeout     = (ub4)timeout;
+    sub->handler     = handler;
+    sub->handler_ctx = ctx;
+    sub->type        = type;
+    sub->mode        = mode;
+    sub->name        = OcilibStringDuplicate(sub->con->env, name, 0);
+    sub->event.sub   = sub;
 
     /* set timeout */
 

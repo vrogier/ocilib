@@ -2,7 +2,7 @@
 
 /* requires script demo/queue.sql */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -10,7 +10,7 @@ void err_handler(OCI_Error *err)
 int main(OCI_Int32 argc, char *argv[])
 {
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {

@@ -32,6 +32,20 @@
  * ********************************************************************************************* */
 
 /*
+ * OCI_TextWriter : bounded/counting writer used by text rendering.
+ *
+ */
+
+struct OCI_TextWriter
+{
+    OCI_Char *buffer;
+    OCI_Size  capacity;
+    OCI_Size  length;
+};
+
+typedef struct OCI_TextWriter OCI_TextWriter;
+
+/*
 * OCI_MemoryBlock : Internal block of Memory.
 *
 */
@@ -267,38 +281,42 @@ struct OCI_Error
 struct OCI_Environment
 {
     OCI_HANDLE(OCIEnv);
-    OCI_Symbols    *api;                          /* per-environment OCI dispatch table */
-    OCI_List       *cons;                         /* list of connection objects */
-    OCI_List       *pools;                        /* list of pools objects */
-    OCI_List       *subs;                         /* list of subscription objects */
-    OCI_List       *arrs;                         /* list of arrays objects */
-    OCIError       *err;                          /* OCI error handle */
-    OCI_HashTable * sql_funcs;                    /* hash table handle for sql function names */
-    mtx_t           mutex;                        /* per-environment recursive mutex (memory
-                                                   * counters, locale cache) */
-    OCI_Boolean mutex_initialized;                /* mutex successfully initialized - gates
-                                                   * mtx_destroy in creation failure teardown */
-    OCI_Char        *formats[OCI_FMT_COUNT];         /* string conversion default formats */
+    OCI_Symbols     *api;                           /* per-environment OCI dispatch table */
+    OCI_List        *cons;                          /* list of connection objects */
+    OCI_List        *pools;                         /* list of pools objects */
+    OCI_List        *subs;                          /* list of subscription objects */
+    OCI_List        *arrs;                          /* list of arrays objects */
+    OCIError        *err;                           /* OCI error handle */
+    OCI_HashTable  * sql_funcs;                     /* hash table handle for sql function names */
+    mtx_t            mutex;                         /* per-environment recursive mutex (memory
+                                                     * counters, locale cache) */
+    OCI_Boolean      mutex_initialized;             /* mutex successfully initialized - gates
+                                                     * mtx_destroy in creation failure teardown */
+    OCI_Char        *formats[OCI_FMT_COUNT];        /* string conversion default formats */
     OCI_LocaleInfo   locale_strings[OCI_LSI_COUNT]; /* per-environment locale string cache */
-    OCI_ErrorHandler error_handler;                     /* user defined error handler */
-    OCI_HAHandler    ha_handler;                /* HA event callback*/
+    OCI_ErrorHandler error_handler;                 /* user defined error handler */
+    void            *error_handler_ctx;             /* user context for error handler */
+    OCI_HAHandler    ha_handler;                    /* HA event callback*/
+    void            *ha_handler_ctx;                /* user context for HA callback */
 #ifdef OCI_IMPORT_RUNTIME
-    LIB_HANDLE lib_handle;                        /* handle of runtime shared library */
+    LIB_HANDLE lib_handle;                          /* handle of runtime shared library */
 #endif
-    OCI_UInt64  mem_bytes_lib;                    /* allocated bytes by OCILIB */
-    OCI_UInt32  version_compile;                  /* OCI version used at compile time */
-    OCI_UInt32  version_runtime;                  /* OCI version used at runtime */
-    OCI_Char    driver_version[OCI_SIZE_FORMAT];  /* cached OCILIB driver layer name string */
-    OCI_Charset charset;                          /* charset type */
-    OCI_UInt32  nb_hndlp;                         /* number of OCI handles allocated */
-    OCI_UInt32  nb_descp;                         /* number of OCI descriptors allocated */
-    OCI_UInt32  nb_objinst;                       /* number of OCI objects allocated */
-    ub4         env_mode;                         /* default environment mode */
-    OCI_Boolean nls_utf8;                         /* is UFT8 enabled for data strings ? */
-    OCI_Boolean use_lob_ub8;                      /* use 64 bits integers for lobs ? */
-    OCI_Boolean use_scrollable_cursors;           /* use Oracle 9i fetch API */
-    OCI_Boolean warnings_on;                      /* warnings enabled ? */
-    OCI_Boolean env_vars[OCI_VARS_COUNT];         /* specific environment variables */
+    OCI_UInt64  mem_bytes_lib;                      /* allocated bytes by OCILIB */
+    OCI_UInt32  version_compile;                    /* OCI version used at compile time */
+    OCI_UInt32  version_runtime;                    /* OCI version used at runtime */
+    OCI_Char    driver_version[OCI_SIZE_FORMAT];    /* cached OCILIB driver layer name string */
+    OCI_Charset charset;                            /* charset type */
+    OCI_UInt32  nb_hndlp;                           /* number of OCI handles allocated */
+    OCI_UInt32  nb_descp;                           /* number of OCI descriptors allocated */
+    OCI_UInt32  nb_objinst;                         /* number of OCI objects allocated */
+    ub4         env_mode;                           /* default environment mode */
+    OCI_Boolean nls_utf8;                           /* is UFT8 enabled for data strings ? */
+    OCI_UInt32  nls_char_max_bytes;                 /* maximum bytes per character in the client
+                                                     * charset */
+    OCI_Boolean use_lob_ub8;                        /* use 64 bits integers for lobs ? */
+    OCI_Boolean use_scrollable_cursors;             /* use Oracle 9i fetch API */
+    OCI_Boolean warnings_on;                        /* warnings enabled ? */
+    OCI_Boolean env_vars[OCI_VARS_COUNT];           /* specific environment variables */
 };
 
 /*
@@ -346,18 +364,19 @@ struct OCI_Connection
     OCI_Pool         *pool;                     /* pointer to parent pool object */
     OCI_ServerOutput *svopt;                    /* Pointer to server output object */
     OCI_TraceInfo    *trace;                    /* trace information */
-    OCI_Char         *db;                          /* database */
-    OCI_Char         *user;                        /* user */
-    OCI_Char         *pwd;                         /* password */
-    OCI_Char         *ver_str;                     /* string  server version*/
-    OCI_Char         *sess_tag;                    /* session tag */
-    OCI_Char         *db_name;                     /* session tag */
-    OCI_Char         *inst_name;                   /* instance name */
-    OCI_Char         *service_name;                /* server service name */
-    OCI_Char         *server_name;                 /* server name (hostname) */
-    OCI_Char         *domain_name;                 /* server domain name */
+    OCI_Char         *db;                       /* database */
+    OCI_Char         *user;                     /* user */
+    OCI_Char         *pwd;                      /* password */
+    OCI_Char         *ver_str;                  /* string  server version*/
+    OCI_Char         *sess_tag;                 /* session tag */
+    OCI_Char         *db_name;                  /* session tag */
+    OCI_Char         *inst_name;                /* instance name */
+    OCI_Char         *service_name;             /* server service name */
+    OCI_Char         *server_name;              /* server name (hostname) */
+    OCI_Char         *domain_name;              /* server domain name */
     OCI_Timestamp    *inst_startup;             /* instance startup timestamp */
-    OCI_TAFHandler    taf_handler;            /* failover call back */
+    OCI_TAFHandler    taf_handler;              /* failover call back */
+    void             *taf_handler_ctx;          /* user context for failover callback */
     OCI_Boolean       autocom;                  /* auto commit mode */
     OCI_Boolean       alloc_handles;            /* do new need to allocate OCI handles ? */
     OCI_UInt32        nb_files;                 /* number of OCI_File opened by the connection */
@@ -499,7 +518,7 @@ struct OCI_Resultset
     ub4            nb_defs;         /* number of elements */
     ub4            row_cur;         /* actual position in the array of rows */
     ub4            row_abs;         /* absolute position in the resultset */
-    ub4            row_count;       /* number of rows fetched so far */
+    OCI_UInt64     row_count;       /* number of rows fetched so far */
     ub4            row_fetched;     /* rows fetched by last call (scrollable) */
     ub4            fetch_size;      /* internal array size */
     OCI_Boolean    eof;             /* end of resultset reached ?  */
@@ -895,17 +914,18 @@ struct OCI_Event
 struct OCI_Subscription
 {
     OCI_HANDLE(OCISubscription);
-    OCI_Connection *con;             /* OCILIB connection handle */
-    OCIError       *err;             /* OCI error handle  */
-    OCI_Char       *name;               /* notification name */
-    OCI_Char       *saved_db;           /* database for reconnection if needed */
-    OCI_AuthInfo   *saved_auth;         /* authentication material copy for reconnection if needed
+    OCI_Connection      *con;           /* OCILIB connection handle */
+    OCIError            *err;           /* OCI error handle  */
+    OCI_Char            *name;          /* notification name */
+    OCI_Char            *saved_db;      /* database for reconnection if needed */
+    OCI_AuthInfo        *saved_auth;    /* authentication material copy for reconnection if needed
                                         */
-    OCI_NotifyHandler    handler;          /* user callback */
-    OCI_Event            event;      /* event object for user callback */
-    OCI_SubscriptionType type;       /* notification type */
-    OCI_SubscriptionMode mode;       /* registration mode (OCI_SRM_*) */
-    ub4                  timeout;    /* notification timeout */
+    OCI_NotifyHandler    handler;       /* user callback */
+    void                *handler_ctx;   /* user context for callback */
+    OCI_Event            event;         /* event object for user callback */
+    OCI_SubscriptionType type;          /* notification type */
+    OCI_SubscriptionMode mode;          /* registration mode (OCI_SRM_*) */
+    ub4                  timeout;       /* notification timeout */
 };
 
 /*
@@ -965,14 +985,15 @@ struct OCI_Dequeue
 {
     OCI_HANDLE(OCIAQDeqOptions);
     OCI_TypeInfo       *typinf;          /* pointer to type info object */
-    OCI_Char           *name;               /* queue name */
-    OCI_Char           *pattern;            /* queue name */
-    OCI_Char           *consumer;           /* consumer name */
+    OCI_Char           *name;            /* queue name */
+    OCI_Char           *pattern;         /* queue name */
+    OCI_Char           *consumer;        /* consumer name */
     OCI_Message        *msg;             /* message retrieved from queue */
     OCIAQAgent        **agent_list;      /* array of agents objects */
     OCI_Agent          *agent;           /* pointer to agent object for listen call */
     OCISubscription    *subhp;           /* AQ subscription for async dequeueing */
-    OCI_AQNotifyHandler callback;             /* user callback */
+    OCI_AQNotifyHandler callback;        /* user callback */
+    void               *callback_ctx;    /* user context for callback */
     ub4                 agent_count;     /* number of agents objects */
 };
 

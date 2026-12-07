@@ -94,13 +94,12 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDateFromString
     const OCI_Char* str,
     const OCI_Char* fmt
 );
-
 OCI_SYM_LOCAL OCI_Boolean OcilibDateToString
 (
-    OCI_Date      * date,
-    const OCI_Char* fmt,
-    OCI_Int32       size,
-    OCI_Char      * str
+    OCI_Date       *date,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDateGetDate
@@ -189,9 +188,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDateToCTime
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDateFromCTime
 (
-    OCI_Date * date,
-    struct tm* ptm,
-    time_t     t
+    OCI_Date       * date,
+    const struct tm* ptm,
+    time_t           t
 );
 
 #endif /* OCILIB_DATE_H_INCLUDED */

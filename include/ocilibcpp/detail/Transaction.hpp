@@ -25,11 +25,11 @@
 namespace ocilib
 {
 
-    inline Transaction::Transaction(const Connection &connection, UInt32 timeout, TransactionFlags flags, OCI_XID *pxid)
+    inline Transaction::Transaction(const Connection &connection, UInt32 timeout, TransactionFlags flags)
     {
         AcquireAllocated
         (
-            core::Check(OCI_TransactionCreate(connection, timeout, flags.GetValues(), pxid)),
+            core::Check(OCI_TransactionCreate(connection, timeout, flags.GetValues(), nullptr)),
             connection.GetHandle()
         );
     }

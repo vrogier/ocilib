@@ -31,7 +31,7 @@ namespace TestCApi
     static void ReinitLogger(const char* level, const char* categories, const char* output)
     {
         SetLogEnv(level, categories, output);
-        OCI_Environment* env = OCI_EnvironmentCreate(nullptr, HOME, OCI_ENV_DEFAULT | OCI_ENV_THREADED | OCI_ENV_EVENTS);
+        OCI_Environment* env = OCI_EnvironmentCreate(nullptr, nullptr, HOME, OCI_ENV_DEFAULT | OCI_ENV_THREADED | OCI_ENV_EVENTS);
         ASSERT_NE(nullptr, env);
         OCI_EnvironmentFree(env);
     }

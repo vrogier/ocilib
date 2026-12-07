@@ -24,6 +24,7 @@
 #include "macros.h"
 #include "memory.h"
 #include "stringutils.h"
+#include "stringwriter.h"
 
 #if OCI_VERSION_COMPILE >= OCI_23_4
 
@@ -475,7 +476,7 @@ OCI_Boolean OcilibVectorSetValues
     OCI_Vector      *vect,
     OCI_VectorFormat format,
     OCI_UInt32       dimensions,
-    void            *values
+    const void      *values
 )
 {
     ENTER_FUNC
@@ -500,7 +501,7 @@ OCI_Boolean OcilibVectorSetValues
         vect->env->err,
         (ub1) format,
         (ub4) dimensions,
-        values,
+        (void *) values,
         OCI_DEFAULT
     );
 
@@ -670,12 +671,12 @@ OCI_Boolean OcilibVectorGetSparseValues
 
 OCI_Boolean OcilibVectorSetSparseValues
 (
-    OCI_Vector      *vect,
-    OCI_VectorFormat format,
-    OCI_UInt32       dimensions,
-    OCI_UInt32       count,
-    OCI_UInt32      *indices,
-    void            *values
+    OCI_Vector       *vect,
+    OCI_VectorFormat  format,
+    OCI_UInt32        dimensions,
+    OCI_UInt32        count,
+    const OCI_UInt32 *indices,
+    const void       *values
 )
 {
     ENTER_FUNC
@@ -702,8 +703,8 @@ OCI_Boolean OcilibVectorSetSparseValues
         (ub1) format,
         (ub4) dimensions,
         (ub4) count,
-        indices,
-        values,
+        (ub4 *) indices,
+        (void *) values,
         OCI_DEFAULT
     );
 
@@ -722,6 +723,287 @@ OCI_Boolean OcilibVectorSetSparseValues
 #endif
 
     EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibVectorSerializeText
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Boolean OcilibVectorSerializeText
+(
+    OCI_Vector * vect,
+    OCI_UInt32 * size,
+    OCI_Char   * str
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_VECTOR, vect
+    );
+
+    char *mbcs_str = NULL;
+
+    CHECK_PTR(OCI_IPC_VECTOR, vect);
+    CHECK_PTR(OCI_IPC_VOID, size);
+    CHECK_PTR(OCI_IPC_STRING, str);
+    CHECK_VECTOR_ENV_ENABLED();
+
+#if OCI_VERSION_COMPILE >= OCI_23_4
+
+    ub4       mbcs_size     = (ub4) *size;
+    const ub4 char_capacity = mbcs_size + 1;
+
+    str[0] = 0;
+
+    if (VECTOR_TEXT_USES_ENV_CHARSET(vect))
+    {
+        /* OCIVectorToText sizes its output buffer in bytes, including the
+           terminator. The input size of this helper is a character capacity
+           excluding the terminator, like the other text write helpers. */
+
+        mbcs_size = (ub4) (char_capacity * sizeof(dbtext));
+
+        CHECK_OCI
+        (
+            vect->env->err,
+            OCIVectorToText,
+            vect->handle,
+            vect->env->err,
+            (OraText*)str,
+            &mbcs_size,
+            OCI_DEFAULT
+        );
+
+        str[char_capacity - 1] = 0;
+        mbcs_size              = (ub4) ostrlen(str);
+    }
+    else
+    {
+        if (IS_WIDE_ENV())
+        {
+            mbcs_str = OcilibMemoryAlloc(vect->env, OCI_IPC_STRING, (OCI_Size)char_capacity, (OCI_Size)1, TRUE);
+            CHECK_NULL(mbcs_str);
+        }
+        else
+        {
+            mbcs_str = (char*) str;
+        }
+
+        mbcs_size = char_capacity;
+
+        CHECK_OCI
+        (
+            vect->env->err,
+            OCIVectorToText,
+            vect->handle,
+            vect->env->err,
+            (OraText*)mbcs_str,
+            &mbcs_size,
+            OCI_DEFAULT
+        );
+
+        mbcs_str[char_capacity - 1] = 0;
+
+        if (IS_WIDE_ENV())
+        {
+            mbcs_size = (ub4) OcilibStringMbcsToNative(mbcs_str, str, (OCI_Size) strlen(mbcs_str));
+        }
+        else
+        {
+            str[char_capacity - 1] = 0;
+            mbcs_size              = (ub4) ostrlen(str);
+        }
+    }
+
+    *size = (OCI_UInt32)mbcs_size;
+
+#else
+
+    OCI_NOT_USED(size);
+    OCI_NOT_USED(str);
+
+    CHECK(FALSE);
+
+#endif
+
+    SET_SUCCESS();
+
+    CLEANUP_AND_EXIT_FUNC
+    (
+        if (IS_WIDE_ENV())
+        {
+            OcilibMemoryFree(vect->env, mbcs_str);
+        }
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibVectorSerializeTextAlloc
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Boolean OcilibVectorSerializeTextAlloc
+(
+    OCI_Vector * vect,
+    OCI_Char  ** text,
+    OCI_UInt32 * text_size
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_VECTOR, vect
+    );
+
+    OCI_Char *temp_str = NULL;
+
+    CHECK_PTR(OCI_IPC_VECTOR, vect);
+    CHECK_PTR(OCI_IPC_VOID,   text);
+    CHECK_PTR(OCI_IPC_VOID,   text_size);
+    CHECK_VECTOR_ENV_ENABLED();
+
+#if OCI_VERSION_COMPILE >= OCI_23_4
+
+    size_t max_size = 0;
+
+    CHECK_ATTRIB_GET
+    (
+        OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_MAX_STRING_SIZE,
+        vect->handle, &max_size, NULL,
+        vect->env->err
+    );
+
+    if (max_size > ((size_t) (ub4) ~0) - 1)
+    {
+        THROW(OcilibExceptionMemory, OCI_IPC_STRING, (OCI_Size) max_size);
+    }
+
+    temp_str = (OCI_Char *) OcilibMemoryAlloc(vect->env, OCI_IPC_STRING,
+                                              (OCI_Size) max_size + 1, sizeof(OCI_Char), TRUE);
+    CHECK_NULL(temp_str);
+
+    *text_size = (ub4) max_size;
+
+    CHECK(OcilibVectorSerializeText(vect, text_size, temp_str));
+
+    *text    = temp_str;
+    temp_str = NULL;
+
+#else
+
+    OCI_NOT_USED(text);
+    OCI_NOT_USED(text_size);
+
+    CHECK(FALSE);
+
+#endif
+
+    SET_SUCCESS();
+
+    CLEANUP_AND_EXIT_FUNC
+    (
+        if (NULL != temp_str)
+        {
+            OcilibMemoryFree(vect->env, temp_str);
+        }
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibVectorWriteText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibVectorWriteText
+(
+    OCI_Vector     *vect,
+    OCI_TextWriter *writer
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_VECTOR, vect
+    );
+
+    OCI_Char *temp_str = NULL;
+
+    CHECK_PTR(OCI_IPC_VECTOR, vect);
+    CHECK_PTR(OCI_IPC_VOID,   writer);
+    CHECK_VECTOR_ENV_ENABLED();
+
+#if OCI_VERSION_COMPILE >= OCI_23_4
+
+    size_t max_size = 0;
+
+    CHECK_ATTRIB_GET
+    (
+        OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_MAX_STRING_SIZE,
+        vect->handle, &max_size, NULL,
+        vect->env->err
+    );
+
+    if (max_size > ((size_t) (ub4) ~0) - 1)
+    {
+        THROW(OcilibExceptionMemory, OCI_IPC_STRING, (OCI_Size) max_size);
+    }
+
+    /* Oracle can reject an exactly-sized output buffer even when the
+       serialized text would fit (observed with INT8 vectors on 23ai).
+       Serialize directly when the remaining writer capacity reaches Oracle's
+       own maximum; otherwise use one temporary maximum-capacity serialization
+       and copy back what fits. */
+
+    OCI_Char *target         = NULL;
+    OCI_Size  remaining_size = 0;
+
+    if (NULL != writer->buffer && writer->length < writer->capacity)
+    {
+        target         = writer->buffer + writer->length;
+        remaining_size = writer->capacity - writer->length;
+    }
+
+    OCI_UInt32 text_size = 0;
+
+    if (NULL != target && (size_t) remaining_size >= max_size)
+    {
+        text_size = (ub4) max_size;
+
+        CHECK(OcilibVectorSerializeText(vect, &text_size, target));
+    }
+    else
+    {
+        CHECK(OcilibVectorSerializeTextAlloc(vect, &temp_str, &text_size));
+
+        if (NULL != target)
+        {
+            const OCI_Size copy_size = (OCI_Size) text_size < remaining_size ? (OCI_Size) text_size : remaining_size;
+
+            if (copy_size > 0)
+            {
+                memcpy(target, temp_str, copy_size * sizeof(OCI_Char));
+            }
+        }
+    }
+
+    OcilibStringWriterCommit(writer, text_size);
+
+#else
+
+    OCI_NOT_USED(writer);
+
+    CHECK(FALSE);
+
+#endif
+
+    SET_SUCCESS();
+
+    CLEANUP_AND_EXIT_FUNC
+    (
+        if (NULL != temp_str)
+        {
+            OcilibMemoryFree(vect->env, temp_str);
+        }
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -811,12 +1093,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
  * OcilibVectorToString
  * --------------------------------------------------------------------------------------------- */
 
-OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
+OCI_Boolean OcilibVectorToString
 (
-    OCI_Vector * vect,
-    OCI_UInt32 * size,
-    OCI_Char   * str
-
+    OCI_Vector *vect,
+    OCI_Char   *buffer,
+    OCI_Size   *length
 )
 {
     ENTER_FUNC
@@ -825,108 +1106,37 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
         /* context */ OCI_IPC_VECTOR, vect
     );
 
-    char *mbcs_str = NULL;
+    OCI_Size  size        = 0;
+    OCI_Char *work_buffer = NULL;
 
     CHECK_PTR(OCI_IPC_VECTOR, vect);
-    CHECK_PTR(OCI_IPC_VOID, size);
-    CHECK_VECTOR_ENV_ENABLED();
+    CHECK_PTR(OCI_IPC_VOID, length);
 
-    ub4 mbcs_size = (ub4) *size;
-
-#if OCI_VERSION_COMPILE >= OCI_23_4
-
-    if (str == NULL)
+    if (NULL != buffer && *length > 0)
     {
-        size_t max_size = 0;
+        const OCI_Size capacity = *length - 1;
 
-        CHECK_ATTRIB_GET
-        (
-            OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_MAX_STRING_SIZE,
-            vect->handle, &max_size, NULL,
-            vect->env->err
-        );
-
-        mbcs_size = (ub4) max_size;
-    }
-    else
-    {
-        str[0] = 0;
-
-        if (VECTOR_TEXT_USES_ENV_CHARSET(vect))
-        {
-            /* the returned size is the number of bytes actually written */
-
-            mbcs_size = (ub4) (mbcs_size * sizeof(dbtext));
-
-            CHECK_OCI
-            (
-                vect->env->err,
-                OCIVectorToText,
-                vect->handle,
-                vect->env->err,
-                (OraText*)str,
-                &mbcs_size,
-                OCI_DEFAULT
-            );
-
-            mbcs_size = (ub4) (mbcs_size / sizeof(dbtext));
-
-            str[mbcs_size] = 0;
-        }
-        else
-        {
-            if (IS_WIDE_ENV())
-            {
-                mbcs_str = OcilibMemoryAlloc(vect->env,OCI_IPC_STRING, (OCI_Size)mbcs_size+1, (OCI_Size)1, TRUE);
-                CHECK_NULL(mbcs_str);
-            }
-            else
-            {
-                mbcs_str = (char*) str;
-            }
-
-            CHECK_OCI
-            (
-                vect->env->err,
-                OCIVectorToText,
-                vect->handle,
-                vect->env->err,
-                (OraText*)mbcs_str,
-                &mbcs_size,
-                OCI_DEFAULT
-            );
-
-            if (IS_WIDE_ENV())
-            {
-                OcilibStringMbcsToNative(mbcs_str, str, (OCI_Size) mbcs_size);
-            }
-            else
-            {
-                str[mbcs_size] = 0;
-            }
-        }
+        size        = capacity;
+        work_buffer = buffer;
     }
 
-    *size = (OCI_UInt32)mbcs_size;
+    OCI_TextWriter writer;
 
-#else
+    OcilibStringWriterInit(&writer, work_buffer, size);
+    CHECK(OcilibVectorWriteText(vect, &writer));
 
-    OCI_NOT_USED(size);
-    OCI_NOT_USED(str);
+    size = writer.length;
 
-    CHECK(FALSE);
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, size, buffer, length));
 
-#endif
+    if (NULL != buffer)
+    {
+        *length = size;
+    }
 
     SET_SUCCESS();
 
-    CLEANUP_AND_EXIT_FUNC
-    (
-        if (IS_WIDE_ENV())
-        {
-            OcilibMemoryFree(vect->env, mbcs_str);
-        }
-    );
+    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -1038,13 +1248,7 @@ OCI_Boolean OcilibVectorAssign
     {
         OCI_UInt32 size = 0;
 
-        CHECK(OcilibVectorToString(vect_src, &size, NULL));
-
-        str = (OCI_Char *) OcilibMemoryAlloc(vect->env, OCI_IPC_STRING,
-                                             sizeof(OCI_Char), (OCI_Size) size + 1, TRUE);
-        CHECK_NULL(str);
-
-        CHECK(OcilibVectorToString(vect_src, &size, str));
+        CHECK(OcilibVectorSerializeTextAlloc(vect_src, &str, &size));
         CHECK(OcilibVectorFromString(vect, str, size, format, dimensions));
     }
 
@@ -1062,7 +1266,7 @@ OCI_Boolean OcilibVectorAssign
     (
         if (NULL != str)
         {
-            OcilibMemoryFree(vect->env, str);
+            OcilibMemoryFree(vect_src->env, str);
         }
 
         if (NULL != indarr)

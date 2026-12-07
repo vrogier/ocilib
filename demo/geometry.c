@@ -4,7 +4,7 @@
 
 #define NB_ELEM 500
 
-void error(OCI_Error *err)
+void error(void *ctx, OCI_Error *err)
 {
     printf("msg   : %s\n", OCI_ErrorGetString(err));
     exit(EXIT_FAILURE);
@@ -19,7 +19,7 @@ int main(void)
     OCI_Int32 i;
 
     /* initialize OCILIB */
-    OCI_Environment *env = OCI_EnvironmentCreate(error, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(error, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -95,7 +95,7 @@ int main(void)
     OCI_StatementExecutePrepared(st);
     OCI_ConnectionCommit(cn);
 
-    printf("\n%d row inserted.\n", OCI_StatementGetAffectedRows(st));
+    printf("\n%llu row inserted.\n", OCI_StatementGetAffectedRows(st));
 
     /* free local objects */
     OCI_ObjectFree(obj_sdo);

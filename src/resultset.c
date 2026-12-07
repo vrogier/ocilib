@@ -468,19 +468,23 @@ static OCI_Boolean OcilibResultsetFetchData
 
     /* update internal fetch status and variables */
 
-    ub4 row_count   = 0;
-    ub4 row_fetched = 0;
+    OCI_UInt64 row_count   = 0;
+    ub4        row_fetched = 0;
 
 #if defined(OCI_STMT_SCROLLABLE_READONLY)
 
     if (OCI_SFM_SCROLLABLE == rs->stmt->exec_mode)
     {
+        ub4 position = 0;
+
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_CURRENT_POSITION,
-            rs->stmt->handle, &row_count, NULL,
+            rs->stmt->handle, &position, NULL,
             rs->stmt->con->err
         );
+
+        row_count = (OCI_UInt64) position;
 
         CHECK_ATTRIB_GET
         (
@@ -495,7 +499,7 @@ static OCI_Boolean OcilibResultsetFetchData
 
     {
         row_count   = OcilibStatementGetAffectedRows(rs->stmt);
-        row_fetched = row_count - rs->row_count;
+        row_fetched = (ub4) (row_count - rs->row_count);
     }
 
     if (rs->row_count < row_count)
@@ -970,7 +974,7 @@ OCI_Boolean OcilibResultsetFetchLast
         result = !rs->eof;
     }
 
-    rs->row_abs = rs->row_count;
+    rs->row_abs = (ub4) rs->row_count;
 
 #endif
 
@@ -1023,14 +1027,14 @@ OCI_Boolean OcilibResultsetFetchSeek
  * OcilibResultsetGetRowCount
  * --------------------------------------------------------------------------------------------- */
 
-OCI_UInt32 OcilibResultsetGetRowCount
+OCI_UInt64 OcilibResultsetGetRowCount
 (
     OCI_Resultset *rs
 )
 {
     GET_PROP
     (
-        OCI_UInt32, 0,
+        OCI_UInt64, 0,
         OCI_IPC_RESULTSET, rs,
         row_count
     );
@@ -1341,7 +1345,7 @@ OCI_Boolean OcilibResultsetGetStruct
                     }
                     case OCI_CDT_COLLECTION:
                     {
-                        *((OCI_Collection **) ptr) = OcilibResultsetGetColl(rs, i);
+                        *((OCI_Collection **) ptr) = OcilibResultsetGetCollection(rs, i);
                         break;
                     }
                     case OCI_CDT_REF:
@@ -1833,7 +1837,10 @@ const OCI_Char * OcilibResultsetGetString
 
                     if (obj)
                     {
-                        CHECK(OcilibObjectToString(obj, &buffer_size, NULL));
+                        OCI_Size text_size = 0;
+
+                        CHECK(OcilibObjectToString(obj, NULL, &text_size));
+                        buffer_size = (OCI_UInt32) text_size;
                     }
 
                     data = obj;
@@ -1845,7 +1852,10 @@ const OCI_Char * OcilibResultsetGetString
 
                     if (vect)
                     {
-                        CHECK(OcilibVectorToString(vect, &buffer_size, NULL));
+                        OCI_Size text_size = 0;
+
+                        CHECK(OcilibVectorToString(vect, NULL, &text_size));
+                        buffer_size = (OCI_UInt32) text_size;
                     }
 
                     data = vect;
@@ -1853,11 +1863,14 @@ const OCI_Char * OcilibResultsetGetString
                 }
                 case OCI_CDT_COLLECTION:
                 {
-                    OCI_Collection *coll = OcilibResultsetGetColl(rs, index);
+                    OCI_Collection *coll = OcilibResultsetGetCollection(rs, index);
 
                     if (coll)
                     {
-                        CHECK(OcilibCollectionToText(coll, &buffer_size, NULL));
+                        OCI_Size text_size = 0;
+
+                        CHECK(OcilibCollectionToText(coll, NULL, &text_size));
+                        buffer_size = (OCI_UInt32) text_size;
                     }
 
                     data = coll;
@@ -1881,7 +1894,10 @@ const OCI_Char * OcilibResultsetGetString
 
                     if (json)
                     {
-                        CHECK(OcilibJsonToText(json, NULL, &buffer_size, 0));
+                        OCI_Size text_size = 0;
+
+                        CHECK(OcilibJsonToText(json, 0, NULL, &text_size));
+                        buffer_size = (OCI_UInt32) text_size;
                     }
 
                     data = json;
@@ -2236,10 +2252,10 @@ OCI_Object * OcilibResultsetGetObjectByName
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibResultsetGetColl
+ * OcilibResultsetGetCollection
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Collection * OcilibResultsetGetColl
+OCI_Collection * OcilibResultsetGetCollection
 (
     OCI_Resultset *rs,
     OCI_UInt32     index
@@ -2255,16 +2271,16 @@ OCI_Collection * OcilibResultsetGetColl
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibResultsetGetCollByName
+ * OcilibResultsetGetCollectionByName
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Collection * OcilibResultsetGetCollByName
+OCI_Collection * OcilibResultsetGetCollectionByName
 (
     OCI_Resultset  *rs,
     const OCI_Char *name
 )
 {
-    GET_BY_NAME(rs, name, OcilibResultsetGetColl, OCI_Collection*, NULL);
+    GET_BY_NAME(rs, name, OcilibResultsetGetCollection, OCI_Collection*, NULL);
 }
 
 /* --------------------------------------------------------------------------------------------- *

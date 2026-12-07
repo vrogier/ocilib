@@ -54,7 +54,7 @@ namespace ocilib
             return 0;
         }
 
-        return core::Check(OCI_LongWrite(*this, static_cast<AnyPointer>(const_cast<typename T::value_type*>(&content[0])),
+        return core::Check(OCI_LongWrite(*this, static_cast<const void*>(content.data()),
                                          static_cast<UInt32>(content.size())));
     }
 

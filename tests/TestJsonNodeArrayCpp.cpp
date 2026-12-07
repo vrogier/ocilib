@@ -16,7 +16,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto arr = json.CreateArray();
 
@@ -53,7 +53,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto scalar = json.CreateString(OCI_TEXT("hello"));
         auto obj = json.CreateObject();
@@ -105,7 +105,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto arr = json.CreateArray();
 
@@ -152,7 +152,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto arr = json.CreateArray();
 
@@ -177,7 +177,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto arr = json.CreateArray();
 

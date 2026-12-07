@@ -177,7 +177,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_AgentFree(agent));
     }
 
-    static void DequeueNotifyHandler(OCI_Dequeue* dequeue)
+    static void DequeueNotifyHandler(void *ctx, OCI_Dequeue* dequeue)
     {
         ASSERT_NE(nullptr, dequeue);
     }
@@ -243,17 +243,17 @@ namespace TestCApi
     {
         OCI_Dequeue* deqs[] = { deq };
 
-        ASSERT_TRUE(OCI_DequeueSubscribe(conn, deqs, 1, 5, DequeueNotifyHandler));
-        EXPECT_FALSE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler));
+        ASSERT_TRUE(OCI_DequeueSubscribe(conn, deqs, 1, 5, DequeueNotifyHandler, nullptr));
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler, nullptr));
 
         /* if the first subscription had been silently removed, subscribing
            again would succeed. It must still be rejected, proving that the
            original registration was preserved */
 
-        EXPECT_FALSE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler));
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler, nullptr));
 
         ASSERT_TRUE(OCI_DequeueUnsubscribe(deq));
-        EXPECT_TRUE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler));
+        EXPECT_TRUE(OCI_DequeueSubscribe(conn, deqs, 1, 0, DequeueNotifyHandler, nullptr));
     }
 
     TEST_F(TestDeqSub, DuplicateDequeueInBatch_IsRejectedBeforeAnyStateChange)
@@ -261,12 +261,12 @@ namespace TestCApi
         OCI_Dequeue* duplicate_batch[] = { deq, deq };
         OCI_Dequeue* single[] = { deq };
 
-        EXPECT_FALSE(OCI_DequeueSubscribe(conn, duplicate_batch, 2, 0, DequeueNotifyHandler));
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, duplicate_batch, 2, 0, DequeueNotifyHandler, nullptr));
 
         /* the failed batch must not have changed the dequeue: subscribing it
            normally afterwards must still succeed */
 
-        EXPECT_TRUE(OCI_DequeueSubscribe(conn, single, 1, 0, DequeueNotifyHandler));
+        EXPECT_TRUE(OCI_DequeueSubscribe(conn, single, 1, 0, DequeueNotifyHandler, nullptr));
         EXPECT_TRUE(OCI_DequeueUnsubscribe(deq));
     }
 
@@ -280,13 +280,13 @@ namespace TestCApi
         OCI_Dequeue* batch[] = { deq2, deq };
         OCI_Dequeue* second_only[] = { deq2 };
 
-        ASSERT_TRUE(OCI_DequeueSubscribe(conn, first, 1, 0, DequeueNotifyHandler));
-        EXPECT_FALSE(OCI_DequeueSubscribe(conn, batch, 2, 0, DequeueNotifyHandler));
+        ASSERT_TRUE(OCI_DequeueSubscribe(conn, first, 1, 0, DequeueNotifyHandler, nullptr));
+        EXPECT_FALSE(OCI_DequeueSubscribe(conn, batch, 2, 0, DequeueNotifyHandler, nullptr));
 
         /* validation must happen before any state change: the valid first entry
            remains unsubscribed and can still be subscribed independently */
 
-        EXPECT_TRUE(OCI_DequeueSubscribe(conn, second_only, 1, 0, DequeueNotifyHandler));
+        EXPECT_TRUE(OCI_DequeueSubscribe(conn, second_only, 1, 0, DequeueNotifyHandler, nullptr));
 
         EXPECT_TRUE(OCI_DequeueUnsubscribe(deq2));
         EXPECT_TRUE(OCI_DequeueUnsubscribe(deq));
@@ -515,7 +515,7 @@ namespace TestCApi
             { "DequeueSetRelativeMsgID", [] { return !OCI_DequeueSetRelativeMsgID(nullptr, NullArgBuffer(), 1); } },
             { "DequeueSetVisibility", [] { return !OCI_DequeueSetVisibility(nullptr, 1); } },
             { "DequeueSetWaitTime", [] { return !OCI_DequeueSetWaitTime(nullptr, 1); } },
-            { "DequeueSubscribe", [] { return !OCI_DequeueSubscribe(nullptr, nullptr, 1, 1, nullptr); } },
+            { "DequeueSubscribe", [] { return !OCI_DequeueSubscribe(nullptr, nullptr, 1, 1, nullptr, nullptr); } },
             { "DequeueUnsubscribe", [] { return !OCI_DequeueUnsubscribe(nullptr); } },
         }));
 

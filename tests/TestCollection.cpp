@@ -35,7 +35,7 @@ namespace TestCApi
             String category = OCI_TEXT("category ") + TO_STRING(nbRows);
             ASSERT_EQ(category, String(OCI_ResultsetGetString(rset, 0)));
 
-            const auto coll = OCI_ResultsetGetColl(rset, 1);
+            const auto coll = OCI_ResultsetGetCollection(rset, 1);
             ASSERT_NE(nullptr, coll);
 
             ASSERT_EQ(expectedItems, OCI_CollectionGetCount(coll));
@@ -221,7 +221,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         ASSERT_EQ(3u, OCI_CollectionGetSize(coll));
@@ -244,8 +244,8 @@ namespace TestCApi
         ASSERT_FALSE(OCI_ElementIsNull(direct));
 
         OCI_Char collText[512];
-        OCI_UInt32 collTextSize = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &collTextSize, collText));
+        OCI_Size collTextSize = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, collText, &collTextSize));
         ASSERT_GT(collTextSize, 0u);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -273,12 +273,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         OCI_Char collText[512];
-        OCI_UInt32 collTextSize = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &collTextSize, collText));
+        OCI_Size collTextSize = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, collText, &collTextSize));
         ASSERT_GT(collTextSize, 0u);
 
         auto elem = OCI_CollectionGetElementByIndex(coll, 0);
@@ -414,11 +414,27 @@ namespace TestCApi
         AppendInt(10);
         AppendInt(20);
         OCI_Char text[512];
-        OCI_UInt32 size = 512;
+        OCI_Size size = 512;
 
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
 
         EXPECT_GT(size, 0u);
+    }
+
+    TEST_F(TestCollVarray, CollToTextSizeQuery_ReturnsSufficientLength)
+    {
+        AppendInt(10);
+        AppendInt(20);
+
+        OCI_Size queried_size = 0;
+        ASSERT_TRUE(OCI_CollectionToText(coll, nullptr, &queried_size));
+
+        std::vector<OCI_Char> text(queried_size + 1);
+        OCI_Size size = queried_size + 1;
+        ASSERT_TRUE(OCI_CollectionToText(coll, text.data(), &size));
+
+        EXPECT_GE(queried_size, size);
+        EXPECT_EQ(size, static_cast<OCI_Size>(ostrlen(text.data())));
     }
 
     TEST_F(TestCollVarray, DeleteElem_RemovesElementAtIndex)
@@ -571,12 +587,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         OCI_Char text[512];
-        OCI_UInt32 size = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        OCI_Size size = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
         ASSERT_GT(size, 0u);
         ASSERT_NE(String::npos, String(text).find(OCI_TEXT("NULL")));
 
@@ -605,12 +621,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         OCI_Char text[512];
-        OCI_UInt32 size = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        OCI_Size size = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
         ASSERT_GT(size, 0u);
         ASSERT_NE(String::npos, String(text).find(OCI_TEXT("NULL")));
 
@@ -639,12 +655,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         OCI_Char text[512];
-        OCI_UInt32 size = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        OCI_Size size = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
         ASSERT_GT(size, 0u);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -672,12 +688,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         OCI_Char text[512];
-        OCI_UInt32 size = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        OCI_Size size = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
         ASSERT_GT(size, 0u);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -705,12 +721,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         OCI_Char text[512];
-        OCI_UInt32 size = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        OCI_Size size = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
         ASSERT_GT(size, 0u);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -738,12 +754,12 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         OCI_Char text[512];
-        OCI_UInt32 size = 512;
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        OCI_Size size = 512;
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
         ASSERT_GT(size, 0u);
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -807,13 +823,19 @@ namespace TestCApi
             ASSERT_NE(nullptr, rs);
             ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-            const auto coll = OCI_ResultsetGetColl(rs, 0);
+            const auto coll = OCI_ResultsetGetCollection(rs, 0);
             ASSERT_NE(nullptr, coll);
 
-            OCI_Char text[1024];
-            OCI_UInt32 size = sizeof(text) / sizeof(OCI_Char);
-            ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+            OCI_Size queried_size = 0;
+            ASSERT_TRUE(OCI_CollectionToText(coll, nullptr, &queried_size));
+            ASSERT_GT(queried_size, 0u);
+
+            std::vector<OCI_Char> text(queried_size + 1);
+            OCI_Size size = queried_size + 1;
+            ASSERT_TRUE(OCI_CollectionToText(coll, text.data(), &size));
             ASSERT_GT(size, 0u);
+            EXPECT_GE(queried_size, size) << "text=[" << text.data() << "]";
+            EXPECT_EQ(size, static_cast<OCI_Size>(ostrlen(text.data())));
         }
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
@@ -853,8 +875,8 @@ namespace TestCApi
         ASSERT_TRUE(OCI_CollectionAppend(coll, elem));
 
         OCI_Char text[512];
-        OCI_UInt32 size = sizeof(text) / sizeof(OCI_Char);
-        ASSERT_TRUE(OCI_CollectionToText(coll, &size, text));
+        OCI_Size size = sizeof(text) / sizeof(OCI_Char);
+        ASSERT_TRUE(OCI_CollectionToText(coll, text, &size));
         ASSERT_NE(String(text).find(OCI_TEXT("NULL")), String::npos);
 
         ASSERT_TRUE(OCI_ElementFree(elem));
@@ -912,7 +934,7 @@ namespace TestCApi
             { "CollGetType", [] { return OCI_UNKNOWN == OCI_CollectionGetType(nullptr); } },
             { "CollGetTypeInfo", [] { return nullptr == OCI_CollectionGetTypeInfo(nullptr); } },
             { "CollSetElem", [] { return !OCI_CollectionSetElementByIndex(nullptr, 1, nullptr); } },
-            { "CollToText", [] { return !OCI_CollectionToText(nullptr, NullArgOut<OCI_UInt32>(), NullArgText()); } },
+            { "CollToText", [] { return !OCI_CollectionToText(nullptr, NullArgText(), NullArgOut<OCI_Size>()); } },
             { "CollTrim", [] { return !OCI_CollectionTrim(nullptr, 1); } },
         }));
 

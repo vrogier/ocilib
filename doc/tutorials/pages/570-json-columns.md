@@ -29,9 +29,11 @@ ownership rules show up most visibly. A document can be **immutable**
 API of the next page) — `OCI_JsonIsMutable`/`SetMutable` gate the DOM setters.
 A fetched `Json` is *borrowed and immutable*: to edit it you clone it into an
 owned, mutable document (`OCI_JsonCopy` + `SetMutable`), modify the copy, and
-bind it back. Loading goes through `LoadText` (with `OCI_JTV_*` parse-strictness
-flags and `OCI_JTE_*` input encodings) or `LoadBinary` for OSON; output is
-`ToText` (with `OCI_JTP_*` formatting flags) or `ToBinary`. The binary path
+bind it back. Input goes through `OCI_JsonLoadText` / `Json::FromString` (with `OCI_JTV_*`
+parse-strictness flags and `OCI_JTE_*` input encodings) or
+`OCI_JsonLoadBinary` / `Json::FromBinary` for OSON; output is
+`OCI_JsonToText` / `Json::ToString` (with `OCI_JTP_*` formatting flags) or
+`ToBinary`. The binary path
 matters when you shuttle documents between services — it skips the
 serialize-then-reparse round-trip entirely.
 
@@ -52,9 +54,9 @@ mutable one.
 |------------|------------|---------|
 | `OCI_JsonCreate` | `Json` ctor (`con`) | document lifecycle |
 | `OCI_JsonFree` | — (RAII) | release |
-| `OCI_JsonLoadText` | `LoadText` | build from JSON text |
-| `OCI_JsonLoadBinary` | `LoadBinary` | build from OSON bytes |
-| `OCI_JsonToText` | `ToText` | render out |
+| `OCI_JsonLoadText` | `FromString` | build from JSON text |
+| `OCI_JsonLoadBinary` | `FromBinary` | build from OSON bytes |
+| `OCI_JsonToText` | `ToString` | render out |
 | `OCI_JsonToBinary` | `ToBinary` | serialize to OSON |
 | `OCI_JsonCopy` | `Clone` | deep copy |
 | `OCI_JsonGetRoot` | `GetRoot()` | DOM entry point |
@@ -89,14 +91,14 @@ OCI_ResultsetFetchNext(rs);
 OCI_Json *got = OCI_ResultsetGetJson(rs, 0);                /* borrowed */
 
 OCI_Char buf[2048];
-OCI_UInt32 n = sizeof(buf)/sizeof(OCI_Char);   /* length is in characters */
-OCI_JsonToText(got, buf, &n, OCI_JTP_PRETTY);
+OCI_Size n = sizeof(buf)/sizeof(OCI_Char);   /* length is in characters */
+OCI_JsonToText(got, OCI_JTP_PRETTY, buf, &n);
 ```
 
 ```cpp
 Json doc(con);
 doc.SetMutable(true);
-doc.LoadText("{\"name\":\"SMITH\",\"skills\":[\"SQL\",\"C\"]}");
+doc.FromString("{\"name\":\"SMITH\",\"skills\":[\"SQL\",\"C\"]}");
 st.Bind(":j", doc, BindInfo::In);
 /* fetch: Json got = rs.Get<Json>(0); String s = got.ToString(Json::Pretty); */
 ```
@@ -117,7 +119,7 @@ if (!OCI_JsonValidate(doc, schema, &errors) && errors)
 
 ```cpp
 Json schema(con);
-schema.LoadText(schema_txt);                      /* strict + UTF-8 defaults  */
+schema.FromString(schema_txt);                   /* strict + UTF-8 defaults  */
 Json errors;
 if (!doc.Validate(schema, errors))
 {
@@ -133,7 +135,7 @@ docs come immutable by default — clone into a mutable one to edit.
 
 ## Scenario — binary (OSON) round-trip
 
-Text is for humans; OSON is for machines. `ToBinary`/`LoadBinary` skip the
+Text is for humans; OSON is for machines. `ToBinary`/`FromBinary` skip the
 parse/serialize cost when shuttling docs between services:
 
 :::sample
@@ -150,7 +152,7 @@ OCI_JsonLoadBinary(copy, oson, n);         /* bytes → doc (no parse)   */
 Raw oson = doc.ToBinary();               /* doc → OSON bytes         */
 
 Json copy(con);
-copy.LoadBinary(oson);                     /* bytes → doc (no parse)   */
+copy.FromBinary(oson);                     /* bytes → doc (no parse)   */
 ```
 :::
 
@@ -181,18 +183,19 @@ validate:
 1. **Create the document** on the connection; call `SetMutable` *now* if you
    plan to edit it through the DOM later — it's much easier than converting
    afterwards.
-2. **Fill it**: `LoadText` with a parse-strictness flag (`OCI_JTV_*`) and
-   input encoding (`OCI_JTE_*`), or `LoadBinary` for OSON you already have.
+2. **Fill it**: `OCI_JsonLoadText` / `FromString` with a parse-strictness
+   flag (`OCI_JTV_*`) and input encoding (`OCI_JTE_*`), or
+   `OCI_JsonLoadBinary` / `FromBinary` for OSON you already have.
 3. **Bind it** with `StatementBindJson` into the `JSON` column — or fetch an
    existing one, which arrives *borrowed and immutable*.
-4. **Read it back**: `ToText` with a format flag (`OCI_JTP_PRETTY` for humans)
-   or `ToBinary` for the compact OSON round-trip.
+4. **Read it back**: `OCI_JsonToText` / `ToString` with a format flag
+   (`OCI_JTP_PRETTY` for humans) or `ToBinary` for the compact OSON round-trip.
 5. **Validate** against a JSON Schema document with `OCI_JsonValidate` — the
    errors document it fills tells you exactly what failed.
 
 !!! tip "Hints"
-    `ToText`/`ToBinary` use in/out length counters — grow the buffer and
-    retry when they return FALSE; to edit a fetched document, clone → `SetMutable`
+    `OCI_JsonToText` / `ToString` and `ToBinary` use in/out length counters —
+    grow the buffer and retry when they return FALSE; to edit a fetched document, clone → `SetMutable`
     → modify → bind — the fetched handle itself stays immutable; and `VARCHAR2`
     columns holding JSON text are *not* JSON columns — the `BindJson`/`GetJson`
     path doesn't apply to them.
@@ -201,18 +204,19 @@ validate:
 
 1. `create table emp_profile(empno number, profile json)`; insert + re-read a doc.
 2. Load a doc with single quotes using `OCI_JTV_ALLOW_SINGLE_QUOTES`.
-3. Validate a doc against a schema and dump `errors` with `ToText`.
+3. Validate a doc against a schema and dump `errors` with `OCI_JsonToText` / `ToString`.
 
 ## Common pitfalls
 
 - **Mutating an immutable doc** — check `OCI_JsonIsMutable`; `SetMutable`/`Clone` first.
 - **`VARCHAR2` columns, not `JSON`** — DOM works client-side, but bind/fetch path
   differs (string vs `OCI_Json`).
-- **Under-sized `ToText` buffer** — `length` is in/out; grow and retry.
+- **Under-sized text output buffer** — `length` is in/out; grow and retry.
 
 ## Recap
 
-- `OCI_Json` = document; `LoadText`/`LoadBinary`/`ToText`/`ToBinary`/`Clone`/
+- `OCI_Json` = document; input is `OCI_JsonLoadText`/`OCI_JsonLoadBinary` in C
+  and `FromString`/`FromBinary` in C++; output is text or OSON, with `Clone` and
   `Validate`; `BindJson`/`GetJson` move it through SQL.
 
 **Next:** `OCI_JsonNode` — the full DOM API.

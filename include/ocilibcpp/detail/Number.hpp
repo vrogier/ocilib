@@ -69,18 +69,11 @@ namespace ocilib
         AcquireTransient(pNumber, parent);
     }
 
-    inline Number::Number(const Environment& env, const String& str, const String& format)
+    inline Number::Number(const Environment& env, StringArg str, StringArg format)
     {
         Allocate(env.GetHandle(), env.GetEnvironmentHandle());
 
         FromString(str, format);
-    }
-
-    inline Number::Number(const Environment& env, const OCI_Char* str, const OCI_Char* format)
-    {
-        Allocate(env.GetHandle(), env.GetEnvironmentHandle());
-
-        FromString(String(str), String(format ? format : OCI_TEXT("")));
     }
 
     inline void Number::Allocate(OCI_Environment* env, core::Handle* parent)
@@ -92,24 +85,21 @@ namespace ocilib
         );
     }
 
-    inline void Number::FromString(const String& str, const String& format) const
+    inline void Number::FromString(StringArg str, StringArg format) const
     {
         core::Check(OCI_NumberFromText(*this, str.c_str(),
                                        format.empty() ? core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(),
                                                                                                               FormatNumeric))).c_str() : format.c_str()));
     }
 
-    inline String Number::ToString(const String& format) const
+    inline String Number::ToString(StringArg format) const
     {
         if (!IsNull())
         {
-            const Size size = OCI_SIZE_BUFFER;
-
-            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
-
-            core::Check(OCI_NumberToText(*this, format.c_str(), static_cast<Int32>(size), buffer.data()));
-
-            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
+            return core::GetText([&](OCI_Char* buffer, Size* length)
+                                 {
+                                     return OCI_NumberToText(*this, format.c_str(), buffer, length);
+                                 });
         }
 
         return OCI_STRING_NULL;
@@ -140,15 +130,15 @@ namespace ocilib
     }
 
     template<class T>
-    AnyPointer Number::GetNativeValue(const T& value)
+    const void* Number::GetNativeValue(const T& value)
     {
-        return reinterpret_cast<AnyPointer>(const_cast<T*>(&value));
+        return static_cast<const void*>(&value);
     }
 
     template<>
-    inline AnyPointer Number::GetNativeValue(const Number& value)
+    inline const void* Number::GetNativeValue(const Number& value)
     {
-        return (reinterpret_cast<OCI_Number*>(core::Check(OCI_NumberGetContent(value))));
+        return static_cast<const void*>(core::Check(OCI_NumberGetContent(value)));
     }
 
     inline Int32 Number::Compare(const Number& other) const

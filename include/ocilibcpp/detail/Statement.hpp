@@ -53,21 +53,21 @@ namespace ocilib
         return Connection(core::Check(OCI_StatementGetConnection(*this)), connectionParent, false);
     }
 
-    inline void Statement::Describe(const String& sql)
+    inline void Statement::Describe(StringArg sql)
     {
         ClearBinds();
         ReleaseResultsets();
         core::Check(OCI_StatementDescribe(*this, sql.c_str()));
     }
 
-    inline void Statement::Parse(const String& sql)
+    inline void Statement::Parse(StringArg sql)
     {
         ClearBinds();
         ReleaseResultsets();
         core::Check(OCI_StatementParse(*this, sql.c_str()));
     }
 
-    inline void Statement::Prepare(const String& sql)
+    inline void Statement::Prepare(StringArg sql)
     {
         ClearBinds();
         ReleaseResultsets();
@@ -98,7 +98,7 @@ namespace ocilib
         return Fetch(callback, adapter);
     }
 
-    inline void Statement::Execute(const String& sql)
+    inline void Statement::Execute(StringArg sql)
     {
         ClearBinds();
         ReleaseResultsets();
@@ -112,7 +112,7 @@ namespace ocilib
         return GetResultset();
     }
 
-    inline Resultset Statement::ExecuteAndGetResultset(const String& sql)
+    inline Resultset Statement::ExecuteAndGetResultset(StringArg sql)
     {
         Execute(sql);
 
@@ -120,7 +120,7 @@ namespace ocilib
     }
 
     template<class T>
-    UInt32 Statement::Execute(const String& sql, T callback)
+    UInt32 Statement::Execute(StringArg sql, T callback)
     {
         Execute(sql);
 
@@ -128,7 +128,7 @@ namespace ocilib
     }
 
     template<class T, class U>
-    UInt32 Statement::Execute(const String& sql, T callback, U adapter)
+    UInt32 Statement::Execute(StringArg sql, T callback, U adapter)
     {
         Execute(sql);
 
@@ -167,7 +167,7 @@ namespace ocilib
         return res;
     }
 
-    inline UInt32 Statement::GetAffectedRows() const
+    inline UInt64 Statement::GetAffectedRows() const
     {
         return core::Check(OCI_StatementGetAffectedRows(*this));
     }
@@ -203,9 +203,11 @@ namespace ocilib
         return core::Check(OCI_StatementBindArrayGetSize(*this));
     }
 
-    inline void Statement::AllowRebinding(bool value)
+    inline Statement& Statement::AllowRebinding(bool value)
     {
         core::Check(OCI_StatementAllowRebinding(*this, value));
+
+        return *this;
     }
 
     inline bool Statement::IsRebindingAllowed() const
@@ -213,7 +215,7 @@ namespace ocilib
         return (core::Check(OCI_StatementIsRebindingAllowed(*this)) == TRUE);
     }
 
-    inline Int32 Statement::GetBindIndex(const String& name) const
+    inline Int32 Statement::GetBindIndex(StringArg name) const
     {
         return core::Check(OCI_StatementGetBindIndex(*this, name.c_str()));
     }
@@ -228,29 +230,29 @@ namespace ocilib
         return BindInfo(core::Check(OCI_StatementGetBind(*this, index)), GetHandle());
     }
 
-    inline BindInfo Statement::GetBind(const String& name) const
+    inline BindInfo Statement::GetBind(StringArg name) const
     {
         return BindInfo(core::Check(OCI_StatementGetBindByName(*this, name.c_str())), GetHandle());
     }
 
     template<typename M, class T>
-    BindInfo Statement::Bind1(M& method, const String& name, T& value, BindInfo::BindDirection mode)
+    BindInfo Statement::Bind1(M& method, StringArg name, T& value, BindInfo::BindDirection mode)
     {
         BindInfo info(core::Check(method(*this, name.c_str(), &value, mode)), GetHandle());
         return info;
     }
 
     template<typename M, class T>
-    BindInfo Statement::Bind2(M& method, const String& name, T& value, BindInfo::BindDirection mode)
+    BindInfo Statement::Bind2(M& method, StringArg name, T& value, BindInfo::BindDirection mode)
     {
         BindInfo info(core::Check(method(*this, name.c_str(), static_cast<typename support::BindResolver<T>::OutputType>(value), mode)), GetHandle());
         return info;
     }
 
     template<typename M, class T>
-    BindInfo Statement::BindVector1(M& method, const String& name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type)
+    BindInfo Statement::BindVector1(M& method, StringArg name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type)
     {
-        support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
+        support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name.ToString(), mode));
         bnd->SetVector<T>(values, type == BindInfo::AsPlSqlTable, sizeof(typename support::BindResolver<T>::OutputType));
 
         OCI_Bind* res = method(*this, name.c_str(), bnd->GetData<T>(), bnd->GetSizeForBindCall(), mode);
@@ -269,9 +271,9 @@ namespace ocilib
     }
 
     template<typename M, class T, class U>
-    BindInfo Statement::BindVector2(M& method, const String& name, std::vector<T>& values, BindInfo::BindDirection mode, U subType, BindInfo::VectorType type)
+    BindInfo Statement::BindVector2(M& method, StringArg name, std::vector<T>& values, BindInfo::BindDirection mode, U subType, BindInfo::VectorType type)
     {
-        support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
+        support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name.ToString(), mode));
         bnd->SetVector<T>(values, type == BindInfo::AsPlSqlTable, sizeof(typename support::BindResolver<T>::OutputType));
 
         OCI_Bind* res = method(*this, name.c_str(), bnd->GetData<T>(), subType, bnd->GetSizeForBindCall(), mode);
@@ -290,11 +292,11 @@ namespace ocilib
     }
 
     template<class T>
-    inline BindInfo Statement::Bind(const String& name, T& value, BindInfo::BindDirection mode)
+    inline BindInfo Statement::Bind(StringArg name, T& value, BindInfo::BindDirection mode)
     {
         if constexpr (std::is_same_v<T, bool>)
         {
-            support::BindTypeAdaptor<bool>* bnd = core::OnAllocate(new support::BindTypeAdaptor<bool>(*this, name, mode, value));
+            support::BindTypeAdaptor<bool>* bnd = core::OnAllocate(new support::BindTypeAdaptor<bool>(*this, name.ToString(), mode, value));
 
             OCI_Bind* res = OCI_StatementBindBoolean(*this, name.c_str(), static_cast<OCI_Boolean*>(*bnd), mode);
 
@@ -401,7 +403,7 @@ namespace ocilib
     }
 
     template<class T, class U>
-    inline BindInfo Statement::Bind(const String& name, T& value, U maxSize, BindInfo::BindDirection mode)
+    inline BindInfo Statement::Bind(StringArg name, T& value, U maxSize, BindInfo::BindDirection mode)
     {
         if constexpr (std::is_same_v<T, Clong> && std::is_same_v<U, UInt32>)
         {
@@ -430,7 +432,8 @@ namespace ocilib
 
             value.reserve(maxSize);
 
-            support::BindObjectAdaptor<String>* bnd = core::OnAllocate(new support::BindObjectAdaptor<String>(*this, name, mode, value, maxSize + 1));
+            support::BindObjectAdaptor<String>* bnd = core::OnAllocate(new support::BindObjectAdaptor<String>(*this, name.ToString(), mode, value,
+                                                                                                              maxSize + 1));
 
             OCI_Bind* res = OCI_StatementBindString(*this, name.c_str(), static_cast<OCI_Char*>(*bnd), maxSize, mode);
 
@@ -459,7 +462,7 @@ namespace ocilib
 
             value.reserve(maxSize);
 
-            support::BindObjectAdaptor<Raw>* bnd = core::OnAllocate(new support::BindObjectAdaptor<Raw>(*this, name, mode, value, maxSize));
+            support::BindObjectAdaptor<Raw>* bnd = core::OnAllocate(new support::BindObjectAdaptor<Raw>(*this, name.ToString(), mode, value, maxSize));
 
             OCI_Bind* res = OCI_StatementBindRaw(*this, name.c_str(), static_cast<unsigned char*>(*bnd), maxSize, mode);
 
@@ -486,7 +489,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline BindInfo Statement::Bind(const String& name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type)
+    inline BindInfo Statement::Bind(StringArg name, std::vector<T>& values, BindInfo::BindDirection mode, BindInfo::VectorType type)
     {
         if constexpr (std::is_same_v<T, bool>)
         {
@@ -559,7 +562,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline BindInfo Statement::Bind(const String& name, std::vector<T>& values, TypeInfo& typeInfo, BindInfo::BindDirection mode, BindInfo::VectorType type)
+    inline BindInfo Statement::Bind(StringArg name, std::vector<T>& values, TypeInfo& typeInfo, BindInfo::BindDirection mode, BindInfo::VectorType type)
     {
         if constexpr (std::is_same_v<T, Object>)
         {
@@ -576,7 +579,7 @@ namespace ocilib
     }
 
     template<class T, class U>
-    inline BindInfo Statement::Bind(const String& name, std::vector<T>& values, U extraInfo, BindInfo::BindDirection mode, BindInfo::VectorType type)
+    inline BindInfo Statement::Bind(StringArg name, std::vector<T>& values, U extraInfo, BindInfo::BindDirection mode, BindInfo::VectorType type)
     {
         if constexpr (std::is_same_v<T, Timestamp> && std::is_same_v<U, Timestamp::TimestampTypeValues>)
         {
@@ -596,7 +599,7 @@ namespace ocilib
         }
         else if constexpr (std::is_same_v<T, String> && std::is_same_v<U, UInt32>)
         {
-            support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
+            support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name.ToString(), mode));
             bnd->SetVector<String>(values, type == BindInfo::AsPlSqlTable, extraInfo + 1);
 
             OCI_Bind* res = OCI_StatementBindStringArray(*this, name.c_str(), bnd->GetData<String>(), extraInfo, bnd->GetSizeForBindCall(), mode);
@@ -619,7 +622,7 @@ namespace ocilib
         }
         else if constexpr (std::is_same_v<T, Raw> && std::is_same_v<U, UInt32>)
         {
-            support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name, mode));
+            support::BindArray* bnd = core::OnAllocate(new support::BindArray(*this, name.ToString(), mode));
             bnd->SetVector<Raw>(values, type == BindInfo::AsPlSqlTable, extraInfo);
 
             OCI_Bind* res = OCI_StatementBindRawArray(*this, name.c_str(), bnd->GetData<Raw>(), extraInfo, bnd->GetSizeForBindCall(), mode);
@@ -643,7 +646,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline void Statement::Register(const String& name)
+    inline Statement& Statement::Register(StringArg name)
     {
         if constexpr (std::is_same_v<T, UInt16>)
         {
@@ -717,10 +720,12 @@ namespace ocilib
         {
             static_assert(!sizeof(T), "unsupported type");
         }
+
+        return *this;
     }
 
     template<class T, class U>
-    inline void Statement::Register(const String& name, U& extraInfo)
+    inline Statement& Statement::Register(StringArg name, U& extraInfo)
     {
         if constexpr (std::is_same_v<T, Object> && std::is_same_v<U, TypeInfo>)
         {
@@ -734,10 +739,12 @@ namespace ocilib
         {
             static_assert(!sizeof(T), "unsupported type");
         }
+
+        return *this;
     }
 
     template<class T, class U>
-    inline void Statement::Register(const String& name, U extraInfo)
+    inline Statement& Statement::Register(StringArg name, U extraInfo)
     {
         if constexpr (std::is_same_v<T, Timestamp> && std::is_same_v<U, Timestamp::TimestampTypeValues>)
         {
@@ -775,18 +782,19 @@ namespace ocilib
         {
             static_assert(!sizeof(T), "unsupported type");
         }
+
+        return *this;
     }
 
     template<class T>
-    BindInfo Statement::Bind(const String& name, Collection<T>& value, BindInfo::BindDirection mode)
+    BindInfo Statement::Bind(StringArg name, Collection<T>& value, BindInfo::BindDirection mode)
     {
         BindInfo info(core::Check(OCI_StatementBindCollection(*this, name.c_str(), value, mode)), GetHandle());
         return info;
     }
 
     template<class T>
-    BindInfo Statement::Bind(const String& name, std::vector<Collection<T> >& values, TypeInfo& typeInfo, BindInfo::BindDirection mode,
-                             BindInfo::VectorType type)
+    BindInfo Statement::Bind(StringArg name, std::vector<Collection<T> >& values, TypeInfo& typeInfo, BindInfo::BindDirection mode,BindInfo::VectorType type)
     {
         return BindVector2(OCI_StatementBindCollectionArray, name, values, mode, static_cast<OCI_TypeInfo*>(typeInfo), type);
     }
@@ -878,12 +886,12 @@ namespace ocilib
         return LongMode(static_cast<LongMode::Type>(core::Check(OCI_StatementGetLongMode(*this))));
     }
 
-    inline UInt32 Statement::GetSQLCommand() const
+    inline Statement::SqlCommand Statement::GetSqlCommand() const
     {
-        return core::Check(OCI_StatementGetSqlCommand(*this));
+        return SqlCommand(static_cast<SqlCommand::Type>(core::Check(OCI_StatementGetSqlCommand(*this))));
     }
 
-    inline String Statement::GetSQLVerb() const
+    inline String Statement::GetSqlVerb() const
     {
         return core::MakeString(core::Check(OCI_StatementGetSqlVerb(*this)));
     }
@@ -907,18 +915,18 @@ namespace ocilib
         return result;
     }
 
-    inline void Statement::GetBatchErrors(std::vector<Exception>& exceptions)
+    inline std::vector<Exception> Statement::GetBatchErrors() const
     {
-        exceptions.clear();
+        std::vector<Exception> exceptions;
 
-        OCI_Error* err = core::Check(OCI_StatementGetBatchError(*this));
+        exceptions.reserve(core::Check(OCI_StatementGetBatchErrorCount(*this)));
 
-        while (err)
+        while (auto err = core::Check(OCI_StatementGetBatchError(*this)))
         {
             exceptions.push_back(Exception(err));
-
-            err = core::Check(OCI_StatementGetBatchError(*this));
         }
+
+        return exceptions;
     }
 
     inline void Statement::ClearBinds() const

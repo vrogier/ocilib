@@ -11,11 +11,11 @@ namespace TestCppApi
     static Json MakeJson(const Connection& con, const String& text)
     {
         auto json = Json(con);
-        json.LoadText(text);
+        json.FromString(text);
         return json;
     }
 
-    TEST(TestJsonTextCpp, LoadJsonTextThenToText_RoundTripsText)
+    TEST(TestJsonTextCpp, FromStringThenToString_RoundTripsText)
     {
         Environment& env = GetEnvironmentCpp();
         auto con = Connection(AuthInfo(env, USR, PWD), DBS);
@@ -31,14 +31,14 @@ namespace TestCppApi
         ASSERT_EQ(json.ToString(), json.ToString());
 
         auto json2 = Json(con);
-        json2.LoadText(OCI_TEXT("{\"pointer\":true}"), 0);
+        json2.FromString(OCI_TEXT("{\"pointer\":true}"), 0);
         ASSERT_NE(String::npos, json2.ToString().find(OCI_TEXT("pointer")));
 
         auto json3 = Json(con);
-        json3.LoadText(OCI_TEXT("[1,2,3]"));
+        json3.FromString(OCI_TEXT("[1,2,3]"));
         ASSERT_NE(String::npos, json3.ToString().find(OCI_TEXT("1")));
     }
-    TEST(TestJsonTextCpp, SaveAndLoadBinary_RoundTripsJson)
+    TEST(TestJsonTextCpp, ToBinaryAndFromBinary_RoundTripsJson)
     {
         Environment& env = GetEnvironmentCpp();
         auto con = Connection(AuthInfo(env, USR, PWD), DBS);
@@ -49,7 +49,7 @@ namespace TestCppApi
         ASSERT_FALSE(bin.empty());
 
         auto dest = Json(con);
-        dest.LoadBinary(bin);
+        dest.FromBinary(bin);
         ASSERT_EQ(src.ToString(), dest.ToString());
     }
     TEST(TestJsonTextCpp, CloneOnJson_DuplicatesContent)

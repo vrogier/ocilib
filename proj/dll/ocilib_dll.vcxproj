@@ -372,6 +372,7 @@
     <ClCompile Include="..\..\src\shardingkey.c" />
     <ClCompile Include="..\..\src\statement.c" />
     <ClCompile Include="..\..\src\stringutils.c" />
+    <ClCompile Include="..\..\src\stringwriter.c" />
     <ClCompile Include="..\..\src\subscription.c" />
     <ClCompile Include="..\..\src\threading.c" />
     <ClCompile Include="..\..\src\timestamp.c" />
@@ -443,6 +444,7 @@
     <ClInclude Include="..\..\src\sodaoptions.h" />
     <ClInclude Include="..\..\src\statement.h" />
     <ClInclude Include="..\..\src\stringutils.h" />
+    <ClInclude Include="..\..\src\stringwriter.h" />
     <ClInclude Include="..\..\src\subscription.h" />
     <ClInclude Include="..\..\src\threading.h" />
     <ClInclude Include="..\..\src\timestamp.h" />

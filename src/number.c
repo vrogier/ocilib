@@ -103,7 +103,7 @@ static uword OcilibGetNumericTypeSize
 OCI_Boolean OcilibNumberTranslateValue
 (
     OCI_Environment *env,
-    void            *in_value,
+    const void      *in_value,
     uword            in_type,
     void            *out_value,
     uword            out_type
@@ -476,16 +476,26 @@ OCI_Boolean OcilibNumberToStringInternal
                 done = TRUE;
             }
 
-            if (done)
+            if (done && out_value_size > 0)
             {
-                if ((out_value_size) > 0)
-                {
-                    while (out_value[out_value_size - 1] == OCI_TEXT('0'))
-                    {
-                        out_value[out_value_size - 1] = 0;
-                    }
+                OCI_Int32 decimal_separator_pos = -1;
 
-                    out_value--;
+                for (OCI_Int32 i = 0; i < out_value_size; i++)
+                {
+                    if (out_value[i] == OCI_TEXT('.') || out_value[i] == OCI_TEXT(','))
+                    {
+                        decimal_separator_pos = i;
+                        break;
+                    }
+                }
+
+                if (decimal_separator_pos >= 0)
+                {
+                    while (out_value_size > decimal_separator_pos + 1 &&
+                           out_value[out_value_size - 1] == OCI_TEXT('0'))
+                    {
+                        out_value[--out_value_size] = 0;
+                    }
                 }
             }
         }
@@ -751,8 +761,8 @@ OCI_Boolean OcilibNumberToString
 (
     OCI_Number     *number,
     const OCI_Char *fmt,
-    OCI_Int32       size,
-    OCI_Char       *str
+    OCI_Char       *buffer,
+    OCI_Size       *length
 )
 {
     ENTER_FUNC
@@ -761,10 +771,17 @@ OCI_Boolean OcilibNumberToString
         /* context */ OCI_IPC_NUMBER, number
     );
 
-    CHECK_PTR(OCI_IPC_NUMBER, number);
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
 
-    SET_RETVAL(OcilibNumberToStringInternal(number->env, number->handle,
-                                            OCI_NUM_NUMBER, str, size, fmt));
+    CHECK_PTR(OCI_IPC_NUMBER, number);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    text[0] = 0;
+
+    CHECK(OcilibNumberToStringInternal(number->env, number->handle, OCI_NUM_NUMBER, text, OCI_SIZE_BUFFER, fmt));
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
+
+    SET_SUCCESS();
 
     EXIT_FUNC();
 }
@@ -824,8 +841,8 @@ unsigned char * OcilibNumberGetContent
 
 OCI_Boolean OcilibNumberSetContent
 (
-    OCI_Number    *number,
-    unsigned char *content
+    OCI_Number          *number,
+    const unsigned char *content
 )
 {
     ENTER_FUNC
@@ -855,7 +872,7 @@ OCI_Boolean OcilibNumberSetValue
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void     *value
 )
 {
     ENTER_FUNC
@@ -905,7 +922,7 @@ OCI_Boolean OcilibNumberAdd
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void     *value
 )
 {
     NUMBER_OPERATION(OCINumberAdd);
@@ -919,7 +936,7 @@ OCI_Boolean OcilibNumberSub
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void     *value
 )
 {
     NUMBER_OPERATION(OCINumberSub);
@@ -933,7 +950,7 @@ OCI_Boolean OcilibNumberMultiply
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void     *value
 )
 {
     NUMBER_OPERATION(OCINumberMul);
@@ -947,7 +964,7 @@ OCI_Boolean OcilibNumberDivide
 (
     OCI_Number     *number,
     OCI_NumericType type,
-    void           *value
+    const void     *value
 )
 {
     NUMBER_OPERATION(OCINumberDiv);

@@ -23,7 +23,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
 
         const auto elem1 = OCI_CollectionGetElementByIndex(coll, 0);
@@ -74,7 +74,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
         ASSERT_EQ((OCI_UInt32) OCI_COLL_VARRAY, OCI_CollectionGetType(coll));
 
@@ -119,7 +119,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         EXPECT_EQ(String(OCI_TEXT("alpha")), String(OCI_ElementGetString(elem)));
 
@@ -142,7 +142,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         const auto date = OCI_ElementGetDate(elem);
         ASSERT_NE(nullptr, date);
@@ -174,7 +174,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         const auto ts = OCI_ElementGetTimestamp(elem);
         ASSERT_NE(nullptr, ts);
@@ -201,7 +201,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         const auto itv = OCI_ElementGetInterval(elem);
         ASSERT_NE(nullptr, itv);
@@ -232,7 +232,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         unsigned char out[20] = {};
         ASSERT_EQ(4u, OCI_ElementGetRaw(elem, out, sizeof(out)));
@@ -261,7 +261,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         const auto obj = OCI_ElementGetObject(elem);
         ASSERT_NE(nullptr, obj);
@@ -294,7 +294,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         const auto inner = OCI_ElementGetCollection(elem);
         ASSERT_NE(nullptr, inner);
@@ -329,7 +329,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         ASSERT_NE(nullptr, elem);
@@ -365,7 +365,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         ASSERT_NE(nullptr, elem);
@@ -404,7 +404,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, rs);
         ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-        const auto coll = OCI_ResultsetGetColl(rs, 0);
+        const auto coll = OCI_ResultsetGetCollection(rs, 0);
         ASSERT_NE(nullptr, coll);
         const auto elem = OCI_CollectionGetElementByIndex(coll, 0);
         ASSERT_NE(nullptr, elem);
@@ -549,7 +549,7 @@ namespace TestCApi
             const auto rs = OCI_StatementGetResultset(stmt);
             ASSERT_NE(nullptr, rs);
             ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
-            coll = OCI_ResultsetGetColl(rs, 0);
+            coll = OCI_ResultsetGetCollection(rs, 0);
             ASSERT_NE(nullptr, coll);
             local = OCI_ElementCreate(OCI_CollectionGetTypeInfo(coll));
             ASSERT_NE(nullptr, local);
@@ -800,7 +800,7 @@ namespace TestCApi
             ASSERT_NE(nullptr, rs);
             ASSERT_TRUE(OCI_ResultsetFetchNext(rs));
 
-            const auto coll = OCI_ResultsetGetColl(rs, 0);
+            const auto coll = OCI_ResultsetGetCollection(rs, 0);
             ASSERT_NE(nullptr, coll);
 
             const auto elem = OCI_CollectionGetElementByIndex(coll, 0);

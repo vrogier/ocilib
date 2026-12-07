@@ -39,12 +39,15 @@ endlocal
 uncrustify.exe  -c uncrustify-c.cfg -F uncrustify-c.txt --replace
 uncrustify.exe  -c uncrustify-cpp.cfg -F uncrustify-cpp.txt --replace
 
-del /q uncrustify-c.txt              2>nul
-del /q uncrustify-cpp.txt            2>nul
-del /q /s "..\src\*.md5~"            2>nul
-del /q /s "..\src\*.unc-backup~"     2>nul
+del /q uncrustify-c.txt 2>nul
+del /q uncrustify-cpp.txt 2>nul
+del /q /s "..\src\*.md5~" 2>nul
+del /q /s "..\src\*.unc-backup~" 2>nul
 del /q /s "..\src\*.unc-backup.md5~" 2>nul
-del /q /s "..\include\*.md5~"        2>nul
+del /q /s "..\include\*.md5~" 2>nul
 del /q /s "..\include\*.unc-backup~" 2>nul
 del /q /s "..\include\*.unc-backup.md5~" 2>nul
+del /q /s "..\demo\*.unc-backup.md5~" 2>nul
+del /q /s "..\demo\*.unc-backup~" 2>nul
+
 

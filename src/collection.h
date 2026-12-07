@@ -58,6 +58,12 @@ OCI_SYM_LOCAL OCI_Boolean OcilibCollectionCopy
     OCI_Collection* coll_src
 );
 
+OCI_SYM_LOCAL OCI_Boolean OcilibCollectionWriteText
+(
+    OCI_Collection *coll,
+    OCI_TextWriter *writer
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibCollectionTrim
 (
     OCI_Collection * coll,
@@ -151,9 +157,9 @@ OCI_SYM_LOCAL OCI_TypeInfo* OcilibCollectionGetTypeInfo
 
 OCI_SYM_LOCAL OCI_Boolean OcilibCollectionToText
 (
-    OCI_Collection * coll,
-    OCI_UInt32     * size,
-    OCI_Char       * str
+    OCI_Collection *coll,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 );
 
 #endif /* OCILIB_COLLECTION_H_INCLUDED */

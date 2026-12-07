@@ -604,9 +604,9 @@ OCI_Boolean OcilibTimestampToString
 (
     OCI_Timestamp  *tmsp,
     const OCI_Char *fmt,
-    OCI_Int32       size,
-    OCI_Char       *str,
-    OCI_Int32       precision
+    OCI_Int32       precision,
+    OCI_Char       *buffer,
+    OCI_Size       *length
 )
 {
     ENTER_FUNC
@@ -615,17 +615,17 @@ OCI_Boolean OcilibTimestampToString
         /* context */ OCI_IPC_TIMESTAMP, tmsp
     );
 
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
+
     dbtext   *dbstr1  = NULL;
     dbtext   *dbstr2  = NULL;
-    OCI_Int32 dbsize1 = size * (OCI_Int32) sizeof(OCI_Char);
+    OCI_Int32 dbsize1 = OCI_SIZE_BUFFER * (OCI_Int32) sizeof(OCI_Char);
     OCI_Int32 dbsize2 = -1;
 
     CHECK_PTR(OCI_IPC_TIMESTAMP, tmsp);
-    CHECK_PTR(OCI_IPC_STRING,    str);
+    CHECK_PTR(OCI_IPC_VOID, length);
 
-    /* initialize output buffer in case of OCI failure */
-
-    str[0] = 0;
+    text[0] = 0;
 
     CHECK_TIMESTAMP_ENABLED();
 
@@ -636,7 +636,7 @@ OCI_Boolean OcilibTimestampToString
         fmt = OcilibEnvironmentGetFormat(tmsp->env, tmsp->type == OCI_TIMESTAMP_TZ ? OCI_FMT_TIMESTAMP_TZ : OCI_FMT_TIMESTAMP);
     }
 
-    dbstr1  = (dbtext *) (str);
+    dbstr1  = (dbtext *) (text);
     dbstr2  = (dbtext *) (fmt);
     dbsize2 = OcilibStringDBSize(fmt);
 
@@ -651,11 +651,7 @@ OCI_Boolean OcilibTimestampToString
         (ub4*) &dbsize1, (OraText *) dbstr1
     );
 
-    /* set null string terminator */
-
-    str[dbcharcount(dbsize1)] = 0;
-
-    SET_SUCCESS();
+    text[dbcharcount(dbsize1)] = 0;
 
 #else
 
@@ -666,6 +662,10 @@ OCI_Boolean OcilibTimestampToString
     OCI_NOT_USED(precision);
 
 #endif
+
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
+
+    SET_SUCCESS();
 
     EXIT_FUNC();
 }
@@ -1225,9 +1225,9 @@ OCI_Boolean OcilibTimestampToCTime
 
 OCI_Boolean OcilibTimestampFromCTime
 (
-    OCI_Timestamp *tmsp,
-    struct tm     *ptm,
-    time_t         t
+    OCI_Timestamp   *tmsp,
+    const struct tm *ptm,
+    time_t           t
 )
 {
     ENTER_FUNC

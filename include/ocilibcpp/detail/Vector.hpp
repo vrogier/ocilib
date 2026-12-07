@@ -67,7 +67,7 @@ namespace ocilib
         }
 
         core::Check(OCI_VectorSetValues(*this, support::VectorFormatResolver<T>::Value, dimensions,
-                                        const_cast<T*>(values.data())));
+                                        static_cast<const void*>(values.data())));
         return *this;
     }
 
@@ -94,8 +94,8 @@ namespace ocilib
 
         core::Check(OCI_VectorSetSparseValues(*this, support::VectorFormatResolver<T>::Value, dimensions,
                                               count,
-                                              const_cast<UInt32*>(indices.data()),
-                                              const_cast<T*>(values.data())));
+                                              indices.data(),
+                                              static_cast<const void*>(values.data())));
         return *this;
     }
 
@@ -133,7 +133,7 @@ namespace ocilib
         return VectorFormat(static_cast<VectorFormat::Type>(format));
     };
 
-    inline void Vector::FromString(const String& str, VectorFormat format, UInt32 dimensions)
+    inline void Vector::FromString(StringArg str, VectorFormat format, UInt32 dimensions)
     {
         core::Check(OCI_VectorFromText(*this, str.c_str(), static_cast<UInt32>(str.size()), format, dimensions));
     }
@@ -142,19 +142,10 @@ namespace ocilib
     {
         if (!IsNull())
         {
-            UInt32 size{};
-
-            core::Check(OCI_VectorToText(*this, &size, nullptr));
-
-            String result;
-
-            result.resize(static_cast<Size>(size));
-
-            core::Check(OCI_VectorToText(*this, &size, const_cast<OCI_Char*>(result.data())));
-
-            result.resize(static_cast<Size>(size));
-
-            return result;
+            return core::GetText([this](OCI_Char* buffer, Size* length)
+                                 {
+                                     return OCI_VectorToText(*this, buffer, length);
+                                 });
         }
 
         return OCI_STRING_NULL;

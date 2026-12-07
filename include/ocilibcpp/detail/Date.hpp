@@ -57,18 +57,11 @@ namespace ocilib
         return *this;
     }
 
-    inline Date::Date(const Environment& env, const String& str, const String& format)
+    inline Date::Date(const Environment& env, StringArg str, StringArg format)
     {
         Allocate(env.GetHandle(), env.GetEnvironmentHandle());
 
         FromString(str, format);
-    }
-
-    inline Date::Date(const Environment& env, const OCI_Char* str, const OCI_Char* format)
-    {
-        Allocate(env.GetHandle(), env.GetEnvironmentHandle());
-
-        FromString(String(str), String(format ? format : OCI_TEXT("")));
     }
 
     inline Date::Date(OCI_Date *pDate, core::Handle *parent)
@@ -278,7 +271,7 @@ namespace ocilib
         return *this;
     }
 
-    inline Date Date::NextDay(const String& day) const
+    inline Date Date::NextDay(StringArg day) const
     {
         auto result = Clone();
 
@@ -296,29 +289,26 @@ namespace ocilib
         return result;
     }
 
-    inline void Date::ChangeTimeZone(const String& tzSrc, const String& tzDst)
+    inline void Date::ChangeTimeZone(StringArg tzSrc, StringArg tzDst)
     {
         core::Check(OCI_DateZoneToZone(*this, tzSrc.c_str(), tzDst.c_str()));
     }
 
-    inline void Date::FromString(const String& str, const String& format)
+    inline void Date::FromString(StringArg str, StringArg format)
     {
         core::Check(OCI_DateFromText(*this, str.c_str(),
                                      format.empty() ?  core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(),
                                                                                                              FormatDate))).c_str() : format.c_str()));
     }
 
-    inline String Date::ToString(const String& format) const
+    inline String Date::ToString(StringArg format) const
     {
         if (!IsNull())
         {
-            const Size size = OCI_SIZE_BUFFER;
-
-            std::vector<OCI_Char> buffer(static_cast<Size>(size + 1));
-
-            core::Check(OCI_DateToText(*this, format.c_str(), static_cast<Int32>(size), buffer.data()));
-
-            return core::MakeString(static_cast<const OCI_Char*>(buffer.data()));
+            return core::GetText([&](OCI_Char* buffer, Size* length)
+                                 {
+                                     return OCI_DateToText(*this, format.c_str(), buffer, length);
+                                 });
         }
 
         return OCI_STRING_NULL;

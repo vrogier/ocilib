@@ -537,9 +537,9 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeFree(orphan));
 
         OCI_Char   buffer[512];
-        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+        OCI_Size length = (OCI_UInt32) sizeof(buffer) - 1;
 
-        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        ASSERT_TRUE(OCI_JsonToText(json, 0, buffer, &length));
         EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"name\":\"test\"")));
     }
 
@@ -559,9 +559,9 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeSetString(name, OCI_TEXT("changed"), 0));
 
         OCI_Char   buffer[512];
-        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+        OCI_Size length = (OCI_UInt32) sizeof(buffer) - 1;
 
-        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        ASSERT_TRUE(OCI_JsonToText(json, 0, buffer, &length));
         EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"name\":\"changed\"")));
 
         OCI_JsonNodeFree(name);
@@ -576,9 +576,9 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeSetString(name, OCI_TEXT("changed"), 0));
 
         OCI_Char      buffer[512];
-        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+        OCI_Size length = (OCI_UInt32) sizeof(buffer) - 1;
 
-        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        ASSERT_TRUE(OCI_JsonToText(json, 0, buffer, &length));
         EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"name\":\"changed\"")));
 
         OCI_JsonNodeFree(name);
@@ -595,9 +595,9 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeSetString(item, OCI_TEXT("REPL"), 0));
 
         OCI_Char      buffer[512];
-        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+        OCI_Size length = (OCI_UInt32) sizeof(buffer) - 1;
 
-        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        ASSERT_TRUE(OCI_JsonToText(json, 0, buffer, &length));
         EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"arr\":[\"REPL\",\"two\"]")));
 
         OCI_JsonNodeFree(item);
@@ -622,9 +622,9 @@ namespace TestCApi
         ASSERT_TRUE(OCI_JsonNodeSetString(item, OCI_TEXT("replaced"), 0));
 
         OCI_Char   buffer[512];
-        OCI_UInt32 length = (OCI_UInt32) sizeof(buffer) - 1;
+        OCI_Size length = (OCI_UInt32) sizeof(buffer) - 1;
 
-        ASSERT_TRUE(OCI_JsonToText(json, buffer, &length, 0));
+        ASSERT_TRUE(OCI_JsonToText(json, 0, buffer, &length));
         EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"added\":\"after\"")));
         EXPECT_NE(String::npos, String(buffer).find(OCI_TEXT("\"arr\":[\"one\",\"two\",\"replaced\"]")));
 
@@ -641,7 +641,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, node);
         ASSERT_TRUE(OCI_JsonNodeSetString(node, OCI_TEXT("after"), 0));
 
-        OCI_UInt32   length = 0;
+        OCI_UInt32 length = 0;
         const OCI_Char *str   = OCI_JsonNodeGetString(node, &length);
 
         ASSERT_NE(nullptr, str);

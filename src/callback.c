@@ -248,7 +248,7 @@ ub4 OcilibCallbackNotifyMessages
 
     if (NULL != dequeue->callback)
     {
-        dequeue->callback(dequeue);
+        dequeue->callback(dequeue->callback_ctx, dequeue);
     }
 
     SET_RETVAL(OCI_SUCCESS);
@@ -474,7 +474,7 @@ ub4 OcilibCallbackNotifyChanges
 
                             if (NULL != sub->handler)
                             {
-                                sub->handler(&sub->event);
+                                sub->handler(sub->handler_ctx, &sub->event);
                             }
                         }
                     }
@@ -484,7 +484,7 @@ ub4 OcilibCallbackNotifyChanges
                 {
                     if (NULL != sub->handler)
                     {
-                        sub->handler(&sub->event);
+                        sub->handler(sub->handler_ctx, &sub->event);
                     }
                 }
             }
@@ -494,7 +494,7 @@ ub4 OcilibCallbackNotifyChanges
     {
         if (NULL != sub->handler)
         {
-            sub->handler(&sub->event);
+            sub->handler(sub->handler_ctx, &sub->event);
         }
     }
 
@@ -539,7 +539,7 @@ sb4 OcilibCallbackFailOver
 
     CHECK_NULL(con->taf_handler);
 
-    SET_RETVAL((sb4)con->taf_handler(con, fo_type, fo_event));
+    SET_RETVAL((sb4)con->taf_handler(con->taf_handler_ctx, con, fo_type, fo_event));
 
     EXIT_FUNC();
 }
@@ -571,7 +571,7 @@ static void OcilibProcHAEventInvoke
 
         if (NULL != con->env->ha_handler)
         {
-            con->env->ha_handler(con, (OCI_UInt32)ha_params->source, (OCI_UInt32)ha_params->event, tmsp);
+            con->env->ha_handler(con->env->ha_handler_ctx, con, (OCI_UInt32)ha_params->source, (OCI_UInt32)ha_params->event, tmsp);
         }
     }
 

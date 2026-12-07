@@ -22,6 +22,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 /* Including C API declarations  */
@@ -77,6 +78,78 @@ namespace ocilib
  *
  */
     typedef std::basic_string_view<OCI_Char> StringView;
+
+/**
+ * @class ocilib::StringArg
+ * @brief
+ * Non-owning string argument accepted by OCILIB C++ methods taking string inputs
+ *
+ * Implicitly constructible from String, const OCI_Char* and string literals: passing a literal
+ * does not allocate a temporary String. The referenced characters must stay valid for the
+ * duration of the call only (OCILIB never stores a StringArg).
+ * A null pointer is treated as an empty string.
+ *
+ */
+    class StringArg
+    {
+    public:
+
+        StringArg(const OCI_Char* str) noexcept
+            : _str(str ? str : Empty), _size(str ? Unknown : 0)
+        {
+        }
+
+        StringArg(const String& str) noexcept
+            : _str(str.c_str()), _size(str.size())
+        {
+        }
+
+        StringArg(const StringArg&) noexcept = default;
+        StringArg& operator = (const StringArg&) = delete;
+
+        /** Return the null terminated characters */
+        [[nodiscard]] const OCI_Char* c_str() const noexcept
+        {
+            return _str;
+        }
+
+        /** Return the number of characters (excluding the terminating null) */
+        [[nodiscard]] std::size_t size() const noexcept
+        {
+            if (_size == Unknown)
+            {
+                _size = std::char_traits<OCI_Char>::length(_str);
+            }
+
+            return _size;
+        }
+
+        /** Return true if the string is empty */
+        [[nodiscard]] bool empty() const noexcept
+        {
+            return _str[0] == 0;
+        }
+
+        /** Return a non-owning view on the characters */
+        [[nodiscard]] operator StringView () const noexcept
+        {
+            return StringView(_str, size());
+        }
+
+        /** Return an owning copy */
+        [[nodiscard]] String ToString() const
+        {
+            return String(_str, size());
+        }
+
+    private:
+
+        static constexpr std::size_t Unknown = static_cast<std::size_t>(-1);
+        static constexpr OCI_Char Empty[1] = { 0 };
+
+        const OCI_Char* _str;
+        mutable std::size_t _size;
+    };
 
 /**
  * @typedef ocilib::AnyPointer

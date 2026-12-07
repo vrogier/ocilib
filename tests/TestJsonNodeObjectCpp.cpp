@@ -16,7 +16,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto root = json.CreateObject();
 
@@ -45,7 +45,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto root = json.CreateObject();
         auto field = json.CreateString(OCI_TEXT("alpha"));
@@ -63,7 +63,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("{\"a\":1,\"b\":2}"));
+        json.FromString(OCI_TEXT("{\"a\":1,\"b\":2}"));
 
         auto root = json.GetRoot();
 

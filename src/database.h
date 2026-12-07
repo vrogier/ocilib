@@ -23,13 +23,11 @@
 
 #include "types.h"
 
-OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentSetUserPassword
+OCI_SYM_LOCAL OCI_Boolean OcilibDatabaseChangePassword
 (
-    OCI_Environment *env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    const OCI_Char * new_pwd
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db,
+    const OCI_Char     *new_pwd
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibDatabaseStartup

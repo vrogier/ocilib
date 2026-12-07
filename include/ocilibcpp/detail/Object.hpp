@@ -60,12 +60,12 @@ namespace ocilib
         return result;
     }
 
-    inline bool Object::IsAttributeNull(const String& name) const
+    inline bool Object::IsAttributeNull(StringArg name) const
     {
         return (core::Check(OCI_ObjectIsNull(*this, name.c_str())) == TRUE);
     }
 
-    inline Object& Object::SetAttributeNull(const String& name)
+    inline Object& Object::SetAttributeNull(StringArg name)
     {
         core::Check(OCI_ObjectSetNull(*this, name.c_str()));
         return *this;
@@ -102,13 +102,13 @@ namespace ocilib
     }
 
     template<class T>
-    inline std::optional<T> Object::GetOptional(const String& name) const
+    inline std::optional<T> Object::GetOptional(StringArg name) const
     {
         return IsAttributeNull(name) ? std::nullopt : std::optional<T>(Get<T>(name));
     }
 
     template<class T>
-    inline T Object::Get(const String& name) const
+    inline T Object::Get(StringArg name) const
     {
         if      constexpr (std::is_same_v<T, bool>)      { return (core::Check(OCI_ObjectGetBoolean(*this, name.c_str())) == TRUE); }
         else if constexpr (std::is_same_v<T, Int16>)  { return core::Check(OCI_ObjectGetInt16(*this, name.c_str())); }
@@ -150,7 +150,7 @@ namespace ocilib
     }
 
     template<class T>
-    inline Object& Object::Set(const String& name, const T &value)
+    inline Object& Object::Set(StringArg name, const T &value)
     {
         if      constexpr (std::is_same_v<T, bool>)      { core::Check(OCI_ObjectSetBoolean(*this, name.c_str(), static_cast<OCI_Boolean>(value))); }
         else if constexpr (std::is_same_v<T, Int16>)  { core::Check(OCI_ObjectSetInt16(*this, name.c_str(), value)); }
@@ -174,7 +174,7 @@ namespace ocilib
         else if constexpr (std::is_same_v<T, File>)       { core::Check(OCI_ObjectSetFile(*this, name.c_str(), value)); }
         else if constexpr (std::is_same_v<T, Raw>)
         {
-            const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
+            const void* data = value.empty() ? nullptr : static_cast<const void*>(value.data());
 
             core::Check(OCI_ObjectSetRaw(*this, name.c_str(), data, static_cast<UInt32>(value.size())));
         }
@@ -189,19 +189,10 @@ namespace ocilib
     {
         if (!IsNull())
         {
-            UInt32 size{};
-
-            core::Check(OCI_ObjectToText(*this, &size, nullptr));
-
-            String result;
-
-            result.resize(static_cast<Size>(size));
-
-            core::Check(OCI_ObjectToText(*this, &size, const_cast<OCI_Char*>(result.data())));
-
-            result.resize(static_cast<Size>(size));
-
-            return result;
+            return core::GetText([this](OCI_Char* buffer, Size* length)
+                                 {
+                                     return OCI_ObjectToText(*this, buffer, length);
+                                 });
         }
 
         return OCI_STRING_NULL;

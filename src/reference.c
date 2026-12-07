@@ -25,6 +25,7 @@
 #include "memory.h"
 #include "object.h"
 #include "stringutils.h"
+#include "stringwriter.h"
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibReferenceInitialize
@@ -409,10 +410,10 @@ OCI_Boolean OcilibReferenceSetNull
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibReferenceToText
+ * OcilibReferenceWriteHex
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibReferenceToText
+static OCI_Boolean OcilibReferenceWriteHex
 (
     OCI_Reference *ref,
     OCI_UInt32     size,
@@ -478,6 +479,47 @@ OCI_Boolean OcilibReferenceToText
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibReferenceWriteText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibReferenceWriteText
+(
+    OCI_Reference  *ref,
+    OCI_TextWriter *writer
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_REF, ref
+    );
+
+    CHECK_PTR(OCI_IPC_REF,  ref);
+    CHECK_PTR(OCI_IPC_VOID, writer);
+
+    /* hex size is exact and cheap (no OCI call) - write only when the
+       remaining capacity can hold the complete representation */
+
+    const OCI_UInt32 text_size = OcilibReferenceGetHexSize(ref);
+
+    if (NULL != writer->buffer && writer->length < writer->capacity)
+    {
+        const OCI_Size remaining_size = writer->capacity - writer->length;
+
+        if (remaining_size >= text_size)
+        {
+            CHECK(OcilibReferenceWriteHex(ref, text_size, writer->buffer + writer->length));
+        }
+    }
+
+    OcilibStringWriterCommit(writer, text_size);
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibReferenceGetHexSize
  * --------------------------------------------------------------------------------------------- */
 
@@ -518,4 +560,54 @@ OCI_TypeInfo * OcilibReferenceGetTypeInfo
         OCI_IPC_REF, ref,
         typinf
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibReferenceToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibReferenceToText
+(
+    OCI_Reference *ref,
+    OCI_Char      *buffer,
+    OCI_Size      *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_REF, ref
+    );
+
+    OCI_Size  size        = 0;
+    OCI_Char *work_buffer = NULL;
+
+    CHECK_PTR(OCI_IPC_REF, ref);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    if (NULL != buffer && *length > 0)
+    {
+        const OCI_Size capacity = *length - 1;
+
+        size        = capacity;
+        work_buffer = buffer;
+    }
+
+    OCI_TextWriter writer;
+
+    OcilibStringWriterInit(&writer, work_buffer, size);
+    CHECK(OcilibReferenceWriteText(ref, &writer));
+
+    size = writer.length;
+
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        *length = size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

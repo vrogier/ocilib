@@ -21,16 +21,16 @@ namespace
 
     String GetJsonText(OCI_Json* json)
     {
-        OCI_UInt32 len = 0;
-        if (!OCI_JsonToText(json, nullptr, &len, 0))
+        OCI_Size len = 0;
+        if (!OCI_JsonToText(json, 0, nullptr, &len))
         {
             ADD_FAILURE() << "OCI_JsonToText size query failed";
             return String();
         }
 
         OCI_Char* buffer = new OCI_Char[len + 1];
-        OCI_UInt32 len2 = len + 1;
-        if (!OCI_JsonToText(json, buffer, &len2, 0))
+        OCI_Size len2 = len + 1;
+        if (!OCI_JsonToText(json, 0, buffer, &len2))
         {
             delete[] buffer;
             ADD_FAILURE() << "OCI_JsonToText failed";

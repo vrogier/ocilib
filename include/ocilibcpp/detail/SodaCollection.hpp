@@ -99,7 +99,7 @@ namespace ocilib
         return SodaDocument(doc, GetHandle());
     }
 
-    inline SodaDocument SodaCollection::FindOne(const String& key)
+    inline SodaDocument SodaCollection::FindOne(StringArg key)
     {
         OCI_SodaDocument* doc = core::Check
                                 (
@@ -114,7 +114,7 @@ namespace ocilib
         return OCI_SodaCollectionDocumentCount(*this, options);
     }
 
-    inline UInt64 SodaCollection::GetCount(const String& filter)
+    inline UInt64 SodaCollection::GetCount(StringArg filter)
     {
         return OCI_SodaCollectionDocumentCountWithFilter(*this, filter.c_str());
     }
@@ -124,7 +124,7 @@ namespace ocilib
         core::Check(OCI_SodaCollectionReplaceOne(*this, options, doc, refresh ? TRUE : FALSE));
     }
 
-    inline void SodaCollection::ReplaceOneByKey(const String& key, SodaDocument& doc, bool refresh)
+    inline void SodaCollection::ReplaceOneByKey(StringArg key, SodaDocument& doc, bool refresh)
     {
         core::Check(OCI_SodaCollectionReplaceOneByKey(*this, key.c_str(), doc, refresh ? TRUE : FALSE));
     }
@@ -134,7 +134,7 @@ namespace ocilib
         return (core::Check(OCI_SodaCollectionRemove(*this, options, count)) == TRUE);
     }
 
-    inline bool SodaCollection::RemoveOne(const String& key)
+    inline bool SodaCollection::RemoveOne(StringArg key)
     {
         return (core::Check(OCI_SodaCollectionRemoveOneByKey(*this, key.c_str())) == TRUE);
     }
@@ -151,12 +151,12 @@ namespace ocilib
         core::Check(OCI_SodaCollectionInsertMany(*this, handles.data(), static_cast<OCI_UInt32>(docs.size()), refresh ? TRUE : FALSE));
     }
 
-    inline void SodaCollection::CreateIndex(const String& indexSpec)
+    inline void SodaCollection::CreateIndex(StringArg indexSpec)
     {
         core::Check(OCI_SodaCollectionCreateIndex(*this, indexSpec.c_str()));
     }
 
-    inline bool SodaCollection::DropIndex(const String& name)
+    inline bool SodaCollection::DropIndex(StringArg name)
     {
         return (core::Check(OCI_SodaCollectionDropIndex(*this, name.c_str())) == TRUE);
     }

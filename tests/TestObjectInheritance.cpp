@@ -19,7 +19,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, stmt);
 
         OCI_Char buffer[512];
-        OCI_UInt32 size = sizeof(buffer) - 1;
+        OCI_Size size = sizeof(buffer) - 1;
 
         const auto racingCar = OCI_ObjectCreate(OCI_TypeInfoGet(conn, OCI_TEXT("TestObjectInheritanceRacingCar"), OCI_TIF_TYPE));
         ASSERT_NE(nullptr, racingCar);
@@ -27,7 +27,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("begin :obj := TestObjectInheritanceRacingCar(1,'Formula1', 123456789, 300); end;")));
         ASSERT_NE(nullptr, OCI_StatementBindObject(stmt, OCI_TEXT("obj"), racingCar, OCI_BDM_OUT));
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
-        ASSERT_TRUE(OCI_ObjectToText(racingCar, &size, buffer));
+        ASSERT_TRUE(OCI_ObjectToText(racingCar, buffer, &size));
 
         ASSERT_EQ(String(OCI_TEXT("TESTOBJECTINHERITANCERACINGCAR(1, 'Formula1', 123456789, 300)")), String(buffer));
 

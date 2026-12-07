@@ -303,8 +303,8 @@ switch (v.GetFormat())
 :::sample
 ```c
 OCI_Char buf[4096];
-OCI_UInt32 n = sizeof(buf) / sizeof(OCI_Char);
-OCI_VectorToText(v, &n, buf);            /* "[0.12,-0.44,0.87]"       */
+OCI_Size n = sizeof(buf) / sizeof(OCI_Char);
+OCI_VectorToText(v, buf, &n);            /* "[0.12,-0.44,0.87]"       */
 
 OCI_Vector *v2 = OCI_VectorCreate(env);
 OCI_VectorFromText(v2, buf, n, OCI_VEC_FLOAT32, 3);

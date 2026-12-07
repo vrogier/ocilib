@@ -591,7 +591,7 @@ namespace TestCppApi
         if (OCI_ConnectionGetVersion(con) >= OCI_23_4 && OCI_EnvironmentGetOCIRuntimeVersion(env.GetHandle()) >= OCI_23_4)
         {
             auto json = Json(con);
-            json.LoadText(OCI_TEXT("{\"name\":\"cpp json\"}"));
+            json.FromString(OCI_TEXT("{\"name\":\"cpp json\"}"));
 
             auto doc = sdb.CreateDocumentFromJson(json, String());
             ASSERT_FALSE(doc.IsNull());

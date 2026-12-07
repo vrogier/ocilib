@@ -425,8 +425,8 @@ OCI_Boolean OcilibIntervalToString
     OCI_Interval *itv,
     OCI_Int32     leading_prec,
     OCI_Int32     fraction_prec,
-    OCI_Int32     size,
-    OCI_Char     *str
+    OCI_Char     *buffer,
+    OCI_Size     *length
 )
 {
     ENTER_FUNC
@@ -435,18 +435,18 @@ OCI_Boolean OcilibIntervalToString
         /* context */ OCI_IPC_INTERVAL, itv
     );
 
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
+
     dbtext   *dbstr  = NULL;
-    OCI_Int32 dbsize = size * (OCI_Int32) sizeof(OCI_Char);
+    OCI_Int32 dbsize = OCI_SIZE_BUFFER * (OCI_Int32) sizeof(OCI_Char);
     OCI_Size  len    = 0;
 
     CHECK_PTR(OCI_IPC_INTERVAL, itv);
-    CHECK_PTR(OCI_IPC_STRING,   str);
+    CHECK_PTR(OCI_IPC_VOID, length);
 
-    /* initialize output buffer in case of OCI failure */
+    text[0] = 0;
 
-    str[0] = 0;
-
-    dbstr = (dbtext *) (str);
+    dbstr = (dbtext *) (text);
 
     len = (OCI_Size) dbsize;
 
@@ -470,11 +470,11 @@ OCI_Boolean OcilibIntervalToString
 
 #endif
 
-    dbsize = (OCI_Int32)len;
+    dbsize = (OCI_Int32) len;
 
-    /* set null string terminator */
+    text[dbcharcount(dbsize)] = 0;
 
-    str[dbcharcount(dbsize)] = 0;
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
 
     SET_SUCCESS();
 

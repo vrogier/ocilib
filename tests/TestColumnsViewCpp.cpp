@@ -299,7 +299,7 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto doc = Json(con);
-        doc.LoadText(OCI_TEXT("[10, 20, 30]"));
+        doc.FromString(OCI_TEXT("[10, 20, 30]"));
         auto root = doc.GetRoot();
 
         /* 0-based: node[0] is the first item */

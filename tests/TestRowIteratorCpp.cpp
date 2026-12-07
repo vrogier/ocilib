@@ -230,4 +230,77 @@ namespace TestCppApi
         ASSERT_TRUE((*it).Get<StringView>(OCI_TEXT("name")).empty());
     }
 
+
+    TEST(TestRowIterator, RowAs_ReturnsTupleOfColumns)
+    {
+        auto& env = GetEnvironmentCpp();
+
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        auto st = Statement(con);
+        auto rs = GetRowsResultset(st, 3);
+
+        UInt32 count = 0;
+        for (auto&& row : rs.Rows())
+        {
+            ++count;
+            auto [num, name] = row.As<int, String>();
+            ASSERT_EQ(static_cast<int>(count), num);
+            ASSERT_EQ(String(OCI_TEXT("Row ")) + TO_STRING(count), name);
+        }
+
+        ASSERT_EQ(3u, count);
+    }
+
+    TEST(TestRowIterator, RowsAs_IteratesTuplesWithStructuredBindings)
+    {
+        auto& env = GetEnvironmentCpp();
+
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        auto st = Statement(con);
+        auto rs = GetRowsResultset(st, 4);
+
+        UInt32 count = 0;
+        for (auto [num, name] : rs.Rows().As<int, String>())
+        {
+            ++count;
+            ASSERT_EQ(static_cast<int>(count), num);
+            ASSERT_EQ(String(OCI_TEXT("Row ")) + TO_STRING(count), name);
+        }
+
+        ASSERT_EQ(4u, count);
+    }
+
+    TEST(TestRowIterator, RowAs_OptionalMapsNull)
+    {
+        auto& env = GetEnvironmentCpp();
+
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        auto st = Statement(con);
+        auto rs = st.ExecuteAndGetResultset(OCI_TEXT("select 1, cast(null as varchar2(10)) from dual"));
+
+        auto it = rs.Rows().begin();
+        ASSERT_TRUE(it != rs.Rows().end());
+
+        auto [num, text] = (*it).As<int, std::optional<String>>();
+        ASSERT_EQ(1, num);
+        ASSERT_FALSE(text.has_value());
+    }
+
+    TEST(TestRowIterator, RowsAs_EmptyResultset_NoIteration)
+    {
+        auto& env = GetEnvironmentCpp();
+
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        auto st = Statement(con);
+        auto rs = st.ExecuteAndGetResultset(OCI_TEXT("select 1, 'x' from dual where 1 = 0"));
+
+        UInt32 count = 0;
+        for (auto&& tuple : rs.Rows().As<int, String>())
+        {
+            (void) tuple;
+            ++count;
+        }
+
+        ASSERT_EQ(0u, count);
+    }
 }

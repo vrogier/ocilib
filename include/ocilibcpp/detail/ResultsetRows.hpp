@@ -51,4 +51,10 @@ namespace ocilib
         return Row(_rs);
     }
 
+    template<class ... T>
+    inline ResultsetTypedRows<T...> ResultsetRows::As()
+    {
+        return ResultsetTypedRows<T...>(_rs);
+    }
+
 }

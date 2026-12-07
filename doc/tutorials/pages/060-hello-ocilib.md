@@ -36,7 +36,7 @@ handles never cross environment boundaries — the
 [environments page](environments.html) in Part 1 covers when a second one is
 worth it.
 
-Creating it takes three inputs — your error callback, an optional path to the
+Creating it takes four inputs — your error callback, its user context, an optional path to the
 Oracle client, and a set of flags:
 
 :::sample
@@ -44,8 +44,9 @@ Oracle client, and a set of flags:
 OCI_Environment *OCI_EnvironmentCreate
 (
     OCI_ErrorHandler       handler,   /* your error callback (may be NULL) */
+    void                *ctx,       /* user context passed to handler (may be NULL) */
     const OCI_Char      *libpath,   /* Oracle client path (may be NULL) */
-    unsigned int      mode       /* environment flags */
+    OCI_EnvMode          mode       /* environment flags */
 );
 ```
 
@@ -55,7 +56,7 @@ ocilib::Environment env(mode, libpath);
 ```
 :::
 
-- **`handler`** — a function of type `void (*)(OCI_Error *err)` called on every error.
+- **`handler`** — a function of type `void (*)(void *ctx, OCI_Error *err)` called on every error; **`ctx`** is the opaque user pointer passed back to it.
   C++ has no callback: failures arrive as `ocilib::Exception`.
 - **`libpath`** — directory or file where the Oracle client library lives; empty means
   "search the usual places" (`PATH`, `LD_LIBRARY_PATH`, registry on Windows).
@@ -91,15 +92,16 @@ page. For now, printing the message is plenty:
 #include <stdio.h>
 #include <stdlib.h>
 
-static void err_handler(OCI_Error *err)
+static void err_handler(void *ctx, OCI_Error *err)
 {
+    (void) ctx;
+
     fprintf(stderr, "[ocilib] %s\n", OCI_ErrorGetString(err));
 }
 
 int main(void)
 {
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL,
-                                                 OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
     if (!env)
     {
         fprintf(stderr, "Cannot initialize OCILIB — is the Oracle client on PATH?\n");
@@ -154,7 +156,7 @@ A handler that prints is great for learning; real apps usually log and let last-
 
 Every OCILIB program — hello-world or production — runs the same five steps:
 
-1. **Create the environment** — `OCI_EnvironmentCreate(handler, NULL, flags)`
+1. **Create the environment** — `OCI_EnvironmentCreate(handler, NULL, NULL, flags)`
    or `Environment env;` in C++. Nothing works without it.
 2. **Connect** — populate an authentication object with user and password,
    then `OCI_ConnectionCreate` with it and the db string.

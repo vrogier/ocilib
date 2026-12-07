@@ -10,10 +10,12 @@
 
 void event_handler
 (
+    void      *ctx,
     OCI_Event *event
 );
 void error_handler
 (
+    void      *ctx,
     OCI_Error *err
 );
 
@@ -22,7 +24,7 @@ int main(void)
 
     printf("=> Initializing OCILIB in event mode...\n\n");
 
-    OCI_Environment *env = OCI_EnvironmentCreate(error_handler, NULL, OCI_ENV_EVENTS);
+    OCI_Environment *env = OCI_EnvironmentCreate(error_handler, NULL, NULL, OCI_ENV_EVENTS);
 
     if (!env)
     {
@@ -55,7 +57,7 @@ int main(void)
 
     OCI_EnvironmentSetSubscriptionPort(env, 5468);
 
-    OCI_Subscription * sub = OCI_SubscriptionCreate(con, "sub-00", OCI_CNT_ALL, event_handler, OCI_SRM_DEFAULT, 0);
+    OCI_Subscription * sub = OCI_SubscriptionCreate(con, "sub-00", OCI_CNT_ALL, event_handler, NULL, OCI_SRM_DEFAULT, 0);
 
     printf("=> Adding queries to be notified...\n\n");
 
@@ -106,7 +108,7 @@ int main(void)
     return EXIT_SUCCESS;
 }
 
-void error_handler(OCI_Error *err)
+void error_handler(void *ctx, OCI_Error *err)
 {
     OCI_Int32   err_type = OCI_ErrorGetType(err);
     const char *err_msg  = OCI_ErrorGetString(err);
@@ -114,7 +116,7 @@ void error_handler(OCI_Error *err)
     printf("** %s - %s\n", err_type == OCI_ERR_TYPE_WARNING ? "Warning" : "Error", err_msg);
 }
 
-void event_handler(OCI_Event *event)
+void event_handler(void *ctx, OCI_Event *event)
 {
     OCI_UInt32        type = OCI_EventGetType(event);
     OCI_UInt32        op   = OCI_EventGetOperation(event);

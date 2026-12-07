@@ -12,6 +12,7 @@ demos: [conn.c]
 - explain the role of the environment and the connection
 - create and free both objects in the right order
 - write a working connection string
+- pass text inputs efficiently to C++ methods
 - compile and run a program that prints the Oracle server version
 
 ## Concepts
@@ -69,6 +70,27 @@ Three things to notice:
 - the connection creation does **not** take the environment as a parameter: it is
   derived from the authentication object, which was itself created on the environment.
 
+## C++ text inputs
+
+Most C++ methods that receive text — connection strings, SQL text, bind names,
+object names — accept either a null-terminated `OCI_Char` string or a `String`.
+Passing a literal does not build a temporary `String`, and passing an existing
+`String` does not copy its characters:
+
+```cpp
+Connection con(AuthInfo(env, usr, pwd), "localhost:1521/XEPDB1");
+
+String sql = "select ename from employees where empno = :empno";
+st.Prepare(sql);       // no copy of the SQL characters just for the call
+```
+
+In the public API this parameter type is `StringArg`: a lightweight non-owning
+argument valid only for the duration of the call. The method reads the characters
+immediately; it does not keep the argument for later. That makes calls cheap, but
+it also means `StringArg` is for parameters only — never store it in your own
+objects or use it for text whose lifetime must be managed. Use `String` when
+ownership is needed.
+
 Typical usage: **one connection per logical session** — per user login, per worker thread, or per checkout from a pool (Part 5).
 
 It stays open as long as you need it; closing it (freeing the handle) ends the session and rolls back anything uncommitted.
@@ -104,14 +126,16 @@ OCILIB accepts all the usual Oracle forms:
 #include <stdio.h>
 #include <stdlib.h>
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
+    (void) ctx;
+
     printf("%s\n", OCI_ErrorGetString(err));
 }
 
 int main(void)
 {
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
     if (!env)
     {
         return EXIT_FAILURE;

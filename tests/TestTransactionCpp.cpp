@@ -42,13 +42,7 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
-        OCI_XID xid = {};
-        xid.formatID = 1;
-        xid.gtrid_length = 6;
-        xid.bqual_length = 5;
-        memcpy(xid.data, "gtridBQUAL", 11);
-
-        auto trans = Transaction(conn, 30, Transaction::TransactionFlags(Transaction::New | Transaction::ReadWrite), &xid);
+        auto trans = Transaction(conn, 30, Transaction::TransactionFlags(Transaction::New | Transaction::ReadWrite));
         ASSERT_EQ(30u, trans.GetTimeout());
         ASSERT_EQ(Transaction::TransactionFlags(Transaction::New | Transaction::ReadWrite), trans.GetFlags());
     }

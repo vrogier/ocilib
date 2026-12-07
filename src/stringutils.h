@@ -256,4 +256,28 @@ OCI_SYM_LOCAL OCI_Int32 OcilibStringFormat
     ...
 ) OCI_ATTR_FORMAT(3, 4);
 
+/* Unified *ToText output buffer convention:
+ * - buffer == NULL : size query, *length receives the required length (NUL excluded)
+ * - buffer != NULL : *length is the buffer capacity in characters (NUL included);
+ *                    on success it receives the number of characters written (NUL excluded),
+ *                    when too small it receives the required length and
+ *                    OCI_ERR_BUFFER_TOO_SMALL is raised */
+
+OCI_SYM_LOCAL OCI_Boolean OcilibStringCheckTextBuffer
+(
+    OCI_Context *ctx,
+    OCI_Size     required,
+    OCI_Char    *buffer,
+    OCI_Size    *length
+);
+
+OCI_SYM_LOCAL OCI_Boolean OcilibStringCopyToTextBuffer
+(
+    OCI_Context    *ctx,
+    const OCI_Char *src,
+    OCI_Size        src_len,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+);
+
 #endif /* OCILIB_STRING_UTILS_H_INCLUDED */

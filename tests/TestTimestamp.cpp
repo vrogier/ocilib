@@ -123,7 +123,7 @@ namespace TestCApi
         const auto tmsp = OCI_TimestampCreate(env, GetParam());
 
         ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
-        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 9));
+        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 9, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15.000000300")), String(buffer));
 
@@ -202,7 +202,7 @@ namespace TestCApi
         const auto tmsp = OCI_ResultsetGetTimestamp(rslt, 0);
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 9));
+        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 9, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15.000000300")), String(buffer));
 
@@ -227,7 +227,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 9));
+        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 9, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-14 20:30:15.000000300")), String(buffer));
 
@@ -259,7 +259,7 @@ namespace TestCApi
         const auto tmsp = OCI_ResultsetGetTimestamp(rslt, 0);
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 512, buffer, 6));
+        ASSERT_TRUE(OCI_TimestampToText(tmsp, OCI_STRING_FORMAT_TIMESTAMP, 6, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("1978-04-13 20:30:15.000300")), String(buffer));
 
@@ -286,7 +286,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TimestampFromText(ts, OCI_TEXT("2020-05-12 10:30:00"), OCI_TEXT("YYYY-MM-DD HH24:MI:SS")));
 
         OCI_Char buffer[64];
-        ASSERT_TRUE(OCI_TimestampToText(ts, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), 64, buffer, 0));
+        ASSERT_TRUE(OCI_TimestampToText(ts, OCI_TEXT("YYYY-MM-DD HH24:MI:SS"), 0, buffer, TextCapacity(64)));
         ASSERT_EQ(String(OCI_TEXT("2020-05-12 10:30:00")), String(buffer));
 
         ASSERT_TRUE(OCI_TimestampFree(ts));
@@ -357,7 +357,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("1978-04-13 20:30:15.000000300"), OCI_STRING_FORMAT_TIMESTAMP));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = {};
-        ASSERT_TRUE(OCI_TimestampToText(tmsp, nullptr, OCI_SIZE_BUFFER, buffer, 9));
+        ASSERT_TRUE(OCI_TimestampToText(tmsp, nullptr, 9, buffer, TextCapacity(OCI_SIZE_BUFFER)));
 
         ASSERT_TRUE(OCI_TimestampFree(tmsp));
 
@@ -374,7 +374,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_TimestampFromText(tmsp, OCI_TEXT("2020-05-12 10:30:00.000000"), OCI_STRING_FORMAT_TIMESTAMP));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = {};
-        ASSERT_TRUE(OCI_TimestampToText(tmsp, nullptr, OCI_SIZE_BUFFER, buffer, 0));
+        ASSERT_TRUE(OCI_TimestampToText(tmsp, nullptr, 0, buffer, TextCapacity(OCI_SIZE_BUFFER)));
         ASSERT_TRUE(OCI_TimestampFromText(tmsp, buffer, nullptr));
 
         ASSERT_TRUE(OCI_TimestampFree(tmsp));
@@ -504,7 +504,7 @@ namespace TestCApi
             { "TimestampSubtract", [] { return !OCI_TimestampSubtract(nullptr, nullptr, nullptr); } },
             { "TimestampSysTimestamp", [] { return !OCI_TimestampSysTimestamp(nullptr); } },
             { "TimestampToCTime", [] { return !OCI_TimestampToCTime(nullptr, NullArgTm(), NullArgTime()); } },
-            { "TimestampToText", [] { return !OCI_TimestampToText(nullptr, OCI_TEXT("x"), 1, NullArgText(), 1); } },
+            { "TimestampToText", [] { return !OCI_TimestampToText(nullptr, OCI_TEXT("x"), 1, NullArgText(), NullArgOut<OCI_Size>()); } },
         }));
 
 }

@@ -66,9 +66,34 @@ namespace ocilib
             return result ? (size >= 0 ? String(result, result + size) : String(result)) : String();
         }
 
-        inline Raw MakeRaw(AnyPointer result, UInt32 size)
+        template<class F>
+        String GetText(F&& func)
         {
-            unsigned char* ptr = static_cast<unsigned char*>(result);
+            Size length = 0;
+
+            Check(func(static_cast<OCI_Char*>(nullptr), &length));
+
+            String result(length + 1, OCI_Char{});
+
+            if (length > 0)
+            {
+                Size capacity = length + 1;
+
+                Check(func(result.data(), &capacity));
+
+                result.resize(capacity);
+            }
+            else
+            {
+                result.clear();
+            }
+
+            return result;
+        }
+
+        inline Raw MakeRaw(const void* result, UInt32 size)
+        {
+            const unsigned char* ptr = static_cast<const unsigned char*>(result);
 
             return (ptr && size > 0 ? Raw(ptr, ptr + size) : Raw());
         }

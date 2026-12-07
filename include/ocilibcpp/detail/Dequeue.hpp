@@ -27,7 +27,7 @@
 namespace ocilib
 {
 
-    inline Dequeue::Dequeue(const TypeInfo &typeInfo, const String& queueName)
+    inline Dequeue::Dequeue(const TypeInfo &typeInfo, StringArg queueName)
     {
         auto connection = typeInfo.GetConnection();
 
@@ -58,7 +58,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_DequeueGetConsumer(*this)));
     }
 
-    inline Dequeue& Dequeue::SetConsumer(const String& value)
+    inline Dequeue& Dequeue::SetConsumer(StringArg value)
     {
         core::Check(OCI_DequeueSetConsumer(*this, value.c_str()));
         return *this;
@@ -69,7 +69,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_DequeueGetCorrelation(*this)));
     }
 
-    inline Dequeue& Dequeue::SetCorrelation(const String& value)
+    inline Dequeue& Dequeue::SetCorrelation(StringArg value)
     {
         core::Check(OCI_DequeueSetCorrelation(*this, value.c_str()));
         return *this;
@@ -88,7 +88,7 @@ namespace ocilib
 
     inline Dequeue& Dequeue::SetRelativeMsgID(const Raw &value)
     {
-        const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
+        const void* data = value.empty() ? nullptr : static_cast<const void*>(value.data());
 
         core::Check(OCI_DequeueSetRelativeMsgID(*this, data, static_cast<UInt32>(value.size())));
         return *this;
@@ -158,7 +158,7 @@ namespace ocilib
         std::vector<OCI_Dequeue*> handles(size);
 
         std::transform(dequeues.begin(), dequeues.end(), handles.begin(),
-                       [](Dequeue& dequeue) {
+                       [](const Dequeue& dequeue) {
                            return static_cast<OCI_Dequeue*>(dequeue);
                        });
 
@@ -168,12 +168,7 @@ namespace ocilib
 
         for (Size i = 0; i < size; ++i)
         {
-            auto previous = cpp_env->GetUserCallback<NotifyAQHandlerProc>(handles[i]);
-
-            if (const auto target = previous.target<NotifyAQHandlerProc>())
-            {
-                previous_handlers[i] = *target;
-            }
+            previous_handlers[i] = cpp_env->GetUserCallback<NotifyAQHandlerProc>(handles[i]);
         }
 
         for (auto handle : handles)
@@ -184,7 +179,7 @@ namespace ocilib
         try
         {
             core::Check(OCI_DequeueSubscribe(connection, handles.data(), static_cast<UInt32>(size), timeout,
-                                             static_cast<OCI_AQNotifyHandler>(handler != nullptr ? Environment::NotifyHandlerAQ : nullptr)));
+                                             static_cast<OCI_AQNotifyHandler>(handler != nullptr ? Environment::NotifyHandlerAQ : nullptr), cpp_env));
         }
         catch (...)
         {

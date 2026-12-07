@@ -1,6 +1,6 @@
 #include "ocilib.h"
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -10,9 +10,10 @@ void err_handler(OCI_Error *err)
 int main(void)
 {
 
-    char str[SIZE_STR + 1];
+    char     str[SIZE_STR + 1];
+    OCI_Size len;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -23,15 +24,18 @@ int main(void)
     OCI_Interval  * itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
 
     OCI_TimestampSysTimestamp(tm);
-    OCI_TimestampToText(tm, "DD/MM/YYYY HH24:MI:SS:FF3", SIZE_STR, str, 3);
+    len = SIZE_STR;
+    OCI_TimestampToText(tm, "DD/MM/YYYY HH24:MI:SS:FF3", 3, str, &len);
     printf("%s\n", str);
 
     OCI_IntervalSetDaySecond(itv, 1, 1, 1, 1, 0);
-    OCI_IntervalToText(itv, 10, 10, SIZE_STR, str);
+    len = SIZE_STR;
+    OCI_IntervalToText(itv, 10, 10, str, &len);
     printf("%s\n", str);
 
     OCI_TimestampIntervalAdd(tm, itv);
-    OCI_TimestampToText(tm, "DD/MM/YYYY HH24:MI:SS:FF3", SIZE_STR, str, 3);
+    len = SIZE_STR;
+    OCI_TimestampToText(tm, "DD/MM/YYYY HH24:MI:SS:FF3", 3, str, &len);
     printf("%s\n", str);
 
     OCI_TimestampFree(tm);

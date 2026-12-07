@@ -19,11 +19,13 @@
  */
 
 #include "stringutils.h"
+#include "stringwriter.h"
 
 #include "collection.h"
 #include "date.h"
 #include "environment.h"
 #include "error.h"
+#include "exception.h"
 #include "json.h"
 #include "file.h"
 #include "interval.h"
@@ -918,10 +920,6 @@ OCI_Boolean OcilibStringSetAttribute
     EXIT_FUNC();
 }
 
-/* --------------------------------------------------------------------------------------------- *
- * OcilibStringGetFromType
- * --------------------------------------------------------------------------------------------- */
-
 OCI_UInt32 OcilibStringGetFromType
 (
     OCI_Connection* con,
@@ -933,443 +931,32 @@ OCI_UInt32 OcilibStringGetFromType
     OCI_Boolean     quote
 )
 {
-    OCI_Boolean res   = TRUE;
-    OCI_Boolean check = FALSE;
-    OCI_UInt32  len   = 0;
+    OCI_TextWriter writer;
+    OCI_UInt32     capacity = 0;
 
-    /* if buffer is not null, then buffer_size must the > 0 */
-
-    OCI_Char* ptr = buffer;
-
-    if (quote && NULL != data)
-    {
-        len = OcilibStringAddToBuffer(ptr, len, OCI_TEXT("'"), 1, FALSE);
-        if (ptr)
-        {
-            ptr++;
-            buffer_size--;
-        }
-    }
-
-    switch (col->datatype)
-    {
-        case OCI_CDT_TEXT:
-        {
-            len += OcilibStringAddToBuffer(buffer, len, (OCI_Char*)data, (OCI_UInt32) dbcharcount(data_size), quote);
-            break;
-        }
-        case OCI_CDT_BOOLEAN:
-        {
-            if (NULL != ptr)
-            {
-                if (data)
-                {
-                    const OCI_Char* str_value = *(OCI_Boolean*)data ? OCI_STRING_TRUE : OCI_STRING_FALSE;
-
-                    const OCI_UInt32 str_length = (OCI_UInt32)((*(OCI_Boolean*)data) ? OCI_STRING_TRUE_SIZE : OCI_STRING_FALSE_SIZE);
-
-                    len += (OCI_UInt32) OcilibStringAddToBuffer(buffer, len, str_value, str_length, quote);
-                }
-                else
-                {
-                    res = FALSE;
-                }
-            }
-            else
-            {
-                len = OCI_STRING_FALSE_SIZE;
-            }
-
-            break;
-        }
-        case OCI_CDT_NUMERIC:
-        {
-            check = TRUE;
-
-            if (NULL != ptr)
-            {
-                res = OcilibNumberToStringInternal(con->env, data, col->subtype, ptr, (OCI_Int32)buffer_size, NULL);
-            }
-            else
-            {
-                len = OCI_SIZE_TMP_CVT;
-            }
-            break;
-        }
-        case OCI_CDT_DATETIME:
-        {
-            check = TRUE;
-
-            if (ptr)
-            {
-                OCI_Date      * date = (OCI_Date*)data;
-                const OCI_Char* fmt  = date ? OcilibEnvironmentGetFormat(date->env, OCI_FMT_DATE) : NULL;
-
-                res = date ? OcilibDateToString(date, fmt, (OCI_Int32)buffer_size, ptr) : FALSE;
-            }
-            else
-            {
-                len = OCI_SIZE_TMP_CVT;
-            }
-            break;
-        }
-        case OCI_CDT_TIMESTAMP:
-        {
-            check = TRUE;
-
-            if (ptr)
-            {
-                OCI_Timestamp * tmsp     = (OCI_Timestamp*)data;
-                const OCI_Int32 fmt_type = tmsp && tmsp->type == OCI_TIMESTAMP_TZ ? OCI_FMT_TIMESTAMP_TZ : OCI_FMT_TIMESTAMP;
-
-                const OCI_Char* fmt = tmsp ? OcilibEnvironmentGetFormat(tmsp->env, (OCI_FormatType) fmt_type) : NULL;
-
-                res = tmsp ? OcilibTimestampToString(tmsp, fmt, (OCI_Int32)buffer_size, ptr, 0) : FALSE;
-            }
-            else
-            {
-                len = OCI_SIZE_TMP_CVT;
-            }
-            break;
-        }
-        case OCI_CDT_INTERVAL:
-        {
-            check = TRUE;
-
-            if (NULL != ptr)
-            {
-                OCI_Interval* itv = (OCI_Interval*)data;
-
-                res = itv ? OcilibIntervalToString(itv, OCI_STRING_DEFAULT_PREC,
-                                                   OCI_STRING_DEFAULT_PREC,
-                                                   (OCI_Int32)buffer_size, ptr) : FALSE;
-            }
-            else
-            {
-                len = OCI_SIZE_TMP_CVT;
-            }
-            break;
-        }
-        case OCI_CDT_LONG:
-        {
-            OCI_Long* lg = (OCI_Long*)data;
-
-            if (NULL != lg)
-            {
-                if (OCI_CLONG == col->subtype)
-                {
-                    len = OcilibStringAddToBuffer(buffer, len,
-                                                  (OCI_Char*)OcilibLongGetBuffer(lg),
-                                                  OcilibLongGetSize(lg), quote);
-                }
-                else
-                {
-                    /* must hex-encode the LONG payload, not the OCI_Long handle
-                       itself, and must be bounded by the payload size */
-
-                    len = OcilibStringBinaryToString((unsigned char*)OcilibLongGetBuffer(lg),
-                                                     OcilibLongGetSize(lg), ptr);
-                }
-            }
-            else
-            {
-                res = FALSE;
-            }
-
-            break;
-        }
-        case OCI_CDT_RAW:
-        {
-            if (NULL != data)
-            {
-                len = OcilibStringBinaryToString((unsigned char*)data, data_size, ptr);
-            }
-            break;
-        }
-        case OCI_CDT_LOB:
-        {
-            OCI_Lob* lob = (OCI_Lob*)data;
-
-            if (NULL != lob)
-            {
-                if (NULL != ptr)
-                {
-                    if (0 == OcilibLobGetLength(lob))
-                    {
-                        /* empty lobs (e.g. EMPTY_CLOB() collection elements) report
-                           ORA-1403 in OcilibLobGetLength() - render them as empty */
-
-                        OcilibErrorReset(OcilibErrorGet(con->env, FALSE, FALSE));
-                    }
-                    else
-                    {
-                        unsigned char lob_buf[OCI_SIZE_LARGE_BUFFER];
-
-                        while (res)
-                        {
-                            const OCI_UInt32 bytes_requested = sizeof(lob_buf) - sizeof(OCI_Char);
-
-                            OCI_UInt32 bytes_count = bytes_requested;
-                            OCI_UInt32 char_count  = (OCI_UInt32) (bytes_requested / sizeof(dbtext));
-
-                            res = OcilibLobRead(lob, lob_buf, &char_count, &bytes_count);
-
-                            if (!res || bytes_count == 0)
-                            {
-                                break;
-                            }
-
-                            if (OCI_BLOB == lob->type)
-                            {
-                                len += OcilibStringBinaryToString(lob_buf, bytes_count, ptr + len);
-                            }
-                            else
-                            {
-                                len += OcilibStringAddToBuffer(buffer, len, (OCI_Char*)lob_buf,
-                                                               (OCI_UInt32) ocharcount(bytes_count), quote);
-                            }
-                        }
-
-                        OcilibLobSeek(lob, 0, OCI_SEEK_SET);
-                    }
-                }
-                else
-                {
-                    len = (OCI_UInt32)OcilibLobGetLength(lob);
-
-                    if (0 == len)
-                    {
-                        OcilibErrorReset(OcilibErrorGet(con->env, FALSE, FALSE));
-                    }
-
-                    if (OCI_BLOB == lob->type)
-                    {
-                        /* here we have binary blob, it will be output in hexadecimal */
-                        len *= 2;
-                    }
-                }
-            }
-            else
-            {
-                res = FALSE;
-            }
-
-            break;
-
-        }
-        case OCI_CDT_FILE:
-        {
-            OCI_File* file = (OCI_File*)data;
-
-            if (NULL != file)
-            {
-                const OCI_Char* dir  = OcilibFileGetDirectory(file);
-                const OCI_Char* name = OcilibFileGetName(file);
-
-                len += OcilibStringAddToBuffer(buffer, len, dir, (OCI_UInt32)ostrlen(dir), TRUE);
-                len += OcilibStringAddToBuffer(buffer, len, OCI_TEXT("/"), 1, TRUE);
-                len += OcilibStringAddToBuffer(buffer, len, name, (OCI_UInt32)ostrlen(name), TRUE);
-            }
-            else
-            {
-                res = FALSE;
-            }
-
-            break;
-
-        }
-        case OCI_CDT_REF:
-        {
-            check = TRUE;
-
-            if (NULL != ptr)
-            {
-                OCI_Reference* ref = (OCI_Reference*)data;
-                res = ref ? OcilibReferenceToText(ref, buffer_size, ptr) : FALSE;
-            }
-            else
-            {
-                len = OCI_SIZE_TMP_CVT;
-            }
-            break;
-        }
-        case OCI_CDT_OBJECT:
-        {
-            OCI_Object* obj = (OCI_Object*)data;
-
-            OCI_UInt32 real_size = buffer_size;
-
-            quote = FALSE;
-            res   = obj ? OcilibObjectToString(obj, &real_size, ptr) : FALSE;
-            len   = real_size;
-            break;
-        }
-        case OCI_CDT_VECTOR:
-        {
-            OCI_Vector* vect = (OCI_Vector*)data;
-
-            OCI_UInt32 real_size = buffer_size;
-
-            quote = FALSE;
-            res   = vect ? OcilibVectorToString(vect, &real_size, ptr) : FALSE;
-            len   = real_size;
-            break;
-        }
-        case OCI_CDT_COLLECTION:
-        {
-            OCI_Collection* coll = (OCI_Collection*)data;
-
-            OCI_UInt32 real_size = buffer_size;
-
-            quote = FALSE;
-            res   = coll ? OcilibCollectionToText(coll, &real_size, ptr) : FALSE;
-            len   = real_size;
-            break;
-        }
-        case OCI_CDT_CURSOR:
-        {
-            OCI_Statement* stmt = (OCI_Statement*)data;
-
-            quote = TRUE;
-
-            if (NULL != stmt)
-            {
-                len = OcilibStringAddToBuffer(buffer, len, stmt->sql,
-                                              (OCI_UInt32)ostrlen(stmt->sql), quote);
-            }
-            else
-            {
-                res = FALSE;
-            }
-            break;
-        }
-        case OCI_CDT_JSON:
-        {
-            OCI_Json* json = (OCI_Json*)data;
-
-            OCI_UInt32 real_size = (OCI_UInt32)(buffer_size / sizeof(OCI_Char));
-
-            quote = FALSE;
-            res   = json ? OcilibJsonToText(json, ptr, &real_size, 0) : FALSE;
-            len   = real_size;
-            break;
-        }
-        default:
-        {
-            res   = FALSE;
-            quote = FALSE;
-        }
-    }
-
-    if (res)
-    {
-        if (NULL != buffer && check && buffer_size > len)
-        {
-            /* the resulting string shall be computed as it was not known in advance */
-            len = (OCI_UInt32)ostrlen(buffer);
-        }
-
-        if (quote && NULL != data)
-        {
-            len += OcilibStringAddToBuffer(buffer, len, OCI_TEXT("'"), 1, FALSE);
-        }
-    }
-    else
-    {
-        len = 0;
-    }
-
-    /* make sure it is null terminated */
     if (NULL != buffer)
     {
-        /* if computed length > buffer_size, something went wrong, consider this as failure */
-        if (len > buffer_size)
-        {
-            len = 0;
-        }
+        capacity = buffer_size / (OCI_UInt32) sizeof(OCI_Char);
 
-        buffer[len] = 0;
+        if (capacity > 0)
+        {
+            capacity--;
+        }
     }
 
-    return len;
-}
+    OcilibStringWriterInit(&writer, buffer, capacity);
 
-/* --------------------------------------------------------------------------------------------- *
- * OcilibStringAddToBuffer
- * --------------------------------------------------------------------------------------------- */
-
-OCI_UInt32 OcilibStringAddToBuffer
-(
-    OCI_Char      * buffer,
-    OCI_UInt32      offset,
-    const OCI_Char* str,
-    OCI_UInt32      length,
-    OCI_Boolean     check_quote
-)
-{
-    const OCI_UInt32 len_in = length;
-
-    OCI_UInt32 len_out = 0;
-
-    if (NULL == str)
+    if (!OcilibStringWriterWriteType(&writer, con, col, data, data_size, quote))
     {
+        if (NULL != buffer)
+        {
+            buffer[0] = 0;
+        }
+
         return 0;
     }
 
-    if (check_quote)
-    {
-        if (NULL != buffer)
-        {
-            const OCI_Char* src = str;
-
-            OCI_Char* dst = buffer + offset;
-
-            OCI_UInt32 src_len = len_in;
-
-            while (NULL != src && *src && src_len)
-            {
-                *dst = *src;
-
-                if (*src == OCI_TEXT('\''))
-                {
-                    *(++dst) = OCI_TEXT('\'');
-                    len_out++;
-                }
-
-                dst++;
-                src++;
-                src_len--;
-            }
-
-            len_out += len_in;
-
-            *dst = 0;
-        }
-        else
-        {
-            const OCI_Char* s = str;
-            len_out = len_in;
-
-            while (NULL != s && *s)
-            {
-                if (*s++ == OCI_TEXT('\''))
-                {
-                    len_out++;
-                }
-            }
-        }
-    }
-    else
-    {
-        len_out = len_in;
-
-        if (NULL != buffer)
-        {
-            ostrcpy(buffer + offset, str);
-        }
-    }
-
-    return len_out;
+    return writer.length > (OCI_Size) ((OCI_UInt32) ~0) ? (OCI_UInt32) ~0 : (OCI_UInt32) writer.length;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -1728,4 +1315,70 @@ OCI_Int32 OcilibStringFormat
     va_end(args);
 
     return n;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibStringCheckTextBuffer
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibStringCheckTextBuffer
+(
+    OCI_Context *ctx,
+    OCI_Size     required,
+    OCI_Char    *buffer,
+    OCI_Size    *length
+)
+{
+    if (NULL == buffer)
+    {
+        *length = required;
+
+        return TRUE;
+    }
+
+    if (*length <= required)
+    {
+        if (*length > 0)
+        {
+            buffer[0] = 0;
+        }
+
+        *length = required;
+
+        OcilibExceptionBufferTooSmall(ctx, required);
+
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibStringCopyToTextBuffer
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibStringCopyToTextBuffer
+(
+    OCI_Context    *ctx,
+    const OCI_Char *src,
+    OCI_Size        src_len,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    if (!OcilibStringCheckTextBuffer(ctx, src_len, buffer, length))
+    {
+        return FALSE;
+    }
+
+    if (NULL != buffer)
+    {
+        memcpy(buffer, src, src_len * sizeof(OCI_Char));
+
+        buffer[src_len] = 0;
+
+        *length = src_len;
+    }
+
+    return TRUE;
 }

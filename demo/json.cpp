@@ -74,7 +74,7 @@ int main()
         /* parse a JSON text into a descriptor */
 
         Json json(con);
-        json.LoadText("{\"employee\":{\"name\":\"Fred\",\"skills\":[\"sql\",\"c\"]}}");
+        json.FromString("{\"employee\":{\"name\":\"Fred\",\"skills\":[\"sql\",\"c\"]}}");
         json.SetMutable(true);
 
         /* navigate the DOM tree */

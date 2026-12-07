@@ -111,7 +111,7 @@ Enqueue  enq(inf, "json_queue");
 Message  msg(inf);
 Json     json(con);
 
-json.LoadText("{\"title\":\"NEXT MEETING\",\"time\":\"12:00 PM\"}");
+json.FromString("{\"title\":\"NEXT MEETING\",\"time\":\"12:00 PM\"}");
 msg.SetPayload(json);
 
 enq.Put(msg);

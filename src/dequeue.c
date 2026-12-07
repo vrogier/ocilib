@@ -30,7 +30,6 @@
 #include "stringutils.h"
 #include "typeinfo.h"
 
-
 static const OCI_UInt32 NavigationModeValues[] =
 {
     OCI_ADN_FIRST_MSG,
@@ -914,7 +913,8 @@ OCI_Boolean OcilibDequeueSubscribe
     OCI_Dequeue      ** dequeues,
     OCI_UInt32          count,
     OCI_UInt32          timeout,
-    OCI_AQNotifyHandler callback
+    OCI_AQNotifyHandler callback,
+    void               *ctx
 )
 {
     OCISubscription** subs                   = NULL;
@@ -1114,15 +1114,15 @@ OCI_Boolean OcilibDequeueSubscribe
         con->err,(ub4) OCI_DEFAULT
     );
 
-
     /* registration succeeded: the configured handles become owned by their
        dequeues. The temporary slots are nulled so cleanup does not release them */
 
     for (OCI_UInt32 i = 0; i < count; i++)
     {
-        dequeues[i]->subhp    = subs[i];
-        dequeues[i]->callback = callback;
-        subs[i]               = NULL;
+        dequeues[i]->subhp        = subs[i];
+        dequeues[i]->callback     = callback;
+        dequeues[i]->callback_ctx = ctx;
+        subs[i]                   = NULL;
     }
 
     SET_SUCCESS();
@@ -1196,7 +1196,8 @@ OCI_Boolean OcilibDequeueUnsubscribe
         dequeue->subhp = NULL;
     }
 
-    dequeue->callback = NULL;
+    dequeue->callback     = NULL;
+    dequeue->callback_ctx = NULL;
 
     SET_SUCCESS();
 

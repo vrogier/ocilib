@@ -1106,7 +1106,7 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
                 }
                 case OCI_ARG_COLLECTION:
                 {
-                    SET_ARG_HANDLE(OCI_Collection, OcilibResultsetGetColl, OcilibCollectionCopy);
+                    SET_ARG_HANDLE(OCI_Collection, OcilibResultsetGetCollection, OcilibCollectionCopy);
                     break;
                 }
                 case OCI_ARG_REF:
@@ -4550,29 +4550,54 @@ OCI_UInt32 OcilibStatementGetSqlErrorPos
  * OcilibStatementGetAffectedRows
  * --------------------------------------------------------------------------------------------- */
 
-OCI_UInt32 OcilibStatementGetAffectedRows
+OCI_UInt64 OcilibStatementGetAffectedRows
 (
     OCI_Statement *stmt
 )
 {
     ENTER_FUNC
     (
-        /* returns */ OCI_UInt32, 0,
+        /* returns */ OCI_UInt64, 0,
         /* context */ OCI_IPC_STATEMENT, stmt
     );
 
-    ub4 count = 0;
+    OCI_UInt64 count = 0;
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
 
-    CHECK_ATTRIB_GET
-    (
-        OCI_HTYPE_STMT, OCI_ATTR_ROW_COUNT,
-        stmt->handle, &count, NULL,
-        stmt->con->err
-    );
+#if OCI_VERSION_COMPILE >= OCI_12_1
 
-    SET_RETVAL((OCI_UInt32) count);
+    if (stmt->con->env->version_runtime >= OCI_12_1)
+    {
+        ub8 count64 = 0;
+
+        CHECK_ATTRIB_GET
+        (
+            OCI_HTYPE_STMT, OCI_ATTR_UB8_ROW_COUNT,
+            stmt->handle, &count64, NULL,
+            stmt->con->err
+        );
+
+        count = (OCI_UInt64) count64;
+    }
+    else
+
+#endif
+
+    {
+        ub4 count32 = 0;
+
+        CHECK_ATTRIB_GET
+        (
+            OCI_HTYPE_STMT, OCI_ATTR_ROW_COUNT,
+            stmt->handle, &count32, NULL,
+            stmt->con->err
+        );
+
+        count = (OCI_UInt64) count32;
+    }
+
+    SET_RETVAL(count);
 
     EXIT_FUNC();
 }
@@ -4919,9 +4944,10 @@ OCI_Error * OcilibStatementGetBatchError
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
 
-    CHECK(NULL != stmt->batch && stmt->batch->cur < stmt->batch->count);
-
-    SET_RETVAL(&stmt->batch->errs[stmt->batch->cur++]);
+    if (NULL != stmt->batch && stmt->batch->cur < stmt->batch->count)
+    {
+        SET_RETVAL(&stmt->batch->errs[stmt->batch->cur++]);
+    }
 
     EXIT_FUNC();
 }
@@ -4943,9 +4969,10 @@ OCI_UInt32 OcilibStatementGetBatchErrorCount
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
 
-    CHECK_NULL(stmt->batch);
-
-    SET_RETVAL(stmt->batch->count);
+    if (NULL != stmt->batch)
+    {
+        SET_RETVAL(stmt->batch->count);
+    }
 
     EXIT_FUNC();
 }

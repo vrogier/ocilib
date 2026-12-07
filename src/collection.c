@@ -25,6 +25,7 @@
 #include "element.h"
 #include "macros.h"
 #include "stringutils.h"
+#include "stringwriter.h"
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibCollectionInitialize
@@ -867,14 +868,13 @@ OCI_UInt32 OcilibCollectionGetCount
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibCollectionToText
+ * OcilibCollectionWriteText
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibCollectionToText
+OCI_Boolean OcilibCollectionWriteText
 (
     OCI_Collection *coll,
-    OCI_UInt32     *size,
-    OCI_Char       *str
+    OCI_TextWriter *writer
 )
 {
     ENTER_FUNC
@@ -886,23 +886,16 @@ OCI_Boolean OcilibCollectionToText
     OCI_Error  *err   = NULL;
     OCI_Boolean quote = TRUE;
 
-    OCI_UInt32 len   = 0;
     OCI_UInt32 count = 0;
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
-    CHECK_PTR(OCI_IPC_VOID,       size);
+    CHECK_PTR(OCI_IPC_VOID,       writer);
 
     err = OcilibErrorGet(ocilib_call_context.env, TRUE, TRUE);
 
-    if (NULL != str)
-    {
-        *str = 0;
-    }
-
-    len += OcilibStringAddToBuffer(str, len, coll->typinf->name,
-                                   (OCI_UInt32)ostrlen(coll->typinf->name), FALSE);
-
-    len += OcilibStringAddToBuffer(str, len, OCI_TEXT("("), 1, FALSE);
+    OcilibStringWriterAppendText(writer, coll->typinf->name,
+                                 (OCI_UInt32)ostrlen(coll->typinf->name), FALSE);
+    OcilibStringWriterAppendText(writer, OCI_TEXT("("), 1, FALSE);
 
     count = OcilibCollectionGetSize(coll);
 
@@ -914,15 +907,13 @@ OCI_Boolean OcilibCollectionToText
 
         if (OcilibElementIsNull(elem))
         {
-            len += OcilibStringAddToBuffer(str, len, OCI_STRING_NULL, OCI_STRING_NULL_SIZE, FALSE);
+            OcilibStringWriterAppendText(writer, OCI_STRING_NULL, OCI_STRING_NULL_SIZE, FALSE);
         }
         else
         {
             void            *data      = NULL;
             OCI_UInt32       data_size = 0;
             const OCI_UInt32 data_type = coll->typinf->cols[0].datatype;
-
-            OCI_Char* tmpbuf = NULL;
 
             switch (data_type)
             {
@@ -1000,27 +991,16 @@ OCI_Boolean OcilibCollectionToText
             CHECK(NULL != data || OCI_CDT_TEXT == data_type);
             CHECK_ERROR(err);
 
-            tmpbuf = str;
-
-            if (NULL != tmpbuf)
-            {
-                tmpbuf += len;
-            }
-
             if (NULL != data)
             {
-                len += OcilibStringGetFromType(coll->con,
-                                               &coll->typinf->cols[0],
-                                               data,
-                                               data_size,
-                                               tmpbuf,
-                                               tmpbuf && size ? *size - len : 0,
-                                               quote);
+                CHECK(OcilibStringWriterWriteType(writer, coll->con,
+                                                  &coll->typinf->cols[0],
+                                                  data, data_size, quote));
             }
             else
             {
-                len += OcilibStringAddToBuffer(str, len, OCI_STRING_NULL,
-                                               OCI_STRING_NULL_SIZE, FALSE);
+                OcilibStringWriterAppendText(writer, OCI_STRING_NULL,
+                                             OCI_STRING_NULL_SIZE, FALSE);
             }
 
             CHECK(NULL == err || OCI_UNKNOWN == err->type);
@@ -1028,26 +1008,69 @@ OCI_Boolean OcilibCollectionToText
 
         if (i + 1 < count)
         {
-            len += OcilibStringAddToBuffer(str, len, OCI_TEXT(", "), 2, FALSE);
+            OcilibStringWriterAppendText(writer, OCI_TEXT(", "), 2, FALSE);
         }
     }
 
-    len += OcilibStringAddToBuffer(str, len, OCI_TEXT(")"), 1, FALSE);
-
-    *size = len;
+    OcilibStringWriterAppendText(writer, OCI_TEXT(")"), 1, FALSE);
 
     SET_SUCCESS();
 
     CLEANUP_AND_EXIT_FUNC
     (
-        if (FAILURE)
+        if (FAILURE && NULL != writer && NULL != writer->buffer)
         {
-            *size = 0;
-
-            if (NULL != str)
-            {
-                *str = 0;
-            }
+            writer->buffer[0] = 0;
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibCollectionToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibCollectionToText
+(
+    OCI_Collection *coll,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_COLLECTION, coll
+    );
+
+    OCI_Size  size        = 0;
+    OCI_Char *work_buffer = NULL;
+
+    CHECK_PTR(OCI_IPC_COLLECTION, coll);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    if (NULL != buffer && *length > 0)
+    {
+        const OCI_Size capacity = *length - 1;
+
+        size        = capacity;
+        work_buffer = buffer;
+    }
+
+    OCI_TextWriter writer;
+
+    OcilibStringWriterInit(&writer, work_buffer, size);
+    CHECK(OcilibCollectionWriteText(coll, &writer));
+
+    size = writer.length;
+
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        *length = size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }

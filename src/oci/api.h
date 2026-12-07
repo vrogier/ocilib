@@ -1878,6 +1878,14 @@ typedef sword (*OCINLSGETINFO)
     ub2          item 
 );
 
+typedef sword (*OCINLSNUMERICINFOGET)
+(
+    void        *hndl,
+    OCIError    *errhp,
+    sb4         *val,
+    ub2          item
+);
+
 typedef sword (*OCIENVNLSCREATE)
 (
     OCIEnv **envp, ub4 mode, void  *ctxp,
@@ -3069,6 +3077,7 @@ typedef struct OCI_Symbols
     OCIDBSHUTDOWN                            OCIDBShutdown;
     OCIENVNLSCREATE                          OCIEnvNlsCreate;
     OCINLSGETINFO                            OCINlsGetInfo;
+    OCINLSNUMERICINFOGET                     OCINlsNumericInfoGet;
     OCISTMTPREPARE2                          OCIStmtPrepare2;
     OCISTMTRELEASE                           OCIStmtRelease;
     OCISUBSCRIPTIONREGISTER                  OCISubscriptionRegister;

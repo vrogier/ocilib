@@ -406,33 +406,33 @@ OCI_Boolean OcilibDatabaseShutdown
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibEnvironmentSetUserPassword
+ * OcilibDatabaseChangePassword
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibEnvironmentSetUserPassword
+OCI_Boolean OcilibDatabaseChangePassword
 (
-    OCI_Environment *env,
-    const OCI_Char * db,
-    const OCI_Char * user,
-    const OCI_Char * pwd,
-    const OCI_Char * new_pwd
+    const OCI_AuthInfo *auth,
+    const OCI_Char     *db,
+    const OCI_Char     *new_pwd
 )
 {
     ENTER_FUNC
     (
         /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_ENVIRONMENT, env
+        /* context */ OCI_IPC_ENVIRONMENT, NULL != auth ? auth->env : NULL
     );
 
     OCI_Connection* con = NULL;
 
-    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
-    CHECK_PTR(OCI_IPC_STRING, pwd);
+    CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
     CHECK_PTR(OCI_IPC_STRING, new_pwd);
+
+    CHECK_PTR(OCI_IPC_STRING, auth->user);
+    CHECK_PTR(OCI_IPC_STRING, auth->password);
 
     /* create a connection in auth mode */
 
-    con = OcilibConnectionAllocate(env, NULL, db, user, pwd, OCI_AUTH);
+    con = OcilibConnectionAllocate(auth->env, NULL, db, auth->user, auth->password, OCI_AUTH);
     CHECK_NULL(con);
 
     /* ConnectionLogon() will reset the password  */

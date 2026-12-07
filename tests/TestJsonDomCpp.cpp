@@ -11,7 +11,7 @@ namespace TestCppApi
     static Json MakeJson(const Connection& con, const String& text)
     {
         auto json = Json(con);
-        json.LoadText(text);
+        json.FromString(text);
         return json;
     }
 
@@ -25,7 +25,7 @@ namespace TestCppApi
         json.SetMutable(true);
         ASSERT_TRUE(json.IsMutable());
 
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
         auto oldRoot = json.GetRoot();
         ASSERT_EQ(Json::NodeNull, oldRoot.GetType());
         ASSERT_TRUE(oldRoot.IsNullValue());
@@ -252,7 +252,7 @@ namespace TestCppApi
             con = Connection(AuthInfo(GetEnvironmentCpp(), USR, PWD), DBS);
             json = Json(con);
             json.SetMutable(true);
-            json.LoadText(OCI_TEXT("null"));
+            json.FromString(OCI_TEXT("null"));
             root = json.CreateObject();
         }
     };
@@ -335,7 +335,7 @@ namespace TestCppApi
             con = Connection(AuthInfo(GetEnvironmentCpp(), USR, PWD), DBS);
             json = Json(con);
             json.SetMutable(true);
-            json.LoadText(OCI_TEXT("{}"));
+            json.FromString(OCI_TEXT("{}"));
         }
     };
 
@@ -472,10 +472,10 @@ namespace TestCppApi
         SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
 
         auto schema = Json(con);
-        schema.LoadText(OCI_TEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
+        schema.FromString(OCI_TEXT("{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"number\"}},\"required\":[\"a\"]}"));
 
         auto ok = Json(con);
-        ok.LoadText(OCI_TEXT("{\"a\":1}"));
+        ok.FromString(OCI_TEXT("{\"a\":1}"));
 
         ASSERT_TRUE(ok.Validate(schema));
 
@@ -483,7 +483,7 @@ namespace TestCppApi
         ASSERT_TRUE(ok.Validate(schema, errors));
 
         auto bad = Json(con);
-        bad.LoadText(OCI_TEXT("{\"a\":\"notanum\"}"));
+        bad.FromString(OCI_TEXT("{\"a\":\"notanum\"}"));
 
         ASSERT_FALSE(bad.Validate(schema));
         ASSERT_FALSE(bad.Validate(schema, errors));

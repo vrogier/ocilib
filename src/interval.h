@@ -82,14 +82,13 @@ OCI_SYM_LOCAL OCI_Boolean OcilibIntervalFromString
     OCI_Interval    *itv,
     const OCI_Char * str
 );
-
 OCI_SYM_LOCAL OCI_Boolean OcilibIntervalToString
 (
     OCI_Interval *itv,
     OCI_Int32     leading_prec,
     OCI_Int32     fraction_prec,
-    OCI_Int32     size,
-    OCI_Char     *str
+    OCI_Char     *buffer,
+    OCI_Size     *length
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibIntervalFromTimeZone

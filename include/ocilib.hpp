@@ -190,6 +190,7 @@ namespace ocilib
 #include "ocilibcpp/detail/Exception.hpp"
 #include "ocilibcpp/detail/Environment.hpp"
 
+#include "ocilibcpp/detail/TokenRenewal.hpp"
 #include "ocilibcpp/detail/AuthInfo.hpp"
 #include "ocilibcpp/detail/Pool.hpp"
 #include "ocilibcpp/detail/Connection.hpp"
@@ -219,6 +220,7 @@ namespace ocilib
 #include "ocilibcpp/detail/Row.hpp"
 #include "ocilibcpp/detail/RowIterator.hpp"
 #include "ocilibcpp/detail/ResultsetRows.hpp"
+#include "ocilibcpp/detail/ResultsetTypedRows.hpp"
 #include "ocilibcpp/detail/Column.hpp"
 #include "ocilibcpp/detail/ColumnIterator.hpp"
 #include "ocilibcpp/detail/ColumnView.hpp"

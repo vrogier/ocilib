@@ -30,7 +30,7 @@ int main(void)
 {
     thrd_t th;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(NULL, NULL, OCI_ENV_THREADED);
+    OCI_Environment *env = OCI_EnvironmentCreate(NULL, NULL, NULL, OCI_ENV_THREADED);
 
     if (!env)
     {

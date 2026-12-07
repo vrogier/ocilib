@@ -29,7 +29,9 @@ namespace TestCApi
 
         (void) OCI_StatementGetSqlIdentifier(stmt);
         ASSERT_EQ(nullptr, OCI_StatementGetBatchError(stmt));
+        ASSERT_EQ(nullptr, OCI_GetLastError());
         ASSERT_EQ(0u, OCI_StatementGetBatchErrorCount(stmt));
+        ASSERT_EQ(nullptr, OCI_GetLastError());
 
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(con));
@@ -1100,8 +1102,8 @@ namespace TestCApi
             OCI_TEXT("select json('{\"a\":1}') from dual"),
             OCI_ARG_JSON, json));
 
-        OCI_UInt32 jsize = 0;
-        ASSERT_TRUE(OCI_JsonToText(json, nullptr, &jsize, 0));
+        OCI_Size jsize = 0;
+        ASSERT_TRUE(OCI_JsonToText(json, 0, nullptr, &jsize));
         ASSERT_GT(jsize, 0u);
 
         ASSERT_TRUE(OCI_JsonFree(json));
@@ -1458,6 +1460,7 @@ namespace TestCApi
         const auto err = OCI_StatementGetBatchError(stmt);
         ASSERT_NE(nullptr, err);
         ASSERT_EQ(nullptr, OCI_StatementGetBatchError(stmt));
+        ASSERT_EQ(nullptr, OCI_GetLastError());
     }
 
 

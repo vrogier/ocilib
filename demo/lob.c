@@ -4,7 +4,7 @@
 
 #define SIZE_BUF 512
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -16,7 +16,7 @@ int main(void)
     char     temp[SIZE_BUF + 1];
     OCI_Size n;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -69,7 +69,7 @@ int main(void)
         OCI_LobFree(lob2);
     }
 
-    printf("\n%d row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
+    printf("\n%llu row(s) fetched\n", OCI_ResultsetGetRowCount(rs));
 
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);

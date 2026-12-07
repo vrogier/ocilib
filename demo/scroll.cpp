@@ -29,7 +29,7 @@ int main()
         Resultset rs = st.GetResultset();
 
         rs.Last();
-        std::cout << "Total rows : " << rs.GetCount() << std::endl;
+        std::cout << "Total rows : " << rs.GetRowCount() << std::endl;
 
         rs.First();
         print_row(rs.Rows()[rs.GetCurrentRow()]);

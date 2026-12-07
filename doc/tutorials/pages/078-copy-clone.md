@@ -168,8 +168,10 @@ The important observation is that the original remains unchanged:
 #include <stdio.h>
 #include <stdlib.h>
 
-static void err_handler(OCI_Error *err)
+static void err_handler(void *ctx, OCI_Error *err)
 {
+    (void) ctx;
+
     fprintf(stderr, "[ocilib] %s\n", OCI_ErrorGetString(err));
 }
 
@@ -177,8 +179,7 @@ int main(void)
 {
     int result = EXIT_FAILURE;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL,
-                                                 OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
     if (!env)
     {
         fprintf(stderr, "Cannot initialize OCILIB — is the Oracle client on PATH?\n");

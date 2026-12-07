@@ -30,7 +30,7 @@ Object copy = obj.Clone();             /* explicit copy of object content  */
 ```
 :::
 
-`ObjectGetStruct` copies attributes into a C struct following the [struct-mapping rules](struct-mapping.html): member names match attribute names, and NULLs use a separate indicator struct.
+`OCI_ObjectGetStruct` is a low-level escape hatch: it returns pointers to the underlying OCI/OTT object and indicator structures rather than copying attributes into an application-defined struct. Prefer the typed attribute accessors unless you deliberately interoperate with raw OCI object memory.
 
 Per-attribute `IsNull` checks are the compare primitive.
 
@@ -84,7 +84,8 @@ learning this API:
 :::sample
 ```c
 OCI_Char buf[4096];
-OCI_ObjectToText(obj, sizeof(buf), buf);    /* "t_sale(1, 'x', t_vendor(134,…))" */
+OCI_Size len = sizeof(buf) / sizeof(buf[0]);
+OCI_ObjectToText(obj, buf, &len);    /* "t_sale(1, 'x', t_vendor(134,…))" */
 printf("%s\n", buf);
 ```
 

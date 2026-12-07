@@ -1,6 +1,6 @@
 #include "ocilib.h"
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -8,7 +8,7 @@ void err_handler(OCI_Error *err)
 int main(void)
 {
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -33,7 +33,7 @@ int main(void)
 
     /* get resultset row count */
     OCI_ResultsetFetchLast(rs);
-    printf("resultset contains %i rows\n", OCI_ResultsetGetRowCount(rs));
+    printf("resultset contains %llu rows\n", OCI_ResultsetGetRowCount(rs));
 
     /* go to row 1 */
     OCI_ResultsetFetchFirst(rs);

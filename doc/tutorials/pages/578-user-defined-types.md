@@ -48,7 +48,7 @@ into statements.
 | `OCI_ObjectCreate` | `Object` ctor | instantiate |
 | `OCI_ObjectFree` | — (RAII) | release |
 | `OCI_ObjectGet{Type}` / `OCI_ObjectSet{Type}` | `Get<T>` / `Set<T>` | attribute access |
-| `OCI_ObjectGetStruct` | — | all attrs → C struct |
+| `OCI_ObjectGetStruct` | — | expose underlying OCI/OTT struct pointers |
 | `OCI_StatementBindObject` | `Bind(":o", obj)` | SQL/PLSQL param |
 | `OCI_ResultsetGetObject` | `Get<Object>` | fetch a UDT column |
 

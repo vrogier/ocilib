@@ -222,9 +222,11 @@ OCI_Int32 OcilibFormatParseSql
 
                 if (itv)
                 {
-                    CHECK(OcilibIntervalToString(itv, 3, 3, (OCI_Int32) osizeof(temp)- 1, temp));
+                    OCI_Size text_length = (OCI_Size) osizeof(temp);
 
-                    len = (OCI_Int32) ostrlen(temp);
+                    CHECK(OcilibIntervalToString(itv, 3, 3, temp, &text_length));
+
+                    len = (OCI_Int32) text_length;
 
                     if ((buf) && (len > 0))
                     {
@@ -359,8 +361,11 @@ OCI_Int32 OcilibFormatParseSql
 
                 temp[0] = 0;
 
-                CHECK(OcilibNumberToString(va_arg(*pargs, OCI_Number*), NULL, 128, temp));
-                len = (OCI_Int32) ostrlen(temp);
+                OCI_Size text_length = (OCI_Size) osizeof(temp);
+
+                CHECK(OcilibNumberToString(va_arg(*pargs, OCI_Number*), NULL, temp, &text_length));
+
+                len = (OCI_Int32) text_length;
 
                 if (buf && (len > 0))
                 {
@@ -379,9 +384,11 @@ OCI_Int32 OcilibFormatParseSql
 
                 if (ref)
                 {
-                    CHECK(OcilibReferenceToText( ref, (OCI_UInt32) osizeof(temp) - 1, temp));
+                    OCI_Size text_length = (OCI_Size) osizeof(temp);
 
-                    len = (OCI_Int32) ostrlen(temp);
+                    CHECK(OcilibReferenceToText(ref, temp, &text_length));
+
+                    len = (OCI_Int32) text_length;
 
                     if (buf && (len > 0))
                     {
@@ -408,19 +415,19 @@ OCI_Int32 OcilibFormatParseSql
                 {
                     /* the document is emitted as a quoted JSON text literal */
 
-                    OCI_UInt32 json_size = 0;
+                    OCI_Size json_size = 0;
 
-                    CHECK(OcilibJsonToText(json, NULL, &json_size, 0));
+                    CHECK(OcilibJsonToText(json, 0, NULL, &json_size));
 
                     len = (OCI_Int32) json_size + 2;
 
                     if (buf)
                     {
-                        OCI_UInt32 out_size = json_size;
+                        OCI_Size out_size = json_size + 1;
 
                         pb[0] = OCI_TEXT('\'');
 
-                        CHECK(OcilibJsonToText(json, pb + 1, &out_size, 0));
+                        CHECK(OcilibJsonToText(json, 0, pb + 1, &out_size));
 
                         pb[out_size + 1] = OCI_TEXT('\'');
 
@@ -447,19 +454,19 @@ OCI_Int32 OcilibFormatParseSql
                 {
                     /* the vector is emitted as a quoted '[...]' text literal */
 
-                    OCI_UInt32 vect_size = 0;
+                    OCI_Size vect_size = 0;
 
-                    CHECK(OcilibVectorToString(vect, &vect_size, NULL));
+                    CHECK(OcilibVectorToString(vect, NULL, &vect_size));
 
                     len = (OCI_Int32) vect_size + 2;
 
                     if (buf)
                     {
-                        OCI_UInt32 out_size = vect_size;
+                        OCI_Size out_size = vect_size + 1;
 
                         pb[0] = OCI_TEXT('\'');
 
-                        CHECK(OcilibVectorToString(vect, &out_size, pb + 1));
+                        CHECK(OcilibVectorToString(vect, pb + 1, &out_size));
 
                         pb[out_size + 1] = OCI_TEXT('\'');
 

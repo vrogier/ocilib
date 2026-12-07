@@ -42,7 +42,7 @@ namespace TestCppApi
 
         auto msg = Message(jsonType);
         auto json = Json(con);
-        json.LoadText(OCI_TEXT("{\"kind\":\"aq\",\"n\":42}"));
+        json.FromString(OCI_TEXT("{\"kind\":\"aq\",\"n\":42}"));
         msg.SetPayload<Json>(json);
 
         auto enq = Enqueue(jsonType, JsonAqQueueName);
@@ -80,7 +80,7 @@ namespace TestCppApi
         // Act
         {
             auto json = Json(con);
-            json.LoadText(OCI_TEXT("{\"copy\":\"original\"}"));
+            json.FromString(OCI_TEXT("{\"copy\":\"original\"}"));
             msg.SetPayload<Json>(json);
         }
 
@@ -108,7 +108,7 @@ namespace TestCppApi
         {
             auto msg = Message(jsonType);
             auto json = Json(con);
-            json.LoadText(String(OCI_TEXT("{\"seq\":\"")) + seq + OCI_TEXT("\"}"));
+            json.FromString(String(OCI_TEXT("{\"seq\":\"")) + seq + OCI_TEXT("\"}"));
             msg.SetPayload<Json>(json);
             enq.Put(msg);
         }

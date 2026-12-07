@@ -44,26 +44,26 @@ namespace ocilib
         return *this;
     }
 
-    inline void Json::LoadText(const String& text, JsonValidation validation, JsonEncoding encoding)
+    inline void Json::FromString(StringArg text, JsonValidation validation, JsonEncoding encoding)
     {
-        LoadText(text.c_str(), static_cast<UInt32>(text.size()), validation, encoding);
+        FromString(text.c_str(), static_cast<UInt32>(text.size()), validation, encoding);
     }
 
-    inline void Json::LoadText(const OCI_Char* text, UInt32 length, JsonValidation validation, JsonEncoding encoding)
+    inline void Json::FromString(const String::value_type* text, UInt32 length, JsonValidation validation, JsonEncoding encoding)
     {
         core::Check(OCI_JsonLoadText(*this, text, length,
                                      static_cast<UInt32>(validation.GetValues()),
                                      static_cast<UInt32>(encoding)));
     }
 
-    inline void Json::LoadBinary(const void* data, UInt32 length)
+    inline void Json::FromBinary(const void* data, UInt32 length)
     {
         core::Check(OCI_JsonLoadBinary(*this, data, length));
     }
 
-    inline void Json::LoadBinary(const Raw& data)
+    inline void Json::FromBinary(const Raw& data)
     {
-        LoadBinary(data.data(), static_cast<UInt32>(data.size()));
+        FromBinary(data.data(), static_cast<UInt32>(data.size()));
     }
 
     inline bool Json::Validate(const Json& schema, Json& errors) const
@@ -82,21 +82,12 @@ namespace ocilib
 
     inline String Json::ToString(JsonPrint print) const
     {
-        UInt32 size = 0;
+        const auto flags = static_cast<OCI_JsonPrint>(print.GetValues());
 
-        core::Check(OCI_JsonToText(*this, NULL, &size,
-                                   static_cast<UInt32>(print.GetValues())));
-
-        UInt32 maxSize = size + 1;
-        String result;
-        result.resize(static_cast<Size>(maxSize));
-
-        core::Check(OCI_JsonToText(*this, &result[0], &maxSize,
-                                   static_cast<UInt32>(print.GetValues())));
-
-        result.resize(static_cast<Size>(maxSize));
-
-        return result;
+        return core::GetText([this, flags](OCI_Char* buffer, Size* length)
+                             {
+                                 return OCI_JsonToText(*this, flags, buffer, length);
+                             });
     }
 
     inline Raw Json::ToBinary() const
@@ -171,7 +162,7 @@ namespace ocilib
         return JsonNode(core::Check(OCI_JsonNodeCreateNull(*this)), GetHandle());
     }
 
-    inline JsonNode Json::CreateString(const String& value)
+    inline JsonNode Json::CreateString(StringArg value)
     {
         return JsonNode(core::Check(OCI_JsonNodeCreateString(*this, value.c_str(), static_cast<UInt32>(value.size()))), GetHandle());
     }

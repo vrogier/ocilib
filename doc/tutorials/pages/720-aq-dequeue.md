@@ -83,8 +83,8 @@ if (msg)
     if (json)
     {
         OCI_Char   buf[1024];
-        OCI_UInt32 len = sizeof(buf) / sizeof(buf[0]);   /* in: capacity, out: written */
-        if (OCI_JsonToText(json, buf, &len, 0))
+        OCI_Size   len = sizeof(buf) / sizeof(buf[0]);   /* in: capacity, out: written */
+        if (OCI_JsonToText(json, 0, buf, &len))
             printf("%s
 ", buf);
     }

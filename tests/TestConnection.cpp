@@ -8,7 +8,7 @@ namespace TestCApi
 
     static Context context;
 
-    static inline void AddError(OCI_Error* err)
+    static inline void AddError(void *ctx, OCI_Error* err)
     {
         context.Errs.emplace_back(Error{ OCI_ErrorGetCode(err), OCI_ErrorGetCategory(err) });
     }
@@ -149,7 +149,6 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ConnectionIsAlive(con));
         ASSERT_NE(nullptr, OCI_ConnectionGetConnectionString(con));
         ASSERT_NE(nullptr, OCI_ConnectionGetUserName(con));
-        ASSERT_NE(nullptr, OCI_ConnectionGetPassword(con));
         ASSERT_EQ(OCI_SESSION_DEFAULT, OCI_ConnectionGetSessionMode(con));
         ASSERT_NE(nullptr, OCI_ConnectionGetDatabaseName(con));
         ASSERT_NE(nullptr, OCI_ConnectionGetInstanceName(con));
@@ -259,12 +258,12 @@ namespace TestCApi
 
     }
 
-    static void TestConnSubHandler(OCI_Event* event)
+    static void TestConnSubHandler(void *ctx, OCI_Event* event)
     {
         (void) event;
     }
 
-    static OCI_FailoverCode TestConnTAFHandler(OCI_Connection* con, OCI_FailoverType type, OCI_FailoverEvent event)
+    static OCI_FailoverCode TestConnTAFHandler(void *ctx, OCI_Connection* con, OCI_FailoverType type, OCI_FailoverEvent event)
     {
         (void) con; (void) type; (void) event;
         return OCI_FOC_OK;
@@ -311,17 +310,41 @@ namespace TestCApi
             TraceCase{ OCI_TRC_DETAIL,    OCI_TEXT("info") },
             TraceCase{ OCI_TRC_OPERATION, OCI_TEXT("operation") }));
 
-    TEST(TestConnection, SetUserPasswordAtLogon_ChangesThenRestoresPassword)
+    TEST(TestConnection, DatabaseChangePassword_ChangesThenRestoresPassword)
     {
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
 
-        /* OcilibDatabaseSetUserPassword() performs an OCI_AUTH logon that
+        const auto auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD));
+
+        /* OcilibDatabaseChangePassword() performs an OCI_AUTH logon that
            changes the password (OCIPasswordChange) instead of OCISessionBegin */
-        ASSERT_TRUE(OCI_EnvironmentSetUserPassword(env, DBS, USR, PWD, OCI_TEXT("OcilibCovPwd1")));
+        ASSERT_TRUE(OCI_DatabaseChangePassword(auth, DBS, OCI_TEXT("OcilibCovPwd1")));
 
         /* restore the original password, logging on with the new one */
-        ASSERT_TRUE(OCI_EnvironmentSetUserPassword(env, DBS, USR, OCI_TEXT("OcilibCovPwd1"), PWD));
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, OCI_TEXT("OcilibCovPwd1")));
+        ASSERT_TRUE(OCI_DatabaseChangePassword(auth, DBS, PWD));
+
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
+    }
+
+    TEST(TestConnection, DatabaseChangePassword_WithoutCredentials_Fails)
+    {
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+
+        ASSERT_FALSE(OCI_DatabaseChangePassword(auth, DBS, OCI_TEXT("x")));
+
+        auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        ASSERT_EQ(OCI_ERR_NULL_POINTER, OCI_ErrorGetCode(err));
+
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
     }
 
     TEST(TestConnection, SetPasswordWhileLogged_ChangesThenRestoresPassword)
@@ -333,8 +356,8 @@ namespace TestCApi
         ASSERT_NE(nullptr, con);
 
         /* logged connection -> plain OCIPasswordChange */
-        ASSERT_TRUE(OCI_ConnectionSetPassword(con, OCI_TEXT("OcilibCovPwd2")));
-        ASSERT_TRUE(OCI_ConnectionSetPassword(con, PWD));
+        ASSERT_TRUE(OCI_ConnectionChangePassword(con, OCI_TEXT("OcilibCovPwd2")));
+        ASSERT_TRUE(OCI_ConnectionChangePassword(con, PWD));
 
         ASSERT_TRUE(OCI_ConnectionFree(con));
     }
@@ -386,7 +409,7 @@ namespace TestCApi
         const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, con);
 
-        const auto sub = OCI_SubscriptionCreate(con, OCI_TEXT("TestConnSub"), OCI_CNT_ALL, TestConnSubHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(con, OCI_TEXT("TestConnSub"), OCI_CNT_ALL, TestConnSubHandler, nullptr, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         /* freeing the connection first detaches the subscription, which keeps
@@ -407,7 +430,7 @@ namespace TestCApi
         const auto capable = OCI_ConnectionIsTAFCapable(con);
 
         /* on a non TAF-enabled service the call is rejected */
-        ASSERT_EQ(capable, OCI_ConnectionSetTAFHandler(con, TestConnTAFHandler));
+        ASSERT_EQ(capable, OCI_ConnectionSetTAFHandler(con, TestConnTAFHandler, nullptr));
 
         ASSERT_TRUE(OCI_ConnectionFree(con));
     }
@@ -437,7 +460,7 @@ namespace TestCApi
 
     /* --- public-API coverage of the dropped OcilibCon* / OcilibParseVersionString
        internals: OCI_ConnectionGetServerMajorVersion / Minor / Revision and
-       OCI_ConnectionSetPassword exercise the version-string parse + password-change
+       OCI_ConnectionChangePassword exercise the version-string parse + password-change
        arms the dropped tests used --- */
 
     TEST(TestConnection, GetServerVersionComponents_ReturnsPlausibleValues)
@@ -472,11 +495,11 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
-        /* OcilibConnectionSetPassword / OcilibPasswordChange arms via public
+        /* OcilibConnectionChangePassword / OcilibPasswordChange arms via public
            password API on a logged connection. Setting the password to its
            current value exercises the OCI call without mutating server state
            (a real change would break every other test's connect) */
-        ASSERT_TRUE(OCI_ConnectionSetPassword(conn, PWD));
+        ASSERT_TRUE(OCI_ConnectionChangePassword(conn, PWD));
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
@@ -621,7 +644,6 @@ namespace TestCApi
             { "ConnectionGetInstanceName", [] { return nullptr == OCI_ConnectionGetInstanceName(nullptr); } },
             { "ConnectionGetInstanceStartTime", [] { return nullptr == OCI_ConnectionGetInstanceStartTime(nullptr); } },
             { "ConnectionGetMaxCursors", [] { return 0 == OCI_ConnectionGetMaxCursors(nullptr); } },
-            { "ConnectionGetPassword", [] { return nullptr == OCI_ConnectionGetPassword(nullptr); } },
             { "ConnectionGetServerMajorVersion", [] { return OCI_UNKNOWN == OCI_ConnectionGetServerMajorVersion(nullptr); } },
             { "ConnectionGetServerMinorVersion", [] { return OCI_UNKNOWN == OCI_ConnectionGetServerMinorVersion(nullptr); } },
             { "ConnectionGetServerName", [] { return nullptr == OCI_ConnectionGetServerName(nullptr); } },
@@ -645,10 +667,10 @@ namespace TestCApi
             { "ConnectionGetServerOutput", [] { return nullptr == OCI_ConnectionGetServerOutput(nullptr); } },
             { "ConnectionSetAutoCommit", [] { return !OCI_ConnectionSetAutoCommit(nullptr, FALSE); } },
             { "ConnectionSetDefaultLobPrefetchSize", [] { return !OCI_ConnectionSetDefaultLobPrefetchSize(nullptr, 1); } },
-            { "ConnectionSetPassword", [] { return !OCI_ConnectionSetPassword(nullptr, OCI_TEXT("x")); } },
+            { "ConnectionChangePassword", [] { return !OCI_ConnectionChangePassword(nullptr, OCI_TEXT("x")); } },
             { "ConnectionSetSessionTag", [] { return !OCI_ConnectionSetSessionTag(nullptr, OCI_TEXT("x")); } },
             { "ConnectionSetStatementCacheSize", [] { return !OCI_ConnectionSetStatementCacheSize(nullptr, 1); } },
-            { "ConnectionSetTAFHandler", [] { return !OCI_ConnectionSetTAFHandler(nullptr, nullptr); } },
+            { "ConnectionSetTAFHandler", [] { return !OCI_ConnectionSetTAFHandler(nullptr, nullptr, nullptr); } },
             { "ConnectionSetTimeout", [] { return !OCI_ConnectionSetTimeout(nullptr, 1, 1); } },
             { "ConnectionSetTrace", [] { return !OCI_ConnectionSetTrace(nullptr, 1, OCI_TEXT("x")); } },
             { "ConnectionSetTransaction", [] { return !OCI_ConnectionSetTransaction(nullptr, nullptr); } },

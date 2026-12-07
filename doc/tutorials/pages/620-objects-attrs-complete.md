@@ -38,8 +38,9 @@ type (the C calls shown; C++ templated `Get<T>`/`Set<T>` cover them all, see bel
 | REF | `SetRef` | `GetRef` |
 | (any) NULL | `SetNull` | `IsNull` |
 
-Plus utilities: `OCI_ObjectGetStruct` (whole object → C struct, following the
-[struct mapping rules](struct-mapping.html)), `OCI_ObjectGetSelfReference` (a REF pointing at the object),
+Plus utilities: `OCI_ObjectGetStruct` (advanced escape hatch returning pointers
+to the underlying OCI/OTT object and indicator structures — not the row
+materialization API), `OCI_ObjectGetSelfReference` (a REF pointing at the object),
 `OCI_ObjectToText` (debug dump), `OCI_ObjectCopy`, `OCI_ObjectGetType`/`GetTypeInfo`.
 
 ## Nested structures

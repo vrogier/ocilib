@@ -85,7 +85,7 @@ namespace ocilib
         }
         else if constexpr (std::is_same_v<T, Raw>)
         {
-            const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
+            const void* data = value.empty() ? nullptr : static_cast<const void*>(value.data());
 
             core::Check(OCI_MessageSetRaw(*this, data, static_cast<UInt32>(value.size())));
         }
@@ -172,7 +172,7 @@ namespace ocilib
 
     inline Message& Message::SetOriginalID(const Raw &value)
     {
-        const AnyPointer data = value.empty() ? nullptr : static_cast<AnyPointer>(const_cast<Raw::value_type*>(&value[0]));
+        const void* data = value.empty() ? nullptr : static_cast<const void*>(value.data());
 
         core::Check(OCI_MessageSetOriginalID(*this, data, static_cast<UInt32>(value.size())));
         return *this;
@@ -183,7 +183,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_MessageGetCorrelation(*this)));
     }
 
-    inline Message& Message::SetCorrelation(const String& value)
+    inline Message& Message::SetCorrelation(StringArg value)
     {
         core::Check(OCI_MessageSetCorrelation(*this, value.c_str()));
         return *this;
@@ -194,7 +194,7 @@ namespace ocilib
         return core::MakeString(core::Check(OCI_MessageGetExceptionQueue(*this)));
     }
 
-    inline Message& Message::SetExceptionQueue(const String& value)
+    inline Message& Message::SetExceptionQueue(StringArg value)
     {
         core::Check(OCI_MessageSetExceptionQueue(*this, value.c_str()));
         return *this;

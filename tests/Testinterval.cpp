@@ -5,7 +5,7 @@ namespace TestCApi
 {
     static Context context;
 
-    static inline void AddError(OCI_Error* err)
+    static inline void AddError(void *ctx, OCI_Error* err)
     {
         context.Errs.emplace_back(Error{ OCI_ErrorGetCode(err), OCI_ErrorGetCategory(err) });
 
@@ -211,7 +211,7 @@ namespace TestCApi
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
 
         ASSERT_TRUE(OCI_IntervalSetDaySecond(itv, 1, 2, 3, 4, 567));
-        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
+        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("+001 02:03:04.000000567")), String(buffer));
 
@@ -230,7 +230,7 @@ namespace TestCApi
         const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_YM);
 
         ASSERT_TRUE(OCI_IntervalSetYearMonth(itv, 101, 9));
-        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 3, 512, buffer));
+        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 3, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("+101-09")), String(buffer));
 
@@ -362,7 +362,7 @@ namespace TestCApi
         const auto itv = OCI_ResultsetGetInterval(rslt, 0);
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
+        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("+001 02:03:04.000000000")), String(buffer));
 
@@ -388,7 +388,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementExecutePrepared(stmt));
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
+        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("+002 04:06:08.000000008")), String(buffer));
 
@@ -420,7 +420,7 @@ namespace TestCApi
         const auto itv = OCI_ResultsetGetInterval(rslt, 0);
 
         OCI_Char buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
-        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, 512, buffer));
+        ASSERT_TRUE(OCI_IntervalToText(itv, 3, 9, buffer, TextCapacity(512)));
 
         ASSERT_EQ(String(OCI_TEXT("+001 02:03:04.000000000")), String(buffer));
 
@@ -505,7 +505,7 @@ namespace TestCApi
             { "IntervalSetDaySecond", [] { return !OCI_IntervalSetDaySecond(nullptr, 1, 1, 1, 1, 1); } },
             { "IntervalSetYearMonth", [] { return !OCI_IntervalSetYearMonth(nullptr, 1, 1); } },
             { "IntervalSubtract", [] { return !OCI_IntervalSubtract(nullptr, nullptr); } },
-            { "IntervalToText", [] { return !OCI_IntervalToText(nullptr, 1, 1, 1, NullArgText()); } },
+            { "IntervalToText", [] { return !OCI_IntervalToText(nullptr, 1, 1, NullArgText(), NullArgOut<OCI_Size>()); } },
         }));
 
 }

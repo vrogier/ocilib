@@ -26,7 +26,7 @@ create directory docs_dir as '/tmp/docs';
 Write a program that:
 
 1. **JSON profile** — for each employee, build a mutable `OCI_Json` with
-   `{"name":…,"hiredate":…,"skills":[…]}`, `LoadText`/node ops to fill it, then
+   `{"name":…,"hiredate":…,"skills":[…]}`, `FromString`/node ops to fill it, then
    `OCI_StatementBindJson` into `profile`.
 2. **Photo** — stream a small PNG into `photo` via `OCI_LobCreate`/`LobWrite` in
    32 KB chunks; read it back with `LobRead` and compare checksums.

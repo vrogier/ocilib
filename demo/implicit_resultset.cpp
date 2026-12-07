@@ -36,7 +36,7 @@ int main()
                 std::cout << "Fetch column name:" << rs.Columns()[0].GetName() << ", Value:" << row.Get<String>(0) << std::endl;
             }
 
-            std::cout << "=> Total fetched rows : " << rs.GetCount() << std::endl;
+            std::cout << "=> Total fetched rows : " << rs.GetRowCount() << std::endl;
 
             rs = st.GetNextResultset();
         }

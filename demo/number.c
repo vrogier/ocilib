@@ -2,7 +2,7 @@
 
 /* requires script demo/number.sql */
 
-void err_handler(OCI_Error *err)
+void err_handler(void *ctx, OCI_Error *err)
 {
     printf("%s\n", OCI_ErrorGetString(err));
 }
@@ -24,8 +24,9 @@ int main(void)
 
     OCI_UInt32 i, n;
     OCI_Char   buf[128] = "";
+    OCI_Size   len;
 
-    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, OCI_ENV_DEFAULT);
+    OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
 
     if (!env)
     {
@@ -59,7 +60,8 @@ int main(void)
         OCI_Number     *n = OCI_ResultsetGetNumber(rs, 0);
         const OCI_Char *s = OCI_ResultsetGetString(rs, 0);
 
-        OCI_NumberToText(n, NULL, sizeof(buf), buf);
+        len = sizeof(buf) / sizeof(buf[0]);
+        OCI_NumberToText(n, NULL, buf, &len);
 
         printf("%s - %s\n", buf, s);
     }
@@ -69,7 +71,8 @@ int main(void)
     OCI_StatementBindNumber(st, ":1", nm, OCI_BDM_IN_OUT);
     OCI_NumberFromText(nm, "1234.4321", NULL);
     OCI_StatementExecutePrepared(st);
-    OCI_NumberToText(nm, NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(nm, NULL, buf, &len);
     printf("%s\n", buf);
 
     /* Testing binding internal single number */
@@ -79,7 +82,8 @@ int main(void)
     nt = OCI_BindGetData(OCI_StatementGetBind(st, 0));
     OCI_NumberFromText(nt, "1234.4321", NULL);
     OCI_StatementExecutePrepared(st);
-    OCI_NumberToText(nt, NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(nt, NULL, buf, &len);
     printf("%s\n", buf);
     OCI_StatementSetBindAllocation(st, OCI_BAM_EXTERNAL);
 
@@ -104,19 +108,22 @@ int main(void)
 
     for (i = 0, n = OCI_CollectionGetCount(cl); i <= n; i++)
     {
-        OCI_Element *e = OCI_CollectionGetElement(cl, i);
+        OCI_Element *e = OCI_CollectionGetElementByIndex(cl, i);
         OCI_Number  *n = OCI_ElementGetNumber(e);
-        OCI_NumberToText(n, NULL, sizeof(buf), buf);
+        len = sizeof(buf) / sizeof(buf[0]);
+        OCI_NumberToText(n, NULL, buf, &len);
         printf("%s\n", buf);
     }
 
     /* Testing objects */
     OCI_NumberFromText(nm, "5555.6666", NULL);
-    OCI_NumberToText(nm, NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(nm, NULL, buf, &len);
     printf("%s\n", buf);
     OCI_ObjectSetNumber(ob, "value", nm);
-    no = OCI_ObjectGetNumber(ob, "value");
-    OCI_NumberToText(no, NULL, sizeof(buf), buf);
+    no  = OCI_ObjectGetNumber(ob, "value");
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(no, NULL, buf, &len);
     printf("%s\n", buf);
 
     /* Testing fetching infinite values to string */
@@ -136,15 +143,20 @@ int main(void)
     OCI_NumberFromText(ar[3], "-~", NULL);
     OCI_NumberFromText(ar[4], "9.2", NULL);
 
-    OCI_NumberToText(ar[0], NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(ar[0], NULL, buf, &len);
     printf("%s\n", buf);
-    OCI_NumberToText(ar[1], NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(ar[1], NULL, buf, &len);
     printf("%s\n", buf);
-    OCI_NumberToText(ar[2], NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(ar[2], NULL, buf, &len);
     printf("%s\n", buf);
-    OCI_NumberToText(ar[3], NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(ar[3], NULL, buf, &len);
     printf("%s\n", buf);
-    OCI_NumberToText(ar[4], NULL, sizeof(buf), buf);
+    len = sizeof(buf) / sizeof(buf[0]);
+    OCI_NumberToText(ar[4], NULL, buf, &len);
     printf("%s\n", buf);
 
     OCI_NumberArrayFree(ar);

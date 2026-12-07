@@ -441,6 +441,60 @@ OCI_Boolean OcilibDateFromString
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibDateToString
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibDateToString
+(
+    OCI_Date       *date,
+    const OCI_Char *fmt,
+    OCI_Char       *buffer,
+    OCI_Size       *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_DATE, date
+    );
+
+    OCI_Char text[OCI_SIZE_BUFFER + 1];
+
+    dbtext   *dbstr1  = NULL;
+    OCI_Int32 dbsize1 = OCI_SIZE_BUFFER * (OCI_Int32) sizeof(OCI_Char);
+
+    CHECK_PTR(OCI_IPC_DATE, date);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    text[0] = 0;
+
+    if (!IS_STRING_VALID(fmt))
+    {
+        fmt = OcilibEnvironmentGetFormat(date->env, OCI_FMT_DATE);
+        CHECK_NULL(fmt);
+    }
+
+    dbstr1 = (dbtext *) (text);
+
+    CHECK_OCI
+    (
+        date->env->err,
+        OCIDateToText,
+        date->env->err, date->handle, (oratext *) (fmt),
+        (ub1) OcilibStringDBSize(fmt), (oratext *) NULL, (ub4) 0,
+        (ub4*) &dbsize1, (oratext *) dbstr1
+    );
+
+    text[dbcharcount(dbsize1)] = 0;
+
+    CHECK(OcilibStringCopyToTextBuffer(&ocilib_call_context, text, (OCI_Size) ostrlen(text), buffer, length));
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibDateGetDate
  * --------------------------------------------------------------------------------------------- */
 
@@ -699,60 +753,6 @@ OCI_Boolean OcilibDateSysDate
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibDateToString
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibDateToString
-(
-    OCI_Date       *date,
-    const OCI_Char *fmt,
-    OCI_Int32       size,
-    OCI_Char       *str
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_DATE, date
-    );
-
-    dbtext   *dbstr1  = NULL;
-    OCI_Int32 dbsize1 = size * (OCI_Int32) sizeof(OCI_Char);
-
-    CHECK_PTR(OCI_IPC_DATE,   date);
-    CHECK_PTR(OCI_IPC_STRING, str);
-
-    /* initialize output buffer in case of OCI failure */
-
-    str[0] = 0;
-
-    if (!IS_STRING_VALID(fmt))
-    {
-        fmt = OcilibEnvironmentGetFormat(date->env, OCI_FMT_DATE);
-        CHECK_NULL(fmt);
-    }
-
-    dbstr1 = (dbtext *) (str);
-
-    CHECK_OCI
-    (
-        date->env->err,
-        OCIDateToText,
-        date->env->err, date->handle, (oratext *) (fmt),
-        (ub1) OcilibStringDBSize(fmt), (oratext *) NULL, (ub4) 0,
-        (ub4*) &dbsize1, (oratext *) dbstr1
-    );
-
-    /* set null string terminator */
-
-    str[dbcharcount(dbsize1)] = 0;
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
  * OcilibDateZoneToZone
  * --------------------------------------------------------------------------------------------- */
 
@@ -848,9 +848,9 @@ OCI_Boolean OcilibDateToCTime
 
 OCI_Boolean OcilibDateFromCTime
 (
-    OCI_Date  *date,
-    struct tm *ptm,
-    time_t     t
+    OCI_Date        *date,
+    const struct tm *ptm,
+    time_t           t
 )
 {
     ENTER_FUNC

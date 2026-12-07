@@ -34,7 +34,8 @@ re-executed), and `FetchNext` only crosses the wire when its buffers run dry.
 | `OCI_PoolCreate` | pool-min × logins | sessions established upfront — then `OCI_PoolGetConnection` reuses them locally |
 | `OCI_ConnectionPing` | 1 | that's its job |
 | `OCI_ConnectionBreak` | 1 | interrupts a blocked call on the server side |
-| `OCI_EnvironmentSetUserPassword` | 1 | |
+| `OCI_ConnectionChangePassword` | 1 | active connection form |
+| `OCI_DatabaseChangePassword` | 1 | no-active-connection / expired-password form |
 | `OCI_DatabaseStartup`, `OCI_DatabaseShutdown` | 1 each | |
 
 ## Statements — the one surprise

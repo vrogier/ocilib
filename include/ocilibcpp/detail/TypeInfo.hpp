@@ -29,7 +29,7 @@ namespace ocilib
     {
     }
 
-    inline TypeInfo::TypeInfo(const Connection& connection, const String& name, TypeInfoType type)
+    inline TypeInfo::TypeInfo(const Connection& connection, StringArg name, TypeInfoType type)
     {
         AcquireTransient
         (
@@ -77,12 +77,12 @@ namespace ocilib
         return Column(core::Check(OCI_TypeInfoGetColumn(*this, index)), GetHandle());
     }
 
-    inline Column TypeInfo::GetColumn(const String& name) const
+    inline Column TypeInfo::GetColumn(StringArg name) const
     {
         return Column(core::Check(OCI_TypeInfoGetColumnByName(*this, name.c_str())), GetHandle());
     }
 
-    inline Int32 TypeInfo::GetColumnIndex(const String& name) const
+    inline Int32 TypeInfo::GetColumnIndex(StringArg name) const
     {
         return core::Check(OCI_TypeInfoGetColumnIndex(*this, name.c_str()));
     }
@@ -92,7 +92,7 @@ namespace ocilib
         return TypeInfoColumns(this);
     }
 
-    inline OCI_Boolean TypeInfo::IsFinalType() const
+    inline bool TypeInfo::IsFinalType() const
     {
         return (core::Check(OCI_TypeInfoIsFinalType(*this)) == TRUE);
     }

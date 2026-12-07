@@ -24,6 +24,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <string>
 #include <type_traits>
 #include <unordered_map>
@@ -60,7 +61,15 @@ namespace ocilib
         * @brief Internal usage.
         * Constructs a C++ Raw object from the given OCILIB raw buffer
         */
-        Raw MakeRaw(AnyPointer result, UInt32 size);
+        Raw MakeRaw(const void* result, UInt32 size);
+
+        /**
+         * @brief Internal usage.
+         * Builds a string from a C *ToText call following the unified text output convention
+         * (size query with a NULL buffer, then fill). func is invoked as func(OCI_Char*, Size*)
+         */
+        template<class F>
+        String GetText(F&& func);
 
         /**
          * @brief Internal usage.
@@ -215,7 +224,7 @@ namespace ocilib
             using FreeNotifyFunc = void (*)(HandleControlBase*);
 
             HandleControlBase(std::weak_ptr<HandleStore> store = std::weak_ptr<HandleStore>(), FreeNotifyFunc freeNotify = nullptr,
-                              AnyPointer extraInfo = nullptr);
+                              AnyPointer extraInfo = nullptr, std::shared_ptr<void> lifetime = std::shared_ptr<void>());
 
             virtual ~HandleControlBase() = default;
 
@@ -243,6 +252,7 @@ namespace ocilib
             std::weak_ptr<HandleStore> _store;
             AnyPointer _extraInfo = nullptr;
             FreeNotifyFunc _freeNotify = nullptr;
+            std::shared_ptr<void> _lifetime;
         };
 
         /**
@@ -254,7 +264,8 @@ namespace ocilib
         {
         public:
 
-            HandleControl(T handle, bool allocated, std::weak_ptr<HandleStore> store, FreeNotifyFunc freeNotify = nullptr, AnyPointer extraInfo = nullptr);
+            HandleControl(T handle, bool allocated, std::weak_ptr<HandleStore> store, FreeNotifyFunc freeNotify = nullptr, AnyPointer extraInfo = nullptr,
+                          std::shared_ptr<void> lifetime = std::shared_ptr<void>());
             ~HandleControl() noexcept override;
 
             void Free() override;
@@ -288,7 +299,9 @@ namespace ocilib
 
         private:
 
-            mutable std::mutex _mutex;
+            /* readers (Find) vastly outnumber writers: transient wrappers created on
+               every row (Get<Date>, Get<Clob>, ...) only look the handle up */
+            mutable std::shared_mutex _mutex;
             std::unordered_map<AnyPointer, std::weak_ptr<HandleControlBase> > _map;
         };
 
@@ -338,10 +351,11 @@ namespace ocilib
             void AcquireAllocated(T handle, Handle* parent);
             void AcquireTransient(T handle, Handle* parent);
             void AcquireAllocatedWithNotification(T handle, Handle* parent, FreeNotifyFunc freeNotify);
+            void AcquireAllocatedWithLifetime(T handle, Handle* parent, std::shared_ptr<void> lifetime);
             void Acquire(const HandleHolder& other);
 
             void Acquire(T handle, bool allocated, Handle* parent, std::shared_ptr<HandleStore> store, FreeNotifyFunc freeNotify = nullptr,
-                         AnyPointer extraInfo = nullptr);
+                         AnyPointer extraInfo = nullptr, std::shared_ptr<void> lifetime = std::shared_ptr<void>());
             void Release();
 
         private:

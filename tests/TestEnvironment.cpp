@@ -79,11 +79,11 @@ namespace TestCApi
             { "GetOCIRuntimeVersion", [] { return OCI_UNKNOWN == OCI_EnvironmentGetOCIRuntimeVersion(nullptr); } },
             { "GetStats", [] { return 0 == OCI_EnvironmentGetStats(nullptr, 1); }, NoNullPointerError }, // manual
             { "GetSubscriptionPort", [] { return 0 == OCI_EnvironmentGetSubscriptionPort(nullptr); } },
-            { "SetErrorHandler", [] { return !OCI_EnvironmentSetErrorHandler(nullptr, nullptr); } },
+            { "SetErrorHandler", [] { return !OCI_EnvironmentSetErrorHandler(nullptr, nullptr, nullptr); } },
             { "SetFormat", [] { return !OCI_EnvironmentSetFormat(nullptr, 1, OCI_TEXT("x")); } },
-            { "SetHAHandler", [] { return !OCI_EnvironmentSetHAHandler(nullptr, nullptr); } },
+            { "SetHAHandler", [] { return !OCI_EnvironmentSetHAHandler(nullptr, nullptr, nullptr); } },
             { "SetSubscriptionPort", [] { return !OCI_EnvironmentSetSubscriptionPort(nullptr, 1); } },
-            { "SetUserPassword", [] { return !OCI_EnvironmentSetUserPassword(nullptr, OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x"), OCI_TEXT("x")); } },
+            { "DatabaseChangePassword", [] { return !OCI_DatabaseChangePassword(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
         }));
 
 }
@@ -140,7 +140,7 @@ namespace TestCppApi
         ASSERT_EQ(static_cast<OCI_UInt32>(Environment::CharsetMbcs), static_cast<OCI_UInt32>(env.GetCharset()));
         ASSERT_EQ(1u, env.GetCharMaxSize());
 #endif
-        ASSERT_GE(env.GetStats(OCI_UST_BYTES), static_cast<OCI_UInt64>(0));
+        ASSERT_GE(env.GetStats(Environment::StatBytes), static_cast<OCI_UInt64>(0));
 
         ASSERT_NE(OracleVersion(), env.GetCompileVersion());
         ASSERT_GT(env.GetCompileMajorVersion(), 0u);
@@ -262,7 +262,7 @@ namespace TestCApi
            on the OCI handle once set, and notification tests share the
            default environment */
 
-        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
 
         ASSERT_TRUE(OCI_EnvironmentSetSubscriptionPort(env, 0));
@@ -276,7 +276,7 @@ namespace TestCApi
         /* the port attribute may not be readable on recent clients,
            so the getter is not asserted */
 
-        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
 
         OCI_EnvironmentSetSubscriptionPort(env, 12345);
@@ -287,7 +287,7 @@ namespace TestCApi
 
     TEST(TestEnvironment, ConcurrentFormatUpdatesWithThreadedEnvironment_Succeeds)
     {
-        const auto env = OCI_EnvironmentCreate(nullptr, HOME, OCI_ENV_DEFAULT | OCI_ENV_THREADED);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, HOME, OCI_ENV_DEFAULT | OCI_ENV_THREADED);
         ASSERT_NE(nullptr, env);
 
         static constexpr OCI_FormatType format_types[] =
@@ -392,7 +392,7 @@ namespace TestCApi
         /* an invalid runtime library path fails with LoadingSharedLib,
            but lib_path is ignored entirely in OCI_IMPORT_LINKAGE builds */
 
-        const auto env = OCI_EnvironmentCreate(nullptr, OCI_TEXT("Z:\\no_such_dir_42"), OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_TEXT("Z:\\no_such_dir_42"), OCI_ENV_DEFAULT);
 
         if (env)
         {
@@ -418,7 +418,7 @@ namespace TestCApi
 
         for (int i = 0; i < 20; i++)
         {
-            const auto env = OCI_EnvironmentCreate(nullptr, OCI_TEXT("Z:\no_such_dir_42"), OCI_ENV_DEFAULT | OCI_ENV_THREADED);
+            const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_TEXT("Z:\no_such_dir_42"), OCI_ENV_DEFAULT | OCI_ENV_THREADED);
 
             if (env)
             {
@@ -451,7 +451,7 @@ namespace TestCApi
             libdir[i] = (OCI_Char) modpath[i];
         }
 
-        const auto env = OCI_EnvironmentCreate(nullptr, libdir, OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, libdir, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
         ASSERT_TRUE(OCI_EnvironmentFree(env));
     #endif
@@ -475,7 +475,7 @@ namespace TestCApi
 
         static OCI_Connection* CreateLeakConnection(OCI_Environment** env)
         {
-            *env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
+            *env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
             EXPECT_NE(nullptr, *env);
 
             auto* auth = CreateAuthInfo(*env);
@@ -584,7 +584,7 @@ namespace TestCApi
         /* OcilibEnvironmentFree leaked-resource arm: freeing env with a live
            connection goes through the undisposed-resource path. Use a private
            env so the shared one is not freed out from under other tests. */
-        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
 
         auto* auth = CreateAuthInfo(env);
@@ -606,12 +606,12 @@ namespace TestCApi
        covers OcilibEnvironmentClearSymbolsAbove (version < OCI_8_1 arms) and
        the OCIInitialize/OCIEnvInit legacy init branch */
 
-    extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(OCI_ErrorHandler, const OCI_Char*, OCI_EnvMode, OCI_UInt32);
+    extern "C" OCI_SYM_LOCAL OCI_Environment* OcilibEnvironmentCreate(OCI_ErrorHandler, void*, const OCI_Char*, OCI_EnvMode, OCI_UInt32);
 
     TEST(TestEnvironment, Emulated8_0Client_ThreadedRejected)
     {
         /* version < OCI_8_1 + OCI_ENV_THREADED → OCI_ERR_NOT_AVAILABLE */
-        const auto env = OcilibEnvironmentCreate(nullptr, nullptr, OCI_ENV_THREADED, OCI_8_0);
+        const auto env = OcilibEnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_THREADED, OCI_8_0);
         ASSERT_EQ(nullptr, env);
 
         const auto err = OCI_GetLastError();
@@ -627,7 +627,7 @@ namespace TestCApi
     {
         /* non-threaded 8.0 env goes through OCIInitialize + OCIEnvInit
            (requires the client to still export those legacy symbols) */
-        const auto env = OcilibEnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT, OCI_8_0);
+        const auto env = OcilibEnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT, OCI_8_0);
         ASSERT_NE(nullptr, env);
         EXPECT_EQ(OCI_8_0, OCI_EnvironmentGetOCIRuntimeVersion(env));
         ASSERT_TRUE(OCI_EnvironmentFree(env));
@@ -644,7 +644,7 @@ namespace TestCApi
 
         ASSERT_NE(0u, SetEnvironmentVariableA("NLS_LANG", "AMERICAN_AMERICA.AL32UTF8"));
 
-        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_ENV_DEFAULT);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
         ASSERT_NE(nullptr, env);
         ASSERT_TRUE(OCI_EnvironmentFree(env));
 

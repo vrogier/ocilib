@@ -16,7 +16,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto obj = json.CreateObject();
         ASSERT_EQ(Json::NodeObject, obj.GetType());
@@ -67,7 +67,7 @@ namespace TestCppApi
 
         auto json = Json(con);
         json.SetMutable(true);
-        json.LoadText(OCI_TEXT("null"));
+        json.FromString(OCI_TEXT("null"));
 
         auto str = json.CreateString(OCI_TEXT("hello"));
         ASSERT_EQ(String(OCI_TEXT("hello")), str.GetString());

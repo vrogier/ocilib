@@ -151,33 +151,35 @@ am__installdirs = "$(DESTDIR)$(libdir)" "$(DESTDIR)$(includedir)" \
 LTLIBRARIES = $(lib_LTLIBRARIES)
 libocilib_la_DEPENDENCIES =
 am_libocilib_la_OBJECTS = libocilib_la-agent.lo libocilib_la-array.lo \
-	libocilib_la-bind.lo libocilib_la-callback.lo \
-	libocilib_la-collection.lo libocilib_la-column.lo \
-	libocilib_la-connection.lo libocilib_la-date.lo \
-	libocilib_la-database.lo libocilib_la-define.lo \
-	libocilib_la-dequeue.lo libocilib_la-directpath.lo \
-	libocilib_la-element.lo libocilib_la-enqueue.lo \
-	libocilib_la-environment.lo libocilib_la-error.lo \
-	libocilib_la-event.lo libocilib_la-exception.lo \
-	libocilib_la-file.lo libocilib_la-format.lo \
-	libocilib_la-handle.lo libocilib_la-hashtable.lo \
-	libocilib_la-helpers.lo libocilib_la-interval.lo \
-	libocilib_la-iterator.lo libocilib_la-json.lo \
-	libocilib_la-jsonnode.lo libocilib_la-list.lo \
-	libocilib_la-log.lo libocilib_la-lob.lo libocilib_la-long.lo \
-	libocilib_la-memory.lo libocilib_la-message.lo \
-	libocilib_la-number.lo libocilib_la-object.lo \
-	libocilib_la-ocilib.lo libocilib_la-pool.lo \
-	libocilib_la-queue.lo libocilib_la-reference.lo \
-	libocilib_la-resultset.lo libocilib_la-sodacollection.lo \
+	libocilib_la-authinfo.lo libocilib_la-bind.lo \
+	libocilib_la-callback.lo libocilib_la-collection.lo \
+	libocilib_la-column.lo libocilib_la-connection.lo \
+	libocilib_la-date.lo libocilib_la-database.lo \
+	libocilib_la-define.lo libocilib_la-dequeue.lo \
+	libocilib_la-directpath.lo libocilib_la-element.lo \
+	libocilib_la-enqueue.lo libocilib_la-environment.lo \
+	libocilib_la-error.lo libocilib_la-event.lo \
+	libocilib_la-exception.lo libocilib_la-file.lo \
+	libocilib_la-format.lo libocilib_la-handle.lo \
+	libocilib_la-hashtable.lo libocilib_la-helpers.lo \
+	libocilib_la-interval.lo libocilib_la-iterator.lo \
+	libocilib_la-json.lo libocilib_la-jsonnode.lo \
+	libocilib_la-list.lo libocilib_la-log.lo libocilib_la-lob.lo \
+	libocilib_la-long.lo libocilib_la-memory.lo \
+	libocilib_la-message.lo libocilib_la-number.lo \
+	libocilib_la-object.lo libocilib_la-ocilib.lo \
+	libocilib_la-pool.lo libocilib_la-queue.lo \
+	libocilib_la-reference.lo libocilib_la-resultset.lo \
+	libocilib_la-sodacollection.lo \
 	libocilib_la-sodacollectioncursor.lo \
 	libocilib_la-sodadatabase.lo libocilib_la-sodadocument.lo \
 	libocilib_la-sodadocumentcursor.lo libocilib_la-sodaoptions.lo \
 	libocilib_la-shardingkey.lo libocilib_la-statement.lo \
-	libocilib_la-stringutils.lo libocilib_la-subscription.lo \
-	libocilib_la-threading.lo libocilib_la-timestamp.lo \
-	libocilib_la-transaction.lo libocilib_la-typeinfo.lo \
-	libocilib_la-xmltype.lo libocilib_la-vector.lo
+	libocilib_la-stringutils.lo libocilib_la-stringwriter.lo \
+	libocilib_la-subscription.lo libocilib_la-threading.lo \
+	libocilib_la-timestamp.lo libocilib_la-transaction.lo \
+	libocilib_la-typeinfo.lo libocilib_la-xmltype.lo \
+	libocilib_la-vector.lo
 libocilib_la_OBJECTS = $(am_libocilib_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -203,6 +205,7 @@ depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/libocilib_la-agent.Plo \
 	./$(DEPDIR)/libocilib_la-array.Plo \
+	./$(DEPDIR)/libocilib_la-authinfo.Plo \
 	./$(DEPDIR)/libocilib_la-bind.Plo \
 	./$(DEPDIR)/libocilib_la-callback.Plo \
 	./$(DEPDIR)/libocilib_la-collection.Plo \
@@ -250,6 +253,7 @@ am__depfiles_remade = ./$(DEPDIR)/libocilib_la-agent.Plo \
 	./$(DEPDIR)/libocilib_la-sodaoptions.Plo \
 	./$(DEPDIR)/libocilib_la-statement.Plo \
 	./$(DEPDIR)/libocilib_la-stringutils.Plo \
+	./$(DEPDIR)/libocilib_la-stringwriter.Plo \
 	./$(DEPDIR)/libocilib_la-subscription.Plo \
 	./$(DEPDIR)/libocilib_la-threading.Plo \
 	./$(DEPDIR)/libocilib_la-timestamp.Plo \
@@ -451,61 +455,63 @@ AM_CPPFLAGS = @ORACLE_INCLUDES@ -I$(top_srcdir)/include
 lib_LTLIBRARIES = libocilib.la
 libocilib_la_LIBADD = @ORACLE_LIBADD@ 
 libocilib_la_SOURCES = \
-    agent.c             \
-    array.c             \
-    bind.c              \
-    callback.c          \
-    collection.c        \
-    column.c            \
-    connection.c        \
-    date.c              \
-    database.c          \
-    define.c            \
-    dequeue.c           \
-    directpath.c           \
-    element.c           \
-    enqueue.c           \
-    environment.c       \
-    error.c             \
-    event.c             \
-    exception.c         \
-    file.c              \
-    format.c            \
-    handle.c            \
-    hashtable.c              \
-    helpers.c           \
-    interval.c          \
-    iterator.c          \
-    json.c              \
-    jsonnode.c          \
-    list.c              \
-    log.c               \
-    lob.c               \
-    long.c              \
-    memory.c            \
-    message.c           \
-    number.c            \
-    object.c            \
-    ocilib.c            \
-    pool.c              \
-    queue.c             \
-    reference.c         \
-    resultset.c         \
-    sodacollection.c          \
-    sodacollectioncursor.c    \
-    sodadatabase.c            \
-    sodadocument.c           \
-    sodadocumentcursor.c     \
-    sodaoptions.c       \
-    shardingkey.c       \
-    statement.c         \
-    stringutils.c       \
-    subscription.c      \
-    threading.c         \
-    timestamp.c         \
-    transaction.c       \
-    typeinfo.c          \
-    xmltype.c           \
+    agent.c                 \
+    array.c                 \
+    authinfo.c              \
+    bind.c                  \
+    callback.c              \
+    collection.c            \
+    column.c                \
+    connection.c            \
+    date.c                  \
+    database.c              \
+    define.c                \
+    dequeue.c               \
+    directpath.c            \
+    element.c               \
+    enqueue.c               \
+    environment.c           \
+    error.c                 \
+    event.c                 \
+    exception.c             \
+    file.c                  \
+    format.c                \
+    handle.c                \
+    hashtable.c             \
+    helpers.c               \
+    interval.c              \
+    iterator.c              \
+    json.c                  \
+    jsonnode.c              \
+    list.c                  \
+    log.c                   \
+    lob.c                   \
+    long.c                  \
+    memory.c                \
+    message.c               \
+    number.c                \
+    object.c                \
+    ocilib.c                \
+    pool.c                  \
+    queue.c                 \
+    reference.c             \
+    resultset.c             \
+    sodacollection.c        \
+    sodacollectioncursor.c  \
+    sodadatabase.c          \
+    sodadocument.c          \
+    sodadocumentcursor.c    \
+    sodaoptions.c           \
+    shardingkey.c           \
+    statement.c             \
+    stringutils.c           \
+    stringwriter.c          \
+    subscription.c          \
+    threading.c             \
+    timestamp.c             \
+    transaction.c           \
+    typeinfo.c              \
+    xmltype.c               \
     vector.c
 
 libocilib_la_CFLAGS = -std=gnu11 @OCILIB_EXTRA_FLAGS@ @OCILIB_WARN_FLAGS@ @OCILIB_SAN_CFLAGS@ -D@OCILIB_IMPORT@ -D@OCILIB_CHARSET@ @ORACLE_LIBNAME@ 
@@ -525,69 +531,71 @@ include_HEADERS = \
     $(top_srcdir)/include/ocilib.hpp
 
 noinst_HEADERS = \
-    agent.h         \
-    array.h         \
-    bind.h          \
-    callback.h      \
-    collection.h    \
-    column.h        \
-    connection.h    \
-    database.h      \
-    date.h          \
-    define.h        \
-    defs.h          \
-    dequeue.h       \
-    directpath.h       \
-    element.h       \
-    enqueue.h       \
-    environment.h   \
-    error.h         \
-    event.h         \
-    exception.h     \
-    file.h          \
-    format.h        \
-    handle.h        \
-    hashtable.h          \
-    helpers.h       \
-    import.h        \
-    interval.h      \
-    iterator.h      \
-    json.h          \
-    jsonnode.h      \
-    list.h          \
-    loader.h        \
-    lob.h           \
-    log.h           \
-    long.h          \
-    macros.h        \
-    memory.h        \
-    message.h       \
-    number.h        \
-    object.h        \
-    pool.h          \
-    queue.h         \
-    reference.h     \
-    resultset.h     \
-    sodacollection.h      \
-    sodacollectioncursor.h\
-    sodadatabase.h        \
-    sodadocument.h       \
-    sodadocumentcursor.h \
-    sodaoptions.h   \
-    shardingkey.h   \
-    statement.h     \
-    stringutils.h   \
-    subscription.h  \
-    threading.h     \
-    timestamp.h     \
-    transaction.h   \
-    typeinfo.h      \
-    types.h         \
-    xmltype.h       \
-    vector.h        \
-    oci/types.h     \
-    oci/defs.h      \
-    oci/jsondom.h   \
+    agent.h                 \
+    array.h                 \
+    authinfo.h              \
+    bind.h                  \
+    callback.h              \
+    collection.h            \
+    column.h                \
+    connection.h            \
+    database.h              \
+    date.h                  \
+    define.h                \
+    defs.h                  \
+    dequeue.h               \
+    directpath.h            \
+    element.h               \
+    enqueue.h               \
+    environment.h           \
+    error.h                 \
+    event.h                 \
+    exception.h             \
+    file.h                  \
+    format.h                \
+    handle.h                \
+    hashtable.h             \
+    helpers.h               \
+    import.h                \
+    interval.h              \
+    iterator.h              \
+    json.h                  \
+    jsonnode.h              \
+    list.h                  \
+    loader.h                \
+    lob.h                   \
+    log.h                   \
+    long.h                  \
+    macros.h                \
+    memory.h                \
+    message.h               \
+    number.h                \
+    object.h                \
+    pool.h                  \
+    queue.h                 \
+    reference.h             \
+    resultset.h             \
+    sodacollection.h        \
+    sodacollectioncursor.h  \
+    sodadatabase.h          \
+    sodadocument.h          \
+    sodadocumentcursor.h    \
+    sodaoptions.h           \
+    shardingkey.h           \
+    statement.h             \
+    stringutils.h           \
+    stringwriter.h          \
+    subscription.h          \
+    threading.h             \
+    timestamp.h             \
+    transaction.h           \
+    typeinfo.h              \
+    types.h                 \
+    xmltype.h               \
+    vector.h                \
+    oci/types.h             \
+    oci/defs.h              \
+    oci/jsondom.h           \
     oci/api.h 
 
 CLEANFILES = *~ 
@@ -671,6 +679,7 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-agent.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-array.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-authinfo.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-bind.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-callback.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-collection.Plo@am__quote@ # am--include-marker
@@ -718,6 +727,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-sodaoptions.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-statement.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-stringutils.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-stringwriter.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-subscription.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-threading.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libocilib_la-timestamp.Plo@am__quote@ # am--include-marker
@@ -766,6 +776,13 @@ libocilib_la-array.lo: array.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='array.c' object='libocilib_la-array.lo' libtool=yes @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -c -o libocilib_la-array.lo `test -f 'array.c' || echo '$(srcdir)/'`array.c
+
+libocilib_la-authinfo.lo: authinfo.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -MT libocilib_la-authinfo.lo -MD -MP -MF $(DEPDIR)/libocilib_la-authinfo.Tpo -c -o libocilib_la-authinfo.lo `test -f 'authinfo.c' || echo '$(srcdir)/'`authinfo.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libocilib_la-authinfo.Tpo $(DEPDIR)/libocilib_la-authinfo.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='authinfo.c' object='libocilib_la-authinfo.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -c -o libocilib_la-authinfo.lo `test -f 'authinfo.c' || echo '$(srcdir)/'`authinfo.c
 
 libocilib_la-bind.lo: bind.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -MT libocilib_la-bind.lo -MD -MP -MF $(DEPDIR)/libocilib_la-bind.Tpo -c -o libocilib_la-bind.lo `test -f 'bind.c' || echo '$(srcdir)/'`bind.c
@@ -1096,6 +1113,13 @@ libocilib_la-stringutils.lo: stringutils.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -c -o libocilib_la-stringutils.lo `test -f 'stringutils.c' || echo '$(srcdir)/'`stringutils.c
 
+libocilib_la-stringwriter.lo: stringwriter.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -MT libocilib_la-stringwriter.lo -MD -MP -MF $(DEPDIR)/libocilib_la-stringwriter.Tpo -c -o libocilib_la-stringwriter.lo `test -f 'stringwriter.c' || echo '$(srcdir)/'`stringwriter.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libocilib_la-stringwriter.Tpo $(DEPDIR)/libocilib_la-stringwriter.Plo
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='stringwriter.c' object='libocilib_la-stringwriter.lo' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -c -o libocilib_la-stringwriter.lo `test -f 'stringwriter.c' || echo '$(srcdir)/'`stringwriter.c
+
 libocilib_la-subscription.lo: subscription.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libocilib_la_CFLAGS) $(CFLAGS) -MT libocilib_la-subscription.lo -MD -MP -MF $(DEPDIR)/libocilib_la-subscription.Tpo -c -o libocilib_la-subscription.lo `test -f 'subscription.c' || echo '$(srcdir)/'`subscription.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libocilib_la-subscription.Tpo $(DEPDIR)/libocilib_la-subscription.Plo
@@ -1407,6 +1431,7 @@ clean-am: clean-generic clean-libLTLIBRARIES clean-libtool \
 distclean: distclean-am
 		-rm -f ./$(DEPDIR)/libocilib_la-agent.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-array.Plo
+	-rm -f ./$(DEPDIR)/libocilib_la-authinfo.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-bind.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-callback.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-collection.Plo
@@ -1454,6 +1479,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/libocilib_la-sodaoptions.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-statement.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-stringutils.Plo
+	-rm -f ./$(DEPDIR)/libocilib_la-stringwriter.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-subscription.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-threading.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-timestamp.Plo
@@ -1512,6 +1538,7 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 		-rm -f ./$(DEPDIR)/libocilib_la-agent.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-array.Plo
+	-rm -f ./$(DEPDIR)/libocilib_la-authinfo.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-bind.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-callback.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-collection.Plo
@@ -1559,6 +1586,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libocilib_la-sodaoptions.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-statement.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-stringutils.Plo
+	-rm -f ./$(DEPDIR)/libocilib_la-stringwriter.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-subscription.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-threading.Plo
 	-rm -f ./$(DEPDIR)/libocilib_la-timestamp.Plo

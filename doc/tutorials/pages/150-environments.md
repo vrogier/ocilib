@@ -103,7 +103,7 @@ lifetimes explicitly before the `Environment` is destroyed.
 
 Environment setup happens once, at process start, before anything else:
 
-1. **Create the environment** — `OCI_EnvironmentCreate(handler, NULL, flags)`:
+1. **Create the environment** — `OCI_EnvironmentCreate(handler, NULL, NULL, flags)`:
    the error handler callback goes here, the mode flags (threaded, events)
    lock in the OCILIB feature set.
 2. **Register the error handler** — the C API reports via return codes; the

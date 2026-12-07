@@ -11,7 +11,7 @@ namespace TestCppApi
     static Json MakeJson(const Connection& con, const String& text)
     {
         auto json = Json(con);
-        json.LoadText(text);
+        json.FromString(text);
         return json;
     }
 
@@ -59,9 +59,9 @@ namespace TestCppApi
         static std::vector<OCI_Int32> ids = { 1, 2 };
         static std::vector<Json> jsons;
         jsons.emplace_back(con);
-        jsons.back().LoadText(OCI_TEXT("{\"a\":1}"));
+        jsons.back().FromString(OCI_TEXT("{\"a\":1}"));
         jsons.emplace_back(con);
-        jsons.back().LoadText(OCI_TEXT("{\"a\":2}"));
+        jsons.back().FromString(OCI_TEXT("{\"a\":2}"));
 
         auto stmt = Statement(con);
         stmt.Prepare(OCI_TEXT("INSERT INTO TestJson_CppBindArray (id, value) VALUES (:id, :j)"));

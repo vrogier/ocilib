@@ -42,7 +42,7 @@ wrapper class.
 | `OCI_ShardingKey*` | `ShardingKey` | `AddColumn<T>` |
 | `OCI_SodaDatabase/Coll/Doc/Options` + cursors | `SodaDatabase`, `SodaCollection`, `SodaDocument`, `SodaOptions`, `SodaDocumentCursor`, `SodaCollectionCursor` | cursors are input iterators |
 | `OCI_Hash*` | — | use `std::unordered_map` |
-| `OCI_Server*Output`, `OCI_ConnectionBreak`, `OCI_ConnectionPing`, `OCI_ConnectionImmediate*`, `OCI_ResultsetGetStruct`, `OCI_EnvironmentSetFormat` | `Connection::EnableServerOutput`/`GetServerOutput`, `Break`, `Ping` — mostly on `Connection`/`Statement` | `Immediate`/`GetStruct`/`SetFormat` stay C-side (no direct C++ twin) |
+| `OCI_Server*Output`, `OCI_ConnectionBreak`, `OCI_ConnectionPing`, `OCI_ConnectionImmediate*`, `OCI_ResultsetGetStruct`, `OCI_EnvironmentSetFormat` | `Connection::EnableServerOutput`/`GetServerOutput`, `Break`, `Ping` — mostly on `Connection`/`Statement` | `Immediate`/`SetFormat` stay C-side; row materialization is `OCI_ResultsetGetStruct` in C and the parallel `Row::As`/`Rows().As` tuple API in C++ |
 | `OCI_EnvironmentGetOCIRuntimeVersion`/`GetOCICompileVersion`/`GetImportMode`/`GetCharset`/`OCI_HandleGetEnvironment`/`OCI_EnvironmentEnableWarnings` | `Environment`/`core` helpers | mostly `Environment` methods/statics |
 | `OCI_Connection{Enable,Disable,Get}ServerOutput` | `Connection::EnableServerOutput`/`DisableServerOutput`/`GetServerOutput` | DBMS_OUTPUT |
 

@@ -157,6 +157,9 @@
     <ClCompile Include="TestLobCpp.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
+    <ClCompile Include="TestTextBuffer.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
     <ClCompile Include="TestNumber.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
@@ -316,6 +319,9 @@
     <ClCompile Include="..\src\stringutils.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\stringwriter.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="TestNotifications.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
@@ -457,6 +463,9 @@
     <ClCompile Include="TestRowIteratorCpp.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
+    <ClCompile Include="TestStringArgCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
     <ClCompile Include="TestSoda.cpp">
       <Filter>Tests suite\Soda</Filter>
     </ClCompile>
@@ -464,6 +473,9 @@
       <Filter>Tests suite\Soda</Filter>
     </ClCompile>
     <ClCompile Include="TestStatement.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="TestStatementCpp.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestStringutils.cpp">
@@ -665,6 +677,9 @@
     <ClInclude Include="..\include\ocilibcpp\detail\Resultset.hpp">
       <Filter>Include\ocilibcpp\detail</Filter>
     </ClInclude>
+    <ClInclude Include="..\include\ocilibcpp\detail\ResultsetTypedRows.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
     <ClInclude Include="..\include\ocilibcpp\detail\Statement.hpp">
       <Filter>Include\ocilibcpp\detail</Filter>
     </ClInclude>
@@ -672,6 +687,9 @@
       <Filter>Include\ocilibcpp\detail</Filter>
     </ClInclude>
     <ClInclude Include="..\include\ocilibcpp\detail\Timestamp.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\ocilibcpp\detail\TokenRenewal.hpp">
       <Filter>Include\ocilibcpp\detail</Filter>
     </ClInclude>
     <ClInclude Include="..\include\ocilibcpp\detail\Transaction.hpp">
@@ -861,6 +879,9 @@
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\src\stringutils.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\stringwriter.h">
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\src\subscription.h">

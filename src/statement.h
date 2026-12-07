@@ -819,7 +819,7 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibStatementGetSqlErrorPos
     OCI_Statement* stmt
 );
 
-OCI_SYM_LOCAL OCI_UInt32 OcilibStatementGetAffectedRows
+OCI_SYM_LOCAL OCI_UInt64 OcilibStatementGetAffectedRows
 (
     OCI_Statement* stmt
 );

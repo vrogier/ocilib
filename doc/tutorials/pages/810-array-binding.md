@@ -78,7 +78,7 @@ Scalar arrays are contiguous memory. Handle-based types use arrays of object han
 
 ## Batch errors
 
-OCILIB executes regular array DML in Oracle's batch-error mode: Oracle attempts the rows, collects row errors, and processes the rows that did not fail. The execute reports failure if the batch contains errors; `OCI_StatementGetAffectedRows` still tells you how many rows were successfully processed.
+OCILIB executes regular array DML in Oracle's batch-error mode: Oracle attempts the rows, collects row errors, and processes the rows that did not fail. The C execute reports failure if the batch contains errors; `OCI_StatementGetAffectedRows` still tells you how many rows were successfully processed. In C++, batch errors are collected on the statement as an out-of-band result: inspect `GetBatchErrors()` after `ExecutePrepared()` whether or not the call throws.
 
 Read the count with `OCI_StatementGetBatchErrorCount`, then call `OCI_StatementGetBatchError` repeatedly until it returns `NULL`. `OCI_ErrorGetRow` is the zero-based input-array position of the failing row. Batch error handles belong to the statement and are reset by the next execution.
 
@@ -96,19 +96,26 @@ if (!OCI_StatementExecutePrepared(st))
 ```
 
 ```cpp
+std::vector<Exception> errors;
+
 try
 {
     st.ExecutePrepared();
+    errors = st.GetBatchErrors();
 }
 catch (const Exception&)
 {
-    std::vector<Exception> errors;
-    st.GetBatchErrors(errors);              /* output parameter, not a return value */
-
-    for (const Exception& err : errors)
+    errors = st.GetBatchErrors();
+    if (errors.empty())
     {
-        std::cout << "row " << err.GetRow() << ": " << err.what() << "\n";
+        throw;  // not a batch error
     }
+}
+
+for (const Exception& err : errors)
+{
+    std::cout << "row " << err.GetRow() << ": " << err.what() << "
+";
 }
 ```
 

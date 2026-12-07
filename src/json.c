@@ -25,6 +25,7 @@
 #include "macros.h"
 #include "memory.h"
 #include "stringutils.h"
+#include "stringwriter.h"
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibJsonInitialize
@@ -398,15 +399,14 @@ OCI_Boolean OcilibJsonLoadBinary
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibJsonToText
+ * OcilibJsonWriteText
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibJsonToText
+OCI_Boolean OcilibJsonWriteText
 (
-    OCI_Json     *json,
-    OCI_Char     *buffer,
-    OCI_UInt32   *length,
-    OCI_JsonPrint print
+    OCI_Json       *json,
+    OCI_JsonPrint   print,
+    OCI_TextWriter *writer
 )
 {
     ENTER_FUNC
@@ -415,15 +415,23 @@ OCI_Boolean OcilibJsonToText
         /* context */ OCI_IPC_JSON, json
     );
 
-    char           *dbstr        = NULL;
-    OCI_Int32       dbsize       = 0;
-    OCI_Int32       attempt      = 0;
-    sword           res          = OCI_ERROR;
-    oraub8          bytes        = 0;
-    const OCI_Int32 max_attempts = 16;
+    /* first serialization attempt uses a stack buffer: small documents
+       (the common case) need no heap allocation at all. Larger ones fall
+       into the doubling retry loop since OCIJsonToTextBuffer has no
+       size-query mode. */
+
+    char stack_buf[2048];
+
+    char    *heapstr       = NULL;
+    char    *dbstr         = stack_buf;
+    oraub8   capacity      = (oraub8) sizeof(stack_buf);
+    oraub8   bytes         = 0;
+    OCI_Size required_size = 0;
+
+    sword res = OCI_ERROR;
 
     CHECK_PTR(OCI_IPC_JSON, json);
-    CHECK_PTR(OCI_IPC_VOID, length);
+    CHECK_PTR(OCI_IPC_VOID, writer);
     CHECK_PTR(OCI_IPC_CONNECTION, json->con);
     CHECK_FEATURE(json->con, OCI_FEATURE_JSON, OCI_21_1);
 
@@ -434,21 +442,13 @@ OCI_Boolean OcilibJsonToText
        environment csid — UTF-16 on wide builds — which older clients (e.g.
        instant client 21.15) silently fail to produce. */
 
+    const OCI_Int32 max_attempts = 16;
+    OCI_Int32       attempt      = 0;
+
     do
     {
-        if (NULL != dbstr)
-        {
-            FREE(dbstr);
-        }
-
-        dbsize = (0 == dbsize) ? 1024 : (dbsize * 2);
         attempt++;
-
-        dbstr = (char *) OcilibMemoryAlloc(json->con->env, OCI_IPC_STRING,
-                                           sizeof(char), (OCI_Size) dbsize + 1, FALSE);
-        CHECK_NULL(dbstr);
-
-        bytes = (oraub8) (OCI_Size)(dbsize + 1);
+        bytes = capacity;
 
         res = json->con->env->api->OCIJsonToTextBuffer
               (
@@ -467,8 +467,21 @@ OCI_Boolean OcilibJsonToText
 
             OCI_ERROR_GET(json->con->env->err, &err_code, NULL, 0);
 
-            if ((40781 == err_code) && (attempt < max_attempts))
+            if ((OCI_ORA_JSON_BUFFER_UNDERFLOW == err_code) && (attempt < max_attempts))
             {
+                capacity *= 2;
+
+                if (NULL != heapstr)
+                {
+                    FREE(heapstr);
+                }
+
+                heapstr = (char *) OcilibMemoryAlloc(json->con->env, OCI_IPC_STRING,
+                                                     sizeof(char), (OCI_Size) capacity, FALSE);
+                CHECK_NULL(heapstr);
+
+                dbstr = heapstr;
+
                 continue;
             }
 
@@ -481,41 +494,91 @@ OCI_Boolean OcilibJsonToText
     /* dbstr holds AL32UTF8 — OcilibStringUTF8ToNative is a bounded copy on
        MBCS builds and a real UTF-8 -> UTF-16 transcode on wide builds */
 
-    if (NULL == buffer)
-    {
-        *length = (OCI_UInt32) OcilibStringUTF8ToNative(dbstr, (OCI_Size) bytes, NULL, 0);
-        SET_SUCCESS();
-    }
-    else
-    {
-        OCI_UInt32 outlen = (OCI_UInt32) OcilibStringUTF8ToNative(
-            dbstr, (OCI_Size) bytes, buffer, (OCI_Size) *length + 1);
+    required_size = OcilibStringUTF8ToNative(dbstr, (OCI_Size) bytes, NULL, 0);
 
-        if (outlen > *length)
+    if (NULL != writer->buffer && writer->length < writer->capacity)
+    {
+        const OCI_Size remaining_size = writer->capacity - writer->length;
+
+        if (remaining_size >= required_size)
         {
-            outlen = *length;
+            OcilibStringUTF8ToNative(dbstr, (OCI_Size) bytes,
+                                     writer->buffer + writer->length,
+                                     remaining_size + 1);
         }
-
-        buffer[outlen] = 0;
-        *length        = outlen;
-
-        SET_SUCCESS();
     }
+
+    OcilibStringWriterCommit(writer, required_size);
 
 #else
 
-    OCI_NOT_USED(buffer);
     OCI_NOT_USED(print);
+    OCI_NOT_USED(writer);
+
+    CHECK(FALSE);
 
 #endif
 
+    SET_SUCCESS();
+
     CLEANUP_AND_EXIT_FUNC
     (
-        if (NULL != dbstr)
+        if (NULL != heapstr)
         {
-            FREE(dbstr);
+            FREE(heapstr);
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibJsonToText
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibJsonToText
+(
+    OCI_Json     *json,
+    OCI_JsonPrint print,
+    OCI_Char     *buffer,
+    OCI_Size     *length
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_JSON, json
+    );
+
+    OCI_Size  size        = 0;
+    OCI_Char *work_buffer = NULL;
+
+    CHECK_PTR(OCI_IPC_JSON, json);
+    CHECK_PTR(OCI_IPC_VOID, length);
+
+    if (NULL != buffer && *length > 0)
+    {
+        const OCI_Size capacity = *length - 1;
+
+        size        = capacity;
+        work_buffer = buffer;
+    }
+
+    OCI_TextWriter writer;
+
+    OcilibStringWriterInit(&writer, work_buffer, size);
+    CHECK(OcilibJsonWriteText(json, print, &writer));
+
+    size = writer.length;
+
+    CHECK(OcilibStringCheckTextBuffer(&ocilib_call_context, size, buffer, length));
+
+    if (NULL != buffer)
+    {
+        *length = size;
+    }
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *

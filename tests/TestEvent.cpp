@@ -6,7 +6,7 @@ namespace TestCApi
     static std::atomic<OCI_Int32> TestEventCount{0};
     static OCI_Subscription* TestEventSub = nullptr;
 
-    static void TestEventHandler(OCI_Event* event)
+    static void TestEventHandler(void *ctx, OCI_Event* event)
     {
         EXPECT_NE(nullptr, event);
         EXPECT_EQ(OCI_ENT_OBJECT_CHANGED, OCI_EventGetType(event));
@@ -40,7 +40,7 @@ namespace TestCApi
         const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
         ASSERT_NE(nullptr, conn);
 
-        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("TestEventSub"), OCI_CNT_ROWS, TestEventHandler, OCI_SRM_DEFAULT, 0);
+        const auto sub = OCI_SubscriptionCreate(conn, OCI_TEXT("TestEventSub"), OCI_CNT_ROWS, TestEventHandler, nullptr, OCI_SRM_DEFAULT, 0);
         ASSERT_NE(nullptr, sub);
 
         TestEventSub = sub;

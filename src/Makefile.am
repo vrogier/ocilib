@@ -64,6 +64,7 @@ libocilib_la_SOURCES=       \
     shardingkey.c           \
     statement.c             \
     stringutils.c           \
+    stringwriter.c          \
     subscription.c          \
     threading.c             \
     timestamp.c             \
@@ -98,6 +99,7 @@ include_HEADERS=                      	    \
 noinst_HEADERS=             \
     agent.h                 \
     array.h                 \
+    authinfo.h              \
     bind.h                  \
     callback.h              \
     collection.h            \
@@ -148,6 +150,7 @@ noinst_HEADERS=             \
     shardingkey.h           \
     statement.h             \
     stringutils.h           \
+    stringwriter.h          \
     subscription.h          \
     threading.h             \
     timestamp.h             \

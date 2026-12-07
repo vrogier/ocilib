@@ -168,11 +168,12 @@ hire = hire.LastDay();                    /* NEW Date — assign the result */
 :::sample
 ```c
 OCI_Char buf[64];
+OCI_Size len = sizeof(buf) / sizeof(OCI_Char);
 struct tm tmv;
 time_t    t;
 
 OCI_DateFromText(d, OCI_TEXT("2026-11-06 14:30"), OCI_TEXT("YYYY-MM-DD HH24:MI"));
-OCI_DateToText  (d, OCI_TEXT("DD-MON-YYYY"), sizeof(buf)/sizeof(OCI_Char), buf);
+OCI_DateToText  (d, OCI_TEXT("DD-MON-YYYY"), buf, &len);
 
 OCI_DateToCTime (d, &tmv, &t);            /* out: broken-down + epoch   */
 OCI_DateFromCTime(d, &tmv, t);            /* in: both forms             */

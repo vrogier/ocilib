@@ -1997,27 +1997,10 @@ const OCI_Char * OcilibConnectionGetUserName
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionGetPassword
+ * OcilibConnectionChangePassword
  * --------------------------------------------------------------------------------------------- */
 
-const OCI_Char * OcilibConnectionGetPassword
-(
-    OCI_Connection *con
-)
-{
-    GET_PROP
-    (
-        /* result */ const OCI_Char*, NULL,
-        /* handle */ OCI_IPC_CONNECTION, con,
-        /* member */ pwd
-    );
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionSetPassword
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibConnectionSetPassword
+OCI_Boolean OcilibConnectionChangePassword
 (
     OCI_Connection *con,
     const OCI_Char *password
@@ -3181,7 +3164,8 @@ OCI_Boolean OcilibConnectionIsTAFCapable
 OCI_Boolean OcilibConnectionSetTAFHandler
 (
     OCI_Connection *con,
-    OCI_TAFHandler  handler
+    OCI_TAFHandler  handler,
+    void           *ctx
 )
 {
     ENTER_FUNC
@@ -3202,7 +3186,8 @@ OCI_Boolean OcilibConnectionSetTAFHandler
 
         memset(&fo_struct, 0, sizeof(fo_struct));
 
-        con->taf_handler = handler;
+        con->taf_handler     = handler;
+        con->taf_handler_ctx = ctx;
 
         if (con->taf_handler)
         {

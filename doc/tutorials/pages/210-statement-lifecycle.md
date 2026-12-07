@@ -91,8 +91,8 @@ After execution, the statement reports what the server did with it:
 | C function | C++ method | Returns |
 |------------|------------|---------|
 | `OCI_StatementGetSql` | `GetSql()` | the current SQL text |
-| `OCI_StatementGetSqlVerb` | `GetSQLVerb()` | `"SELECT"`, `"INSERT"`, … |
-| `OCI_StatementGetSqlCommand` | `GetSQLCommand()` | OCI command code |
+| `OCI_StatementGetSqlVerb` | `GetSqlVerb()` | `"SELECT"`, `"INSERT"`, … |
+| `OCI_StatementGetSqlCommand` | `GetSqlCommand()` | OCI command code |
 | `OCI_StatementGetType` | `GetStatementType()` | statement class enum |
 | `OCI_StatementGetSqlIdentifier` | `GetSqlIdentifier()` | shared-cursor hash id |
 | `OCI_StatementGetSqlErrorPos` | `GetSqlErrorPos()` | parse-error byte offset in the SQL |
@@ -107,7 +107,7 @@ printf("%s -> %u row(s)\n", OCI_StatementGetSqlVerb(st), OCI_StatementGetAffecte
 
 ```cpp
 st.Execute("update employees set sal = sal * 1.05 where deptno = 20");
-std::cout << st.GetSQLVerb() << " -> " << st.GetAffectedRows() << " row(s)\n";
+std::cout << st.GetSqlVerb() << " -> " << st.GetAffectedRows() << " row(s)\n";
 ```
 :::
 

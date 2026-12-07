@@ -41,7 +41,7 @@ level: beginner
 | `BFILE` | `OCI_ResultsetGetFile` | `Get<File>` | `OCI_File` / `File` |
 | `LONG`, `LONG RAW` | `OCI_ResultsetGetLong` | `Get<Clong>`/`Get<Blong>` | `OCI_Long` / `Clong`/`Blong` |
 | object types | `OCI_ResultsetGetObject` | `Get<Object>` | `OCI_Object` / `Object` |
-| `VARRAY` / nested table | `OCI_ResultsetGetColl` | `Get<Collection<T>>` | `OCI_Collection` / `Collection` |
+| `VARRAY` / nested table | `OCI_ResultsetGetCollection` | `Get<Collection<T>>` | `OCI_Collection` / `Collection` |
 | `REF` | `OCI_ResultsetGetReference` | `Get<Reference>` | `OCI_Reference` / `Reference` |
 | `SYS.XMLTYPE` | `OCI_ResultsetGetXmlType` | `Get<XmlType>` | `OCI_XmlType` / `XmlType` |
 | `JSON` | `OCI_ResultsetGetJson` | `Get<Json>` | `OCI_Json` / `Json` |
@@ -102,4 +102,4 @@ Choosing the right getter is a two-step lookup:
 - Values are copied; handles are borrowed from the current row.
 - C++ `Get<T>` maps the same table onto types, `GetOptional<T>` adds NULL safety.
 
-**Next:** skip getters entirely for fixed shapes — map a row straight into a C struct.
+**Next:** skip per-column getters for fixed shapes — materialize a row as a C struct or a C++ tuple.

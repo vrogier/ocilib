@@ -39,7 +39,7 @@ namespace ocilib
         return Connection(core::Check(OCI_SodaDatabaseGetConnection(*this)), GetHandle(), false);
     }
 
-    inline SodaCollection SodaDatabase::CreateCollection(const String& name, const String& metadata)
+    inline SodaCollection SodaDatabase::CreateCollection(StringArg name, StringArg metadata)
     {
         OCI_SodaCollection* coll = core::Check
                                    (
@@ -49,7 +49,7 @@ namespace ocilib
         return SodaCollection(coll, GetHandle());
     }
 
-    inline SodaCollection SodaDatabase::OpenCollection(const String& name)
+    inline SodaCollection SodaDatabase::OpenCollection(StringArg name)
     {
         OCI_SodaCollection* coll = core::Check
                                    (
@@ -59,7 +59,7 @@ namespace ocilib
         return SodaCollection(coll, GetHandle());
     }
 
-    inline SodaCollectionCursor SodaDatabase::GetCollections(const String& startName)
+    inline SodaCollectionCursor SodaDatabase::GetCollections(StringArg startName)
     {
         OCI_SodaCollectionCursor* cursor = core::Check
                                            (
@@ -69,7 +69,7 @@ namespace ocilib
         return SodaCollectionCursor(cursor, GetHandle());
     }
 
-    inline SodaDocument SodaDatabase::CreateDocumentFromText(const String& content, const String& key)
+    inline SodaDocument SodaDatabase::CreateDocumentFromText(StringArg content, StringArg key)
     {
         OCI_SodaDocument* doc = core::Check
                                 (
@@ -85,7 +85,7 @@ namespace ocilib
         return SodaDocument(doc, GetHandle());
     }
 
-    inline SodaDocument SodaDatabase::CreateDocumentFromJson(const Json& json, const String& key)
+    inline SodaDocument SodaDatabase::CreateDocumentFromJson(const Json& json, StringArg key)
     {
         OCI_SodaDocument* doc = core::Check
                                 (

@@ -687,10 +687,11 @@ static void OcilibEnvironmentClearSymbolsAbove
 
     if (version < OCI_9_2)
     {
-        env->api->OCINlsGetInfo   = NULL;
-        env->api->OCIEnvNlsCreate = NULL;
-        env->api->OCIStmtPrepare2 = NULL;
-        env->api->OCIStmtRelease  = NULL;
+        env->api->OCINlsGetInfo        = NULL;
+        env->api->OCINlsNumericInfoGet = NULL;
+        env->api->OCIEnvNlsCreate      = NULL;
+        env->api->OCIStmtPrepare2      = NULL;
+        env->api->OCIStmtRelease       = NULL;
     }
 
     if (version < OCI_9_1)
@@ -921,11 +922,12 @@ static void OcilibEnvironmentLoadSymbols
     env->api->OCISubscriptionUnRegister  = OCISubscriptionUnRegister;
 #endif
 #if OCI_VERSION_COMPILE >= OCI_9_2
-    env->api->OCIStmtFetch2   = OCIStmtFetch2;
-    env->api->OCIEnvNlsCreate = OCIEnvNlsCreate;
-    env->api->OCINlsGetInfo   = OCINlsGetInfo;
-    env->api->OCIStmtPrepare2 = OCIStmtPrepare2;
-    env->api->OCIStmtRelease  = OCIStmtRelease;
+    env->api->OCIStmtFetch2        = OCIStmtFetch2;
+    env->api->OCIEnvNlsCreate      = OCIEnvNlsCreate;
+    env->api->OCINlsGetInfo        = OCINlsGetInfo;
+    env->api->OCINlsNumericInfoGet = OCINlsNumericInfoGet;
+    env->api->OCIStmtPrepare2      = OCIStmtPrepare2;
+    env->api->OCIStmtRelease       = OCIStmtRelease;
 #endif
 #if OCI_VERSION_COMPILE >= OCI_10_1
     env->api->OCILobGetStorageLimit = OCILobGetStorageLimit;
@@ -1246,6 +1248,7 @@ static void OcilibEnvironmentLoadSymbols
     LIB_SYMBOL(env->lib_handle, "OCIDBShutdown", env->api->OCIDBShutdown, OCIDBSHUTDOWN);
     LIB_SYMBOL(env->lib_handle, "OCIEnvNlsCreate", env->api->OCIEnvNlsCreate, OCIENVNLSCREATE);
     LIB_SYMBOL(env->lib_handle, "OCINlsGetInfo", env->api->OCINlsGetInfo, OCINLSGETINFO);
+    LIB_SYMBOL(env->lib_handle, "OCINlsNumericInfoGet", env->api->OCINlsNumericInfoGet, OCINLSNUMERICINFOGET);
     LIB_SYMBOL(env->lib_handle, "OCIStmtPrepare2", env->api->OCIStmtPrepare2, OCISTMTPREPARE2);
     LIB_SYMBOL(env->lib_handle, "OCIStmtRelease", env->api->OCIStmtRelease, OCISTMTRELEASE);
     LIB_SYMBOL(env->lib_handle, "OCISubscriptionRegister", env->api->OCISubscriptionRegister, OCISUBSCRIPTIONREGISTER);
@@ -1494,6 +1497,7 @@ static void OcilibEnvironmentReleaseCreateFailure
 OCI_Environment * OcilibEnvironmentCreate
 (
     OCI_ErrorHandler err_handler,
+    void            *err_ctx,
     const OCI_Char  *lib_path,
     OCI_EnvMode      mode,
     OCI_UInt32       version
@@ -1560,10 +1564,11 @@ OCI_Environment * OcilibEnvironmentCreate
         env->mutex_initialized = TRUE;
     }
 
-    env->error_handler   = err_handler;
-    env->version_compile = OCI_VERSION_COMPILE;
-    env->env_mode        = mode;
-    env->charset         = (sizeof(OCI_Char) == sizeof(wchar_t)) ? OCI_CHAR_WIDE : OCI_CHAR_MBCS;
+    env->error_handler     = err_handler;
+    env->error_handler_ctx = err_ctx;
+    env->version_compile   = OCI_VERSION_COMPILE;
+    env->env_mode          = mode;
+    env->charset           = (sizeof(OCI_Char) == sizeof(wchar_t)) ? OCI_CHAR_WIDE : OCI_CHAR_MBCS;
 
     /* The dispatch table uses plain calloc because memory accounting is not
        operational yet. */
@@ -1610,6 +1615,11 @@ OCI_Environment * OcilibEnvironmentCreate
             FREE(str);
         }
     }
+
+    /* Conservative fallback valid for every Oracle client charset. The exact
+       value is queried once the OCI environment handle exists. */
+
+    env->nls_char_max_bytes = OCI_UTF8_BYTES_PER_CHAR;
 
 #ifdef OCI_IMPORT_RUNTIME
 
@@ -1791,6 +1801,19 @@ OCI_Environment * OcilibEnvironmentCreate
     else
     {
         THROW_NO_ARGS(OcilibExceptionOCIEnvironment);
+    }
+
+    if (NULL != env->api->OCINlsNumericInfoGet)
+    {
+        sb4 char_max_bytes = 0;
+
+        OCI_CALL(ret, OCINlsNumericInfoGet, env->handle, env->err,
+                 &char_max_bytes, OCI_NLS_CHARSET_MAXBYTESZ);
+
+        if (OCI_SUCCESSFUL(ret) && char_max_bytes > 0)
+        {
+            env->nls_char_max_bytes = (OCI_UInt32) char_max_bytes;
+        }
     }
 
     /* allocate connections internal list */
@@ -2129,15 +2152,24 @@ OCI_Boolean OcilibEnvironmentEnableWarnings
 OCI_Boolean OcilibEnvironmentSetErrorHandler
 (
     OCI_Environment *env,
-    OCI_ErrorHandler handler
+    OCI_ErrorHandler handler,
+    void            *ctx
 )
 {
-    SET_LIB_PROP
+    ENTER_FUNC
     (
-        env,
-        /* member */ env->error_handler,
-        /* value  */ handler
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_ENVIRONMENT, env
     );
+
+    CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
+
+    env->error_handler     = handler;
+    env->error_handler_ctx = ctx;
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -2147,7 +2179,8 @@ OCI_Boolean OcilibEnvironmentSetErrorHandler
 OCI_Boolean OcilibEnvironmentSetHAHandler
 (
     OCI_Environment *env,
-    OCI_HAHandler    handler
+    OCI_HAHandler    handler,
+    void            *ctx
 )
 {
     ENTER_FUNC
@@ -2182,7 +2215,8 @@ OCI_Boolean OcilibEnvironmentSetHAHandler
         env->err
     );
 
-    env->ha_handler = handler;
+    env->ha_handler     = handler;
+    env->ha_handler_ctx = ctx;
 
     WARNING_RESTORE_CAST_FUNC_TYPE
     WARNING_RESTORE_PEDANTIC

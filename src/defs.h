@@ -351,6 +351,18 @@ typedef OCI_UInt16 dbtext;
 #endif
 
 #define OCI_UTF8_BYTES_PER_CHAR 4
+
+/* text rendering sizing factors */
+
+#define OCI_TEXT_HEXADECIMAL_FACTOR      2
+#define OCI_TEXT_QUOTE_ESCAPED_FACTOR    2
+#define OCI_TEXT_UTF16_UNITS_PER_CHAR    2
+
+/* Oracle server error codes */
+
+#define OCI_ORA_NO_DATA_FOUND            1403
+#define OCI_ORA_JSON_BUFFER_UNDERFLOW    40781
+
 #define OCI_SIZE_TMP_CVT        128
 
 #ifdef _WINDOWS
