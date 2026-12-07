@@ -221,9 +221,10 @@ namespace ocilib
         return core::Check(OCI_JsonNodeRemoveItems(*this, start, count));
     }
 
-    inline void JsonNode::RenameField(StringArg oldName, StringArg newName)
+    inline JsonNode& JsonNode::RenameField(StringArg oldName, StringArg newName)
     {
         core::Check(OCI_JsonNodeRenameField(*this, oldName.c_str(), newName.c_str()));
+        return *this;
     }
 
     inline bool JsonNode::Equals(const JsonNode& other) const
@@ -231,9 +232,10 @@ namespace ocilib
         return (core::Check(OCI_JsonNodeEquals(*this, other)) == TRUE);
     }
 
-    inline void JsonNode::CopyFrom(const JsonNode& src)
+    inline JsonNode& JsonNode::CopyFrom(const JsonNode& src)
     {
         core::Check(OCI_JsonNodeCopy(*this, src));
+        return *this;
     }
 
     inline JsonNode JsonNode::Clone() const

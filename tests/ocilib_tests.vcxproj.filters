@@ -130,6 +130,9 @@
     <ClCompile Include="..\src\subscription.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\threading.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\timestamp.c">
       <Filter>Sources</Filter>
     </ClCompile>
@@ -241,7 +244,7 @@
     <ClCompile Include="TestReturningInto.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
-    <ClCompile Include="TestScrollabeCursor.cpp">
+    <ClCompile Include="TestScrollableCursor.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
     <ClCompile Include="TestRowId.cpp">
@@ -891,6 +894,9 @@
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\src\threadkey.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\threading.h">
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\src\timestamp.h">

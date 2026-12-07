@@ -470,11 +470,13 @@ static int cmd_add(int empno, const String &name, const String &job,
     Connection con = checkout();
     Statement  st(con);
 
+    String ename = name, ejob = job;   // binds require non-const host variables
+
     st.Prepare("insert into employees (empno, ename, job, sal, deptno) "
                "values (:e, :n, :j, :s, :d)");
     st.Bind(":e", empno, BindInfo::In);
-    st.Bind(":n", name, 30, BindInfo::In);
-    st.Bind(":j", job, 20, BindInfo::In);
+    st.Bind(":n", ename, 30, BindInfo::In);
+    st.Bind(":j", ejob, 20, BindInfo::In);
     st.Bind(":s", sal, BindInfo::In);
     st.Bind(":d", deptno, BindInfo::In);
     st.ExecutePrepared();

@@ -216,6 +216,9 @@
     <ClCompile Include="..\src\subscription.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\src\threading.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\src\timestamp.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -256,7 +259,7 @@
     <ClCompile Include="TestEnvironment.cpp" />
     <ClCompile Include="TestImplicitResultset.cpp" />
     <ClCompile Include="TestInterval.cpp" />
-    <ClCompile Include="TestintervalCpp.cpp" />
+    <ClCompile Include="TestIntervalCpp.cpp" />
     <ClCompile Include="TestJsonBind.cpp" />
     <ClCompile Include="TestJsonBindCpp.cpp" />
     <ClCompile Include="TestJsonCreate.cpp" />
@@ -341,7 +344,7 @@
     <ClCompile Include="TestSubscription.cpp" />
     <ClCompile Include="TestReturningInto.cpp" />
     <ClCompile Include="TestRowId.cpp" />
-    <ClCompile Include="TestScrollabeCursor.cpp" />
+    <ClCompile Include="TestScrollableCursor.cpp" />
     <ClCompile Include="TestTimestamp.cpp" />
     <ClCompile Include="TestTimestampCpp.cpp" />
     <ClCompile Include="TestVector.cpp" />
@@ -486,6 +489,7 @@
     <ClInclude Include="..\src\subscription.h" />
     <ClInclude Include="..\src\thread.h" />
     <ClInclude Include="..\src\threadkey.h" />
+    <ClInclude Include="..\src\threading.h" />
     <ClInclude Include="..\src\timestamp.h" />
     <ClInclude Include="..\src\transaction.h" />
     <ClInclude Include="..\src\typeinfo.h" />

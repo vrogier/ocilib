@@ -378,11 +378,11 @@ and sizes are optional for null-terminated strings:</p>
 <span class="p">});</span>
 </pre></div>
 </div></div>
-<p>The C++ callback type is a plain function pointer, like the HA/TAF and
+<p>The C++ callback type is a <code>std::function</code>, like the HA/TAF and
 notification callbacks. Capturing lambdas, bound member functions and stateful
-function objects cannot be passed; use a non-capturing lambda or a free/static
-function. It has no user-context parameter: application state must be reached
-through static/global state or another mechanism owned by the application.</p>
+function objects are all supported. It has no user-context parameter: lambda
+captures are the idiomatic way to reach application state (static/global state
+or another mechanism owned by the application also works).</p>
 <div class="admonition warning">
 <p class="admonition-title">C++ renewal callbacks must not throw</p>
 <p>The callback is invoked through a C/Oracle callback boundary. A C++ exception

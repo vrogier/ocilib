@@ -1,0 +1,385 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>demo/directpath_complete.c</title><link rel="stylesheet" href="../pygments.css"><style>body{font-family:monospace;margin:1em 2em}.highlight{white-space:pre;font-size:14px;line-height:1.45}h1{font-size:15px;font-family:sans-serif}</style></head><body><h1>demo/directpath_complete.c</h1><pre class="highlight"><span class="cp">#include</span><span class="w"> </span><span class="cpf">"ocilib.h"</span>
+
+<span class="cm">/* Direct path complete test suite demonstrating the following workflows :</span>
+
+<span class="cm">- Normal loads</span>
+<span class="cm">- Loads with conversion errors</span>
+<span class="cm">- Loads with loading errors</span>
+<span class="cm">- Loads with insufficient buffers</span>
+<span class="cm">- Loads using force mode</span>
+<span class="cm">*/</span>
+
+<span class="cp">#define SIZE_ARRAY 10</span>
+<span class="cp">#define NB_LOAD    10</span>
+<span class="cp">#define SIZE_COL1  20</span>
+<span class="cp">#define SIZE_COL2  30</span>
+<span class="cp">#define SIZE_COL3  8</span>
+<span class="cp">#define NUM_COLS   3</span>
+<span class="cp">#define TABLE_NAME "test_dp"</span>
+<span class="cp">#define CONST_NAME "test_dp_unique"</span>
+<span class="cp">#define NB_ERROR   2</span>
+<span class="cp">#define NB_TOTAL    (SIZE_ARRAY * NB_LOAD)</span>
+
+<span class="k">static</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w">      </span><span class="n">partionning_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TRUE</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="n">OCI_AuthInfo</span><span class="w">    </span><span class="o">*</span><span class="n">auth</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">create_table</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span>
+<span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">drop_table</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span>
+<span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_load</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w">     </span><span class="n">gen_conv_error</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w">     </span><span class="n">gen_load_error</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w">     </span><span class="n">gen_buffer_error</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w">     </span><span class="n">force</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">char</span><span class="w">           </span><span class="o">*</span><span class="n">test_name</span>
+<span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">check_data</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="n">dp</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w">     </span><span class="n">gen_conv_error</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w">     </span><span class="n">gen_load_error</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w">     </span><span class="n">force</span>
+<span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">check_results</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="n">dp</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w">       </span><span class="n">expected</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w">       </span><span class="n">result</span><span class="p">,</span>
+<span class="w">    </span><span class="kt">char</span><span class="w">           </span><span class="o">*</span><span class="n">str</span>
+<span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">cleanup</span>
+<span class="p">(</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span>
+<span class="w">    </span><span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="n">dp</span>
+<span class="p">);</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ENV_DEFAULT</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">env</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">db</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_DB"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">usr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_USR"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">pwd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_PWD"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_AuthInfoSetCredentials</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">con</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* Nominal test */</span>
+<span class="w">    </span><span class="n">do_load</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="s">"TEST BASE         - DEFAULT MODE"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* insufficient stream buffer size tests */</span>
+<span class="w">    </span><span class="n">do_load</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="s">"TEST SMALL BUFFER - DEFAULT MODE"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">do_load</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="s">"TEST SMALL BUFFER - FORCE   MODE"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* conversion error tests */</span>
+<span class="w">    </span><span class="n">do_load</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="s">"TEST CONV   ERROR - DEFAULT MODE"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">do_load</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="s">"TEST CONV   ERROR - FORCE   MODE"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* loading error tests */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">partionning_enabled</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">do_load</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="s">"TEST LOAD   ERROR - DEFAULT MODE"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">do_load</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="s">"TEST LOAD   ERROR - FORCE   MODE"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_EnvironmentFree</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_SUCCESS</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">create_table</span><span class="p">(</span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* create a partitioned table (for loading error) */</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionImmediateFormat</span><span class="p">(</span><span class="n">con</span><span class="p">,</span>
+<span class="w">                                                    </span><span class="s">"create table %m(val_int int not null, val_str varchar2(30), val_date date) partition by range(val_int) ( partition test_dp_1 values less than (501),  partition test_dp_2 values less than (1001))"</span><span class="p">,</span>
+<span class="w">                                                    </span><span class="n">TABLE_NAME</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* in case partitioning is not available, create a regular table and disable loading errtests */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">res</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">partionning_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FALSE</span><span class="p">;</span>
+<span class="w">        </span><span class="n">res</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionImmediateFormat</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"create table %m(val_int int not null, val_str varchar2(30), val_date date)"</span><span class="p">,</span><span class="w"> </span><span class="n">TABLE_NAME</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* exit tests if table cannot be created */</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">res</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"FAILED : table cannot be created</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">drop_table</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="w">        </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="w">        </span><span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+<span class="w">        </span><span class="n">OCI_EnvironmentFree</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">        </span><span class="n">exit</span><span class="p">(</span><span class="n">EXIT_FAILURE</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">drop_table</span><span class="p">(</span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_ConnectionImmediateFormat</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"drop table %m"</span><span class="p">,</span><span class="w"> </span><span class="n">TABLE_NAME</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">cleanup</span><span class="p">(</span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="n">dp</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_DirectPathFree</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_EnvironmentFree</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">check_results</span><span class="p">(</span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">expected</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">str</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">expected</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"FAILED : %s - expected  %d - result %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">str</span><span class="p">,</span><span class="w"> </span><span class="n">expected</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">);</span>
+<span class="w">        </span><span class="n">OCI_DirectPathFree</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="w">        </span><span class="n">drop_table</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="w">        </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="w">        </span><span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+<span class="w">        </span><span class="n">OCI_EnvironmentFree</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">        </span><span class="n">exit</span><span class="p">(</span><span class="n">EXIT_FAILURE</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">check_data</span><span class="p">(</span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">gen_conv_error</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">gen_load_error</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">force</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">nb_rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">OCI_ConnectionImmediateFormat</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"select count(*) from %m"</span><span class="p">,</span><span class="w"> </span><span class="n">TABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ARG_OF</span><span class="p">(</span><span class="o">&amp;</span><span class="n">nb_rows</span><span class="p">));</span>
+<span class="w">    </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="p">((</span><span class="n">gen_conv_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">force</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">gen_load_error</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="n">NB_TOTAL</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">NB_ERROR</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">NB_TOTAL</span><span class="p">,</span><span class="w"> </span><span class="n">nb_rows</span><span class="p">,</span><span class="w"> </span><span class="s">"total rows in database"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_ConnectionImmediateFormat</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"select count(distinct val_int) from %m"</span><span class="p">,</span><span class="w"> </span><span class="n">TABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ARG_OF</span><span class="p">(</span><span class="o">&amp;</span><span class="n">nb_rows</span><span class="p">));</span>
+<span class="w">    </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="p">((</span><span class="n">gen_conv_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">force</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">gen_load_error</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="n">NB_TOTAL</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">NB_ERROR</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">NB_TOTAL</span><span class="p">,</span><span class="w"> </span><span class="n">nb_rows</span><span class="p">,</span><span class="w"> </span><span class="s">"distinct rows in database"</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">do_load</span><span class="p">(</span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">gen_conv_error</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">gen_load_error</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">gen_buffer_error</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">force</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">test_name</span><span class="p">)</span>
+<span class="p">{</span>
+
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">val1</span><span class="p">[</span><span class="n">SIZE_COL1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">val2</span><span class="p">[</span><span class="n">SIZE_COL2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">val3</span><span class="p">[</span><span class="n">SIZE_COL3</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
+
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">nb_rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SIZE_ARRAY</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s : "</span><span class="p">,</span><span class="w"> </span><span class="n">test_name</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* create table */</span>
+<span class="w">    </span><span class="n">create_table</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* create direct object */</span>
+<span class="w">    </span><span class="n">OCI_DirectPath</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathCreate</span><span class="p">(</span><span class="n">OCI_TypeInfoGet</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">TABLE_NAME</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TIF_TABLE</span><span class="p">),</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">NUM_COLS</span><span class="p">,</span><span class="w"> </span><span class="n">nb_rows</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* optional attributes to set */</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetBufferSize</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">gen_buffer_error</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">64000</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetConvertMode</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">force</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">OCI_DCM_FORCE</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">OCI_DCM_DEFAULT</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* describe the target table */</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"VAL_INT"</span><span class="p">,</span><span class="w"> </span><span class="n">SIZE_COL1</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"VAL_STR"</span><span class="p">,</span><span class="w"> </span><span class="n">SIZE_COL2</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_DirectPathSetColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"VAL_DATE"</span><span class="p">,</span><span class="w"> </span><span class="n">SIZE_COL3</span><span class="p">,</span><span class="w"> </span><span class="s">"YYYYMMDD"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* prepare the load */</span>
+<span class="w">    </span><span class="n">OCI_DirectPathPrepare</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* perform the load - NB_LOAD iterations of SIZE_ARRAY rows */</span>
+<span class="w">    </span><span class="n">nb_rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetMaxRows</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NB_LOAD</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="cm">/* reset the load at each iteration */</span>
+<span class="w">        </span><span class="n">OCI_DirectPathReset</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* set the values for the current load iteration */</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">nb_rows</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="cm">/* conversion and loading errors are performed on the first load for rows 5 and 8 */</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">gen_conv_error</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="cm">/* generate a conversion error - not null clause violation on column val_int  */</span>
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">gen_load_error</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="cm">/* generate a load error - if partitioning available, insert value out of declared</span>
+<span class="cm">                 * partitions ranges */</span>
+<span class="w">                </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d"</span><span class="p">,</span><span class="w"> </span><span class="mi">2500</span><span class="p">);</span>
+<span class="w">                </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="s">"value %05d"</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="n">SIZE_ARRAY</span><span class="p">));</span>
+<span class="w">                </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d%02d%02d"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">11</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val1</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val2</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val3</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">else</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="cm">/* default loading */</span>
+<span class="w">                </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d"</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="n">SIZE_ARRAY</span><span class="p">));</span>
+<span class="w">                </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="s">"value %05d"</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="n">SIZE_ARRAY</span><span class="p">));</span>
+<span class="w">                </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d%02d%02d"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">11</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val1</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val2</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val3</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="cm">/* load data to the server */</span>
+<span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">TRUE</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">nb_conv</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">            </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">nb_error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">            </span><span class="cm">/* convert data*/</span>
+<span class="w">            </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathConvert</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">            </span><span class="cm">/* retrieve the number of converted rows */</span>
+<span class="w">            </span><span class="n">nb_conv</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">OCI_DirectPathGetAffectedRows</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">            </span><span class="cm">/* conversion or loading errors are performed on the first load */</span>
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gen_conv_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">force</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_ERROR</span><span class="p">)</span>
+<span class="w">                </span><span class="p">{</span>
+<span class="w">                    </span><span class="cm">/* on conversion error in default mode, correct values for next conversion */</span>
+<span class="w">                    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorRow</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                    </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d"</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">);</span>
+<span class="w">                    </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="s">"value %05d"</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">);</span>
+<span class="w">                    </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d%02d%02d"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">row</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">row</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">11</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">row</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">                    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val1</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val2</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                    </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val3</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+
+<span class="w">                    </span><span class="n">nb_conv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">                </span><span class="p">}</span>
+
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gen_conv_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">force</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_COMPLETE</span><span class="p">)</span>
+<span class="w">                </span><span class="p">{</span>
+<span class="w">                    </span><span class="cm">/* on conversion error in force mode, check we got the expected errors*/</span>
+<span class="w">                    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">err_row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorRow</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="w">                    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">err_col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">err_row</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">-1</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">{</span>
+<span class="w">                        </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">nb_error</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="n">err_row</span><span class="p">,</span><span class="w"> </span><span class="s">"erred converted row index (force mode)"</span><span class="p">);</span>
+<span class="w">                        </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">err_col</span><span class="p">,</span><span class="w"> </span><span class="s">"erred column index in force mode"</span><span class="p">);</span>
+
+<span class="w">                        </span><span class="n">err_row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorRow</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="w">                        </span><span class="n">err_col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorColumn</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                        </span><span class="n">nb_error</span><span class="o">++</span><span class="p">;</span>
+<span class="w">                    </span><span class="p">}</span>
+
+<span class="w">                    </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">NB_ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">nb_error</span><span class="p">,</span><span class="w"> </span><span class="s">"conversion errors in force mode"</span><span class="p">);</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">}</span>
+
+<span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_FULL</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="cm">/* buffer is too small - load the stream */</span>
+
+<span class="w">                </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathLoad</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                </span><span class="cm">/* as the stream cannot accept all rows in one go,</span>
+<span class="cm">                we need to do conversion+load until all rows are processed */</span>
+
+<span class="w">                </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">nb_conv</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">SIZE_ARRAY</span><span class="p">)</span>
+<span class="w">                </span><span class="p">{</span>
+<span class="w">                    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">nb_rows</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">{</span>
+<span class="w">                        </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="n">SIZE_ARRAY</span><span class="p">));</span>
+<span class="w">                        </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="s">"value %05d"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="n">SIZE_ARRAY</span><span class="p">));</span>
+<span class="w">                        </span><span class="n">sprintf</span><span class="p">(</span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="s">"%04d%02d%02d"</span><span class="p">,</span><span class="w"> </span><span class="p">((</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2000</span><span class="p">,</span><span class="w"> </span><span class="p">((</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">11</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">((</span><span class="n">j</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">23</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="w">                        </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">val1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val1</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                        </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">val2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val2</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                        </span><span class="n">OCI_DirectPathSetEntry</span><span class="p">(</span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">val3</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_UInt32</span><span class="p">)</span><span class="n">strlen</span><span class="p">(</span><span class="n">val3</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+<span class="w">                    </span><span class="p">}</span>
+
+<span class="w">                    </span><span class="cm">/* convert again */</span>
+
+<span class="w">                    </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathConvert</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                    </span><span class="n">nb_conv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetAffectedRows</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                    </span><span class="cm">/* load again */</span>
+
+<span class="w">                    </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathLoad</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+<span class="w">                </span><span class="p">}</span>
+
+<span class="w">                </span><span class="k">break</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">OCI_DPR_COMPLETE</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="cm">/* conversion is complete */</span>
+
+<span class="w">                </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">gen_conv_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">force</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="n">SIZE_ARRAY</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">NB_ERROR</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">SIZE_ARRAY</span><span class="p">,</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">,</span><span class="w"> </span><span class="s">"converted rows"</span><span class="p">);</span>
+
+<span class="w">                </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathLoad</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">gen_load_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">                </span><span class="p">{</span>
+<span class="w">                    </span><span class="cm">/* on loading error in force mode, check we got the expected errors*/</span>
+<span class="w">                    </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">err_row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorRow</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">err_row</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">-1</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">{</span>
+<span class="w">                        </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">nb_error</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="n">err_row</span><span class="p">,</span><span class="w"> </span><span class="s">"erred loaded row index"</span><span class="p">);</span>
+
+<span class="w">                        </span><span class="n">err_row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_DirectPathGetErrorRow</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">                        </span><span class="n">nb_error</span><span class="o">++</span><span class="p">;</span>
+<span class="w">                    </span><span class="p">}</span>
+
+<span class="w">                    </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">NB_ERROR</span><span class="p">,</span><span class="w"> </span><span class="n">nb_error</span><span class="p">,</span><span class="w"> </span><span class="s">"loading errors in force mode"</span><span class="p">);</span>
+<span class="w">                </span><span class="p">}</span>
+
+<span class="w">                </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">gen_load_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">nb_conv</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">NB_ERROR</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">nb_conv</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_DirectPathGetAffectedRows</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span><span class="w"> </span><span class="s">"loaded rows"</span><span class="p">);</span>
+
+<span class="w">                </span><span class="k">break</span><span class="p">;</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/* commit load */</span>
+<span class="w">    </span><span class="n">OCI_DirectPathFinish</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* verify loading results */</span>
+<span class="w">    </span><span class="n">check_results</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="p">((</span><span class="n">gen_conv_error</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">force</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">gen_load_error</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="n">NB_TOTAL</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">NB_ERROR</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">NB_TOTAL</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_DirectPathGetRowCount</span><span class="p">(</span><span class="n">dp</span><span class="p">),</span>
+<span class="w">                  </span><span class="s">"total loaded rows"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* check data integrity in database */</span>
+<span class="w">    </span><span class="n">check_data</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">dp</span><span class="p">,</span><span class="w"> </span><span class="n">gen_conv_error</span><span class="p">,</span><span class="w"> </span><span class="n">gen_load_error</span><span class="p">,</span><span class="w"> </span><span class="n">force</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* free direct path*/</span>
+<span class="w">    </span><span class="n">OCI_DirectPathFree</span><span class="p">(</span><span class="n">dp</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* drop table */</span>
+<span class="w">    </span><span class="n">drop_table</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"SUCCESS</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></body></html>

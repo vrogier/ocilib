@@ -279,14 +279,16 @@ namespace ocilib
         return *this;
     }
 
-    inline void Interval::UpdateTimeZone(StringArg timeZone)
+    inline Interval& Interval::UpdateTimeZone(StringArg timeZone)
     {
         core::Check(OCI_IntervalFromTimeZone(*this, timeZone.c_str()));
+        return *this;
     }
 
-    inline void Interval::FromString(StringArg data)
+    inline Interval& Interval::FromString(StringArg data)
     {
         core::Check(OCI_IntervalFromText(*this, data.c_str()));
+        return *this;
     }
 
     inline String Interval::ToString(Int32 leadingPrecision, Int32 fractionPrecision) const

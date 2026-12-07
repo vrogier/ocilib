@@ -19,9 +19,9 @@ demos: [json.c, json.cpp]
 ## In context — the DOM under the document
 
 The previous page treated a JSON document as one opaque value you load, bind,
-and validate. `OCI_JsonNode` opens it up: every node in the parsed tree —
+and validate. The node API opens it up: every node in the parsed tree —
 objects, arrays, strings, numbers, booleans, nulls — is a node you can inspect,
-navigate (`GetParent`, `GetFieldByName`, `GetItem`), and, on a mutable
+navigate (`GetParentNode`, `GetFieldByName`, `GetItem`), and, on a mutable
 document, rewrite (`Set*` family, `SetField`, `AppendItem`).
 
 The model matches the JSON spec exactly, which makes the mental mapping easy:
@@ -228,7 +228,7 @@ but only the detached state destroys the underlying node.
 
 | C function | C++ method | Purpose |
 |------------|------------|---------|
-| `OCI_JsonNodeGetParent` | `GetParent()` | walk up |
+| `OCI_JsonNodeGetParent` | `GetParentNode()` | walk up |
 | `OCI_JsonNodeGetByPath` | `GetByPath` | JSONPath lookup (`$.employee.skills[0]`; `node["key"]`/`node[i]` are single hops) |
 | `OCI_JsonNodeGetJson` | `GetJson()` | owning document |
 | `OCI_JsonNodeCopy` | `CopyFrom` | deep copy node → node |

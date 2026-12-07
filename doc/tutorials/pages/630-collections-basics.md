@@ -3,7 +3,7 @@ title: Collections — VARRAY & nested tables
 navtitle: Collections basics
 part: 6
 level: intermediate
-demos: [coll.c, coll.cpp]
+demos: [collection.c, collection.cpp]
 sql: collections.sql
 ---
 
@@ -19,7 +19,7 @@ sql: collections.sql
 
 Oracle has two collection flavors: bounded `VARRAY(n)` and unbounded nested tables (`table of …`).
 
-On the client, a `Coll` is the container — created *from* the collection's `TypeInfo` — and an `Elem` is a **slot for one element**: you create an element, fill it (scalar setters, or an Object/Coll for structured elements), and append it into the collection.
+On the client, the collection is the container — created *from* the collection's `TypeInfo` — and an element is a **slot for one value**: you create an element, fill it (scalar setters, or an object/collection for structured elements), and append it into the collection.
 
 Elements pulled out of a collection are **borrowed** — the iterator even reuses a single internal element handle across steps; only `OCI_ElementCreate`d elements are ever freed. The collection itself is borrowed when fetched.
 
@@ -140,21 +140,23 @@ for (auto &&p : prods)
 
 Collections are array-typed columns — VARRAYs and nested tables:
 
-1. **Describe the collection type** — `TypeInfoGet` on the collection type
+1. **Describe the collection type** — `OCI_TypeInfoGet` on the collection type
    itself.
-2. **Create or fetch** — `CollectionCreate` for building, `Get<Collection>`
+2. **Create or fetch** — `OCI_CollectionCreate` for building, `Get<Collection<T>>`
    on a fetched column.
-3. **Walk elements** — `CollectionGetCount`, `GetElem`/`GetElem2` per index,
-   `CollectionNext` to iterate.
-4. **Mutate** — `Append`, `DeleteElem`, `SetElem` for writes; fetched
+3. **Walk elements** — `OCI_CollectionGetCount`, `OCI_CollectionGetElementByIndex`
+   per index, or an iterator for sequential traversal.
+4. **Mutate** — `OCI_CollectionAppend`, `OCI_CollectionDeleteElementByIndex`,
+   `OCI_CollectionSetElementByIndex` for writes; fetched
    collections are borrowed.
-5. **Bind** — `StatementBindColl` for passing a collection as a parameter.
+5. **Bind** — `OCI_StatementBindCollection` for passing a collection as a parameter.
 
 !!! tip "Hints"
-    `GetElem` returns a borrowed element — `GetElem2` gives one you can
-    modify; `CollectionNext` is the iteration idiom — `Reset` rewinds it; and
+    elements pulled by index are borrowed — mutate them
+    in place through the element setters; the iterator is the traversal
+    idiom — walk it back with `OCI_IteratorGetPrev` or recreate it; and
     VARRAYs are bounded (max size in the type), nested tables aren't —
-    `CollectionGetMax` reports the bound or 0 for unbounded.
+    `OCI_CollectionGetMax` reports the bound or 0 for unbounded.
 
 ## Try it yourself
 
@@ -164,13 +166,13 @@ Collections are array-typed columns — VARRAYs and nested tables:
 
 ## Common pitfalls
 
-- **`CollGetElem`/`GetElem` indexes** — 0-based, like everything OCILIB.
+- **Element indexing** — 0-based, like everything OCILIB.
 - **Freeing pulled elements** — only `OCI_ElementCreate`d elements are freed; iterator/index-pulled ones are borrowed (the iterator reuses one internal handle — freeing it corrupts the iteration).
 - **Nested-table vs VARRAY max** — `GetMax` is 0 for unbounded nested tables.
 
 ## Recap
 
-- `TypeInfo` → `CollCreate` → `ElemCreate`+fill → `CollAppend` → `BindColl`;
-  fetched via `GetColl` + `CollGetElem`.
+- `TypeInfo` → `OCI_CollectionCreate` → `OCI_ElementCreate`+fill → `OCI_CollectionAppend` → `OCI_StatementBindCollection`;
+  fetched via `OCI_ResultsetGetCollection` + `OCI_CollectionGetElementByIndex`.
 
 **Next:** iterating collections with `OCI_Iterator` and nested collections.

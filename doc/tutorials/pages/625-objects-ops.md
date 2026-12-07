@@ -4,7 +4,7 @@ navtitle: Object operations
 part: 6
 level: advanced
 demos: [super_types.c, super_types.cpp]
-sql: suber_types.sql
+sql: super_types.sql
 ---
 
 # Object ops — assign, compare, inheritance
@@ -74,7 +74,7 @@ bool final   = obj.GetTypeInfo().IsFinalType();
 
 Fetched subtype objects carry **all** attributes (own + inherited) — attribute
 getters read `NAME` on a `t_employee` because it's inherited from `t_person`. The
-demos `super_types.c`/`suber_types.sql` build a full hierarchy to play with.
+demos `super_types.c`/`super_types.sql` build a full hierarchy to play with.
 
 ## Debugging
 

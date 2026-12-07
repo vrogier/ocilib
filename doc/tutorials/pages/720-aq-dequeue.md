@@ -16,7 +16,7 @@ demos: [queue.c]
 
 ## The Dequeue endpoint
 
-The `Dequeue` is the consuming endpoint — bound to the queue's TypeInfo+name like `Enqueue`, it pulls `Msg` objects off the queue.
+The `Dequeue` is the consuming endpoint — bound to the queue's TypeInfo+name like `Enqueue`, it pulls messages off the queue.
 
 Pulls are transactional by default: consuming a message marks it removed *inside your transaction* — commit to make it stick, rollback puts it back. With `OCI_AMV_IMMEDIATE`, a remove-mode dequeue is an independent transaction; browse mode never consumes the message.
 
@@ -85,8 +85,7 @@ if (msg)
         OCI_Char   buf[1024];
         OCI_Size   len = sizeof(buf) / sizeof(buf[0]);   /* in: capacity, out: written */
         if (OCI_JsonToText(json, 0, buf, &len))
-            printf("%s
-", buf);
+            printf("%s\n", buf);
     }
     OCI_ConnectionCommit(con);
 }

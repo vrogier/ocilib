@@ -92,7 +92,7 @@ struct Context
 #define Sleep(x) usleep(x * 1000);
 #endif
 
-void ExecDML(String dml);
+bool ExecDML(String dml);
 String ToUpper(String str);
 
 /* Authentication adapters: build a temporary OCI_AuthInfo with user/pwd

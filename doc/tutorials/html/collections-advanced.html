@@ -37,15 +37,16 @@
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
     <div class="badges"><span class="badge badge-level badge-advanced">Advanced</span></div>
-    <h1 id="collections-iter-element-types-nesting">Collections — <code>Iter</code>, element types &amp; nesting</h1>
+    <h1 id="collections-iterators-element-types-nesting">Collections — iterators, element types &amp; nesting</h1>
 <p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
 <ul>
 <li>iterate collections forward/backward with the iterator object</li>
 <li>use the full element get/set matrix (same types as objects)</li>
 <li>handle collections of objects and nested collections</li>
+<li>read and write string-keyed associative arrays (IBVC)</li>
 </ul>
 <h2 id="the-iterator-the-traversal-handle">The iterator — the traversal handle</h2>
-<p>An <code>Iter</code> is a cursor over a collection — the idiomatic traversal: no index
+<p>The iterator is a cursor over a collection — the idiomatic traversal: no index
 arithmetic, works for varrays and nested tables alike:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Iterator</span><span class="w"> </span><span class="o">*</span><span class="n">it</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_IteratorCreate</span><span class="p">(</span><span class="n">coll</span><span class="p">);</span>
 <span class="n">OCI_Element</span><span class="w"> </span><span class="o">*</span><span class="n">e</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_IteratorGetNext</span><span class="p">(</span><span class="n">it</span><span class="p">);</span><span class="w">          </span><span class="cm">/* NULL when done */</span>
@@ -99,8 +100,8 @@ arithmetic, works for varrays and nested tables alike:</p>
 </tbody>
 </table>
 <h2 id="the-element-the-same-matrix-as-objects">The element — the same matrix as objects</h2>
-<p>The <code>Elem</code> slot supports the identical get/set family as <code>Object</code> (one per SQL
-type — C++ <code>ElemGet</code>/typed <code>Get&lt;T&gt;</code> dispatch on the element type):</p>
+<p>The element slot supports the identical get/set family as objects (one per SQL
+type — in C++ the typed <code>Get&lt;T&gt;</code>/<code>Set</code> accessors dispatch on the element type):</p>
 <table>
 <thead>
 <tr>
@@ -111,48 +112,48 @@ type — C++ <code>ElemGet</code>/typed <code>Get&lt;T&gt;</code> dispatch on th
 </thead>
 <tbody>
 <tr>
-<td><code>ElemGet{Short,UShort,Int,UInt,BigInt,BigUInt,Float,Double}</code></td>
-<td><code>ElemSet…</code></td>
+<td><code>OCI_ElementGetInt16/UInt16/Int32/UInt32/Int64/UInt64/Float/Double</code></td>
+<td><code>OCI_ElementSet…</code></td>
 <td>numerics</td>
 </tr>
 <tr>
-<td><code>ElemGetBoolean</code></td>
-<td><code>ElemSetBoolean</code></td>
+<td><code>OCI_ElementGetBoolean</code></td>
+<td><code>OCI_ElementSetBoolean</code></td>
 <td>booleans</td>
 </tr>
 <tr>
-<td><code>ElemGetString</code> / <code>ElemGetRaw</code>+<code>GetRawSize</code></td>
-<td><code>ElemSetString</code>/<code>SetRaw</code></td>
+<td><code>OCI_ElementGetString</code> / <code>OCI_ElementGetRaw</code>+<code>OCI_ElementGetRawSize</code></td>
+<td><code>OCI_ElementSetString</code>/<code>OCI_ElementSetRaw</code></td>
 <td>text/binary</td>
 </tr>
 <tr>
-<td><code>ElemGetDate</code> / <code>Timestamp</code> / <code>Interval</code> / <code>Number</code></td>
-<td><code>ElemSet…</code></td>
+<td><code>OCI_ElementGetDate</code> / <code>…GetTimestamp</code> / <code>…GetInterval</code> / <code>…GetNumber</code></td>
+<td><code>OCI_ElementSet…</code></td>
 <td>temporals/decimal</td>
 </tr>
 <tr>
-<td><code>ElemGetLob</code> / <code>ElemGetFile</code></td>
-<td><code>ElemSetLob</code> / <code>SetFile</code></td>
+<td><code>OCI_ElementGetLob</code> / <code>OCI_ElementGetFile</code></td>
+<td><code>OCI_ElementSetLob</code> / <code>OCI_ElementSetFile</code></td>
 <td>large data</td>
 </tr>
 <tr>
-<td><code>ElemGetObject</code></td>
-<td><code>ElemSetObject</code></td>
+<td><code>OCI_ElementGetObject</code></td>
+<td><code>OCI_ElementSetObject</code></td>
 <td>object elements</td>
 </tr>
 <tr>
-<td><code>ElemGetCollection</code></td>
-<td><code>ElemSetCollection</code></td>
+<td><code>OCI_ElementGetCollection</code></td>
+<td><code>OCI_ElementSetCollection</code></td>
 <td><strong>nested collections</strong></td>
 </tr>
 <tr>
-<td><code>ElemGetRef</code></td>
-<td><code>ElemSetRef</code></td>
+<td><code>OCI_ElementGetReference</code></td>
+<td><code>OCI_ElementSetReference</code></td>
 <td>REF elements</td>
 </tr>
 <tr>
-<td><code>ElemIsNull</code></td>
-<td><code>ElemSetNull</code></td>
+<td><code>OCI_ElementIsNull</code></td>
+<td><code>OCI_ElementSetNull</code></td>
 <td>NULL elements</td>
 </tr>
 </tbody>
@@ -168,29 +169,136 @@ type — C++ <code>ElemGet</code>/typed <code>Get&lt;T&gt;</code> dispatch on th
 <ul>
 <li>The collection bind (<code>OCI_StatementBindCollection</code> / <code>Bind(":c", coll)</code>) passes a whole
   collection as one bind.</li>
-<li>The coll getter on a row (<code>OCI_ResultsetGetCollection</code> / <code>Get&lt;Coll&gt;</code> / <code>Get&lt;Collection&lt;T&gt;&gt;</code>)
+<li>The collection getter on a row (<code>OCI_ResultsetGetCollection</code> / <code>Get&lt;Collection&lt;T&gt;&gt;</code>)
   fetches collection columns.</li>
 <li><code>ObjectSetColl</code> wires a collection-valued object attribute.</li>
 </ul>
+<h2 id="string-keyed-associative-arrays-index-by-varchar2-23ai">String-keyed associative arrays — <code>INDEX BY VARCHAR2</code> (23ai)</h2>
+<p>PL/SQL associative arrays can be indexed by <strong>strings</strong> instead of integers:
+<code>table of number index by varchar2(64)</code> is a key/value map living in a package
+type. They cannot be column types — you reach them through packaged procedure
+parameters, or build them client-side from the described type. The keyed access
+API requires Oracle client <strong>23.6 or later</strong> — on older clients the keyed calls
+raise a feature-not-available error (<code>GetKeyType()</code> itself works everywhere).</p>
+<div class="highlight"><pre><span></span><code><span class="k">create</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="k">replace</span><span class="w"> </span><span class="n">package</span><span class="w"> </span><span class="n">rates_pkg</span><span class="w"> </span><span class="k">as</span>
+<span class="w">    </span><span class="k">type</span><span class="w"> </span><span class="n">rate_tab</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">table</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nb">number</span><span class="w"> </span><span class="k">index</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">varchar2</span><span class="p">(</span><span class="mi">64</span><span class="p">);</span>
+<span class="w">    </span><span class="k">procedure</span><span class="w"> </span><span class="n">fill</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">out</span><span class="w"> </span><span class="n">rate_tab</span><span class="p">);</span>
+<span class="k">end</span><span class="p">;</span>
+<span class="o">/</span>
+</code></pre></div>
+
+<p>Describe the packaged type, create the collection, and keys become the access
+path — membership tests, reads and writes by string key, key-ordered iteration:</p>
+<table>
+<thead>
+<tr>
+<th>C function</th>
+<th>C++ method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_CollectionGetKeyType</code></td>
+<td><code>GetKeyType()</code></td>
+<td><code>OCI_CKT_STRING</code> / <code>KeyTypeString</code> for IBVC (<code>…NUMBER</code> for integer index-by, <code>…UNKNOWN</code> for varrays/nested tables)</td>
+</tr>
+<tr>
+<td><code>OCI_CollectionKeyExists</code></td>
+<td><code>KeyExists(key)</code></td>
+<td>membership test</td>
+</tr>
+<tr>
+<td><code>OCI_CollectionGetElementByKey</code></td>
+<td><code>Get(key)</code></td>
+<td>read the value at a key</td>
+</tr>
+<tr>
+<td><code>OCI_CollectionSetElementByKey</code></td>
+<td><code>Set(key, value)</code></td>
+<td>insert or update a key</td>
+</tr>
+<tr>
+<td><code>OCI_CollectionDeleteElementByKey</code></td>
+<td><code>Delete(key)</code></td>
+<td>remove a key</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>Keys()</code></td>
+<td>all keys, in lexical order</td>
+</tr>
+<tr>
+<td><code>OCI_IteratorGetCurrentKey</code></td>
+<td>—</td>
+<td>key of the element under the iterator</td>
+</tr>
+<tr>
+<td><code>OCI_ElementIsNull</code> / <code>OCI_ElementSetNull</code></td>
+<td><code>IsElementNull(key)</code> / <code>SetElementNull(key)</code></td>
+<td>NULL handling per key</td>
+</tr>
+</tbody>
+</table>
+<p>On the C side the keyed accessors are element-based, like the indexed ones:
+<code>GetElementByKey</code> yields a borrowed element you read with the element getters,
+and <code>SetElementByKey</code> copies a filled element into the key slot. The C++ side
+dispatches on the collection's element type directly.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_TypeInfo</span><span class="w">    </span><span class="o">*</span><span class="n">ti</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TypeInfoGet</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"rates_pkg.rate_tab"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TIF_TYPE</span><span class="p">);</span>
+<span class="n">OCI_Collection</span><span class="w">  </span><span class="o">*</span><span class="n">coll</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_CollectionCreate</span><span class="p">(</span><span class="n">ti</span><span class="p">);</span>
+<span class="n">OCI_Element</span><span class="w">     </span><span class="o">*</span><span class="n">e</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ElementCreate</span><span class="p">(</span><span class="n">ti</span><span class="p">);</span>
+
+<span class="n">OCI_ElementSetInt32</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span>
+<span class="n">OCI_CollectionSetElementByKey</span><span class="p">(</span><span class="n">coll</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"answer"</span><span class="p">),</span><span class="w"> </span><span class="n">e</span><span class="p">);</span><span class="w">   </span><span class="cm">/* copies the value */</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_CollectionKeyExists</span><span class="p">(</span><span class="n">coll</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"answer"</span><span class="p">)))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Element</span><span class="w"> </span><span class="o">*</span><span class="n">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_CollectionGetElementByKey</span><span class="p">(</span><span class="n">coll</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"answer"</span><span class="p">));</span><span class="w">  </span><span class="cm">/* borrowed */</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%i</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ElementGetInt32</span><span class="p">(</span><span class="n">found</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="n">OCI_ElementFree</span><span class="p">(</span><span class="n">e</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">TypeInfo</span><span class="w"> </span><span class="n">ti</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"rates_pkg.rate_tab"</span><span class="p">,</span><span class="w"> </span><span class="n">TypeInfo</span><span class="o">::</span><span class="n">Type</span><span class="p">);</span>
+<span class="n">Collection</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="w"> </span><span class="n">coll</span><span class="p">(</span><span class="n">ti</span><span class="p">);</span>
+
+<span class="n">coll</span><span class="p">.</span><span class="n">Set</span><span class="p">(</span><span class="s">"answer"</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span><span class="w">                    </span><span class="c1">// insert or update in one call</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">coll</span><span class="p">.</span><span class="n">KeyExists</span><span class="p">(</span><span class="s">"answer"</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">coll</span><span class="p">.</span><span class="n">Get</span><span class="p">(</span><span class="s">"answer"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="n">key</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">coll</span><span class="p">.</span><span class="n">Keys</span><span class="p">())</span><span class="w">              </span><span class="c1">// lexical order</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" = "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">coll</span><span class="p">.</span><span class="n">Get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<p>Iterating an IBVC collection yields its elements in key order, and
+<code>OCI_IteratorGetCurrentKey</code> hands you the key of the element under the
+iterator — the C++ <code>Keys()</code> vector is the direct equivalent when you need the
+keys up front.</p>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Advanced collection work adds ordering, trimming, and nested shapes:</p>
 <ol>
 <li><strong>Replace in place</strong> — <code>OCI_CollectionSetElementByIndex</code> overwrites the element
    at an index; there is no insert-and-shift call — positional changes go
    through PL/SQL or rebuild-and-append.</li>
-<li><strong>Trim from the tail</strong> — <code>CollectionTrim</code> removes the last N elements —
+<li><strong>Trim from the tail</strong> — <code>OCI_CollectionTrim</code> removes the last N elements —
    nested-table style, since VARRAYs can't have holes.</li>
-<li><strong>Iterate by value</strong> — <code>CollectionGetElementByIndex</code> per index for reads,
-   <code>CollectionSetElementByIndex</code> for writes.</li>
+<li><strong>Iterate by value</strong> — <code>OCI_CollectionGetElementByIndex</code> per index for reads,
+   <code>OCI_CollectionSetElementByIndex</code> for writes.</li>
 <li><strong>Nested collections</strong> — an element can itself be a collection;
-   <code>CollGetElem</code> on it returns another <code>OCI_Collection</code>.</li>
+   <code>OCI_ElementGetCollection</code> on the pulled element returns the nested collection.</li>
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Hints</p>
-<p><code>Delete</code> (nested tables) leaves holes — <code>Trim</code> doesn't; iterating
-holes returns NULL indicators — handle them or <code>SetElem</code> over them; and
-collections of objects use the same API — <code>CollectionGetElementByIndex</code> always
-returns an <code>OCI_Element*</code>; for object elements you then call <code>ElementGetObject</code>
+<p><code>OCI_CollectionDeleteElementByIndex</code> (nested tables) leaves holes —
+<code>OCI_CollectionTrim</code> doesn't; iterating holes returns NULL indicators —
+handle them or overwrite them with <code>OCI_CollectionSetElementByIndex</code>; and
+collections of objects use the same API — <code>OCI_CollectionGetElementByIndex</code> always
+returns an <code>OCI_Element*</code>; for object elements you then call <code>OCI_ElementGetObject</code>
 on it.</p>
 </div>
 <h2 id="try-it-yourself">Try it yourself</h2>

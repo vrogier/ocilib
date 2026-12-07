@@ -84,7 +84,7 @@ OCI_ObjectSetString(poly, OCI_TEXT("NAME"), OCI_TEXT("triangle"));
 
 OCI_TypeInfo *cti = OCI_TypeInfoGet(cn, OCI_TEXT("points_t"), OCI_TIF_TYPE);
 OCI_Collection *pts = OCI_CollectionCreate(cti);
-/* append point_t elems built via OCI_ElementCreate + ElemGetObject + ObjectSetInt */
+/* append point_t elems built via OCI_ElementCreate + OCI_ElementGetObject + OCI_ObjectSetInt32 */
 OCI_ObjectSetColl(poly, OCI_TEXT("POINTS"), pts);
 
 OCI_StatementPrepare(st, OCI_TEXT("insert into shapes values(:i, :p)"));
@@ -112,13 +112,13 @@ st.ExecutePrepared();
 ## The takeaway pattern
 
 ```text
-TypeInfo (describe) → ObjectCreate / CollCreate / ElemCreate
-   → ObjectSet* / ElemSet* / CollAppend / ObjectSetColl
-   → one BindObject → one Execute
+TypeInfo (describe) → OCI_ObjectCreate / OCI_CollectionCreate / OCI_ElementCreate
+   → OCI_ObjectSet* / OCI_ElementSet* / OCI_CollectionAppend / OCI_ObjectSetColl
+   → one OCI_StatementBindObject → one execute
 ```
 
-And on the way back: `GetObject` → `ObjectGetColl` → `IterGetNext` →
-`ElemGetObject` → `ObjectGet*` — every one of those handles is borrowed
+And on the way back: `OCI_ResultsetGetObject` → `OCI_ObjectGetColl` → `OCI_IteratorGetNext` →
+`OCI_ElementGetObject` → `OCI_ObjectGet*` — every one of those handles is borrowed
 (resultset-, parent- or iterator-owned); only handles you `Create` are yours
 to free.
 

@@ -202,19 +202,27 @@ Open the project or solution matching your Visual Studio version and build the d
 
 ## 8. Testing
 
-The unit test suite (`tests/`, gtest-based, 2,100+ tests covering the C and C++ APIs) requires a reachable Oracle database; connection parameters are hardcoded in `tests/ocilib_tests.h` (`DBS`, `USR`, `PWD`, `SYS_USR`, `SYS_PWD`) — adjust them to your environment before building. The suite builds from `tests/ocilib_tests.sln` (MSVC) and runs as `ocilib_tests`.
-
 The standalone demos in `demo/` take their connection parameters from environment variables instead:
 
 - `OCILIB_DEMO_DB` — connection string (e.g. `localhost:1521/FREEPDB1`)
 - `OCILIB_DEMO_USR` — user name
 - `OCILIB_DEMO_PWD` — password
 
+The unit test suite (`tests/`, gtest-based, 2,400+ tests covering the C and C++ APIs) requires a reachable Oracle database. Connection parameters are read at startup from environment variables (see `tests/ocilib_tests.h` for the full list):
+
+- `OCILIB_TEST_DB` — connection string (e.g. `localhost:1521/FREEPDB1`)
+- `OCILIB_TEST_USR` / `OCILIB_TEST_PWD` — application user credentials
+- `OCILIB_TEST_SYS_USR` / `OCILIB_TEST_SYS_PWD` — sysdba credentials
+- `OCILIB_TEST_HOME` — Oracle client library directory (empty = PATH lookup)
+- `OCILIB_TEST_SUBSCR_ADDR` — notification callback IP address (empty = let OCI pick)
+
+The suite builds from `tests/ocilib_tests.sln` (MSVC) and runs as `ocilib_tests`.
+
 ## 9. Documentation
 
 The complete OCILIB API reference is available online at https://ocilib.net/doc/html/.
 
-A step-by-step tutorial series ships with the sources under `doc/tutorials/` — ~90 lessons covering the whole C and C++ API, from first connection to JSON, SODA and sharding, with every code sample in both languages. Open `doc/tutorials/html/index.html` to read it offline.
+A step-by-step tutorial series ships with the sources under `doc/tutorials/` — 102 lessons covering the whole C and C++ API, from first connection to JSON, SODA and sharding, with every code sample in both languages. Open `doc/tutorials/html/index.html` to read it offline.
 
 Migration guides for moving from OCILIB 4.x to 5.0 live in `doc/` — written so they can be fed to an agentic coding tool (precise find → replace rules with exact signatures):
 

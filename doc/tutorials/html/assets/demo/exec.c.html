@@ -1,0 +1,49 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>demo/exec.c</title><link rel="stylesheet" href="../pygments.css"><style>body{font-family:monospace;margin:1em 2em}.highlight{white-space:pre;font-size:14px;line-height:1.45}h1{font-size:15px;font-family:sans-serif}</style></head><body><h1>demo/exec.c</h1><pre class="highlight"><span class="cp">#include</span><span class="w"> </span><span class="cpf">"ocilib.h"</span>
+
+<span class="cm">/* requires script demo/products.sql */</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">err_handler</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Error</span><span class="w"> </span><span class="o">*</span><span class="n">err</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ErrorGetString</span><span class="p">(</span><span class="n">err</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+
+<span class="w">    </span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="n">err_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ENV_DEFAULT</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">env</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">db</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_DB"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">usr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_USR"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">pwd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_PWD"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_AuthInfoSetCredentials</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_Statement</span><span class="w">  </span><span class="o">*</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* prepare and execute in 2 steps */</span>
+
+<span class="w">    </span><span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="s">"delete from products where code = 1"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%llu row deleted</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_StatementGetAffectedRows</span><span class="p">(</span><span class="n">st</span><span class="p">));</span>
+
+<span class="w">    </span><span class="cm">/* prepare/execute in 1 step */</span>
+
+<span class="w">    </span><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="s">"delete from products where code = 2"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%llu row deleted</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_StatementGetAffectedRows</span><span class="p">(</span><span class="n">st</span><span class="p">));</span>
+
+<span class="w">    </span><span class="n">OCI_ConnectionCommit</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_StatementFree</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_EnvironmentFree</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_SUCCESS</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></body></html>

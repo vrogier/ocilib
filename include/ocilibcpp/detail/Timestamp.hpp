@@ -109,9 +109,10 @@ namespace ocilib
         return *this;
     }
 
-    inline void Timestamp::Convert(const Timestamp& other)
+    inline Timestamp& Timestamp::Convert(const Timestamp& other)
     {
         core::Check(OCI_TimestampConvert(*this, other));
+        return *this;
     }
 
     inline bool Timestamp::IsValid() const
@@ -329,11 +330,10 @@ namespace ocilib
         return result;
     }
 
-    inline void Timestamp::FromString(StringArg data, StringArg format)
+    inline Timestamp& Timestamp::FromString(StringArg data, StringArg format)
     {
-        core::Check(OCI_TimestampFromText(*this, data.c_str(),
-                                          format.empty() ?  core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(),
-                                                                                                                  FormatTimestamp))).c_str() : format.c_str()));
+        core::Check(OCI_TimestampFromText(*this, data.c_str(), format.empty() ? nullptr : format.c_str()));
+        return *this;
     }
 
     inline String Timestamp::ToString(StringArg format, Int32 precision = OCI_STRING_DEFAULT_PREC) const

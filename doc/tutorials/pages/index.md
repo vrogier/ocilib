@@ -97,8 +97,10 @@ Your choice is remembered across all pages.
 - **Schema** — the running project uses two tables, `departments` and `employees`.
   Create them once with [`assets/sql/tutorial-schema.sql`](assets/sql/tutorial-schema.sql).
 - **Badges** — each page shows its difficulty (*Beginner / Intermediate / Advanced*),
-  an *Oracle ≥ X* chip when a feature needs a minimum server version, and links to the
-  related `demo/` programs.
+  an *Oracle ≥ X* chip when a feature needs a minimum server version, and the related
+  `demo/` programs. Demo and SQL badges are **clickable** — they open the full
+  syntax-highlighted source in a new browser tab. When a demo ships in both languages
+  (most do), the C and C++ badges appear side by side.
 
 ## The learning path
 

@@ -309,13 +309,49 @@ static bool ProbeTestCaps()
     return true;
 }
 
-void ExecDML(String dml)
+static std::string ToNarrow(const OCI_Char* str)
 {
-    const auto env = GetEnvironmentManager().GetEnvironmentCApi();
+    std::string result;
+    if (str)
+    {
+        while (*str)
+        {
+            result += static_cast<char>((*str > 0 && *str < 0x80) ? *str : '?');
+            ++str;
+        }
+    }
+    return result;
+}
+
+bool ExecDML(String dml)
+{
     const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
-    OCI_ConnectionImmediate(con, dml.data());
-    OCI_ConnectionCommit(con);
-    OCI_ConnectionFree(con);
+
+    bool success = (nullptr != con);
+
+    if (success)
+    {
+        success = OCI_ConnectionImmediate(con, dml.data());
+    }
+    if (success)
+    {
+        success = OCI_ConnectionCommit(con);
+    }
+
+    if (!success)
+    {
+        const auto err = OCI_GetLastError();
+        const auto msg = (nullptr != err) ? OCI_ErrorGetString(err) : OCI_TEXT("connection creation failed");
+
+        std::fprintf(stderr, "ExecDML failed: %s\n  dml: %s\n", ToNarrow(msg).c_str(), ToNarrow(dml.data()).c_str());
+    }
+
+    if (con)
+    {
+        OCI_ConnectionFree(con);
+    }
+
+    return success;
 }
 
 String ToUpper(String str)

@@ -304,7 +304,7 @@
 
 - Unit tests
   - 95% line coverage on the C API (MBCS build, see `doc/test-coverage.md`)
-  - 2,300+ gtest test cases covering the C and C++ APIs
+  - 2,400+ gtest test cases covering the C and C++ APIs
 
 - Updated compilers for MS Windows prebuilt binaries to VS2026 18.10.0, with statically linked VC runtime updated from vc143 to vc145
 - Added an AI-assisted development disclosure (see README section 11)

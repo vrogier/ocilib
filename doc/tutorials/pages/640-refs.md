@@ -3,8 +3,8 @@ title: REFs — pointers between objects
 navtitle: REFs
 part: 6
 level: advanced
-demos: [ref.c]
-sql: ref.sql
+demos: [reference.c]
+sql: reference.sql
 ---
 
 # REFs — pointers between objects
@@ -15,11 +15,11 @@ sql: ref.sql
 - dereference a REF into its object
 - wire object graphs with self-refs
 
-## The Ref
+## The reference
 
 A `REF` column stores a **persistent pointer** to an object row — not the object itself.
 
-A `Ref` is the client-side locator: created from the referenced type's `TypeInfo` when you build one, borrowed when fetched, and it *dereferences* — "pins" the pointed-to row as an `Object` you can read.
+The reference is the client-side locator: created from the referenced type's `TypeInfo` when you build one, borrowed when fetched, and it *dereferences* — "pins" the pointed-to row as an `Object` you can read.
 
 ```sql
 create table sales     of t_sale;
@@ -39,7 +39,7 @@ alter table sales add (vend_ref ref t_vendor scope is vendors);
 | `OCI_ReferenceAssign` | `Assign` | duplicate REF (same target) |
 | `OCI_ReferenceGetTypeInfo` | `GetTypeInfo()` | describe target type |
 | `OCI_ReferenceToText` | `ToString()` | debug the ref bytes |
-| `OCI_ReferenceGetHexSize` | `GetHexSize()` | ref byte size |
+| `OCI_ReferenceGetHexSize` | — (C only) | ref byte size |
 
 ## Deref walk
 
@@ -117,18 +117,18 @@ sale_obj.Set<Reference>("VEND_REF", r);
 ## Try it yourself
 
 1. Build `vendors` + `sales` with a scoped REF, link one sale to a vendor, deref it.
-2. `RefToText` a REF and compare two refs to the same row.
+2. `OCI_ReferenceToText` a REF and compare two refs to the same row.
 3. Create a circular pair (sale ↔ vendor refs) and traverse both directions.
 
 ## Common pitfalls
 
-- **Deref of a NULL ref** — check `RefIsNull` first.
+- **Deref of a NULL ref** — check `OCI_ReferenceIsNull` first.
 - **Ref to a deleted row** — dangling REFs fail on `GetObject`.
 - **`GetObject` result is borrowed** — it belongs to the reference pin state; do not free it.
 
 ## Recap
 
-- `OCI_Reference` = persistent object pointer; `GetRef`/`BindRef` move it,
-  `RefGetObject` dereferences it.
+- `OCI_Reference` = persistent object pointer; `OCI_ResultsetGetReference`/`OCI_StatementBindReference` move it,
+  `OCI_ReferenceGetObject` dereferences it.
 
 **Next:** case study — a full object graph (geometry demo).

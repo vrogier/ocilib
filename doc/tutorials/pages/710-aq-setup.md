@@ -134,7 +134,7 @@ Three objects bridge your program to a queue — and all hang off the payload's
 - **TypeInfo** — the payload descriptor (`TypeInfo(con, "message_t", TypeInfo::Type)`).
 - **Enqueue / Dequeue** — endpoints bound to the queue, one per direction
   (`EnqueueCreate(ti, name)` / `Enqueue(ti, name)`).
-- **Msg / Message** — a message shell carrying an `Object` payload, a `Json`
+- **Message** — a shell carrying an object payload, a JSON
   document (JSON queues), or raw bytes (RAW queues).
 
 !!! note "JSON payloads (Oracle 21c+)"

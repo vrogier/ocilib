@@ -41,9 +41,19 @@ namespace TestCApi
         SetLogEnv(nullptr, nullptr, nullptr);
     }
 
+    class TestLog : public ::testing::Test
+    {
+    protected:
+        void TearDown() override
+        {
+            /* reset mutated process env vars even when an ASSERT aborts the test body */
+            SetLogEnv(nullptr, nullptr, nullptr);
+        }
+    };
+
     /* --- level / env-var parsing --- */
 
-    TEST(TestLog, InitWithoutEnvVar_DisablesLogging)
+    TEST_F(TestLog, InitWithoutEnvVar_DisablesLogging)
     {
         /* no OCILIB_LOG variable -> logging stays disabled */
 
@@ -51,7 +61,7 @@ namespace TestCApi
         ShutdownLogger();
     }
 
-    TEST(TestLog, InitWithInvalidLevelName_DisablesLogging)
+    TEST_F(TestLog, InitWithInvalidLevelName_DisablesLogging)
     {
         /* invalid level name -> treated like disabled */
 
@@ -59,7 +69,7 @@ namespace TestCApi
         ShutdownLogger();
     }
 
-    TEST(TestLog, InitWithValidLevel_EnablesLogging)
+    TEST_F(TestLog, InitWithValidLevel_EnablesLogging)
     {
         ReinitLogger("DEBUG", nullptr, "STDERR");
         ShutdownLogger();
@@ -67,7 +77,7 @@ namespace TestCApi
 
     /* --- output routing (OcilibLogOpenFile / env-var parsing) --- */
 
-    TEST(TestLog, LogWithFileOutput_WritesToFile)
+    TEST_F(TestLog, LogWithFileOutput_WritesToFile)
     {
         /* file output exercises OcilibLogOpenFile(); env cleanup closes
            the owned file in OcilibLogCleanup() */
@@ -78,13 +88,13 @@ namespace TestCApi
         ShutdownLogger();
     }
 
-    TEST(TestLog, LogWithStdoutOutput_WritesToStdout)
+    TEST_F(TestLog, LogWithStdoutOutput_WritesToStdout)
     {
         ReinitLogger("DEBUG", "OCI", "STDOUT");
         ShutdownLogger();
     }
 
-    TEST(TestLog, LogWithStderrOutput_WritesToStderr)
+    TEST_F(TestLog, LogWithStderrOutput_WritesToStderr)
     {
         ReinitLogger("DEBUG", nullptr, "STDERR");
         ShutdownLogger();
@@ -96,7 +106,7 @@ namespace TestCApi
        OcilibLogLevelName / OcilibLogCategoryName
        through the public surface --- */
 
-    TEST(TestLog, LogTrace_WritesToLog)
+    TEST_F(TestLog, LogTrace_WritesToLog)
     {
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);
@@ -118,7 +128,7 @@ namespace TestCApi
         ShutdownLogger();
     }
 
-    TEST(TestLog, LogError_WritesToLog)
+    TEST_F(TestLog, LogError_WritesToLog)
     {
         auto env = GetEnvironment(nullptr);
         ASSERT_NE(nullptr, env);

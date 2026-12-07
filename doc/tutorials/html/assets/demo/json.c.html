@@ -1,0 +1,142 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>demo/json.c</title><link rel="stylesheet" href="../pygments.css"><style>body{font-family:monospace;margin:1em 2em}.highlight{white-space:pre;font-size:14px;line-height:1.45}h1{font-size:15px;font-family:sans-serif}</style></head><body><h1>demo/json.c</h1><pre class="highlight"><span class="cp">#include</span><span class="w"> </span><span class="cpf">"ocilib.h"</span>
+
+<span class="cm">/* JSON DOM demo : requires Oracle client library 21c or higher */</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">err_handler</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">ctx</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Error</span><span class="w"> </span><span class="o">*</span><span class="n">err</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ErrorGetString</span><span class="p">(</span><span class="n">err</span><span class="p">));</span>
+<span class="p">}</span>
+
+<span class="cm">/* recursively dump a JSON DOM tree */</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">print_node</span><span class="p">(</span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">depth</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_JsonNodeGetType</span><span class="p">(</span><span class="n">node</span><span class="p">))</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_JNT_OBJECT</span><span class="p">:</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"{</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">            </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldCount</span><span class="p">(</span><span class="n">node</span><span class="p">);</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">field</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByIndex</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+
+<span class="w">                </span><span class="n">printf</span><span class="p">(</span><span class="s">"%*s</span><span class="se">\"</span><span class="s">%s</span><span class="se">\"</span><span class="s">: "</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldName</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">));</span>
+<span class="w">                </span><span class="n">print_node</span><span class="p">(</span><span class="n">field</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">field</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"%*s}</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_JNT_ARRAY</span><span class="p">:</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"[</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">            </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetItemCount</span><span class="p">(</span><span class="n">node</span><span class="p">);</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetItem</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+
+<span class="w">                </span><span class="n">printf</span><span class="p">(</span><span class="s">"%*s"</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+<span class="w">                </span><span class="n">print_node</span><span class="p">(</span><span class="n">item</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="w">                </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">item</span><span class="p">);</span>
+<span class="w">            </span><span class="p">}</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"%*s]</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_JNT_STRING</span><span class="p">:</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\"</span><span class="s">%s</span><span class="se">\"\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JsonNodeGetString</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">));</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_JNT_NULL</span><span class="p">:</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"null</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">default</span><span class="o">:</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">printf</span><span class="p">(</span><span class="s">"&lt;type %u&gt;</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JsonNodeGetType</span><span class="p">(</span><span class="n">node</span><span class="p">));</span>
+<span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">emp</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">skills</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">item</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Char</span><span class="w">     </span><span class="o">*</span><span class="n">text</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Size</span><span class="w">      </span><span class="n">len</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span><span class="n">err_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ENV_DEFAULT</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">env</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_FAILURE</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">db</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_DB"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">usr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_USR"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">pwd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_PWD"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_AuthInfoSetCredentials</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* parse a JSON text into a descriptor */</span>
+
+<span class="w">    </span><span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">json</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_JsonLoadText</span><span class="p">(</span><span class="n">json</span><span class="p">,</span>
+<span class="w">                     </span><span class="s">"{</span><span class="se">\"</span><span class="s">employee</span><span class="se">\"</span><span class="s">:{</span><span class="se">\"</span><span class="s">name</span><span class="se">\"</span><span class="s">:</span><span class="se">\"</span><span class="s">Fred</span><span class="se">\"</span><span class="s">,</span><span class="se">\"</span><span class="s">skills</span><span class="se">\"</span><span class="s">:[</span><span class="se">\"</span><span class="s">sql</span><span class="se">\"</span><span class="s">,</span><span class="se">\"</span><span class="s">c</span><span class="se">\"</span><span class="s">]}}"</span><span class="p">,</span>
+<span class="w">                     </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JTV_ALLOW_NONE</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JTE_UTF8</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_JsonSetMutable</span><span class="p">(</span><span class="n">json</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* navigate the DOM tree */</span>
+
+<span class="w">    </span><span class="n">root</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonGetRoot</span><span class="p">(</span><span class="n">json</span><span class="p">);</span>
+<span class="w">    </span><span class="n">emp</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="s">"employee"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">skills</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">emp</span><span class="p">,</span><span class="w"> </span><span class="s">"skills"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">emp</span><span class="p">,</span><span class="w"> </span><span class="s">"name"</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"employee.name = %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JsonNodeGetString</span><span class="p">(</span><span class="n">item</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">));</span>
+<span class="w">    </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">item</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* mutate the DOM : append an item to the skills array */</span>
+
+<span class="w">    </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeCreateString</span><span class="p">(</span><span class="n">json</span><span class="p">,</span><span class="w"> </span><span class="s">"plsql"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_JsonNodeAppendItem</span><span class="p">(</span><span class="n">skills</span><span class="p">,</span><span class="w"> </span><span class="n">item</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">item</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">skills</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">emp</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">root</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* dump the resulting DOM */</span>
+
+<span class="w">    </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonGetRoot</span><span class="p">(</span><span class="n">json</span><span class="p">);</span>
+<span class="w">    </span><span class="n">print_node</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">root</span><span class="p">);</span>
+
+<span class="w">    </span><span class="cm">/* serialize the document back to text */</span>
+
+<span class="w">    </span><span class="n">OCI_JsonToText</span><span class="p">(</span><span class="n">json</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">len</span><span class="p">);</span>
+<span class="w">    </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_Char</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="n">malloc</span><span class="p">((</span><span class="n">len</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">OCI_Char</span><span class="p">));</span>
+
+<span class="w">    </span><span class="n">len</span><span class="o">++</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_JsonToText</span><span class="p">(</span><span class="n">json</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">len</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"serialized: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">text</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">OCI_JsonFree</span><span class="p">(</span><span class="n">json</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_EnvironmentFree</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_SUCCESS</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></body></html>

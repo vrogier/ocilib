@@ -2777,7 +2777,8 @@ namespace ocilib
         * @param create - Indicates if a Oracle Number object must be must be created
         *
         */
-        Number(const Environment& env, bool create = false);
+        template<class T = bool, std::enable_if_t<std::is_same_v<T, bool>>* = nullptr>
+        Number(const Environment& env, T create = false);
 
         /**
         * @brief
@@ -2848,7 +2849,7 @@ namespace ocilib
         * Default connection number format is computed from Environment::GetFormat()
         *
         */
-        void FromString(StringArg str, StringArg format = OCI_TEXT("")) const;
+        Number& FromString(StringArg str, StringArg format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -2990,7 +2991,8 @@ namespace ocilib
          * @param create - Indicates if a Oracle Date object must be must be created
          *
          */
-        Date(const Environment& env, bool create = false);
+        template<class T = bool, std::enable_if_t<std::is_same_v<T, bool>>* = nullptr>
+        Date(const Environment& env, T create = false);
 
         /**
          * @brief
@@ -3244,7 +3246,7 @@ namespace ocilib
          * @param tzDst - Destination zone
          *
          */
-        void ChangeTimeZone(StringArg tzSrc, StringArg tzDst);
+        Date& ChangeTimeZone(StringArg tzSrc, StringArg tzDst);
 
         /**
         * @brief
@@ -3260,7 +3262,7 @@ namespace ocilib
         * Default connection date format is computed from Environment::GetFormat()
         *
         */
-        void FromString(StringArg str, StringArg format = OCI_TEXT(""));
+        Date& FromString(StringArg str, StringArg format = OCI_TEXT(""));
 
         /**
         * @brief
@@ -3719,7 +3721,7 @@ namespace ocilib
         * @param timeZone - Time zone name
         *
         */
-        void UpdateTimeZone(StringArg timeZone);
+        Interval& UpdateTimeZone(StringArg timeZone);
 
         /**
         * @brief
@@ -3731,7 +3733,7 @@ namespace ocilib
         * For interval format, refer to the Oracle SQL documentation
         *
         */
-        void FromString(StringArg data);
+        Interval& FromString(StringArg data);
 
         /**
         * @brief
@@ -3960,7 +3962,7 @@ namespace ocilib
         * @param other - Timestamp to use for the type conversion
         *
         */
-        void Convert(const Timestamp& other);
+        Timestamp& Convert(const Timestamp& other);
 
         /**
         * @brief
@@ -4202,7 +4204,7 @@ namespace ocilib
         * For date time formats, refer to the Oracle SQL documentation
         *
         */
-        void FromString(StringArg data, StringArg format = OCI_STRING_FORMAT_DATE);
+        Timestamp& FromString(StringArg data, StringArg format = OCI_STRING_FORMAT_DATE);
 
         /**
         * @brief
@@ -5599,7 +5601,7 @@ namespace ocilib
          *
          *
          */
-        void FromString(StringArg str, VectorFormat format, UInt32 dimensions);
+        Vector& FromString(StringArg str, VectorFormat format, UInt32 dimensions);
 
         /**
         * @brief
@@ -5788,7 +5790,7 @@ namespace ocilib
         * @param encoding   - Text encoding option
         *
         */
-        void FromString(StringArg text, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
+        Json& FromString(StringArg text, JsonValidation validation = JsonValidation(AllowAll), JsonEncoding encoding = JsonEncoding(Detect));
 
         /**
         * @brief
@@ -5800,8 +5802,8 @@ namespace ocilib
         * @param encoding   - Text encoding option
         *
         */
-        void FromString(const String::value_type* text, UInt32 length, JsonValidation validation = JsonValidation(AllowAll),
-                        JsonEncoding encoding = JsonEncoding(Detect));
+        Json& FromString(const String::value_type* text, UInt32 length, JsonValidation validation = JsonValidation(AllowAll),
+                         JsonEncoding encoding = JsonEncoding(Detect));
 
         /**
         * @brief
@@ -5811,7 +5813,7 @@ namespace ocilib
         * @param length - Buffer length in bytes
         *
         */
-        void FromBinary(const void* data, UInt32 length);
+        Json& FromBinary(const void* data, UInt32 length);
 
         /**
         * @brief
@@ -5820,7 +5822,7 @@ namespace ocilib
         * @param data - OSON binary data
         *
         */
-        void FromBinary(const Raw& data);
+        Json& FromBinary(const Raw& data);
 
         /**
         * @brief
@@ -6550,7 +6552,7 @@ namespace ocilib
         * @param oldName - Current field name
         * @param newName - New field name
         */
-        void RenameField(StringArg oldName, StringArg newName);
+        JsonNode& RenameField(StringArg oldName, StringArg newName);
 
         /**
         * @brief
@@ -6573,7 +6575,7 @@ namespace ocilib
         *
         * @param src - Node to copy content from (may belong to another Json)
         */
-        void CopyFrom(const JsonNode& src);
+        JsonNode& CopyFrom(const JsonNode& src);
 
         /**
         * @brief

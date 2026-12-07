@@ -103,6 +103,18 @@ static void OcilibCheckContext
             return impl(env);                                                                  \
         } while(0);
 
+#define CALL_IMPL_VA(impl, obj, fmt)                                           \
+        do {                                                                   \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
+            OcilibCheckContext();                                              \
+            OCI_Boolean res = FALSE;                                           \
+            va_list args;                                                      \
+            va_start(args, fmt);                                               \
+            res = impl(obj, fmt, args);                                        \
+            va_end(args);                                                      \
+            return res;                                                        \
+        } while(0);
+
 /* --------------------------------------------------------------------------------------------- *
   * agent
   * --------------------------------------------------------------------------------------------- */
@@ -1273,14 +1285,7 @@ OCI_Boolean OCI_ConnectionImmediate
     ...
 )
 {
-    OCI_Boolean res = FALSE;
-    va_list     args;
-
-    va_start(args, sql);
-    res = OcilibConnectionImmediate(con, sql, args);
-    va_end(args);
-
-    return res;
+    CALL_IMPL_VA(OcilibConnectionImmediate, con, sql);
 }
 
 OCI_Boolean OCI_ConnectionImmediateFormat
@@ -1290,14 +1295,7 @@ OCI_Boolean OCI_ConnectionImmediateFormat
     ...
 )
 {
-    OCI_Boolean res = FALSE;
-    va_list     args;
-
-    va_start(args, sql);
-    res = OcilibConnectionImmediateFormat(con, sql, args);
-    va_end(args);
-
-    return res;
+    CALL_IMPL_VA(OcilibConnectionImmediateFormat, con, sql);
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -5719,14 +5717,7 @@ OCI_Boolean OCI_StatementPrepareFormat
     ...
 )
 {
-    OCI_Boolean res = FALSE;
-    va_list     args;
-
-    va_start(args, sql);
-    res = OcilibStatementPrepareFormat(stmt, sql, args);
-    va_end(args);
-
-    return res;
+    CALL_IMPL_VA(OcilibStatementPrepareFormat, stmt, sql);
 }
 
 OCI_Boolean OCI_StatementExecuteFormat
@@ -5736,14 +5727,7 @@ OCI_Boolean OCI_StatementExecuteFormat
     ...
 )
 {
-    OCI_Boolean res = FALSE;
-    va_list     args;
-
-    va_start(args, sql);
-    res = OcilibStatementExecuteFormat(stmt, sql, args);
-    va_end(args);
-
-    return res;
+    CALL_IMPL_VA(OcilibStatementExecuteFormat, stmt, sql);
 }
 
 OCI_Boolean OCI_StatementParseFormat
@@ -5753,14 +5737,7 @@ OCI_Boolean OCI_StatementParseFormat
     ...
 )
 {
-    OCI_Boolean res = FALSE;
-    va_list     args;
-
-    va_start(args, sql);
-    res = OcilibStatementParseFormat(stmt, sql, args);
-    va_end(args);
-
-    return res;
+    CALL_IMPL_VA(OcilibStatementParseFormat, stmt, sql);
 }
 
 OCI_Boolean OCI_StatementDescribeFormat
@@ -5770,14 +5747,7 @@ OCI_Boolean OCI_StatementDescribeFormat
     ...
 )
 {
-    OCI_Boolean res = FALSE;
-    va_list     args;
-
-    va_start(args, sql);
-    res = OcilibStatementDescribeFormat(stmt, sql, args);
-    va_end(args);
-
-    return res;
+    CALL_IMPL_VA(OcilibStatementDescribeFormat, stmt, sql);
 }
 
 OCI_Boolean OCI_API OCI_StatementBindArraySetSize

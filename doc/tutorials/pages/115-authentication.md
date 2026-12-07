@@ -259,11 +259,11 @@ auth.SetTokenCallback([](TokenRenewal &renewal)
 ```
 :::
 
-The C++ callback type is a plain function pointer, like the HA/TAF and
+The C++ callback type is a `std::function`, like the HA/TAF and
 notification callbacks. Capturing lambdas, bound member functions and stateful
-function objects cannot be passed; use a non-capturing lambda or a free/static
-function. It has no user-context parameter: application state must be reached
-through static/global state or another mechanism owned by the application.
+function objects are all supported. It has no user-context parameter: lambda
+captures are the idiomatic way to reach application state (static/global state
+or another mechanism owned by the application also works).
 
 !!! warning "C++ renewal callbacks must not throw"
     The callback is invoked through a C/Oracle callback boundary. A C++ exception

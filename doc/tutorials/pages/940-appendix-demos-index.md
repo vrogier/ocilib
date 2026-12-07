@@ -38,7 +38,7 @@ credentials come from `OCILIB_DEMO_*`, SQL setups from the matching `.sql`.
 | `object.c/.cpp` (+`object.sql`) | 615–620 objects |
 | `collection.c/.cpp` (+`collections.sql`) | 630–635 collections |
 | `reference.c` (+`reference.sql`) | 640 REFs |
-| `super_types.c/.cpp` (+`suber_types.sql`) | 625 inheritance |
+| `super_types.c/.cpp` (+`super_types.sql`) | 625 inheritance |
 | `geometry.c/.cpp` (+`geometry.sql`) | 645 case study |
 | `queue.c`, `queue_async.c` (+`queue.sql`) | 710–725 AQ |
 | `notification.c/.cpp` | 730 CQN |

@@ -49,16 +49,16 @@ properties, consume asynchronously, and react to database change events.</p>
 <ol>
 <li><code>jobs submit</code> — reads job lines from stdin (<code>RAISE 7566</code>), builds <code>job_t</code>
    objects, sets correlation <code>"emp-" || empno</code> and priority, enqueues, commits.</li>
-<li><code>jobs work</code> — an <code>OCI_Dequeue</code> consumer that:
+<li><code>jobs work</code> — a dequeue consumer that:
    - waits with <code>DequeueSetWaitTime(-1)</code>,
    - on each <code>job_t</code>: performs the action (e.g. <code>update employees set sal=sal*1.1</code>),
-     commits, prints the <code>MsgGetID</code> + <code>MsgGetCorrelation</code>.</li>
+     commits, prints the <code>OCI_MessageGetID</code> + <code>OCI_MessageGetCorrelation</code>.</li>
 </ol>
 <p><strong>Stretch:</strong>
 - Replace polling with <code>OCI_DequeueSubscribe</code> + <code>OCI_ENV_EVENTS</code> callback.
 - Add <code>OCI_SubscriptionCreate</code> on <code>employees</code> with <code>OCI_CNT_ROWS</code> and log which
   ROWIDs your jobs changed.
-- Two named consumers (<code>OCI_Agent</code> "CLERK"/"MANAGER") routed by <code>MsgSetConsumers</code>.</p>
+- Two named consumers (<code>OCI_Agent</code> "CLERK"/"MANAGER") routed by <code>OCI_MessageSetConsumers</code>.</p>
 <h2 id="what-it-exercises">What it exercises</h2>
 <table>
 <thead>

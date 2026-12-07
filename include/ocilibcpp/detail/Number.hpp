@@ -29,7 +29,8 @@ namespace ocilib
     {
     }
 
-    inline Number::Number(const Environment& env, bool create)
+    template<class T, std::enable_if_t<std::is_same_v<T, bool>>*>
+    Number::Number(const Environment& env, T create)
     {
         if (create)
         {
@@ -85,11 +86,10 @@ namespace ocilib
         );
     }
 
-    inline void Number::FromString(StringArg str, StringArg format) const
+    inline Number& Number::FromString(StringArg str, StringArg format)
     {
-        core::Check(OCI_NumberFromText(*this, str.c_str(),
-                                       format.empty() ? core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(),
-                                                                                                              FormatNumeric))).c_str() : format.c_str()));
+        core::Check(OCI_NumberFromText(*this, str.c_str(), format.empty() ? nullptr : format.c_str()));
+        return *this;
     }
 
     inline String Number::ToString(StringArg format) const

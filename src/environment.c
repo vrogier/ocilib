@@ -931,7 +931,6 @@ static void OcilibEnvironmentLoadSymbols
 #endif
 #if OCI_VERSION_COMPILE >= OCI_10_1
     env->api->OCILobGetStorageLimit = OCILobGetStorageLimit;
-  #ifdef ORAXB8_DEFINED
     env->api->OCILobCopy2         = OCILobCopy2;
     env->api->OCILobErase2        = OCILobErase2;
     env->api->OCILobGetLength2    = OCILobGetLength2;
@@ -940,7 +939,6 @@ static void OcilibEnvironmentLoadSymbols
     env->api->OCILobTrim2         = OCILobTrim2;
     env->api->OCILobWrite2        = OCILobWrite2;
     env->api->OCILobWriteAppend2  = OCILobWriteAppend2;
-  #endif
 #endif
 #if OCI_VERSION_COMPILE >= OCI_10_2
     env->api->OCIClientVersion = OCIClientVersion;
@@ -1115,6 +1113,14 @@ static void OcilibEnvironmentLoadSymbols
     LIB_SYMBOL(env->lib_handle, "OCILobFileSetName", env->api->OCILobFileSetName, OCILOBFILESETNAME);
     LIB_SYMBOL(env->lib_handle, "OCILobLoadFromFile", env->api->OCILobLoadFromFile, OCILOBLOADFROMFILE);
     LIB_SYMBOL(env->lib_handle, "OCILobWriteAppend", env->api->OCILobWriteAppend, OCILOBWRITEAPPEND);
+    LIB_SYMBOL(env->lib_handle, "OCILobCopy2", env->api->OCILobCopy2, OCILOBCOPY2);
+    LIB_SYMBOL(env->lib_handle, "OCILobErase2", env->api->OCILobErase2, OCILOBERASE2);
+    LIB_SYMBOL(env->lib_handle, "OCILobGetLength2", env->api->OCILobGetLength2, OCILOBGETLENGTH2);
+    LIB_SYMBOL(env->lib_handle, "OCILobLoadFromFile2", env->api->OCILobLoadFromFile2, OCILOBLOADFROMFILE2);
+    LIB_SYMBOL(env->lib_handle, "OCILobRead2", env->api->OCILobRead2, OCILOBREAD2);
+    LIB_SYMBOL(env->lib_handle, "OCILobTrim2", env->api->OCILobTrim2, OCILOBTRIM2);
+    LIB_SYMBOL(env->lib_handle, "OCILobWrite2", env->api->OCILobWrite2, OCILOBWRITE2);
+    LIB_SYMBOL(env->lib_handle, "OCILobWriteAppend2", env->api->OCILobWriteAppend2, OCILOBWRITEAPPEND2);
     LIB_SYMBOL(env->lib_handle, "OCIServerVersion", env->api->OCIServerVersion, OCISERVERVERSION);
     LIB_SYMBOL(env->lib_handle, "OCIBreak", env->api->OCIBreak, OCIBREAK);
     LIB_SYMBOL(env->lib_handle, "OCIAttrGet", env->api->OCIAttrGet, OCIATTRGET);
@@ -1326,16 +1332,6 @@ static void OcilibEnvironmentLoadSymbols
     LIB_SYMBOL(env->lib_handle, "OCIShardingKeyReset",     env->api->OCIShardingKeyReset,     OCISHARDINGKEYRESET);
     LIB_SYMBOL(env->lib_handle, "OCIShardInstancesGet",    env->api->OCIShardInstancesGet,    OCISHARDINSTANCESGET);
 
-  #ifdef ORAXB8_DEFINED
-    LIB_SYMBOL(env->lib_handle, "OCILobCopy2", env->api->OCILobCopy2, OCILOBCOPY2);
-    LIB_SYMBOL(env->lib_handle, "OCILobErase2", env->api->OCILobErase2, OCILOBERASE2);
-    LIB_SYMBOL(env->lib_handle, "OCILobGetLength2", env->api->OCILobGetLength2, OCILOBGETLENGTH2);
-    LIB_SYMBOL(env->lib_handle, "OCILobLoadFromFile2", env->api->OCILobLoadFromFile2, OCILOBLOADFROMFILE2);
-    LIB_SYMBOL(env->lib_handle, "OCILobRead2", env->api->OCILobRead2, OCILOBREAD2);
-    LIB_SYMBOL(env->lib_handle, "OCILobTrim2", env->api->OCILobTrim2, OCILOBTRIM2);
-    LIB_SYMBOL(env->lib_handle, "OCILobWrite2", env->api->OCILobWrite2, OCILOBWRITE2);
-    LIB_SYMBOL(env->lib_handle, "OCILobWriteAppend2", env->api->OCILobWriteAppend2, OCILOBWRITEAPPEND2);
-  #endif
 
 #endif /* OCI_IMPORT_LINKAGE */
 
@@ -1358,7 +1354,7 @@ char * OcilibEnvironmentGetVariable
 {
     ENTER_FUNC
     (
-        /* returns */ char*, FALSE,
+        /* returns */ char*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, env
     );
 
@@ -1568,7 +1564,15 @@ OCI_Environment * OcilibEnvironmentCreate
     env->error_handler_ctx = err_ctx;
     env->version_compile   = OCI_VERSION_COMPILE;
     env->env_mode          = mode;
-    env->charset           = (sizeof(OCI_Char) == sizeof(wchar_t)) ? OCI_CHAR_WIDE : OCI_CHAR_MBCS;
+#ifdef OCI_CHARSET_WIDE
+
+    env->charset           = OCI_CHAR_WIDE;
+
+#else
+
+    env->charset           = OCI_CHAR_MBCS;
+
+#endif
 
     /* The dispatch table uses plain calloc because memory accounting is not
        operational yet. */

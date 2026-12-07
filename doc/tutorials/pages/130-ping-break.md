@@ -56,6 +56,13 @@ Some calls block for a long time: `dbms_lock.sleep`, a huge query, a dequeue wai
 **Break** interrupts the call currently executing *on that connection* — invoked
 from a *different* thread:
 
+!!! note "Threading in the samples"
+    The C samples use ISO C11 `<threads.h>` — the same threading support OCILIB
+    itself requires. It is available on gcc/clang everywhere and on MSVC since
+    Visual Studio 2022 17.8.4; on older toolchains use the native alternative
+    (pthreads, Win32 threads) — the break concept is unchanged. In C++,
+    `std::thread` is the portable answer.
+
 :::sample
 ```c
 #include <threads.h>
@@ -73,7 +80,7 @@ int main(void)
 
     OCI_Statement *st = OCI_StatementCreate(cn);
     thrd_t t;
-thrd_create(&t, run_sleep, st);
+    thrd_create(&t, run_sleep, st);
 
     sleep(1);
     OCI_ConnectionBreak(cn);                                 /* aborts the call in thread t */

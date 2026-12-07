@@ -274,20 +274,17 @@ switch (v.GetFormat())
 {
     case Vector::Float32:
         {
-            std::vector<Float> f(v.GetDimensionCount());
-            v.Get<Float>(f.data());
+            std::vector<Float> f = v.Get<Float>();
             break;
         }
     case Vector::Float64:
         {
-            std::vector<Double> d(v.GetDimensionCount());
-            v.Get<Double>(d.data());
+            std::vector<Double> d = v.Get<Double>();
             break;
         }
     case Vector::Int8:
         {
-            std::vector<Int8> i(v.GetDimensionCount());
-            v.Get<Int8>(i.data());
+            std::vector<char> i = v.Get<char>();
             break;
         }
     default:

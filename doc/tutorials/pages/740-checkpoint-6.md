@@ -22,16 +22,16 @@ create type job_t as object (job_id number, action varchar2(20), empno number);
 
 1. `jobs submit` — reads job lines from stdin (`RAISE 7566`), builds `job_t`
    objects, sets correlation `"emp-" || empno` and priority, enqueues, commits.
-2. `jobs work` — an `OCI_Dequeue` consumer that:
+2. `jobs work` — a dequeue consumer that:
    - waits with `DequeueSetWaitTime(-1)`,
    - on each `job_t`: performs the action (e.g. `update employees set sal=sal*1.1`),
-     commits, prints the `MsgGetID` + `MsgGetCorrelation`.
+     commits, prints the `OCI_MessageGetID` + `OCI_MessageGetCorrelation`.
 
 **Stretch:**
 - Replace polling with `OCI_DequeueSubscribe` + `OCI_ENV_EVENTS` callback.
 - Add `OCI_SubscriptionCreate` on `employees` with `OCI_CNT_ROWS` and log which
   ROWIDs your jobs changed.
-- Two named consumers (`OCI_Agent` "CLERK"/"MANAGER") routed by `MsgSetConsumers`.
+- Two named consumers (`OCI_Agent` "CLERK"/"MANAGER") routed by `OCI_MessageSetConsumers`.
 
 ## What it exercises
 

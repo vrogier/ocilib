@@ -76,14 +76,14 @@ own metadata:
 | `OCI_BindGetName` | `BindInfo::GetName()` | `":name"` |
 | `OCI_BindGetType` | `BindInfo::GetType()` | bind kind |
 | `OCI_BindGetSubtype` | `GetSubType()` | subtype detail |
-| `OCI_BindGetData` | `GetData*()` accessors | the host buffer |
+| `OCI_BindGetData` | — (C only) | the host buffer |
 | `OCI_BindGetDataCount` | `GetDataCount()` | element count |
-| `OCI_BindGetDataSize` | `GetDataSize()` | buffer size |
-| `OCI_BindGetDataSizeAtPos` | `GetDataSize(i)` | size at array position |
+| `OCI_BindGetDataSize` | — (C only) | buffer size |
+| `OCI_BindGetDataSizeAtPos` | — (C only) | size at array position |
 | `OCI_BindGetDirection` | `GetDirection()` | current direction |
-| `OCI_BindGetAllocationMode` | `GetAllocationMode()` | your buffer vs internal |
+| `OCI_BindGetAllocationMode` | — (C only) | your buffer vs internal |
 | `OCI_BindGetStatement` | `GetStatement()` | statement handle for statement binds |
-| `OCI_StatementGetBindAllocation` | `GetBindAllocation()` | statement-level buffer policy |
+| `OCI_StatementGetBindAllocation` | — (C only) | statement-level buffer policy |
 | `OCI_StatementGetBindMode` | `GetBindMode()` | statement-level bind policy |
 
 ## Rebinding — when the statement re-attaches your variables

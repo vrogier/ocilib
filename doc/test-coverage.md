@@ -1,71 +1,72 @@
-﻿# OCILIB C API Test Coverage
+# OCILIB C API Test Coverage
 
 | Metric | Value |
 |---|---|
-| Configuration | Release - MBCS\|x64 (OCI_CHARSET_MBCS) |
+| Configuration | Release - MBCS|x64 (OCI_CHARSET_MBCS) |
 | Test executable | tests\x64\Release - MBCS\ocilib_tests.exe |
-| Overall line coverage | 95.69% |
-| Covered lines | 15304 |
-| Total lines | 15994 |
-| Source files | 56 |
+| Overall line coverage | 95.35% |
+| Covered lines | 15611 |
+| Total lines | 16373 |
+| Source files | 57 |
 
 ## Per-file coverage (sorted by coverage descending)
 
 | File | Coverage | Covered | Total |
 |---|---:|---:|---:|
 | handle.c | 100% | 16 | 16 |
-| iterator.c | 100% | 77 | 77 |
-| ocilib.c | 100% | 2694 | 2694 |
 | interval.c | 100% | 161 | 161 |
+| iterator.c | 100% | 77 | 77 |
+| ocilib.c | 100% | 2704 | 2704 |
 | shardingkey.c | 100% | 89 | 89 |
+| sodadatabase.c | 100% | 115 | 115 |
 | element.c | 99.63% | 269 | 270 |
 | queue.c | 99.38% | 159 | 160 |
-| typeinfo.c | 99.38% | 159 | 160 |
+| message.c | 99.33% | 298 | 300 |
 | timestamp.c | 99.33% | 295 | 297 |
-| message.c | 99.25% | 265 | 267 |
-| sodaoptions.c | 99.22% | 128 | 129 |
+| sodaoptions.c | 99.26% | 135 | 136 |
 | define.c | 99.07% | 106 | 107 |
-| format.c | 98.51% | 132 | 134 |
+| format.c | 98.54% | 135 | 137 |
 | agent.c | 98.51% | 66 | 67 |
-| environment.c | 98.45% | 636 | 646 |
-| resultset.c | 98.21% | 657 | 669 |
-| statement.c | 98.06% | 1112 | 1134 |
-| transaction.c | 97.87% | 92 | 94 |
-| pool.c | 97.83% | 225 | 230 |
-| sodadocument.c | 97.73% | 172 | 176 |
+| environment.c | 98.51% | 659 | 669 |
+| typeinfo.c | 98.39% | 183 | 186 |
+| sodacollection.c | 98.12% | 365 | 372 |
+| statement.c | 97.82% | 1121 | 1146 |
+| object.c | 97.79% | 531 | 543 |
+| resultset.c | 97.78% | 662 | 677 |
+| sodadocument.c | 97.75% | 174 | 178 |
 | array.c | 97.65% | 83 | 85 |
-| object.c | 97.56% | 519 | 532 |
-| collection.c | 97.54% | 277 | 284 |
-| dequeue.c | 97.39% | 261 | 268 |
-| json.c | 97.29% | 215 | 221 |
+| collection.c | 97.63% | 288 | 295 |
 | hashtable.c | 96.97% | 160 | 165 |
+| dequeue.c | 96.89% | 280 | 289 |
+| transaction.c | 96.88% | 93 | 96 |
 | event.c | 96.77% | 30 | 31 |
 | long.c | 96.74% | 89 | 92 |
-| sodacollection.c | 96.52% | 416 | 431 |
-| connection.c | 96.46% | 764 | 792 |
 | file.c | 96.41% | 188 | 195 |
+| pool.c | 96.25% | 231 | 240 |
 | directpath.c | 96.17% | 377 | 392 |
 | helpers.c | 95.92% | 47 | 49 |
-| sodadatabase.c | 95.65% | 110 | 115 |
+| json.c | 95.87% | 232 | 242 |
+| reference.c | 95.83% | 161 | 168 |
+| connection.c | 95.73% | 785 | 820 |
+| sodadocumentcursor.c | 95.35% | 41 | 43 |
 | sodacollectioncursor.c | 95.24% | 40 | 42 |
 | jsonnode.c | 95.06% | 963 | 1013 |
-| reference.c | 94.89% | 130 | 137 |
 | xmltype.c | 94.74% | 36 | 38 |
-| error.c | 94.62% | 123 | 130 |
-| sodadocumentcursor.c | 94.12% | 48 | 51 |
 | bind.c | 94.08% | 334 | 355 |
-| number.c | 94.06% | 206 | 219 |
+| error.c | 93.97% | 109 | 116 |
+| number.c | 93.72% | 209 | 223 |
 | lob.c | 93.68% | 326 | 348 |
+| enqueue.c | 93.52% | 101 | 108 |
 | date.c | 93.42% | 213 | 228 |
-| enqueue.c | 93.27% | 97 | 104 |
 | list.c | 92.38% | 97 | 105 |
-| memory.c | 90.85% | 129 | 142 |
 | column.c | 90.56% | 451 | 498 |
-| authinfo.c | 88.12% | 178 | 202 |
-| stringutils.c | 87.58% | 289 | 330 |
-| vector.c | 87.2% | 184 | 211 |
-| exception.c | 81.43% | 114 | 140 |
+| memory.c | 89.86% | 133 | 148 |
+| vector.c | 88.85% | 255 | 287 |
+| authinfo.c | 88.21% | 202 | 229 |
+| stringutils.c | 84.71% | 205 | 242 |
+| stringwriter.c | 83.08% | 108 | 130 |
+| exception.c | 81.94% | 118 | 144 |
 | log.c | 78.1% | 82 | 105 |
-| subscription.c | 69.57% | 64 | 92 |
-| callback.c | 67.71% | 130 | 192 |
-| database.c | 28.92% | 24 | 83 |
+| subscription.c | 68.42% | 65 | 95 |
+| callback.c | 61.32% | 130 | 212 |
+| database.c | 29.59% | 29 | 98 |

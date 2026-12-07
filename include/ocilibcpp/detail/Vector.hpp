@@ -133,9 +133,10 @@ namespace ocilib
         return VectorFormat(static_cast<VectorFormat::Type>(format));
     };
 
-    inline void Vector::FromString(StringArg str, VectorFormat format, UInt32 dimensions)
+    inline Vector& Vector::FromString(StringArg str, VectorFormat format, UInt32 dimensions)
     {
         core::Check(OCI_VectorFromText(*this, str.c_str(), static_cast<UInt32>(str.size()), format, dimensions));
+        return *this;
     }
 
     inline String Vector::ToString() const

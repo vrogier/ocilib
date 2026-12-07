@@ -1,0 +1,118 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>demo/notification.cpp</title><link rel="stylesheet" href="../pygments.css"><style>body{font-family:monospace;margin:1em 2em}.highlight{white-space:pre;font-size:14px;line-height:1.45}h1{font-size:15px;font-family:sans-serif}</style></head><body><h1>demo/notification.cpp</h1><pre class="highlight"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;map&gt;</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"ocilib.hpp"</span>
+
+<span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">ocilib</span><span class="p">;</span>
+
+<span class="cp">#if defined(_WIN32)</span>
+<span class="w">    </span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;windows.h&gt;</span>
+<span class="w">    </span><span class="cp">#define sleep(x) Sleep(x*1000)</span>
+<span class="cp">#else</span>
+<span class="w">    </span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;unistd.h&gt;</span>
+<span class="cp">#endif</span>
+
+<span class="cp">#define WaitForEvents()   sleep(5)</span>
+<span class="cp">#define WaitForDatabase() sleep(60)</span>
+
+<span class="k">static</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">OCI_UInt32</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">EventTypes</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">OCI_UInt32</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ObjectEvents</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">EventHandler</span><span class="p">(</span><span class="n">Event</span><span class="w"> </span><span class="o">&amp;</span><span class="n">evt</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">SetupNames</span><span class="p">();</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">OCI_Int32</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">argv</span><span class="p">[])</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">SetupNames</span><span class="p">();</span>
+<span class="w">    </span><span class="k">try</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Environment</span><span class="w"> </span><span class="n">env</span><span class="p">(</span><span class="n">Environment</span><span class="o">::</span><span class="n">Events</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_DB"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">usr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_USR"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">pwd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getenv</span><span class="p">(</span><span class="s">"OCILIB_DEMO_PWD"</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Connection</span><span class="w"> </span><span class="n">con</span><span class="p">(</span><span class="n">AuthInfo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">),</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+<span class="w">        </span><span class="n">con</span><span class="p">.</span><span class="n">SetAutoCommit</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Statement</span><span class="w"> </span><span class="n">st</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"create table table1(code number)"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"create table table2(str varchar2(10))"</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">env</span><span class="p">.</span><span class="n">SetSubscriptionPort</span><span class="p">(</span><span class="mi">5468</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">Subscription</span><span class="w"> </span><span class="n">sub</span><span class="p">;</span>
+<span class="w">        </span><span class="n">sub</span><span class="p">.</span><span class="n">Register</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"sub-00"</span><span class="p">,</span><span class="w"> </span><span class="n">Subscription</span><span class="o">::</span><span class="n">AllChanges</span><span class="p">,</span><span class="w"> </span><span class="n">EventHandler</span><span class="p">);</span>
+<span class="w">        </span><span class="n">sub</span><span class="p">.</span><span class="n">Watch</span><span class="p">(</span><span class="s">"select * from table1"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">sub</span><span class="p">.</span><span class="n">Watch</span><span class="p">(</span><span class="s">"select * from table2"</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"alter table table1 add price number"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">WaitForEvents</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"insert into table1 values(1, 10.5)"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"insert into table2 values('shoes')"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">WaitForEvents</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"update table1 set price = 13.5 where code = 1"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"delete from table2 "</span><span class="p">);</span>
+<span class="w">        </span><span class="n">WaitForEvents</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"drop table table1"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"drop table table2"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">WaitForEvents</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">con</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">AuthInfo</span><span class="w"> </span><span class="n">auth</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">        </span><span class="n">auth</span><span class="p">.</span><span class="n">SetCredentials</span><span class="p">(</span><span class="s">"sys_usr"</span><span class="p">,</span><span class="w"> </span><span class="s">"sys_pwd"</span><span class="p">);</span>
+<span class="w">        </span><span class="n">auth</span><span class="p">.</span><span class="n">SetSessionMode</span><span class="p">(</span><span class="n">Environment</span><span class="o">::</span><span class="n">SessionSysDba</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">Environment</span><span class="o">::</span><span class="n">SessionPreAuth</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* start remote instance */</span>
+<span class="w">        </span><span class="n">env</span><span class="p">.</span><span class="n">StartDatabase</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="s">"db"</span><span class="p">,</span><span class="w"> </span><span class="n">Environment</span><span class="o">::</span><span class="n">StartForce</span><span class="p">,</span><span class="w"> </span><span class="n">Environment</span><span class="o">::</span><span class="n">StartFull</span><span class="p">);</span>
+
+<span class="w">        </span><span class="cm">/* shutdown remote instance */</span>
+<span class="w">        </span><span class="n">env</span><span class="p">.</span><span class="n">ShutdownDatabase</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="s">"db"</span><span class="p">,</span><span class="w"> </span><span class="n">Environment</span><span class="o">::</span><span class="n">ShutdownAbort</span><span class="p">,</span><span class="w"> </span><span class="n">Environment</span><span class="o">::</span><span class="n">ShutdownFull</span><span class="p">);</span>
+<span class="w">        </span><span class="n">WaitForDatabase</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">sub</span><span class="p">.</span><span class="n">Unregister</span><span class="p">();</span>
+
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ex</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">what</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">SetupNames</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">EventTypes</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">DatabaseStart</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Startup"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">EventTypes</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">DatabaseShutdown</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Shutdown"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">EventTypes</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">DatabaseShutdownAny</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Shutdown Any"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">EventTypes</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">DatabaseDrop</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Drop Database"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">EventTypes</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">Unregister</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Unregister"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">EventTypes</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectChanged</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Object Changed"</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ObjectEvents</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectInserted</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Insert"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ObjectEvents</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectUpdated</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Update"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ObjectEvents</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectDeleted</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Delete"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ObjectEvents</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectAltered</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Alter"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ObjectEvents</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectDropped</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Drop"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">ObjectEvents</span><span class="p">[</span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectGeneric</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Generic"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">EventHandler</span><span class="p">(</span><span class="n">Event</span><span class="w"> </span><span class="o">&amp;</span><span class="n">evt</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"** Notification : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">GetSubscription</span><span class="p">().</span><span class="n">GetName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"** Database     : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">GetDatabaseName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"** Event        : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">EventTypes</span><span class="p">[</span><span class="n">evt</span><span class="p">.</span><span class="n">GetType</span><span class="p">()]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">evt</span><span class="p">.</span><span class="n">GetType</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Event</span><span class="o">::</span><span class="n">ObjectChanged</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">".... Object : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">GetObjectName</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">".... Action : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ObjectEvents</span><span class="p">[</span><span class="n">evt</span><span class="p">.</span><span class="n">GetObjectEvent</span><span class="p">()]</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">".... RowID  : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">evt</span><span class="p">.</span><span class="n">GetRowID</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></body></html>

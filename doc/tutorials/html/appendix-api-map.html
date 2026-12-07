@@ -207,7 +207,7 @@ wrapper class.</p>
 <tr>
 <td><code>OCI_Server*Output</code>, <code>OCI_ConnectionBreak</code>, <code>OCI_ConnectionPing</code>, <code>OCI_ConnectionImmediate*</code>, <code>OCI_ResultsetGetStruct</code>, <code>OCI_EnvironmentSetFormat</code></td>
 <td><code>Connection::EnableServerOutput</code>/<code>GetServerOutput</code>, <code>Break</code>, <code>Ping</code> — mostly on <code>Connection</code>/<code>Statement</code></td>
-<td><code>Immediate</code>/<code>SetFormat</code> stay C-side; row materialization is <code>OCI_ResultsetGetStruct</code> in C and the parallel <code>Row::As</code>/<code>Rows().As</code> tuple API in C++</td>
+<td><code>Immediate</code> stays C-side; <code>Environment::SetFormat</code>/<code>GetFormat</code> cover the format APIs; row materialization is <code>OCI_ResultsetGetStruct</code> in C and the parallel <code>Row::As</code>/<code>Rows().As</code> tuple API in C++</td>
 </tr>
 <tr>
 <td><code>OCI_EnvironmentGetOCIRuntimeVersion</code>/<code>GetOCICompileVersion</code>/<code>GetImportMode</code>/<code>GetCharset</code>/<code>OCI_HandleGetEnvironment</code>/<code>OCI_EnvironmentEnableWarnings</code></td>

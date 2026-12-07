@@ -44,26 +44,28 @@ namespace ocilib
         return *this;
     }
 
-    inline void Json::FromString(StringArg text, JsonValidation validation, JsonEncoding encoding)
+    inline Json& Json::FromString(StringArg text, JsonValidation validation, JsonEncoding encoding)
     {
-        FromString(text.c_str(), static_cast<UInt32>(text.size()), validation, encoding);
+        return FromString(text.c_str(), static_cast<UInt32>(text.size()), validation, encoding);
     }
 
-    inline void Json::FromString(const String::value_type* text, UInt32 length, JsonValidation validation, JsonEncoding encoding)
+    inline Json& Json::FromString(const String::value_type* text, UInt32 length, JsonValidation validation, JsonEncoding encoding)
     {
         core::Check(OCI_JsonLoadText(*this, text, length,
                                      static_cast<UInt32>(validation.GetValues()),
                                      static_cast<UInt32>(encoding)));
+        return *this;
     }
 
-    inline void Json::FromBinary(const void* data, UInt32 length)
+    inline Json& Json::FromBinary(const void* data, UInt32 length)
     {
         core::Check(OCI_JsonLoadBinary(*this, data, length));
+        return *this;
     }
 
-    inline void Json::FromBinary(const Raw& data)
+    inline Json& Json::FromBinary(const Raw& data)
     {
-        FromBinary(data.data(), static_cast<UInt32>(data.size()));
+        return FromBinary(data.data(), static_cast<UInt32>(data.size()));
     }
 
     inline bool Json::Validate(const Json& schema, Json& errors) const

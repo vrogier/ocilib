@@ -116,7 +116,7 @@
      * each environment must eventually be released by its own OCI_EnvironmentFree() call.
      *
      * @return
-     * TRUE on success, otherwise FALSE.
+     * The environment handle on success, otherwise NULL.
      * Possible reasons for failure:
      *  - When OCI_ErrorGetCategory() returns OCI_ERR_CAT_OCI, OCI_ErrorGetCode() returns:
      *    - Any ORA-XXXXXX error code. Refer to Oracle documentation.

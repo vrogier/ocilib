@@ -29,7 +29,8 @@ namespace ocilib
     {
     }
 
-    inline Date::Date(const Environment& env, bool create)
+    template<class T, std::enable_if_t<std::is_same_v<T, bool>>*>
+    Date::Date(const Environment& env, T create)
     {
         if (create)
         {
@@ -289,16 +290,16 @@ namespace ocilib
         return result;
     }
 
-    inline void Date::ChangeTimeZone(StringArg tzSrc, StringArg tzDst)
+    inline Date& Date::ChangeTimeZone(StringArg tzSrc, StringArg tzDst)
     {
         core::Check(OCI_DateZoneToZone(*this, tzSrc.c_str(), tzDst.c_str()));
+        return *this;
     }
 
-    inline void Date::FromString(StringArg str, StringArg format)
+    inline Date& Date::FromString(StringArg str, StringArg format)
     {
-        core::Check(OCI_DateFromText(*this, str.c_str(),
-                                     format.empty() ?  core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(),
-                                                                                                             FormatDate))).c_str() : format.c_str()));
+        core::Check(OCI_DateFromText(*this, str.c_str(), format.empty() ? nullptr : format.c_str()));
+        return *this;
     }
 
     inline String Date::ToString(StringArg format) const

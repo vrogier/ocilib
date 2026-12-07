@@ -4,7 +4,7 @@
 namespace `ocilib`).
 For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 
-**Status:** draft for v5.0.0 — maintained in `work-v5/` until release; update as the API settles.
+**Status:** final for v5.0.0.
 
 > **Tip for automated migration:** this guide is written so it can be fed to an agentic
 > coding tool. Every change is stated as a precise find → replace rule with exact
@@ -466,13 +466,12 @@ setters on `AuthInfo`:
   requires Oracle client 19.16+ or 23ai+ — not supported on 21c), `SetIAMToken()`
   (OCI IAM proof-of-possession token plus its PEM private key; requires Oracle
   client 19.13+, 21.5+ with a limited feature set, or 23ai+),
-  `SetTokenCallback()` (token renewal — a plain function pointer
-  `void (*)(TokenRenewal&)`, session pools only, requires an
+  `SetTokenCallback()` (token renewal — a
+  `std::function<void (TokenRenewal&)>`, session pools only, requires an
   initial token). Capturing lambdas, bound member functions and stateful
-  function objects are not supported; use a non-capturing lambda or a
-  free/static function. The callback has no user-context parameter: application
-  state must be reached through static/global state or another mechanism owned
-  by the application. The callback is invoked through a C/Oracle callback
+  function objects are supported. The callback has no user-context parameter:
+  lambda captures are the idiomatic way to reach application state (static/global
+  state or another mechanism owned by the application also works). The callback is invoked through a C/Oracle callback
   boundary and must never throw: OCILIB does not catch exceptions escaping the
   callback, and letting one cross the boundary is undefined behavior. Catch all
   exceptions inside it and leave the token unset if renewal cannot be performed.

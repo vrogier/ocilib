@@ -21,6 +21,7 @@
 #pragma once
 
 #include <new>
+#include <stdexcept>
 
 #include "ocilibcpp/types.hpp"
 #include "ocilibcpp/detail/core/HandleStore.hpp"
@@ -35,7 +36,7 @@ namespace ocilib
         if (!env)
         {
             core::Check(TRUE);
-            throw std::bad_alloc();
+            throw std::runtime_error("OCILIB environment creation failed (check Oracle client library availability and version)");
         }
 
         _handle.Acquire(env, true, nullptr, _store);
@@ -48,13 +49,21 @@ namespace ocilib
 
     inline Environment::~Environment()
     {
-        if (GetHandle())
+        try
         {
-            OCI_HandleSetUserData(GetHandle(), nullptr);
-        }
+            if (GetHandle())
+            {
+                OCI_HandleSetUserData(GetHandle(), nullptr);
+            }
 
-        _handle.Release();
-        _initialized = false;
+            _handle.Release();
+            _initialized = false;
+        }
+        catch (...)
+        {
+            /* destructors must not throw: releasing the environment can trigger
+               OCILIB error handling if connections or objects outlive it */
+        }
     }
 
     inline Environment::EnvironmentFlags Environment::GetMode() const

@@ -216,6 +216,20 @@ def md_render(body):
     return inject_samples(md.convert(stripped), panes)
 
 
+def expand_demos(names):
+    """For every referenced 'foo.c' whose C++ twin 'foo.cpp' exists in demo/,
+    insert the twin right after it (unless already listed) — C and C++ demos
+    ship in pairs and both deserve a badge."""
+    out = []
+    for name in names:
+        out.append(name)
+        if name.endswith(".c"):
+            twin = name[:-2] + ".cpp"
+            if twin not in names and demo_file_exists(twin):
+                out.append(twin)
+    return out
+
+
 def badge_html(meta):
     out = []
     if meta.get("level"):
@@ -224,8 +238,13 @@ def badge_html(meta):
                    f"{LEVEL_LABELS.get(lvl, lvl.title())}</span>")
     if meta.get("oracle"):
         out.append(f'<span class="badge badge-oracle">Oracle ≥ {html_mod.escape(meta["oracle"])}</span>')
-    for d in meta.get("demos", []):
-        out.append(f'<span class="badge badge-demo">demo/{html_mod.escape(d)}</span>')
+    for d in expand_demos(meta.get("demos", [])):
+        e = html_mod.escape(d)
+        if demo_file_exists(d):
+            out.append(f'<a class="badge badge-demo" href="assets/demo/{e}.html" '
+                       f'target="_blank" rel="noopener" title="open demo/{e} in a new tab">demo/{e}</a>')
+        else:
+            out.append(f'<span class="badge badge-demo">demo/{e}</span>')
     if meta.get("sql"):
         s = html_mod.escape(meta["sql"])
         out.append(f'<a class="badge badge-demo" href="assets/sql/{s}">{s}</a>')
@@ -342,15 +361,79 @@ def write_pygments_css():
     (OUT_DIR / "assets" / "pygments-dark.css").write_text(dark, encoding="utf-8")
 
 
+def demo_file_exists(name):
+    return (ROOT.parent.parent / "demo" / name).is_file()
+
+
+def write_demo_assets(pages):
+    """Generate a standalone syntax-highlighted HTML viewer for every demo
+    file referenced in page front matter, so demo badges can link to an
+    in-browser view of the source instead of being dead labels."""
+    demo_dir = ROOT.parent.parent / "demo"
+    demo_out = OUT_DIR / "assets" / "demo"
+    names = sorted({d for page in pages for d in expand_demos(page["meta"].get("demos", []))})
+    if not names:
+        return
+    demo_out.mkdir(parents=True, exist_ok=True)
+    missing = []
+    for name in names:
+        source = demo_dir / name
+        if not source.is_file():
+            missing.append(name)
+            continue
+        text = source.read_text(encoding="utf-8", errors="replace")
+        try:
+            lexer = get_lexer_by_name("cpp" if name.endswith(".cpp") else "c")
+        except ClassNotFound:
+            lexer = TextLexer()
+        body = pyg_highlight(text, lexer, HtmlFormatter(nowrap=True))
+        page_html = ("<!DOCTYPE html><html><head><meta charset=\"utf-8\">"
+                     f"<title>demo/{html_mod.escape(name)}</title>"
+                     '<link rel=\"stylesheet\" href=\"../pygments.css\">'
+                     "<style>body{font-family:monospace;margin:1em 2em}"
+                     ".highlight{white-space:pre;font-size:14px;line-height:1.45}"
+                     "h1{font-size:15px;font-family:sans-serif}</style>"
+                     "</head><body>"
+                     f"<h1>demo/{html_mod.escape(name)}</h1>"
+                     f'<pre class="highlight">{body}</pre>'
+                     "</body></html>")
+        (demo_out / (name + ".html")).write_text(page_html, encoding="utf-8")
+    for name in missing:
+        print(f"  warning: referenced demo file missing: demo/{name}")
+
+
+def copy_referenced_sql(pages):
+    """Copy every page front-matter `sql:` file from demo/ into the output
+    assets, so the rendered badge links resolve. Files already shipped in
+    assets/sql/ (schemas maintained for the tutorials themselves) win."""
+    demo_dir = ROOT.parent.parent / "demo"
+    sql_out = OUT_DIR / "assets" / "sql"
+    sql_out.mkdir(parents=True, exist_ok=True)
+    for page in pages:
+        name = page["meta"].get("sql")
+        if not name:
+            continue
+        target = sql_out / name
+        source = demo_dir / name
+        if not target.exists() and source.exists():
+            shutil.copy2(source, target)
+
+
 def build():
-    if OUT_DIR.exists():
-        shutil.rmtree(OUT_DIR)
-    shutil.copytree(ASSETS_DIR, OUT_DIR / "assets")
+    try:
+        if OUT_DIR.exists():
+            shutil.rmtree(OUT_DIR)
+    except PermissionError:
+        # output in use (browser/viewer open on a generated file) — update in place
+        pass
+    shutil.copytree(ASSETS_DIR, OUT_DIR / "assets", dirs_exist_ok=True)
     shutil.copy2(SITE_ICON_SOURCE, OUT_DIR / "assets" / SITE_ICON_SOURCE.name)
 
     parts = parse_parts()
     pages = discover_pages()
     write_pygments_css()
+    copy_referenced_sql(pages)
+    write_demo_assets(pages)
 
     for page in pages:
         content = md_render(page["body"])

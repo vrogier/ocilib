@@ -3,7 +3,7 @@
 **Audience:** applications using the OCILIB **C** library (`ocilib.h`).
 For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 
-**Status:** draft for v5.0.0 — maintained in `work-v5/` until release; update as the API settles.
+**Status:** final for v5.0.0.
 
 > **Tip for automated migration:** this guide is written so it can be fed to an agentic
 > coding tool. Every change is stated as a precise find → replace rule with exact
@@ -27,8 +27,9 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 > `OCI_<Type><Action>` handle model — ~460 functions, 11 handle typedefs and 12
 > integer-type constants were renamed (e.g. `OCI_Execute` →
 > `OCI_StatementExecutePrepared`, `OCI_Coll` → `OCI_Collection`,
-> `OCI_NUM_INT` → `OCI_NUM_INT32`). `include/ocilibc/compat.h` maps every old
-> name to its new one, so most v4 code still compiles as-is; define
+> `OCI_NUM_INT` → `OCI_NUM_INT32`). `include/ocilibc/compat.h` maps every
+> renamed v4 name to its new one (symbols *removed* in v5 have no alias — see
+> the removals sections), so most v4 code still compiles as-is; define
 > `OCI_NO_COMPAT` before including `ocilib.h` to disable the aliases and let the
 > compiler flag every old name. The complete v4 → v5 table is in
 > [Appendix A](#appendix-a--renamed-symbols-v4--v5).
@@ -1061,9 +1062,9 @@ The **v3-era** backward-compatibility macros that the old file contained are gon
 | `OCI_Schema`, `OCI_SchemaGet`, `OCI_SchemaFree`, `OCI_SchemaGetColumnCount`, `OCI_SchemaGetColumn`, `OCI_SchemaGetName` | `OCI_TypeInfo`, `OCI_TypeInfoGet`, `OCI_TypeInfoFree`, `OCI_TypeInfoGetColumnCount`, `OCI_TypeInfoGetColumn`, `OCI_TypeInfoGetName` |
 | `OCI_SetNull`, `OCI_SetNull2`, `OCI_SetNullAtPos`, `OCI_SetNullAtPos2` | `OCI_BindSetNull(OCI_StatementGetBind(…))` / `OCI_BindSetNullAtPos(OCI_StatementGetBind(…), pos)` |
 | `OCI_ConnPool*` (`Create`, `GetConnection`, `Free`, `Get/SetTimeout`, `Get/SetNoWait`, `GetBusyCount`, `GetOpenedCount`, `GetMin`, `GetMax`, `GetIncrement`) | `OCI_Pool*` equivalents |
-| `OCI_ObjectGetTimeStamp` / `OCI_ElemGetTimeStamp` | `OCI_ObjectGetTimestamp` / `OCI_ElemGetTimestamp` |
+| `OCI_ObjectGetTimeStamp` / `OCI_ElemGetTimeStamp` | `OCI_ObjectGetTimestamp` / `OCI_ElementGetTimestamp` |
 | `OCI_TimestampSysTimeStamp` | `OCI_TimestampSysTimestamp` |
-| `OCI_CollSetAt` / `OCI_CollGetAt` / `OCI_CollGetAt2` | `OCI_CollSetElem` / `OCI_CollGetElem` / `OCI_CollGetElem` |
+| `OCI_CollSetAt` / `OCI_CollGetAt` / `OCI_CollGetAt2` | `OCI_CollectionSetElementByIndex` / `OCI_CollectionGetElementByIndex` / `OCI_CollectionGetElementByIndex` |
 | `OCI_GetCharsetMetaData` / `OCI_GetCharsetUserData` | `OCI_EnvironmentGetCharset(env)` |
 | `OCI_8`, `OCI_9`, `OCI_10`, `OCI_11` | `OCI_8_1`, `OCI_9_0`, `OCI_10_1`, `OCI_11_1` |
 | `OCI_CHAR_UNICODE` | `OCI_CHAR_WIDE` |
@@ -1462,9 +1463,11 @@ int main(void)
 ## Appendix A — Renamed symbols (v4 → v5)
 
 Complete list of the ~430 public symbols renamed to normalize the API on the
-`OCI_<Type><Action>` handle model. Every old name is defined in
+`OCI_<Type><Action>` handle model. Every renamed name listed below is defined in
 `include/ocilibc/compat.h` as a macro for its v5 equivalent, so existing code
-keeps compiling; define `OCI_NO_COMPAT` to disable the aliases. Tables are
+keeps compiling; define `OCI_NO_COMPAT` to disable the aliases. (Symbols that
+were *removed* rather than renamed in v5 are not aliased — they are covered in
+the removals sections of this guide.) Tables are
 grouped by the family the function belongs to.
 
 ### Handle types (typedefs)

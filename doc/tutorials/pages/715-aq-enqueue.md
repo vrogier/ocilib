@@ -16,7 +16,7 @@ demos: [queue.c]
 
 ## The message object
 
-A `Msg` is the unit you post — a shell created from the payload's `TypeInfo`, filled with either a typed `Object` (same TypeInfo as the queue payload) or opaque raw bytes for RAW-payload queues.
+The message is the unit you post — a shell created from the payload's type descriptor, filled with either a typed object (same type as the queue payload) or opaque raw bytes for RAW-payload queues.
 
 Setting a payload **copies** it into the message: `OCI_MessageSetObject` copies the object's current values into the message's internal payload object, and `OCI_MessageSetRaw` copies the bytes. The source object or buffer can be reused or freed after the set call; changing it later does not update a payload already assigned.
 
