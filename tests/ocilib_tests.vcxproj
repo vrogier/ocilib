@@ -431,6 +431,7 @@
     <ClInclude Include="..\include\ocilibc\types.h" />
     <ClInclude Include="..\src\agent.h" />
     <ClInclude Include="..\src\array.h" />
+    <ClInclude Include="..\src\authinfo.h" />
     <ClInclude Include="..\src\bind.h" />
     <ClInclude Include="..\src\callback.h" />
     <ClInclude Include="..\src\collection.h" />
@@ -461,6 +462,7 @@
     <ClInclude Include="..\src\list.h" />
     <ClInclude Include="..\src\loader.h" />
     <ClInclude Include="..\src\lob.h" />
+    <ClInclude Include="..\src\log.h" />
     <ClInclude Include="..\src\long.h" />
     <ClInclude Include="..\src\macros.h" />
     <ClInclude Include="..\src\memory.h" />

@@ -25,6 +25,7 @@
 
 #ifdef OCILIB_THREAD_LOCAL
 
+OCI_SYM_LOCAL extern OCILIB_THREAD_LOCAL OCI_Error *OcilibErrorTls;
 
 #endif
 

@@ -72,9 +72,7 @@ OCI_Boolean OcilibLogIsEnabled
     /* Unlocked fast-path check. This is a benign race: the worst outcome is one
        extra or one missing line around a concurrent level change or cleanup. */
 
-    return (OcilibLogger.initialized &&
-        (OcilibLogger.categories & category) != 0 &&
-        OcilibLogger.level >= level);
+    return (OcilibLogger.initialized && (OcilibLogger.categories & category) != 0 && OcilibLogger.level >= level);
 }
 
 /* --------------------------------------------------------------------------------------------- *
