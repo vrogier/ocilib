@@ -520,8 +520,10 @@ OCI_TypeInfo * OcilibTypeInfoGet
             case OCI_PTYPE_TABLE_ALIAS:
 #endif
             {
-                CHECK(((OCI_TIF_TABLE == type) && (OCI_PTYPE_VIEW != desc_type)) ||
-                      ((OCI_TIF_VIEW == type) && (OCI_PTYPE_VIEW == desc_type)));
+                /* record the actual object kind regardless of the requested one:
+                   a mismatch is rejected by the final type checking sanity checks
+                   with OcilibExceptionTypeInfoWrongType, so that probing callers
+                   get a uniform error instead of a silent failure */
 
                 typinf->type = (OCI_PTYPE_VIEW == desc_type ? OCI_TIF_VIEW : OCI_TIF_TABLE);
                 attr_type    = OCI_ATTR_LIST_COLUMNS;

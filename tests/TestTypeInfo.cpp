@@ -172,13 +172,98 @@ namespace TestCApi
         ASSERT_NE(nullptr, conn);
 
         ASSERT_EQ(nullptr, OCI_TypeInfoGet(conn, OCI_TEXT("TestTiErr_Type"), OCI_TIF_TABLE));
-        /* KNOWN DEFECT: the describe-failure arm inside OcilibTypeInfoGet loses
-           the error record AND leaks the describe/param handles (LeakListener:
-           mem=1428 handles=5). GetLastError() returns NULL here - restored to
-           a non-NULL assert once the describe error path is fixed. */
+        ASSERT_NE(nullptr, OCI_GetLastError());
+        ASSERT_EQ(OCI_ERR_CAT_LIB, OCI_ErrorGetCategory(OCI_GetLastError()));
+        ASSERT_EQ(OCI_ERR_TYPEINFO_DATATYPE, OCI_ErrorGetCode(OCI_GetLastError()));
 
         ASSERT_TRUE(OCI_ConnectionFree(conn));
         ExecDML(OCI_TEXT("drop type TestTiErr_Type"));
+    }
+
+    TEST(TestTypeInfo, Get_WrongTableViewKind_RaisesError)
+    {
+        /* probing a view as a table (or the reverse) fails with
+           OcilibExceptionTypeInfoWrongType - the describe itself succeeds,
+           so the mismatch must not be a silent NULL like it was before the fix */
+
+        ExecDML(OCI_TEXT("create table TestTiWkTab(code number)"));
+        ExecDML(OCI_TEXT("create or replace view TestTiWkView as select * from TestTiWkTab"));
+
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+
+        /* wrong kind both ways: NULL handle + lib error recorded */
+
+        ASSERT_EQ(nullptr, OCI_TypeInfoGet(conn, OCI_TEXT("TestTiWkTab"), OCI_TIF_VIEW));
+        ASSERT_NE(nullptr, OCI_GetLastError());
+        ASSERT_EQ(OCI_ERR_TYPEINFO_DATATYPE, OCI_ErrorGetCode(OCI_GetLastError()));
+
+        ASSERT_EQ(nullptr, OCI_TypeInfoGet(conn, OCI_TEXT("TestTiWkView"), OCI_TIF_TABLE));
+        ASSERT_NE(nullptr, OCI_GetLastError());
+        ASSERT_EQ(OCI_ERR_TYPEINFO_DATATYPE, OCI_ErrorGetCode(OCI_GetLastError()));
+
+        /* error state is not sticky: right-kind probes succeed afterwards */
+
+        const auto tab = OCI_TypeInfoGet(conn, OCI_TEXT("TestTiWkTab"), OCI_TIF_TABLE);
+        ASSERT_NE(nullptr, tab);
+        ASSERT_EQ(nullptr, OCI_GetLastError());
+        ASSERT_EQ(OCI_TIF_TABLE, OCI_TypeInfoGetType(tab));
+
+        const auto view = OCI_TypeInfoGet(conn, OCI_TEXT("TestTiWkView"), OCI_TIF_VIEW);
+        ASSERT_NE(nullptr, view);
+        ASSERT_EQ(OCI_TIF_VIEW, OCI_TypeInfoGetType(view));
+
+        ASSERT_TRUE(OCI_TypeInfoFree(tab));
+        ASSERT_TRUE(OCI_TypeInfoFree(view));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+
+        ExecDML(OCI_TEXT("drop view TestTiWkView"));
+        ExecDML(OCI_TEXT("drop table TestTiWkTab"));
+    }
+
+    TEST(TestTypeInfo, Get_TableAsType_RaisesError)
+    {
+        /* probing a plain table as OCI_TIF_TYPE hits the type-mismatch arm
+           inside the describe switch - same WrongType error, never a silent NULL */
+
+        ExecDML(OCI_TEXT("create table TestTiTaT(code number)"));
+
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+
+        ASSERT_EQ(nullptr, OCI_TypeInfoGet(conn, OCI_TEXT("TestTiTaT"), OCI_TIF_TYPE));
+        ASSERT_NE(nullptr, OCI_GetLastError());
+        ASSERT_EQ(OCI_ERR_CAT_LIB, OCI_ErrorGetCategory(OCI_GetLastError()));
+        ASSERT_EQ(OCI_ERR_TYPEINFO_DATATYPE, OCI_ErrorGetCode(OCI_GetLastError()));
+
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+        ExecDML(OCI_TEXT("drop table TestTiTaT"));
+    }
+
+    TEST(TestTypeInfo, Get_Nonexistent_RaisesOciError)
+    {
+        /* probing an object that does not exist: NULL handle + server-side
+           ORA-04043 recorded as an OCI-category error */
+
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+
+        ASSERT_EQ(nullptr, OCI_TypeInfoGet(conn, OCI_TEXT("TestTiNoSuchObjectXYZ"), OCI_TIF_TABLE));
+        ASSERT_NE(nullptr, OCI_GetLastError());
+        ASSERT_EQ(OCI_ERR_CAT_OCI, OCI_ErrorGetCategory(OCI_GetLastError()));
+        ASSERT_EQ(4043, OCI_ErrorGetCode(OCI_GetLastError()));
+
+        /* non-stickiness: a successful probe right after clears the error state */
+
+        ExecDML(OCI_TEXT("create table TestTiNxT(code number)"));
+
+        const auto tab = OCI_TypeInfoGet(conn, OCI_TEXT("TestTiNxT"), OCI_TIF_TABLE);
+        ASSERT_NE(nullptr, tab);
+        ASSERT_EQ(nullptr, OCI_GetLastError());
+
+        ASSERT_TRUE(OCI_TypeInfoFree(tab));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+        ExecDML(OCI_TEXT("drop table TestTiNxT"));
     }
 
 
