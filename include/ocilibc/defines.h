@@ -114,7 +114,6 @@
 #define OCI_ERR_NOT_INITIALIZED             1
 #define OCI_ERR_LOADING_SHARED_LIB          2
 #define OCI_ERR_LOADING_SYMBOLS             3
-#define OCI_ERR_MULTITHREADED               4
 #define OCI_ERR_MEMORY                      5
 #define OCI_ERR_NOT_AVAILABLE               6
 #define OCI_ERR_NULL_POINTER                7

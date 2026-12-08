@@ -102,8 +102,7 @@ namespace ocilib
         template<class T>
         inline HandleControl<T>::~HandleControl() noexcept
         {
-            try
-            {
+            SILENT_CATCH(
                 FreeChildren();
 
                 if (_freeNotify)
@@ -112,10 +111,7 @@ namespace ocilib
                 }
 
                 Free();
-            }
-            catch (...)
-            {
-            }
+            )
         }
 
         template<class T>

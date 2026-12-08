@@ -91,13 +91,6 @@
             return impl(__VA_ARGS__);                                                          \
         } while(0);
 
-#define CALL_IMPL_NO_ARGS(impl)                                                                \
-        do {                                                                                   \
-            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
-            CALL_RESET_ERR();                                                                  \
-            return impl();                                                                     \
-        } while(0);
-
 #define CALL_IMPL_E(impl, env, ...)                                                            \
         do {                                                                                   \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \

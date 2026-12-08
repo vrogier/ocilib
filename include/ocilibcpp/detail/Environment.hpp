@@ -49,8 +49,7 @@ namespace ocilib
 
     inline Environment::~Environment()
     {
-        try
-        {
+        SILENT_CATCH(
             if (GetHandle())
             {
                 OCI_HandleSetUserData(GetHandle(), nullptr);
@@ -58,12 +57,7 @@ namespace ocilib
 
             _handle.Release();
             _initialized = false;
-        }
-        catch (...)
-        {
-            /* destructors must not throw: releasing the environment can trigger
-               OCILIB error handling if connections or objects outlive it */
-        }
+        )
     }
 
     inline Environment::EnvironmentFlags Environment::GetMode() const

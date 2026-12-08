@@ -53,8 +53,6 @@
 #define OCILIB_LOG_BUFFER_SIZE  4096
 #define OCILIB_LOG_PREFIX_SIZE   512
 #define OCILIB_LOG_LINE_SIZE    (OCILIB_LOG_BUFFER_SIZE + OCILIB_LOG_PREFIX_SIZE)
-#define OCILIB_LOG_UTF8_SIZE    (OCILIB_LOG_LINE_SIZE * 4)
-
 #define OCILIB_LOG_COUNT(array) ((OCI_Size) (sizeof(array) / sizeof(OCI_Char)) - 1)
 
 static OCI_Logger OcilibLogger;

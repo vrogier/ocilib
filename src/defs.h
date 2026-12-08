@@ -186,15 +186,12 @@ typedef OCI_UInt16 dbtext;
 #define OCI_IPC_LIST_ITEM        49
 #define OCI_IPC_BIND_ARRAY       50
 #define OCI_IPC_DEFINE           51
-#define OCI_IPC_DEFINE_ARRAY     52
 #define OCI_IPC_HASHENTRY        53
 #define OCI_IPC_HASHENTRY_ARRAY  54
 #define OCI_IPC_HASHVALUE        55
-#define OCI_IPC_THREADKEY        56
 #define OCI_IPC_OCIDATE          57
 #define OCI_IPC_TM               58
 #define OCI_IPC_RESULTSET_ARRAY  59
-#define OCI_IPC_PLS_SIZE_ARRAY   60
 #define OCI_IPC_PLS_RCODE_ARRAY  61
 #define OCI_IPC_SERVER_OUPUT     62
 #define OCI_IPC_INDICATOR_ARRAY  63
@@ -313,8 +310,6 @@ typedef OCI_UInt16 dbtext;
 #define OCI_SFD_NEXT                    0x02
 #define OCI_SFD_FIRST                   0x04
 #define OCI_SFD_LAST                    0x08
-#define OCI_SFD_PREV                    0x10
-
 /* --------------------------------------------------------------------------------------------- *
  * internal direct path column types
  * --------------------------------------------------------------------------------------------- */
@@ -380,8 +375,6 @@ typedef OCI_UInt16 dbtext;
 #define OCI_FMT_COUNT                   6
 
 #define OCI_BIND_ARRAY_GROWTH_FACTOR    128
-
-#define OCI_DEF_ALIGN                   sizeof(void *)
 
 #define ROUNDUP(amount, align) \
                                \
@@ -473,8 +466,6 @@ typedef OCI_UInt16 dbtext;
     OCI_CDT_XMLTYPE == (col)->datatype )
 
 #define OCI_MAX(a,b) ((a) > (b) ? (a) : (b))
-#define OCI_MIN(a,b) ((a) < (b) ? (a) : (b))
-
 #define SQLT_OPAQUE_TYPE 58   /*  SQL/OTS Opaque Types */
 
 /* helpers mapping macros */

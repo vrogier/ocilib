@@ -94,11 +94,6 @@
         CONTEXT(src_type, src_ptr)                         \
         OCILIB_LOG_API_ENTRY();                            \
 
-#define ENTER_FUNC_NO_CONTEXT(ret_type, ret_value) \
-                                                   \
-        ret_type ocilib_call_retval = ret_value;   \
-        OCI_Boolean ocilib_call_status = TRUE;     \
-
 #define ENTER_VOID(src_type, src_ptr)          \
                                                \
         OCI_Boolean ocilib_call_status = TRUE; \
@@ -425,17 +420,6 @@ ocilib_exit_label:                  \
         }                                                             \
         while (0)
 
-#define CHECK_THREAD_ENABLED()                                  \
-                                                                \
-        do                                                      \
-        {                                                       \
-            if (!LIB_THREADED(ocilib_call_context.env))         \
-            {                                                   \
-                THROW_NO_ARGS(OcilibExceptionNotMultithreaded); \
-            }                                                   \
-        }                                                       \
-        while (0)
-
 #define CHECK_TIMESTAMP_ENABLED() \
                                   \
         CHECK_ENV_FEATURE(OCI_FEATURE_TIMESTAMP, OCI_9_0)
@@ -451,30 +435,6 @@ ocilib_exit_label:                  \
 #define CHECK_EXTENDED_PLSQLTYPES_ENABLED(con) \
                                                \
         CHECK_FEATURE(con, OCI_FEATURE_EXTENDED_PLSQLTYPES, OCI_12_1)
-
-#define CHECK_STATEMENT_CACHING_ENABLED()                                          \
-                                                                                   \
-        do                                                                         \
-        {                                                                          \
-            if (!ocilib_call_context.env ||                                        \
-                ocilib_call_context.env->version_runtime < OCI_9_2)                \
-            {                                                                      \
-                THROW(OcilibExceptionNotAvailable, OCI_FEATURE_STATEMENT_CACHING); \
-            }                                                                      \
-        }                                                                          \
-        while (0)
-
-#define CHECK_DIRPATH_DATE_CACHE_ENABLED(dp)                                        \
-                                                                                    \
-        do                                                                          \
-        {                                                                           \
-            if (!ocilib_call_context.env ||                                         \
-                ocilib_call_context.env->version_runtime < OCI_9_2)                 \
-            {                                                                       \
-                THROW(OcilibExceptionNotAvailable, OCI_FEATURE_DIRPATH_DATE_CACHE); \
-            }                                                                       \
-        }                                                                           \
-        while (0)
 
 #define CHECK_REMOTE_DBS_CONTROL_ENABLED()                                          \
                                                                                     \
@@ -523,10 +483,6 @@ ocilib_exit_label:                  \
 #define CHECK_VECTOR_ENABLED(con) \
                                   \
         CHECK_FEATURE(con, OCI_FEATURE_VECTOR, OCI_23_4)
-
-#define CHECK_SPARSE_VECTOR_ENABLED(con) \
-                                         \
-        CHECK_FEATURE(con, OCI_FEATURE_SPARSE_VECTOR, OCI_23_7)
 
 #define CHECK_SODA_ENABLED(con) \
                                 \
@@ -772,16 +728,6 @@ ocilib_exit_label:                  \
         }                                      \
         while (0)
 
-#define LIST_ATOMIC_FOREACH(list, cb)                    \
-                                                         \
-        LIST_ATOMIC_OPERATION                            \
-        (                                                \
-    list,                                                \
-    {                                                    \
-        OcilibListForEach(list, (POCI_LIST_FOR_EACH)cb); \
-    }                                                    \
-        )
-
 #define LIST_ATOMIC_FOREACH_WITH_PARAM(list, param, cb) \
                                                         \
         LIST_ATOMIC_OPERATION                           \
@@ -857,32 +803,6 @@ ocilib_exit_label:                  \
                            (void*) item);                          \
             }                                                      \
         }                                                          \
-        while (0)
-
-#define LIST_ATOMIC_FIND_AND_REMOVE(list, cb, data, item) \
-                                                          \
-        do                                                \
-        {                                                 \
-            LIST_ATOMIC_OPERATION                         \
-            (                                             \
-    list,                                                 \
-    {                                                     \
-        item = OcilibListFind                             \
-               (                                          \
-    list, (POCI_LIST_FIND) cb,                            \
-    (void *) data                                         \
-               );                                         \
-        if (NULL != item)                                 \
-        {                                                 \
-            OcilibListRemove(list, item);                 \
-        }                                                 \
-    }                                                     \
-            );                                            \
-            if (NULL != item)                             \
-            {                                             \
-                cb(item);                                 \
-            }                                             \
-        }                                                 \
         while (0)
 
 #endif /* OCILIB_MACROS_H_INCLUDED */

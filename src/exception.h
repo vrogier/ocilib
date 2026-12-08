@@ -105,11 +105,6 @@ OCI_SYM_LOCAL void OcilibExceptionLoadingSymbols
     OCI_Context* ctx
 );
 
-OCI_SYM_LOCAL void OcilibExceptionNotMultithreaded
-(
-    OCI_Context* ctx
-);
-
 OCI_SYM_LOCAL void OcilibExceptionMutex
 (
     OCI_Context* ctx

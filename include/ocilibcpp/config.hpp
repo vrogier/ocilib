@@ -37,8 +37,6 @@ extern "C" {
 #error "OCILIB C++ API requires C++17 or later"
 #endif
 
-#define OCILIBPP_HAS_CXX
-
 #ifdef  OCILIBCPP_DEBUG_MEMORY
 
 #include <iostream>

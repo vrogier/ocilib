@@ -111,20 +111,6 @@ typedef struct OCI_Item OCI_Item;
         OCI_HANDLE(HType);  \
         ub4 hstate
 
-#define DECLARE_OCI_HANDLE(Name, HType, ...) \
-        struct Name                          \
-        {                                    \
-            OCI_HANDLE(HType);               \
-            __VA_ARGS__                      \
-        }
-
-#define DECLARE_OCI_DATATYPE(Name, HType, ...) \
-        struct Name                            \
-        {                                      \
-            OCI_DATATYPE(HType);               \
-            __VA_ARGS__                        \
-        }
-
 /*
  * OCI_List : Internal list object.
  *
