@@ -1,0 +1,17 @@
+# standalone makefile for datatransfer (C++ flavor) - mirrors demo/Makefile_demo_cpp conventions
+
+INCS    = -I/usr/local/include
+CXXFLAGS = -DOCI_IMPORT_LINKAGE -DOCI_CHARSET_MBCS -std=c++17 -Wall
+LDFLAGS = -L/usr/local/lib -locilib -lclntsh
+CXX     = g++
+
+all: datatransfer
+
+datatransfer: datatransfer.o
+	$(CXX) -o $@ $< $(LDFLAGS)
+
+.cpp.o:
+	$(CXX) $(INCS) $(CXXFLAGS) -c -o $@ $<
+
+clean:
+	rm -f *~ *.o datatransfer
