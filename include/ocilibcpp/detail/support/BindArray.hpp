@@ -150,7 +150,9 @@ namespace ocilib
             {
                 const String& value = *it;
 
-                memcpy(_data + (_elemSize * index), value.c_str(), (value.size() + 1) * sizeof(OCI_Char));
+                const size_t clampedSize = (std::min)(static_cast<size_t>(value.size()) + 1, static_cast<size_t>(_elemSize));
+
+                memcpy(_data + (_elemSize * index), value.c_str(), clampedSize * sizeof(OCI_Char));
             }
         }
 
@@ -166,12 +168,14 @@ namespace ocilib
             {
                 const Raw& value = *it;
 
+                const size_t clampedSize = (std::min)(value.size(), static_cast<size_t>(_elemSize));
+
                 if (!value.empty())
                 {
-                    memcpy(_data + (_elemSize * index), &value[0], value.size());
+                    memcpy(_data + (_elemSize * index), &value[0], clampedSize);
                 }
 
-                OCI_BindSetDataSizeAtPos(OCI_StatementGetBindByName(_statement, GetName().c_str()), index, static_cast<UInt32>(value.size()));
+                OCI_BindSetDataSizeAtPos(OCI_StatementGetBindByName(_statement, GetName().c_str()), index, static_cast<UInt32>(clampedSize));
             }
         }
 
