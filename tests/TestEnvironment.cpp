@@ -56,6 +56,41 @@ namespace TestCApi
 
     }
 
+    TEST(TestEnvironment, FreeEventsEnvironmentAfterConnection_PreservesOtherEnvironments)
+    {
+        /* Regression coverage for an Oracle 23ai client defect hit on Windows:
+           destroying an OCI_EVENTS environment that owned a connection used to
+           corrupt subsequent OCI allocations in the surviving environment when
+           OCILIB installed its no-op custom memory callbacks. */
+
+        const auto shared_env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, shared_env);
+
+        const auto env = GetSpecificEnvironment(nullptr, OCI_UNKNOWN,
+                                                OCI_ENV_DEFAULT | OCI_ENV_THREADED | OCI_ENV_EVENTS);
+        ASSERT_NE(nullptr, env);
+
+        auto* auth = CreateAuthInfo(env);
+        ASSERT_NE(nullptr, auth);
+
+        const auto conn = OCI_ConnectionCreate(auth, DBS);
+        ASSERT_NE(nullptr, conn);
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
+
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+        ASSERT_TRUE(OCI_EnvironmentFree(env));
+
+        const auto date = OCI_DateCreate(shared_env);
+        ASSERT_NE(nullptr, date);
+        ASSERT_TRUE(OCI_DateFromText(date, OCI_TEXT("2026-12-05"), OCI_TEXT("YYYY-MM-DD")));
+
+        OCI_Size length = 0;
+        ASSERT_TRUE(OCI_DateToText(date, OCI_TEXT("YYYY-MM-DD"), nullptr, &length));
+        ASSERT_EQ(10u, length);
+
+        ASSERT_TRUE(OCI_DateFree(date));
+    }
+
     class TestEnvironmentNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestEnvironmentNullArgs, CalledWithNullHandle_ReturnsFailure)

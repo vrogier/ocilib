@@ -118,23 +118,5 @@ OCI_SYM_LOCAL sword OcilibMemoryFreeObject
     ub2              flags
 );
 
-OCI_SYM_LOCAL void * OcilibMemoryAllocOracleCallback
-(
-    void    *ctxp,
-    OCI_Size size
-);
-
-OCI_SYM_LOCAL void * OcilibMemoryReallocOracleCallback
-(
-    void    *ctxp,
-    void    *memptr,
-    OCI_Size newsize
-);
-
-OCI_SYM_LOCAL void OcilibMemoryFreeOracleCallback
-(
-    void *ctxp,
-    void *memptr
-);
 
 #endif /* OCILIB_MEMORY_H_INCLUDED */

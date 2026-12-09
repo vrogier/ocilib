@@ -1738,7 +1738,11 @@ OCI_Environment * OcilibEnvironmentCreate
         oci_mode |= OCI_EVENTS;
     }
 
-    /* create environment on success */
+    /* create environment on success. Do not install the no-op OCILIB memory
+       callbacks: Oracle 23ai corrupts its client state on Windows when an
+       OCI_EVENTS environment that owned a connection is destroyed while another
+       environment is still active and custom memory callbacks are installed.
+       Passing NULL selects Oracle's own allocator and avoids that client defect. */
 
     if (env->version_runtime >= OCI_9_2)
     {
@@ -1753,10 +1757,8 @@ OCI_Environment * OcilibEnvironmentCreate
 #endif
 
         OCI_CALL(ret, OCIEnvNlsCreate, &env->handle, nls_mode,
-                 (dvoid *) env,
-                 OcilibMemoryAllocOracleCallback,
-                 OcilibMemoryReallocOracleCallback,
-                 OcilibMemoryFreeOracleCallback,
+                 (dvoid *) NULL,
+                 NULL, NULL, NULL,
                  (OCI_Size) 0, (dvoid **) NULL,
                  charset, charset);
 
@@ -1764,19 +1766,15 @@ OCI_Environment * OcilibEnvironmentCreate
     else if (env->version_runtime >= OCI_8_1)
     {
         OCI_CALL(ret, OCIEnvCreate, &env->handle, oci_mode,
-                 (dvoid *) env,
-                 OcilibMemoryAllocOracleCallback,
-                 OcilibMemoryReallocOracleCallback,
-                 OcilibMemoryFreeOracleCallback,
+                 (dvoid *) NULL,
+                 NULL, NULL, NULL,
                  (OCI_Size) 0, (dvoid **) NULL);
     }
     else if (env->version_runtime == OCI_8_0)
     {
         OCI_CALL(ret, OCIInitialize, oci_mode,
-                 (dvoid *) env,
-                 OcilibMemoryAllocOracleCallback,
-                 OcilibMemoryReallocOracleCallback,
-                 OcilibMemoryFreeOracleCallback);
+                 (dvoid *) NULL,
+                 NULL, NULL, NULL);
 
         if (OCI_SUCCESSFUL(ret))
         {
