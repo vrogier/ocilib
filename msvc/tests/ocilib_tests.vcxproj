@@ -1,0 +1,581 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="debug-mbcs|x64">
+      <Configuration>debug-mbcs</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="debug-wide|x64">
+      <Configuration>debug-wide</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="release-mbcs|x64">
+      <Configuration>release-mbcs</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="release-wide|x64">
+      <Configuration>release-wide</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="debug-mbcs|Win32">
+      <Configuration>debug-mbcs</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="debug-wide|Win32">
+      <Configuration>debug-wide</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="release-mbcs|Win32">
+      <Configuration>release-mbcs</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="release-wide|Win32">
+      <Configuration>release-wide</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{67E42ECA-64D1-4E39-916E-919E2DC991AC}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <ProjectName>ocilib_tests</ProjectName>
+    <CharacterSet Condition="$(Configuration.Contains('wide'))">Unicode</CharacterSet>
+    <CharacterSet Condition="$(Configuration.Contains('mbcs'))">MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\ocilib.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(OcilibOutDir)</OutDir>
+    <IntDir>$(OcilibIntDir)tests\</IntDir>
+    <IncludePath>..\..\src;..\..\include;$(IncludePath)</IncludePath>
+    <PlatDef Condition="'$(Platform)'=='x64'">X64</PlatDef>
+    <PlatDef Condition="'$(Platform)'=='Win32'">WIN32</PlatDef>
+    <CharsetDef Condition="$(Configuration.Contains('mbcs'))">OCI_CHARSET_MBCS</CharsetDef>
+    <CharsetDef Condition="$(Configuration.Contains('wide'))">OCI_CHARSET_WIDE</CharsetDef>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\agent.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\array.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\authinfo.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\bind.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\callback.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\collection.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\column.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\connection.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\database.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\date.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\define.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\dequeue.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\directpath.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\element.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\enqueue.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\environment.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\error.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\event.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\exception.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\file.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\format.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\handle.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hashtable.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\helpers.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\interval.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\iterator.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\json.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\jsonnode.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\list.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\lob.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\log.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\long.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\memory.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\message.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\number.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\object.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ocilib.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pool.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\queue.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\reference.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\resultset.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\shardingkey.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodacollection.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodacollectioncursor.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodadatabase.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodadocument.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodadocumentcursor.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodaoptions.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\statement.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\stringutils.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\stringwriter.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\subscription.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\threading.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\timestamp.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\transaction.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\vector.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\xmltype.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestAgent.cpp" />
+    <ClCompile Include="..\..\tests\TestAgentCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestArray.cpp" />
+    <ClCompile Include="..\..\tests\TestAuthInfo.cpp" />
+    <ClCompile Include="..\..\tests\TestAuthInfoCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestAuthInfoProxy.cpp" />
+    <ClCompile Include="..\..\tests\TestAuthInfoProxyCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestBind.cpp" />
+    <ClCompile Include="..\..\tests\TestBindCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestBoolean.cpp" />
+    <ClCompile Include="..\..\tests\TestBooleanCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestCallback.cpp" />
+    <ClCompile Include="..\..\tests\TestCollection.cpp" />
+    <ClCompile Include="..\..\tests\TestCollectionCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestCollectionKey.cpp" />
+    <ClCompile Include="..\..\tests\TestCollectionKeyCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestColumn.cpp" />
+    <ClCompile Include="..\..\tests\TestColumnCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestColumnsViewCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestConnection.cpp" />
+    <ClCompile Include="..\..\tests\TestConnectionCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestCursor.cpp" />
+    <ClCompile Include="..\..\tests\TestDate.cpp" />
+    <ClCompile Include="..\..\tests\TestDateCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestDequeue.cpp" />
+    <ClCompile Include="..\..\tests\TestDescribe.cpp" />
+    <ClCompile Include="..\..\tests\TestDirectPath.cpp" />
+    <ClCompile Include="..\..\tests\TestDirectPathC.cpp" />
+    <ClCompile Include="..\..\tests\TestDirectPathCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestElement.cpp" />
+    <ClCompile Include="..\..\tests\TestEnqueue.cpp" />
+    <ClCompile Include="..\..\tests\TestEnvironment.cpp" />
+    <ClCompile Include="..\..\tests\TestError.cpp" />
+    <ClCompile Include="..\..\tests\TestEvent.cpp" />
+    <ClCompile Include="..\..\tests\TestException.cpp" />
+    <ClCompile Include="..\..\tests\TestExceptionCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestFile.cpp" />
+    <ClCompile Include="..\..\tests\TestFileCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestFormat.cpp" />
+    <ClCompile Include="..\..\tests\TestHandle.cpp" />
+    <ClCompile Include="..\..\tests\TestHandleCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestHashTable.cpp" />
+    <ClCompile Include="..\..\tests\TestHelpers.cpp" />
+    <ClCompile Include="..\..\tests\TestImplicitResultset.cpp" />
+    <ClCompile Include="..\..\tests\TestInterval.cpp" />
+    <ClCompile Include="..\..\tests\TestIntervalCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestIterator.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonAq.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonAqCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonBind.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonBindCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonCreate.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonCreateCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonDom.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonDomCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonNodeArray.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonNodeArrayCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonNodeObject.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonNodeObjectCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonNodeType.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonNodeTypeCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonText.cpp" />
+    <ClCompile Include="..\..\tests\TestJsonTextCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestList.cpp" />
+    <ClCompile Include="..\..\tests\TestLob.cpp" />
+    <ClCompile Include="..\..\tests\TestLobCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestLog.cpp" />
+    <ClCompile Include="..\..\tests\TestLong.cpp" />
+    <ClCompile Include="..\..\tests\TestMemory.cpp" />
+    <ClCompile Include="..\..\tests\TestMessage.cpp" />
+    <ClCompile Include="..\..\tests\TestMessageCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestNotifications.cpp" />
+    <ClCompile Include="..\..\tests\TestNumber.cpp" />
+    <ClCompile Include="..\..\tests\TestNumberCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestObject.cpp" />
+    <ClCompile Include="..\..\tests\TestObjectCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestObjectInheritance.cpp" />
+    <ClCompile Include="..\..\tests\TestPlSqlTables.cpp" />
+    <ClCompile Include="..\..\tests\TestPool.cpp" />
+    <ClCompile Include="..\..\tests\TestPoolCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestQueue.cpp" />
+    <ClCompile Include="..\..\tests\TestQueueCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestReference.cpp" />
+    <ClCompile Include="..\..\tests\TestReferenceCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestReportedIssues.cpp" />
+    <ClCompile Include="..\..\tests\TestReportedIssuesCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestResultset.cpp" />
+    <ClCompile Include="..\..\tests\TestResultsetCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestReturningInto.cpp" />
+    <ClCompile Include="..\..\tests\TestRowId.cpp" />
+    <ClCompile Include="..\..\tests\TestRowIteratorCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestScrollableCursor.cpp" />
+    <ClCompile Include="..\..\tests\TestSharding.cpp" />
+    <ClCompile Include="..\..\tests\TestShardingCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestSoda.cpp" />
+    <ClCompile Include="..\..\tests\TestSodaCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestStatement.cpp" />
+    <ClCompile Include="..\..\tests\TestStatementCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestStringArgCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestStringutils.cpp" />
+    <ClCompile Include="..\..\tests\TestSubscription.cpp" />
+    <ClCompile Include="..\..\tests\TestTextBuffer.cpp" />
+    <ClCompile Include="..\..\tests\TestTimestamp.cpp" />
+    <ClCompile Include="..\..\tests\TestTimestampCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestTransaction.cpp" />
+    <ClCompile Include="..\..\tests\TestTransactionCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestTypeInfo.cpp" />
+    <ClCompile Include="..\..\tests\TestTypeInfoCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestVector.cpp" />
+    <ClCompile Include="..\..\tests\TestVectorCpp.cpp" />
+    <ClCompile Include="..\..\tests\TestXmlType.cpp" />
+    <ClCompile Include="..\..\tests\TestXmlTypeCpp.cpp" />
+    <ClCompile Include="..\..\tests\main.cpp" />
+    <ClCompile Include="..\..\tests\pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+      <PrecompiledHeaderFile>ocilib_tests.h</PrecompiledHeaderFile>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\include\ocilib.h" />
+    <ClInclude Include="..\..\include\ocilib.hpp" />
+    <ClInclude Include="..\..\include\ocilibc\api.h" />
+    <ClInclude Include="..\..\include\ocilibc\compat.h" />
+    <ClInclude Include="..\..\include\ocilibc\defines.h" />
+    <ClInclude Include="..\..\include\ocilibc\platform.h" />
+    <ClInclude Include="..\..\include\ocilibc\types.h" />
+    <ClInclude Include="..\..\include\ocilibcpp\config.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\core.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Agent.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\AuthInfo.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\BindInfo.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Collection.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\CollectionElement.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\CollectionIterator.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Column.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ColumnIterator.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ColumnView.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Connection.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\Enum.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\Flags.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleControl.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleControlBase.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleHolder.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleStore.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\IndexedIterator.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\MemoryDebugInfo.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\Utils.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Date.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Dequeue.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\DirectPath.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Enqueue.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Environment.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Event.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Exception.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\File.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Interval.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Json.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\JsonNode.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\JsonNodeIterator.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Lob.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Long.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Message.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Number.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Object.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Pool.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Queue.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\QueueTable.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Reference.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Resultset.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ResultsetRows.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ResultsetTypedRows.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Row.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\RowIterator.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ShardingKey.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaCollection.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaCollectionCursor.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaDatabase.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaDocument.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaDocumentCursor.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaOptions.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Statement.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Subscription.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindArray.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindObject.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindObjectAdaptor.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindResolver.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindsHolder.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindTypeAdaptor.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\HandleDeleter.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\NumericTypeResolver.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Timestamp.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\TokenRenewal.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Transaction.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\TypeInfo.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Vector.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\XmlType.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\support.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\types.hpp" />
+    <ClInclude Include="..\..\src\agent.h" />
+    <ClInclude Include="..\..\src\array.h" />
+    <ClInclude Include="..\..\src\authinfo.h" />
+    <ClInclude Include="..\..\src\bind.h" />
+    <ClInclude Include="..\..\src\callback.h" />
+    <ClInclude Include="..\..\src\collection.h" />
+    <ClInclude Include="..\..\src\column.h" />
+    <ClInclude Include="..\..\src\connection.h" />
+    <ClInclude Include="..\..\src\database.h" />
+    <ClInclude Include="..\..\src\date.h" />
+    <ClInclude Include="..\..\src\define.h" />
+    <ClInclude Include="..\..\src\defs.h" />
+    <ClInclude Include="..\..\src\dequeue.h" />
+    <ClInclude Include="..\..\src\directpath.h" />
+    <ClInclude Include="..\..\src\element.h" />
+    <ClInclude Include="..\..\src\enqueue.h" />
+    <ClInclude Include="..\..\src\environment.h" />
+    <ClInclude Include="..\..\src\error.h" />
+    <ClInclude Include="..\..\src\event.h" />
+    <ClInclude Include="..\..\src\exception.h" />
+    <ClInclude Include="..\..\src\file.h" />
+    <ClInclude Include="..\..\src\format.h" />
+    <ClInclude Include="..\..\src\handle.h" />
+    <ClInclude Include="..\..\src\hashtable.h" />
+    <ClInclude Include="..\..\src\helpers.h" />
+    <ClInclude Include="..\..\src\import.h" />
+    <ClInclude Include="..\..\src\interval.h" />
+    <ClInclude Include="..\..\src\iterator.h" />
+    <ClInclude Include="..\..\src\json.h" />
+    <ClInclude Include="..\..\src\jsonnode.h" />
+    <ClInclude Include="..\..\src\list.h" />
+    <ClInclude Include="..\..\src\loader.h" />
+    <ClInclude Include="..\..\src\lob.h" />
+    <ClInclude Include="..\..\src\log.h" />
+    <ClInclude Include="..\..\src\long.h" />
+    <ClInclude Include="..\..\src\macros.h" />
+    <ClInclude Include="..\..\src\memory.h" />
+    <ClInclude Include="..\..\src\message.h" />
+    <ClInclude Include="..\..\src\number.h" />
+    <ClInclude Include="..\..\src\object.h" />
+    <ClInclude Include="..\..\src\oci\api.h" />
+    <ClInclude Include="..\..\src\oci\defs.h" />
+    <ClInclude Include="..\..\src\oci\jsondom.h" />
+    <ClInclude Include="..\..\src\oci\types.h" />
+    <ClInclude Include="..\..\src\pool.h" />
+    <ClInclude Include="..\..\src\queue.h" />
+    <ClInclude Include="..\..\src\reference.h" />
+    <ClInclude Include="..\..\src\resultset.h" />
+    <ClInclude Include="..\..\src\shardingkey.h" />
+    <ClInclude Include="..\..\src\sodacollection.h" />
+    <ClInclude Include="..\..\src\sodacollectioncursor.h" />
+    <ClInclude Include="..\..\src\sodadatabase.h" />
+    <ClInclude Include="..\..\src\sodadocument.h" />
+    <ClInclude Include="..\..\src\sodadocumentcursor.h" />
+    <ClInclude Include="..\..\src\sodaoptions.h" />
+    <ClInclude Include="..\..\src\statement.h" />
+    <ClInclude Include="..\..\src\stringutils.h" />
+    <ClInclude Include="..\..\src\stringwriter.h" />
+    <ClInclude Include="..\..\src\subscription.h" />
+    <ClInclude Include="..\..\src\threading.h" />
+    <ClInclude Include="..\..\src\timestamp.h" />
+    <ClInclude Include="..\..\src\transaction.h" />
+    <ClInclude Include="..\..\src\typeinfo.h" />
+    <ClInclude Include="..\..\src\types.h" />
+    <ClInclude Include="..\..\src\vector.h" />
+    <ClInclude Include="..\..\src\xmltype.h" />
+    <ClInclude Include="..\..\tests\EnvironmentManager.h" />
+    <ClInclude Include="..\..\tests\LeakListener.h" />
+    <ClInclude Include="..\..\tests\NullArgs.h" />
+    <ClInclude Include="..\..\tests\ocilib_tests.h" />
+    <ClInclude Include="..\..\tests\TestFeatures.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <None Include="README.md" />
+  </ItemGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('release'))">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>ocilib_tests.h</PrecompiledHeaderFile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <PreprocessorDefinitions>$(PlatDef);NDEBUG;_CONSOLE;OCI_IMPORT_RUNTIME;OCI_LIB_LOCAL_COMPILE;_CRT_SECURE_NO_WARNINGS;$(CharsetDef);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <WarningLevel>Level3</WarningLevel>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('debug'))">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>ocilib_tests.h</PrecompiledHeaderFile>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <PreprocessorDefinitions>$(PlatDef);_DEBUG;_CONSOLE;OCI_IMPORT_RUNTIME;OCI_LIB_LOCAL_COMPILE;_CRT_SECURE_NO_WARNINGS;$(CharsetDef);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <WarningLevel>Level3</WarningLevel>
+      <DisableSpecificWarnings>4996</DisableSpecificWarnings>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- gtest libs are wired manually per-config below — see README.md in this folder -->
+  <PropertyGroup>
+    <Force-Disable-Microsoft-googletest-v140-windesktop-msvcstl-static-rt-static>true</Force-Disable-Microsoft-googletest-v140-windesktop-msvcstl-static-rt-static>
+    <GtestArch Condition="'$(Platform)'=='Win32'">x86</GtestArch>
+    <GtestArch Condition="'$(Platform)'=='x64'">x64</GtestArch>
+    <GtestLibDir>packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.1.8.1.8\lib\native\v140\windesktop\msvcstl\static\rt-static\$(GtestArch)</GtestLibDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.1.8.1.8\build\native\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('debug'))">
+    <Link>
+      <AdditionalDependencies>$(GtestLibDir)\Debug\gtestd.lib;$(GtestLibDir)\Debug\gtest_maind.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('release'))">
+    <Link>
+      <AdditionalDependencies>$(GtestLibDir)\Release\gtest.lib;$(GtestLibDir)\Release\gtest_main.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.1.8.1.8\build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.targets" Condition="Exists('packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.1.8.1.8\build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them. For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.1.8.1.8\build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.1.8.1.8\build\native\Microsoft.googletest.v140.windesktop.msvcstl.static.rt-static.targets'))" />
+  </Target>
+</Project>

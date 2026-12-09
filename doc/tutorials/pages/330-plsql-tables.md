@@ -15,7 +15,7 @@ sql: plsql_table.sql
 - receive arrays back with OUT direction
 - use `OCI_StatementBind*Array` for PL/SQL table types
 
-## Setup (from `demo/plsql_table.sql`)
+## Setup (from `demo/samples/sql/plsql_table.sql`)
 
 ```sql
 create or replace package test_plsqltables as

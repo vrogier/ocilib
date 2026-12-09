@@ -35,7 +35,7 @@ namespace ocilib
         (
             core::Check(OCI_StatementCreate(connection)),
             connection.GetHandle(),
-            OnFreeSmartHandle
+            OnFreeHandle
         );
     }
 
@@ -970,13 +970,13 @@ namespace ocilib
         }
     }
 
-    inline void Statement::OnFreeSmartHandle(core::Handle* smartHandle)
+    inline void Statement::OnFreeHandle(core::Handle* handle)
     {
-        if (smartHandle)
+        if (handle)
         {
-            support::BindsHolder* bindsHolder = static_cast<support::BindsHolder*>(smartHandle->GetExtraInfos());
+            support::BindsHolder* bindsHolder = static_cast<support::BindsHolder*>(handle->GetExtraInfos());
 
-            smartHandle->SetExtraInfos(nullptr);
+            handle->SetExtraInfos(nullptr);
 
             delete core::OnDeallocate(bindsHolder);
         }

@@ -15,7 +15,7 @@ sql: geometry.sql
 - read a deeply nested object structure
 - write one back as a single bind
 
-## The schema (from `demo/geometry.sql`)
+## The schema (from `demo/samples/sql/geometry.sql`)
 
 ```sql
 create type point_t as object (x number, y number);

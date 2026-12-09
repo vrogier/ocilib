@@ -57,7 +57,7 @@ AC_DEFUN([OCILIB_PATH],
   tut_sql_files=`(cd ${srcdir:-.}/doc/tutorials/html/assets/sql && ls -1 *.sql 2>/dev/null | sed 's,^,html/assets/sql/,')`
   OCILIB_TUTORIALS_SQL=`echo $tut_sql_files | sed 's,$, ,g'`
 
-  demo_sources_files=`(cd ${srcdir:-.}/demo && ls -1 *.c *.h *.cpp *.sql)`
+  demo_sources_files=`(cd ${srcdir:-.}/demo && ls -1 samples/c/* samples/cpp/* samples/sql/*.sql apps/*/*.md apps/*/c/* apps/*/cpp/* apps/*/sql/* 2>/dev/null)`
   OCILIB_DEMO_SOURCES=`echo $demo_sources_files | sed 's,$, ,g'`
 
   tests_files=`(cd ${srcdir:-.}/tests && ls -1 *.h *.cpp)`

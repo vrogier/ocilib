@@ -170,7 +170,8 @@ namespace ocilib
 #include "ocilibcpp/detail/core/Enum.hpp"
 #include "ocilibcpp/detail/core/Flags.hpp"
 #include "ocilibcpp/detail/core/HandleStore.hpp"
-#include "ocilibcpp/detail/core/SmartHandle.hpp"
+#include "ocilibcpp/detail/core/HandleControlBase.hpp"
+#include "ocilibcpp/detail/core/HandleControl.hpp"
 #include "ocilibcpp/detail/core/HandleHolder.hpp"
 #include "ocilibcpp/detail/core/IndexedIterator.hpp"
 

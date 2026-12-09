@@ -804,7 +804,13 @@ Do not rely on the compiler alone — these compile fine but behave differently:
    wrappers still behave as reference-counted smart handles — semantics are
    preserved, but the old manual reference-list internals are gone. No source
    change expected.
-7. **New opt-in logging** (process-wide, env-var driven): `OCILIB_LOG`,
+7. **`TypeInfo` wrong-kind probes now throw consistently.** Constructing a `TypeInfo`
+   for an existing object with the wrong `TypeInfo::Type` (e.g. a view probed as
+   `TypeInfo::Table`) now throws through the normal error channel, because the C
+   layer records `OCI_ERR_TYPEINFO_DATATYPE` in that case; in v4 the underlying
+   `NULL` came back with no error recorded. Nonexistent objects are unchanged —
+   they still surface `ORA-04043`.
+8. **New opt-in logging** (process-wide, env-var driven): `OCILIB_LOG`,
    `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT`, `OCILIB_LOG_FLUSH` — set before constructing
    `Environment`. Useful for debugging a migration.
 
@@ -1203,7 +1209,7 @@ can reduce server round-trips while increasing client-side row-buffer memory.
   build flag is now `OCI_CHARSET_MBCS` (multibyte: ANSI codepages *or* UTF-8).
   `OCI_CHAR_ANSI` maps to `OCI_CHAR_MBCS` via `compat.h`. Windows binaries are
   `ocilib`/`ocilibw` (wide is Windows-only — `OCI_CHARSET_WIDE` is a compile-time
-  error elsewhere) and MSBuild configs are `Release - MBCS` / `Release - WIDE`.
+  error elsewhere) and MSBuild configs are `release-mbcs` / `release-wide`.
 - **Internal header layout changed** (`detail/core/*`, `detail/support/*` reorganized,
   some files removed: `Mutex.hpp`, `Thread.hpp`, `ThreadKey.hpp`, `ManagedBuffer.hpp`,
   `Synchronizable.hpp`, `ConcurrentList.hpp`, `ConcurrentMap.hpp`,

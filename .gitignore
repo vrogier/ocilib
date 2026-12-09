@@ -9,9 +9,6 @@
 /doc/html
 /lib32
 /lib64
-/proj/dll/temp
-/proj/test/Win32
-/proj/test/x64
 
 # WinMerge backups
 *.bak
@@ -27,6 +24,7 @@
 [Rr]elease/
 x64/
 build/
+.build/
 [Bb]in/
 [Oo]bj/
 
@@ -183,7 +181,7 @@ testlog.manifest
 /nuget/*.nupkg
 *Browse.VC.db-wal
 *Browse.VC.db-shm
-/.vs
+.vs
 *.recipe
 *.txt
 !doc/tutorials/requirements.txt
@@ -193,11 +191,21 @@ testlog.manifest
 *.vsidx
 *.bin
 *.json
-/proj/test/Win64
+# autotools generated — regenerate with ./reconf
+/configure
+/aclocal.m4
+/autom4te.cache/
+Makefile.in
+/config.status
+/config.log
+/ocilib.pc
+/config/
+/m4/
+
+demo/samples/c/Makefile_ocilib_demo
+demo/samples/cpp/Makefile_ocilib_demo
+demo/apps/*/*/Makefile
 **/CopilotIndices
-/proj/dll/.vs/ocilib_dll/v18
-/tests/.vs
-/CoverageReport
 /.vince
 /.tmp
 /CoverageReport-Log

@@ -1,0 +1,244 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.0.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_abort_cpp", "ocilib_sample_abort_cpp.vcxproj", "{BC691C1F-4152-5857-9539-A68B07FC1BFF}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_array_cpp", "ocilib_sample_array_cpp.vcxproj", "{75E95177-8F7D-5E32-985B-E6E1F604BE54}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_bind_cpp", "ocilib_sample_bind_cpp.vcxproj", "{0BC8C044-8807-5FD9-AEDC-1B04B567974A}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_collection_cpp", "ocilib_sample_collection_cpp.vcxproj", "{F85E97F7-0C10-5603-BA14-4CD12833D6EA}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_cursor_cpp", "ocilib_sample_cursor_cpp.vcxproj", "{C2C3A16D-765D-5B62-A810-55A41570B8ED}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_date_cpp", "ocilib_sample_date_cpp.vcxproj", "{BDCED6C5-5384-5922-9018-C490C260B53C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_desc_cpp", "ocilib_sample_desc_cpp.vcxproj", "{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_fetch_cpp", "ocilib_sample_fetch_cpp.vcxproj", "{2428F975-E265-5BD2-9F08-652544C03F09}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_geometry_cpp", "ocilib_sample_geometry_cpp.vcxproj", "{3F50247F-5785-5BC6-9952-164859E6D210}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_implicit_resultset_cpp", "ocilib_sample_implicit_resultset_cpp.vcxproj", "{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_instance_cpp", "ocilib_sample_instance_cpp.vcxproj", "{8ADB9403-2B7C-5190-926E-4AFFBED4516F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_json_cpp", "ocilib_sample_json_cpp.vcxproj", "{66204F6C-5A19-5788-8954-25DC2069E934}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_notification_cpp", "ocilib_sample_notification_cpp.vcxproj", "{18AF0266-BA02-583F-91EE-AD757B581973}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_object_cpp", "ocilib_sample_object_cpp.vcxproj", "{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_ocilib_demo_cpp", "ocilib_sample_ocilib_demo_cpp.vcxproj", "{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_pool_cpp", "ocilib_sample_pool_cpp.vcxproj", "{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_returning_cpp", "ocilib_sample_returning_cpp.vcxproj", "{966DF266-F342-5D3C-8D7B-E77F64DFB372}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_rowid_cpp", "ocilib_sample_rowid_cpp.vcxproj", "{646C5507-5E00-5C29-8FF1-6F6285724AE4}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_scroll_cpp", "ocilib_sample_scroll_cpp.vcxproj", "{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_sharding_cpp", "ocilib_sample_sharding_cpp.vcxproj", "{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_soda_cpp", "ocilib_sample_soda_cpp.vcxproj", "{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_super_types_cpp", "ocilib_sample_super_types_cpp.vcxproj", "{77B8E77C-D6B7-5343-9690-5B0F660B2430}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ocilib_sample_timestamp_cpp", "ocilib_sample_timestamp_cpp.vcxproj", "{94D12EB5-3168-5BDD-8C92-A2B9121A8184}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		debug-mbcs|x64 = debug-mbcs|x64
+		release-mbcs|x64 = release-mbcs|x64
+		debug-mbcs|Win32 = debug-mbcs|Win32
+		release-mbcs|Win32 = release-mbcs|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{BC691C1F-4152-5857-9539-A68B07FC1BFF}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{75E95177-8F7D-5E32-985B-E6E1F604BE54}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{0BC8C044-8807-5FD9-AEDC-1B04B567974A}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{F85E97F7-0C10-5603-BA14-4CD12833D6EA}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{C2C3A16D-765D-5B62-A810-55A41570B8ED}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{BDCED6C5-5384-5922-9018-C490C260B53C}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{E03DDF36-3BE6-55EA-831E-999C0C5E54AC}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{2428F975-E265-5BD2-9F08-652544C03F09}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{2428F975-E265-5BD2-9F08-652544C03F09}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{2428F975-E265-5BD2-9F08-652544C03F09}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{2428F975-E265-5BD2-9F08-652544C03F09}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{2428F975-E265-5BD2-9F08-652544C03F09}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{2428F975-E265-5BD2-9F08-652544C03F09}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{2428F975-E265-5BD2-9F08-652544C03F09}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{2428F975-E265-5BD2-9F08-652544C03F09}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{3F50247F-5785-5BC6-9952-164859E6D210}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{3F50247F-5785-5BC6-9952-164859E6D210}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{3F50247F-5785-5BC6-9952-164859E6D210}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{3F50247F-5785-5BC6-9952-164859E6D210}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{3F50247F-5785-5BC6-9952-164859E6D210}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{3F50247F-5785-5BC6-9952-164859E6D210}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{3F50247F-5785-5BC6-9952-164859E6D210}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{3F50247F-5785-5BC6-9952-164859E6D210}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{D16ACB5B-1E04-5759-99DD-086D59F6E0A7}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{8ADB9403-2B7C-5190-926E-4AFFBED4516F}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{66204F6C-5A19-5788-8954-25DC2069E934}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{66204F6C-5A19-5788-8954-25DC2069E934}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{66204F6C-5A19-5788-8954-25DC2069E934}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{66204F6C-5A19-5788-8954-25DC2069E934}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{66204F6C-5A19-5788-8954-25DC2069E934}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{66204F6C-5A19-5788-8954-25DC2069E934}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{66204F6C-5A19-5788-8954-25DC2069E934}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{66204F6C-5A19-5788-8954-25DC2069E934}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{18AF0266-BA02-583F-91EE-AD757B581973}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{18AF0266-BA02-583F-91EE-AD757B581973}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{18AF0266-BA02-583F-91EE-AD757B581973}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{18AF0266-BA02-583F-91EE-AD757B581973}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{18AF0266-BA02-583F-91EE-AD757B581973}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{18AF0266-BA02-583F-91EE-AD757B581973}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{18AF0266-BA02-583F-91EE-AD757B581973}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{18AF0266-BA02-583F-91EE-AD757B581973}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{7FB90C9D-A16A-5B71-B1E5-370C1E6659CD}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{F6BDBAD8-7C7F-5B18-9C5B-DFCFABB72912}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{0DCE6CAC-1465-5AC1-8EB8-4EEA9CD6C22A}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{966DF266-F342-5D3C-8D7B-E77F64DFB372}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{646C5507-5E00-5C29-8FF1-6F6285724AE4}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{72FB1E7C-D6E7-55DB-B46C-7614AF3D0A2F}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{BE0407AF-74B5-5EF1-A967-FFAD9ACFD54E}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{7BC0E8C5-B6E0-51A4-96B4-5F4BE7014055}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{77B8E77C-D6B7-5343-9690-5B0F660B2430}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.debug-mbcs|x64.ActiveCfg = debug-mbcs|x64
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.debug-mbcs|x64.Build.0 = debug-mbcs|x64
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.release-mbcs|x64.ActiveCfg = release-mbcs|x64
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.release-mbcs|x64.Build.0 = release-mbcs|x64
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.debug-mbcs|Win32.ActiveCfg = debug-mbcs|Win32
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.debug-mbcs|Win32.Build.0 = debug-mbcs|Win32
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.release-mbcs|Win32.ActiveCfg = release-mbcs|Win32
+		{94D12EB5-3168-5BDD-8C92-A2B9121A8184}.release-mbcs|Win32.Build.0 = release-mbcs|Win32
+	EndGlobalSection
+EndGlobal

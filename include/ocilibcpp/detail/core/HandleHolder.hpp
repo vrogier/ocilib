@@ -23,7 +23,7 @@
 #include <cassert>
 
 #include "ocilibcpp/detail/core/HandleStore.hpp"
-#include "ocilibcpp/detail/core/SmartHandle.hpp"
+#include "ocilibcpp/detail/core/HandleControl.hpp"
 
 namespace ocilib
 {

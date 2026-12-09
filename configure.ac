@@ -40,8 +40,18 @@ AC_CONFIG_FILES([
    doc/html/Makefile
    doc/tutorials/Makefile
    demo/Makefile
-   demo/Makefile_demo
-   demo/Makefile_demo_cpp
+   demo/samples/c/Makefile_ocilib_demo
+   demo/samples/cpp/Makefile_ocilib_demo
+   demo/apps/sqlshell/c/Makefile
+   demo/apps/sqlshell/cpp/Makefile
+   demo/apps/datatransfer/c/Makefile
+   demo/apps/datatransfer/cpp/Makefile
+   demo/apps/schemadiff/c/Makefile
+   demo/apps/schemadiff/cpp/Makefile
+   demo/apps/dbmonitor/c/Makefile
+   demo/apps/dbmonitor/cpp/Makefile
+   demo/apps/jsonstore/c/Makefile
+   demo/apps/jsonstore/cpp/Makefile
    tests/Makefile
    tests/Makefile_tests
  ])

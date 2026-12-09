@@ -6,8 +6,9 @@ part: 10
 
 # Appendix — demo programs index
 
-Every `demo/*.c` (and matching `.cpp`) is a runnable twin of a tutorial page —
-credentials come from `OCILIB_DEMO_*`, SQL setups from the matching `.sql`.
+Every `demo/samples/c/*.c` sample (and matching `.cpp` in `demo/samples/cpp/`) is a
+runnable twin of a tutorial page — credentials come from `OCILIB_DEMO_*`, SQL setups
+from the matching `.sql` in `demo/samples/sql/`.
 
 | Demo | Tutorial page |
 |------|---------------|
@@ -46,8 +47,8 @@ credentials come from `OCILIB_DEMO_*`, SQL setups from the matching `.sql`.
 | `hashtable.c` | 825 hash tables |
 | `sharding.c/.cpp` (+`sharding.sql`) | 850 sharding |
 | `soda.c/.cpp` | 855–860 SODA |
-| `ocilib_demo.c/.cpp` (+`Makefile_demo`) | whole-API driver |
-| `geometry.sql`, `products.sql`, `dates.sql`, `dirpath.sql`, `number.sql` | schema helpers for several pages |
+| `ocilib_demo.c/.cpp` | whole-API driver |
+| `geometry.sql`, `products.sql`, `dates.sql`, `number.sql` | schema helpers for several pages |
 
-Build them with `demo/Makefile_demo` (Unix) or the Windows test project — see
+Build the monolithic drivers with `make -f Makefile_ocilib_demo` in `demo/samples/c` / `demo/samples/cpp` (Unix, configure-generated) or the MSVC samples solutions (Windows) — see
 Part 0 setup pages.

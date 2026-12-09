@@ -191,6 +191,7 @@ In `src/callback.c`, the `OcilibCallbackNotifyChanges` callback now treats `OCI_
 - `OcilibStatementFetchIntoUserVariables` no longer swallows output-argument copy failures: `OCI_ConnectionImmediate()` and `OCI_ConnectionImmediateFormat()` now return `FALSE` (with the underlying error set) when an `OCI_ARG_*` assign fails — e.g. an incompatible destination object type — instead of reporting `TRUE` and leaving the destination unpopulated. An empty resultset still returns `TRUE`.
 - Handle environment retrieval is now uniform through `OCI_HandleGetEnvironment()`, removing the need for the old `OcilibEnvironmentGetFromObject()` switch.
 - Unicode / `OCI_CHARSET_WIDE` paths in notification unregistration are preserved.
+- `OCI_TypeInfoGet()` wrong-kind probes (e.g. a view probed as `OCI_TIF_TABLE`) now record error `OCI_ERR_TYPEINFO_DATATYPE` (library category) when returning `NULL`; in v4 they returned `NULL` with no error recorded. Nonexistent objects still surface `ORA-04043` from the Oracle client. In C++, the `TypeInfo` constructor therefore now throws consistently for wrong-kind probes — a minor behavioral change for consumers probing by exception.
 
 ---
 
@@ -314,22 +315,25 @@ The gtest-based suite was heavily expanded and updated for the v5.0 APIs.
 - **New test modules** were added for previously untested or lightly tested areas such as Agent, Bind, Callback, Column, Dequeue, Element, Enqueue, Error, Event, Exception, File, Format, Handle, Hash, Helpers, Iterator, List, Log, Memory, Message, ReportedIssues, Resultset, Statement, Stringutils, Transaction, and TypeInfo.
 - **Removed test modules:** `TestThread.cpp` and `TestThreadKey.cpp` (APIs removed).
 - `TestConnection`, `TestPool`, `TestQueue`, `TestSubscription`, `TestNotifications`, and other existing modules were updated to use `OCI_EnvironmentCreate`, `std::thread`, the new subscription port API, and the new dequeue registration signature.
-- The Visual Studio test project (`tests/ocilib_tests.vcxproj`) and filters were updated to reflect the new file set.
+- The Visual Studio test project (`msvc/tests/ocilib_tests.vcxproj`) and filters were updated to reflect the new file set.
 - **Version-emulated environments for coverage.** `GetSpecificEnvironment(handler, version)` builds a dedicated env whose effective OCI runtime version is passed to `OcilibEnvironmentCreate` at init time, so version-gated code paths are exercised on a modern client with no old Oracle install required: legacy `OCILob*` (ub4) calls, `OCIDescriptor*` array loops (pre-11.1), `CHECK_*_ENABLED` feature gates (SODA/JSON/VECTOR), the pre-8i `OCIInitialize`/`OCIEnvInit` init path, and the `<8i` threaded-mode rejection.
 - **Package-type regression tests.** `TestTypeInfoPlsql` covers `OCI_TypeInfoGet` on PL/SQL package types: flat and nested records, index-by tables, package-vs-schema type discrimination, PL/SQL-only scalars (`BINARY_INTEGER`, `PLS_INTEGER`, `BINARY_FLOAT`/`DOUBLE`), the `schema.package.type` qualification requirement, and the PL/SQL-only `SQLT_REC`/`SQLT_TAB`/`SQLT_*` sqltype-name arms of `OCI_ColumnGetSqlType`/`OCI_ColumnGetFullSqlType`.
 - **Logging coverage.** `OcilibLogWrite`/`OcilibLogCleanup` are exercised in-suite by driving the internal `OCI_SYM_LOCAL` logger entry points directly (draining the shared-environment refcount, re-initializing with `OCILIB_LOG*` vars, writing, and closing) — ~98% of `src\log.c` covered without enabling logging for the whole test session.
 - **Attribute-format coverage.** `OCI_ObjectToText` is exercised on a fully populated object type so every per-datatype arm runs — RAW, DATE, TIMESTAMP, INTERVAL, LOB, BFILE, REF, nested OBJECT and COLLECTION.
 - **Error-source coverage.** `OCI_ErrorGetConnection` source-object arms (ELEMENT, LONG, SODA doc cursor) are covered via targeted error triggers; the ITERATOR and EVENT arms have no clean public trigger and remain uncovered by design.
-- **Code coverage (OpenCppCoverage, MBCS build): 96%+ line coverage** across `src\*.c` (see `doc/test-coverage.md`). Coverage is measured with `Release - MBCS|x64` because the SODA index and secure-notification paths cannot run in wide builds (Oracle client bug). Most of the remaining ~4% consists of error-handling paths for legacy Oracle versions (`#if OCI_VERSION_COMPILE < OCI_x_y` compatibility branches and pre-12c error paths) and defensive branches that cannot be exercised safely.
+- **Code coverage (OpenCppCoverage, MBCS build): 96%+ line coverage** across `src\*.c` (see `doc/code-coverage.md`). Coverage is measured with `release-mbcs`\|x64 because the SODA index and secure-notification paths cannot run in wide builds (Oracle client bug). Most of the remaining ~4% consists of error-handling paths for legacy Oracle versions (`#if OCI_VERSION_COMPILE < OCI_x_y` compatibility branches and pre-12c error paths) and defensive branches that cannot be exercised safely.
 
 ---
 
 ## 10. Build system notes
 
-- `proj/dll/ocilib_dll.vcxproj` now builds the C sources with `stdc11`.
+- `msvc/dll/ocilib_dll.vcxproj` now builds the C sources with `stdc11`.
 - `src/Makefile.am` removes `mutex.c/thread.c/threadkey.c` and adds `log.c`.
-- `tests/ocilib_tests.vcxproj` removes the thread/thread-key test files and adds the new test modules.
+- `msvc/tests/ocilib_tests.vcxproj` removes the thread/thread-key test files and adds the new test modules.
 - Demos were updated to call `OCI_EnvironmentCreate` and to use standard threading primitives where needed.
+- Visual Studio projects moved from `proj/` (deleted) to a centralized `msvc/` tree (`msvc/dll`, `msvc/tests`, `msvc/samples`, `msvc/apps`); configuration names are normalized lowercase (`release-mbcs`/`release-wide`/`debug-mbcs`/`debug-wide` x `Win32`/`x64`) and all binaries land in the shared `.build/output/<platform>/<config>/` folder — release DLL copies go to `lib32`/`lib64`.
+- Autotools generated files (`configure`, `aclocal.m4`, `Makefile.in`, `ocilib.pc`, `config/`, `m4/`) are no longer committed: `./reconf` (now `autoreconf --force --install`) is required after cloning, before `./configure`.
+- Demos reorganized: samples under `demo/samples/{c,cpp,sql}` (monolithic driver via `make -f Makefile_ocilib_demo`, granular samples compile individually) and applications under `demo/apps/<app>/{c,cpp,sql}` (plain `make` in each flavor directory, configure-generated Makefile).
 
 ---
 

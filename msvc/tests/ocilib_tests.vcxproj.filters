@@ -1,0 +1,1009 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\..\src\agent.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\array.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\authinfo.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\bind.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\callback.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\collection.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\column.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\connection.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\database.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\date.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\define.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\dequeue.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\directpath.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\element.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\enqueue.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\environment.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\error.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\event.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\exception.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\file.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\format.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\handle.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\hashtable.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\helpers.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\interval.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\iterator.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\json.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\jsonnode.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\list.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\lob.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\log.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\long.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\memory.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\message.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\number.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\object.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\ocilib.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\pool.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\queue.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\reference.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\resultset.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\shardingkey.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodacollection.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodacollectioncursor.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodadatabase.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodadocument.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodadocumentcursor.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\sodaoptions.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\statement.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\stringutils.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\stringwriter.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\subscription.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\threading.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\timestamp.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\transaction.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\typeinfo.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\vector.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\xmltype.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\main.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\pch.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestAgent.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestAgentCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestArray.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestAuthInfo.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestAuthInfoCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestAuthInfoProxy.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestAuthInfoProxyCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestBind.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestBindCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestBoolean.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestBooleanCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestCallback.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestCollection.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestCollectionCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestCollectionKey.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestCollectionKeyCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestColumn.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestColumnCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestColumnsViewCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestConnection.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestConnectionCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestCursor.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestDate.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestDateCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestDequeue.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestDescribe.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestDirectPath.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestDirectPathC.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestDirectPathCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestElement.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestEnqueue.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestEnvironment.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestError.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestEvent.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestException.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestExceptionCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestFile.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestFileCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestFormat.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestHandle.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestHandleCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestHashTable.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestHelpers.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestImplicitResultset.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestInterval.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestIntervalCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestIterator.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonAq.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonAqCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonBind.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonBindCpp.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonCreate.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonCreateCpp.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonDom.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonDomCpp.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonNodeArray.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonNodeArrayCpp.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonNodeObject.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonNodeObjectCpp.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonNodeType.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonNodeTypeCpp.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonText.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestJsonTextCpp.cpp">
+      <Filter>Tests suite\Json</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestList.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestLob.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestLobCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestLog.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestLong.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestMemory.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestMessage.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestMessageCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestNotifications.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestNumber.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestNumberCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestObject.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestObjectCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestObjectInheritance.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestPlSqlTables.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestPool.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestPoolCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestQueue.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestQueueCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestReference.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestReferenceCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestReportedIssues.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestReportedIssuesCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestResultset.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestResultsetCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestReturningInto.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestRowId.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestRowIteratorCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestScrollableCursor.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestSharding.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestShardingCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestSoda.cpp">
+      <Filter>Tests suite\Soda</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestSodaCpp.cpp">
+      <Filter>Tests suite\Soda</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestStatement.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestStatementCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestStringArgCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestStringutils.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestSubscription.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestTextBuffer.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestTimestamp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestTimestampCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestTransaction.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestTransactionCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestTypeInfo.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestTypeInfoCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestVector.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestVectorCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestXmlType.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\tests\TestXmlTypeCpp.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\include\ocilib.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilib.hpp">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibc\api.h">
+      <Filter>Include\ocilibc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibc\compat.h">
+      <Filter>Include\ocilibc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibc\defines.h">
+      <Filter>Include\ocilibc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibc\platform.h">
+      <Filter>Include\ocilibc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibc\types.h">
+      <Filter>Include\ocilibc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\config.hpp">
+      <Filter>Include\ocilibcpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\core.hpp">
+      <Filter>Include\ocilibcpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Agent.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\AuthInfo.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\BindInfo.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Collection.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\CollectionElement.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\CollectionIterator.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Column.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ColumnIterator.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ColumnView.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Connection.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\Enum.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\Flags.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleControl.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleControlBase.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleHolder.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\HandleStore.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\IndexedIterator.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\MemoryDebugInfo.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\core\Utils.hpp">
+      <Filter>Include\ocilibcpp\detail\core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Date.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Dequeue.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\DirectPath.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Enqueue.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Environment.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Event.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Exception.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\File.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Interval.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Json.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\JsonNode.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\JsonNodeIterator.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Lob.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Long.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Message.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Number.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Object.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Pool.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Queue.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\QueueTable.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Reference.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Resultset.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ResultsetRows.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ResultsetTypedRows.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Row.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\RowIterator.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\ShardingKey.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaCollection.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaCollectionCursor.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaDatabase.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaDocument.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaDocumentCursor.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\SodaOptions.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Statement.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Subscription.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindArray.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindObject.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindObjectAdaptor.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindResolver.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindsHolder.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindTypeAdaptor.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\HandleDeleter.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\NumericTypeResolver.hpp">
+      <Filter>Include\ocilibcpp\detail\support</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Timestamp.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\TokenRenewal.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Transaction.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\TypeInfo.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\Vector.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\detail\XmlType.hpp">
+      <Filter>Include\ocilibcpp\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\support.hpp">
+      <Filter>Include\ocilibcpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\ocilibcpp\types.hpp">
+      <Filter>Include\ocilibcpp</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\agent.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\array.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\authinfo.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\bind.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\callback.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\collection.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\column.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\connection.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\database.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\date.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\define.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\defs.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\dequeue.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\directpath.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\element.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\enqueue.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\environment.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\error.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\event.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\exception.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\file.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\format.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\handle.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\hashtable.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\helpers.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\import.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\interval.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\iterator.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\json.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\jsonnode.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\list.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\loader.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\lob.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\log.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\long.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\macros.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\memory.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\message.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\number.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\object.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\oci\api.h">
+      <Filter>Sources\oci</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\oci\defs.h">
+      <Filter>Sources\oci</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\oci\jsondom.h">
+      <Filter>Sources\oci</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\oci\types.h">
+      <Filter>Sources\oci</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\pool.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\queue.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\reference.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\resultset.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\shardingkey.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sodacollection.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sodacollectioncursor.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sodadatabase.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sodadocument.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sodadocumentcursor.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\sodaoptions.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\statement.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\stringutils.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\stringwriter.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\subscription.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\threading.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\timestamp.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\transaction.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\typeinfo.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\types.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\vector.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\xmltype.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tests\EnvironmentManager.h">
+      <Filter>Tests suite</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tests\LeakListener.h">
+      <Filter>Tests suite</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tests\NullArgs.h">
+      <Filter>Tests suite</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tests\ocilib_tests.h">
+      <Filter>Tests suite</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\tests\TestFeatures.h">
+      <Filter>Tests suite</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Tests suite">
+      <UniqueIdentifier>{a27a0a28-f04a-4730-a09e-72366b3cc3de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests suite\Json">
+      <UniqueIdentifier>{c84cb72d-125a-45eb-9cb0-e2d712fc8791}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tests suite\Soda">
+      <UniqueIdentifier>{ac150fce-fd51-4d9a-9807-5a0867f2a514}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Include">
+      <UniqueIdentifier>{90ec65d7-b4a8-48f2-97d2-6032820c7905}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Include\ocilibc">
+      <UniqueIdentifier>{ed8f9f17-e258-4a16-877e-25e3a21ec3bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Include\ocilibcpp">
+      <UniqueIdentifier>{ee8689d1-aaf6-4907-a496-57722715d47f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources">
+      <UniqueIdentifier>{fc9505f2-5f34-43eb-8c4c-29c05561e5c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Include\ocilibcpp\detail">
+      <UniqueIdentifier>{b0367525-b346-43e9-bcf8-a0d927b64e80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Include\ocilibcpp\detail\core">
+      <UniqueIdentifier>{7bc87595-4be6-4efd-8e54-5f703100acb0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Include\ocilibcpp\detail\support">
+      <UniqueIdentifier>{cfe56081-9ae4-430b-bf01-0e4933c13235}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\oci">
+      <UniqueIdentifier>{50ecc37f-2994-430f-957a-c11f4f7be220}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

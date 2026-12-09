@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Shared build layout for all OCILIB MSVC projects (dll, tests, samples, apps).
+
+    OcilibRepoRoot : repo root (parent of msvc/)
+    OcilibBuildRoot: shared build tree root -> <repo>/.build/
+    OcilibOutDir   : shared output folder   -> .build/output/<platform>/<config>/
+                     (ONE folder for all binaries: dll lands next to the exes that use it,
+                      correct flavor by construction since the config name carries the charset)
+    OcilibIntDir   : intermediate root      -> .build/intermediate/<platform>/<config>/
+                     (each project appends its own leaf: 'dll\', 'tests\', 'apps\<name>\', 'samples\<name>\')
+
+    Incremental-link handling is centralized here because the v145 Link task silently drops
+    the first-class <LinkIncremental>/<IncrementalLinkDatabaseFile> elements — passing the
+    flags through AdditionalOptions is the only form that reaches link.exe:
+      release: /INCREMENTAL:NO  -> no .ilk at all (correct for release anyway)
+      debug:   /ILK redirected into the intermediate folder, keeping incremental link speed
+  -->
+  <PropertyGroup>
+    <OcilibRepoRoot>$(MSBuildThisFileDirectory)..\</OcilibRepoRoot>
+    <OcilibBuildRoot>$(OcilibRepoRoot).build\</OcilibBuildRoot>
+    <OcilibOutDir>$(OcilibBuildRoot)output\$(Platform)\$(Configuration)\</OcilibOutDir>
+    <OcilibIntDir>$(OcilibBuildRoot)intermediate\$(Platform)\$(Configuration)\</OcilibIntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('release'))">
+    <Link>
+      <AdditionalOptions>/INCREMENTAL:NO %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('debug'))">
+    <Link>
+      <AdditionalOptions>/ILK:&quot;$(IntDir)$(TargetName).ilk&quot; %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- opt-in AddressSanitizer: msbuild /p:EnableASAN=true (used by scripts/build_asan.bat).
+       Use a dedicated IntDir/OutDir override so instrumented objects never mix with regular ones. -->
+  <ItemDefinitionGroup Condition="'$(EnableASAN)'=='true'">
+    <ClCompile>
+      <AdditionalOptions>/fsanitize=address %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <AdditionalOptions>/fsanitize=address %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>

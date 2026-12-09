@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="release-mbcs|Win32">
+      <Configuration>release-mbcs</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="release-mbcs|x64">
+      <Configuration>release-mbcs</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="release-wide|Win32">
+      <Configuration>release-wide</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="release-wide|x64">
+      <Configuration>release-wide</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectName>OCILIB Dynamic Library</ProjectName>
+    <ProjectGuid>{B5B9DE0E-C2BE-4D75-BDA0-CBF81BD18D7D}</ProjectGuid>
+    <RootNamespace>OCILIBDynamicLibrary</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet Condition="$(Configuration.Contains('wide'))">Unicode</CharacterSet>
+    <CharacterSet Condition="$(Configuration.Contains('mbcs'))">MultiByte</CharacterSet>
+    <WholeProgramOptimization Condition="$(Configuration.Contains('release'))">true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\ocilib.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(OcilibOutDir)</OutDir>
+    <IntDir>$(OcilibIntDir)dll\</IntDir>
+    <IncludePath>$(MSBuildProjectDirectory)\..\..\include;$(IncludePath)</IncludePath>
+    <IgnoreImportLibrary>true</IgnoreImportLibrary>
+    <GenerateManifest>false</GenerateManifest>
+    <EmbedManifest>false</EmbedManifest>
+    <TargetName Condition="$(Configuration.Contains('mbcs'))">ocilib</TargetName>
+    <TargetName Condition="$(Configuration.Contains('wide'))">ocilibw</TargetName>
+    <CharsetDef Condition="$(Configuration.Contains('mbcs'))">OCI_CHARSET_MBCS</CharsetDef>
+    <CharsetDef Condition="$(Configuration.Contains('wide'))">OCI_CHARSET_WIDE</CharsetDef>
+    <PlatformDef Condition="'$(Platform)'=='Win32'">_WIN32</PlatformDef>
+    <PlatformDef Condition="'$(Platform)'=='x64'">_WIN64</PlatformDef>
+    <LibDest Condition="'$(Platform)'=='Win32'">lib32</LibDest>
+    <LibDest Condition="'$(Platform)'=='x64'">lib64</LibDest>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('release'))">
+    <ClCompile>
+      <Optimization>Full</Optimization>
+      <WholeProgramOptimization>true</WholeProgramOptimization>
+      <PreprocessorDefinitions>$(PlatformDef);NDEBUG;_WINDOWS;_USRDLL;OCI_EXPORT;OCI_API=__stdcall;$(CharsetDef);OCI_IMPORT_RUNTIME;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>false</MinimalRebuild>
+      <LanguageStandard_C>stdc11</LanguageStandard_C>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>EnableAllWarnings</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <CompileAs>CompileAsC</CompileAs>
+      <DisableSpecificWarnings>4255;4668;4996;4710;4711;4738;4774;4820;5045</DisableSpecificWarnings>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>$(CharsetDef);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+    <Link>
+      <OutputFile>$(TargetDir)$(TargetName).dll</OutputFile>
+      <IgnoreSpecificDefaultLibraries>ocilib.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <ImportLibrary>$(TargetDir)$(TargetName).lib</ImportLibrary>
+    </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(MSBuildProjectDirectory)\..\..\$(LibDest)" mkdir "$(MSBuildProjectDirectory)\..\..\$(LibDest)"
+copy /y "$(TargetDir)$(TargetName).dll" "$(MSBuildProjectDirectory)\..\..\$(LibDest)\" &gt;nul
+copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibDest)\" &gt;nul</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+    <ItemGroup>
+    <ResourceCompile Include="main.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\agent.c" />
+    <ClCompile Include="..\..\src\array.c" />
+    <ClCompile Include="..\..\src\authinfo.c" />
+    <ClCompile Include="..\..\src\bind.c" />
+    <ClCompile Include="..\..\src\callback.c" />
+    <ClCompile Include="..\..\src\collection.c" />
+    <ClCompile Include="..\..\src\column.c" />
+    <ClCompile Include="..\..\src\connection.c" />
+    <ClCompile Include="..\..\src\database.c" />
+    <ClCompile Include="..\..\src\date.c" />
+    <ClCompile Include="..\..\src\define.c" />
+    <ClCompile Include="..\..\src\dequeue.c" />
+    <ClCompile Include="..\..\src\directpath.c" />
+    <ClCompile Include="..\..\src\element.c" />
+    <ClCompile Include="..\..\src\enqueue.c" />
+    <ClCompile Include="..\..\src\environment.c" />
+    <ClCompile Include="..\..\src\error.c" />
+    <ClCompile Include="..\..\src\event.c" />
+    <ClCompile Include="..\..\src\exception.c" />
+    <ClCompile Include="..\..\src\file.c" />
+    <ClCompile Include="..\..\src\format.c" />
+    <ClCompile Include="..\..\src\handle.c" />
+    <ClCompile Include="..\..\src\hashtable.c" />
+    <ClCompile Include="..\..\src\helpers.c" />
+    <ClCompile Include="..\..\src\interval.c" />
+    <ClCompile Include="..\..\src\iterator.c" />
+    <ClCompile Include="..\..\src\json.c" />
+    <ClCompile Include="..\..\src\jsonnode.c" />
+    <ClCompile Include="..\..\src\list.c" />
+    <ClCompile Include="..\..\src\log.c" />
+    <ClCompile Include="..\..\src\lob.c" />
+    <ClCompile Include="..\..\src\long.c" />
+    <ClCompile Include="..\..\src\memory.c" />
+    <ClCompile Include="..\..\src\message.c" />
+    <ClCompile Include="..\..\src\number.c" />
+    <ClCompile Include="..\..\src\object.c" />
+    <ClCompile Include="..\..\src\ocilib.c" />
+    <ClCompile Include="..\..\src\pool.c" />
+    <ClCompile Include="..\..\src\queue.c" />
+    <ClCompile Include="..\..\src\reference.c" />
+    <ClCompile Include="..\..\src\resultset.c" />
+    <ClCompile Include="..\..\src\sodacollection.c" />
+    <ClCompile Include="..\..\src\sodacollectioncursor.c" />
+    <ClCompile Include="..\..\src\sodadatabase.c" />
+    <ClCompile Include="..\..\src\sodadocument.c" />
+    <ClCompile Include="..\..\src\sodadocumentcursor.c" />
+    <ClCompile Include="..\..\src\sodaoptions.c" />
+    <ClCompile Include="..\..\src\shardingkey.c" />
+    <ClCompile Include="..\..\src\statement.c" />
+    <ClCompile Include="..\..\src\stringutils.c" />
+    <ClCompile Include="..\..\src\stringwriter.c" />
+    <ClCompile Include="..\..\src\subscription.c" />
+    <ClCompile Include="..\..\src\threading.c" />
+    <ClCompile Include="..\..\src\timestamp.c" />
+    <ClCompile Include="..\..\src\transaction.c" />
+    <ClCompile Include="..\..\src\typeinfo.c" />
+    <ClCompile Include="..\..\src\vector.c" />
+    <ClCompile Include="..\..\src\xmltype.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\include\ocilib.h" />
+    <ClInclude Include="..\..\include\ocilibc\api.h" />
+    <ClInclude Include="..\..\include\ocilibc\compat.h" />
+    <ClInclude Include="..\..\include\ocilibc\defines.h" />
+    <ClInclude Include="..\..\include\ocilibc\platform.h" />
+    <ClInclude Include="..\..\include\ocilibc\types.h" />
+    <ClInclude Include="..\..\src\agent.h" />
+    <ClInclude Include="..\..\src\array.h" />
+    <ClInclude Include="..\..\src\authinfo.h" />
+    <ClInclude Include="..\..\src\bind.h" />
+    <ClInclude Include="..\..\src\callback.h" />
+    <ClInclude Include="..\..\src\collection.h" />
+    <ClInclude Include="..\..\src\column.h" />
+    <ClInclude Include="..\..\src\connection.h" />
+    <ClInclude Include="..\..\src\database.h" />
+    <ClInclude Include="..\..\src\date.h" />
+    <ClInclude Include="..\..\src\define.h" />
+    <ClInclude Include="..\..\src\defs.h" />
+    <ClInclude Include="..\..\src\dequeue.h" />
+    <ClInclude Include="..\..\src\directpath.h" />
+    <ClInclude Include="..\..\src\element.h" />
+    <ClInclude Include="..\..\src\enqueue.h" />
+    <ClInclude Include="..\..\src\environment.h" />
+    <ClInclude Include="..\..\src\error.h" />
+    <ClInclude Include="..\..\src\event.h" />
+    <ClInclude Include="..\..\src\exception.h" />
+    <ClInclude Include="..\..\src\file.h" />
+    <ClInclude Include="..\..\src\format.h" />
+    <ClInclude Include="..\..\src\handle.h" />
+    <ClInclude Include="..\..\src\hashtable.h" />
+    <ClInclude Include="..\..\src\helpers.h" />
+    <ClInclude Include="..\..\src\import.h" />
+    <ClInclude Include="..\..\src\interval.h" />
+    <ClInclude Include="..\..\src\iterator.h" />
+    <ClInclude Include="..\..\src\json.h" />
+    <ClInclude Include="..\..\src\jsonnode.h" />
+    <ClInclude Include="..\..\src\oci\jsondom.h" />
+    <ClInclude Include="..\..\src\list.h" />
+    <ClInclude Include="..\..\src\loader.h" />
+    <ClInclude Include="..\..\src\lob.h" />
+    <ClInclude Include="..\..\src\long.h" />
+    <ClInclude Include="..\..\src\macros.h" />
+    <ClInclude Include="..\..\src\memory.h" />
+    <ClInclude Include="..\..\src\message.h" />
+    <ClInclude Include="..\..\src\number.h" />
+    <ClInclude Include="..\..\src\object.h" />
+    <ClInclude Include="..\..\src\oci\api.h" />
+    <ClInclude Include="..\..\src\oci\defs.h" />
+    <ClInclude Include="..\..\src\oci\types.h" />
+    <ClInclude Include="..\..\src\pool.h" />
+    <ClInclude Include="..\..\src\queue.h" />
+    <ClInclude Include="..\..\src\reference.h" />
+    <ClInclude Include="..\..\src\resultset.h" />
+    <ClInclude Include="..\..\src\sodacollection.h" />
+    <ClInclude Include="..\..\src\sodacollectioncursor.h" />
+    <ClInclude Include="..\..\src\sodadatabase.h" />
+    <ClInclude Include="..\..\src\sodadocument.h" />
+    <ClInclude Include="..\..\src\sodadocumentcursor.h" />
+    <ClInclude Include="..\..\src\shardingkey.h" />
+    <ClInclude Include="..\..\src\sodaoptions.h" />
+    <ClInclude Include="..\..\src\statement.h" />
+    <ClInclude Include="..\..\src\stringutils.h" />
+    <ClInclude Include="..\..\src\stringwriter.h" />
+    <ClInclude Include="..\..\src\subscription.h" />
+    <ClInclude Include="..\..\src\threading.h" />
+    <ClInclude Include="..\..\src\timestamp.h" />
+    <ClInclude Include="..\..\src\transaction.h" />
+    <ClInclude Include="..\..\src\typeinfo.h" />
+    <ClInclude Include="..\..\src\types.h" />
+    <ClInclude Include="..\..\src\vector.h" />
+    <ClInclude Include="..\..\src\xmltype.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -66,19 +66,19 @@ Plus `ocilib.dll` (or `ocilibw.dll`) next to your `.exe` — that's the whole se
 ## Option C — build from source (uncommon)
 
 You only need this to patch/debug the library itself. The easiest way is to open
-the solution `proj\dll\ocilib_dll.sln` in Visual Studio and build
-`Release - MBCS|WIDE` × `Win32|x64`. Alternatively, build from a developer prompt
+the solution `msvc\dll\ocilib_dll.sln` in Visual Studio and build
+`release-mbcs`/`release-wide` × `Win32`/`x64`. Alternatively, build from a developer prompt
 with `VsDevCmd.bat` + `msbuild`:
 
 ```powershell
 # Visual Studio 2026 (v145 toolset)
-cmd /c '"c:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=amd64 && msbuild proj\dll\ocilib_dll.sln /p:Configuration="Release - MBCS" /p:Platform=x64'
+cmd /c '"c:\Program Files\Microsoft Visual Studio\18\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=amd64 && msbuild msvc\dll\ocilib_dll.sln /p:Configuration=release-mbcs /p:Platform=x64'
 
 # Visual Studio 2022  (v143 toolset) — same command, VS17 path 
-cmd /c '"c:\Program Files\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat" -arch=amd64 && msbuild proj\dll\ocilib_dll.sln /p:Configuration="Release - MBCS" /p:Platform=x64'
+cmd /c '"c:\Program Files\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat" -arch=amd64 && msbuild msvc\dll\ocilib_dll.sln /p:Configuration=release-mbcs /p:Platform=x64'
 ```
 
-For wide: `/p:Configuration="Release - WIDE"`. For 32-bit:
+For wide: `/p:Configuration=release-wide`. For 32-bit:
 `VsDevCmd.bat -arch=x86` + `/p:Platform=Win32`.
 
 !!! important "`VsDevCmd.bat`, not `LaunchDevCmd.bat`"
@@ -89,7 +89,7 @@ Outputs land in `lib32\`/`lib64\` exactly like the shipped ones.
 
 ## Try it yourself
 
-1. `Install-Package ocilib` in a fresh console app and compile `demo\conn.c`.
+1. `Install-Package ocilib` in a fresh console app and compile `demo\samples\c\conn.c`.
 2. Point `OCILIB_DEMO_*` at your database and run it.
 
 ## Common pitfalls

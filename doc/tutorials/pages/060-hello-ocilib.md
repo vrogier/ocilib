@@ -175,7 +175,7 @@ Every OCILIB program — hello-world or production — runs the same five steps:
 1. Pass a bogus `libpath` — observe the environment creation fail cleanly.
 2. In C, pass `NULL` as the handler and poll the last error after a failed call:
    the same error is still retrievable.
-3. Skim `demo/err.c`, `demo/err_ctx.c`, `demo/err_warning.c` — three complete
+3. Skim `demo/samples/c/err.c`, `demo/samples/c/err_ctx.c`, `demo/samples/c/err_warning.c` — three complete
    error-handling demos matching this page.
 
 ## Common pitfalls

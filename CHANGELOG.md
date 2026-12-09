@@ -208,7 +208,7 @@
 - Fixed-width public integer typedefs have been added: `OCI_Int16`/`OCI_UInt16`, `OCI_Int32`/`OCI_UInt32`, `OCI_Int64`/`OCI_UInt64` (the canonical C type of each width on all platforms) and `OCI_Size` for byte sizes and buffer lengths. The public API and the whole codebase now use them in place of bare `int`/`unsigned int`/`short`/`unsigned short`/`size_t`.
   - `OCI_Float`/`OCI_Double` are the single/double precision floating point types, used throughout the API in place of bare `float`/`double`.
   - `big_int`/`big_uint` remain available as compatibility typedefs for `OCI_Int64`/`OCI_UInt64` in `platform.h`.
-- The charset build flag `OCI_CHARSET_ANSI` has been renamed `OCI_CHARSET_MBCS` ("ANSI" was misleading — the build covers ANSI codepages *and* UTF-8). `OCI_CHAR_ANSI` → `OCI_CHAR_MBCS`, `ocilib::Environment::CharsetAnsi` → `CharsetMbcs`, `--with-oracle-charset=ansi` → `=mbcs` (`ansi` still accepted), the MSBuild `Release - ANSI` configurations are now `Release - MBCS`, and the Windows binaries are `ocilib` (MBCS) / `ocilibw` (wide). Old C names are mapped for source compatibility (`platform.h`/`compat.h`); the `CharsetAnsi` enum value was removed.
+- The charset build flag `OCI_CHARSET_ANSI` has been renamed `OCI_CHARSET_MBCS` ("ANSI" was misleading — the build covers ANSI codepages *and* UTF-8). `OCI_CHAR_ANSI` → `OCI_CHAR_MBCS`, `ocilib::Environment::CharsetAnsi` → `CharsetMbcs`, `--with-oracle-charset=ansi` → `=mbcs` (`ansi` still accepted), the MSBuild `Release - ANSI` configurations are now `release-mbcs` (all configuration names normalized lowercase), and the Windows binaries are `ocilib` (MBCS) / `ocilibw` (wide). Old C names are mapped for source compatibility (`platform.h`/`compat.h`); the `CharsetAnsi` enum value was removed.
 - Charset builds are now platform-scoped:
   - `OCI_CHARSET_WIDE` is supported on **Windows only** — defining it on a non-Windows platform is a compile-time error (`#error` in `platform.h`). The Unix UTF-16↔UTF-32 conversion layer (4-byte `wchar_t`) has been removed entirely.
   - Unix/macOS ships MBCS only: `configure --with-oracle-charset=wide`/`unicode` is rejected with a clear error; `mbcs`/`ansi` remain accepted.
@@ -281,17 +281,19 @@
 - AQ dequeue registration now registers all dequeues in a single `OCISubscriptionRegister()` call, eliminating `ORA-24915` from repeated listener starts. Batch input is validated before any dequeue state changes, duplicate or already-subscribed entries are rejected, failed registration attaches no subscription to the dequeues, partially registered Oracle handles are rolled back on a best-effort basis, and empty consumer names no longer produce an invalid trailing colon in the subscription name.
 - Per-environment OCI symbol loading now works correctly when multiple environments or different library paths are used.
 - `OCI_ConnectionImmediate()` and `OCI_ConnectionImmediateFormat()` now return `FALSE` when copying a fetched value into a user-supplied `OCI_ARG_*` output argument fails (for example, an incompatible destination object type); previously the copy error was silently swallowed, the call reported `TRUE`, and the destination stayed unpopulated.
+- `OCI_TypeInfoGet()` wrong-kind probes (e.g. a view probed with `OCI_TIF_TABLE`) now record an error (`OCI_ERR_TYPEINFO_DATATYPE`, library category) when returning `NULL`; previously they returned `NULL` with no error recorded. Probing a nonexistent object still raises `ORA-04043` from the Oracle client.
 - Fixed several memory leaks and handle-leak tracking issues uncovered by the expanded test suite.
 
 ### Fixes (C++ API)
 
 - Fixed multi-threaded C++ API issues by replacing manual synchronization with standard C++17 facilities.
+- The `TypeInfo` constructor now throws consistently for wrong-kind probes (see the `OCI_TypeInfoGet()` error-recording fix in the C API).
 
 ### Documentation
 
 - Added v4 to v5 migration guidance covering the breaking API changes — written so it can be fed to an agentic coding tool (precise find → replace rules with exact signatures).
 - Added a complete tutorial series under `doc/tutorials/`
-  - ~90 lessons covering the entire C and C++ API, from first connection to sharding and SODA
+  - 100+ lessons covering the entire C and C++ API, from first connection to sharding and SODA
   - every code sample is offered in both C and C++ with a clickable language toggle
   - Markdown sources rendered to a static, committed HTML site (`doc/tutorials/html/`) that works offline
   - includes a running "employee directory" project, checkpoints, a capstone app (`empdir`), and appendices (API map, type map, version matrix, FAQ)
@@ -300,10 +302,13 @@
 ### Miscellaneous
 
 - Updated build system for C11 (C sources) and C++17 (C++ headers)
+- MS build structure overhaul: Visual Studio projects moved from `proj/` (deleted) to a centralized `msvc/` tree (`msvc/dll`, `msvc/tests`, `msvc/samples` — `ocilib_samples_c.sln`/`ocilib_samples_cpp.sln`, `msvc/apps` — `ocilib_apps.sln`); configuration names normalized lowercase (`release-mbcs`/`release-wide`/`debug-mbcs`/`debug-wide` x `Win32`/`x64`); all binaries land in the shared `.build/output/<platform>/<config>/` folder, with release DLL copies going to `lib32`/`lib64`
+- Autotools purge: generated files (`configure`, `aclocal.m4`, `Makefile.in`, `ocilib.pc`, `config/`, `m4/`) are no longer committed — run `./reconf` (now `autoreconf --force --install`) after cloning, before `./configure`
+- Demos reorganized under `demo/samples/` (`c`, `cpp`, `sql`) and `demo/apps/<app>/` (`c`, `cpp`, `sql`); the monolithic driver builds with `make -f Makefile_ocilib_demo` in `demo/samples/c|cpp` and each demo application with plain `make` in `demo/apps/<app>/<flavor>/` (configure-generated Makefile)
 - `configure` now falls back to well-known Oracle instantclient locations when `ORACLE_HOME` is unset, instead of only probing `$ORACLE_HOME/rdbms/{public,demo}` (fixes #318)
 
 - Unit tests
-  - 95% line coverage on the C API (MBCS build, see `doc/test-coverage.md`)
+  - 95% line coverage on the C API (MBCS build, see `doc/code-coverage.md`)
   - 2,400+ gtest test cases covering the C and C++ APIs
 
 - Updated compilers for MS Windows prebuilt binaries to VS2026 18.10.0, with statically linked VC runtime updated from vc143 to vc145

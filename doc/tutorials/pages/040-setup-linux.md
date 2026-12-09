@@ -33,22 +33,36 @@ That builds the OCILIB shared library (`libocilib.so`, `libocilib.dylib` on
 macOS; MBCS, **linkage** import) and installs it to
 `/usr/local` — headers in `include/`, library + `ocilib.pc` in `lib/`. The default
 **linkage** mode needs the Oracle Instant Client **SDK** (headers + `libclntsh.so`)
-reachable at configure time — pass `--with-oci-include`/`--with-oci-lib` if they're
+reachable at configure time — pass `--with-oracle-headers-path`/`--with-oracle-lib-path` if they're
 not in the standard locations.
+
+!!! note "Building from a git working tree?"
+    `./configure` is only present in distribution archives. If you are working
+    in a **git clone** rather than a dist tarball, generate the autotools files first:
+
+    ```bash
+    ./reconf
+    ```
+
+    (`configure`, the `Makefile.in` files and the other autotools outputs are
+    generated, not committed — `reconf` runs `autoreconf --force --install`.)
+
+(`make install` also installs the demos, preserving their layout, under
+`share/doc/ocilib/demo/`.)
 
 ## Choosing your build
 
 | Option | Values | Notes |
 |--------|--------|-------|
 | `--with-oracle-import` | `linkage` \| `runtime` | **`linkage` is the default** (needs Instant Client + SDK at build time). `runtime` is opt-in: OCILIB loads `libclntsh.so` dynamically at run time — builds with **no Oracle SDK** (headers vendored in `src/oci/`). |
-| `--with-oci-include` / `--with-oci-lib` | paths | for `linkage` in non-standard locations |
+| `--with-oracle-headers-path` / `--with-oracle-lib-path` | paths | for `linkage` in non-standard locations |
 | `--enable-static` / `--enable-shared` | yes/no | shared is default |
 | `--enable-warnings` | `no`/`yes`/`paranoid` | dev diagnostics |
 
 ```bash
 # default build — linkage import, SDK paths given
-./configure --with-oci-include=/opt/oracle/instantclient_23_x/sdk/include \
-            --with-oci-lib=/opt/oracle/instantclient_23_x && make && sudo make install
+./configure --with-oracle-headers-path=/opt/oracle/instantclient_23_x/sdk/include \
+            --with-oracle-lib-path=/opt/oracle/instantclient_23_x && make && sudo make install
 
 # no Oracle SDK on the machine? opt into runtime import
 ./configure --with-oracle-import=runtime && make && sudo make install
@@ -99,7 +113,7 @@ export LD_LIBRARY_PATH=/usr/local/lib:/opt/oracle/instantclient_23_x
 1. `./configure --with-oracle-import=runtime && make` on a machine with **no** Oracle
    SDK — it still compiles; that's the runtime-import trick.
 2. `pkg-config --modversion ocilib` after install.
-3. Build `demo/conn.c` using `demo/Makefile_demo` as a template.
+3. Build the monolithic driver with `make -f Makefile_ocilib_demo` in `demo/samples/c` (or `demo/samples/cpp`) — configure generates the makefile; granular samples are self-contained single-file programs to compile individually.
 
 ## Common pitfalls
 

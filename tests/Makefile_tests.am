@@ -1,0 +1,38 @@
+# Copyright (c) 2007-2026 Vincent ROGIER <vince.rogier@gmail.com>
+#
+# This file is free software; as a special exception the author gives
+# unlimited permission to copy and/or distribute it, with or without
+# modifications, as long as this notice is preserved.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY, to the extent permitted by law; without even the
+# implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+AUTOMAKE_OPTIONS = foreign
+
+EXEC_NAME = ocilib_tests
+TEST_CFLAGS   = -Wall -D@OCILIB_CHARSET@ -DOCI_IMPORT_LINKAGE
+TEST_INCLUDES = -I/usr/local/include -I@OCILIB_PREFIX@/include @ORACLE_INCLUDES@
+# the tests exercise internal (OCI_SYM_LOCAL, visibility-hidden) symbols, so
+# they must link the static archive — the shared lib does not export them.
+# libocilib.a must precede @ORACLE_LIBADD@: in linkage mode it takes the
+# address of every OCI entry point, and with ld --as-needed a clntsh listed
+# first would be discarded before those references appear.
+TEST_LIBS = @OCILIB_PREFIX@/lib/libocilib.a @ORACLE_LIBADD@ -lgtest -lgtest_main -lpthread
+
+SOURCES := $(wildcard *.cpp)
+OBJS := $(addsuffix .o, $(basename $(notdir $(SOURCES))))
+
+all-local: $(EXEC_NAME)
+
+$(EXEC_NAME): $(OBJS)
+	$(CXX) -o $(EXEC_NAME) $(OBJS) $(TEST_LIBS)
+
+%.o: %.cpp
+	$(CXX) $(TEST_CFLAGS) $(TEST_INCLUDES) -o $@ -c $<
+
+%.o: %.c
+	$(CXX) $(TEST_CFLAGS) $(TEST_INCLUDES) -o $@ -c $<
+
+clean-local:
+	rm -f *~ $(EXEC_NAME) $(OBJS)

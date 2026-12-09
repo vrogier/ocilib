@@ -287,8 +287,8 @@ namespace TestCppApi
         Collection<String> coll = rs.Get<Collection<String>>(0);
         ASSERT_EQ(3u, coll.GetSize());
         /* 0-based: coll[0] is the first element */
-        ASSERT_EQ(String(OCI_TEXT("a")), static_cast<String>(coll[0]));
-        ASSERT_EQ(String(OCI_TEXT("c")), static_cast<String>(coll[2]));
+        ASSERT_EQ(String(OCI_TEXT("a")), static_cast<String>(coll[0u]));
+        ASSERT_EQ(String(OCI_TEXT("c")), static_cast<String>(coll[2u]));
     }
 
     TEST(TestZeroBased, JsonNodeSubscriptAtZero_ReturnsFirstItem)

@@ -8700,7 +8700,7 @@ namespace ocilib
 
     private:
 
-        static void OnFreeSmartHandle(core::Handle* smartHandle);
+        static void OnFreeHandle(core::Handle* handle);
 
         Statement(OCI_Statement* stmt, core::Handle* parent = nullptr);
 

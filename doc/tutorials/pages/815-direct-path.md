@@ -145,7 +145,7 @@ dp.Finish();                      /* RAII frees the handle */
 
 Always pass `TRUE`/`true` for the complete flag. Piecewise LONG/LOB input was part of the original design but is **not implemented** by the current OCILIB direct-path layer.
 
-`OCI_DPR_FULL` means the internal stream is full, not necessarily that all input rows were consumed. Do not treat it as completion and do not blindly convert the same array again: load the converted stream, use `GetAffectedRows()` to determine how much was consumed, and re-present the remaining rows. `demo/directpath_complete.c` exercises this continuation path.
+`OCI_DPR_FULL` means the internal stream is full, not necessarily that all input rows were consumed. Do not treat it as completion and do not blindly convert the same array again: load the converted stream, use `GetAffectedRows()` to determine how much was consumed, and re-present the remaining rows. `demo/samples/c/directpath_complete.c` exercises this continuation path.
 
 ## Tuning & errors
 

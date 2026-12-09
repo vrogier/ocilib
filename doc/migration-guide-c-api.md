@@ -56,7 +56,7 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 14 | `compat.h` recreated with v4→v5 aliases — v3-era macros are gone | Low–Medium |
 | 15 | `OCI_GetAllocatedBytes` removed; use `OCI_EnvironmentGetStats(env, OCI_UST_BYTES)` | Trivial |
 | 16 | New typed typedefs replace bare `unsigned int` parameters | None (source-compatible) |
-| 17 | Charset build flag `OCI_CHARSET_ANSI` → `OCI_CHARSET_MBCS` (binaries `ociliba`/`ocilibm` → `ocilib` for MBCS, `ocilibw` for wide; configs `Release - ANSI` → `Release - MBCS`) | Trivial (old names still work) |
+| 17 | Charset build flag `OCI_CHARSET_ANSI` → `OCI_CHARSET_MBCS` (binaries `ociliba`/`ocilibm` → `ocilib` for MBCS, `ocilibw` for wide; configs `Release - ANSI` → `release-mbcs`) | Trivial (old names still work) |
 | 18 | `OCI_CHARSET_WIDE` is now **Windows-only** — it is a compile-time error on Unix/macOS, and `configure --with-oracle-charset` is removed (Unix builds are always MBCS) | High if you built OCILIB wide on Unix (switch to MBCS + `NLS_LANG=…AL32UTF8`) |
 | 19 | `otext` → `OCI_Char`; `OTEXT(x)` → `OCI_TEXT(x)` | Trivial (mechanical; old names still work via `compat.h`) |
 | 20 | Callback typedefs renamed: `POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler` | Trivial (mechanical; old names still work via `compat.h`) |
@@ -599,17 +599,23 @@ index-returning functions are 0-based**, and lookups that can miss return
    intended; registers are out-params, not binds. Code relying on the leaked index
    should iterate register results via `OCI_StatementExecutePrepared()` + `OCI_StatementGetResultset()`/
    `OCI_RegisterGetXxx()` instead.
-8. **`OCI_IPC_*` values were renumbered** (and thread/mutex/thread-key IDs removed).
+8. **`OCI_TypeInfoGet` wrong-kind probes now record an error.** Probing an existing
+   object with the wrong `OCI_TypeInfoType` (e.g. a view probed with `OCI_TIF_TABLE`)
+   still returns `NULL`, but now records error `OCI_ERR_TYPEINFO_DATATYPE` (library
+   category) retrievable with `OCI_GetLastError()`; in v4 the failure was silent —
+   `NULL` with no error. Nonexistent objects are unchanged: they still surface
+   `ORA-04043` from the Oracle client.
+9. **`OCI_IPC_*` values were renumbered** (and thread/mutex/thread-key IDs removed).
    Never hard-code the numeric values; use the macros.
-9. **`OCI_Environment` is public but opaque** — you never dereference it.
-10. **One environment per application** is the documented pattern, but multiple
+10. **`OCI_Environment` is public but opaque** — you never dereference it.
+11. **One environment per application** is the documented pattern, but multiple
    environments are supported (each loads its own OCI symbol table). Two environments
    can even load *different* OCI client libraries. Object provenance is the
    application's responsibility: OCILIB does not systematically validate at runtime
    that composed objects were created from the same environment, connection, or
    statement. Do not mix independent handle hierarchies unless an API explicitly
    documents that combination as supported.
-11. **New opt-in logging.** Set environment variables before `OCI_EnvironmentCreate`:
+12. **New opt-in logging.** Set environment variables before `OCI_EnvironmentCreate`:
     - `OCILIB_LOG` — `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
     - `OCILIB_LOG_CATEGORIES` — `LIB`, `MEM`, `OCI`, `ALL` (default `ALL`)
     - `OCILIB_LOG_OUTPUT` — `STDERR` (default), `STDOUT`, or a file path
@@ -1036,7 +1042,7 @@ codepages *and* UTF-8 (whatever `NLS_LANG` configures). Mapped for you:
 | `OCI_CHAR_ANSI` | `OCI_CHAR_MBCS` (via `compat.h`) |
 | `ocilib::Environment::CharsetAnsi` | `CharsetMbcs` (no alias — update switch/case labels) |
 | `--with-oracle-charset` | **removed** — Unix builds are always MBCS |
-| `Release - ANSI` MSBuild config | `Release - MBCS` |
+| `Release - ANSI` MSBuild config | `release-mbcs` |
 | `ociliba.dll`/`.lib`, `ocilibm.dll`/`.lib` | `ocilib.dll`/`.lib` (MBCS), `ocilibw.dll`/`.lib` (wide) |
 
 **Wide builds are Windows-only in v5.** `OCI_CHARSET_WIDE` relies on `wchar_t`

@@ -8,6 +8,10 @@ part: 10
 
 ## `./configure` options (Unix)
 
+In a **git working tree**, run `./reconf` first — `configure` and the other generated
+autotools files are not committed (this is unnecessary in a distribution archive,
+which ships them pre-generated).
+
 | Option | Effect |
 |--------|--------|
 | `--with-oracle-import=(linkage\|runtime)` | link `-lclntsh` at build time vs load it dynamically at run time |
@@ -28,7 +32,7 @@ part: 10
 
 ## Windows configurations
 
-`proj/dll/ocilib_dll.sln` — `Release - MBCS`/`Release - WIDE` × `Win32`/`x64`
+`msvc/dll/ocilib_dll.sln` — `release-mbcs`/`release-wide` × `Win32`/`x64`
 → `lib32|64\ocilib.{dll,lib}` (MBCS) / `ocilibw.{dll,lib}` (wide) + `.pdb`.
 
 ## Environment flags (`OCI_EnvironmentCreate` mode)

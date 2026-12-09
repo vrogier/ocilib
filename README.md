@@ -185,17 +185,18 @@ Example using an Oracle Instant Client:
 
 ### Windows
 
-Visual Studio projects are provided under `proj/`:
+Visual Studio projects are provided under `msvc/`:
 
-- `proj/dll` — OCILIB library (DLL) project
-- `proj/test` — unit test project (`tests/ocilib_tests.vcxproj`)
-- demo projects under `proj/` for each `demo/*.c` / `demo/*.cpp` sample
+- `msvc/dll` — OCILIB library (DLL) project
+- `msvc/tests` — unit test project (compiles the library sources directly)
+- `msvc/samples` — one project per demo sample (`ocilib_samples_c.sln` / `ocilib_samples_cpp.sln`)
+- `msvc/apps` — demo applications (`ocilib_apps.sln`, 10 projects: 5 apps x c/cpp)
 
-Open the project or solution matching your Visual Studio version and build the desired configuration (`Release - MBCS` produces `ocilib.dll`, `Release - WIDE` produces `ocilibw.dll`).
+Open the solution matching your needs and build the desired configuration (`release-mbcs` produces `ocilib.dll`, `release-wide` produces `ocilibw.dll`). Configuration names are normalized lowercase: `release-mbcs`, `release-wide`, `debug-mbcs`, `debug-wide`, x `Win32`/`x64`. All binaries land in the shared `.build/output/<platform>/<config>/` folder.
 
 ### GNU (Unix / Linux)
 
-- $ ./reconf          (regenerates the autotools build files, needed after cloning)
+- $ ./reconf          (REQUIRED after cloning: `configure` and the other generated autotools files are not committed)
 - $ ./configure       (see OCILIB specific configure options above)
 - $ make
 - $ make install
@@ -216,7 +217,7 @@ The unit test suite (`tests/`, gtest-based, 2,400+ tests covering the C and C++ 
 - `OCILIB_TEST_HOME` — Oracle client library directory (empty = PATH lookup)
 - `OCILIB_TEST_SUBSCR_ADDR` — notification callback IP address (empty = let OCI pick)
 
-The suite builds from `tests/ocilib_tests.sln` (MSVC) and runs as `ocilib_tests`.
+The suite builds from `msvc/tests/ocilib_tests.sln` (MSVC) and runs as `ocilib_tests`.
 
 ## 9. Documentation
 
