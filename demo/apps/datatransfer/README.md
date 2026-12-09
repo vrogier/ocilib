@@ -37,3 +37,19 @@ The C++ version uses typed vector array binds throughout: `Number`, `Date` and
 required pattern for object array elements: slots must be pre-allocated
 (`vec.emplace_back(env, true)` / `Timestamp(env, subtype)`), as default-constructed
 wrappers are null handles.
+
+## Demonstrated OCILIB APIs
+
+| Area | C | C++ |
+|---|---|---|
+| Environment | `OCI_EnvironmentCreate` | `Environment` constructor (RAII) |
+| Connection | `OCI_AuthInfo*`, `OCI_ConnectionCreate` | `Connection` |
+| Statements | `OCI_StatementExecute`, `OCI_StatementPrepare`, `OCI_StatementSetFetchSize` | `Statement::ExecuteAndGetResultset` |
+| Resultsets | `OCI_ResultsetFetchNext`, `OCI_ResultsetGet*` typed getters | `Resultset`/`Row` iterators, `Resultset::Get<T>` |
+| Metadata | `OCI_TypeInfoGet`, `OCI_ColumnGet*` | `TypeInfo`, `Column` |
+| JSON | `OCI_JsonCreate`, `OCI_JsonNode*` accessors/creators, `OCI_JsonToText`, `OCI_JsonLoadText` | `Json`, `JsonNode` |
+| Array binding | `OCI_StatementBind*Array`, `OCI_NumberArrayCreate`, `OCI_DateArrayCreate`, `OCI_TimestampArrayCreate`, `OCI_BindSetNullAtPos` | typed vector binds via `Statement::Bind`, `BindInfo` |
+| Native types | `OCI_NumberFromText`, `OCI_DateFromText`, `OCI_TimestampConstruct` | `Number`, `Date`, `Timestamp` |
+| Batch errors | `OCI_StatementGetBatchError`, `OCI_ErrorGetRow` | `Statement::GetBatchErrors` |
+| Transactions | `OCI_ConnectionCommit`, `OCI_ConnectionRollback` | `Connection::Commit`, `Connection::Rollback` |
+| Errors | error handler callback | exceptions |

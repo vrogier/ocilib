@@ -41,3 +41,16 @@ jsonstore usr/pwd@//localhost:1522/freepdb1 count employees --filter "{"age":{"$
 ## Requirements
 
 Oracle client 21c+ and a database with JSON document store support (21c+/23ai).
+
+## Demonstrated OCILIB APIs
+
+| Area | C | C++ |
+|---|---|---|
+| Environment | `OCI_EnvironmentCreate` | `Environment` constructor (RAII) |
+| Connection | `OCI_AuthInfo*`, `OCI_ConnectionCreate` | `Connection` |
+| SODA database | `OCI_SodaDatabaseCreate`, `OCI_SodaDatabaseGetCollectionNames`, `OCI_SodaDatabaseCreateCollection`, `OCI_SodaDatabaseOpenCollection` | `SodaDatabase` |
+| Collections | `OCI_SodaCollectionInsertDocument`, `OCI_SodaCollectionFind`, `OCI_SodaCollectionFindOneByKey`, `OCI_SodaCollectionReplaceOneByKey`, `OCI_SodaCollectionRemove(OneByKey)`, `OCI_SodaCollectionDocumentCount`, `OCI_SodaCollectionDrop` | `SodaCollection` |
+| Documents | `OCI_SodaDocumentCreateFromText`, `OCI_SodaDocumentGetKey/GetText/GetVersion/GetCreatedOn/GetLastModified` | `SodaDocument` |
+| Query options | `OCI_SodaOptionsCreate`, `OCI_SodaOptionsSetFilter/SetKey/SetLimit/SetSkip` | `SodaOptions` |
+| Cursors | `OCI_SodaDocumentCursorGetNext` | `SodaDocumentCursor` |
+| Errors | error handler callback | exceptions |
