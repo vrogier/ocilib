@@ -55,6 +55,11 @@ specialized Oracle services and advanced data types such as SODA and the VECTOR 
 
 Feature availability also depends on the Oracle client version used by the application.
 
+
+For scale: the C API is about 65k lines of C (implementation + headers, comments excluded —
+heavily macro-driven internally, which is how one consistent behavior matrix covers all
+Oracle versions), while the C++ API is a compact ~11k-line header-only layer on top of it.
+
 ## 4. Requirements
 
 - **Oracle versions** — OCILIB is compatible with all Oracle versions from 8.0 and adapts automatically to the Oracle client available at runtime, including future versions
