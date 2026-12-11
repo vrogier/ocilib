@@ -16,6 +16,8 @@
 <meta name="twitter:title" content="JSON DOM — OCI_JsonNode — OCILIB Tutorials">
 <meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
 <link rel="stylesheet" href="assets/tutorials.css">
 <link rel="stylesheet" href="assets/tutorials-dark.css">
 <link rel="stylesheet" href="assets/pygments.css">
@@ -25,13 +27,13 @@
 <body>
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
-  <a class="brand" href="index.html">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
   <div class="topbar-actions">
     <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
   </div>
 </header>
 <div class="layout">
-  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2" open><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li class="active"><a href="json-dom.html">JSON DOM</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid-returning.html">ROWID and DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="authentication.html">Authentication methods</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2" open><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li class="active"><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Row materialization</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-demo-apps.html">Demo applications</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
     <div class="badges"><span class="badge badge-level badge-intermediate">Intermediate</span><span class="badge badge-oracle">Oracle ≥ 21</span><span class="badge badge-demo">demo/json.c</span><span class="badge badge-demo">demo/json.cpp</span></div>
@@ -45,32 +47,31 @@
 </ul>
 <h2 id="in-context-the-dom-under-the-document">In context — the DOM under the document</h2>
 <p>The previous page treated a JSON document as one opaque value you load, bind,
-and validate. <code>OCI_JsonNode</code> opens it up: every node in the parsed tree —
+and validate. The node API opens it up: every node in the parsed tree —
 objects, arrays, strings, numbers, booleans, nulls — is a node you can inspect,
-navigate (<code>Parent</code>, <code>GetObjectByName</code>, <code>GetArrayItem</code>), and, on a mutable
-document, rewrite (<code>Set*</code> family, <code>AddObject</code>, <code>AppendArrayItem</code>).</p>
+navigate (<code>GetParentNode</code>, <code>GetFieldByName</code>, <code>GetItem</code>), and, on a mutable
+document, rewrite (<code>Set*</code> family, <code>SetField</code>, <code>AppendItem</code>).</p>
 <p>The model matches the JSON spec exactly, which makes the mental mapping easy:
 <code>JSON_VALUE</code> in SQL extracts a scalar the way <code>GetInt32</code>/<code>GetString</code> do on a
 node; <code>JSON_QUERY</code> returns a fragment the way <code>GetObject</code>/<code>GetArray</code> return a
 subtree. The difference is <em>where</em> the work happens — SQL filters rows
 server-side, while the DOM API operates on the one document you already fetched,
-with no round-trip. OCILIB keeps the DOM strictly client-side: nodes are
-borrowed children of their document — you never <code>Free</code> a <code>JsonNode</code> — and the
+with no round-trip. OCILIB keeps the DOM strictly client-side. Node handles have
+a precise wrapper/document ownership contract (detailed below), and the
 document's mutability flag gates every setter. The edit workflow is therefore
 always: clone the fetched doc → <code>SetMutable</code> → navigate and modify → bind back.</p>
 <h2 id="the-jsonnode">The JsonNode</h2>
 <p>A <code>Json</code> document is a tree of <strong>nodes</strong> — each node is one value (object, array,
 string, number, boolean, binary, date/timestamp/interval, or null) carrying a type
-tag (<code>OCI_JNT_*</code>). The document owns the root; nodes you <em>extract</em> or <em>create</em>
-(<code>GetFieldByName</code>, <code>GetItem</code>, <code>GetByPath</code>, <code>Create*</code>) are yours to free. Ask the
-document for its root and walk from there:</p>
+tag (<code>OCI_JNT_*</code>). Ask the document for its root and walk from there:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonGetRoot</span><span class="p">(</span><span class="n">json</span><span class="p">);</span>
-<span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">emp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"employee"</span><span class="p">));</span>
-<span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">emp</span><span class="p">,</span><span class="w">  </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"name"</span><span class="p">));</span>
+<span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">emp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"employee"</span><span class="p">));</span>
+<span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">emp</span><span class="p">,</span><span class="w">  </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"name"</span><span class="p">));</span>
 
 <span class="n">printf</span><span class="p">(</span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_JsonNodeGetString</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">));</span>
 <span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
-<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">emp</span><span class="p">);</span><span class="w">   </span><span class="cm">/* root belongs to the doc */</span>
+<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">emp</span><span class="p">);</span>
+<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">root</span><span class="p">);</span><span class="w">  </span><span class="cm">/* every node handle is owned by the caller, root included */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">JsonNode</span><span class="w"> </span><span class="n">root</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">GetRoot</span><span class="p">();</span>
 <span class="n">JsonNode</span><span class="w"> </span><span class="n">emp</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">root</span><span class="p">[</span><span class="s">"employee"</span><span class="p">];</span><span class="w">                 </span><span class="cm">/* or GetFieldByName        */</span>
@@ -79,68 +80,178 @@ document for its root and walk from there:</p>
 <span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="n">GetString</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span><span class="w">            </span><span class="cm">/* RAII — nothing to free   */</span>
 </pre></div>
 </div></div>
+<h2 id="ownership-and-lifetime-wrapper-versus-dom-node">Ownership and lifetime — wrapper versus DOM node</h2>
+<p>An <code>OCI_JsonNode*</code> is <strong>not</strong> the DOM node itself. It is a small wrapper around
+a DOM node allocated in a document arena. Every successful C API call returning
+an <code>OCI_JsonNode*</code> creates a distinct wrapper owned by the caller, including root and
+navigation results; release each wrapper exactly once with <code>OCI_JsonNodeFree</code>.
+Several wrappers may refer to the same underlying DOM node. In C++, <code>JsonNode</code>
+RAII releases the wrapper for you, but the DOM lifetime rules are the same.
+In C, the document must outlive every node wrapper obtained from it:
+<code>OCI_JsonFree</code> destroys the DOM and invalidates all those wrappers. The C++
+parent-handle graph keeps the owning document alive while dependent <code>JsonNode</code>
+objects exist.</p>
+<p>A <strong>detached</strong> or <strong>orphan</strong> node is the root of a subtree that is not reachable
+from the document root: it has no parent and is not itself the document root.
+Created nodes start in this state. Nodes below an orphan are linked to that
+orphan subtree; destroying the orphan destroys the whole subtree.</p>
+<table>
+<thead>
+<tr>
+<th>Operation or state</th>
+<th>Underlying DOM node state</th>
+<th>Releasing the wrapper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OCI_JsonGetRoot</code> / <code>Json::GetRoot</code></td>
+<td>Document root</td>
+<td>Releases only the wrapper; the tree is unchanged</td>
+</tr>
+<tr>
+<td>Navigation inside the document tree: <code>GetFieldByName</code>, <code>GetFieldByIndex</code>, <code>GetItem</code>, <code>GetParent</code>, <code>GetByPath</code></td>
+<td>Reachable from the document root</td>
+<td>Releases only that navigation wrapper; other wrappers and the tree are unchanged</td>
+</tr>
+<tr>
+<td>Navigation inside a detached subtree</td>
+<td>Linked below the detached root</td>
+<td>Releases only that wrapper, but the node dies if the detached root is destroyed</td>
+</tr>
+<tr>
+<td>Creation: <code>OCI_JsonNodeCreate*</code> / <code>Json::Create*</code> before insertion</td>
+<td>Detached orphan root</td>
+<td>Also destroys the orphan DOM node and its descendants</td>
+</tr>
+<tr>
+<td>Successful insertion or root assignment</td>
+<td>Linked into the receiving tree</td>
+<td>Releases only the wrapper; the inserted node remains in that tree</td>
+</tr>
+<tr>
+<td><code>JsonNode::Clone()</code> result</td>
+<td>Detached deep copy</td>
+<td>Until attached, destroying the wrapper destroys the copy</td>
+</tr>
+<tr>
+<td><code>OCI_JsonNodeCopy</code> / <code>CopyFrom</code> target</td>
+<td>Preserves the target attachment state</td>
+<td>The target wrapper remains valid and is repointed at the copy</td>
+</tr>
+<tr>
+<td>Removed or replaced subtree</td>
+<td>Destroyed by the DOM</td>
+<td>No wrapper to that subtree remains valid</td>
+</tr>
+</tbody>
+</table>
+<p>Insertion functions (<code>OCI_JsonSetRoot</code>, <code>OCI_JsonNodeSetField</code>,
+<code>OCI_JsonNodeSetItem</code>, <code>OCI_JsonNodeAppendItem</code>, <code>OCI_JsonNodeInsertItem</code> and
+their C++ equivalents) <strong>attach the same DOM node; they do not deep-copy it</strong>.
+The inserted node must belong to the same document and must be detached. After
+a successful insertion you may release the wrapper immediately: the receiving
+tree keeps the DOM node. If the receiving container is itself detached, the
+inserted node remains part of that detached subtree until the container is
+attached to the document. If you need the same value in two places, copy it explicitly —
+for example use <code>JsonNode::Clone()</code> in C++, or copy into a created node with
+<code>OCI_JsonNodeCopy</code> in C — and insert the copy.</p>
+<p>Replacement and removal are destructive at the DOM level. Replacing the root,
+replacing an existing field or array item, removing fields/items, clearing a
+container, calling a scalar setter, or copying into a node with
+<code>OCI_JsonNodeCopy</code> destroys the previous underlying DOM node. Any <em>other</em>
+wrapper referring to that node or one of its descendants becomes invalid — it
+must not be used, and it cannot even be safely freed after the mutation. Keep
+wrappers short-lived and release aliases <strong>before</strong> the mutation:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">child</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"child"</span><span class="p">));</span>
+<span class="cm">/* inspect or update child here */</span>
+<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">child</span><span class="p">);</span><span class="w">                 </span><span class="cm">/* released while still attached   */</span>
+
+<span class="n">OCI_JsonNodeRemoveField</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"child"</span><span class="p">));</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="n">JsonNode</span><span class="w"> </span><span class="n">child</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">root</span><span class="p">.</span><span class="n">GetField</span><span class="p">(</span><span class="s">"child"</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// inspect or update child here</span>
+<span class="p">}</span><span class="w">                                        </span><span class="c1">// destroyed while still attached</span>
+
+<span class="n">root</span><span class="p">.</span><span class="n">RemoveField</span><span class="p">(</span><span class="s">"child"</span><span class="p">);</span>
+</pre></div>
+</div></div>
+<p>The same rule applies to aliases of a scalar node: a scalar setter replaces
+the scalar DOM node and repoints only the wrapper on which it was called.
+Within a detached subtree, release descendant wrappers before releasing the
+wrapper that owns the detached root: destroying that root wrapper destroys the
+whole subtree and invalidates the descendant wrappers.</p>
 <h2 id="scalars-get-set">Scalars — get &amp; set</h2>
 <table>
 <thead>
 <tr>
 <th>Type</th>
-<th>Get</th>
-<th>Set</th>
+<th>C</th>
+<th>C++</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>ints</td>
-<td><code>GetShort/UShort/Int/UInt/BigInt/BigUInt</code></td>
-<td><code>SetShort/…/SetBigUInt</code></td>
+<td><code>OCI_JsonNodeGetInt16/UInt16/Int32/UInt32/Int64/UInt64</code> + <code>Set…</code></td>
+<td><code>GetNumeric&lt;T&gt;()</code> / <code>SetNumeric&lt;T&gt;()</code></td>
 </tr>
 <tr>
 <td>decimals</td>
-<td><code>GetFloat</code>/<code>GetDouble</code></td>
-<td><code>SetFloat</code>/<code>SetDouble</code></td>
+<td><code>OCI_JsonNodeGetFloat</code>/<code>GetDouble</code> + <code>SetFloat</code>/<code>SetDouble</code></td>
+<td><code>GetNumeric&lt;Float/Double&gt;()</code> / <code>SetNumeric</code></td>
 </tr>
 <tr>
 <td>exact</td>
-<td><code>GetNumber</code> (<code>OCI_Number*</code>)</td>
-<td><code>SetNumber</code></td>
+<td><code>OCI_JsonNodeGetNumber</code> (<code>OCI_Number*</code>) / <code>SetNumber</code></td>
+<td><code>GetNumeric&lt;Number&gt;()</code> / <code>SetNumeric</code></td>
 </tr>
 <tr>
 <td>string</td>
-<td><code>GetString</code></td>
-<td><code>SetString</code></td>
+<td><code>OCI_JsonNodeGetString</code> / <code>SetString</code></td>
+<td><code>GetString()</code> / <code>SetString</code></td>
 </tr>
 <tr>
 <td>bool</td>
-<td><code>GetBoolean</code></td>
-<td><code>SetBoolean</code></td>
+<td><code>OCI_JsonNodeGetBoolean</code> / <code>SetBoolean</code></td>
+<td><code>GetBoolean()</code> / <code>SetBoolean</code></td>
 </tr>
 <tr>
 <td>date/time</td>
-<td><code>GetDate</code>/<code>GetTimestamp</code>/<code>GetInterval</code></td>
-<td><code>SetDate</code>/<code>…</code></td>
+<td><code>OCI_JsonNodeGetDate</code>/<code>GetTimestamp</code>/<code>GetInterval</code> + <code>Set…</code></td>
+<td><code>GetDate()</code>/<code>GetTimestamp()</code>/<code>GetInterval()</code> + <code>Set…</code></td>
 </tr>
 <tr>
 <td>binary</td>
-<td><code>GetBinary</code></td>
-<td><code>SetBinary</code></td>
+<td><code>OCI_JsonNodeGetBinary</code> / <code>SetBinary</code></td>
+<td><code>GetBinary()</code> / <code>SetBinary</code></td>
 </tr>
 <tr>
 <td>null</td>
-<td><code>IsNull</code></td>
-<td><code>SetNull</code></td>
+<td><code>OCI_JsonNodeIsNull</code> / <code>SetNull</code></td>
+<td><code>IsNullValue()</code> / <code>SetNull</code></td>
 </tr>
 </tbody>
 </table>
+<p>The C integer/decimal getters are conversion wrappers over the number value:
+they return <code>TRUE</code>/<code>FALSE</code> and write the converted value through an output
+parameter.</p>
+<p>JSON DOM strings are stored as UTF-8 regardless of the application charset.
+OCILIB converts them to or from native <code>OCI_Char</code> strings and caches converted
+getter values in the node wrapper. In wide-character builds this conversion cost
+is inherent: in hot paths, reuse a fetched string while it remains valid and
+avoid repeatedly rewriting the same node.</p>
 <h2 id="objects-arrays">Objects &amp; arrays</h2>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* object ops */</span>
 <span class="n">OCI_JsonNodeGetFieldCount</span><span class="p">(</span><span class="n">node</span><span class="p">);</span>
-<span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">));</span>
+<span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">));</span>
 <span class="n">OCI_JsonNodeGetFieldByIndex</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span><span class="w">         </span><span class="cm">/* 0-based */</span>
 <span class="n">OCI_JsonNodeGetFieldName</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
-<span class="n">OCI_JsonNodeHasField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">));</span>
-<span class="n">OCI_JsonNodeSetField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">),</span><span class="w"> </span><span class="n">value_node</span><span class="p">);</span>
-<span class="n">OCI_JsonNodeRemoveField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">));</span>
-<span class="n">OCI_JsonNodeRenameField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"old"</span><span class="p">),</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"new"</span><span class="p">));</span>
+<span class="n">OCI_JsonNodeHasField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">));</span>
+<span class="n">OCI_JsonNodeSetField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">),</span><span class="w"> </span><span class="n">value_node</span><span class="p">);</span>
+<span class="n">OCI_JsonNodeRemoveField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"key"</span><span class="p">));</span>
+<span class="n">OCI_JsonNodeRenameField</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"old"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"new"</span><span class="p">));</span>
 
 <span class="cm">/* array ops */</span>
 <span class="n">OCI_JsonNodeGetItemCount</span><span class="p">(</span><span class="n">node</span><span class="p">);</span>
@@ -172,16 +283,19 @@ document for its root and walk from there:</p>
 </pre></div>
 </div></div>
 <h2 id="building-new-nodes">Building new nodes</h2>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeCreateString</span><span class="p">(</span><span class="n">json</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"plsql"</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeCreateString</span><span class="p">(</span><span class="n">json</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"plsql"</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
 <span class="n">OCI_JsonNodeAppendItem</span><span class="p">(</span><span class="n">skills</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">);</span>
-<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">s</span><span class="p">);</span><span class="w">            </span><span class="cm">/* appended a copy — free your ref */</span>
+<span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">s</span><span class="p">);</span><span class="w">            </span><span class="cm">/* tree keeps the node — free your wrapper */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">JsonNode</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">CreateString</span><span class="p">(</span><span class="s">"plsql"</span><span class="p">);</span>
-<span class="n">skills</span><span class="p">.</span><span class="n">AppendItem</span><span class="p">(</span><span class="n">s</span><span class="p">);</span><span class="w">           </span><span class="cm">/* appended a copy — RAII frees your ref    */</span>
+<span class="n">skills</span><span class="p">.</span><span class="n">AppendItem</span><span class="p">(</span><span class="n">s</span><span class="p">);</span><span class="w">           </span><span class="c1">// tree keeps the node — RAII drops your wrapper</span>
 </pre></div>
 </div></div>
 <p><code>OCI_JsonNodeCreate{,Null,Boolean,String,Number,Date,Timestamp,Interval,Binary,
-Object,Array}</code> — build detached nodes then attach them to the tree.</p>
+Object,Array}</code> — build detached nodes then attach them to a tree. Before
+attachment the wrapper owns the detached DOM node; after attachment the
+receiving tree owns it. Releasing the wrapper is required in C in both states,
+but only the detached state destroys the underlying node.</p>
 <h2 id="navigation-deep-ops">Navigation &amp; deep ops</h2>
 <table>
 <thead>
@@ -194,13 +308,13 @@ Object,Array}</code> — build detached nodes then attach them to the tree.</p>
 <tbody>
 <tr>
 <td><code>OCI_JsonNodeGetParent</code></td>
-<td><code>GetParent()</code></td>
+<td><code>GetParentNode()</code></td>
 <td>walk up</td>
 </tr>
 <tr>
 <td><code>OCI_JsonNodeGetByPath</code></td>
-<td><code>GetByPath</code> / <code>node["key"]</code>/<code>node[i]</code></td>
-<td><code>employee.skills[0]</code>-style lookup</td>
+<td><code>GetByPath</code></td>
+<td>JSONPath lookup (<code>$.employee.skills[0]</code>; <code>node["key"]</code>/<code>node[i]</code> are single hops)</td>
 </tr>
 <tr>
 <td><code>OCI_JsonNodeGetJson</code></td>
@@ -208,8 +322,8 @@ Object,Array}</code> — build detached nodes then attach them to the tree.</p>
 <td>owning document</td>
 </tr>
 <tr>
-<td><code>OCI_JsonNodeAssign</code></td>
-<td><code>Assign</code></td>
+<td><code>OCI_JsonNodeCopy</code></td>
+<td><code>CopyFrom</code></td>
 <td>deep copy node → node</td>
 </tr>
 <tr>
@@ -245,29 +359,43 @@ Object,Array}</code> — build detached nodes then attach them to the tree.</p>
 <li><strong>Get the root</strong> — <code>OCI_JsonGetRoot</code> on a document (yours, or a fetched one).</li>
 <li><strong>Ask the node's type first</strong> — <code>GetType</code> tells you object, array, string,
    number, boolean, or null. Every getter below depends on getting this right.</li>
-<li><strong>Navigate</strong>: <code>GetObjectByName</code> for named fields, <code>GetArrayItem</code> for
-   positional access, <code>GetObjectCount</code>/<code>GetArrayCount</code> to loop, <code>Parent</code> to
-   climb back up. The returned nodes are <em>borrowed</em> children of the document.</li>
+<li><strong>Navigate</strong>: <code>GetFieldByName</code> for named fields, <code>GetItem</code> for
+   positional access, <code>GetFieldCount</code>/<code>GetItemCount</code> to loop, <code>GetParent</code> to
+   climb back up. In C every returned node wrapper is yours to free with
+   <code>OCI_JsonNodeFree</code>; freeing a wrapper to an attached node leaves the tree
+   unchanged.</li>
 <li><strong>Read scalars</strong> with <code>GetString</code>/<code>GetInt32</code>/<code>GetBoolean</code>/… — or <code>GetNumeric</code>
    for a <code>Number</code> when precision matters.</li>
-<li><strong>Edit — only on a mutable document</strong>: <code>Set*</code> replaces values, <code>AddObject</code>/
-   <code>AppendArrayItem</code> grow containers. The workflow is always clone →
+<li><strong>Edit — only on a mutable document</strong>: <code>Set*</code> replaces values, <code>SetField</code>/
+   <code>AppendItem</code> grow containers. The workflow is always clone →
    <code>SetMutable</code> → modify → bind back.</li>
 </ol>
-<p>Hints: a <code>JsonNode</code> is never freed — it lives and dies with its document;
-asking a node for the wrong type fails cleanly (FALSE / exception), so
-<code>GetType</code> first when the schema isn't fully trusted; and use <code>GetByName</code>
-defensively — a missing key returns NULL, not an empty node.</p>
+<div class="admonition tip">
+<p class="admonition-title">Hints</p>
+<p>In C a <code>JsonNode</code> handle is a small wrapper owned by the caller — not freeing it
+leaks the wrapper, and for a detached node it can also keep a whole orphan
+subtree alive. Attached tree nodes live and die with their document or with
+the removal/replacement operation that destroys them. Asking a node for the
+wrong type fails cleanly (FALSE / exception), so use <code>GetType</code> first when
+the schema isn't fully trusted; and use <code>GetFieldByName</code> defensively — a
+missing key returns NULL, not an empty node.</p>
+</div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li>Parse the employee doc; print every field name via <code>GetFieldName</code>/<code>GetFieldByIndex</code>.</li>
-<li><code>GetByPath("employee.skills[1]")</code> vs manual <code>GetFieldByName</code>+<code>GetItem</code> — same node?</li>
+<li><code>GetByPath("$.employee.skills[1]")</code> vs manual <code>GetFieldByName</code>+<code>GetItem</code> — same node?</li>
 <li>Build a fresh object node, append it into an array, <code>ToText</code> the result.</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Leaking extracted nodes</strong> — extracted/created nodes are owned refs; free them
-  (root is doc-owned). C++ RAII covers this.</li>
+<li><strong>Leaking node wrappers</strong> — every node handle you extract or create, root
+  included, is owned by the caller in C; free them all. C++ RAII covers wrapper
+  destruction, but not the DOM invalidation rules.</li>
+<li><strong>Keeping wrappers across destructive mutation</strong> — removal/replacement
+  invalidates other wrappers to the affected subtree. Release or scope those
+  wrappers before mutating.</li>
+<li><strong>Assuming insertion copies</strong> — insertion attaches the same detached DOM
+  node. Copy explicitly when you need a duplicate.</li>
 <li><strong>Editing immutable docs</strong> — mark the document mutable first.</li>
 <li><strong>Indexing</strong> — <code>node[i]</code>, iterators and all index-taking methods
   (<code>GetItem</code>, <code>GetFieldByIndex</code>) are 0-based uniformly.</li>
@@ -275,10 +403,10 @@ defensively — a missing key returns NULL, not an empty node.</p>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><code>GetRoot</code> → typed node tree; scalar get/set, object field ops, array item ops,
-  <code>GetByPath</code>, <code>Assign</code>/<code>Equals</code>.</li>
+  <code>GetByPath</code>, <code>CopyFrom</code>/<code>Equals</code>.</li>
 </ul>
-<p><strong>Next:</strong> Checkpoint 4 — JSON profiles + LOB photos on the employee schema.</p>
-    <nav class="prev-next"><a class="pn-link pn-prev" href="json-columns.html"><span class="pn-dir">← Previous</span>JSON columns</a><a class="pn-link pn-next" href="plsql-types.html"><span class="pn-dir">Next →</span>PL/SQL types</a></nav>
+<p><strong>Next:</strong> user-defined types — <code>OCI_Object</code> and the object machinery.</p>
+    <nav class="prev-next"><a class="pn-link pn-prev" href="json-columns.html"><span class="pn-dir">← Previous</span>JSON columns</a><a class="pn-link pn-next" href="user-defined-types.html"><span class="pn-dir">Next →</span>User types</a></nav>
     <footer class="page-footer">OCILIB v5.0.0 — C/C++ driver for Oracle —
     generated from <code>doc/tutorials/pages</code></footer>
   </main>

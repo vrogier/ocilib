@@ -16,6 +16,8 @@
 <meta name="twitter:title" content="AI vectors — OCI_Vector (23ai) — OCILIB Tutorials">
 <meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
 <link rel="stylesheet" href="assets/tutorials.css">
 <link rel="stylesheet" href="assets/tutorials-dark.css">
 <link rel="stylesheet" href="assets/pygments.css">
@@ -25,13 +27,13 @@
 <body>
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
-  <a class="brand" href="index.html">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
   <div class="topbar-actions">
     <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
   </div>
 </header>
 <div class="layout">
-  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2" open><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li class="active"><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid-returning.html">ROWID and DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="authentication.html">Authentication methods</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2" open><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li class="active"><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Row materialization</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-demo-apps.html">Demo applications</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
     <div class="badges"><span class="badge badge-level badge-advanced">Advanced</span><span class="badge badge-oracle">Oracle ≥ 23</span></div>
@@ -41,6 +43,7 @@
 <li>create <code>VECTOR</code> values from typed arrays or text</li>
 <li>bind and fetch embeddings for AI Vector Search</li>
 <li>read vector format/dimension metadata</li>
+<li>create and read sparse vectors (23ai RU 23.7+)</li>
 </ul>
 <h2 id="in-context-why-vectors-exist-in-the-database">In context — why vectors exist in the database</h2>
 <p>Oracle 23ai added the <code>VECTOR</code> type to support <strong>AI Vector Search</strong>: modern
@@ -57,15 +60,18 @@ element type (FLOAT32, FLOAT64, INT8, or the packed BINARY form). <code>OCI_Vect
 mirrors that pair — format + dimension count + values — and validates them for
 you at <code>SetValues</code> time: the format selects which C array type the buffer is
 interpreted as, and the dimension count must match the column's declaration.</p>
-<p>On the OCILIB side, <code>OCI_Vector</code> is a connection-scoped handle (created from
-<code>cn</code>, unlike <code>Date</code>/<code>Interval</code> which live on the environment). <code>GetInfo</code> is your
-inspection call — read format + dims <em>before</em> choosing a <code>GetValues</code> buffer
-type, especially on <code>VECTOR(*)</code> columns where rows can differ. The C++
-<code>Vector::Set&lt;T&gt;</code>/<code>Get&lt;T&gt;</code> templates collapse the format argument into the C++
-type, which removes the classic "wrong format tag" mistake.</p>
+<p>On the OCILIB side, <code>OCI_Vector</code> is an environment-owned client-side descriptor,
+like <code>Date</code>/<code>Interval</code>: create it from <code>env</code>, with no connection required.
+Creating and manipulating the descriptor only needs a recent enough Oracle
+client; the server enters the picture when the vector is bound, registered, or
+fetched through SQL. <code>GetInfo</code> is your inspection call — read format + dims
+<em>before</em> choosing a <code>GetValues</code> buffer type, especially on <code>VECTOR(*)</code> columns
+where rows can differ. The C++ <code>Vector::Set&lt;T&gt;</code>/<code>Get&lt;T&gt;</code> templates collapse the
+format argument into the C++ type, which removes the classic "wrong format tag"
+mistake.</p>
 <h2 id="the-vector-object">The Vector object</h2>
 <p>Oracle 23ai's <code>VECTOR</code> type stores embeddings for similarity search.</p>
-<p>A <code>Vector</code> carries a typed numeric array plus a <strong>format</strong> (element type) and <strong>dimension count</strong> — created on the connection, filled from a C array or text, bound like any other datatype:</p>
+<p>A <code>Vector</code> carries a typed numeric array plus a <strong>format</strong> (element type) and <strong>dimension count</strong> — created on the environment, filled from a C array or text, bound like any other datatype:</p>
 <table>
 <thead>
 <tr>
@@ -77,7 +83,7 @@ type, which removes the classic "wrong format tag" mistake.</p>
 <tbody>
 <tr>
 <td><code>OCI_VectorCreate</code></td>
-<td><code>Vector</code> ctor (<code>con</code>)</td>
+<td><code>Vector</code> ctor (<code>env</code>)</td>
 <td>lifecycle</td>
 </tr>
 <tr>
@@ -101,6 +107,11 @@ type, which removes the classic "wrong format tag" mistake.</p>
 <td>vector → array (caller buffer)</td>
 </tr>
 <tr>
+<td><code>OCI_VectorGetValuesSize</code></td>
+<td>—</td>
+<td>exact dense output byte count</td>
+</tr>
+<tr>
 <td><code>OCI_VectorGetInfo</code></td>
 <td><code>GetFormat</code>/<code>GetDimensionCount</code></td>
 <td>format + dimension count</td>
@@ -115,6 +126,21 @@ type, which removes the classic "wrong format tag" mistake.</p>
 <td><code>ToString</code></td>
 <td>vector → text</td>
 </tr>
+<tr>
+<td><code>OCI_VectorIsSparse</code></td>
+<td><code>IsSparse</code></td>
+<td>sparse storage flag (23.7+)</td>
+</tr>
+<tr>
+<td><code>OCI_VectorSetSparseValues</code></td>
+<td><code>SetSparse</code></td>
+<td>indices + non-zero values → sparse vector</td>
+</tr>
+<tr>
+<td><code>OCI_VectorGetSparseValues</code></td>
+<td><code>GetSparse</code></td>
+<td>sparse vector → indices + values</td>
+</tr>
 </tbody>
 </table>
 <p>Formats select the element type:</p>
@@ -128,11 +154,11 @@ type, which removes the classic "wrong format tag" mistake.</p>
 <tbody>
 <tr>
 <td><code>OCI_VEC_FLOAT32</code></td>
-<td>32-bit float</td>
+<td>32-bit floating point</td>
 </tr>
 <tr>
 <td><code>OCI_VEC_FLOAT64</code></td>
-<td>64-bit float</td>
+<td>64-bit floating point</td>
 </tr>
 <tr>
 <td><code>OCI_VEC_INT8</code></td>
@@ -140,7 +166,7 @@ type, which removes the classic "wrong format tag" mistake.</p>
 </tr>
 <tr>
 <td><code>OCI_VEC_BINARY</code></td>
-<td>binary-packed (23.5+)</td>
+<td>packed bits in <code>unsigned char</code> bytes (23.5+)</td>
 </tr>
 <tr>
 <td><code>OCI_VEC_FLEX</code></td>
@@ -148,18 +174,18 @@ type, which removes the classic "wrong format tag" mistake.</p>
 </tr>
 </tbody>
 </table>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="kt">float</span><span class="w"> </span><span class="n">emb</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">0.12f</span><span class="p">,</span><span class="w"> </span><span class="mf">-0.44f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.87f</span><span class="p">};</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Float</span><span class="w"> </span><span class="n">emb</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mf">0.12f</span><span class="p">,</span><span class="w"> </span><span class="mf">-0.44f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.87f</span><span class="p">};</span>
 
-<span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
 <span class="n">OCI_VectorSetValues</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_FLOAT32</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">emb</span><span class="p">);</span>
 
 <span class="cm">/* or from text: */</span>
-<span class="n">OCI_VectorFromText</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"[0.1, 0.2, 0.3]"</span><span class="p">),</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_FLOAT32</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
+<span class="n">OCI_VectorFromText</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"[0.1, 0.2, 0.3]"</span><span class="p">),</span><span class="w"> </span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_FLOAT32</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">emb</span><span class="p">{</span><span class="mf">0.12f</span><span class="p">,</span><span class="w"> </span><span class="mf">-0.44f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.87f</span><span class="p">};</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">emb</span><span class="p">{</span><span class="mf">0.12f</span><span class="p">,</span><span class="w"> </span><span class="mf">-0.44f</span><span class="p">,</span><span class="w"> </span><span class="mf">0.87f</span><span class="p">};</span>
 
-<span class="n">Vector</span><span class="w"> </span><span class="nf">v</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
-<span class="n">v</span><span class="p">.</span><span class="n">Set</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">emb</span><span class="p">);</span><span class="w">                                </span><span class="cm">/* std::vector&lt;T&gt; → vector  */</span>
+<span class="n">Vector</span><span class="w"> </span><span class="nf">v</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">v</span><span class="p">.</span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">emb</span><span class="p">);</span><span class="w">                                </span><span class="cm">/* std::vector&lt;T&gt; → vector  */</span>
 
 <span class="cm">/* or from text: */</span>
 <span class="n">v</span><span class="p">.</span><span class="n">FromString</span><span class="p">(</span><span class="s">"[0.1, 0.2, 0.3]"</span><span class="p">,</span><span class="w"> </span><span class="n">Vector</span><span class="o">::</span><span class="n">Float32</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
@@ -167,15 +193,46 @@ type, which removes the classic "wrong format tag" mistake.</p>
 </div></div>
 <div class="admonition oracle">
 <p class="admonition-title">Version gate</p>
-<p><code>VECTOR</code> needs Oracle <strong>23ai</strong> client <strong>and</strong> server — check both
-(<code>OCI_EnvironmentGetOCIRuntimeVersion</code>, <code>OCI_ConnectionGetServerVersionString</code>, page 140).</p>
+<p>Local vector descriptors need an Oracle <strong>23.4+ client</strong>. SQL use of the
+<code>VECTOR</code> type needs a <strong>23ai client and server</strong> — check both
+(<code>OCI_EnvironmentGetOCIRuntimeVersion</code>, <code>OCI_ConnectionGetServerVersionString</code> — see <a href="library-info.html">library introspection</a>).</p>
 </div>
+<h2 id="binary-vectors-are-packed-bytes">Binary vectors are packed bytes</h2>
+<p><code>OCI_VEC_BINARY</code> does <strong>not</strong> use one byte per dimension.</p>
+<p>It packs eight dimensions into each <code>unsigned char</code> byte, most-significant bit first: dimension <code>n</code> is byte <code>n / 8</code>, bit <code>7 - (n % 8)</code>.</p>
+<p>A 128-dimension binary vector therefore occupies 16 bytes.</p>
+<p><code>OCI_VectorGetValuesSize()</code> gives the exact output-buffer size for every dense format.</p>
+<p>Use it instead of deriving the size by hand.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* 16 dimensions =&gt; 2 packed bytes: dimension 0 and dimension 15 are set */</span>
+
+<span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">packed</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="w"> </span><span class="p">};</span>
+
+<span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">bits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_VectorSetValues</span><span class="p">(</span><span class="n">bits</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_BINARY</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="n">packed</span><span class="p">);</span>
+
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nbytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorGetValuesSize</span><span class="p">(</span><span class="n">bits</span><span class="p">);</span><span class="w">   </span><span class="cm">/* 2 */</span>
+<span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="mi">2</span><span class="p">];</span>
+<span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">bits</span><span class="p">,</span><span class="w"> </span><span class="n">out</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="cm">/* std::vector&lt;unsigned char&gt; contains packed bytes, not one byte per bit */</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="w"> </span><span class="n">packed</span><span class="p">{</span><span class="w"> </span><span class="mh">0x80</span><span class="p">,</span><span class="w"> </span><span class="mh">0x01</span><span class="w"> </span><span class="p">};</span>
+
+<span class="n">Vector</span><span class="w"> </span><span class="nf">bits</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">bits</span><span class="p">.</span><span class="n">Set</span><span class="p">(</span><span class="n">packed</span><span class="p">);</span><span class="w">                                        </span><span class="cm">/* 16 dimensions */</span>
+
+<span class="k">auto</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bits</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">char</span><span class="o">&gt;</span><span class="p">();</span><span class="w">                    </span><span class="cm">/* 2 bytes */</span>
+</pre></div>
+</div></div>
+<p>Binary textual input is also expressed as packed byte values, not as eight separate 0/1 dimensions.</p>
+<p><code>'[128,1]'</code> is the textual form of the 16-dimension vector above.</p>
+<p><code>BINARY</code> cannot be combined with sparse storage; sparse vectors support only <code>FLOAT32</code>, <code>FLOAT64</code>, and <code>INT8</code>.</p>
 <h2 id="round-trip">Round-trip</h2>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"insert into docs(id, embedding) values(1, :v)"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindVector</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":v"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"insert into docs(id, embedding) values(1, :v)"</span><span class="p">));</span>
+<span class="n">OCI_StatementBindVector</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":v"</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
-<span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"select embedding from docs where id = 1"</span><span class="p">));</span>
+<span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"select embedding from docs where id = 1"</span><span class="p">));</span>
 <span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 <span class="n">OCI_ResultsetFetchNext</span><span class="p">(</span><span class="n">rs</span><span class="p">);</span>
 <span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">got</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ResultsetGetVector</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span><span class="w">            </span><span class="cm">/* borrowed */</span>
@@ -183,19 +240,20 @@ type, which removes the classic "wrong format tag" mistake.</p>
 <span class="n">OCI_VectorFormat</span><span class="w"> </span><span class="n">fmt</span><span class="p">;</span>
 <span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">dims</span><span class="p">;</span>
 <span class="n">OCI_VectorGetInfo</span><span class="p">(</span><span class="n">got</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">fmt</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">dims</span><span class="p">);</span>
-<span class="kt">float</span><span class="w"> </span><span class="n">vals</span><span class="p">[</span><span class="mi">768</span><span class="p">];</span>
-<span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">got</span><span class="p">,</span><span class="w"> </span><span class="n">vals</span><span class="p">);</span><span class="w">                    </span><span class="cm">/* buffer ≥ dims floats */</span>
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">nbytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorGetValuesSize</span><span class="p">(</span><span class="n">got</span><span class="p">);</span>
+<span class="n">OCI_Float</span><span class="w"> </span><span class="o">*</span><span class="n">vals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="n">nbytes</span><span class="p">);</span><span class="w">                  </span><span class="cm">/* exact dense byte count */</span>
+<span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">got</span><span class="p">,</span><span class="w"> </span><span class="n">vals</span><span class="p">);</span>
+<span class="n">free</span><span class="p">(</span><span class="n">vals</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span><span class="s">"insert into docs(id, embedding) values(1, :v)"</span><span class="p">);</span>
-<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":v"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":v"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
 <span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span>
 
 <span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="s">"select embedding from docs where id = 1"</span><span class="p">);</span>
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Next</span><span class="p">())</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">Vector</span><span class="w"> </span><span class="n">got</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">().</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Vector</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="cm">/* borrowed */</span>
-<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">vals</span><span class="p">(</span><span class="n">got</span><span class="p">.</span><span class="n">GetDimensionCount</span><span class="p">());</span>
-<span class="w">    </span><span class="n">got</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">vals</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">vals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">got</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">();</span><span class="w">                  </span><span class="cm">/* exact dense size */</span>
 <span class="p">}</span>
 </pre></div>
 </div></div>
@@ -204,13 +262,13 @@ vector the same way.</p>
 <h2 id="scenario-nearest-neighbour-ranking">Scenario — nearest-neighbour ranking</h2>
 <p>The canonical AI Vector Search query — embed the question, bind the vector, order
 by distance:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
 <span class="n">OCI_VectorSetValues</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_FLOAT32</span><span class="p">,</span><span class="w"> </span><span class="mi">384</span><span class="p">,</span><span class="w"> </span><span class="n">query_embedding</span><span class="p">);</span>
 
-<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span>
+<span class="n">OCI_StatementPrepare</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span>
 <span class="w">    </span><span class="s">"select id, title, vector_distance(embedding, :q, COSINE) as dist"</span>
 <span class="w">    </span><span class="s">"  from docs order by dist fetch first 10 rows only"</span><span class="p">));</span>
-<span class="n">OCI_StatementBindVector</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">":q"</span><span class="p">),</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+<span class="n">OCI_StatementBindVector</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">":q"</span><span class="p">),</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_BDM_IN</span><span class="p">);</span>
 <span class="n">OCI_StatementExecutePrepared</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 
 <span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
@@ -222,13 +280,13 @@ by distance:</p>
 <span class="w">           </span><span class="n">OCI_ResultsetGetString</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
 <span class="p">}</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Vector</span><span class="w"> </span><span class="nf">q</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
-<span class="n">q</span><span class="p">.</span><span class="n">Set</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">query_embedding</span><span class="p">);</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Vector</span><span class="w"> </span><span class="nf">q</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">q</span><span class="p">.</span><span class="n">Set</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">query_embedding</span><span class="p">);</span>
 
 <span class="n">st</span><span class="p">.</span><span class="n">Prepare</span><span class="p">(</span>
 <span class="w">    </span><span class="s">"select id, title, vector_distance(embedding, :q, COSINE) as dist"</span>
 <span class="w">    </span><span class="s">"  from docs order by dist fetch first 10 rows only"</span><span class="p">);</span>
-<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":q"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">);</span>
+<span class="n">st</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="s">":q"</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">BindInfo</span><span class="o">::</span><span class="n">In</span><span class="p">);</span>
 <span class="n">st</span><span class="p">.</span><span class="n">ExecutePrepared</span><span class="p">();</span>
 
 <span class="n">Resultset</span><span class="w"> </span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st</span><span class="p">.</span><span class="n">GetResultset</span><span class="p">();</span>
@@ -252,19 +310,19 @@ then pick the right element type:</p>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_VEC_FLOAT32</span><span class="p">:</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="kt">float</span><span class="w"> </span><span class="n">f</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span>
+<span class="w">            </span><span class="n">OCI_Float</span><span class="w"> </span><span class="n">f</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span>
 <span class="w">            </span><span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">);</span>
 <span class="w">            </span><span class="k">break</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_VEC_FLOAT64</span><span class="p">:</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="kt">double</span><span class="w"> </span><span class="n">d</span><span class="p">[</span><span class="mi">2048</span><span class="p">];</span>
+<span class="w">            </span><span class="n">OCI_Double</span><span class="w"> </span><span class="n">d</span><span class="p">[</span><span class="mi">2048</span><span class="p">];</span>
 <span class="w">            </span><span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">);</span>
 <span class="w">            </span><span class="k">break</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">OCI_VEC_INT8</span><span class="p">:</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="n">OCI_Int8</span><span class="w"> </span><span class="n">i</span><span class="p">[</span><span class="mi">2048</span><span class="p">];</span>
+<span class="w">            </span><span class="kt">signed</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">i</span><span class="p">[</span><span class="mi">2048</span><span class="p">];</span>
 <span class="w">            </span><span class="n">OCI_VectorGetValues</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
 <span class="w">            </span><span class="k">break</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
@@ -278,20 +336,17 @@ then pick the right element type:</p>
 <span class="p">{</span>
 <span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">Vector</span><span class="o">::</span><span class="no">Float32</span><span class="p">:</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">GetDimensionCount</span><span class="p">());</span>
-<span class="w">            </span><span class="n">v</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="kt">float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">f</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">();</span>
 <span class="w">            </span><span class="k">break</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">Vector</span><span class="o">::</span><span class="no">Float64</span><span class="p">:</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">d</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">GetDimensionCount</span><span class="p">());</span>
-<span class="w">            </span><span class="n">v</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="n">d</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Double</span><span class="o">&gt;</span><span class="p">();</span>
 <span class="w">            </span><span class="k">break</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="k">case</span><span class="w"> </span><span class="no">Vector</span><span class="o">::</span><span class="no">Int8</span><span class="p">:</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Int8</span><span class="o">&gt;</span><span class="w"> </span><span class="n">i</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">GetDimensionCount</span><span class="p">());</span>
-<span class="w">            </span><span class="n">v</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Int8</span><span class="o">&gt;</span><span class="p">(</span><span class="n">i</span><span class="p">.</span><span class="n">data</span><span class="p">());</span>
+<span class="w">            </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="kt">char</span><span class="o">&gt;</span><span class="p">();</span>
 <span class="w">            </span><span class="k">break</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="k">default</span><span class="o">:</span>
@@ -301,24 +356,92 @@ then pick the right element type:</p>
 </div></div>
 <h2 id="scenario-text-round-trip-for-logsdebugging">Scenario — text round-trip for logs/debugging</h2>
 <p><code>ToText</code>/<code>FromText</code> are handy for dumps and test fixtures:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">otext</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span>
-<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">otext</span><span class="p">);</span>
-<span class="n">OCI_VectorToText</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">);</span><span class="w">            </span><span class="cm">/* "[0.12,-0.44,0.87]"       */</span>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Char</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">4096</span><span class="p">];</span>
+<span class="n">OCI_Size</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">OCI_Char</span><span class="p">);</span>
+<span class="n">OCI_VectorToText</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">n</span><span class="p">);</span><span class="w">            </span><span class="cm">/* "[0.12,-0.44,0.87]"       */</span>
 
-<span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">v2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">v2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
 <span class="n">OCI_VectorFromText</span><span class="p">(</span><span class="n">v2</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_FLOAT32</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">String</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span><span class="w">                 </span><span class="cm">/* "[0.12,-0.44,0.87]"       */</span>
 
-<span class="n">Vector</span><span class="w"> </span><span class="nf">v2</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
+<span class="n">Vector</span><span class="w"> </span><span class="nf">v2</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
 <span class="n">v2</span><span class="p">.</span><span class="n">FromString</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">Vector</span><span class="o">::</span><span class="n">Float32</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">);</span>
 </pre></div>
 </div></div>
+<div class="admonition warning">
+<p class="admonition-title">Wide-build Oracle client defect</p>
+<p>In <code>OCI_CHARSET_WIDE</code> builds, Oracle clients <strong>23.7+</strong> truncate vector text
+produced through the Oracle text conversion path: only the first half of the
+UTF-16 output is returned. MBCS builds are unaffected. Prefer typed
+value access (<code>OCI_VectorGetValues</code> / <code>Vector::Get&lt;T&gt;</code>) for data
+processing and treat wide-build vector text as a debugging-only
+representation on affected clients.</p>
+</div>
+<h2 id="scenario-sparse-vectors-23ai-ru-237">Scenario — sparse vectors (23ai RU 23.7)</h2>
+<p>Some embedding models produce very high-dimensional vectors where almost every
+dimension is zero — learned sparse lexical representations like SPLADE, or plain
+bag-of-words features that can reach tens of thousands of dimensions.</p>
+<p>Storing those densely would waste space and bandwidth: Oracle 23ai RU <strong>23.7</strong>
+added <code>VECTOR(n, format, SPARSE)</code> columns that persist only the non-zero
+dimensions and the values at those positions.</p>
+<p>A sparse vector's textual form spells the storage out:
+<code>'[5,[0,3],[1.5,2.5]]'</code> means a 5-dimension vector whose only non-zero
+components are 1.5 at index 0 and 2.5 at index 3.</p>
+<p>OCILIB's array-based sparse APIs use the same <strong>0-based</strong> indexing convention as
+the rest of v5 and pass those indices directly to OCI. They are also the indices
+returned by <code>OCI_VectorGetSparseValues()</code>.</p>
+<p>Reading a sparse vector is a capacity-based call — you hand over arrays sized
+for the worst case (the non-zero count is at most the total dimension count)
+and get back how many entries were actually populated; setting one takes the
+dimension count and the non-zero list in one shot. The index and value arrays
+are positional pairs and must have the same length. In the C++ API, passing
+different lengths is a usage error; only their common prefix is consumed:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">idx</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span><span class="w">            </span><span class="cm">/* 0-based positions */</span>
+<span class="n">OCI_Float</span><span class="w">  </span><span class="n">val</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="mf">1.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5f</span><span class="w"> </span><span class="p">};</span>
+
+<span class="n">OCI_Vector</span><span class="w"> </span><span class="o">*</span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_VectorCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_VectorSetSparseValues</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_VEC_FLOAT32</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">);</span>
+
+<span class="cm">/* read back: count goes in as buffer capacity, out as actual count */</span>
+
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">idx_out</span><span class="p">[</span><span class="mi">8</span><span class="p">];</span>
+<span class="n">OCI_Float</span><span class="w">  </span><span class="n">val_out</span><span class="p">[</span><span class="mi">8</span><span class="p">];</span>
+<span class="n">OCI_UInt32</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+
+<span class="n">OCI_VectorGetSparseValues</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">idx_out</span><span class="p">,</span><span class="w"> </span><span class="n">val_out</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">count</span><span class="p">);</span><span class="w">   </span><span class="cm">/* count == 2 */</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_VectorIsSparse</span><span class="p">(</span><span class="n">v</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* stored sparsely */</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">UInt32</span><span class="o">&gt;</span><span class="w"> </span><span class="n">idx</span><span class="p">{</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">};</span><span class="w">          </span><span class="cm">/* 0-based positions */</span>
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="w">  </span><span class="n">val</span><span class="p">{</span><span class="w"> </span><span class="mf">1.5f</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5f</span><span class="w"> </span><span class="p">};</span>
+
+<span class="n">Vector</span><span class="w"> </span><span class="nf">v</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">v</span><span class="p">.</span><span class="n">SetSparse</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
+
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">UInt32</span><span class="o">&gt;</span><span class="w"> </span><span class="n">idx_out</span><span class="p">;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="w">  </span><span class="n">val_out</span><span class="p">;</span>
+<span class="n">v</span><span class="p">.</span><span class="n">GetSparse</span><span class="o">&lt;</span><span class="n">Float</span><span class="o">&gt;</span><span class="p">(</span><span class="n">idx_out</span><span class="p">,</span><span class="w"> </span><span class="n">val_out</span><span class="p">);</span><span class="w">     </span><span class="cm">/* resized to actual count */</span>
+
+<span class="kt">bool</span><span class="w"> </span><span class="n">sparse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">IsSparse</span><span class="p">();</span>
+</pre></div>
+</div></div>
+<p>A described <code>VECTOR(…, SPARSE)</code> column surfaces the declaration too:
+<code>OCI_ColumnIsVectorSparse</code> reports it (C++: <code>Column::IsVectorSparse</code>), and the
+full SQL type name reports <code>VECTOR(8, FLOAT32, SPARSE)</code>.</p>
+<div class="admonition oracle">
+<p class="admonition-title">Version gate</p>
+<p>Sparse descriptor conversion needs an Oracle <strong>23.7+ client</strong>; sparse SQL
+columns and bind/fetch round-trips need Oracle <strong>23ai RU 23.7</strong> client
+<strong>and</strong> server. On older versions the sparse calls fail like any unsupported
+feature — gate on <code>GetOCIRuntimeVersion</code> for local manipulation and
+<code>OCI_ConnectionGetVersion</code> for database usage.</p>
+</div>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>A vector round-trip has four stages, and each has its own pitfall to avoid:</p>
 <ol>
-<li><strong>Build the vector</strong>: <code>Create</code> on the connection, then <code>SetValues</code> with the
-   format tag that matches your C array (<code>OCI_VEC_FLOAT32</code> for <code>float[]</code>) — or
+<li><strong>Build the vector</strong>: <code>Create</code> on the environment, then <code>SetValues</code> with the
+   format tag that matches your C array (<code>OCI_VEC_FLOAT32</code> for <code>OCI_Float[]</code>) — or
    <code>FromText</code> for <code>'[0.1, 0.2, …]'</code> strings.</li>
 <li><strong>Bind for insert</strong> — the dimension count must match the column declaration;
    <code>VECTOR(*)</code> accepts anything, <code>VECTOR(384)</code> does not.</li>
@@ -327,10 +450,13 @@ then pick the right element type:</p>
 <li><strong>Fetch and inspect</strong>: <code>GetInfo</code> <em>first</em> — format + dims — <em>then</em>
    <code>GetValues</code> into a buffer of the matching element type.</li>
 </ol>
-<p>Hints: under-sizing the <code>GetValues</code> buffer is the classic crash — read <code>dims</code>
+<div class="admonition tip">
+<p class="admonition-title">Hints</p>
+<p>Under-sizing the <code>GetValues</code> buffer is the classic crash — read <code>dims</code>
 from <code>GetInfo</code>, don't guess; on <code>VECTOR(*)</code> columns the format can differ row
-to row, so switch on <code>GetInfo</code> rather than assuming; and the whole feature is
-23ai-only — check <code>ServerVersion</code> before shipping it.</p>
+to row, so switch on <code>GetInfo</code> rather than assuming; local manipulation is
+client-gated, but SQL use is 23ai-only — check <code>ServerVersion</code> before shipping it.</p>
+</div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li><code>create table docs(id number, embedding vector(3))</code>; insert two vectors; run a
@@ -342,12 +468,27 @@ to row, so switch on <code>GetInfo</code> rather than assuming; and the whole fe
 <ul>
 <li><strong>Dimension mismatch</strong> — <code>vector(768)</code> rejects other sizes; <code>vector(*)</code> accepts any.</li>
 <li><strong>Using it on pre-23ai</strong> — feature-gate; see the version matrix appendix.</li>
-<li><strong>Under-sized <code>GetValues</code> buffer</strong> — read <code>dims</code> from <code>GetInfo</code> first.</li>
+<li><strong>Under-sized <code>GetValues</code> buffer</strong> — allocate <code>OCI_VectorGetValuesSize()</code> bytes; binary vectors use one byte per eight dimensions, not one per dimension.</li>
+<li><strong>Under-sized sparse arrays</strong> — <code>GetSparseValues</code> takes the <em>capacity</em> in <code>count</code>;
+  size it to the dimension count and read the actual non-zero count it returns.</li>
+<li><strong>0-based indices</strong> — sparse indices are <strong>0-based</strong> dimension positions, like every other v5 index.</li>
 </ul>
+<h2 id="performance-notes">Performance notes</h2>
+<p>Typed <code>SetValues</code>/<code>GetValues</code> calls copy the native binary representation and are
+the preferred hot-path API. Text conversion (<code>ToText</code>/<code>FromText</code>) additionally
+serializes and parses every dimension; use it for debugging, fixtures, and
+interchange rather than bulk processing. Internal vector copies use the native
+array conversion routines when available. On client versions where those
+routines are unavailable, sparse copy paths can fall back to the text
+representation, with the corresponding conversion cost and runtime-version
+dependence.</p>
 <h2 id="recap">Recap</h2>
 <ul>
 <li><code>OCI_Vector</code> = format + dims + typed values; <code>SetValues</code>/<code>FromText</code> to build,
   <code>GetValues</code>/<code>ToText</code>/<code>GetInfo</code> to read; bind/fetch like any column.</li>
+<li>Sparse vectors (23.7+) store only non-zero dims — <code>SetSparseValues</code> with
+  0-based indices, <code>GetSparseValues</code> with capacity-in/count-out, <code>IsSparse</code> to
+  check what you fetched; sparse supports <code>FLOAT32</code>/<code>FLOAT64</code>/<code>INT8</code>, not <code>BINARY</code>.</li>
 </ul>
 <p><strong>Next:</strong> LOBs — the streaming workhorse for big text and binary.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="raw.html"><span class="pn-dir">← Previous</span>RAW</a><a class="pn-link pn-next" href="lobs-basics.html"><span class="pn-dir">Next →</span>LOBs basics</a></nav>

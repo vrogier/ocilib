@@ -16,6 +16,8 @@
 <meta name="twitter:title" content="Sharding — OCI_ShardingKey — OCILIB Tutorials">
 <meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
 <link rel="stylesheet" href="assets/tutorials.css">
 <link rel="stylesheet" href="assets/tutorials-dark.css">
 <link rel="stylesheet" href="assets/pygments.css">
@@ -25,44 +27,50 @@
 <body>
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
-  <a class="brand" href="index.html">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
   <div class="topbar-actions">
     <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
   </div>
 </header>
 <div class="layout">
-  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid-returning.html">ROWID and DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9" open><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li class="active"><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="authentication.html">Authentication methods</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Row materialization</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9" open><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li class="active"><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-demo-apps.html">Demo applications</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
     <div class="badges"><span class="badge badge-level badge-advanced">Advanced</span><span class="badge badge-oracle">Oracle ≥ 12.2</span><span class="badge badge-demo">demo/sharding.c</span><span class="badge badge-demo">demo/sharding.cpp</span><a class="badge badge-demo" href="assets/sql/sharding.sql">sharding.sql</a></div>
     <h1 id="sharding-the-shardingkey">Sharding — the <code>ShardingKey</code></h1>
 <p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
 <ul>
-<li>build sharding keys from typed columns</li>
-<li>connect to a specific shard</li>
-<li>check out sharded connections from a pool</li>
+<li>build sharding keys from typed column values</li>
+<li>connect with sharding keys, with or without a pool</li>
+<li>reuse and inspect key objects correctly</li>
 </ul>
 <h2 id="the-shardingkey">The ShardingKey</h2>
-<p>Oracle Sharding splits one logical table across many physical databases (<strong>shards</strong>).</p>
-<p>A <code>ShardingKey</code> tells the client which shard holds your data — an ordered list of typed column values built on the environment, in the same order as the sharded table's key definition.</p>
-<p>A <em>super-sharding key</em> adds a second level for composite shards.</p>
+<p>Oracle Sharding splits one logical table across multiple physical databases
+(<strong>shards</strong>). When a connection is established, the Oracle client can use a
+sharding key — and optionally a super-sharding key in composite deployments —
+to route the session to the shard holding the requested data.</p>
+<p>An <code>OCI_ShardingKey</code> is <strong>not</strong> a connection string or opaque text key. It is a
+structured, ordered list of typed column values. Append values in the declaration
+order of the sharding key:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_ShardingKey</span><span class="w"> </span><span class="o">*</span><span class="n">skey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ShardingKeyCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
-<span class="n">OCI_ShardingKeyAddString</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"GOLD"</span><span class="p">));</span><span class="w">              </span><span class="cm">/* cust class   */</span>
 <span class="n">OCI_Number</span><span class="w"> </span><span class="o">*</span><span class="n">num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_NumberCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
 <span class="n">OCI_NumberSetValue</span><span class="p">(</span><span class="n">num</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_INT32</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="p">(</span><span class="kt">int</span><span class="p">){</span><span class="mi">42</span><span class="p">});</span>
-<span class="n">OCI_ShardingKeyAddNumber</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">num</span><span class="p">);</span><span class="w">                        </span><span class="cm">/* cust_id      */</span>
 
-<span class="cm">/* optional super-sharding key for composite shards */</span>
+<span class="n">OCI_ShardingKeyAddNumber</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">num</span><span class="p">);</span><span class="w">                        </span><span class="cm">/* first key column  */</span>
+<span class="n">OCI_ShardingKeyAddString</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"GOLD"</span><span class="p">));</span><span class="w">            </span><span class="cm">/* second key column */</span>
+
+<span class="cm">/* optional super-sharding key for composite sharding */</span>
 <span class="n">OCI_ShardingKey</span><span class="w"> </span><span class="o">*</span><span class="n">sskey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ShardingKeyCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
-<span class="n">OCI_ShardingKeyAddString</span><span class="p">(</span><span class="n">sskey</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"EUROPE"</span><span class="p">));</span>
+<span class="n">OCI_ShardingKeyAddString</span><span class="p">(</span><span class="n">sskey</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"EUROPE"</span><span class="p">));</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ShardingKey</span><span class="w"> </span><span class="nf">skey</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
-<span class="n">skey</span><span class="p">.</span><span class="n">AddColumn</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"GOLD"</span><span class="p">);</span><span class="w">             </span><span class="cm">/* cust class  */</span>
-<span class="n">Number</span><span class="w"> </span><span class="nf">num</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
-<span class="n">num</span><span class="p">.</span><span class="n">SetValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">42</span><span class="p">);</span>
-<span class="n">skey</span><span class="p">.</span><span class="n">AddColumn</span><span class="o">&lt;</span><span class="n">Number</span><span class="o">&gt;</span><span class="p">(</span><span class="n">num</span><span class="p">);</span><span class="w">                </span><span class="cm">/* cust_id     */</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Number</span><span class="w"> </span><span class="nf">num</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="mi">42</span><span class="p">);</span>
+
+<span class="n">ShardingKey</span><span class="w"> </span><span class="nf">skey</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">skey</span><span class="p">.</span><span class="n">AddColumn</span><span class="p">(</span><span class="n">num</span><span class="p">);</span><span class="w">                              </span><span class="cm">/* first key column  */</span>
+<span class="n">skey</span><span class="p">.</span><span class="n">AddColumn</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"GOLD"</span><span class="p">)));</span><span class="w">          </span><span class="cm">/* second key column */</span>
+
 <span class="n">ShardingKey</span><span class="w"> </span><span class="nf">sskey</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
-<span class="n">sskey</span><span class="p">.</span><span class="n">AddColumn</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"EUROPE"</span><span class="p">);</span>
+<span class="n">sskey</span><span class="p">.</span><span class="n">AddColumn</span><span class="p">(</span><span class="n">String</span><span class="p">(</span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"EUROPE"</span><span class="p">)));</span>
 </pre></div>
 </div></div>
 <table>
@@ -76,78 +84,187 @@
 <tbody>
 <tr>
 <td><code>OCI_ShardingKeyCreate</code></td>
-<td><code>ShardingKey</code> ctor (<code>env</code>)</td>
-<td>lifecycle</td>
+<td><code>ShardingKey(env)</code></td>
+<td>create a key object on the environment (owned handle in C)</td>
 </tr>
 <tr>
 <td><code>OCI_ShardingKeyFree</code></td>
 <td>— (RAII)</td>
-<td>release</td>
+<td>release the key object</td>
 </tr>
 <tr>
 <td><code>OCI_ShardingKeyReset</code></td>
 <td><code>Reset()</code></td>
-<td>clear the key values</td>
+<td>discard all appended column values so the key can be reused</td>
 </tr>
 <tr>
-<td><code>OCI_ShardingKeyAdd{String,Number,Date,Timestamp,Raw}</code></td>
+<td><code>OCI_ShardingKeyAddString</code> / <code>AddNumber</code> / <code>AddDate</code> / <code>AddTimestamp</code> / <code>AddRaw</code></td>
 <td><code>AddColumn&lt;T&gt;</code></td>
-<td>append key columns, in order</td>
+<td>append a typed key column in order</td>
 </tr>
 <tr>
 <td><code>OCI_ShardingKeyToText</code></td>
-<td><code>ToText()</code></td>
-<td>base64 debug rendering</td>
+<td><code>ToString()</code></td>
+<td>base64 rendering of the encoded key values, useful for diagnostics</td>
 </tr>
 </tbody>
 </table>
-<h2 id="connecting-to-a-shard">Connecting to a shard</h2>
-<p>The connect goes to the <strong>shard catalog/GSM endpoint</strong> — Oracle routes you to the
-right shard based on the key. From then on, it's an ordinary connection:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreateSharded</span><span class="p">(</span>
-<span class="w">    </span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_SESSION_DEFAULT</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span>
+<p>Use the OCILIB type matching the Oracle key column family:</p>
+<table>
+<thead>
+<tr>
+<th>Oracle key column family</th>
+<th>C input</th>
+<th>C++ input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CHAR</code> / <code>VARCHAR2</code> / <code>NCHAR</code> / <code>NVARCHAR2</code></td>
+<td><code>OCI_Char</code> string with <code>OCI_ShardingKeyAddString</code></td>
+<td><code>String</code></td>
+</tr>
+<tr>
+<td><code>NUMBER</code> / <code>INTEGER</code> / <code>FLOAT</code> and other numeric key types</td>
+<td><code>OCI_Number</code> with <code>OCI_ShardingKeyAddNumber</code></td>
+<td><code>Number</code></td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td><code>OCI_Date</code> with <code>OCI_ShardingKeyAddDate</code></td>
+<td><code>Date</code></td>
+</tr>
+<tr>
+<td><code>TIMESTAMP</code> family</td>
+<td><code>OCI_Timestamp</code> with <code>OCI_ShardingKeyAddTimestamp</code></td>
+<td><code>Timestamp</code></td>
+</tr>
+<tr>
+<td><code>RAW</code></td>
+<td>bytes with <code>OCI_ShardingKeyAddRaw</code></td>
+<td><code>std::vector&lt;unsigned char&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>C++ <code>AddColumn&lt;T&gt;</code> therefore supports exactly <code>String</code>, <code>Number</code>, <code>Date</code>,
+<code>Timestamp</code>, and <code>std::vector&lt;unsigned char&gt;</code>. <code>ToText</code>/<code>ToString</code> is a rendering
+of the already-encoded structured key; it is not how applications normally pass
+the key to Oracle.</p>
+<div class="admonition note">
+<p class="admonition-title">Returned text lifetime</p>
+<p>In C, the pointer returned by <code>OCI_ShardingKeyToText</code> belongs to the key
+object. It remains valid only until the next <code>ToText</code>, <code>Reset</code>, or <code>Free</code>
+call on that same key.</p>
+</div>
+<h2 id="connecting-with-a-shard-key">Connecting with a shard key</h2>
+<p>The routing decision happens <strong>during connection establishment</strong> — which is why
+sharding keys travel on the authentication object: they are part of the logon
+material, alongside credentials (see
+<a href="authentication.html">authentication methods</a>). Use a shard-aware connect string
+for the topology (typically the shard director/GSM global service); Oracle
+performs the actual routing. Once established, the result is an ordinary
+<code>OCI_Connection</code>:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetCredentials</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetShardingKeys</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span><span class="w">   </span><span class="cm">/* sskey may be NULL */</span>
+
+<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ConnectionCreate</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Connection</span><span class="w"> </span><span class="nf">cn</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">,</span><span class="w"> </span><span class="n">Environment</span><span class="o">::</span><span class="n">SessionDefault</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">AuthInfo</span><span class="w"> </span><span class="nf">auth</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">);</span>
+<span class="n">auth</span><span class="p">.</span><span class="n">SetShardingKeys</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span><span class="w">                </span><span class="c1">// or SetShardingKeys(skey)</span>
+<span class="n">Connection</span><span class="w"> </span><span class="nf">cn</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
 </pre></div>
 </div></div>
+<p>On a non-sharded database the keys are accepted and the connection is
+established normally.</p>
 <h2 id="pool-variant">Pool variant</h2>
-<p>Same checkout as a normal pool but routed by key — the pool keeps sessions per
-shard transparently:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_PoolGetConnectionSharded</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">pool</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span>
+<p>Sharded routing is inherently <strong>per-checkout</strong>: each acquisition can target a
+different shard. The keys therefore go on the acquisition-time authentication
+object — the optional trailing argument of the checkout call. The tag argument
+follows the usual pool tagging rules (tagging is session-pool-only):</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_AuthInfo</span><span class="w"> </span><span class="o">*</span><span class="n">auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_AuthInfoCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoSetShardingKeys</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span>
+
+<span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_PoolGetConnection</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">auth</span><span class="p">);</span>
+<span class="n">OCI_AuthInfoFree</span><span class="p">(</span><span class="n">auth</span><span class="p">);</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="k">auto</span><span class="w"> </span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">GetConnection</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">AuthInfo</span><span class="w"> </span><span class="nf">auth</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="n">auth</span><span class="p">.</span><span class="n">SetShardingKeys</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">sskey</span><span class="p">);</span>
+<span class="n">Connection</span><span class="w"> </span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">GetConnection</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="n">auth</span><span class="p">);</span>
 </pre></div>
 </div></div>
+<p>Note the acquisition-time object carries <strong>no credentials</strong> here: keys are
+routing directives, not authentication — the pool already authenticated its
+sessions at creation time. As with regular pool checkouts, release the
+connection with <code>OCI_ConnectionFree</code> (or C++ RAII) to return it to the pool.</p>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
-<p>Sharding adds a routing key to the connect story:</p>
+<p>Sharding adds routing values to the connection story:</p>
 <ol>
-<li><strong>Create the pool or connection</strong> with shard awareness — sharded pools
-   route by key.</li>
-<li><strong>Get a sharded connection</strong> — <code>OCI_PoolGetConnectionSharded</code> with the
-   shard key string.</li>
-<li><strong>Work normally</strong> — the routed session goes to the right shard
-   transparently.</li>
+<li><strong>Create a key object</strong> on the environment.</li>
+<li><strong>Append typed column values</strong> in the sharding-key declaration order; add a
+   super-sharding key only when the topology uses composite sharding.</li>
+<li><strong>Set the keys on the authentication object</strong> and create or check out the
+   connection with it — standalone or per-acquisition on a pool.</li>
+<li><strong>Work normally</strong> — routing has already happened when the session was established.</li>
+<li><strong>Reset and reuse</strong> key objects for subsequent connections when convenient.</li>
 </ol>
-<p>Hints: the shard key is opaque to OCILIB — a string the server interprets;
-<code>Sharded</code> connect is a pool feature — ad-hoc sharded connects don't exist
-the same way; and version-gate this hard — sharding is 12.2+ client and a
-sharded topology server-side.</p>
+<p>Key objects are environment-scoped objects owned by the caller and are not single-use. Reuse them when
+acquiring connections in a loop instead of allocating a fresh key each time:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_ShardingKey</span><span class="w"> </span><span class="o">*</span><span class="n">skey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ShardingKeyCreate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_ShardingKeyReset</span><span class="p">(</span><span class="n">skey</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_ShardingKeyAddNumber</span><span class="p">(</span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="n">customer_ids</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+
+<span class="w">    </span><span class="n">OCI_AuthInfoSetShardingKeys</span><span class="p">(</span><span class="n">auth</span><span class="p">,</span><span class="w"> </span><span class="n">skey</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_PoolGetConnection</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="cm">/* ... use cn, then release it back to the pool ... */</span>
+<span class="w">    </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">OCI_ShardingKeyFree</span><span class="p">(</span><span class="n">skey</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ShardingKey</span><span class="w"> </span><span class="nf">skey</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Number</span><span class="o">&amp;</span><span class="w"> </span><span class="n">customer_id</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">customer_ids</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">skey</span><span class="p">.</span><span class="n">Reset</span><span class="p">();</span>
+<span class="w">    </span><span class="n">skey</span><span class="p">.</span><span class="n">AddColumn</span><span class="p">(</span><span class="n">customer_id</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">auth</span><span class="p">.</span><span class="n">SetShardingKeys</span><span class="p">(</span><span class="n">skey</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Connection</span><span class="w"> </span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">GetConnection</span><span class="p">(</span><span class="s">""</span><span class="p">,</span><span class="w"> </span><span class="n">auth</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// ... use cn; RAII returns it to the pool at the end of the iteration</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<p>Do not mutate or reset a key concurrently while another thread is using it for a
+connection acquisition.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
-<li>On a sharded sandbox, connect with a <code>skey</code> and verify which shard answered
-   (<code>select sys_context('USERENV','SHARD_ID') from dual</code>-style check).</li>
-<li><code>ShardingKeyToText</code> a key and decode it.</li>
+<li>On a sharded sandbox, connect with a key and verify which shard answered
+   (for example with the shard-aware session context/views documented for your
+   Oracle release).</li>
+<li>Call <code>ToText</code>/<code>ToString</code> before and after <code>Reset</code> and compare the base64 output.</li>
+<li>Connect with NULL keys against the same database and compare behavior.</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Column order</strong> — key columns must match the sharded table's key definition,
-  in order.</li>
-<li><strong>Pre-12.2 server</strong> — sharding needs 12cR2+; gate it.</li>
+<li><strong>Wrong column order or type</strong> — append exactly the key columns, in declaration
+  order. Numeric key column types are all supplied through <code>OCI_Number</code>/<code>Number</code>.</li>
+<li><strong>Treating the key as text</strong> — the base64 rendering is diagnostic output, not
+  the input form expected by the connect calls.</li>
+<li><strong>Expecting mid-session rerouting</strong> — keys influence connection establishment,
+  not subsequent statements on an already established session.</li>
+<li><strong>Ignoring version requirements</strong> — sharding requires Oracle client 12.2+ and
+  a sharded database topology server-side.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
-<li><code>ShardingKey</code> = ordered typed key values → <code>ConnectionCreateSharded</code> /
-  <code>PoolGetConnectionSharded</code> route to the right shard.</li>
+<li><code>ShardingKey</code> = ordered typed key values, optionally plus a super-sharding key.</li>
+<li>Both ad-hoc connections and pool checkouts can be routed with keys.</li>
+<li>Routing happens at connect time; after that, use the connection exactly as usual.</li>
 </ul>
 <p><strong>Next:</strong> SODA — documents without SQL.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="checkpoint-7.html"><span class="pn-dir">← Previous</span>Checkpoint 7 bulk loader</a><a class="pn-link pn-next" href="soda-basics.html"><span class="pn-dir">Next →</span>SODA basics</a></nav>

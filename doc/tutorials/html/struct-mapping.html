@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mapping rows into C structs — OCILIB Tutorials</title>
+<title>Row materialization — structs &amp; tuples — OCILIB Tutorials</title>
 <meta name="description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <link rel="canonical" href="https://ocilib.net/doc/tutorials/struct-mapping.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OCILIB Tutorials">
-<meta property="og:title" content="Mapping rows into C structs — OCILIB Tutorials">
+<meta property="og:title" content="Row materialization — structs &amp; tuples — OCILIB Tutorials">
 <meta property="og:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta property="og:url" content="https://ocilib.net/doc/tutorials/struct-mapping.html">
 <meta property="og:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Mapping rows into C structs — OCILIB Tutorials">
+<meta name="twitter:title" content="Row materialization — structs &amp; tuples — OCILIB Tutorials">
 <meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
 <link rel="stylesheet" href="assets/tutorials.css">
 <link rel="stylesheet" href="assets/tutorials-dark.css">
 <link rel="stylesheet" href="assets/pygments.css">
@@ -25,157 +27,305 @@
 <body>
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
-  <a class="brand" href="index.html">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
   <div class="topbar-actions">
     <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
   </div>
 </header>
 <div class="layout">
-  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3" open><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li class="active"><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid-returning.html">ROWID and DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="authentication.html">Authentication methods</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3" open><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li class="active"><a href="struct-mapping.html">Row materialization</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-demo-apps.html">Demo applications</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
     <div class="badges"><span class="badge badge-level badge-intermediate">Intermediate</span><span class="badge badge-demo">demo/fetch_struct.c</span></div>
-    <h1 id="mapping-rows-into-c-structs">Mapping rows into C structs</h1>
+    <h1 id="row-materialization-structs-tuples">Row materialization — structs &amp; tuples</h1>
 <p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
 <ul>
-<li>fetch a whole row into a C <code>struct</code> in one call with <code>OCI_ResultsetGetStruct</code></li>
-<li>write the companion <em>indicator struct</em> that captures NULLs</li>
-<li>control how NUMBER columns map to C numeric types</li>
+<li>recognize when a fixed SELECT list can be materialized instead of read column by column</li>
+<li>use C <code>OCI_ResultsetGetStruct()</code> with the correct struct layout and NULL indicators</li>
+<li>use C++ <code>Row::As&lt;T...&gt;()</code>, <code>Rows().As&lt;T...&gt;()</code>, and structured bindings</li>
+<li>understand the ownership and lifetime differences between the two models</li>
 </ul>
-<h2 id="concepts">Concepts</h2>
-<p>Struct mapping is a <strong>C-only</strong> convenience (the C++ side has <code>Get&lt;T&gt;</code> instead): one
-call copies the whole current row into <em>your</em> <code>struct</code>. Two companion structs do
-the work:</p>
-<ol>
-<li><strong>Row struct</strong> — one member per result-set column; <strong>member names must match the
-   column names</strong> (as Oracle returns them — usually upper case… keep reading for the
-   practical trick). Member types:
-   - character columns → <code>otext*</code> (a borrowed pointer — copy if you keep it)
-   - numeric columns → the C type you declare via <code>OCI_ResultsetSetStructNumericType</code>
-   - DATE/TIMESTAMP/LOB/OBJECT… → the matching <code>OCI_*</code> handle pointer</li>
-<li><strong>Indicator struct</strong> — one <code>OCI_Boolean</code> member per column, same order;
-   <code>TRUE</code> = the value is NOT NULL. Mandatory — this is how NULLs are reported.</li>
-</ol>
-<h2 id="example-employee-row-struct">Example — employee row → struct</h2>
-<div class="highlight"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span>
-<span class="p">{</span>
-<span class="w">    </span><span class="n">OCI_Int32</span><span class="w">  </span><span class="n">empno</span><span class="p">;</span>
-<span class="w">    </span><span class="n">otext</span><span class="w">     </span><span class="o">*</span><span class="n">ename</span><span class="p">;</span><span class="w">          </span><span class="cm">/* char* on MBCS builds — a borrowed pointer */</span>
-<span class="w">    </span><span class="n">OCI_Float</span><span class="w">  </span><span class="n">sal</span><span class="p">;</span>
-<span class="w">    </span><span class="n">OCI_Float</span><span class="w">  </span><span class="n">comm</span><span class="p">;</span>
-<span class="p">}</span><span class="w"> </span><span class="n">employee_t</span><span class="p">;</span>
-
-<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span>
-<span class="p">{</span>
-<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">empno</span><span class="p">;</span>
-<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">ename</span><span class="p">;</span>
-<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">sal</span><span class="p">;</span>
-<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">comm</span><span class="p">;</span>
-<span class="p">}</span><span class="w"> </span><span class="n">employee_ind_t</span><span class="p">;</span>
-</code></pre></div>
-
-<div class="highlight"><pre><span></span><code><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span>
-<span class="w">    </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"select empno, ename, sal, comm from employees order by empno"</span><span class="p">));</span>
-<span class="n">OCI_Resultset</span><span class="w"> </span><span class="o">*</span><span class="n">rs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementGetResultset</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
-
-<span class="cm">/* tell OCILIB how NUMBER maps to the C members */</span>
-<span class="n">OCI_ResultsetSetStructNumericType</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_INT32</span><span class="p">);</span>
-<span class="n">OCI_ResultsetSetStructNumericType</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_FLOAT</span><span class="p">);</span>
-<span class="n">OCI_ResultsetSetStructNumericType</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_FLOAT</span><span class="p">);</span>
-<span class="cm">/* …or by name: OCI_ResultsetSetStructNumericTypeByName(rs, OTEXT("SAL"), OCI_NUM_FLOAT); */</span>
-
-<span class="n">employee_t</span><span class="w">     </span><span class="n">e</span><span class="p">;</span>
-<span class="n">employee_ind_t</span><span class="w"> </span><span class="n">ind</span><span class="p">;</span>
-<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_ResultsetFetchNext</span><span class="p">(</span><span class="n">rs</span><span class="p">))</span>
-<span class="p">{</span>
-<span class="w">    </span><span class="n">OCI_ResultsetGetStruct</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ind</span><span class="p">);</span>
-<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%d %-10s %8.2f"</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">ename</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">sal</span><span class="p">);</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ind</span><span class="p">.</span><span class="n">comm</span><span class="p">)</span><span class="w">            </span><span class="cm">/* indicator FALSE → column was NULL */</span>
-<span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"  (no comm)"</span><span class="p">);</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
-<span class="p">}</span>
-</code></pre></div>
-
-<h2 id="the-oci_num_-mapping-flags">The <code>OCI_NUM_*</code> mapping flags</h2>
+<h2 id="one-concept-two-implementations">One concept, two implementations</h2>
+<p>Getter-based fetching treats a row as a sequence of independent columns. Row
+materialization is the opposite point of view: the SELECT list has a fixed shape,
+so one fetched row can become one structured value.</p>
+<p>Both OCILIB APIs use <strong>positional mapping</strong>: the first selected column maps to the
+first element of the shape, the second column to the second element, and so on.</p>
 <table>
 <thead>
 <tr>
-<th>Flag</th>
-<th>struct member should be</th>
+<th></th>
+<th>C struct materialization</th>
+<th>C++ tuple materialization</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>OCI_NUM_INT16</code> / <code>OCI_NUM_UINT16</code></td>
-<td><code>OCI_Int16</code> / <code>OCI_UInt16</code></td>
+<td>API</td>
+<td><code>OCI_ResultsetGetStruct(rs, &amp;row, &amp;ind)</code></td>
+<td><code>row.As&lt;T...&gt;()</code>, <code>rs.Rows().As&lt;T...&gt;()</code></td>
 </tr>
 <tr>
-<td><code>OCI_NUM_INT32</code> / <code>OCI_NUM_UINT32</code></td>
-<td><code>OCI_Int32</code> / <code>OCI_UInt32</code></td>
+<td>Shape</td>
+<td>C struct member order</td>
+<td>template argument list</td>
 </tr>
 <tr>
-<td><code>OCI_NUM_INT64</code> / <code>OCI_NUM_UINT64</code></td>
-<td><code>OCI_Int64</code> / <code>OCI_UInt64</code></td>
+<td>Result</td>
+<td>memory written directly into your struct</td>
+<td>a <code>std::tuple&lt;T...&gt;</code> returned by value</td>
 </tr>
 <tr>
-<td><code>OCI_NUM_FLOAT</code> / <code>OCI_NUM_DOUBLE</code></td>
-<td><code>OCI_Float</code> / <code>OCI_Double</code></td>
+<td>NULLs</td>
+<td>separate indicator struct</td>
+<td><code>std::optional&lt;T&gt;</code></td>
 </tr>
 <tr>
-<td><code>OCI_NUM_NUMBER</code></td>
-<td><code>OCI_Number*</code> (exact decimal — see Part 2)</td>
+<td>Strings</td>
+<td><code>OCI_Char*</code> is borrowed row memory</td>
+<td><code>String</code> copies the text</td>
+</tr>
+<tr>
+<td>Safety</td>
+<td>no compile-time layout checking</td>
+<td>compile-time typed elements</td>
 </tr>
 </tbody>
 </table>
-<p>Call <code>OCI_ResultsetSetStructNumericType</code> once per numeric column <strong>before</strong> the fetch loop.</p>
-<div class="admonition tip">
-<p class="admonition-title">Member names vs column names</p>
-<p>OCILIB matches struct members to columns <strong>by name</strong>. Since Oracle upper-cases
-unquoted identifiers, either name your members <code>EMPNO</code>-style or alias the columns
-to match (<code>select empno "empno" …</code>).</p>
-</div>
-<h2 id="when-to-use-it">When to use it</h2>
+<p>They are parallel APIs designed for their respective languages. <code>Row::As()</code> is not
+implemented through <code>OCI_ResultsetGetStruct()</code> and does not use C struct layout
+rules.</p>
+<h2 id="the-same-row-shape-in-c-and-c">The same row shape in C and C++</h2>
+<p>Both examples use this fixed SELECT list:</p>
+<div class="highlight"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">ename</span><span class="p">,</span><span class="w"> </span><span class="n">comm</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">employees</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">empno</span>
+</code></pre></div>
+
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">employee_row_t</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w">  </span><span class="n">empno</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Char</span><span class="w">  </span><span class="o">*</span><span class="n">ename</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Double</span><span class="w"> </span><span class="n">comm</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">employee_row_t</span><span class="p">;</span>
+
+<span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">employee_ind_t</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">empno</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">ename</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">comm</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">employee_ind_t</span><span class="p">;</span>
+
+<span class="n">OCI_ResultsetSetStructNumericType</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_INT32</span><span class="p">);</span>
+<span class="n">OCI_ResultsetSetStructNumericType</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_DOUBLE</span><span class="p">);</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_ResultsetFetchNext</span><span class="p">(</span><span class="n">rs</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">employee_row_t</span><span class="w"> </span><span class="n">employee</span><span class="p">;</span>
+<span class="w">    </span><span class="n">employee_ind_t</span><span class="w"> </span><span class="n">ind</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">OCI_ResultsetGetStruct</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">employee</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ind</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"%d %s"</span><span class="p">,</span><span class="w"> </span><span class="n">employee</span><span class="p">.</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">employee</span><span class="p">.</span><span class="n">ename</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">ind</span><span class="p">.</span><span class="n">comm</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">" comm=%.2f"</span><span class="p">,</span><span class="w"> </span><span class="n">employee</span><span class="p">.</span><span class="n">comm</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">);</span>
+<span class="p">}</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="p">[</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">ename</span><span class="p">,</span><span class="w"> </span><span class="n">comm</span><span class="p">]</span><span class="w"> </span><span class="o">:</span>
+<span class="w">     </span><span class="n">rs</span><span class="p">.</span><span class="n">Rows</span><span class="p">().</span><span class="n">As</span><span class="o">&lt;</span><span class="n">Int32</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">Double</span><span class="o">&gt;&gt;</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">empno</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">' '</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ename</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">comm</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" comm="</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="o">*</span><span class="n">comm</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<p>The C struct and the C++ type list declare the same row shape:</p>
+<div class="highlight"><pre><span></span><code>empno : integer      ename : text      comm : nullable floating-point number
+</code></pre></div>
+
+<p>The important difference is where the shape lives. In C it is a memory-layout
+contract that the compiler cannot compare with the SQL select list. In C++ it is
+part of the type system.</p>
+<h2 id="c-rows-as-native-structs">C: rows as native structs</h2>
+<p>In C, declare one struct whose members match the select list exactly and in the
+same order. Member names do not matter; positions do.</p>
+<p>For the example query:</p>
+<div class="highlight"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">employee_row_t</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Int32</span><span class="w">  </span><span class="n">empno</span><span class="p">;</span><span class="w">   </span><span class="cm">/* column 0: empno */</span>
+<span class="w">    </span><span class="n">OCI_Char</span><span class="w">  </span><span class="o">*</span><span class="n">ename</span><span class="p">;</span><span class="w">   </span><span class="cm">/* column 1: ename */</span>
+<span class="w">    </span><span class="n">OCI_Double</span><span class="w"> </span><span class="n">comm</span><span class="p">;</span><span class="w">    </span><span class="cm">/* column 2: comm  */</span>
+<span class="p">}</span><span class="w"> </span><span class="n">employee_row_t</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Fetch first, then materialize the current row:</p>
+<div class="highlight"><pre><span></span><code><span class="n">employee_row_t</span><span class="w"> </span><span class="n">employee</span><span class="p">;</span>
+<span class="n">employee_ind_t</span><span class="w"> </span><span class="n">ind</span><span class="p">;</span>
+
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">OCI_ResultsetFetchNext</span><span class="p">(</span><span class="n">rs</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_ResultsetGetStruct</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">employee</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ind</span><span class="p">);</span>
+<span class="w">    </span><span class="cm">/* use employee and ind here */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>OCI_ResultsetGetStruct()</code> does not advance the cursor. It reads the row made
+current by <code>OCI_ResultsetFetchNext()</code> or one of the scrollable fetch calls.</p>
+<h2 id="numeric-members-in-the-c-struct">Numeric members in the C struct</h2>
+<p><code>NUMBER</code> is not one C type. The effective struct-mapping representation is the
+type configured with <code>OCI_ResultsetSetStructNumericType()</code> when present,
+otherwise the numeric subtype inferred from column metadata when OCILIB has one,
+otherwise <code>OCI_Int64</code>. Because inferred metadata is not a stable application-level
+contract, declare the representation explicitly before fetching:</p>
+<div class="highlight"><pre><span></span><code><span class="n">OCI_ResultsetSetStructNumericType</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_INT32</span><span class="p">);</span>
+<span class="n">OCI_ResultsetSetStructNumericType</span><span class="p">(</span><span class="n">rs</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_NUM_DOUBLE</span><span class="p">);</span>
+</code></pre></div>
+
+<p>The column index is 0-based. Do this for every numeric member so the C struct
+layout does not depend on implicit inference.</p>
+<p>Available mappings include <code>OCI_NUM_INT16</code>, <code>OCI_NUM_UINT16</code>, <code>OCI_NUM_INT32</code>,
+<code>OCI_NUM_UINT32</code>, <code>OCI_NUM_INT64</code>, <code>OCI_NUM_UINT64</code>, <code>OCI_NUM_FLOAT</code>,
+<code>OCI_NUM_DOUBLE</code>, and <code>OCI_NUM_NUMBER</code>.</p>
+<h2 id="null-indicators-in-c">NULL indicators in C</h2>
+<p>The indicator struct has one <code>OCI_Boolean</code> member per column, in the same column
+order:</p>
+<div class="highlight"><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">employee_ind_t</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">empno</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">ename</span><span class="p">;</span>
+<span class="w">    </span><span class="n">OCI_Boolean</span><span class="w"> </span><span class="n">comm</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="n">employee_ind_t</span><span class="p">;</span>
+</code></pre></div>
+
+<p>After <code>OCI_ResultsetGetStruct()</code>:</p>
 <ul>
-<li>Fixed, known column shapes — one call per row instead of N getters.</li>
-<li>Not for dynamic SQL — the layout is compile-time.</li>
-<li>No direct C++ equivalent: <code>Row</code>/<code>Get&lt;T&gt;</code> is the idiomatic C++ way.</li>
+<li><code>TRUE</code> means the corresponding column is <strong>not NULL</strong>;</li>
+<li><code>FALSE</code> means it <strong>is NULL</strong>, and the value member must not be interpreted.</li>
 </ul>
-<h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
-<p>Struct mapping turns a row into a C struct — the workflow:</p>
-<ol>
-<li><strong>Define the struct</strong> to mirror the SELECT list, field for field.</li>
-<li><strong>Call <code>OCI_GetStruct</code></strong> (C only) with the resultset and the struct —
-   OCILIB fills it by column position, using the type map implicitly.</li>
-<li><strong>Handle NULLs</strong> — an indicator array tells you which fields came back NULL
-   vs actually filled.</li>
-</ol>
-<p>Hints: the struct must match column <em>order and count</em> — OCILIB can't verify
-your layout; <code>GetStruct</code> is C-only because C++ uses <code>Get&lt;T&gt;</code> + a struct
-constructor instead — don't look for a <code>GetStruct</code> method on <code>Resultset</code>; and
-indicator variables matter most when the schema has nullable columns —
-<code>GetStruct</code> without indicators can't tell a real zero from a NULL.</p>
+<p>Member names are irrelevant here too — the indicator is processed as a sequence
+of <code>OCI_Boolean</code> values. Always use an indicator when any selected column can be
+NULL.</p>
+<h2 id="c-struct-layout-is-a-binary-contract">C struct layout is a binary contract</h2>
+<p>OCILIB writes the members according to standard C sizes and alignment: fixed-size
+numeric members by value and most non-numeric SQL types as pointers or handles.
+The library cannot use reflection or member names to discover mistakes.</p>
+<p>Therefore:</p>
+<ul>
+<li>member order must exactly match the select-list order;</li>
+<li>numeric member types must match the configured numeric mapping;</li>
+<li>do not use packed structs or compiler-specific layout pragmas;</li>
+<li>do not insert extra members before or between the mapped columns;</li>
+<li>a wrong layout can overwrite unrelated memory rather than fail cleanly.</li>
+</ul>
+<p>For non-numeric columns, the expected member is usually a pointer or handle:
+<code>OCI_Char*</code> for character columns, <code>OCI_Date*</code> for dates, <code>OCI_Timestamp*</code> for
+timestamps, <code>OCI_Lob*</code> for LOBs, <code>OCI_Object*</code> for objects, and so on. These
+pointers are borrowed row memory unless the type is independently owned and
+documented otherwise. Copy anything that must outlive the current row.</p>
+<div class="admonition important">
+<p class="admonition-title">Do not confuse row structs with object structs</p>
+<p>Despite the similar name, <code>OCI_ObjectGetStruct()</code> is a different API: it
+returns pointers to the underlying OCI/OTT object data and indicator
+structures. It does not copy object attributes into an application-defined
+row struct. Resultset struct mapping is purely positional: the SELECT list
+order is the contract.</p>
+</div>
+<h2 id="c-rows-as-typed-tuples">C++: rows as typed tuples</h2>
+<p><code>rs.Rows().As&lt;T...&gt;()</code> adapts the row iterator so each iteration produces a
+<code>std::tuple&lt;T...&gt;</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="p">[</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">ename</span><span class="p">,</span><span class="w"> </span><span class="n">comm</span><span class="p">]</span><span class="w"> </span><span class="o">:</span>
+<span class="w">     </span><span class="n">rs</span><span class="p">.</span><span class="n">Rows</span><span class="p">().</span><span class="n">As</span><span class="o">&lt;</span><span class="n">Int32</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">Double</span><span class="o">&gt;&gt;</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">use</span><span class="p">(</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">ename</span><span class="p">,</span><span class="w"> </span><span class="n">comm</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>When you already have a <code>Row</code>, call <code>row.As&lt;T...&gt;()</code> instead:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">Rows</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="p">[</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">ename</span><span class="p">,</span><span class="w"> </span><span class="n">comm</span><span class="p">]</span><span class="w"> </span><span class="o">=</span>
+<span class="w">        </span><span class="n">row</span><span class="p">.</span><span class="n">As</span><span class="o">&lt;</span><span class="n">Int32</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">Double</span><span class="o">&gt;&gt;</span><span class="p">();</span>
+
+<span class="w">    </span><span class="n">use</span><span class="p">(</span><span class="n">empno</span><span class="p">,</span><span class="w"> </span><span class="n">ename</span><span class="p">,</span><span class="w"> </span><span class="n">comm</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>Rules to remember:</p>
+<ul>
+<li>Mapping starts at column index <code>0</code> and follows the template argument order.</li>
+<li><code>auto [a, b, c]</code> is ordinary C++17 structured binding syntax over the tuple.</li>
+<li>The tuple is a value owned by your loop iteration. Unlike a <code>Row</code>, it does not
+  become invalid on the next fetch.</li>
+<li><code>std::optional&lt;T&gt;</code> is the NULL mapping: SQL NULL becomes <code>std::nullopt</code>.</li>
+<li>Without <code>std::optional</code>, there is no explicit NULL channel in the tuple
+  element. Do not use a plain numeric type for a nullable numeric column unless
+  you have constrained it <code>NOT NULL</code> or applied <code>NVL</code> in SQL.</li>
+<li><code>String</code> copies character data. <code>StringView</code> avoids the copy but is borrowed
+  row memory; use it only inside the current iteration.</li>
+</ul>
+<p>The tuple type list is still a positional contract. The compiler checks the C++
+types, but it cannot know whether the SQL select list order is correct.</p>
+<h2 id="choosing-the-right-model">Choosing the right model</h2>
+<p>Use row materialization when:</p>
+<ul>
+<li>the SELECT list is fixed and application-controlled;</li>
+<li>row shape is part of the program design;</li>
+<li>you want compact C record processing or concise C++ structured bindings.</li>
+</ul>
+<p>Prefer ordinary getters when:</p>
+<ul>
+<li>columns are discovered dynamically;</li>
+<li>the SELECT list can vary;</li>
+<li>you need explicit metadata-driven conversion;</li>
+<li>a C struct layout mistake would be difficult to diagnose in the surrounding code.</li>
+</ul>
+<p>Avoid <code>select *</code> with either mechanism. A table definition can change underneath
+the program; list the columns explicitly so the positional contract is visible in
+SQL.</p>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
-<li>Add <code>hiredate</code> (<code>OCI_Date*</code>) and <code>job</code> (<code>otext*</code>) to the struct and re-run.</li>
-<li>Drop the <code>OCI_ResultsetSetStructNumericType</code> call for <code>sal</code> and watch the mismatch error —
-   that's the API telling you it needs the hint.</li>
+<li>Select <code>empno, ename, sal</code> and materialize <code>sal</code> as a nullable value in both
+   C and C++.</li>
+<li>Deliberately remove one column from the SELECT list but keep the original C++
+   struct or C++ type list. Observe why explicit SELECT lists matter.</li>
+<li>In C, print <code>sizeof(employee_row_t)</code> and <code>offsetof()</code> for every member, then
+   compare that layout with the configured numeric types.</li>
+<li>In C++, compare <code>String</code> and <code>StringView</code> in a tuple and print each inside the
+   loop. Which one is safe to store after the loop?</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Dangling <code>ename</code> pointers</strong> — string members point into the row buffer; copy with
-  your string function if you store them.</li>
-<li><strong>Forgetting the indicator struct</strong> — it is mandatory; NULL members are only
-  reported there.</li>
-<li><strong>Wrong member count</strong> — every column needs a struct member, in any order but by name.</li>
+<li><strong>Forgetting <code>OCI_ResultsetSetStructNumericType()</code> in C</strong> — the effective
+  numeric representation then depends on metadata inference or the <code>OCI_Int64</code>
+  fallback, not necessarily on your member type.</li>
+<li><strong>Assuming every tuple element is a cursor view</strong> — scalar and <code>String</code>
+  elements are owned by the tuple. Explicitly borrowed types such as <code>StringView</code>
+  still follow view lifetime rules.</li>
+<li><strong>Using plain <code>Double</code> for a nullable C++ column</strong> — use
+  <code>std::optional&lt;Double&gt;</code> or make the SQL expression non-nullable.</li>
+<li><strong>Reordering SQL without reordering the struct/type list</strong> — the mapping is
+  positional and neither API can detect the mismatch from names.</li>
+<li><strong>Keeping C string members after the next fetch</strong> — they point into row memory.
+  Copy them if they must survive.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
-<li><code>OCI_ResultsetGetStruct(rs, &amp;row, &amp;ind)</code> + <code>OCI_ResultsetSetStructNumericType</code> = row → struct.</li>
-<li>Indicator struct reports NULLs; string members are borrowed pointers.</li>
+<li>Row materialization turns one fetched row into one structured value.</li>
+<li>C writes directly into user memory with <code>OCI_ResultsetGetStruct()</code>.</li>
+<li>C++ uses typed tuples: <code>Row::As&lt;T...&gt;()</code> or <code>Rows().As&lt;T...&gt;()</code>.</li>
+<li>Both are positional, but their safety and ownership models are different.</li>
+<li>They are parallel language-specific APIs, not a wrapper/wrapped pair.</li>
 </ul>
-<p><strong>Next:</strong> column metadata — <code>OCI_Column</code> attributes for building generic tools.</p>
+<p><strong>Next:</strong> inspect column metadata when the row shape is not fixed at compile time.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="getter-type-map.html"><span class="pn-dir">← Previous</span>Getter type map</a><a class="pn-link pn-next" href="column-metadata.html"><span class="pn-dir">Next →</span>Column metadata</a></nav>
     <footer class="page-footer">OCILIB v5.0.0 — C/C++ driver for Oracle —
     generated from <code>doc/tutorials/pages</code></footer>

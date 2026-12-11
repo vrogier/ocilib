@@ -16,6 +16,8 @@
 <meta name="twitter:title" content="Advanced Queuing — queues &amp; queue tables — OCILIB Tutorials">
 <meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
 <link rel="stylesheet" href="assets/tutorials.css">
 <link rel="stylesheet" href="assets/tutorials-dark.css">
 <link rel="stylesheet" href="assets/pygments.css">
@@ -25,13 +27,13 @@
 <body>
 <header class="topbar">
   <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
-  <a class="brand" href="index.html">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
   <div class="topbar-actions">
     <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
   </div>
 </header>
 <div class="layout">
-  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Mapping rows into C structs</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid-returning.html">ROWID and DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7" open><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li class="active"><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="authentication.html">Authentication methods</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2"><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Row materialization</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7" open><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li class="active"><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-demo-apps.html">Demo applications</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
     <div class="badges"><span class="badge badge-level badge-intermediate">Intermediate</span><span class="badge badge-demo">demo/queue.c</span><a class="badge badge-demo" href="assets/sql/queue.sql">queue.sql</a></div>
@@ -42,30 +44,80 @@
 <li>create, start, alter, stop and drop queues</li>
 <li>understand what <code>Enqueue</code>/<code>Dequeue</code> objects bind to</li>
 </ul>
-<h2 id="concepts">Concepts</h2>
-<p>Oracle AQ needs two server objects:</p>
+<h2 id="what-oracle-aq-is">What Oracle AQ is</h2>
+<p><strong>Advanced Queuing (AQ)</strong> is Oracle's message-queuing system built <em>into the
+database itself</em> — no external broker, no extra server, no additional product.
+A queue is a database object, a message is a row, and sending or receiving a
+message is database work like any other: transactional, durable, backed up,
+replicated by Data Guard, and visible to SQL inspection.</p>
+<p>The big idea is <strong>decoupling</strong>: a producer posts a message and commits — it does
+not know or care who consumes it or when. A consumer picks the message up later
+— seconds or days later, in the same database or from another machine. The
+database guarantees the message survives crashes, restarts, and consumer
+absence, because <em>it is just data in a table</em>. This makes AQ a natural fit for
+asynchronous jobs, event propagation, workflow hand-off, and integration
+patterns where a broker would otherwise be a separate infrastructure piece.</p>
+<h3 id="the-core-concepts">The core concepts</h3>
+<ul>
+<li><strong>Message</strong> — the unit of communication. It has a <em>payload</em> (the business data)
+  plus <em>properties</em> (priority, expiration, delivery delay, correlation id…).
+  The payload is either a <strong>typed object</strong> (a schema <code>CREATE TYPE</code>, so messages
+  are structured and self-describing), a <strong>JSON document</strong> (Oracle 21c+ native
+  <code>JSON</code> type), or opaque <strong><code>RAW</code> bytes</strong> for free-form content.</li>
+<li><strong>Producer / consumer</strong> — roles, not objects. Any session can enqueue (produce)
+  or dequeue (consume). <strong>Agents</strong> name producers/consumers explicitly in
+  publish-subscribe scenarios.</li>
+<li><strong>Queue</strong> — the named channel producers post to and consumers read from.</li>
+<li><strong>Queue table</strong> — the underlying table where messages physically live. One
+  queue table can host several queues, but every queue is tied to one payload
+  type. Because messages are rows, their lifecycle is queryable: a message is
+  <code>READY</code> (awaiting delivery), <code>WAITING</code> (delayed or being retried),
+  <code>PROCESSED</code> (consumed, possibly retained for history), or <code>EXPIRED</code>.</li>
+<li><strong>Transactional semantics</strong> — enqueue and dequeue are part of your database
+  transaction. A posted message only becomes visible at <code>COMMIT</code>; a consumed
+  message only disappears at <code>COMMIT</code>. Roll back, and the dequeue never
+  happened — the message stays in the queue. No message is ever lost or
+  duplicated by crashes <em>within</em> this model, which is the main reason to
+  choose AQ over ad-hoc table polling.</li>
+<li><strong>Point-to-point vs publish-subscribe</strong> — a <em>single-consumer</em> queue delivers
+  each message to exactly one consumer; a <em>multi-consumer</em> queue (decided when
+  the queue table is created) broadcasts each message to every subscriber,
+  optionally filtered by per-consumer rules.</li>
+<li><strong>Exception queue</strong> — the dead-letter destination. Messages that expire
+  undelivered or fail too many dequeue attempts land there instead of
+  vanishing, so poison messages can be inspected rather than silently lost.</li>
+<li><strong>Retention</strong> — queues can keep already-consumed messages for a configurable
+  time, giving you an audit/history trail for free.</li>
+</ul>
+<h3 id="where-ocilib-fits">Where OCILIB fits</h3>
+<p>Oracle exposes AQ through the PL/SQL packages <code>DBMS_AQADM</code> (administration) and
+<code>DBMS_AQ</code> (operations). OCILIB wraps the OCI-native AQ interface instead: queue
+administration lives on the connection, and typed endpoint objects
+(<code>Enqueue</code>/<code>Dequeue</code>) post and fetch messages without writing any PL/SQL — that
+is what the rest of this part covers.</p>
+<h3 id="the-two-server-objects">The two server objects</h3>
+<p>Every queue needs two server-side objects:</p>
 <ol>
 <li><strong>Queue table</strong> — storage for messages of a given payload type (an object type,
-   or <code>RAW</code> for opaque payloads).</li>
+   <code>JSON</code> for native JSON documents, or <code>RAW</code> for opaque payloads).</li>
 <li><strong>Queue</strong> — the logical channel over the table; must be <em>started</em> before use.</li>
 </ol>
 <div class="highlight"><pre><span></span><code><span class="k">create</span><span class="w"> </span><span class="k">type</span><span class="w"> </span><span class="n">message_t</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="k">object</span><span class="w"> </span><span class="p">(</span><span class="n">title</span><span class="w"> </span><span class="n">varchar2</span><span class="p">(</span><span class="mi">50</span><span class="p">),</span><span class="w"> </span><span class="n">content</span><span class="w"> </span><span class="n">varchar2</span><span class="p">(</span><span class="mi">100</span><span class="p">));</span>
 </code></pre></div>
 
 <h2 id="creating-the-plumbing">Creating the plumbing</h2>
-<p>The connection carries the queue-admin calls — create the storage table, then the
-queue over it, then start it:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_QueueTableCreate</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"message_queue_table"</span><span class="p">),</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"message_t"</span><span class="p">),</span>
+<p>In C the connection carries the queue-admin calls — create the storage table, then the
+queue over it, then start it. In C++ they are <strong>static</strong> methods of the <code>Queue</code>/
+<code>QueueTable</code> classes taking the connection as first argument:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_QueueTableCreate</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"message_queue_table"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"message_t"</span><span class="p">),</span>
 <span class="w">                     </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_AGM_NONE</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
-<span class="n">OCI_QueueCreate</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"message_queue"</span><span class="p">),</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"message_queue_table"</span><span class="p">),</span>
+<span class="n">OCI_QueueCreate</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"message_queue"</span><span class="p">),</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"message_queue_table"</span><span class="p">),</span>
 <span class="w">                </span><span class="n">OCI_AQT_NORMAL</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">FALSE</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span>
-<span class="n">OCI_QueueStart</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OTEXT</span><span class="p">(</span><span class="s">"message_queue"</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span><span class="w">   </span><span class="cm">/* enqueue+dequeue */</span>
+<span class="n">OCI_QueueStart</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"message_queue"</span><span class="p">),</span><span class="w"> </span><span class="n">TRUE</span><span class="p">,</span><span class="w"> </span><span class="n">TRUE</span><span class="p">);</span><span class="w">   </span><span class="cm">/* enqueue+dequeue */</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">con</span><span class="p">.</span><span class="n">QueueTableCreate</span><span class="p">(</span><span class="s">"message_queue_table"</span><span class="p">,</span><span class="w"> </span><span class="s">"message_t"</span><span class="p">,</span>
-<span class="w">                     </span><span class="p">...,</span><span class="w"> </span><span class="n">Message</span><span class="o">::</span><span class="n">MessageGroupingNone</span><span class="p">,</span><span class="w"> </span><span class="p">...);</span>
-<span class="n">con</span><span class="p">.</span><span class="n">QueueCreate</span><span class="p">(</span><span class="s">"message_queue"</span><span class="p">,</span><span class="w"> </span><span class="s">"message_queue_table"</span><span class="p">,</span>
-<span class="w">                </span><span class="n">Queue</span><span class="o">::</span><span class="n">Normal</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="p">...);</span>
-<span class="n">con</span><span class="p">.</span><span class="n">QueueStart</span><span class="p">(</span><span class="s">"message_queue"</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">QueueTable</span><span class="o">::</span><span class="n">Create</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"message_queue_table"</span><span class="p">,</span><span class="w"> </span><span class="s">"message_t"</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span>
+<span class="n">Queue</span><span class="o">::</span><span class="n">Create</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"message_queue"</span><span class="p">,</span><span class="w"> </span><span class="s">"message_queue_table"</span><span class="p">);</span>
+<span class="n">Queue</span><span class="o">::</span><span class="n">Start</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"message_queue"</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span><span class="w">   </span><span class="c1">// static admin methods</span>
 </pre></div>
 </div></div>
 <table>
@@ -79,52 +131,52 @@ queue over it, then start it:</p>
 <tbody>
 <tr>
 <td><code>OCI_QueueTableCreate</code></td>
-<td><code>Connection::QueueTableCreate</code></td>
+<td><code>QueueTable::Create(con, …)</code> (static)</td>
 <td>create storage</td>
 </tr>
 <tr>
 <td><code>OCI_QueueTableAlter</code></td>
-<td><code>QueueTableAlter</code></td>
+<td><code>QueueTable::Alter</code> (static)</td>
 <td>alter storage</td>
 </tr>
 <tr>
 <td><code>OCI_QueueTableDrop</code></td>
-<td><code>QueueTableDrop</code></td>
+<td><code>QueueTable::Drop</code> (static)</td>
 <td>drop storage</td>
 </tr>
 <tr>
 <td><code>OCI_QueueTableMigrate</code></td>
-<td><code>QueueTableMigrate</code></td>
+<td><code>QueueTable::Migrate</code> (static)</td>
 <td>migrate storage</td>
 </tr>
 <tr>
 <td><code>OCI_QueueTablePurge</code></td>
-<td><code>QueueTablePurge</code></td>
+<td><code>QueueTable::Purge</code> (static)</td>
 <td>purge storage</td>
 </tr>
 <tr>
 <td><code>OCI_QueueCreate</code></td>
-<td><code>Connection::QueueCreate</code></td>
+<td><code>Queue::Create(con, …)</code> (static)</td>
 <td>create the queue</td>
 </tr>
 <tr>
 <td><code>OCI_QueueStart</code></td>
-<td><code>QueueStart</code></td>
+<td><code>Queue::Start</code> (static)</td>
 <td>enable enqueue/dequeue</td>
 </tr>
 <tr>
 <td><code>OCI_QueueStop</code></td>
-<td><code>QueueStop</code></td>
+<td><code>Queue::Stop</code> (static)</td>
 <td>stop it</td>
 </tr>
 <tr>
 <td><code>OCI_QueueAlter</code></td>
-<td><code>QueueAlter</code></td>
+<td><code>Queue::Alter</code> (static)</td>
 <td>alter it</td>
 </tr>
 <tr>
 <td><code>OCI_QueueDrop</code></td>
-<td><code>QueueDrop</code></td>
+<td><code>Queue::Drop</code> (static)</td>
 <td>drop it</td>
 </tr>
 </tbody>
@@ -140,27 +192,27 @@ queue over it, then start it:</p>
 <tbody>
 <tr>
 <td><code>OCI_AQT_NORMAL</code></td>
-<td><code>Queue::Normal</code></td>
+<td><code>Queue::NormalQueue</code></td>
 <td>durable queue</td>
 </tr>
 <tr>
 <td><code>OCI_AQT_EXCEPTION</code></td>
-<td><code>Queue::Exception</code></td>
+<td><code>Queue::ExceptionQueue</code></td>
 <td>exception queue</td>
 </tr>
 <tr>
 <td><code>OCI_AQT_NON_PERSISTENT</code></td>
-<td><code>Queue::NonPersistent</code></td>
+<td><code>Queue::NonPersistentQueue</code></td>
 <td>non-persistent</td>
 </tr>
 <tr>
 <td><code>OCI_AGM_NONE</code></td>
-<td><code>Message::MessageGroupingNone</code></td>
+<td><code>QueueTable::None</code></td>
 <td>no grouping</td>
 </tr>
 <tr>
 <td><code>OCI_AGM_TRANSACTIONNAL</code></td>
-<td><code>Message::MessageGroupingTransactional</code></td>
+<td><code>QueueTable::Transactionnal</code></td>
 <td>grouped by transaction</td>
 </tr>
 </tbody>
@@ -172,24 +224,36 @@ queue over it, then start it:</p>
 <li><strong>TypeInfo</strong> — the payload descriptor (<code>TypeInfo(con, "message_t", TypeInfo::Type)</code>).</li>
 <li><strong>Enqueue / Dequeue</strong> — endpoints bound to the queue, one per direction
   (<code>EnqueueCreate(ti, name)</code> / <code>Enqueue(ti, name)</code>).</li>
-<li><strong>Msg / Message</strong> — a message shell carrying an <code>Object</code> payload (or raw bytes
-  for RAW queues).</li>
+<li><strong>Message</strong> — a shell carrying an object payload, a JSON
+  document (JSON queues), or raw bytes (RAW queues).</li>
 </ul>
+<div class="admonition note">
+<p class="admonition-title">JSON payloads (Oracle 21c+)</p>
+<p>AQ queues can be declared with the native <code>JSON</code> payload type
+(<code>DBMS_AQADM.CREATE_QUEUE_TABLE(..., queue_payload_type =&gt; 'JSON')</code>). On the
+OCILIB side, describe the payload with <code>TypeInfoGet(con, "SYS.JSON", TypeInfo::Type)</code>
+— the canonical <code>SYS.JSON</code> spelling is required (user-defined synonyms of
+<code>SYS.JSON</code> are not recognized). Messages then carry <code>OCI_Json</code> documents
+instead of objects — see the enqueue/dequeue pages. Array dequeue operations
+are not supported for JSON payloads (OCI limitation).</p>
+</div>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>AQ needs server setup before any client call:</p>
 <ol>
-<li><strong>Create the queue server-side</strong> — <code>DBMS_AQADM.CREATE_QUEUE</code> +
-   <code>CREATE_QUEUE_TABLE</code> + <code>START_QUEUE</code>, or a <code>QUEUE TABLE</code> with typed
-   payload.</li>
-<li><strong>Get a <code>OCI_Queue</code> handle</strong> — <code>OCI_QueueCreate(con, "qname", type)</code> on
-   the client.</li>
+<li><strong>Create the server objects</strong> — <code>OCI_QueueTableCreate</code> + <code>OCI_QueueCreate</code>
+   + <code>OCI_QueueStart</code>, straight from the client (no PL/SQL needed).</li>
+<li><strong>Create the endpoints</strong> — <code>OCI_EnqueueCreate</code> / <code>OCI_DequeueCreate</code> bind to
+   the queue by name, typed by the payload's <code>TypeInfo</code>.</li>
 <li><strong>Enqueue/dequeue</strong> — the two verbs, detailed on the next pages.</li>
 </ol>
-<p>Hints: the queue must be <em>started</em> server-side — <code>START_QUEUE</code> is the
+<div class="admonition tip">
+<p class="admonition-title">Hints</p>
+<p>The queue must be <em>started</em> — <code>OCI_QueueStart</code> is the
 commonly-forgotten step; the payload type determines which OCILIB calls
 apply — <code>OCI_Object</code> payloads for typed queues, <code>OCI_Raw</code>/text for generic;
 and dequeue without a started queue hangs or errors — <code>GET_QUEUE_STATUS</code>
 server-side is the health check.</p>
+</div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
 <li>Create queue table + queue, start it, then <code>QueueAlter</code> the retention time.</li>

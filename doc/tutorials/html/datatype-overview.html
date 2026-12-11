@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oracle data types — the complete map — OCILIB Tutorials</title>
+<meta name="description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<link rel="canonical" href="https://ocilib.net/doc/tutorials/datatype-overview.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OCILIB Tutorials">
+<meta property="og:title" content="Oracle data types — the complete map — OCILIB Tutorials">
+<meta property="og:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<meta property="og:url" content="https://ocilib.net/doc/tutorials/datatype-overview.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Oracle data types — the complete map — OCILIB Tutorials">
+<meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
+<link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
+<link rel="apple-touch-icon" href="assets/ocilib-logo-small.png">
+<link rel="stylesheet" href="assets/tutorials.css">
+<link rel="stylesheet" href="assets/tutorials-dark.css">
+<link rel="stylesheet" href="assets/pygments.css">
+<link rel="stylesheet" href="assets/pygments-dark.css">
+<script src="assets/tutorials.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <button id="nav-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html"><img class="brand-icon" src="assets/ocilib-logo-small.png" alt="" aria-hidden="true">OCILIB Tutorials <span class="brand-ver">v5.0.0</span></a>
+  <div class="topbar-actions">
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark theme">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"><ul class="nav-group nav-top"><li><a href="index.html">Welcome</a></li></ul><details class="nav-details" data-part="0"><summary class="nav-part">Getting started</summary><ul class="nav-group"><li><a href="architecture.html">Architecture</a></li><li><a href="prerequisites.html">Prerequisites</a></li><li><a href="setup-windows.html">Developing on Windows</a></li><li><a href="setup-linux.html">Linux, macOS &amp; Unix</a></li><li><a href="charsets.html">Charset builds</a></li><li><a href="first-project.html">Your first OCILIB project</a></li><li><a href="hello-ocilib.html">The environment</a></li><li><a href="first-connection.html">Your first connection</a></li><li><a href="cpp-handles.html">C++ handle management</a></li><li><a href="copy-clone.html">Copying and cloning</a></li><li><a href="error-handling.html">Error handling in depth</a></li><li><a href="logging.html">Logging</a></li><li><a href="quickstart-checklist.html">Checkpoint 0 quickstart</a></li></ul></details><details class="nav-details" data-part="1"><summary class="nav-part">Connections &amp; environments</summary><ul class="nav-group"><li><a href="connection-strings.html">Connection strings</a></li><li><a href="authentication.html">Authentication methods</a></li><li><a href="connection-attrs.html">Connection attributes</a></li><li><a href="ping-break.html">Ping &amp; break</a></li><li><a href="library-info.html">Library introspection</a></li><li><a href="environments.html">Environments in depth</a></li></ul></details><details class="nav-details" data-part="2" open><summary class="nav-part">Oracle data types</summary><ul class="nav-group"><li class="active"><a href="datatype-overview.html">Type overview</a></li><li><a href="text-charsets.html">Strings &amp; charsets</a></li><li><a href="dates.html">Dates</a></li><li><a href="timestamps.html">Timestamps</a></li><li><a href="intervals.html">Intervals</a></li><li><a href="numbers.html">Numbers</a></li><li><a href="raw.html">RAW</a></li><li><a href="vectors.html">AI vectors 23ai</a></li><li><a href="lobs-basics.html">LOBs basics</a></li><li><a href="lobs-advanced.html">LOBs advanced</a></li><li><a href="bfiles.html">BFILEs</a></li><li><a href="xmltype.html">XMLType</a></li><li><a href="json-columns.html">JSON columns</a></li><li><a href="json-dom.html">JSON DOM</a></li><li><a href="user-defined-types.html">User types</a></li><li><a href="plsql-types.html">PL/SQL types</a></li><li><a href="checkpoint-4.html">Checkpoint 4 profiles</a></li></ul></details><details class="nav-details" data-part="3"><summary class="nav-part">SQL, fetching &amp; binding</summary><ul class="nav-group"><li><a href="statement-lifecycle.html">The statement lifecycle</a></li><li><a href="first-select.html">Running your first SELECT</a></li><li><a href="fetch-getters.html">Fetching rows</a></li><li><a href="getter-type-map.html">Getter type map</a></li><li><a href="struct-mapping.html">Row materialization</a></li><li><a href="column-metadata.html">Column metadata</a></li><li><a href="bind-basics.html">Bind variables</a></li><li><a href="bind-types-complete.html">All bind types</a></li><li><a href="bind-management.html">Managing binds</a></li><li><a href="prepared-reexecute.html">Prepare once, execute many</a></li><li><a href="describe.html">Describing SQL</a></li><li><a href="fetch-tuning.html">Fetch tuning</a></li><li><a href="scrollable.html">Scrollable resultsets</a></li><li><a href="rowid.html">ROWID</a></li><li><a href="returning.html">DML RETURNING</a></li><li><a href="longs.html">LONG &amp; LONG RAW</a></li><li><a href="round-trips.html">Round-trips</a></li><li><a href="checkpoint-1.html">Checkpoint 1 query console</a></li></ul></details><details class="nav-details" data-part="4"><summary class="nav-part">PL/SQL</summary><ul class="nav-group"><li><a href="plsql-blocks.html">Anonymous PL/SQL blocks</a></li><li><a href="plsql-out-params.html">Procedures &amp; OUT params</a></li><li><a href="ref-cursors.html">REF CURSORs</a></li><li><a href="implicit-resultsets.html">Implicit resultsets (12c+)</a></li><li><a href="plsql-tables.html">PL/SQL tables</a></li><li><a href="server-output.html">DBMS_OUTPUT</a></li><li><a href="checkpoint-2.html">Checkpoint 2 payroll</a></li></ul></details><details class="nav-details" data-part="5"><summary class="nav-part">Transactions, pooling &amp; threads</summary><ul class="nav-group"><li><a href="transactions-basics.html">Transactions</a></li><li><a href="transaction-objects.html">Transaction objects</a></li><li><a href="pooling-basics.html">Connection pooling</a></li><li><a href="pool-tuning.html">Pool tuning &amp; monitoring</a></li><li><a href="multithreading.html">Multithreading</a></li><li><a href="checkpoint-3.html">Checkpoint 3 pool workers</a></li></ul></details><details class="nav-details" data-part="6"><summary class="nav-part">Object-relational API</summary><ul class="nav-group"><li><a href="describe-schema.html">Describing schema objects</a></li><li><a href="objects-basics.html">Objects basics</a></li><li><a href="objects-attrs-complete.html">Object attributes</a></li><li><a href="objects-ops.html">Object operations</a></li><li><a href="collections-basics.html">Collections basics</a></li><li><a href="collections-advanced.html">Collections advanced</a></li><li><a href="refs.html">REFs</a></li><li><a href="geometry-case-study.html">Case study object graph</a></li><li><a href="checkpoint-5.html">Checkpoint 5 org chart</a></li></ul></details><details class="nav-details" data-part="7"><summary class="nav-part">Messaging &amp; notifications</summary><ul class="nav-group"><li><a href="aq-setup.html">Queues &amp; queue tables</a></li><li><a href="aq-enqueue.html">Enqueueing messages</a></li><li><a href="aq-dequeue.html">Dequeueing messages</a></li><li><a href="aq-async.html">Async dequeue &amp; agents</a></li><li><a href="notifications.html">Change notification</a></li><li><a href="checkpoint-6.html">Checkpoint 6 jobs</a></li></ul></details><details class="nav-details" data-part="8"><summary class="nav-part">Bulk &amp; administration</summary><ul class="nav-group"><li><a href="array-binding.html">Array binding</a></li><li><a href="direct-path.html">Direct path loading</a></li><li><a href="database-admin.html">Database admin</a></li><li><a href="hash-tables.html">Hash tables</a></li><li><a href="checkpoint-7.html">Checkpoint 7 bulk loader</a></li></ul></details><details class="nav-details" data-part="9"><summary class="nav-part">Modern Oracle features</summary><ul class="nav-group"><li><a href="sharding.html">Sharding</a></li><li><a href="soda-basics.html">SODA basics</a></li><li><a href="soda-advanced.html">SODA advanced</a></li><li><a href="capstone.html">Capstone</a></li><li><a href="empdir-implementation.html">empdir source</a></li></ul></details><details class="nav-details" data-part="10"><summary class="nav-part">Appendices</summary><ul class="nav-group"><li><a href="appendix-api-map.html">API map</a></li><li><a href="appendix-type-map.html">Type map</a></li><li><a href="appendix-errors.html">Error model</a></li><li><a href="appendix-build-flags.html">Build flags</a></li><li><a href="appendix-oracle-matrix.html">Version matrix</a></li><li><a href="appendix-faq.html">FAQ</a></li><li><a href="appendix-demos-index.html">Demo index</a></li><li><a href="appendix-demo-apps.html">Demo applications</a></li><li><a href="appendix-migration.html">From OCILIB 4.x</a></li><li><a href="appendix-api-index.html">API index</a></li></ul></details></nav>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <main class="content">
+    <div class="badges"><span class="badge badge-level badge-beginner">Beginner</span></div>
+    <h1 id="oracle-data-types-the-complete-map">Oracle data types — the complete map</h1>
+<p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
+<ul>
+<li>name the OCILIB C type and C++ class for any Oracle type</li>
+<li>tell scalar types from handle types — and predict the lifecycle consequences</li>
+<li>know which Oracle version introduced each type</li>
+</ul>
+<h2 id="two-families-scalars-and-handles">Two families: scalars and handles</h2>
+<p>Every Oracle type reaches your program in one of two ways:</p>
+<ul>
+<li><strong>Scalar types</strong> are plain values — booleans, integers, floating-point numbers, text strings,
+  raw bytes. No handle, no lifecycle: you read them out of the resultset or bind
+  them by value, and there is nothing to free.</li>
+<li><strong>Handle types</strong> are opaque <code>OCI_&lt;Type&gt;</code> objects (RAII classes in C++) with a
+  create/free lifecycle — because the underlying value lives inside the Oracle
+  client, not in your memory. They follow the ownership rules of
+  <a href="architecture.html">the architecture page</a>: freed if you created them, borrowed
+  if a parent lent them to you.</li>
+</ul>
+<p><code>NUMBER</code> straddles both families: most of the time you want it as a scalar
+(<code>OCI_Int32</code>, <code>OCI_Double</code>…), but when exact 38-digit precision matters it becomes the
+handle type <code>OCI_Number</code> — see <a href="numbers.html">numbers</a>.</p>
+<h2 id="the-complete-type-table">The complete type table</h2>
+<table>
+<thead>
+<tr>
+<th>Oracle type</th>
+<th>Since</th>
+<th>C API type</th>
+<th>C subtype constant</th>
+<th>C++ API</th>
+<th>Scalar or handle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NUMBER</code> as small integer</td>
+<td>7.x</td>
+<td><code>OCI_Int16</code>/<code>OCI_UInt16</code>/<code>OCI_Int32</code>/<code>OCI_UInt32</code></td>
+<td>—</td>
+<td><code>ocilib::Int16</code>/<code>UInt16</code>/<code>Int32</code>/<code>UInt32</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>NUMBER</code> as big integer</td>
+<td>7.x</td>
+<td><code>OCI_Int64</code>/<code>OCI_UInt64</code></td>
+<td>—</td>
+<td><code>ocilib::Int64</code>/<code>UInt64</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>NUMBER</code> as floating point</td>
+<td>7.x</td>
+<td><code>OCI_Float</code>/<code>OCI_Double</code></td>
+<td>—</td>
+<td><code>ocilib::Float</code>/<code>Double</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>NUMBER</code> exact decimal</td>
+<td>7.x</td>
+<td><code>OCI_Number*</code></td>
+<td><code>OCI_NUM_NUMBER</code> in <code>OCI_NumberGet/SetValue</code></td>
+<td><code>ocilib::Number</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>BINARY_FLOAT</code></td>
+<td>10g</td>
+<td><code>OCI_Float</code></td>
+<td>—</td>
+<td><code>ocilib::Float</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>BINARY_DOUBLE</code></td>
+<td>10g</td>
+<td><code>OCI_Double</code></td>
+<td>—</td>
+<td><code>ocilib::Double</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>BOOLEAN</code> (SQL columns)</td>
+<td>23ai</td>
+<td><code>OCI_Boolean</code></td>
+<td>—</td>
+<td><code>bool</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>BOOLEAN</code> (PL/SQL only)</td>
+<td>7.x</td>
+<td><code>OCI_Boolean</code></td>
+<td>—</td>
+<td><code>bool</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>CHAR</code>/<code>VARCHAR2</code></td>
+<td>7.x</td>
+<td><code>OCI_Char*</code> string</td>
+<td>—</td>
+<td><code>ocilib::String</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>NCHAR</code>/<code>NVARCHAR2</code></td>
+<td>9i</td>
+<td><code>OCI_Char*</code> string</td>
+<td>—</td>
+<td><code>ocilib::String</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>ROWID</code>/<code>UROWID</code></td>
+<td>7.x/8i</td>
+<td><code>OCI_Char*</code> string</td>
+<td>—</td>
+<td><code>ocilib::String</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>RAW</code>/<code>VARRAW</code></td>
+<td>7.x</td>
+<td><code>void*</code> + length</td>
+<td>—</td>
+<td><code>ocilib::Raw</code></td>
+<td>scalar</td>
+</tr>
+<tr>
+<td><code>LONG</code>/<code>LONG VARCHAR</code></td>
+<td>7.x</td>
+<td><code>OCI_Long*</code></td>
+<td><code>OCI_CLONG</code></td>
+<td><code>ocilib::Clong</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>LONG RAW</code></td>
+<td>7.x</td>
+<td><code>OCI_Long*</code></td>
+<td><code>OCI_BLONG</code></td>
+<td><code>ocilib::Blong</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>7.x</td>
+<td><code>OCI_Date*</code></td>
+<td>—</td>
+<td><code>ocilib::Date</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>TIMESTAMP</code></td>
+<td>9i</td>
+<td><code>OCI_Timestamp*</code></td>
+<td><code>OCI_TIMESTAMP</code></td>
+<td><code>ocilib::Timestamp</code> (<code>NoTimeZone</code>)</td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>TIMESTAMP WITH TIME ZONE</code></td>
+<td>9i</td>
+<td><code>OCI_Timestamp*</code></td>
+<td><code>OCI_TIMESTAMP_TZ</code></td>
+<td><code>ocilib::Timestamp</code> (<code>WithTimeZone</code>)</td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>TIMESTAMP WITH LOCAL TIME ZONE</code></td>
+<td>9i</td>
+<td><code>OCI_Timestamp*</code></td>
+<td><code>OCI_TIMESTAMP_LTZ</code></td>
+<td><code>ocilib::Timestamp</code> (<code>WithLocalTimeZone</code>)</td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>INTERVAL YEAR TO MONTH</code></td>
+<td>9i</td>
+<td><code>OCI_Interval*</code></td>
+<td><code>OCI_INTERVAL_YM</code></td>
+<td><code>ocilib::Interval</code> (<code>YearMonth</code>)</td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>INTERVAL DAY TO SECOND</code></td>
+<td>9i</td>
+<td><code>OCI_Interval*</code></td>
+<td><code>OCI_INTERVAL_DS</code></td>
+<td><code>ocilib::Interval</code> (<code>DaySecond</code>)</td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>CLOB</code></td>
+<td>8.0</td>
+<td><code>OCI_Lob*</code></td>
+<td><code>OCI_CLOB</code></td>
+<td><code>ocilib::Clob</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>NCLOB</code></td>
+<td>8.0</td>
+<td><code>OCI_Lob*</code></td>
+<td><code>OCI_NCLOB</code></td>
+<td><code>ocilib::NClob</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>BLOB</code></td>
+<td>8.0</td>
+<td><code>OCI_Lob*</code></td>
+<td><code>OCI_BLOB</code></td>
+<td><code>ocilib::Blob</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>BFILE</code></td>
+<td>8.0</td>
+<td><code>OCI_File*</code></td>
+<td><code>OCI_BFILE</code></td>
+<td><code>ocilib::File</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>CFILE</code></td>
+<td>8.0</td>
+<td><code>OCI_File*</code></td>
+<td><code>OCI_CFILE</code></td>
+<td><code>ocilib::File</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>XMLTYPE</code></td>
+<td>9i</td>
+<td><code>OCI_XmlType*</code></td>
+<td>—</td>
+<td><code>ocilib::XmlType</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>JSON</code></td>
+<td>21c</td>
+<td><code>OCI_Json*</code></td>
+<td>—</td>
+<td><code>ocilib::Json</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>VECTOR</code></td>
+<td>23ai</td>
+<td><code>OCI_Vector*</code></td>
+<td>—</td>
+<td><code>ocilib::Vector</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td>object types (<code>CREATE TYPE</code>)</td>
+<td>8.0</td>
+<td><code>OCI_Object*</code></td>
+<td>—</td>
+<td><code>ocilib::Object</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td>PL/SQL <code>RECORD</code></td>
+<td>7.x</td>
+<td><code>OCI_Object*</code></td>
+<td>—</td>
+<td><code>ocilib::Object</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>VARRAY</code></td>
+<td>8.0</td>
+<td><code>OCI_Collection*</code></td>
+<td><code>OCI_COLL_VARRAY</code></td>
+<td><code>ocilib::Collection&lt;T&gt;</code> (<code>Varray</code>)</td>
+<td>handle</td>
+</tr>
+<tr>
+<td>nested table</td>
+<td>8.0</td>
+<td><code>OCI_Collection*</code></td>
+<td><code>OCI_COLL_NESTED_TABLE</code></td>
+<td><code>ocilib::Collection&lt;T&gt;</code> (<code>NestedTable</code>)</td>
+<td>handle</td>
+</tr>
+<tr>
+<td>PL/SQL index-by table</td>
+<td>7.x</td>
+<td>scalar arrays — or <code>OCI_Collection*</code> (<code>OCI_COLL_INDEXED_TABLE</code>) when returned from PL/SQL</td>
+<td>—</td>
+<td><code>ocilib::Collection&lt;T&gt;</code> (<code>IndexedTable</code>)</td>
+<td>scalar / handle</td>
+</tr>
+<tr>
+<td><code>REF</code></td>
+<td>8.0</td>
+<td><code>OCI_Reference*</code></td>
+<td>—</td>
+<td><code>ocilib::Reference</code></td>
+<td>handle</td>
+</tr>
+<tr>
+<td><code>REF CURSOR</code> / cursor column</td>
+<td>7.x</td>
+<td><code>OCI_Statement*</code></td>
+<td>—</td>
+<td><code>ocilib::Statement</code></td>
+<td>handle</td>
+</tr>
+</tbody>
+</table>
+<p>Notes on reading the table:</p>
+<ul>
+<li><strong>"Since"</strong> is the Oracle server version that introduced the type — the actual
+  availability in your program also depends on the client version, see the
+  <a href="appendix-oracle-matrix.html">Oracle version matrix</a>.</li>
+<li>Several logical types share one handle type, distinguished by a <strong>subtype
+  constant</strong> passed at creation or bind time (<code>OCI_CLOB</code> vs <code>OCI_BLOB</code>,
+  <code>OCI_TIMESTAMP_TZ</code> …). In C++ the subtype is a constructor argument or a
+  typedef (<code>Clob</code>, <code>NClob</code>, <code>Blob</code>, <code>Clong</code>, <code>Blong</code>).</li>
+<li>PL/SQL <code>BOOLEAN</code> and index-by tables exist only inside PL/SQL — you bind them,
+  but they never appear as column types.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Why <code>OCI_Boolean</code> is an <code>int</code> typedef</p>
+<p>ISO C <code>bool</code>/<code>_Bool</code> has no guaranteed size or representation across
+implementations, so OCILIB does not expose it in the C API: <code>OCI_Boolean</code>
+is a typedef of <code>int</code> with the <code>TRUE</code>/<code>FALSE</code> constants, keeping the ABI
+fixed everywhere. In C++ the wrapper converts to native <code>bool</code> for you —
+<code>Get&lt;bool&gt;()</code> and <code>Bind</code> with a <code>bool</code> just work.</p>
+</div>
+<h2 id="why-the-distinction-matters">Why the distinction matters</h2>
+<ul>
+<li><strong>Scalars are copied.</strong> <code>OCI_ResultsetGetString</code> copies characters into your
+  buffer; the value is yours, no cleanup.</li>
+<li><strong>Handles are borrowed or owned.</strong> A <code>Date</code> you fetched is owned by the
+  resultset row; a <code>Date</code> you created with <code>OCI_DateCreate</code> is yours to free.
+  The details — including why mistakes are harmless — are in
+  <a href="architecture.html">the ownership rules</a>.</li>
+<li><strong>Scalars convert, handles compute.</strong> Anything beyond simple storage
+  (arithmetic, format models, piecewise streaming) is a method of the handle
+  type — which is what the rest of this part of the tutorial covers, one type
+  family per page.</li>
+</ul>
+<h2 id="recap">Recap</h2>
+<ul>
+<li>Oracle types map either to plain C/C++ scalar types or to opaque <code>OCI_*</code>
+  handles with C++ RAII twins</li>
+<li>one handle type can cover several SQL types — the subtype constant/
+  constructor argument decides</li>
+<li>every page in this part of the tutorial drills into one family: strings,
+  dates, timestamps, intervals, numbers, raw, vectors, LOBs, BFILEs, XML, JSON
+  and user-defined types</li>
+</ul>
+    <nav class="prev-next"><a class="pn-link pn-prev" href="checkpoint-3.html"><span class="pn-dir">← Previous</span>Checkpoint 3 pool workers</a><a class="pn-link pn-next" href="text-charsets.html"><span class="pn-dir">Next →</span>Strings &amp; charsets</a></nav>
+    <footer class="page-footer">OCILIB v5.0.0 — C/C++ driver for Oracle —
+    generated from <code>doc/tutorials/pages</code></footer>
+  </main>
+</div>
+</body>
+</html>
