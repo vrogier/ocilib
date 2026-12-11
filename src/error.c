@@ -112,6 +112,31 @@ OCI_Error* OcilibErrorCreate
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorFreeBuffers
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibErrorFreeBuffers
+(
+    OCI_Error* err
+)
+{
+    if (NULL != err)
+    {
+        free(err->message);
+        free(err->location);
+        free(err->source);
+
+        err->message  = NULL;
+        err->location = NULL;
+        err->source   = NULL;
+
+        err->message_len  = 0;
+        err->location_len = 0;
+        err->source_len   = 0;
+    }
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibErrorFree
  * --------------------------------------------------------------------------------------------- */
 
@@ -122,15 +147,7 @@ void OcilibErrorFree
 {
     if (NULL != err)
     {
-        if (NULL != err->message)
-        {
-            free(err->message);
-        }
-
-        if (NULL != err->location)
-        {
-            free(err->location);
-        }
+        OcilibErrorFreeBuffers(err);
 
         free(err);
     }
@@ -164,11 +181,113 @@ void OcilibErrorReset
         {
             err->location[0] = 0;
         }
+
+        if (NULL != err->source)
+        {
+            err->source[0] = 0;
+        }
     }
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibErrorGet
+ * OcilibErrorReserve
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Size OcilibErrorReserve
+(
+    OCI_Char **buffer,
+    OCI_Size  *capacity,
+    OCI_Size   required
+)
+{
+    OCI_Size available = *capacity;
+
+    if (available < required)
+    {
+        OCI_Char* new_buffer = realloc(*buffer, (required + 1) * sizeof(OCI_Char));
+
+        if (new_buffer != NULL)
+        {
+            *buffer   = new_buffer;
+            available = required;
+        }
+    }
+
+    *capacity = available;
+
+    return NULL != *buffer ? available : 0;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorStoreText
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Size OcilibErrorStoreText
+(
+    OCI_Char      **buffer,
+    OCI_Size       *capacity,
+    const OCI_Char *text,
+    OCI_Size        text_len
+)
+{
+    const OCI_Size available = OcilibErrorReserve(buffer, capacity, text_len);
+    OCI_Size copy_len = text_len;
+
+    if (copy_len > available)
+    {
+        copy_len = available;
+    }
+
+    if (*buffer != NULL)
+    {
+        if (copy_len > 0 && text != NULL)
+        {
+            memcpy(*buffer, text, copy_len * sizeof(OCI_Char));
+        }
+
+        (*buffer)[copy_len] = 0;
+    }
+
+    return copy_len;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorStoreLocation
+ * --------------------------------------------------------------------------------------------- */
+
+static OCI_Size OcilibErrorStoreLocation
+(
+    OCI_Char  **buffer,
+    OCI_Size   *capacity,
+    const char *location,
+    OCI_Size    location_len
+)
+{
+    const OCI_Size available = OcilibErrorReserve(buffer, capacity, location_len);
+    OCI_Size copy_len = location_len;
+
+    if (copy_len > available)
+    {
+        copy_len = available;
+    }
+
+    if (*buffer != NULL)
+    {
+        if (copy_len > 0 && location != NULL)
+        {
+            OcilibStringMbcsToNative(location, *buffer, copy_len);
+        }
+        else
+        {
+            (*buffer)[0] = 0;
+        }
+    }
+
+    return copy_len;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorSet
  * --------------------------------------------------------------------------------------------- */
 
 #if defined(__GNUC__)
@@ -217,74 +336,50 @@ void OcilibErrorSet
         location_len = OCI_ERR_TEXT_MAX_LEN;
     }
 
+    /* The source message is stored verbatim. Producers are responsible for
+       any subsystem-specific prefix it carries. */
+
+    OCI_Size source_len = message_len;
+
     /* Capacities actually available, in OCI_Char elements, excluding the
        terminating NUL. These must never be assumed to have grown: when
        realloc() fails the previous, smaller buffer is still what we hold. */
 
     OCI_Size location_capacity = err->location_len;
     OCI_Size message_capacity  = err->message_len;
+    OCI_Size source_capacity   = err->source_len;
 
-    /* allocate storage for location */
+    /* store the converted location, never beyond the real capacity */
 
-    if (location_capacity < location_len)
-    {
-        OCI_Char* buffer = realloc(err->location, (location_len + 1) * sizeof(OCI_Char));
-
-        if (buffer != NULL)
-        {
-            err->location     = buffer;
-            location_capacity = location_len;
-        }
-    }
-
-    /* convert location if needed, never beyond the real capacity */
-
-    if (err->location != NULL)
-    {
-        if (location_len > location_capacity)
-        {
-            location_len = location_capacity;
-        }
-
-        if (location_len > 0)
-        {
-            OcilibStringMbcsToNative(location, err->location, location_len);
-        }
-        else
-        {
-            err->location[0] = 0;
-        }
-    }
-    else
-    {
-        location_len = 0;
-    }
-
+    location_len = OcilibErrorStoreLocation(&err->location, &location_capacity,
+                                            location, location_len);
     err->location_len = (OCI_UInt32)location_capacity;
 
-    /* allocate storage for message */
+    /* store the source message verbatim, never beyond the real capacity */
 
-    const OCI_Size total_len = format_len + message_len + location_len;
+    OcilibErrorStoreText(&err->source, &source_capacity,
+                         message, source_len);
 
-    if (message_capacity < total_len)
-    {
-        OCI_Char* buffer = realloc(err->message, (total_len + 1) * sizeof(OCI_Char));
+    err->source_len = (OCI_UInt32)source_capacity;
 
-        if (buffer != NULL)
-        {
-            err->message     = buffer;
-            message_capacity = total_len;
-        }
-    }
+    /* allocate storage for the composed message */
+
+    const OCI_Size source_text_len = err->source != NULL ? ostrlen(err->source) : 0;
+
+    /* exact output length: the format text minus its two conversion markers */
+
+    const OCI_Size total_len = format_len - 2 * OCI_SIZE_ERR_FMT_MARKER + source_text_len + location_len;
+
+    const OCI_Size message_available = OcilibErrorReserve(&err->message, &message_capacity, total_len);
 
     /* format message, bounded by the capacity we actually have rather than by
        the capacity we asked for */
 
-    if (err->message != NULL && message_capacity > 0)
+    if (err->message != NULL && message_available > 0)
     {
-        OcilibStringFormat(err->message, (OCI_Int32)message_capacity, format,
+        OcilibStringFormat(err->message, (OCI_Int32)message_available, format,
                            err->location != NULL ? err->location : OCI_TEXT(""),
-                           message != NULL ? message : OCI_TEXT(""));
+                           err->source != NULL ? err->source : OCI_TEXT(""));
     }
 
     err->message_len = (OCI_UInt32)message_capacity;
@@ -411,6 +506,25 @@ const OCI_Char* OcilibErrorGetString
     if (NULL == err) return (NULL);
 
     return err->message;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorGetMessage
+ * --------------------------------------------------------------------------------------------- */
+
+const OCI_Char* OcilibErrorGetMessage
+(
+    OCI_Error* err
+)
+{
+    const OCI_Char* message = OCI_TEXT("");
+
+    if (NULL != err && NULL != err->source)
+    {
+        message = err->source;
+    }
+
+    return message;
 }
 
 /* --------------------------------------------------------------------------------------------- *

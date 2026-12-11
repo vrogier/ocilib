@@ -6,7 +6,7 @@ part: 10
 
 # Appendix — demo applications
 
-Besides the small per-lesson samples of the [demo index](940-appendix-demos-index.md),
+Besides the small per-lesson samples of the [demo index](appendix-demos-index.html),
 OCILIB ships five complete command-line applications under `demo/apps/`. Each one is a
 realistic utility built end-to-end on the library — connection bootstrap, error handling,
 domain logic — and each exists in two flavors sharing the same features and command-line
@@ -58,7 +58,7 @@ user[/password]@connect_string
 
 If the password is omitted, it is prompted without echo. The connect string is any
 Oracle connect descriptor the library accepts — see
-[connection strings](110-connection-strings.md).
+[connection strings](connection-strings.html).
 
 ## Samples or applications?
 

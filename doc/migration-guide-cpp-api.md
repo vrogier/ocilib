@@ -63,6 +63,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 22 | Legacy boolean-fetch `Resultset::operator++/--/+=/-=` removed; use `Next()`/`Prev()`/`Seek()` or `Rows()` | Low |
 | 23 | Most input string parameters accept `StringArg` (`const OCI_Char*` or `const String&`) | None (source-compatible) |
 | 24 | `Transaction` no longer exposes a caller-supplied `OCI_XID`; use the C API when one is required | Low |
+| 25 | `Exception::GetMessage()` now returns only the source error message; the previous composed diagnostic moved to `Exception::ToString()` | Medium (silent semantic change) |
 
 > **ABI warning:** v5 is source-migration oriented, not binary compatible.
 > Compatibility macros preserve many old *source* names, but a v4-built executable,
@@ -751,14 +752,76 @@ across two getters. v5 separates the three axes:
   against a category value no longer compiles (`core::Enum` only compares
   against its own enum type) — the compiler catches every stale site.
 
-### Source wrappers are borrowed diagnostics
+### `GetMessage()` / `ToString()` semantic split — silent breaking change
 
-`Exception::GetConnection()` and `Exception::GetStatement()` return non-owning
-diagnostic wrappers. They do not extend the lifetime of the underlying source
-object and must not be stored or used after that object has been destroyed. The
-durable exception data are the copied scalar/string fields — type, category,
-code, message and row. Copy those values for deferred processing, or keep the
-source object alive until error handling is complete.
+In v4 (and early v5 development), `Exception::GetMessage()` returned the
+**composed** diagnostic:
+
+```text
+Error occurred at OcilibStatementExecuteInternal: ORA-00942: table or view does not exist
+```
+
+In final v5, `Exception::GetMessage()` returns only the **source** message
+emitted by the originating subsystem — `ORA-00942: ...` for an Oracle error or
+`LIB-00007: ...` for an OCILIB error. The composed diagnostic moved to the new
+`Exception::ToString()` method. `what()` still returns the composed diagnostic.
+
+**Exact migration rule:**
+
+```cpp
+/* to preserve v4 behavior exactly */
+<exception-object>.GetMessage()  →  <exception-object>.ToString()
+```
+
+Apply that replacement at logging, display, test-assertion and message-storage
+call sites that expect the leading `Error occurred at <location>:` part. Keep
+(or deliberately adopt) `GetMessage()` only where the raw source message is
+wanted. Unlike the accessor split above, this change is **not** compile-time
+detected: the method still exists with the same signature but different content.
+Audit every `GetMessage()` call on `ocilib::Exception` manually.
+
+OCILIB-category source messages also gain a uniform five-digit prefix in v5:
+`LIB-00007: A null connection has been provided`, mirroring Oracle's
+`ORA-00955: ...` token shape. Because the prefix is part of the source message,
+it appears in both `GetMessage()` and the composed `ToString()`/`what()` text
+for library errors. Oracle-category composed strings are byte-identical apart
+from the accessor split.
+
+### Source objects are null once destroyed
+
+`Exception::GetConnection()` and `Exception::GetStatement()` return the object the
+error was raised on **only if it still exists**; otherwise they return a null object
+(`IsNull()` is true). An exception never keeps its source statement or connection
+alive.
+
+Stack unwinding completes before a `catch` block runs, so a statement or connection
+declared *inside* the `try` block is already destroyed when the exception is
+inspected. Using the accessors in that situation is now well defined — the result is a
+null object instead of a wrapper around a freed handle. Always test the result before
+using it.
+
+To have the source object available in the handler:
+
+- declare the `Statement` and its `Connection` outside the `try` block that surrounds
+  the failing call (the usual layout), or
+- catch the exception inside the scope of those objects, or
+- copy what the handler needs (for instance the SQL text) into variables declared
+  outside the `try` block before executing.
+
+The durable exception data are the copied scalar/string fields — type, category,
+code, message and row. They never depend on the source objects and survive copies,
+storage and rethrow on another thread. A non-null source object shares ownership with
+the original: do not store it beyond error handling, as it would keep the statement or
+session open.
+
+`Exception::what()` no longer returns a null pointer: it returns an empty string when
+no message is available. In Unicode builds the wide composed text is converted to
+narrow characters with the current C locale: error text that cannot be represented in
+that locale (for example accented characters under the default `"C"` locale) converts
+to an empty string. This conversion behavior is unchanged from v4 — only the textual
+content is affected, never `GetMessage()` or `ToString()`, which stay in the native
+character type. Applications relying on `what()` for non-ASCII messages should set a
+UTF-8 locale (for example `setlocale(LC_CTYPE, ".UTF8")`).
 
 ```cpp
 /* v4 */
@@ -772,7 +835,7 @@ catch (Exception& e)
 catch (Exception& e)
 {
     if (e.GetCategory() == Exception::OracleError)
-        cout << "ORA-" << e.GetCode() << ": " << e.GetMessage();
+        cout << e.ToString();   /* composed diagnostic; GetMessage() is source-only */
 }
 ```
 
@@ -810,7 +873,11 @@ Do not rely on the compiler alone — these compile fine but behave differently:
    layer records `OCI_ERR_TYPEINFO_DATATYPE` in that case; in v4 the underlying
    `NULL` came back with no error recorded. Nonexistent objects are unchanged —
    they still surface `ORA-04043`.
-8. **New opt-in logging** (process-wide, env-var driven): `OCILIB_LOG`,
+8. **Library error text gains the `LIB-XXXXX` prefix.** Composed diagnostics for
+   OCILIB-category errors change from `Error occurred at <location>: A null ...`
+   to `Error occurred at <location>: LIB-00007: A null ...` (with the actual
+   five-digit error code). Oracle-category diagnostics are unchanged.
+9. **New opt-in logging** (process-wide, env-var driven): `OCILIB_LOG`,
    `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT`, `OCILIB_LOG_FLUSH` — set before constructing
    `Environment`. Useful for debugging a migration.
 
@@ -1091,7 +1158,9 @@ can reduce server round-trips while increasing client-side row-buffer memory.
 
 - **`ocilib::Exception`** still derives from `std::exception` and is thrown on C API
   failures — `try`/`catch` structure is unchanged, but the error accessors were
-  reworked (`GetType`/`GetCategory`/`GetCode` — see §7).
+  reworked (`GetType`/`GetCategory`/`GetCode` — see §7). `what()` continues to
+  expose the composed diagnostic; `ToString()` is its `String` form, while
+  `GetMessage()` is now the source-only message.
 - **Stack-object / RAII model unchanged** — objects are still created on the stack,
   handles freed by the last reference going out of scope.
 - **`IsNull()` / default-constructed objects** — same contract.
@@ -1246,7 +1315,9 @@ can reduce server round-trips while increasing client-side row-buffer memory.
 9. [ ] Exception handling (see §7): GetType() comparisons against
         OracleError/OcilibError → GetCategory(); OracleWarning →
         GetType() == Exception::Warning; GetOracleErrorCode() /
-        GetInternalErrorCode() → GetCode().
+        GetInternalErrorCode() → GetCode(); audit every Exception::GetMessage()
+        call and replace it with ToString() wherever the v4 composed diagnostic
+        is expected.
 10. [ ] env.SetSubscriptionPort(port) before subscriptions; drop `port` arg from
         Subscription::Register; convert Dequeue::Subscribe to the static batch form.
 11. [ ] Replace ocilib::Mutex/Thread/ThreadKey with <mutex>/<thread>/thread_local.

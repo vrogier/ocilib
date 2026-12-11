@@ -648,8 +648,18 @@ across two getters. v5 exposes three independent axes:
 - **Removed constants:** `OCI_ERR_ORACLE`, `OCI_ERR_OCILIB`, `OCI_ERR_WARNING`.
 - **Removed functions:** `OCI_ErrorGetOCICode()`, `OCI_ErrorGetInternalCode()`.
 - **New functions:**
-  `OCI_ErrorCategory OCI_ErrorGetCategory(OCI_Error *err)` and
-  `OCI_ErrorCode OCI_ErrorGetCode(OCI_Error *err)`.
+  `OCI_ErrorCategory OCI_ErrorGetCategory(OCI_Error *err)`,
+  `OCI_ErrorCode OCI_ErrorGetCode(OCI_Error *err)`, and
+  `const OCI_Char *OCI_ErrorGetMessage(OCI_Error *err)`.
+- `OCI_ErrorGetString()` keeps returning the composed diagnostic
+  (`Error occurred at <location>: <source message>`). The additive
+  `OCI_ErrorGetMessage()` returns only the source message emitted by the
+  originating subsystem; it never returns NULL (an empty string means no active
+  error message). Oracle source messages carry their native `ORA-XXXXX:` /
+  `JZN-XXXXX:` prefix. OCILIB source messages now carry a uniform five-digit
+  `LIB-XXXXX:` prefix derived from `OCI_ErrorGetCode()` — for example
+  `LIB-00007: A null connection has been provided` — so composed library-error
+  strings gain that prefix too.
 - `OCI_ErrorGetType()` keeps its name but now returns an `OCI_ErrorType`
   (a `OCI_UInt32` typedef) holding only the error type: `OCI_ERR_TYPE_ERROR` or
   `OCI_ERR_TYPE_WARNING`.

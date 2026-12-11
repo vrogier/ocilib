@@ -86,7 +86,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Error* — Error` → [error-handling](error-handling.html)
 
-`OCI_ErrorGetCategory`, `OCI_ErrorGetCode`, `OCI_ErrorGetConnection`, `OCI_ErrorGetLocation`, `OCI_ErrorGetRow`, `OCI_ErrorGetStatement`, `OCI_ErrorGetString`, `OCI_ErrorGetType`
+`OCI_ErrorGetCategory`, `OCI_ErrorGetCode`, `OCI_ErrorGetConnection`, `OCI_ErrorGetLocation`, `OCI_ErrorGetMessage`, `OCI_ErrorGetRow`, `OCI_ErrorGetStatement`, `OCI_ErrorGetString`, `OCI_ErrorGetType`
 
 ## `OCI_Event* — Event` → [notifications](notifications.html)
 

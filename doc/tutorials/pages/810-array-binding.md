@@ -157,7 +157,7 @@ Array binds batch N rows per round-trip — the biggest everyday DML speedup in 
 
 !!! tip "See it in a real application"
     `datatransfer` — a JSON export/import utility (`demo/apps/datatransfer/`) — bulk array binds in both directions, batch error collection, typed JSON round-trips and incremental commits. See the
-    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+    [demo applications appendix](appendix-demo-apps.html) for how to build and run it.
 
 ## Recap
 

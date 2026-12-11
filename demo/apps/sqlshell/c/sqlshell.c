@@ -85,7 +85,7 @@ static void err_handler(void *ctx, OCI_Error *err)
 
     if (!suppress_errors)
     {
-        fprintf(stderr, "%s\n", OCI_ErrorGetString(err));
+        fprintf(stderr, "%s\n", OCI_ErrorGetMessage(err));
     }
 }
 

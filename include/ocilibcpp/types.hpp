@@ -352,6 +352,15 @@ namespace ocilib
      *
      * This class wraps the OCILIB object handle OCI_Error and its related methods
      *
+     * An Exception is a self-contained copy of the error: its type, category,
+     * code, row and messages remain available for the whole lifetime of the
+     * exception and of its copies, whatever happens to the objects involved.
+     *
+     * @note
+     * The source object accessors GetStatement() and GetConnection() return null
+     * objects when the source object no longer exists, which is the case when it
+     * was declared inside the try block. See GetStatement() for details and advice.
+     *
      */
     class Exception : public std::exception
     {
@@ -409,10 +418,23 @@ namespace ocilib
 
         /**
          * @brief
-         * Retrieve the error message
+         * Retrieve the source error message emitted by the originating subsystem
+         *
+         * Oracle errors include their Oracle prefix (for example ORA-00942:) and
+         * OCILIB errors include their library prefix (for example LIB-00007:).
+         * The composed diagnostic including the error location is returned by ToString().
          *
          */
         [[nodiscard]] String GetMessage() const;
+
+        /**
+         * @brief
+         * Retrieve the composed error message, including the error location
+         *
+         * This is the full diagnostic rendering also returned by what().
+         *
+         */
+        [[nodiscard]] String ToString() const;
 
         /**
          *
@@ -440,11 +462,33 @@ namespace ocilib
          * @brief
          * Return the statement within which the error occurred
          *
-         * Ownership: borrowed — the returned wrapper is non-owning diagnostic
-         * context and does not extend the lifetime of the source statement. It is
-         * valid only while the original source statement is alive. Do not use or
-         * store it after that object has been destroyed. For deferred processing,
-         * copy the scalar fields and message needed by the application.
+         * @return
+         *  - the source statement if it still exists
+         *  - a null Statement (IsNull() returns true) otherwise
+         *
+         * @warning
+         * Stack unwinding completes before a catch block runs. A statement declared
+         * inside the try block is therefore already destroyed when the exception is
+         * inspected, and this method returns a null object. Always test the result
+         * with IsNull() before using it.
+         *
+         * @note
+         * To have the source statement available in the handler:
+         *  - declare the Statement (and its Connection) outside the try block that
+         *    surrounds the failing call, which is the usual layout, or
+         *  - catch the exception inside the scope of the statement, or
+         *  - copy what the handler needs (for instance Statement::GetSql()) into
+         *    variables declared outside the try block before executing.
+         * The scalar and text members of the exception (type, category, code, row,
+         * GetMessage(), ToString()) never depend on the source objects and are always
+         * available.
+         *
+         * @note
+         * A non-null result is a regular Statement sharing ownership with the
+         * original object: do not store it beyond error handling, as it would keep
+         * the statement open. A null object is also returned when the error is not
+         * related to a statement, or when no C++ object was wrapping the source
+         * statement when the error was raised.
          *
          */
         [[nodiscard]] Statement GetStatement() const;
@@ -453,11 +497,30 @@ namespace ocilib
          * @brief
          * Return the connection within which the error occurred
          *
-         * Ownership: borrowed — the returned wrapper is non-owning diagnostic
-         * context and does not extend the lifetime of the source connection. It is
-         * valid only while the original source connection is alive. Do not use or
-         * store it after that object has been destroyed. For deferred processing,
-         * copy the scalar fields and message needed by the application.
+         * @return
+         *  - the source connection if it still exists
+         *  - a null Connection (IsNull() returns true) otherwise
+         *
+         * @warning
+         * Stack unwinding completes before a catch block runs. A connection declared
+         * inside the try block is therefore already destroyed when the exception is
+         * inspected, and this method returns a null object. Always test the result
+         * with IsNull() before using it.
+         *
+         * @note
+         * To have the source connection available in the handler, declare the
+         * Connection outside the try block that surrounds the failing call, which
+         * is the usual layout, or catch the exception inside its scope.
+         * The scalar and text members of the exception (type, category, code, row,
+         * GetMessage(), ToString()) never depend on the source objects and are always
+         * available.
+         *
+         * @note
+         * A non-null result is a regular Connection sharing ownership with the
+         * original object: do not store it beyond error handling, as it would keep
+         * the session open. A null object is also returned when the error is not
+         * related to a connection, or when no C++ object was wrapping the source
+         * connection when the error was raised.
          *
          */
         [[nodiscard]] Connection GetConnection() const;
@@ -481,33 +544,49 @@ namespace ocilib
         * Override the std::exception::what() method
         *
         * @return
-        *  - The same content as GetMessage() but as using const char * type
+        *  - The same content as ToString() but using the const char * type
+        *  - Never a null pointer: an empty string if no message is available
+        *
+        * @note
+        * In Unicode builds the wide text is converted to narrow characters using the
+        * current C locale; text that cannot be represented in that locale converts
+        * to an empty string. GetMessage() and ToString() are not affected.
         *
         */
         const char* what() const noexcept override;
 
-        Exception(const Exception& other) noexcept;
+        Exception(const Exception& other) noexcept = default;
 
-        Exception& operator = (const Exception& other) noexcept;
+        Exception& operator = (const Exception& other) noexcept = default;
 
         /**
         * @brief
         * Virtual destructor required for deriving from std::exception
         *
         */
-        virtual ~Exception() noexcept;
+        ~Exception() noexcept override = default;
 
     private:
 
-        Exception() noexcept;
+        struct Texts
+        {
+            String message;
+            String fullMessage;
+#if !defined(OCI_CHARSET_MBCS)
+            std::string what;
+#endif
+        };
+
         Exception(OCI_Error* err) noexcept;
 
-        void SetWhat(const OCI_Char* value) noexcept;
-        void CopyWhat(const char* value) noexcept;
+        static std::shared_ptr<const Texts> CaptureTexts(const OCI_Char* message, const OCI_Char* fullMessage) noexcept;
 
-        char* _what;
-        OCI_Statement* _pStatement;
-        OCI_Connection* _pConnection;
+        template<class T>
+        static std::weak_ptr<core::HandleControl<T> > CaptureSource(T handle) noexcept;
+
+        std::shared_ptr<const Texts> _texts;
+        std::weak_ptr<core::HandleControl<OCI_Statement*> > _statement;
+        std::weak_ptr<core::HandleControl<OCI_Connection*> > _connection;
         Int32 _row;
         ExceptionType _type;
         ExceptionCategory _category;

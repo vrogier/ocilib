@@ -39,7 +39,7 @@ namespace TestCppApi
 
         const auto errors = stmt.GetBatchErrors();
         ASSERT_EQ(1u, errors.size());
-        ASSERT_FALSE(errors[0].GetMessage().empty());
+        ASSERT_FALSE(errors[0].ToString().empty());
 
         ExecDML(OCI_TEXT("drop table TestStatementCppBatch"));
     }

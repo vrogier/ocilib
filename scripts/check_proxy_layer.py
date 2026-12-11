@@ -39,6 +39,7 @@ CUSTOM_BODY = {
     # Error accessors are used inside the error machinery itself and
     # deliberately bypass the entry tracing / error-reset ceremony.
     'OCI_ErrorGetString',
+    'OCI_ErrorGetMessage',
     'OCI_ErrorGetType',
     'OCI_ErrorGetCategory',
     'OCI_ErrorGetCode',

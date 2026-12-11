@@ -162,7 +162,7 @@ SODA is the document-store view of the same database:
 
 !!! tip "See it in a real application"
     `jsonstore` — a document-store CLI (`demo/apps/jsonstore/`) — collection management, insert/find/get/update/remove, QBE filters and pagination, all over the SODA family shown here. See the
-    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+    [demo applications appendix](appendix-demo-apps.html) for how to build and run it.
 
 ## Recap
 

@@ -64,9 +64,14 @@
 <td>Oracle <code>ORA-xxxxx</code> number or OCILIB internal code</td>
 </tr>
 <tr>
+<td><code>OCI_ErrorGetMessage</code></td>
+<td><code>const OCI_Char*</code></td>
+<td>source message only (<code>ORA-…</code>, <code>JZN-…</code>, or <code>LIB-…</code>); empty string when none</td>
+</tr>
+<tr>
 <td><code>OCI_ErrorGetString</code></td>
 <td><code>const OCI_Char*</code></td>
-<td>formatted message</td>
+<td>composed diagnostic: <code>Error occurred at &lt;location&gt;: &lt;source message&gt;</code></td>
 </tr>
 <tr>
 <td><code>OCI_ErrorGetConnection</code> / <code>GetStatement</code></td>
@@ -75,19 +80,24 @@
 </tr>
 <tr>
 <td><code>OCI_ErrorGetRow</code></td>
-<td><code>OCI_UInt32</code></td>
-<td>batch/array row index when relevant</td>
+<td><code>OCI_Int32</code></td>
+<td>0-based batch/array row index when relevant, <code>-1</code> otherwise</td>
 </tr>
 <tr>
 <td><code>OCI_ErrorGetLocation</code></td>
-<td><code>const char*</code></td>
+<td><code>const OCI_Char*</code></td>
 <td>OCILIB function that raised it</td>
 </tr>
 </tbody>
 </table>
 <p>C++ <code>ocilib::Exception</code> mirrors: <code>GetType()</code> (<code>ExceptionType</code>),
-<code>GetCategory()</code> (<code>ExceptionCategory</code>), <code>GetCode()</code>, <code>GetMessage()</code>/<code>what()</code>,
-<code>GetConnection()</code>, <code>GetStatement()</code>, <code>GetRow()</code>.</p>
+<code>GetCategory()</code> (<code>ExceptionCategory</code>), <code>GetCode()</code>, <code>GetMessage()</code> (source only),
+<code>ToString()</code>/<code>what()</code> (composed diagnostic), <code>GetConnection()</code>, <code>GetStatement()</code>,
+<code>GetRow()</code>.</p>
+<p>Source messages are self-describing: Oracle supplies <code>ORA-XXXXX:</code> / <code>JZN-XXXXX:</code>
+prefixes, while OCILIB emits <code>LIB-XXXXX:</code> using the five-digit <code>OCI_ERR_*</code> code
+(for example <code>LIB-00007:</code>). The prefix is part of the source message and therefore
+appears in both the source-only and composed forms.</p>
 <h2 id="categories-decoded">Categories decoded</h2>
 <table>
 <thead>

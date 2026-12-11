@@ -19,6 +19,8 @@
   - `OCI_StatementGetAffectedRows()` and `OCI_ResultsetGetRowCount()` now return `OCI_UInt64`
   - Default statement fetch and prefetch sizes increased from 20 to 100 rows
   - Thread-local error lookup now uses a compiler TLS fast path where available, reducing per-call overhead
+  - Added `OCI_ErrorGetMessage()`, returning the source error message without the composed `Error occurred at <location>:` prefix; it never returns NULL (empty string when no error message is active)
+  - Error source messages now use a uniform self-describing prefix scheme: Oracle messages keep their native `ORA-XXXXX:`/`JZN-XXXXX:` prefixes and OCILIB library errors are emitted as `LIB-%05u: <message>` (for example `LIB-00007: ...`), including inside the composed `OCI_ErrorGetString()` diagnostic
 
 - `OCI_Environment` is now a public, first-class handle
   - Added `OCI_EnvironmentCreate()` and `OCI_EnvironmentFree()`, replacing `OCI_Initialize()` and `OCI_Cleanup()`
@@ -229,6 +231,7 @@
   - `OCI_ErrorGetType()` reports the error type only: `OCI_ERR_TYPE_ERROR` or `OCI_ERR_TYPE_WARNING` (the `OCI_ERR_ORACLE`, `OCI_ERR_OCILIB`, and `OCI_ERR_WARNING` type constants are removed)
   - Added `OCI_ErrorGetCategory()` reporting the originating subsystem: `OCI_ERR_CAT_LIB`, `OCI_ERR_CAT_OCI`, or `OCI_ERR_CAT_JZN` (JSON DOM errors)
   - `OCI_ErrorGetCode()` returns the code in the category's namespace; `OCI_ErrorGetOCICode()` and `OCI_ErrorGetInternalCode()` are removed
+  - Composed library-error strings gain the `LIB-XXXXX:` source prefix (for example `Error occurred at <location>: LIB-00007: ...`); Oracle-category strings are unchanged
 - `OCI_SubscriptionCreate()` no longer takes a `port` argument; configure the subscription port once with `OCI_EnvironmentSetSubscriptionPort()`.
 - `OCI_DequeueSubscribe()` is now a batch call taking a connection and an array of `OCI_Dequeue*`. Re-subscribing an already subscribed dequeue is now rejected instead of silently replacing the registration; call `OCI_DequeueUnsubscribe()` first when replacement is intended.
 - All `OCI_StatementBind*()` functions now return `OCI_Bind*` instead of `OCI_Boolean` and take a trailing `OCI_BindDirection` parameter. Bind direction is immutable: `OCI_BindSetDirection()` has been removed, while `OCI_BindGetDirection()` remains available. `OCI_StatementRegister*()` functions are unchanged.
@@ -263,6 +266,9 @@
 - Legacy boolean-fetch `Resultset::operator++`/`--`/`+=`/`-=` operators are removed; use explicit navigation or `Rows()`
 - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` have been removed.
 - `ocilib::Exception` follows the new error model: `GetType()` returns `Exception::Error`/`Exception::Warning`, `GetCategory()` returns `Exception::OracleError`/`OcilibError`/`JsonError`, and `GetCode()` returns the unified category-specific code; `GetOracleErrorCode()` and `GetInternalErrorCode()` are removed.
+- **Breaking semantic change:** `ocilib::Exception::GetMessage()` now returns only the source error message (`ORA-XXXXX: ...` or `LIB-XXXXX: ...`); the previous composed diagnostic including the error location moved to the new `Exception::ToString()` method, while `what()` continues to return the composed diagnostic. Replace `GetMessage()` with `ToString()` at call sites expecting the v4 behavior.
+- `ocilib::Exception::GetStatement()` and `GetConnection()` are now lifetime-safe: they return a null object (`IsNull()`) when the source statement or connection no longer exists — typically when it was declared inside the `try` block and destroyed by stack unwinding before the handler ran — instead of wrapping a freed handle. Test the result before using it, or declare the objects outside the `try` block.
+- `ocilib::Exception` copies share one immutable message block: copying an exception can no longer allocate, fail, or lose its message, and `what()` never returns a null pointer (empty string when no message is available).
 - `Environment::GetAllocatedBytes()` has been removed; use `GetStats(Environment::StatBytes)`.
 - `Subscription::Register()` no longer takes a `port` argument; use `Environment::SetSubscriptionPort()`.
 - `Dequeue::Subscribe()` is now a static batch call.
@@ -283,8 +289,13 @@
 - `OCI_ConnectionImmediate()` and `OCI_ConnectionImmediateFormat()` now return `FALSE` when copying a fetched value into a user-supplied `OCI_ARG_*` output argument fails (for example, an incompatible destination object type); previously the copy error was silently swallowed, the call reported `TRUE`, and the destination stayed unpopulated.
 - `OCI_TypeInfoGet()` wrong-kind probes (e.g. a view probed with `OCI_TIF_TABLE`) now record an error (`OCI_ERR_TYPEINFO_DATATYPE`, library category) when returning `NULL`; previously they returned `NULL` with no error recorded. Probing a nonexistent object still raises `ORA-04043` from the Oracle client.
 - Fixed several memory leaks and handle-leak tracking issues uncovered by the expanded test suite.
+- Array DML batch error objects no longer leak their text buffers: the composed message, location and source message buffers of each `OCI_Error` in the batch error array are now released when the batch errors are cleared (next array DML execution or statement release).
 
 ### Fixes (C++ API)
+
+- `Exception::what()` no longer truncates or drops multi-byte error text in Unicode builds: the narrow conversion buffer is sized with `MB_CUR_MAX` per wide character instead of one byte per character.
+- `Exception::GetStatement()` and `GetConnection()` no longer wrap freed handles: when the source object was already destroyed (typically by stack unwinding before the catch block runs), they return a null object (`IsNull()`) instead of a use-after-free wrapper. Exception copies share one immutable message block, so copying can no longer allocate or lose the message.
+
 
 - Fixed multi-threaded C++ API issues by replacing manual synchronization with standard C++17 facilities.
 - The `TypeInfo` constructor now throws consistently for wrong-kind probes (see the `OCI_TypeInfoGet()` error-recording fix in the C API).

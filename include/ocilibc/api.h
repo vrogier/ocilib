@@ -589,12 +589,13 @@ OCI_SYM_PUBLIC OCI_Error* OCI_API OCI_GetLastError
 
 /**
  * @brief
- * Retrieve the error message string from an error handle
+ * Retrieve the composed error message string from an error handle
  *
  * @param err - Error handle
  *
  * @return
- * The error message string, or NULL if the input handle is NULL.
+ * The composed error message string, including the error location and source message,
+ * or NULL if the input handle is NULL.
  *
  * @par Returned string lifetime
  * Ownership: borrowed — the returned pointer belongs to the OCI_Error handle. Do not free or modify it.
@@ -603,6 +604,33 @@ OCI_SYM_PUBLIC OCI_Error* OCI_API OCI_GetLastError
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ErrorGetString
+(
+    OCI_Error* err
+);
+
+/**
+ * @brief
+ * Retrieve the source error message string from an error handle
+ *
+ * @param err - Error handle
+ *
+ * @note
+ * The source message is the error text emitted by the originating subsystem, without
+ * the composed message location prefix. Oracle errors include their Oracle prefix
+ * (for example `ORA-00942:`) and OCILIB errors include their library prefix
+ * (for example `LIB-00007:`).
+ *
+ * @return
+ * The source error message string. This function never returns NULL; it returns an
+ * empty string if the input handle is NULL or if no error message is active.
+ *
+ * @par Returned string lifetime
+ * Ownership: borrowed — the returned pointer belongs to the OCI_Error handle. Do not free or modify it.
+ * It remains valid until the next error is raised on the same error handle (or thread error slot), or the error/environment is freed.
+ *
+ */
+
+OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ErrorGetMessage
 (
     OCI_Error* err
 );

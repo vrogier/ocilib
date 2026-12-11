@@ -360,6 +360,10 @@ typedef OCI_UInt16 dbtext;
 
 #define OCI_SIZE_TMP_CVT        128
 
+#define OCI_SIZE_LIB_ERR_DETAILS  OCI_SIZE_BUFFER
+#define OCI_SIZE_LIB_ERR_PREFIX   32
+#define OCI_SIZE_LIB_ERR_MESSAGE  (OCI_SIZE_LIB_ERR_DETAILS + OCI_SIZE_LIB_ERR_PREFIX)
+
 #ifdef _WINDOWS
 
 #define OCI_CVT_CHAR                  1
@@ -381,6 +385,8 @@ typedef OCI_UInt16 dbtext;
         (((OCI_Size)(amount)+((align)-1))&~((align)-1))
 
 #define osizeof(s) (sizeof(s) / sizeof(OCI_Char))
+
+#define OCI_SIZE_ERR_FMT_MARKER   (osizeof(OCI_TEXT("%s")) - (OCI_Size)1)
 
 #define ocharcount(l)  ((OCI_Int32)(l) / (OCI_Int32)sizeof(OCI_Char))
 #define dbcharcount(l) ((OCI_Int32)(l) / (OCI_Int32)sizeof(dbtext))

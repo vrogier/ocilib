@@ -52,7 +52,7 @@ int main()
     }
     catch (const Exception& ex)
     {
-        std::cerr << ex.GetMessage() << std::endl;
+        std::cerr << ex.ToString() << std::endl;
         return EXIT_FAILURE;
     }
 

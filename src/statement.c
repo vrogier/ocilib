@@ -204,7 +204,15 @@ static OCI_Boolean OcilibStatementBatchErrorClear
 
     if (NULL != stmt->batch)
     {
-        /* free internal array of OCI_Errors */
+        /* free the text buffers owned by each OCI_Error, then the array itself */
+
+        if (NULL != stmt->batch->errs)
+        {
+            for (ub4 i = 0; i < stmt->batch->count; i++)
+            {
+                OcilibErrorFreeBuffers(&stmt->batch->errs[i]);
+            }
+        }
 
         FREE(stmt->batch->errs);
 
@@ -1405,8 +1413,8 @@ static OCI_Boolean OcilibStatementBatchErrorInit
             if (NULL != hndl)
             {
                 sb4       err_code = 0;
-                OCI_Char  buffer[512];
-                OCI_Int32 err_size = osizeof(buffer);
+                OCI_Char  buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
+                OCI_Int32 err_size                = (OCI_Int32)(osizeof(buffer) * sizeof(OCI_Char));
 
                 dbtext * err_msg = (dbtext *) (buffer);
 

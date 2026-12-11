@@ -166,19 +166,24 @@ unrelated meanings in the Oracle, OCILIB and JZN namespaces.</p>
 <td>numeric code in the category namespace</td>
 </tr>
 <tr>
-<td><code>OCI_ErrorGetString</code></td>
+<td><code>OCI_ErrorGetMessage</code></td>
 <td><code>GetMessage()</code></td>
-<td>formatted message text</td>
+<td>source message only (<code>ORA-…</code> / <code>LIB-…</code> / <code>JZN-…</code>)</td>
+</tr>
+<tr>
+<td><code>OCI_ErrorGetString</code></td>
+<td><code>ToString()</code></td>
+<td>composed diagnostic with location</td>
 </tr>
 <tr>
 <td><code>OCI_ErrorGetConnection</code></td>
 <td><code>GetConnection()</code></td>
-<td>handle involved (may be empty)</td>
+<td>connection involved (empty if none, or if it no longer exists)</td>
 </tr>
 <tr>
 <td><code>OCI_ErrorGetStatement</code></td>
 <td><code>GetStatement()</code></td>
-<td>statement involved (may be empty)</td>
+<td>statement involved (empty if none, or if it no longer exists)</td>
 </tr>
 <tr>
 <td><code>OCI_ErrorGetRow</code></td>
@@ -193,17 +198,115 @@ unrelated meanings in the Oracle, OCILIB and JZN namespaces.</p>
 <tr>
 <td>—</td>
 <td><code>what()</code></td>
-<td><code>std::exception</code> message (same text)</td>
+<td><code>std::exception</code> message (same composed diagnostic as <code>ToString()</code>)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="source-handles-are-borrowed-context">Source handles are borrowed context</h2>
-<p>The connection and statement accessors answer “which object was involved?”, but they do not transfer ownership and they do not keep that object alive.</p>
-<p>In C, the handles returned by <code>OCI_ErrorGetConnection()</code> and <code>OCI_ErrorGetStatement()</code> are borrowed. In C++, the wrappers returned by <code>Exception::GetConnection()</code> and <code>Exception::GetStatement()</code> are also non-owning diagnostic context. Use them only while the original source object is alive; do not store them for later use after that object has been freed or destroyed.</p>
-<p>The portable diagnostic data are severity, category, code, message and row. If deferred processing is needed, copy those values — or your own application-specific object identifier — instead of relying on the borrowed source handles. Keeping the original source object alive until error handling is complete is also valid.</p>
+<h2 id="source-objects-the-statement-and-connection-behind-an-error">Source objects: the statement and connection behind an error</h2>
+<p>The connection and statement accessors answer “which object was involved?”. They are the bridge from a diagnostic back to live context: the SQL text that failed, the position of a parse error, the session it ran on.</p>
+<p>That context is only reachable while the object still exists. An error never keeps its source statement or connection alive.</p>
+<p>In C the rule is simple. The handles returned by the two accessors are borrowed: they stay valid until your program frees the statement or the connection, and nothing else can free them behind your back.</p>
+<p>In C++ the objects have scopes, and that changes the picture.</p>
+<p>When a call throws, the stack is unwound <em>before</em> the handler starts. Every object declared inside the <code>try</code> block is destroyed first — statements are closed, a connection declared there is logged off — and only then does the body of the <code>catch</code> run.</p>
+<p>So a statement declared inside the <code>try</code> block no longer exists when you inspect the exception. The accessor then returns an empty object rather than something unsafe.</p>
+<div class="admonition warning">
+<p class="admonition-title">The source object may already be gone</p>
+<p>In C++, always test the result of the source accessors before using it. They
+return a null object when the statement or connection was destroyed before the
+handler ran, and also when the error is simply not related to a statement or
+a connection.</p>
+</div>
+<h3 id="scenario-the-handler-needs-the-failing-sql">Scenario — the handler needs the failing SQL</h3>
+<p>A query built at run time fails, and the log entry is only useful if it shows the SQL text and where the parser stopped. Both live on the statement, not on the error.</p>
+<p>The natural layout already makes this work: the connection and the statement are declared first, and only the call that can fail sits inside the protected region.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Statement</span><span class="w"> </span><span class="o">*</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">sql</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">OCI_Error</span><span class="w">     </span><span class="o">*</span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_GetLastError</span><span class="p">();</span>
+<span class="w">    </span><span class="n">OCI_Statement</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ErrorGetStatement</span><span class="p">(</span><span class="n">err</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ErrorGetMessage</span><span class="p">(</span><span class="n">err</span><span class="p">));</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">src</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">NULL</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"sql : %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_StatementGetSql</span><span class="p">(</span><span class="n">src</span><span class="p">));</span>
+<span class="w">        </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"pos : %u</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_StatementGetSqlErrorPos</span><span class="p">(</span><span class="n">src</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">OCI_StatementFree</span><span class="p">(</span><span class="n">st</span><span class="p">);</span><span class="w">   </span><span class="cm">/* only after the error has been read */</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ocilib</span><span class="o">::</span><span class="n">Statement</span><span class="w"> </span><span class="nf">st</span><span class="p">(</span><span class="n">con</span><span class="p">);</span><span class="w">            </span><span class="cm">/* declared outside the try block */</span>
+
+<span class="k">try</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="n">sql</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ocilib</span><span class="o">::</span><span class="n">Exception</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ex</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cerr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">GetMessage</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">ocilib</span><span class="o">::</span><span class="n">Statement</span><span class="w"> </span><span class="n">src</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">GetStatement</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">src</span><span class="p">.</span><span class="n">IsNull</span><span class="p">())</span><span class="w">                </span><span class="cm">/* st is still alive: src is usable */</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cerr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"sql : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">src</span><span class="p">.</span><span class="n">GetSql</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cerr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"pos : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">src</span><span class="p">.</span><span class="n">GetSqlErrorPos</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<h3 id="scenario-the-objects-are-local-to-the-protected-block">Scenario — the objects are local to the protected block</h3>
+<p>Sometimes the whole unit of work lives inside the protected block: a helper that opens a statement, runs it and lets it go. The error then outlives the statement.</p>
+<p>In C++ the source accessor returns a null object in that case. In C the equivalent mistake is reading the error after the cleanup calls, which have already reset it.</p>
+<p>The fix is the same in both languages: save what the handler will need <em>before</em> the failure can happen, in a variable that outlives the block.</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="k">const</span><span class="w"> </span><span class="n">OCI_Char</span><span class="w"> </span><span class="o">*</span><span class="n">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"select * from departments where deptno = :id"</span><span class="p">;</span>
+
+<span class="n">OCI_Statement</span><span class="w"> </span><span class="o">*</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
+<span class="n">OCI_Boolean</span><span class="w">    </span><span class="n">ok</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementExecute</span><span class="p">(</span><span class="n">st</span><span class="p">,</span><span class="w"> </span><span class="n">sql</span><span class="p">);</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">ok</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* read the error first: the free call below resets it */</span>
+<span class="w">    </span><span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span><span class="w"> </span><span class="s">"%s</span><span class="se">\n</span><span class="s">sql : %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">            </span><span class="n">OCI_ErrorGetMessage</span><span class="p">(</span><span class="n">OCI_GetLastError</span><span class="p">()),</span><span class="w"> </span><span class="n">sql</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">OCI_StatementFree</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
+</pre></div>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ocilib</span><span class="o">::</span><span class="n">String</span><span class="w"> </span><span class="n">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"select * from departments where deptno = :id"</span><span class="p">;</span>
+
+<span class="k">try</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">ocilib</span><span class="o">::</span><span class="n">Statement</span><span class="w"> </span><span class="nf">st</span><span class="p">(</span><span class="n">con</span><span class="p">);</span><span class="w">        </span><span class="cm">/* local to the try block */</span>
+<span class="w">    </span><span class="n">st</span><span class="p">.</span><span class="n">Execute</span><span class="p">(</span><span class="n">sql</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ocilib</span><span class="o">::</span><span class="n">Exception</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ex</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="cm">/* st was destroyed during unwinding: ex.GetStatement().IsNull() is true */</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cerr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">GetMessage</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">sql : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">sql</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div></div>
+<h3 id="advice">Advice</h3>
+<ul>
+<li>
+<p><strong>Give the statement and the connection a wider scope than the protected call.</strong> It is the usual layout anyway, and the handler then sees both objects.</p>
+</li>
+<li>
+<p><strong>When the objects must be local, save the context first.</strong> Keep the SQL text, the bind values or your own identifier in outer variables — or handle the error inside the scope and rethrow.</p>
+</li>
+<li>
+<p><strong>For logging and deferred processing, rely on the error's own fields.</strong> Severity, category, code, row and messages are copied into the C++ exception: they survive copies, storage and a rethrow on another thread. In C, copy them out of the error before the next call.</p>
+</li>
+<li>
+<p><strong>Do not keep a source object around "for later".</strong> In C++ a non-null result shares ownership with the original object, so storing it keeps the statement — or the whole session — open. In C a stored handle simply dangles once the object is freed.</p>
+</li>
+</ul>
 <h2 id="anatomy-of-an-error-message">Anatomy of an error message</h2>
 <p><code>OCI_ErrorGetString()</code> does not return only the underlying database or library text.</p>
-<p>OCILIB formats every error message as:</p>
+<p>OCILIB formats every composed error message as:</p>
 <div class="highlight"><pre><span></span><code>Error occurred at &lt;location&gt;: &lt;source message&gt;
 </code></pre></div>
 
@@ -213,16 +316,23 @@ unrelated meanings in the Oracle, OCILIB and JZN namespaces.</p>
   internal OCILIB implementation function that detected or propagated the failure.
   It is often an <code>Ocilib...</code> implementation name rather than the public <code>OCI_...</code>
   wrapper you called.</li>
-<li><code>&lt;source message&gt;</code> comes from the reporting layer: Oracle's error text for
-  <code>OCI_ERR_CAT_OCI</code>, OCILIB's own formatted diagnostic for <code>OCI_ERR_CAT_LIB</code>, or
-  the JSON DOM diagnostic for <code>OCI_ERR_CAT_JZN</code>.</li>
+<li><code>&lt;source message&gt;</code> is the value returned by <code>OCI_ErrorGetMessage()</code> — Oracle's
+  error text for <code>OCI_ERR_CAT_OCI</code>, OCILIB's own formatted diagnostic for
+  <code>OCI_ERR_CAT_LIB</code>, or the JSON DOM diagnostic for <code>OCI_ERR_CAT_JZN</code>.</li>
 </ul>
-<p>For example, calling <code>OCI_StatementExecute(NULL, ...)</code> after initialization
-produces this OCILIB error string:</p>
-<div class="highlight"><pre><span></span><code><span class="go">Error occurred at OcilibStatementExecute: A null Statement handle has been provided</span>
+<p>Every source message is self-describing. Oracle supplies prefixes such as
+<code>ORA-00942:</code> or <code>JZN-00xxx:</code> itself; OCILIB prefixes library errors centrally as
+<code>LIB-%05u:</code> using the numeric error code. For example, calling
+<code>OCI_StatementExecute(NULL, ...)</code> after initialization produces this source
+message:</p>
+<div class="highlight"><pre><span></span><code><span class="go">LIB-00007: A null Statement handle has been provided</span>
 </code></pre></div>
 
-<p>That one string corresponds to these structured fields:</p>
+<p>and this composed error string:</p>
+<div class="highlight"><pre><span></span><code><span class="go">Error occurred at OcilibStatementExecute: LIB-00007: A null Statement handle has been provided</span>
+</code></pre></div>
+
+<p>That composed string corresponds to these structured fields:</p>
 <table>
 <thead>
 <tr>
@@ -241,14 +351,18 @@ produces this OCILIB error string:</p>
 </tr>
 <tr>
 <td>code</td>
-<td>numeric value of <code>OCI_ERR_NULL_POINTER</code></td>
+<td>numeric value of <code>OCI_ERR_NULL_POINTER</code> (<code>7</code>)</td>
 </tr>
 <tr>
 <td>location</td>
 <td><code>OcilibStatementExecute</code></td>
 </tr>
 <tr>
-<td>message</td>
+<td>source message</td>
+<td><code>LIB-00007: A null Statement handle has been provided</code></td>
+</tr>
+<tr>
+<td>composed message</td>
 <td>the complete formatted string above</td>
 </tr>
 </tbody>
@@ -259,13 +373,25 @@ produces this OCILIB error string:</p>
 
 <p>Here the category is <code>OCI_ERR_CAT_OCI</code> / <code>Exception::OracleError</code>, and the
 code field is <code>1017</code>.</p>
-<p>Do not parse the message string to recover structured values.</p>
+<p>Do not parse either message string to recover structured values.</p>
 <p>Use <code>OCI_ErrorGetCode()</code>, <code>OCI_ErrorGetLocation()</code> and the other accessors in C.
-In C++, use the accessors that <code>ocilib::Exception</code> exposes, such as <code>GetCode()</code>,
-<code>GetCategory()</code> and <code>GetMessage()</code>.</p>
-<p>The string is for humans and logs.</p>
+Use <code>OCI_ErrorGetMessage()</code> when you want only the source text (<code>ORA-01017: ...</code>
+or <code>LIB-00007: ...</code>) and <code>OCI_ErrorGetString()</code> when you want the full
+human-oriented diagnostic including the location. In C++, the same split is
+<code>Exception::GetMessage()</code> (source only) versus <code>Exception::ToString()</code> (composed);
+<code>what()</code> returns the composed diagnostic as a <code>const char*</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="n">OCI_Char</span><span class="w"> </span><span class="o">*</span><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ErrorGetMessage</span><span class="p">(</span><span class="n">err</span><span class="p">);</span><span class="w">  </span><span class="cm">/* ORA-01017: ... */</span>
+<span class="k">const</span><span class="w"> </span><span class="n">OCI_Char</span><span class="w"> </span><span class="o">*</span><span class="n">full</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_ErrorGetString</span><span class="p">(</span><span class="n">err</span><span class="p">);</span><span class="w">   </span><span class="cm">/* Error occurred at ... */</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="n">ocilib</span><span class="o">::</span><span class="n">String</span><span class="w"> </span><span class="n">source</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">GetMessage</span><span class="p">();</span><span class="w">  </span><span class="cm">/* ORA-01017: ... */</span>
+<span class="n">ocilib</span><span class="o">::</span><span class="n">String</span><span class="w"> </span><span class="n">full</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span><span class="w">    </span><span class="cm">/* Error occurred at ... */</span>
+</code></pre></div>
+
+<p>The composed string is for humans and logs; the source message is useful for UI
+display, structured logging, and error mapping.</p>
 <p>C++ currently has no <code>GetLocation()</code> accessor — the location remains visible inside
-<code>GetMessage()</code> / <code>what()</code>.</p>
+<code>ToString()</code> / <code>what()</code>.</p>
 <h2 id="two-delivery-channels">Two delivery channels</h2>
 <p><strong>1. The error handler</strong> — the callback you registered when creating the environment.
 It fires <em>immediately</em> inside the failing call, before control returns to you; you
@@ -301,9 +427,10 @@ after a failed call, handy when no handler is registered or you want details at 
 <span class="p">}</span>
 <span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ocilib</span><span class="o">::</span><span class="n">Exception</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ex</span><span class="p">)</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cerr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"commit failed: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">GetMessage</span><span class="p">()</span>
+<span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cerr</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"commit failed: "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">ToString</span><span class="p">()</span>
 <span class="w">              </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">" (code "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">GetCode</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">")</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
-<span class="w">    </span><span class="cm">/* ex also has GetType(), GetCategory(), GetConnection(), GetStatement(), GetRow() */</span>
+<span class="w">    </span><span class="cm">/* ex also has GetType(), GetCategory(), GetRow(), and the source</span>
+<span class="cm">       objects GetConnection() / GetStatement() (test them with IsNull()) */</span>
 <span class="p">}</span>
 </pre></div>
 </div></div>
@@ -353,7 +480,7 @@ Enable warnings on the environment if your application wants these notices.</p>
 <p>The handler is <em>notification</em>, not prevention — you still must check
 returns; <code>GetLastError</code> is per-thread — call it from the thread that failed;
 and the C++ exception carries the same <code>OCI_Error</code> fields — <code>e.GetMessage()</code>,
-<code>e.GetCode()</code> and <code>e.GetCategory()</code> map one-to-one.</p>
+<code>e.ToString()</code>, <code>e.GetCode()</code> and <code>e.GetCategory()</code> map one-to-one.</p>
 </div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
@@ -370,6 +497,12 @@ and the C++ exception carries the same <code>OCI_Error</code> fields — <code>e
   call it from the thread that failed, before another failure on that thread replaces it.</li>
 <li><strong>Letting a noisy handler hide logic</strong> — for batch work, check returns at the call
   site; use the handler for logging only.</li>
+<li><strong>Using a source object without testing it</strong> — in C++ the statement or connection
+  behind an exception is a null object when it was declared inside the <code>try</code> block;
+  in C the accessors return NULL when the error has no such source.</li>
+<li><strong>Expecting the SQL text far up the call stack</strong> — by the time an exception reaches
+  a top-level handler, the statement that raised it is long gone. Capture the context
+  where the statement lives.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>

@@ -44,6 +44,11 @@ OCI_SYM_LOCAL void OcilibErrorFree
     OCI_Error *err
 );
 
+OCI_SYM_LOCAL void OcilibErrorFreeBuffers
+(
+    OCI_Error *err
+);
+
 OCI_SYM_LOCAL void OcilibErrorReset
 (
     OCI_Error *err
@@ -81,6 +86,11 @@ OCI_SYM_LOCAL OCI_Error * OcilibErrorGetLastError
 );
 
 OCI_SYM_LOCAL const OCI_Char* OcilibErrorGetString
+(
+    OCI_Error* err
+);
+
+OCI_SYM_LOCAL const OCI_Char* OcilibErrorGetMessage
 (
     OCI_Error* err
 );

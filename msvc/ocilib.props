@@ -34,13 +34,20 @@
     </Link>
   </ItemDefinitionGroup>
   <!-- opt-in AddressSanitizer: msbuild /p:EnableASAN=true (used by scripts/build_asan.bat).
-       Use a dedicated IntDir/OutDir override so instrumented objects never mix with regular ones. -->
+       Use a dedicated IntDir/OutDir override so instrumented objects never mix with regular ones.
+
+       _DISABLE_VECTOR_ANNOTATION / _DISABLE_STRING_ANNOTATION: the tests link the prebuilt,
+       non-instrumented gtest static libraries. Sharing std::string / std::vector objects between
+       annotated and non-annotated code makes ASan report false container-overflow errors (the
+       test binary aborted in gtest static initialization), so the STL container annotations are
+       turned off for instrumented code. Heap, stack and global checks are unaffected.
+
+       /fsanitize=address is a compiler option only: the ASan runtime is pulled in through
+       directives embedded in the instrumented objects, link.exe does not accept the flag. -->
   <ItemDefinitionGroup Condition="'$(EnableASAN)'=='true'">
     <ClCompile>
       <AdditionalOptions>/fsanitize=address %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>_DISABLE_VECTOR_ANNOTATION;_DISABLE_STRING_ANNOTATION;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
-    <Link>
-      <AdditionalOptions>/fsanitize=address %(AdditionalOptions)</AdditionalOptions>
-    </Link>
   </ItemDefinitionGroup>
 </Project>

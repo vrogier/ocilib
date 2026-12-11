@@ -55,4 +55,4 @@ Part 0 setup pages.
 
 !!! note "Looking for complete applications?"
     The five end-to-end utilities of `demo/apps/` (sqlshell, datatransfer, schemadiff,
-    dbmonitor, jsonstore) are covered in the [demo applications appendix](945-appendix-demo-apps.md).
+    dbmonitor, jsonstore) are covered in the [demo applications appendix](appendix-demo-apps.html).

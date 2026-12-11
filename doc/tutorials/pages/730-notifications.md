@@ -160,7 +160,7 @@ Database change notification is a subscription + callback model:
 
 !!! tip "See it in a real application"
     `dbmonitor` — a live monitoring console (`demo/apps/dbmonitor/`) — combines connection pooling, continuous query notification and multi-threaded event handling into a refreshing dashboard. See the
-    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+    [demo applications appendix](appendix-demo-apps.html) for how to build and run it.
 
 ## Recap
 

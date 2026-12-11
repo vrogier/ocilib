@@ -241,7 +241,7 @@ Advanced SODA adds query-by-example, bulk operations, and indexes:
 
 !!! tip "See it in a real application"
     `jsonstore` — a document-store CLI (`demo/apps/jsonstore/`) — compare its keyed access, `--filter` QBE handling and `--limit`/`--skip` pagination with the advanced operations of this page. See the
-    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+    [demo applications appendix](appendix-demo-apps.html) for how to build and run it.
 
 ## Recap
 

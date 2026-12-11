@@ -319,7 +319,7 @@ public:
         }
         catch (const Exception& ex)
         {
-            std::cerr << ex.what() << '\n';
+            std::cerr << ex.GetMessage() << '\n';
         }
     }
 
@@ -572,7 +572,7 @@ void cmd_set(SqlShell& shell, const std::string& args)
         }
         catch (const Exception& ex)
         {
-            std::cerr << ex.what() << '\n';
+            std::cerr << ex.GetMessage() << '\n';
         }
     }
     else
@@ -711,7 +711,7 @@ MetaResult handle_meta_command(SqlShell& shell, const std::string& raw_line, con
             }
             catch (const Exception& ex)
             {
-                std::cerr << ex.what() << '\n';
+                std::cerr << ex.GetMessage() << '\n';
             }
         }
         else
@@ -826,7 +826,7 @@ int main(int argc, char* argv[])
     }
     catch (const Exception& ex)
     {
-        std::cerr << ex.what() << '\n';
+        std::cerr << ex.GetMessage() << '\n';
         return EXIT_FAILURE;
     }
 

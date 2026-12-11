@@ -353,6 +353,7 @@ namespace ocilib
             void AcquireAllocatedWithNotification(T handle, Handle* parent, FreeNotifyFunc freeNotify);
             void AcquireAllocatedWithLifetime(T handle, Handle* parent, std::shared_ptr<void> lifetime);
             void Acquire(const HandleHolder& other);
+            void AcquireControl(std::shared_ptr<HandleControl<T> > control);
 
             void Acquire(T handle, bool allocated, Handle* parent, std::shared_ptr<HandleStore> store, FreeNotifyFunc freeNotify = nullptr,
                          AnyPointer extraInfo = nullptr, std::shared_ptr<void> lifetime = std::shared_ptr<void>());

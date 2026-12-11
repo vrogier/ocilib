@@ -150,6 +150,77 @@ namespace TestCApi
 
     }
 
+    TEST(TestError, LibErrorMessage_HasPrefixedSourceAndComposedString)
+    {
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        ASSERT_FALSE(OCI_StatementFree(nullptr));
+
+        auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        ASSERT_EQ(OCI_ERR_CAT_LIB, OCI_ErrorGetCategory(err));
+        ASSERT_EQ(OCI_ERR_NULL_POINTER, OCI_ErrorGetCode(err));
+
+        const auto* sourceText = OCI_ErrorGetMessage(err);
+        ASSERT_NE(nullptr, sourceText);
+        const String source(sourceText);
+
+        OCI_Char prefixBuffer[32];
+        osprintf(prefixBuffer, OCI_TEXT("LIB-%05u: "), static_cast<unsigned int>(OCI_ERR_NULL_POINTER));
+        const String prefix(prefixBuffer);
+
+        ASSERT_EQ(OCI_TEXT("LIB-00007: "), prefix);
+        ASSERT_EQ(prefix, source.substr(0, prefix.size()));
+        ASSERT_GT(source.size(), prefix.size());
+
+        const auto* composedText = OCI_ErrorGetString(err);
+        ASSERT_NE(nullptr, composedText);
+        const String composed(composedText);
+
+        ASSERT_EQ(0u, composed.find(OCI_TEXT("Error occurred at ")));
+        ASSERT_TRUE(composed.size() >= source.size());
+        ASSERT_EQ(source, composed.substr(composed.size() - source.size()));
+    }
+
+    TEST(TestError, OracleErrorMessage_PassesThroughSourceAndComposedString)
+    {
+        const auto con = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, con);
+
+        const auto stmt = OCI_StatementCreate(con);
+        ASSERT_NE(nullptr, stmt);
+
+        ASSERT_FALSE(OCI_StatementExecute(stmt, OCI_TEXT("select * from nonexistent_table_xyz")));
+
+        auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        ASSERT_EQ(OCI_ERR_CAT_OCI, OCI_ErrorGetCategory(err));
+
+        const auto* sourceText = OCI_ErrorGetMessage(err);
+        ASSERT_NE(nullptr, sourceText);
+        const String source(sourceText);
+        ASSERT_EQ(0u, source.find(OCI_TEXT("ORA-")));
+
+        const auto* composedText = OCI_ErrorGetString(err);
+        ASSERT_NE(nullptr, composedText);
+        const String composed(composedText);
+
+        ASSERT_EQ(0u, composed.find(OCI_TEXT("Error occurred at ")));
+        ASSERT_TRUE(composed.size() >= source.size());
+        ASSERT_EQ(source, composed.substr(composed.size() - source.size()));
+
+        ASSERT_TRUE(OCI_StatementFree(stmt));
+        ASSERT_TRUE(OCI_ConnectionFree(con));
+    }
+
+    TEST(TestError, ErrorGetMessageWithoutError_ReturnsEmptyString)
+    {
+        const auto* sourceText = OCI_ErrorGetMessage(nullptr);
+        ASSERT_NE(nullptr, sourceText);
+        ASSERT_EQ(String(), String(sourceText));
+    }
+
     TEST(TestError, ErrorFromDateTimestampIntervalApi_ReportsSource)
     {
         auto env = GetEnvironment(nullptr);
@@ -476,6 +547,10 @@ namespace TestCApi
         ASSERT_EQ(OCI_ERR_TYPE_WARNING, OCI_ErrorGetType(err));
         ASSERT_EQ(OCI_ERR_CAT_OCI, OCI_ErrorGetCategory(err));
         ASSERT_TRUE(28098 == OCI_ErrorGetCode(err) || 28002 == OCI_ErrorGetCode(err));
+
+        const auto* warningMessage = OCI_ErrorGetMessage(err);
+        ASSERT_NE(nullptr, warningMessage);
+        ASSERT_EQ(0u, String(warningMessage).find(OCI_TEXT("ORA-")));
 
         ASSERT_TRUE(OCI_AuthInfoFree(auth));
         ASSERT_TRUE(OCI_EnvironmentFree(env));

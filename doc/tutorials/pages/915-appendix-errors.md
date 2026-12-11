@@ -13,14 +13,21 @@ part: 10
 | `OCI_ErrorGetType` | `OCI_ErrorType` | `OCI_ERR_TYPE_ERROR` (1) / `OCI_ERR_TYPE_WARNING` (2) |
 | `OCI_ErrorGetCategory` | `OCI_ErrorCategory` | `OCI_ERR_CAT_LIB` (1) / `OCI_ERR_CAT_OCI` (2) / `OCI_ERR_CAT_JZN` (3) |
 | `OCI_ErrorGetCode` | `OCI_ErrorCode` | Oracle `ORA-xxxxx` number or OCILIB internal code |
-| `OCI_ErrorGetString` | `const OCI_Char*` | formatted message |
+| `OCI_ErrorGetMessage` | `const OCI_Char*` | source message only (`ORA-…`, `JZN-…`, or `LIB-…`); empty string when none |
+| `OCI_ErrorGetString` | `const OCI_Char*` | composed diagnostic: `Error occurred at <location>: <source message>` |
 | `OCI_ErrorGetConnection` / `GetStatement` | handles | source objects (may be NULL) |
-| `OCI_ErrorGetRow` | `OCI_UInt32` | batch/array row index when relevant |
-| `OCI_ErrorGetLocation` | `const char*` | OCILIB function that raised it |
+| `OCI_ErrorGetRow` | `OCI_Int32` | 0-based batch/array row index when relevant, `-1` otherwise |
+| `OCI_ErrorGetLocation` | `const OCI_Char*` | OCILIB function that raised it |
 
 C++ `ocilib::Exception` mirrors: `GetType()` (`ExceptionType`),
-`GetCategory()` (`ExceptionCategory`), `GetCode()`, `GetMessage()`/`what()`,
-`GetConnection()`, `GetStatement()`, `GetRow()`.
+`GetCategory()` (`ExceptionCategory`), `GetCode()`, `GetMessage()` (source only),
+`ToString()`/`what()` (composed diagnostic), `GetConnection()`, `GetStatement()`,
+`GetRow()`.
+
+Source messages are self-describing: Oracle supplies `ORA-XXXXX:` / `JZN-XXXXX:`
+prefixes, while OCILIB emits `LIB-XXXXX:` using the five-digit `OCI_ERR_*` code
+(for example `LIB-00007:`). The prefix is part of the source message and therefore
+appears in both the source-only and composed forms.
 
 ## Categories decoded
 

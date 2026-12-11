@@ -135,7 +135,7 @@ Schema describe is the dictionary-introspection entry point:
 
 !!! tip "See it in a real application"
     `schemadiff` — a schema comparison utility (`demo/apps/schemadiff/`) — applies `OCI_TypeInfo` metadata introspection and `user_*` view queries across two simultaneous connections to produce a column-level diff report. See the
-    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+    [demo applications appendix](appendix-demo-apps.html) for how to build and run it.
 
 ## Recap
 

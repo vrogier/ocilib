@@ -2435,6 +2435,14 @@ const OCI_Char* OCI_API OCI_ErrorGetString
     return OcilibErrorGetString(err);
 }
 
+const OCI_Char* OCI_API OCI_ErrorGetMessage
+(
+    OCI_Error* err
+)
+{
+    return OcilibErrorGetMessage(err);
+}
+
 OCI_ErrorType OCI_API OCI_ErrorGetType
 (
     OCI_Error* err

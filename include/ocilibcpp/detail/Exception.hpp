@@ -20,177 +20,130 @@
 
 #pragma once
 
+#include <cstdlib>
+#include <cwchar>
+
 #include "ocilibcpp/types.hpp"
 
 namespace ocilib
 {
-    inline Exception::Exception() noexcept
-        : _what(nullptr),
-        _pStatement(nullptr),
-        _pConnection(nullptr),
-        _row(0),
-        _type(static_cast<ExceptionType::Type>(0)),
-        _category(static_cast<ExceptionCategory::Type>(0)),
-        _code(0)
-    {
-
-    }
-
     inline Exception::Exception(OCI_Error *err) noexcept
-        : _what(nullptr),
-        _pStatement(OCI_ErrorGetStatement(err)),
-        _pConnection(OCI_ErrorGetConnection(err)),
+        :
         _row(OCI_ErrorGetRow(err)),
         _type(static_cast<ExceptionType::Type>(OCI_ErrorGetType(err))),
         _category(static_cast<ExceptionCategory::Type>(OCI_ErrorGetCategory(err))),
         _code(OCI_ErrorGetCode(err))
     {
-        SetWhat(OCI_ErrorGetString(err));
+        OCI_Statement* pStatement = OCI_ErrorGetStatement(err);
+        OCI_Connection* pConnection = OCI_ErrorGetConnection(err);
+
+        _texts = CaptureTexts(OCI_ErrorGetMessage(err), OCI_ErrorGetString(err));
+
+        /* must come last: resolving the handle store calls the C API, which
+           resets the thread error object 'err' may point to */
+
+        _statement = CaptureSource(pStatement);
+        _connection = CaptureSource(pConnection);
     }
 
-    inline Exception::Exception(const Exception& other) noexcept : Exception()
+    inline std::shared_ptr<const Exception::Texts> Exception::CaptureTexts(const OCI_Char* message, const OCI_Char* fullMessage) noexcept
     {
-        *this = other;
-    }
-
-    inline Exception::~Exception() noexcept
-    {
-        delete [] _what;
-    }
-
-    inline Exception& Exception::operator = (const Exception& other) noexcept
-    {
-        if (this != &other)
+        try
         {
-            _pStatement = other._pStatement;
-            _pConnection = other._pConnection;
-            _row = other._row;
-            _type = other._type;
-            _category = other._category;
-            _code = other._code;
+            auto texts = std::make_shared<Texts>();
 
-            CopyWhat(other._what);
-        }
+            if (message)
+            {
+                texts->message = message;
+            }
 
-        return *this;
-    }
+            if (fullMessage)
+            {
+                texts->fullMessage = fullMessage;
 
-    inline void Exception::CopyWhat(const char* value) noexcept
-    {
-        if (_what)
-        {
-            delete[] _what;
-            _what = nullptr;
-        }
+#if !defined(OCI_CHARSET_MBCS)
 
-        if (!value)
-        {
-            return;
-        }
+                /* a wide character may need several bytes in the current locale */
 
-        const Size len = strlen(value) + 1;
+                const Size bufferLength = texts->fullMessage.size() * static_cast<Size>(MB_CUR_MAX);
 
-        _what = new (std::nothrow) char[len];
-        if (_what)
-        {
-            memcpy(_what, value, len);
-        }
-    }
+                texts->what.resize(bufferLength);
 
-    inline void Exception::SetWhat(const OCI_Char* value) noexcept
-    {
+                const OCI_Char* ptr = fullMessage;
 
-#if defined(OCI_CHARSET_MBCS)
-
-        CopyWhat(value);
-
-#else
-
-        if (_what)
-        {
-            delete[] _what;
-            _what = nullptr;
-        }
-
-        if (!value)
-        {
-            return;
-        }
-
-        const Size valueLength = wcslen(value);
-
-        _what = new (std::nothrow) char[valueLength + 1];
-        if (_what)
-        {
-            const OCI_Char* ptr = value;
-
-            mbstate_t mbs{};
+                mbstate_t mbs{};
 
     #if defined(_MSC_VER)
-            __pragma(warning(disable : 4996))
+                __pragma(warning(disable : 4996))
     #endif
 
-            const Size convLength = wcsrtombs(_what, &ptr, valueLength, &mbs);
+                const Size convLength = wcsrtombs(&texts->what[0], &ptr, bufferLength, &mbs);
 
     #if defined(_MSC_VER)
-            __pragma(warning(default: 4996))
+                __pragma(warning(default: 4996))
     #endif
 
-            const Size whatLength = (static_cast<Size>(-1) == convLength) ? 0 : convLength;
-
-            _what[whatLength] = 0;
-        }
+                texts->what.resize((static_cast<Size>(-1) == convLength) ? 0 : convLength);
 
 #endif
+            }
+
+            return texts;
+        }
+        catch (...)
+        {
+            return nullptr;
+        }
+    }
+
+    template<class T>
+    inline std::weak_ptr<core::HandleControl<T> > Exception::CaptureSource(T handle) noexcept
+    {
+        try
+        {
+            if (handle)
+            {
+                const Environment* env = Environment::GetInstance(OCI_HandleGetEnvironment(handle));
+
+                if (env && env->_store)
+                {
+                    return env->_store->Find<T>(handle);
+                }
+            }
+        }
+        catch (...)
+        {
+        }
+
+        return std::weak_ptr<core::HandleControl<T> >();
     }
 
     inline const char * Exception::what() const noexcept
     {
-        return _what;
+        if (!_texts)
+        {
+            return "";
+        }
+
+#if defined(OCI_CHARSET_MBCS)
+
+        return _texts->fullMessage.c_str();
+
+#else
+
+        return _texts->what.c_str();
+
+#endif
     }
 
     inline String Exception::GetMessage() const
     {
-        const char* str = what();
+        return _texts ? _texts->message : String();
+    }
 
-        if (!str)
-        {
-            return String{};
-        }
-
-        String message;
-
-#if defined(OCI_CHARSET_MBCS)
-
-        message = str;
-
-#else
-
-        const Size valueLength = strlen(str);
-
-        message.resize(valueLength);
-
-        const char* ptr = str;
-
-        mbstate_t mbs{};
-
-#if defined(_MSC_VER)
-        __pragma(warning(disable : 4996))
-#endif
-
-        const Size convLength = mbsrtowcs(&message[0], &ptr, valueLength, &mbs);
-
-#if defined(_MSC_VER)
-        __pragma(warning(default: 4996))
-#endif
-
-        const Size messLength = (static_cast<Size>(-1) == convLength) ? 0 : convLength;
-
-        message.resize(messLength);
-
-#endif
-
-        return message;
+    inline String Exception::ToString() const
+    {
+        return _texts ? _texts->fullMessage : String();
     }
 
     inline Exception::ExceptionType Exception::GetType() const
@@ -210,12 +163,16 @@ namespace ocilib
 
     inline Statement Exception::GetStatement() const
     {
-        return Statement(_pStatement, nullptr);
+        Statement result;
+        result.AcquireControl(_statement.lock());
+        return result;
     }
 
     inline Connection Exception::GetConnection() const
     {
-        return Connection(_pConnection, nullptr, false);
+        Connection result;
+        result.AcquireControl(_connection.lock());
+        return result;
     }
 
     inline Int32 Exception::GetRow() const

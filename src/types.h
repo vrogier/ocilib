@@ -245,13 +245,15 @@ struct OCI_Error
     OCI_HANDLE(void);
     void             *source_ptr;   /* pointer to source ptr */
     OCI_Char         *location;        /* location (method) */
-    OCI_Char         *message;         /* error message */
+    OCI_Char         *message;         /* composed error message */
+    OCI_Char         *source;          /* source error message */
     OCI_ErrorType     type;         /* OCI_ERR_TYPE_ERROR / OCI_ERR_TYPE_WARNING */
     OCI_ErrorCategory category;     /* OCI_ERR_CAT_LIB / OCI_ERR_CAT_OCI / OCI_ERR_CAT_JZN */
     OCI_PointerType   source_type;  /* source type */
     OCI_ErrorCode     code;         /* error code in the category's namespace (OCI/OCILIB/JZN) */
-    OCI_UInt32        location_len; /* length of error location */
-    OCI_UInt32        message_len;  /* length of error message */
+    OCI_UInt32        location_len; /* capacity of error location */
+    OCI_UInt32        message_len;  /* capacity of composed error message */
+    OCI_UInt32        source_len;   /* capacity of source error message */
     ub4               row;          /* Error row offset (array DML) */
     OCI_Boolean       active;       /* to avoid recursive exceptions */
 };

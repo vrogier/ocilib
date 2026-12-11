@@ -15,7 +15,8 @@ These tutorials target **v5**. If you know OCILIB 4.x, the map is short:
 | `OCI_Cleanup()` | `OCI_EnvironmentFree(env)` | everywhere |
 | global error handler/state | per-`OCI_Environment` state + `OCI_HandleGetEnvironment` | 080/150 |
 | disabled warnings hidden from polling but still delivered to the error handler | disabled warnings suppressed at emission — no handler, error object, warning log diagnostic, or C++ exception | 080/915 |
-| `OCI_ErrorGetType` (err vs warning) + `GetOCICode`/`GetInternalCode` | `GetType` (severity), `GetCategory` (`LIB`/`OCI`/`JZN`), unified `GetCode` | 080/915 |
+| `OCI_ErrorGetType` (err vs warning) + `GetOCICode`/`GetInternalCode` | `GetType` (severity), `GetCategory` (`LIB`/`OCI`/`JZN`), unified `GetCode`; `OCI_ErrorGetMessage` exposes the prefixed source message | 080/915 |
+| C++ `Exception::GetMessage()` = composed error text | **breaking semantic split:** use `Exception::ToString()` for the old composed text; `GetMessage()` now returns only the `ORA-…`/`LIB-…` source message. OCILIB errors also gain the `LIB-XXXXX:` prefix | 080/915 |
 | XA transactions, public `OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey` | **removed** — C11 threads inside; `OCI_Transaction` covers local/global tx | 415/430 |
 | `ocilib::ostring` | `ocilib::String` (`ostring` kept as alias) | 510 |
 | JSON/SODA/sharding/vectors | new in v5 | 540/570/850–860 |

@@ -274,7 +274,7 @@ OCI_Int32 omain(OCI_Int32 argc, oarg* argv[])
     }
     catch (const Exception &ex)
     {
-        ocout << ex.GetMessage() << oendl;
+        ocout << ex.ToString() << oendl;
     }
 
     if (con)

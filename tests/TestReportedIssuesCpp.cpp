@@ -65,7 +65,7 @@ namespace TestCppApi
         catch (const Exception& ex)
         {
             ansiMessage = ex.what();
-            wideMessage = ex.GetMessage();
+            wideMessage = ex.ToString();
         }
 
         std::wstring convertedMessage = ConverStringToAnsi(ansiMessage);
@@ -434,7 +434,7 @@ namespace TestCppApi
         }
         catch (const Exception& ex)
         {
-            errMessage = ex.GetMessage();
+            errMessage = ex.ToString();
             errCode = ex.GetCode();
         }
 
@@ -586,7 +586,7 @@ namespace TestCppApi
         }
         catch (const Exception& ex)
         {
-            errMessage = ex.GetMessage();
+            errMessage = ex.ToString();
             errCode = ex.GetCode();
         }
 
@@ -601,7 +601,7 @@ namespace TestCppApi
         }
         catch (const Exception& ex)
         {
-            errMessage = ex.GetMessage();
+            errMessage = ex.ToString();
             errCode = ex.GetCode();
         }
 

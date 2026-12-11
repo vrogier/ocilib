@@ -121,6 +121,12 @@ namespace ocilib
         }
 
         template<class T>
+        void HandleHolder<T>::AcquireControl(std::shared_ptr<HandleControl<T> > control)
+        {
+            _control = (control && control->GetHandle()) ? std::move(control) : nullptr;
+        }
+
+        template<class T>
         void HandleHolder<T>::Acquire(T handle, bool allocated, Handle* parent, std::shared_ptr<HandleStore> store, FreeNotifyFunc freeNotify,
                                       AnyPointer extraInfo, std::shared_ptr<void> lifetime)
         {

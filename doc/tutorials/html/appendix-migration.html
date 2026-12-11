@@ -75,7 +75,12 @@
 </tr>
 <tr>
 <td><code>OCI_ErrorGetType</code> (err vs warning) + <code>GetOCICode</code>/<code>GetInternalCode</code></td>
-<td><code>GetType</code> (severity), <code>GetCategory</code> (<code>LIB</code>/<code>OCI</code>/<code>JZN</code>), unified <code>GetCode</code></td>
+<td><code>GetType</code> (severity), <code>GetCategory</code> (<code>LIB</code>/<code>OCI</code>/<code>JZN</code>), unified <code>GetCode</code>; <code>OCI_ErrorGetMessage</code> exposes the prefixed source message</td>
+<td>080/915</td>
+</tr>
+<tr>
+<td>C++ <code>Exception::GetMessage()</code> = composed error text</td>
+<td><strong>breaking semantic split:</strong> use <code>Exception::ToString()</code> for the old composed text; <code>GetMessage()</code> now returns only the <code>ORA-…</code>/<code>LIB-…</code> source message. OCILIB errors also gain the <code>LIB-XXXXX:</code> prefix</td>
 <td>080/915</td>
 </tr>
 <tr>

@@ -198,65 +198,55 @@ static const OCI_Char * HandleNames[OCI_HDLE_COUNT] =
     OCI_TEXT("OCI Object handles")
 };
 
+static void OcilibExceptionFormatLibraryMessage
+(
+    OCI_Char      * message,
+    OCI_Int32       size,
+    OCI_ErrorCode   err_code,
+    const OCI_Char *details
+)
+{
+    OcilibStringFormat(message, size, OCI_TEXT("LIB-%05u: %s"),
+                       (unsigned int)err_code,
+                       details != NULL ? details : OCI_TEXT(""));
+}
+
 #define EXCEPTION_IMPL(err_code, ...)                       \
                                                             \
-        OCI_Error *err = OcilibExceptionGetError(ctx->env); \
-        if (err)                                            \
-        {                                                   \
-            OCI_Char message[512];                          \
-            OcilibStringFormat                              \
-            (                                               \
-    message, osizeof(message) - (OCI_Size)1,                \
-    ErrorMessages[err_code],                                \
-    __VA_ARGS__                                             \
-            );                                              \
+        OCI_Char details[OCI_SIZE_LIB_ERR_DETAILS];         \
+        OcilibStringFormat                                  \
+        (                                                   \
+            details,                                        \
+            osizeof(details) - (OCI_Size)1,                 \
+            ErrorMessages[err_code],                        \
+            __VA_ARGS__                                     \
+        );                                                  \
                                                             \
-            OcilibErrorSet                                  \
-            (                                               \
-    err,                                                    \
-    OCI_ERR_TYPE_ERROR,                                     \
-    OCI_ERR_CAT_LIB,                                        \
-    (OCI_Int32)(err_code),                                  \
-    ctx->source_ptr,                                        \
-    ctx->source_type,                                       \
-    ctx->location,                                          \
-    message,                                                \
-    0                                                       \
-            );                                              \
-                                                            \
-            OcilibExceptionCallHandler(err);                \
-        }                                                   \
+        OcilibExceptionRaiseLibraryError                    \
+        (                                                   \
+            ctx,                                            \
+            (OCI_ErrorCode)(err_code),                      \
+            details                                         \
+        )
 
 
 #define EXCEPTION_IMPL_NO_ARGS(err_code)                    \
                                                             \
-        OCI_Error *err = OcilibExceptionGetError(ctx->env); \
-        if (err)                                            \
-        {                                                   \
-            OCI_Char message[512];                          \
-            OcilibStringFormat                              \
-            (                                               \
-    message,                                                \
-    osizeof(message) - (OCI_Size)1,                         \
-    OCI_TEXT("%s"),                                         \
-    ErrorMessages[err_code]                                 \
-            );                                              \
+        OCI_Char details[OCI_SIZE_LIB_ERR_DETAILS];         \
+        OcilibStringFormat                                  \
+        (                                                   \
+            details,                                        \
+            osizeof(details) - (OCI_Size)1,                 \
+            OCI_TEXT("%s"),                                 \
+            ErrorMessages[err_code]                         \
+        );                                                  \
                                                             \
-            OcilibErrorSet                                  \
-            (                                               \
-    err,                                                    \
-    OCI_ERR_TYPE_ERROR,                                     \
-    OCI_ERR_CAT_LIB,                                        \
-    (OCI_Int32)(err_code),                                  \
-    ctx->source_ptr,                                        \
-    ctx->source_type,                                       \
-    ctx->location,                                          \
-    message,                                                \
-    0                                                       \
-            );                                              \
-                                                            \
-            OcilibExceptionCallHandler(err);                \
-        }                                                   \
+        OcilibExceptionRaiseLibraryError                    \
+        (                                                   \
+            ctx,                                            \
+            (OCI_ErrorCode)(err_code),                      \
+            details                                         \
+        )
 
 
 /* --------------------------------------------------------------------------------------------- *
@@ -331,6 +321,42 @@ static void OcilibExceptionCallHandler
         }
 
         err->active = FALSE;
+    }
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionRaiseLibraryError
+ * --------------------------------------------------------------------------------------------- */
+
+static void OcilibExceptionRaiseLibraryError
+(
+    OCI_Context   *ctx,
+    OCI_ErrorCode  err_code,
+    const OCI_Char *details
+)
+{
+    OCI_Error *err = OcilibExceptionGetError(ctx->env);
+    if (err)
+    {
+        OCI_Char message[OCI_SIZE_LIB_ERR_MESSAGE];
+
+        OcilibExceptionFormatLibraryMessage(message, (OCI_Int32)(osizeof(message) - (OCI_Size)1),
+                                            err_code, details);
+
+        OcilibErrorSet
+        (
+            err,
+            OCI_ERR_TYPE_ERROR,
+            OCI_ERR_CAT_LIB,
+            (OCI_Int32)err_code,
+            ctx->source_ptr,
+            ctx->source_type,
+            ctx->location,
+            message,
+            0
+        );
+
+        OcilibExceptionCallHandler(err);
     }
 }
 
