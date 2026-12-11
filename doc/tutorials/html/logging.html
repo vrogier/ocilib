@@ -220,16 +220,22 @@ everything:</p>
 <p>and the log tells the whole internal story — your API call opening (<code>ENTER</code>), the
 raw Oracle calls it makes underneath (<code>OCI</code> category), the allocations behind the
 scenes (<code>MEM</code>), and the call closing (<code>LEAVE</code>) with its return value:</p>
-<div class="highlight"><pre><span></span><code><span class="go">2026-11-07 10:12:03.411 [TRC] [LIB] [32728] OcilibConnectionCreate: ENTER</span>
-<span class="go">2026-11-07 10:12:03.412 [DBG] [MEM] [32728] OcilibMemoryAlloc: bytes=27 type=7</span>
-<span class="go">2026-11-07 10:12:03.418 [TRC] [OCI] [32728] OCIServerAttach: ENTER</span>
-<span class="go">2026-11-07 10:12:03.530 [TRC] [OCI] [32728] OCIServerAttach: LEAVE (ret=0000000000000000)</span>
-<span class="go">2026-11-07 10:12:03.531 [INF] [LIB] [32728] OcilibConnectionCreateInternal: handle=0000000000484510 connected to FREEPDB1</span>
-<span class="go">2026-11-07 10:12:03.531 [TRC] [LIB] [32728] OcilibConnectionCreate: LEAVE (ret=0000000000484510)</span>
-<span class="go">2026-11-07 10:12:03.540 [TRC] [LIB] [32728] OcilibConnectionFree: ENTER</span>
-<span class="go">2026-11-07 10:12:03.545 [TRC] [LIB] [32728] OcilibConnectionFree: LEAVE (ret=1)</span>
+<div class="highlight"><pre><span></span><code><span class="go">2026-12-11 17:15:18.208 [TRC] [LIB] [23712] OcilibConnectionCreate: ENTER</span>
+<span class="go">2026-12-11 17:15:18.208 [DBG] [MEM] [23712] OcilibMemoryAlloc: ptr=[000001FAAD15F790] bytes=[272] type=[12]</span>
+<span class="go">2026-12-11 17:15:18.208 [TRC] [OCI] [23712] OCIHandleAlloc: ENTER</span>
+<span class="go">2026-12-11 17:15:18.208 [TRC] [OCI] [23712] OCIHandleAlloc: LEAVE (ret=0)</span>
+<span class="go">2026-12-11 17:15:18.252 [TRC] [OCI] [23712] OCISessionGet: ENTER</span>
+<span class="go">2026-12-11 17:15:18.356 [TRC] [OCI] [23712] OCISessionGet: LEAVE (ret=0)</span>
+<span class="go">2026-12-11 17:15:18.356 [INF] [LIB] [23712] OcilibConnectionCreate: handle=[000001FAAD15F790] connected db=[localhost:1522/FREEPDB1] user=[usr] tag =[]</span>
+<span class="go">2026-12-11 17:15:18.356 [TRC] [LIB] [23712] OcilibConnectionCreate: LEAVE (ret=000001FAAD15F790)</span>
+<span class="go">2026-12-11 17:15:18.356 [TRC] [LIB] [23712] OcilibConnectionFree: ENTER</span>
+<span class="go">2026-12-11 17:15:18.356 [TRC] [LIB] [23712] OcilibConnectionFree: LEAVE (ret=1)</span>
 </code></pre></div>
 
+<p>A <code>LEAVE (ret=…)</code> value is rendered according to the call's return type: integers
+print as plain decimal (<code>ret=0</code>, <code>ret=1</code>), pointers as addresses
+(<code>ret=000001FAAD15F790</code>), and strings as quoted text (<code>ret="…"</code>) — so <code>ret=0</code> on
+an OCI call is the Oracle success code <code>OCI_SUCCESS</code>, not an address.</p>
 <p>Read traces as <strong>matched ENTER/LEAVE pairs</strong>: the calls between an <code>ENTER</code> and its <code>LEAVE</code> are what that call did internally — including which OCI primitives it used and what they returned.</p>
 <p>A <code>LEAVE (ret=…)</code> showing an error return is where a failure surfaced.</p>
 <h2 id="picking-the-right-mix">Picking the right mix</h2>
