@@ -133,6 +133,10 @@ Schema describe is the dictionary-introspection entry point:
 - **Trying to free the handle** — `TypeInfo` is borrowed from the connection metadata cache; `OCI_TypeInfoFree` is deprecated and does nothing.
 - **Off-by-one on columns** — `GetColumn` indexes are **0-based** (`0..count-1`), like all OCILIB indexes.
 
+!!! tip "See it in a real application"
+    `schemadiff` — a schema comparison utility (`demo/apps/schemadiff/`) — applies `OCI_TypeInfo` metadata introspection and `user_*` view queries across two simultaneous connections to produce a column-level diff report. See the
+    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+
 ## Recap
 
 - TypeInfo = schema describe + the key that creates objects, collections, REFs and

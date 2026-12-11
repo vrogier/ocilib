@@ -46,6 +46,10 @@ Write `toolbox.c` (or `.cpp`) — a program that:
 
 If it compiles, connects, and prints — you're done with Part 0.
 
+!!! tip "See it in a real application"
+    `sqlshell` — an interactive SQL console (`demo/apps/sqlshell/`) — multi-line SQL and PL/SQL entry, tabular output, `describe` — a convenient sandbox for trying everything in the quickstart against your own database. See the
+    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+
 ## Recap of Part 0
 
 - Oracle client + env vars + tutorial schema = the whole lab setup.

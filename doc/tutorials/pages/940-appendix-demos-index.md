@@ -52,3 +52,7 @@ from the matching `.sql` in `demo/samples/sql/`.
 
 Build the monolithic drivers with `make -f Makefile_ocilib_demo` in `demo/samples/c` / `demo/samples/cpp` (Unix, configure-generated) or the MSVC samples solutions (Windows) — see
 Part 0 setup pages.
+
+!!! note "Looking for complete applications?"
+    The five end-to-end utilities of `demo/apps/` (sqlshell, datatransfer, schemadiff,
+    dbmonitor, jsonstore) are covered in the [demo applications appendix](945-appendix-demo-apps.md).

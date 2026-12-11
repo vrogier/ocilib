@@ -158,6 +158,10 @@ Database change notification is a subscription + callback model:
 - **Keeping event strings after the callback** — copy them first; the event is transient.
 - **wide + `OCI_SRM_SECURE_NOTIFICATION`** — known Oracle client limitation (v5 notes).
 
+!!! tip "See it in a real application"
+    `dbmonitor` — a live monitoring console (`demo/apps/dbmonitor/`) — combines connection pooling, continuous query notification and multi-threaded event handling into a refreshing dashboard. See the
+    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+
 ## Recap
 
 - `OCI_SubscriptionCreate` + `OCI_SubscriptionAddStatement` →

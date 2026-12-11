@@ -155,6 +155,10 @@ Array binds batch N rows per round-trip — the biggest everyday DML speedup in 
 - **String capacity overflow** — every element must fit in the declared per-element capacity, including its terminator in the underlying storage.
 - **Short C++ vectors** — make every vector at least as long as the current bind-array count.
 
+!!! tip "See it in a real application"
+    `datatransfer` — a JSON export/import utility (`demo/apps/datatransfer/`) — bulk array binds in both directions, batch error collection, typed JSON round-trips and incremental commits. See the
+    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+
 ## Recap
 
 - Prepare → `OCI_StatementBindArraySetSize` → `OCI_StatementBind*Array(..., 0, ...)` → fill → execute.

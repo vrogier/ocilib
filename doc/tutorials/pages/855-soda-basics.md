@@ -160,6 +160,10 @@ SODA is the document-store view of the same database:
   commit; commit or roll back pending changes first or the drop can fail with ORA-40626.
 - **`Insert` vs `Save`** — insert is for a new key; save upserts (inserts or replaces by key).
 
+!!! tip "See it in a real application"
+    `jsonstore` — a document-store CLI (`demo/apps/jsonstore/`) — collection management, insert/find/get/update/remove, QBE filters and pagination, all over the SODA family shown here. See the
+    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+
 ## Recap
 
 - `SodaDatabase` → `SodaCollection` → `SodaDocument` + `SodaOptions` → `Find`/cursors — CRUD without SQL.

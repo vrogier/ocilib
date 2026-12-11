@@ -143,6 +143,24 @@ int main()
 }
 ```
 
+
+### Demo applications
+
+Beyond these minimal examples, `demo/apps/` ships five complete command-line
+applications, each in a C and a C++ flavor sharing the same command-line interface:
+
+| Application | Purpose |
+|---|---|
+| `sqlshell` | minimal SQL*Plus-like interactive console |
+| `datatransfer` | JSON export/import of tables (array binding, batch errors) |
+| `schemadiff` | schema comparison utility (metadata APIs) |
+| `dbmonitor` | live monitoring console (pools, continuous query notification, threads) |
+| `jsonstore` | document-store CLI over Oracle SODA |
+
+Each has its own README with usage details — they are both case studies in
+real-world OCILIB usage and ready-to-use tools. Smaller per-feature samples
+live in `demo/samples/`.
+
 ## 6. Installation
 
 You can either use OCILIB release packages or reference OCILIB packages from your favourite package manager if latest version is available.

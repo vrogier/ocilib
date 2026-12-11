@@ -298,13 +298,20 @@
   - Markdown sources rendered to a static, committed HTML site (`doc/tutorials/html/`) that works offline
   - includes a running "employee directory" project, checkpoints, a capstone app (`empdir`), and appendices (API map, type map, version matrix, FAQ)
   - shipped in the release archive and installed by autotools to `share/doc/ocilib/tutorials/`
+- Added five complete demo applications under `demo/apps/`, each in a C and a C++ flavor sharing the same features and command-line interface:
+  - `sqlshell` — interactive SQL*Plus-like console (multi-line SQL and PL/SQL entry, type-aware tabular output, `describe`, meta-commands, batch mode)
+  - `datatransfer` — JSON export/import of tables with typed round-trips, array binding and batch error reporting
+  - `schemadiff` — schema comparison utility built on the metadata APIs and `user_*` views
+  - `dbmonitor` — live monitoring console combining connection pools, continuous query notification and multi-threaded event handling
+  - `jsonstore` — document-store CLI over Oracle SODA (collections, QBE filters, keyed access, pagination)
+  - each carries its own README with usage examples and a table of the demonstrated OCILIB APIs
 
 ### Miscellaneous
 
 - Updated build system for C11 (C sources) and C++17 (C++ headers)
 - MS build structure overhaul: Visual Studio projects moved from `proj/` (deleted) to a centralized `msvc/` tree (`msvc/dll`, `msvc/tests`, `msvc/samples` — `ocilib_samples_c.sln`/`ocilib_samples_cpp.sln`, `msvc/apps` — `ocilib_apps.sln`); configuration names normalized lowercase (`release-mbcs`/`release-wide`/`debug-mbcs`/`debug-wide` x `Win32`/`x64`); all binaries land in the shared `.build/output/<platform>/<config>/` folder, with release DLL copies going to `lib32`/`lib64`
 - Autotools purge: generated files (`configure`, `aclocal.m4`, `Makefile.in`, `ocilib.pc`, `config/`, `m4/`) are no longer committed — run `./reconf` (now `autoreconf --force --install`) after cloning, before `./configure`
-- Demos reorganized under `demo/samples/` (`c`, `cpp`, `sql`) and `demo/apps/<app>/` (`c`, `cpp`, `sql`); the monolithic driver builds with `make -f Makefile_ocilib_demo` in `demo/samples/c|cpp` and each demo application with plain `make` in `demo/apps/<app>/<flavor>/` (configure-generated Makefile)
+- Demos reorganized under `demo/samples/` (`c`, `cpp`, `sql`) and `demo/apps/<app>/` (`c`, `cpp`); the monolithic driver builds with `make -f Makefile_ocilib_demo` in `demo/samples/c|cpp` and each demo application with plain `make` in `demo/apps/<app>/<flavor>/` (configure-generated Makefile)
 - `configure` now falls back to well-known Oracle instantclient locations when `ORACLE_HOME` is unset, instead of only probing `$ORACLE_HOME/rdbms/{public,demo}` (fixes #318)
 
 - Unit tests

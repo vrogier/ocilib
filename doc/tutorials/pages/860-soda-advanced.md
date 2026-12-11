@@ -239,6 +239,10 @@ Advanced SODA adds query-by-example, bulk operations, and indexes:
 3. Create an index on `age`, run a filtered find, then drop the index.
 4. Create a data-guide-enabled search index, insert differently shaped documents, and inspect the guide.
 
+!!! tip "See it in a real application"
+    `jsonstore` — a document-store CLI (`demo/apps/jsonstore/`) — compare its keyed access, `--filter` QBE handling and `--limit`/`--skip` pagination with the advanced operations of this page. See the
+    [demo applications appendix](945-appendix-demo-apps.md) for how to build and run it.
+
 ## Recap
 
 - Bulk `refresh`, replace/remove, `SodaOptions` (filter/limit/skip/lock/hint/keys/version), index management, and data guides complete the SODA surface.
