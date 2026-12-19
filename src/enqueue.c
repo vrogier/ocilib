@@ -332,7 +332,7 @@ OCI_QueueSeqDeviation OcilibEnqueueGetSequenceDeviation
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibEnqueueSetDeviation
+ * OcilibEnqueueSetSequenceDeviation
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibEnqueueSetSequenceDeviation
@@ -364,7 +364,7 @@ OCI_Boolean OcilibEnqueueSetSequenceDeviation
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibEnqueueSetRelativeMsgID
+ * OcilibEnqueueGetRelativeMsgID
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibEnqueueGetRelativeMsgID

@@ -132,8 +132,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoSetTokenCallback
 
 OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoValidate
 (
-    OCI_Environment    *env,
-    OCI_AuthInfo *auth
+    OCI_Environment *env,
+    OCI_AuthInfo    *auth
 );
 
 #endif /* OCILIB_AUTHINFO_H_INCLUDED */

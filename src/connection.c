@@ -73,7 +73,7 @@ static const OCI_UInt32 TimeoutTypeValues[] =
             if (!(expr))                                             \
             {                                                        \
                 res = FALSE;                                         \
-                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,            \
+                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,      \
                            OCI_TEXT("OCI_Connection %p: %s failed"), \
                            (void *)con, name);                       \
             }                                                        \
@@ -482,11 +482,11 @@ static OCI_Char * OcilibConnectionMakeProxyUser
 
 static OCI_Boolean OcilibConnectionApplyClientIdentity
 (
-    OCI_Connection     *con,
-    void               *handle,
-    ub4                 htype,
-    ub4                 client_attr,
-    OCI_AuthInfo *auth
+    OCI_Connection *con,
+    void           *handle,
+    ub4             htype,
+    ub4             client_attr,
+    OCI_AuthInfo   *auth
 )
 {
     ENTER_FUNC
@@ -656,9 +656,9 @@ OCI_Boolean OcilibConnectionSetDriverName
 
 static OCI_Boolean OcilibConnectionLogonLegacy
 (
-    OCI_Connection     *con,
-    const OCI_Char     *new_pwd,
-    OCI_AuthInfo *auth
+    OCI_Connection *con,
+    const OCI_Char *new_pwd,
+    OCI_AuthInfo   *auth
 )
 {
     ENTER_FUNC
@@ -967,9 +967,9 @@ static void OcilibConnectionReleaseFailedSessionGet
 
 static OCI_Boolean OcilibConnectionLogonSessionGet
 (
-    OCI_Connection     *con,
-    const OCI_Char     *tag,
-    OCI_AuthInfo *auth
+    OCI_Connection *con,
+    const OCI_Char *tag,
+    OCI_AuthInfo   *auth
 )
 {
     ENTER_FUNC
@@ -1267,10 +1267,10 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 
 OCI_Boolean OcilibConnectionLogon
 (
-    OCI_Connection     *con,
-    const OCI_Char     *new_pwd,
-    const OCI_Char     *tag,
-    OCI_AuthInfo *auth
+    OCI_Connection *con,
+    const OCI_Char *new_pwd,
+    const OCI_Char *tag,
+    OCI_AuthInfo   *auth
 )
 {
     ENTER_FUNC
@@ -1577,7 +1577,8 @@ OCI_Boolean OcilibConnectionDispose
     if (NULL != con->inst_startup)
     {
         /* con->inst_startup wraps an OCI descriptor that is owned by the server
-           handle (OCI_ATTR_INSTSTARTTIME). Free the OCILIB wrapper only. */
+           handle (OCI_ATTR_INSTSTARTTIME). Free the OCILIB wrapper only, after
+           closing its lifecycle identity. */
         FREE(con->inst_startup);
     }
 
@@ -1598,10 +1599,10 @@ OCI_Boolean OcilibConnectionDispose
 
 OCI_Connection * OcilibConnectionCreate
 (
-    OCI_AuthInfo *auth,
-    OCI_Pool           *pool,
-    const OCI_Char     *db,
-    const OCI_Char     *tag
+    OCI_AuthInfo   *auth,
+    OCI_Pool       *pool,
+    const OCI_Char *db,
+    const OCI_Char *tag
 )
 {
     ENTER_FUNC
@@ -1963,7 +1964,7 @@ const OCI_Char * OcilibConnectionGetSessionTag
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibConnectionGetDatabase
+ * OcilibConnectionGetConnectionString
  * --------------------------------------------------------------------------------------------- */
 
 const OCI_Char * OcilibConnectionGetConnectionString

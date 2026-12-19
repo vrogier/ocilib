@@ -213,3 +213,5 @@ demo/apps/*/*/Makefile
 /nul
 /scripts/benchmark/cpp-auto-lifetime-management/*.exe
 /scripts/benchmark/cpp-auto-lifetime-management/*.dll
+/.agents/skills
+/AGENTS.md

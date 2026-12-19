@@ -25,10 +25,10 @@
 
 OCI_SYM_LOCAL OCI_Connection * OcilibConnectionCreate
 (
-    OCI_AuthInfo *auth,
-    OCI_Pool           *pool,
-    const OCI_Char     *db,
-    const OCI_Char     *tag
+    OCI_AuthInfo   *auth,
+    OCI_Pool       *pool,
+    const OCI_Char *db,
+    const OCI_Char *tag
 );
 
 OCI_SYM_LOCAL OCI_Connection* OcilibConnectionAllocate
@@ -48,10 +48,10 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionAttach
 
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionLogon
 (
-    OCI_Connection     * con,
-    const OCI_Char     * new_pwd,
-    const OCI_Char     * tag,
-    OCI_AuthInfo * auth
+    OCI_Connection * con,
+    const OCI_Char * new_pwd,
+    const OCI_Char * tag,
+    OCI_AuthInfo   * auth
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetDriverName

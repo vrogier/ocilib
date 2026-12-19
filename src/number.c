@@ -56,7 +56,6 @@ static const MagicNumber MagicNumbers[] =
                                                                             \
         EXIT_FUNC();                                                        \
 
-
 /* --------------------------------------------------------------------------------------------- *
 * OcilibGetNumericTypeSize
 * --------------------------------------------------------------------------------------------- */
@@ -635,24 +634,7 @@ OCI_Number * OcilibNumberCreate
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibNumberClone
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Number * OcilibNumberClone
-(
-    OCI_Number *number
-)
-{
-    CLONE_IMPL
-    (
-        /* type   */ Number,
-        /* handle */ OCI_IPC_NUMBER, number,
-        /* create */ OcilibNumberCreate(number->env)
-    );
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibNumberCopy
+ * OcilibNumberFree
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibNumberFree
@@ -684,6 +666,23 @@ OCI_Boolean OcilibNumberFree
     SET_SUCCESS();
 
     EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibNumberClone
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Number * OcilibNumberClone
+(
+    OCI_Number *number
+)
+{
+    CLONE_IMPL
+    (
+        /* type   */ Number,
+        /* handle */ OCI_IPC_NUMBER, number,
+        /* create */ OcilibNumberCreate(number->env)
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *

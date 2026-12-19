@@ -26,6 +26,7 @@
 #include "sodadocument.h"
 #include "sodadocumentcursor.h"
 #include "sodaoptions.h"
+#include "stringlist.h"
 #include "stringutils.h"
 
 /* --------------------------------------------------------------------------------------------- *
@@ -142,7 +143,6 @@ OCI_SodaCollection* OcilibSodaCollectionInitialize
     );
 
     OCI_Boolean alloc = FALSE;
-
     CHECK_PTR(OCI_IPC_SODA_DB, sdb);
     CHECK_PTR(OCI_IPC_VOID, handle);
 
@@ -166,6 +166,39 @@ OCI_SodaCollection* OcilibSodaCollectionInitialize
             OcilibSodaCollectionFree(coll);
         }
     );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibSodaCollectionFree
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibSodaCollectionFree
+(
+    OCI_SodaCollection* coll
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_SODA_COLL, coll
+    );
+
+    CHECK_PTR(OCI_IPC_SODA_COLL, coll);
+
+    if (NULL != coll->handle)
+    {
+        OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)coll->handle, OCI_HTYPE_SODA_COLLECTION);
+    }
+
+    OcilibErrorResetSource(NULL, coll);
+
+    FREE(coll->name);
+    FREE(coll->descriptor);
+    FREE(coll);
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -323,39 +356,6 @@ OCI_Boolean OcilibSodaCollectionTruncate
         coll->sdb->con->err,
         (ub4)OCI_DEFAULT
     );
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibSodaCollectionFree
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibSodaCollectionFree
-(
-    OCI_SodaCollection* coll
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_SODA_COLL, coll
-    );
-
-    CHECK_PTR(OCI_IPC_SODA_COLL, coll);
-
-    if (NULL != coll->handle)
-    {
-        OcilibMemoryFreeHandle(coll->sdb->env, (dvoid*)coll->handle, OCI_HTYPE_SODA_COLLECTION);
-    }
-
-    OcilibErrorResetSource(NULL, coll);
-
-    FREE(coll->name);
-    FREE(coll->descriptor);
-    FREE(coll);
 
     SET_SUCCESS();
 
@@ -1417,7 +1417,7 @@ OCI_StringList* OcilibSodaCollectionListIndexes
 
     /* the list handle adopts the array in all cases - including failure */
 
-    SET_RETVAL(OcilibStringListWrap(coll->sdb->env, names, found));
+    SET_RETVAL(OcilibStringListCreate(coll->sdb->env, names, found));
     names = NULL;
 
     CLEANUP_AND_EXIT_FUNC
@@ -1444,4 +1444,3 @@ OCI_StringList* OcilibSodaCollectionListIndexes
         }
     );
 }
-

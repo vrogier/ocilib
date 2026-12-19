@@ -135,6 +135,50 @@ OCI_Json * OcilibJsonCreate
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibJsonFree
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibJsonFree
+(
+    OCI_Json *json
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_JSON, json
+    );
+
+    CHECK_PTR(OCI_IPC_JSON, json);
+
+    CHECK_FEATURE(json->con, OCI_FEATURE_JSON, OCI_21_1);
+
+#if OCI_VERSION_COMPILE >= OCI_21_1
+
+    if (OCI_OBJECT_ALLOCATED == json->hstate && NULL != json->handle)
+    {
+        /* json->jdoc is owned by the OCIJson descriptor */
+
+        OcilibMemoryFreeDescriptor(json->con->env, (dvoid *) json->handle, OCI_DTYPE_JSON);
+        json->handle = NULL;
+        json->jdoc   = NULL;
+    }
+
+    if (OCI_OBJECT_ALLOCATED_ARRAY != json->hstate)
+    {
+        OcilibErrorResetSource(NULL, json);
+
+        FREE(json);
+    }
+
+#endif
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibJsonArrayCreate
  * --------------------------------------------------------------------------------------------- */
 
@@ -187,49 +231,6 @@ OCI_Json ** OcilibJsonArrayCreate
             arr = NULL;
         }
     );
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibJsonFree
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibJsonFree
-(
-    OCI_Json *json
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_JSON, json
-    );
-
-    CHECK_PTR(OCI_IPC_JSON, json);
-    CHECK_FEATURE(json->con, OCI_FEATURE_JSON, OCI_21_1);
-
-#if OCI_VERSION_COMPILE >= OCI_21_1
-
-    if (OCI_OBJECT_ALLOCATED == json->hstate && NULL != json->handle)
-    {
-        /* json->jdoc is owned by the OCIJson descriptor */
-
-        OcilibMemoryFreeDescriptor(json->con->env, (dvoid *) json->handle, OCI_DTYPE_JSON);
-        json->handle = NULL;
-        json->jdoc   = NULL;
-    }
-
-    if (OCI_OBJECT_ALLOCATED_ARRAY != json->hstate)
-    {
-        OcilibErrorResetSource(NULL, json);
-
-        FREE(json);
-    }
-
-#endif
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *

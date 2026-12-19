@@ -233,40 +233,16 @@ OCI_SYM_LOCAL void OcilibStringSecureFree
 OCI_SYM_LOCAL OCI_Char ** OcilibStringArrayDuplicate
 (
     OCI_Environment  *env,
-    const OCI_Char  ** src,
-    OCI_UInt32         count
+    const OCI_Char ** src,
+    OCI_UInt32        count
 );
 
 OCI_SYM_LOCAL void OcilibStringArrayFree
 (
     OCI_Environment  *env,
-    const OCI_Char  ** values,
-    OCI_UInt32         count
-);
-
-OCI_SYM_LOCAL OCI_StringList * OcilibStringListWrap
-(
-    OCI_Environment *env,
-    OCI_Char       ** values,
+    const OCI_Char ** values,
     OCI_UInt32        count
 );
-
-OCI_SYM_LOCAL OCI_UInt32 OcilibStringListGetCount
-(
-    OCI_StringList *list
-);
-
-OCI_SYM_LOCAL const OCI_Char * OcilibStringListGetItem
-(
-    OCI_StringList *list,
-    OCI_UInt32      index
-);
-
-OCI_SYM_LOCAL OCI_Boolean OcilibStringListFree
-(
-    OCI_StringList *list
-);
-
 
 OCI_SYM_LOCAL char * OcilibStringMbcsDuplicate
 (

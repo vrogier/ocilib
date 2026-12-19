@@ -25,6 +25,47 @@
 #include "stringutils.h"
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibSodaOptionsClearKeys
+ * --------------------------------------------------------------------------------------------- */
+
+static void OcilibSodaOptionsClearKeys
+(
+    OCI_SodaOptions *options
+)
+{
+    OCI_UInt32 i;
+
+    if (NULL == options)
+    {
+        return;
+    }
+
+    if (NULL != options->keys)
+    {
+        OCI_Environment *env = NULL != options->sdb ? options->sdb->env : NULL;
+
+        for (i = 0; i < options->key_count; i++)
+        {
+            if (NULL != options->keys[i])
+            {
+                OcilibMemoryFree(env, options->keys[i]);
+            }
+        }
+
+        OcilibMemoryFree(env, options->keys);
+    }
+
+    if (NULL != options->key_lengths)
+    {
+        OcilibMemoryFree(NULL != options->sdb ? options->sdb->env : NULL, options->key_lengths);
+    }
+
+    options->keys        = NULL;
+    options->key_lengths = NULL;
+    options->key_count   = 0;
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibSodaOptionsCreate
  * --------------------------------------------------------------------------------------------- */
 
@@ -67,47 +108,6 @@ OCI_SodaOptions * OcilibSodaOptionsCreate
             OcilibSodaOptionsFree(options);
         }
     );
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibSodaOptionsClearKeys
- * --------------------------------------------------------------------------------------------- */
-
-static void OcilibSodaOptionsClearKeys
-(
-    OCI_SodaOptions *options
-)
-{
-    OCI_UInt32 i;
-
-    if (NULL == options)
-    {
-        return;
-    }
-
-    if (NULL != options->keys)
-    {
-        OCI_Environment *env = NULL != options->sdb ? options->sdb->env : NULL;
-
-        for (i = 0; i < options->key_count; i++)
-        {
-            if (NULL != options->keys[i])
-            {
-                OcilibMemoryFree(env, options->keys[i]);
-            }
-        }
-
-        OcilibMemoryFree(env, options->keys);
-    }
-
-    if (NULL != options->key_lengths)
-    {
-        OcilibMemoryFree(NULL != options->sdb ? options->sdb->env : NULL, options->key_lengths);
-    }
-
-    options->keys        = NULL;
-    options->key_lengths = NULL;
-    options->key_count   = 0;
 }
 
 /* --------------------------------------------------------------------------------------------- *

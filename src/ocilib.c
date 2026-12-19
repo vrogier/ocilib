@@ -59,6 +59,7 @@
 #include "sodacollectioncursor.h"
 #include "shardingkey.h"
 #include "sodadatabase.h"
+#include "stringlist.h"
 #include "stringutils.h"
 #include "sodadocument.h"
 #include "sodadocumentcursor.h"
@@ -71,13 +72,13 @@
 
 #ifdef OCILIB_THREAD_LOCAL
 
-#define CALL_RESET_ERR()                                                       \
-        do {                                                                   \
-            const OCI_Error *call_err = OcilibErrorTls;                        \
-            if (NULL == call_err || OCI_UNKNOWN != call_err->type)             \
-            {                                                                  \
-                OcilibErrorGet(NULL, TRUE, TRUE);                              \
-            }                                                                  \
+#define CALL_RESET_ERR()                                           \
+        do {                                                       \
+            const OCI_Error *call_err = OcilibErrorTls;            \
+            if (NULL == call_err || OCI_UNKNOWN != call_err->type) \
+            {                                                      \
+                OcilibErrorGet(NULL, TRUE, TRUE);                  \
+            }                                                      \
         } while(0)
 
 #else
@@ -86,37 +87,37 @@
 
 #endif
 
-#define CALL_IMPL(impl, ...)                                                                   \
-        do {                                                                                   \
+#define CALL_IMPL(impl, ...)                                                                         \
+        do {                                                                                         \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
-            CALL_RESET_ERR();                                                                  \
-            return impl(__VA_ARGS__);                                                          \
+            CALL_RESET_ERR();                                                                        \
+            return impl(__VA_ARGS__);                                                                \
         } while(0);
 
-#define CALL_IMPL_E(impl, env, ...)                                                            \
-        do {                                                                                   \
+#define CALL_IMPL_E(impl, env, ...)                                                                  \
+        do {                                                                                         \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
-            CALL_RESET_ERR();                                                                  \
-            return impl(env, __VA_ARGS__);                                                     \
+            CALL_RESET_ERR();                                                                        \
+            return impl(env, __VA_ARGS__);                                                           \
         } while(0);
 
-#define CALL_IMPL_NO_ARGS_E(impl, env)                                                         \
-        do {                                                                                   \
+#define CALL_IMPL_NO_ARGS_E(impl, env)                                                               \
+        do {                                                                                         \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
-            CALL_RESET_ERR();                                                                  \
-            return impl(env);                                                                  \
+            CALL_RESET_ERR();                                                                        \
+            return impl(env);                                                                        \
         } while(0);
 
-#define CALL_IMPL_VA(impl, obj, fmt)                                                           \
-        do {                                                                                   \
+#define CALL_IMPL_VA(impl, obj, fmt)                                                                 \
+        do {                                                                                         \
             OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
-            CALL_RESET_ERR();                                                                  \
-            OCI_Boolean res = FALSE;                                                           \
-            va_list args;                                                                      \
-            va_start(args, fmt);                                                               \
-            res = impl(obj, fmt, args);                                                        \
-            va_end(args);                                                                      \
-            return res;                                                                        \
+            CALL_RESET_ERR();                                                                        \
+            OCI_Boolean res = FALSE;                                                                 \
+            va_list     args;                                                                        \
+            va_start(args, fmt);                                                                     \
+            res = impl(obj, fmt, args);                                                              \
+            va_end(args);                                                                            \
+            return res;                                                                              \
         } while(0);
 
 /* --------------------------------------------------------------------------------------------- *
@@ -921,8 +922,8 @@ OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
 
 OCI_Connection * OCI_API OCI_ConnectionCreate
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db
 )
 {
     CALL_IMPL_E(OcilibConnectionCreate, auth, NULL, db, NULL);
@@ -982,7 +983,8 @@ void * OCI_API OCI_HandleGetUserData
     void *handle
 )
 {
-    CALL_IMPL(OcilibHandleGetUserData, handle);
+    /* lean accessor: no error reset, no logging (see handle.c) */
+    return OcilibHandleGetUserData(handle);
 }
 
 OCI_Boolean OCI_API OCI_HandleSetUserData
@@ -991,7 +993,8 @@ OCI_Boolean OCI_API OCI_HandleSetUserData
     void *data
 )
 {
-    CALL_IMPL(OcilibHandleSetUserData, handle, data);
+    /* lean accessor: no error reset, no logging (see handle.c) */
+    return OcilibHandleSetUserData(handle, data);
 }
 
 OCI_Boolean OCI_API OCI_ConnectionSetSessionTag
@@ -3228,7 +3231,7 @@ OCI_Boolean OCI_API OCI_EnvironmentSetErrorHandler
 OCI_Boolean OCI_API OCI_DatabaseStartup
 (
     OCI_Environment      *env,
-    OCI_AuthInfo   *auth,
+    OCI_AuthInfo         *auth,
     const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
@@ -3241,7 +3244,7 @@ OCI_Boolean OCI_API OCI_DatabaseStartup
 OCI_Boolean OCI_API OCI_DatabaseShutdown
 (
     OCI_Environment         *env,
-    OCI_AuthInfo      *auth,
+    OCI_AuthInfo            *auth,
     const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -3252,9 +3255,9 @@ OCI_Boolean OCI_API OCI_DatabaseShutdown
 
 OCI_Boolean OCI_API OCI_DatabaseChangePassword
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db,
-    const OCI_Char     *new_pwd
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db,
+    const OCI_Char *new_pwd
 )
 {
     CALL_IMPL(OcilibDatabaseChangePassword, auth, db, new_pwd);
@@ -4562,12 +4565,12 @@ OCI_Boolean OCI_API OCI_ObjectToText
 
 OCI_Pool* OCI_API OCI_PoolCreate
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db,
-    OCI_PoolType        type,
-    OCI_UInt32          min_con,
-    OCI_UInt32          max_con,
-    OCI_UInt32          incr_con
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db,
+    OCI_PoolType    type,
+    OCI_UInt32      min_con,
+    OCI_UInt32      max_con,
+    OCI_UInt32      incr_con
 )
 {
     CALL_IMPL_E(OcilibPoolCreate, auth, db, type, min_con, max_con, incr_con);
@@ -4583,9 +4586,9 @@ OCI_Boolean OCI_API OCI_PoolFree
 
 OCI_Connection* OCI_API OCI_PoolGetConnection
 (
-    OCI_Pool           *pool,
-    const OCI_Char     *tag,
-    OCI_AuthInfo *auth
+    OCI_Pool       *pool,
+    const OCI_Char *tag,
+    OCI_AuthInfo   *auth
 )
 {
     CALL_IMPL(OcilibPoolGetConnection, pool, tag, auth);

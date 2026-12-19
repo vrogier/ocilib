@@ -1390,8 +1390,8 @@ OCI_Boolean OcilibStringCopyToTextBuffer
 OCI_Char ** OcilibStringArrayDuplicate
 (
     OCI_Environment  *env,
-    const OCI_Char  ** src,
-    OCI_UInt32         count
+    const OCI_Char ** src,
+    OCI_UInt32        count
 )
 {
     if (NULL == src)
@@ -1446,8 +1446,8 @@ OCI_Char ** OcilibStringArrayDuplicate
 void OcilibStringArrayFree
 (
     OCI_Environment  *env,
-    const OCI_Char  ** values,
-    OCI_UInt32         count
+    const OCI_Char ** values,
+    OCI_UInt32        count
 )
 {
     if (NULL != values)
@@ -1466,110 +1466,3 @@ void OcilibStringArrayFree
     }
 }
 
-/* --------------------------------------------------------------------------------------------- *
- * OcilibStringListWrap
- * --------------------------------------------------------------------------------------------- */
-
-OCI_StringList * OcilibStringListWrap
-(
-    OCI_Environment *env,
-    OCI_Char       ** values,
-    OCI_UInt32        count
-)
-{
-    /* adopts the array in all cases: on failure the array is released here,
-       so callers never have to care about ownership on their error path */
-
-    OCI_StringList *list = (OCI_StringList *) OcilibMemoryAlloc(env, OCI_IPC_STRING_LIST,
-                                                                sizeof(*list), 1, TRUE);
-
-    if (NULL == list)
-    {
-        OcilibStringArrayFree(env, (const OCI_Char **) values, count);
-        return NULL;
-    }
-
-    list->env    = env;
-    list->htype  = OCI_IPC_STRING_LIST;
-    list->values = values;
-    list->count  = count;
-
-    return list;
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibStringListGetCount
- * --------------------------------------------------------------------------------------------- */
-
-OCI_UInt32 OcilibStringListGetCount
-(
-    OCI_StringList *list
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_UInt32, 0,
-        /* context */ OCI_IPC_STRING_LIST, list
-    );
-
-    CHECK_PTR(OCI_IPC_STRING_LIST, list);
-
-    SET_RETVAL(list->count);
-
-    EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibStringListGetItem
- * --------------------------------------------------------------------------------------------- */
-
-const OCI_Char * OcilibStringListGetItem
-(
-    OCI_StringList *list,
-    OCI_UInt32      index
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_STRING_LIST, list
-    );
-
-    CHECK_PTR(OCI_IPC_STRING_LIST, list);
-
-    if (index >= list->count)
-    {
-        THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index);
-    }
-
-    SET_RETVAL(list->values[index]);
-
-    EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibStringListFree
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibStringListFree
-(
-    OCI_StringList *list
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_STRING_LIST, list
-    );
-
-    CHECK_PTR(OCI_IPC_STRING_LIST, list);
-
-    OCI_Environment *env = list->env;
-
-    OcilibStringArrayFree(env, (const OCI_Char **) list->values, list->count);
-    OcilibMemoryFree(env, list);
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
-}

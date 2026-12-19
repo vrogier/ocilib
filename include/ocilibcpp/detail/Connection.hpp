@@ -275,17 +275,6 @@ namespace ocilib
         return *this;
     }
 
-    inline AnyPointer Connection::GetUserData()
-    {
-        return core::Check(OCI_HandleGetUserData(*this));
-    }
-
-    inline Connection& Connection::SetUserData(AnyPointer value)
-    {
-        core::Check(OCI_HandleSetUserData(*this, value));
-        return *this;
-    }
-
     inline UInt32 Connection::GetTimeout(TimeoutType timeout)
     {
         return core::Check(OCI_ConnectionGetTimeout(*this, timeout));

@@ -303,6 +303,7 @@ OCI_Resultset * OcilibResultsetCreate
             /* map column and allocation of internal buffers for resultset content **/
 
             CHECK(OcilibColumnMapInfo(&def->col, rs->stmt->con, rs->stmt));
+
             CHECK(OcilibDefineAlloc(def));
         }
     }
@@ -897,7 +898,7 @@ OCI_Boolean OcilibResultsetFetchNext
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibResultsetFetchFirstg
+ * OcilibResultsetFetchFirst
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibResultsetFetchFirst
@@ -1562,7 +1563,7 @@ OCI_UInt64 OcilibResultsetGetUInt64
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibResultsetGetUInt32ByName
+ * OcilibResultsetGetUInt64ByName
  * --------------------------------------------------------------------------------------------- */
 
 OCI_UInt64 OcilibResultsetGetUInt64ByName
@@ -2219,7 +2220,7 @@ OCI_Interval * OcilibResultsetGetIntervalByName
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibResultsetObject
+ * OcilibResultsetGetObject
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Object * OcilibResultsetGetObject

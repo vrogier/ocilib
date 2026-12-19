@@ -64,6 +64,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 23 | Most input string parameters accept `StringArg` (`const OCI_Char*` or `const String&`) | None (source-compatible) |
 | 24 | `Transaction` no longer exposes a caller-supplied `OCI_XID`; use the C API when one is required | Low |
 | 25 | `Exception::GetMessage()` now returns only the source error message; the previous composed diagnostic moved to `Exception::ToString()` | Medium (silent semantic change) |
+| 26 | `Connection::GetUserData()` / `Connection::SetUserData()` removed; the C handle `usrdata` mechanism is reserved by the C++ lifetime implementation | Low |
 
 > **ABI warning:** v5 is source-migration oriented, not binary compatible.
 > Compatibility macros preserve many old *source* names, but a v4-built executable,
@@ -1201,6 +1202,24 @@ env.ChangePassword(auth, db, newPwd);
 In the environment-level form, `auth` identifies the user and carries the current
 password; it is not updated with the new password.
 
+### C handle `usrdata` is reserved on C++ environments
+
+`Connection::GetUserData()` and `Connection::SetUserData()` are removed. Beyond
+the ownership ambiguity of an owning wrapper mutating user-visible state on a
+shared handle, the C++ layer reserves the handle `usrdata` mechanism for its
+lifetime implementation: the environment handle carries the binding through
+which every C++ wrapper resolves its ownership store, and handles must be
+treated uniformly since the reservation is an implementation contract, not a
+guarantee about which handle types currently use the slot.
+
+Therefore, on handles belonging to an `ocilib::Environment`:
+
+- do not call `OCI_HandleSetUserData()` or rely on `OCI_HandleGetUserData()`;
+- do not wrap a C-created environment's handles in C++ wrappers.
+
+Those functions remain available for pure C environments and for higher-level
+language bindings that own the whole environment.
+
 ### Naming and row-count cleanup
 
 | v4/early-v5 spelling | v5 spelling |
@@ -1422,7 +1441,8 @@ can reduce server round-trips while increasing client-side row-buffer memory.
 11. [ ] Replace ocilib::Mutex/Thread/ThreadKey with <mutex>/<thread>/thread_local.
 12. [ ] Remove Environment::SessionXA; use explicit Transaction/OCI_Transaction branches where applicable.
 13. [ ] Timestamp::Substract(lsh, rsh, result) → result = Timestamp::Substract(lsh, rsh, type).
-14. [ ] Recompile with C++17+; fix remaining errors.
+14. [ ] Remove Connection::GetUserData/SetUserData calls; usrdata is reserved by the C++ implementation.
+15. [ ] Recompile with C++17+; fix remaining errors.
 ```
 
 ---

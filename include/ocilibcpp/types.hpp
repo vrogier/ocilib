@@ -2820,22 +2820,6 @@ namespace ocilib
 
         /**
          * @brief
-         * Return the pointer to user data previously associated with the connection
-         *
-         */
-        [[nodiscard]] AnyPointer GetUserData();
-
-        /**
-         * @brief
-         * Associate a pointer to user data to the given connection
-         *
-         * @param value - User data pointer
-         *
-         */
-        Connection& SetUserData(AnyPointer value);
-
-        /**
-         * @brief
          * Returns the requested timeout value for OCI calls that require server round-trips to the given database
          *
          * @param timeout  - Type of timeout

@@ -391,7 +391,7 @@ OCI_Message * OcilibDequeueGetMessage
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibDequeueGetConsumerName
+ * OcilibDequeueGetConsumer
  * --------------------------------------------------------------------------------------------- */
 
 const OCI_Char * OcilibDequeueGetConsumer
@@ -423,7 +423,7 @@ const OCI_Char * OcilibDequeueGetConsumer
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibDequeueSetConsumerName
+ * OcilibDequeueSetConsumer
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibDequeueSetConsumer

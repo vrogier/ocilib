@@ -764,7 +764,7 @@ typedef struct OCI_LogMessage
     OCI_UInt64      thread_id;    /* emitting thread                             */
     const OCI_Char *message;      /* message text including the emitting function
                                      name - no prefix, no trailing newline       */
-    OCI_UInt32      message_len;  /* length of message in characters, excluding
+    OCI_UInt32 message_len;       /* length of message in characters, excluding
                                      the terminating null character              */
 }
 OCI_LogMessage;
@@ -802,9 +802,8 @@ typedef void (*OCI_LogHandler)
  *
  * @param ctx - User context pointer previously given in OCI_LogConfig
  *
- * Allows owners of a handler context (for example the C++ API, which heap
- * allocates its callback holder) to be notified when the library no longer
- * references it, so it can be destroyed safely.
+ * Allows owners of a handler context to be notified when the library no
+ * longer references it, so it can be destroyed safely.
  *
  * @warning
  * The callback is invoked while the internal logger lock is held: it must
@@ -836,11 +835,13 @@ typedef void (*OCI_LogHandlerContextDestroy)
 
 typedef struct OCI_LogConfig
 {
-    OCI_LogLevel             level;                /* OCI_LOG_LEVEL_NONE .. OCI_LOG_LEVEL_TRACE - NONE disables entirely */
-    OCI_LogCategory          categories;           /* bitmask of OCI_LOG_CAT_*       */
-    const OCI_Char          *output;               /* NULL: no text output - otherwise a file path, OCI_TEXT("STDOUT") or OCI_TEXT("STDERR") */
-    OCI_LogHandler           handler;              /* NULL: no callback              */
-    void                    *handler_ctx;          /* first argument to the handler  */
+    OCI_LogLevel                 level;            /* OCI_LOG_LEVEL_NONE .. OCI_LOG_LEVEL_TRACE -
+                                                    * NONE disables entirely */
+    OCI_LogCategory              categories;       /* bitmask of OCI_LOG_CAT_*       */
+    const OCI_Char              *output;           /* NULL: no text output - otherwise a file path,
+                                                    * OCI_TEXT("STDOUT") or OCI_TEXT("STDERR") */
+    OCI_LogHandler               handler;          /* NULL: no callback              */
+    void                        *handler_ctx;      /* first argument to the handler  */
     OCI_LogHandlerContextDestroy handler_ctx_destroy;  /* NULL: ctx never disposed - otherwise invoked when the
                                                       library replaces or releases handler_ctx              */
 }

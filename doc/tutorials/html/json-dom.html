@@ -88,9 +88,13 @@ navigation results; release each wrapper exactly once with <code>OCI_JsonNodeFre
 Several wrappers may refer to the same underlying DOM node. In C++, <code>JsonNode</code>
 RAII releases the wrapper for you, but the DOM lifetime rules are the same.
 In C, the document must outlive every node wrapper obtained from it:
-<code>OCI_JsonFree</code> destroys the DOM and invalidates all those wrappers. The C++
-parent-handle graph keeps the owning document alive while dependent <code>JsonNode</code>
-objects exist.</p>
+<code>OCI_JsonFree</code> destroys the DOM and invalidates all those wrappers. For an
+owned C++ document, structural teardown releases dependent node wrappers before
+the document. That teardown ordering does <strong>not</strong> extend the lifetime of a
+volatile <code>Json</code> view fetched from a resultset: node wrappers obtained from such
+a view must be consumed and released before the row advances or the resultset
+is destroyed. To keep a fetched document beyond the row scope, call <code>Clone()</code>
+while the view is valid and navigate the nodes of the clone.</p>
 <p>A <strong>detached</strong> or <strong>orphan</strong> node is the root of a subtree that is not reachable
 from the document root: it has no parent and is not itself the document root.
 Created nodes start in this state. Nodes below an orphan are linked to that

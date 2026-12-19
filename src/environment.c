@@ -931,14 +931,14 @@ static void OcilibEnvironmentLoadSymbols
 #endif
 #if OCI_VERSION_COMPILE >= OCI_10_1
     env->api->OCILobGetStorageLimit = OCILobGetStorageLimit;
-    env->api->OCILobCopy2         = OCILobCopy2;
-    env->api->OCILobErase2        = OCILobErase2;
-    env->api->OCILobGetLength2    = OCILobGetLength2;
-    env->api->OCILobLoadFromFile2 = OCILobLoadFromFile2;
-    env->api->OCILobRead2         = OCILobRead2;
-    env->api->OCILobTrim2         = OCILobTrim2;
-    env->api->OCILobWrite2        = OCILobWrite2;
-    env->api->OCILobWriteAppend2  = OCILobWriteAppend2;
+    env->api->OCILobCopy2           = OCILobCopy2;
+    env->api->OCILobErase2          = OCILobErase2;
+    env->api->OCILobGetLength2      = OCILobGetLength2;
+    env->api->OCILobLoadFromFile2   = OCILobLoadFromFile2;
+    env->api->OCILobRead2           = OCILobRead2;
+    env->api->OCILobTrim2           = OCILobTrim2;
+    env->api->OCILobWrite2          = OCILobWrite2;
+    env->api->OCILobWriteAppend2    = OCILobWriteAppend2;
 #endif
 #if OCI_VERSION_COMPILE >= OCI_10_2
     env->api->OCIClientVersion = OCIClientVersion;
@@ -1332,7 +1332,6 @@ static void OcilibEnvironmentLoadSymbols
     LIB_SYMBOL(env->lib_handle, "OCIShardingKeyReset",     env->api->OCIShardingKeyReset,     OCISHARDINGKEYRESET);
     LIB_SYMBOL(env->lib_handle, "OCIShardInstancesGet",    env->api->OCIShardInstancesGet,    OCISHARDINSTANCESGET);
 
-
 #endif /* OCI_IMPORT_LINKAGE */
 
     WARNING_RESTORE_UNSAFE_CONVERT
@@ -1566,11 +1565,11 @@ OCI_Environment * OcilibEnvironmentCreate
     env->env_mode          = mode;
 #ifdef OCI_CHARSET_WIDE
 
-    env->charset           = OCI_CHAR_WIDE;
+    env->charset = OCI_CHAR_WIDE;
 
 #else
 
-    env->charset           = OCI_CHAR_MBCS;
+    env->charset = OCI_CHAR_MBCS;
 
 #endif
 

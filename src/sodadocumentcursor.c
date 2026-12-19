@@ -69,6 +69,36 @@ OCI_SodaDocumentCursor * OcilibSodaDocumentCursorInitialize
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibSodaDocumentCursorFree
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibSodaDocumentCursorFree
+(
+    OCI_SodaDocumentCursor *cursor
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_Boolean, FALSE,
+        /* context */ OCI_IPC_SODA_DOC_CURSOR, cursor
+    );
+
+    CHECK_PTR(OCI_IPC_SODA_DOC_CURSOR, cursor);
+
+    if (NULL != cursor->handle)
+    {
+        OcilibMemoryFreeHandle(cursor->coll->sdb->env, (dvoid*)cursor->handle, OCI_HTYPE_SODA_DOC_CURSOR);
+    }
+
+    OcilibErrorResetSource(NULL, cursor);
+    FREE(cursor);
+
+    SET_SUCCESS();
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibSodaDocumentCursorGetNext
  * --------------------------------------------------------------------------------------------- */
 
@@ -130,34 +160,4 @@ OCI_SodaDocument * OcilibSodaDocumentCursorGetNext
             OcilibSodaDocumentFree(doc);
         }
     );
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OcilibSodaDocumentCursorFree
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibSodaDocumentCursorFree
-(
-    OCI_SodaDocumentCursor *cursor
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_SODA_DOC_CURSOR, cursor
-    );
-
-    CHECK_PTR(OCI_IPC_SODA_DOC_CURSOR, cursor);
-
-    if (NULL != cursor->handle)
-    {
-        OcilibMemoryFreeHandle(cursor->coll->sdb->env, (dvoid*)cursor->handle, OCI_HTYPE_SODA_DOC_CURSOR);
-    }
-
-    OcilibErrorResetSource(NULL, cursor);
-    FREE(cursor);
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }

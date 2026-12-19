@@ -1234,8 +1234,8 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_ConnectionCreate
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db
 );
 
 /**
@@ -2211,12 +2211,12 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
 
 OCI_SYM_PUBLIC OCI_Pool* OCI_API OCI_PoolCreate
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db,
-    OCI_PoolType        type,
-    OCI_UInt32          min_con,
-    OCI_UInt32          max_con,
-    OCI_UInt32          incr_con
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db,
+    OCI_PoolType    type,
+    OCI_UInt32      min_con,
+    OCI_UInt32      max_con,
+    OCI_UInt32      incr_con
 );
 
 /**
@@ -2303,9 +2303,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolFree
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_PoolGetConnection
 (
-    OCI_Pool           *pool,
-    const OCI_Char     *tag,
-    OCI_AuthInfo *auth
+    OCI_Pool       *pool,
+    const OCI_Char *tag,
+    OCI_AuthInfo   *auth
 );
 
 /**
@@ -15412,7 +15412,6 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorCopy
     OCI_Vector *vect_src
 );
 
-
 /**
  * @brief
  * Clone a vector handle
@@ -20013,7 +20012,7 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_EventGetSubscription
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseStartup
 (
     OCI_Environment      *env,
-    OCI_AuthInfo   *auth,
+    OCI_AuthInfo         *auth,
     const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
@@ -20084,7 +20083,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseStartup
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseShutdown
 (
     OCI_Environment         *env,
-    OCI_AuthInfo      *auth,
+    OCI_AuthInfo            *auth,
     const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -20116,9 +20115,9 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseShutdown
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseChangePassword
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db,
-    const OCI_Char     *new_pwd
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db,
+    const OCI_Char *new_pwd
 );
 
 /**

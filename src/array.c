@@ -166,7 +166,7 @@ OCI_Boolean OcilibArrayInitialize
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibArrayClose
+ * OcilibArrayDispose
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibArrayDispose

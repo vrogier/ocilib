@@ -143,6 +143,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClCompile Include="..\..\src\sodaoptions.c" />
     <ClCompile Include="..\..\src\shardingkey.c" />
     <ClCompile Include="..\..\src\statement.c" />
+    <ClCompile Include="..\..\src\stringlist.c" />
     <ClCompile Include="..\..\src\stringutils.c" />
     <ClCompile Include="..\..\src\stringwriter.c" />
     <ClCompile Include="..\..\src\subscription.c" />
@@ -215,6 +216,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClInclude Include="..\..\src\shardingkey.h" />
     <ClInclude Include="..\..\src\sodaoptions.h" />
     <ClInclude Include="..\..\src\statement.h" />
+    <ClInclude Include="..\..\src\stringlist.h" />
     <ClInclude Include="..\..\src\stringutils.h" />
     <ClInclude Include="..\..\src\stringwriter.h" />
     <ClInclude Include="..\..\src\subscription.h" />

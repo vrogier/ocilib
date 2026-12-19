@@ -159,7 +159,7 @@ OCI_Boolean OcilibPoolDispose
 
 static OCI_Boolean OcilibPoolSetTokenAuth
 (
-    OCI_Pool           *pool,
+    OCI_Pool     *pool,
     OCI_AuthInfo *auth
 )
 {
@@ -239,12 +239,12 @@ static OCI_Boolean OcilibPoolSetTokenAuth
 
 OCI_Pool * OcilibPoolCreate
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db,
-    OCI_PoolType        type,
-    OCI_UInt32          min_con,
-    OCI_UInt32          max_con,
-    OCI_UInt32          incr_con
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db,
+    OCI_PoolType    type,
+    OCI_UInt32      min_con,
+    OCI_UInt32      max_con,
+    OCI_UInt32      incr_con
 )
 {
     ENTER_FUNC
@@ -572,9 +572,9 @@ OCI_Boolean OcilibPoolFree
 
 OCI_Connection * OcilibPoolGetConnection
 (
-    OCI_Pool           *pool,
-    const OCI_Char     *tag,
-    OCI_AuthInfo *auth
+    OCI_Pool       *pool,
+    const OCI_Char *tag,
+    OCI_AuthInfo   *auth
 )
 {
     ENTER_FUNC

@@ -110,7 +110,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_Handle*`
 
-`OCI_HandleGetEnvironment`
+`OCI_HandleGetEnvironment`, `OCI_HandleGetUserData`, `OCI_HandleSetUserData`
 
 ## `OCI_HashTable* — HashTable` → [hash-tables](hash-tables.html)
 

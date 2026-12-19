@@ -43,7 +43,7 @@ ocilib::Environment env(Environment::Threaded);
 | Object | Safe to share across threads? |
 |--------|-------------------------------|
 | environment | ✓ — it *is* the synchronization root |
-| connection | ✓ — calls are serialized internally; still prefer one per thread for real parallelism |
+| connection | ✗ — one per thread; hand it off with synchronization, don't use it concurrently |
 | statement / resultset | ✗ — one thread at a time; hand it off, don't share |
 | pool | ✓ — built for concurrent checkouts (this is what it's for) |
 
@@ -72,13 +72,19 @@ st.Execute("update …");
 
 ## Errors per thread
 
+The narrow exception to the no-concurrent-connection rule is
+`OCI_ConnectionBreak()` / `Connection::Break()`: it is specifically designed to
+be called from another thread to interrupt a blocking call on that connection.
+
 Last-error is **thread-local** — each thread sees its own.
 
 The error handler callback also fires on the calling thread.
 
-!!! important "Serialized is not parallel"
-    Two threads executing on the *same* connection don't run in parallel — OCI
-    serializes them. Parallel work needs parallel connections (the pool).
+!!! important "Concurrent connection use is unsupported"
+    Even where OCI serializes individual calls on a service context, an OCILIB
+    connection also carries statement, transaction and error state. Concurrent
+    use can interleave that state and is not a supported thread-safety contract.
+    Parallel work needs parallel connections (the pool).
 
 ## Putting it together — the typical sequence
 
@@ -95,8 +101,8 @@ Threads + OCI is mostly about what's safe to share:
    environment was created threaded.
 
 !!! tip "Hints"
-    Sharing a connection across threads serializes *and* corrupts — one
-    per thread, always; `OCI_ENV_THREADED` is checked at environment creation —
+    Sharing a connection across threads is unsupported — one per thread,
+    always; `OCI_ENV_THREADED` is checked at environment creation —
     forgetting it is the classic crash-under-load bug. Any standard threading
     library works — `std::mutex` in C++, C11 `mtx_t`, or `pthread` directly —
     the OCI side only cares about the environment flag.
@@ -105,7 +111,7 @@ Threads + OCI is mostly about what's safe to share:
 
 1. Spawn 4 workers each checking out a pool connection and inserting — verify row
    count and no interleaved corruption.
-2. Intentionally run two threads on one connection — watch serialized behavior.
+2. Compare 4 workers on separate pooled connections with 4 sequential runs — observe where parallelism helps.
 3. Create the env **without** `OCI_ENV_THREADED` under contention — flaky errors.
 
 ## Common pitfalls

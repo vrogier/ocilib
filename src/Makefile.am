@@ -63,6 +63,7 @@ libocilib_la_SOURCES=       \
     sodaoptions.c           \
     shardingkey.c           \
     statement.c             \
+    stringlist.c            \
     stringutils.c           \
     stringwriter.c          \
     subscription.c          \
@@ -149,6 +150,7 @@ noinst_HEADERS=             \
     sodaoptions.h           \
     shardingkey.h           \
     statement.h             \
+    stringlist.h            \
     stringutils.h           \
     stringwriter.h          \
     subscription.h          \

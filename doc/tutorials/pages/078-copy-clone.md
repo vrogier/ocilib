@@ -205,7 +205,9 @@ inverts what most readers expect. The reliable, self-documenting rule is:
     shares the single locator handle — use `Assign()` instead: it duplicates the
     locator into a client handle you own (still addressing the same content).
     `XmlType`, longs and cursor columns have no copy support: consume them within
-    the row scope only.
+    the row scope only. Objects derived from a volatile view — for example a
+    `JsonNode` obtained from a fetched `Json` — are volatile as well; clone the
+    document first, then navigate the clone.
 
 `Clone()` reads the view's *current* value and builds an object that belongs to
 you — parented to the environment or connection, never to the transient resultset

@@ -133,8 +133,6 @@ Big win on OLTP-style code that loops over a fixed set of queries.
 |------------|------------|---------|
 | `OCI_ConnectionSetDefaultLobPrefetchSize` | `SetDefaultLobPrefetchSize` | LOB bytes prefetched per row (Part 2) |
 | `OCI_ConnectionGetDefaultLobPrefetchSize` | `GetDefaultLobPrefetchSize` | read the prefetch size |
-| `OCI_HandleSetUserData` | `SetUserData` | attach a `void*`/`AnyPointer` to the connection |
-| `OCI_HandleGetUserData` | `GetUserData()` | read it back |
 | `OCI_ConnectionIsTAFCapable` | `IsTAFCapable()` | Transparent Application Failover supported? |
 | `OCI_ConnectionSetTAFHandler` | `SetTAFHandler` | TAF failover callback (RAC) |
 | `OCI_EnvironmentSetHAHandler` | `SetHAHandler` | High-Availability event callback — needs `OCI_ENV_EVENTS` / `Environment::Events` |

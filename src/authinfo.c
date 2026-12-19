@@ -128,8 +128,8 @@ OCI_Boolean OcilibAuthInfoSetCredentials
     /* empty strings are normalized to NULL: validation tests presence with
        NULL while logon tests it with IS_STRING_VALID — an empty string must
        not mean both "present" and "absent" depending on the consumer. This
-       is also the only way for C++ callers (whose strings are never NULL)
-       to clear a value */
+       is also the only way to clear a value for callers that never pass
+       NULL strings */
 
     auth->user     = IS_STRING_VALID(user) ? OcilibStringDuplicate(auth->env, user, 0) : NULL;
     auth->password = IS_STRING_VALID(pwd)  ? OcilibStringDuplicate(auth->env, pwd, 0)  : NULL;
@@ -693,8 +693,8 @@ void OcilibAuthInfoStripBorrowedReferences
 
 OCI_Boolean OcilibAuthInfoValidate
 (
-    OCI_Environment    *env,
-    OCI_AuthInfo *auth
+    OCI_Environment *env,
+    OCI_AuthInfo    *auth
 )
 {
     ENTER_FUNC

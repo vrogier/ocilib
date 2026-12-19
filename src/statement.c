@@ -40,6 +40,7 @@
 #include "object.h"
 #include "reference.h"
 #include "resultset.h"
+#include "stringlist.h"
 #include "stringutils.h"
 #include "timestamp.h"
 #include "vector.h"
@@ -1346,7 +1347,7 @@ static OCI_Boolean OcilibStatementCheckImplicitResultsets
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibStatementBatchErrorsInit
+ * OcilibStatementBatchErrorInit
  * --------------------------------------------------------------------------------------------- */
 
 static OCI_Boolean OcilibStatementBatchErrorInit
@@ -1412,7 +1413,7 @@ static OCI_Boolean OcilibStatementBatchErrorInit
 
             if (NULL != hndl)
             {
-                sb4       err_code = 0;
+                sb4       err_code                = 0;
                 OCI_Char  buffer[OCI_SIZE_BUFFER] = OCI_TEXT("");
                 OCI_Int32 err_size                = (OCI_Int32)(osizeof(buffer) * sizeof(OCI_Char));
 
@@ -2740,7 +2741,7 @@ OCI_Bind* OcilibStatementBindUInt64
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibStatementBindUInt32Array
+ * OcilibStatementBindUInt64Array
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Bind* OcilibStatementBindUInt64Array
@@ -4298,7 +4299,7 @@ OCI_UInt32 OcilibStatementGetFetchSize
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibStatementPrefetchSize
+ * OcilibStatementSetPrefetchSize
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibStatementSetPrefetchSize
@@ -4893,7 +4894,7 @@ OCI_SYM_LOCAL OCI_StringList * OcilibStatementGetParseBindNames
 
     CHECK_NULL(copy);
 
-    SET_RETVAL(OcilibStringListWrap(stmt->con->env, copy, stmt->parse_binds->count));
+    SET_RETVAL(OcilibStringListCreate(stmt->con->env, copy, stmt->parse_binds->count));
 
     EXIT_FUNC();
 }

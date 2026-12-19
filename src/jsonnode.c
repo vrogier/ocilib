@@ -542,7 +542,7 @@ OCI_Boolean OcilibJsonNodeFree
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibJsonNodeGetType
+ * OcilibJsonNodeGetScalarType
  * --------------------------------------------------------------------------------------------- */
 
 static OCI_JsonType OcilibJsonNodeGetScalarType

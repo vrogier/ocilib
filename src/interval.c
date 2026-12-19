@@ -180,7 +180,7 @@ OCI_Boolean OcilibIntervalFree
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibIntervalArrayCreate
+ * OcilibIntervalCreateArray
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Interval ** OcilibIntervalCreateArray
@@ -230,7 +230,7 @@ OCI_Interval ** OcilibIntervalCreateArray
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibIntervalArrayFree
+ * OcilibIntervalFreeArray
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibIntervalFreeArray

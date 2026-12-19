@@ -100,4 +100,40 @@ namespace TestCppApi
 
         ExecDML(OCI_TEXT("DROP TABLE TestJson_CppRegister"));
     }
+
+    TEST(TestJsonBindCpp, CloneFetchedJsonBeforeOwnerEnds_NodesRemainUsable)
+    {
+        ExecDML(OCI_TEXT("CREATE TABLE TestJson_CppCloneLife (id NUMBER, value JSON)"));
+        ExecDML(OCI_TEXT("INSERT INTO TestJson_CppCloneLife VALUES (1, '{\"name\":\"kept\"}')"));
+
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        Json clone;
+
+        {
+            auto stmt = Statement(con);
+            stmt.Execute(OCI_TEXT("SELECT value FROM TestJson_CppCloneLife WHERE id = 1"));
+
+            auto rs = stmt.GetResultset();
+            ASSERT_TRUE(rs.Next());
+
+            auto fetched = rs.Get<Json>(0);
+
+            {
+                auto root = fetched.GetRoot();
+                auto name = root.GetField(OCI_TEXT("name"));
+                ASSERT_EQ(String(OCI_TEXT("kept")), name.GetString());
+            }
+
+            clone = fetched.Clone();
+        }
+
+        auto root = clone.GetRoot();
+        auto name = root.GetField(OCI_TEXT("name"));
+        EXPECT_EQ(String(OCI_TEXT("kept")), name.GetString());
+
+        ExecDML(OCI_TEXT("DROP TABLE TestJson_CppCloneLife"));
+    }
 }

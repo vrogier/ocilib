@@ -24,6 +24,7 @@
 #include "memory.h"
 #include "sodacollection.h"
 #include "sodacollectioncursor.h"
+#include "stringlist.h"
 #include "stringutils.h"
 
 /* --------------------------------------------------------------------------------------------- *
@@ -348,7 +349,7 @@ OCI_StringList* OcilibSodaDatabaseGetCollectionNames
 
     /* the list handle adopts the array in all cases - including failure */
 
-    SET_RETVAL(OcilibStringListWrap(sdb->env, names, found));
+    SET_RETVAL(OcilibStringListCreate(sdb->env, names, found));
     names = NULL;
 
     CLEANUP_AND_EXIT_FUNC
@@ -375,4 +376,3 @@ OCI_StringList* OcilibSodaDatabaseGetCollectionNames
         }
     );
 }
-

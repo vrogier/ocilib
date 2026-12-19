@@ -35,8 +35,8 @@
 
 static OCI_Boolean OcilibDatabaseValidateAdminAuth
 (
-    OCI_Environment    *env,
-    OCI_AuthInfo *auth
+    OCI_Environment *env,
+    OCI_AuthInfo    *auth
 )
 {
     ENTER_FUNC
@@ -105,7 +105,7 @@ static OCI_Boolean OcilibDatabaseValidateAdminAuth
 OCI_Boolean OcilibDatabaseStartup
 (
     OCI_Environment      *env,
-    OCI_AuthInfo   *auth,
+    OCI_AuthInfo         *auth,
     const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
@@ -262,7 +262,7 @@ OCI_Boolean OcilibDatabaseStartup
 OCI_Boolean OcilibDatabaseShutdown
 (
     OCI_Environment         *env,
-    OCI_AuthInfo      *auth,
+    OCI_AuthInfo            *auth,
     const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -411,9 +411,9 @@ OCI_Boolean OcilibDatabaseShutdown
 
 OCI_Boolean OcilibDatabaseChangePassword
 (
-    OCI_AuthInfo *auth,
-    const OCI_Char     *db,
-    const OCI_Char     *new_pwd
+    OCI_AuthInfo   *auth,
+    const OCI_Char *db,
+    const OCI_Char *new_pwd
 )
 {
     ENTER_FUNC

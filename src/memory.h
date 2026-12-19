@@ -118,5 +118,4 @@ OCI_SYM_LOCAL sword OcilibMemoryFreeObject
     ub2              flags
 );
 
-
 #endif /* OCILIB_MEMORY_H_INCLUDED */

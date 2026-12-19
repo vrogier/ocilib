@@ -265,6 +265,7 @@ typedef OCI_UInt16 dbtext;
 #define OCI_SFD_NEXT                    0x02
 #define OCI_SFD_FIRST                   0x04
 #define OCI_SFD_LAST                    0x08
+
 /* --------------------------------------------------------------------------------------------- *
  * internal direct path column types
  * --------------------------------------------------------------------------------------------- */

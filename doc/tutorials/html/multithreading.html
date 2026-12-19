@@ -97,7 +97,7 @@ synchronization:</p>
 </tr>
 <tr>
 <td>connection</td>
-<td>✓ — calls are serialized internally; still prefer one per thread for real parallelism</td>
+<td>✗ — one per thread; hand it off with synchronization, don't use it concurrently</td>
 </tr>
 <tr>
 <td>statement / resultset</td>
@@ -127,12 +127,17 @@ connection.</p>
 </pre></div>
 </div></div>
 <h2 id="errors-per-thread">Errors per thread</h2>
+<p>The narrow exception to the no-concurrent-connection rule is
+<code>OCI_ConnectionBreak()</code> / <code>Connection::Break()</code>: it is specifically designed to
+be called from another thread to interrupt a blocking call on that connection.</p>
 <p>Last-error is <strong>thread-local</strong> — each thread sees its own.</p>
 <p>The error handler callback also fires on the calling thread.</p>
 <div class="admonition important">
-<p class="admonition-title">Serialized is not parallel</p>
-<p>Two threads executing on the <em>same</em> connection don't run in parallel — OCI
-serializes them. Parallel work needs parallel connections (the pool).</p>
+<p class="admonition-title">Concurrent connection use is unsupported</p>
+<p>Even where OCI serializes individual calls on a service context, an OCILIB
+connection also carries statement, transaction and error state. Concurrent
+use can interleave that state and is not a supported thread-safety contract.
+Parallel work needs parallel connections (the pool).</p>
 </div>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <p>Threads + OCI is mostly about what's safe to share:</p>
@@ -149,8 +154,8 @@ serializes them. Parallel work needs parallel connections (the pool).</p>
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Hints</p>
-<p>Sharing a connection across threads serializes <em>and</em> corrupts — one
-per thread, always; <code>OCI_ENV_THREADED</code> is checked at environment creation —
+<p>Sharing a connection across threads is unsupported — one per thread,
+always; <code>OCI_ENV_THREADED</code> is checked at environment creation —
 forgetting it is the classic crash-under-load bug. Any standard threading
 library works — <code>std::mutex</code> in C++, C11 <code>mtx_t</code>, or <code>pthread</code> directly —
 the OCI side only cares about the environment flag.</p>
@@ -159,7 +164,7 @@ the OCI side only cares about the environment flag.</p>
 <ol>
 <li>Spawn 4 workers each checking out a pool connection and inserting — verify row
    count and no interleaved corruption.</li>
-<li>Intentionally run two threads on one connection — watch serialized behavior.</li>
+<li>Compare 4 workers on separate pooled connections with 4 sequential runs — observe where parallelism helps.</li>
 <li>Create the env <strong>without</strong> <code>OCI_ENV_THREADED</code> under contention — flaky errors.</li>
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>

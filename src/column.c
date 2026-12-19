@@ -57,7 +57,7 @@ const OCI_Char* OcilibColumnGetVectorFormatString
 }
 
 /* --------------------------------------------------------------------------------------------- *
-* OcilibColumnGetAttrInfo
+* OcilibColumnGetAttributeInfo
 * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibColumnGetAttributeInfo
@@ -1434,7 +1434,7 @@ OCI_UInt32 OcilibColumnGetDimension
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibColumnGetSQLType
+ * OcilibColumnGetSqlType
  * --------------------------------------------------------------------------------------------- */
 
 const OCI_Char * OcilibColumnGetSqlType

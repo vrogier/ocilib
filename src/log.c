@@ -131,39 +131,38 @@ const char * OcilibLogGetCategoryName
    Only ASCII letters are case-folded - sufficient for the level, category
    and sink name tokens, which are plain ASCII in every supported charset. */
 
-#define OCILIB_LOG_DEFINE_STR_EQUALS(funcname, type)                        \
-                                                                            \
-    OCI_Boolean funcname                                                    \
-    (                                                                       \
-        const type *value,                                                  \
-        const type *name                                                    \
-    )                                                                       \
-    {                                                                       \
-        if (!value || !name)                                                \
-        {                                                                   \
-            return FALSE;                                                   \
-        }                                                                   \
-                                                                            \
-        while (*value && *name)                                             \
-        {                                                                   \
-            int a = (int) *value++;                                         \
-            int b = (int) *name++;                                          \
-                                                                            \
-            if (a >= 'a' && a <= 'z') a -= ('a' - 'A');                     \
-            if (b >= 'a' && b <= 'z') b -= ('a' - 'A');                     \
-                                                                            \
-            if (a != b)                                                     \
-            {                                                               \
-                return FALSE;                                               \
-            }                                                               \
-        }                                                                   \
-                                                                            \
-        return *value == 0 && *name == 0;                                   \
-    }
+#define OCILIB_LOG_DEFINE_STR_EQUALS(funcname, type)        \
+                                                            \
+        OCI_Boolean funcname                                \
+        (                                                   \
+    const type *value,                                      \
+    const type *name                                        \
+        )                                                   \
+        {                                                   \
+            if (!value || !name)                            \
+            {                                               \
+                return FALSE;                               \
+            }                                               \
+                                                            \
+            while (*value && *name)                         \
+            {                                               \
+                int a = (int) *value++;                     \
+                int b = (int) *name++;                      \
+                                                            \
+                if (a >= 'a' && a <= 'z') a -= ('a' - 'A'); \
+                if (b >= 'a' && b <= 'z') b -= ('a' - 'A'); \
+                                                            \
+                if (a != b)                                 \
+                {                                           \
+                    return FALSE;                           \
+                }                                           \
+            }                                               \
+                                                            \
+            return *value == 0 && *name == 0;               \
+        }
 OCILIB_LOG_DEFINE_STR_EQUALS(OcilibLogStrEquals, char)
 
 OCILIB_LOG_DEFINE_STR_EQUALS(OcilibLogNativeEquals, OCI_Char)
-
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibLogGetTime
@@ -319,11 +318,11 @@ static void OcilibLogUnlock(void)
 
 static OCI_Boolean OcilibLogApplyConfigUnlocked
 (
-    OCI_LogLevel             level,
-    OCI_LogCategory          categories,
-    const OCI_Char          *output,
-    OCI_LogHandler           handler,
-    void                    *handler_ctx,
+    OCI_LogLevel                 level,
+    OCI_LogCategory              categories,
+    const OCI_Char              *output,
+    OCI_LogHandler               handler,
+    void                        *handler_ctx,
     OCI_LogHandlerContextDestroy handler_ctx_destroy
 )
 {
@@ -363,7 +362,7 @@ static OCI_Boolean OcilibLogApplyConfigUnlocked
         fclose(OcilibLogger.file);
     }
 
-    void                    *previous_ctx     = OcilibLogger.handler_ctx;
+    void                        *previous_ctx     = OcilibLogger.handler_ctx;
     OCI_LogHandlerContextDestroy previous_destroy = OcilibLogger.handler_ctx_destroy;
 
     OcilibLogger.level               = level;
@@ -418,13 +417,13 @@ static OCI_Boolean OcilibLogInitializeUnlocked(void)
         return TRUE;
     }
 
-    OcilibLogger.level          = OCI_LOG_LEVEL_NONE;
-    OcilibLogger.categories     = OCI_LOG_CAT_ALL;
-    OcilibLogger.file           = NULL;
-    OcilibLogger.file_owned     = FALSE;
-    OcilibLogger.initialized    = FALSE;
-    OcilibLogger.output_path[0] = 0;
-    OcilibLogger.ref_count      = 0;
+    OcilibLogger.level               = OCI_LOG_LEVEL_NONE;
+    OcilibLogger.categories          = OCI_LOG_CAT_ALL;
+    OcilibLogger.file                = NULL;
+    OcilibLogger.file_owned          = FALSE;
+    OcilibLogger.initialized         = FALSE;
+    OcilibLogger.output_path[0]      = 0;
+    OcilibLogger.ref_count           = 0;
     OcilibLogger.handler             = NULL;
     OcilibLogger.handler_ctx         = NULL;
     OcilibLogger.handler_ctx_destroy = NULL;
@@ -603,7 +602,7 @@ OCI_Boolean OcilibLogSetConfiguration
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibLogWrite
+ * OcilibLogGetThreadId
  * --------------------------------------------------------------------------------------------- */
 
 /* --------------------------------------------------------------------------------------------- *
@@ -665,7 +664,7 @@ void OcilibLogWrite
 
     if (chars < 0 || (OCI_Size) chars >= OCILIB_LOG_COUNT(message))
     {
-        chars = 0;
+        chars      = 0;
         message[0] = 0;
     }
 

@@ -32,6 +32,7 @@ Whole capabilities eliminated in v5 — there is no replacement unless one is me
 - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` have been removed; use C++ `<thread>` / `<mutex>` or platform APIs
 - `Lob::Clone()`, `File::Clone()` and `Reference::Clone()` are removed: they duplicated only the locator/reference, never the target content. Use explicit construction plus the new `Assign()` method instead — e.g. `Blob copy(connection); copy.Assign(source);` — which also allocates the destination when invoked on a default-constructed instance
 - `Connection::GetPassword()` has been removed; use `Environment::ChangePassword(auth, db, newPwd)` for password changes
+- `Connection::GetUserData()` / `Connection::SetUserData()` have been removed; the C handle `usrdata` mechanism is reserved by the C++ lifetime implementation
 - `Environment::GetAllocatedBytes()` has been removed; use `Environment::GetStats(Environment::StatBytes)`
 - `Environment::SessionXA` is removed
 - Legacy boolean-fetch `Resultset::operator++`/`--`/`+=`/`-=` operators are removed; use explicit navigation or `Rows()`

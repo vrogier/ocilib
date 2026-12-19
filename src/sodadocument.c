@@ -163,7 +163,6 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
     OCI_Int32    dbkeylen       = -1;
 
     OCI_Boolean alloc = FALSE;
-
     CHECK_PTR(OCI_IPC_SODA_DB, sdb);
 
     alloc = (NULL == doc);

@@ -269,7 +269,7 @@ OCI_Object * OcilibMessageGetObject
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibMessageGetObject
+ * OcilibMessageSetObject
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibMessageSetObject

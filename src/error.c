@@ -231,7 +231,7 @@ static OCI_Size OcilibErrorStoreText
 )
 {
     const OCI_Size available = OcilibErrorReserve(buffer, capacity, text_len);
-    OCI_Size copy_len = text_len;
+    OCI_Size       copy_len  = text_len;
 
     if (copy_len > available)
     {
@@ -264,7 +264,7 @@ static OCI_Size OcilibErrorStoreLocation
 )
 {
     const OCI_Size available = OcilibErrorReserve(buffer, capacity, location_len);
-    OCI_Size copy_len = location_len;
+    OCI_Size       copy_len  = location_len;
 
     if (copy_len > available)
     {
@@ -542,7 +542,7 @@ OCI_ErrorType OcilibErrorGetType
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibErrorGetOCICode
+ * OcilibErrorGetCategory
  * --------------------------------------------------------------------------------------------- */
 
 OCI_ErrorCategory OcilibErrorGetCategory
@@ -556,7 +556,7 @@ OCI_ErrorCategory OcilibErrorGetCategory
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibErrorGetInternalCode
+ * OcilibErrorGetCode
  * --------------------------------------------------------------------------------------------- */
 
 OCI_ErrorCode OcilibErrorGetCode

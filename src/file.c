@@ -39,7 +39,7 @@ static const OCI_UInt32 FileTypeValues[] =
 };
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibFileInit
+ * OcilibFileInitialize
  * --------------------------------------------------------------------------------------------- */
 
 OCI_File * OcilibFileInitialize
@@ -233,7 +233,7 @@ OCI_Boolean OcilibFileFree
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibFileArrayCreate
+ * OcilibFileCreateArray
  * --------------------------------------------------------------------------------------------- */
 
 OCI_File ** OcilibFileCreateArray
@@ -266,7 +266,7 @@ OCI_File ** OcilibFileCreateArray
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibFileArrayFree
+ * OcilibFileFreeArray
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibFileFreeArray

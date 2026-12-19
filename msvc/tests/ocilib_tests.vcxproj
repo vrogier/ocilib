@@ -208,6 +208,9 @@
     <ClCompile Include="..\..\src\statement.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\..\src\stringlist.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\..\src\stringutils.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -490,6 +493,7 @@
     <ClInclude Include="..\..\src\sodadocumentcursor.h" />
     <ClInclude Include="..\..\src\sodaoptions.h" />
     <ClInclude Include="..\..\src\statement.h" />
+    <ClInclude Include="..\..\src\stringlist.h" />
     <ClInclude Include="..\..\src\stringutils.h" />
     <ClInclude Include="..\..\src\stringwriter.h" />
     <ClInclude Include="..\..\src\subscription.h" />

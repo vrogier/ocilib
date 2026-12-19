@@ -295,7 +295,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibObjectGetIndicatorOffset
+ * OcilibObjectGetIndOffset
  * --------------------------------------------------------------------------------------------- */
 
 static ub2 OcilibObjectGetIndOffset
@@ -1088,7 +1088,7 @@ OCI_Boolean OcilibObjectCopy
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibObjectGetInt16
+ * OcilibObjectGetBoolean
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibObjectGetBoolean

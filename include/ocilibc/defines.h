@@ -373,9 +373,8 @@
    buffer capacity) - keep passing it explicitly.
    Note: 'OCI_Char *' maps to OCI_ARG_TEXT, which carries no destination size;
    prefer OCI_ARG_TEXT_N for bounded string copies.
-   Only defined when compiling as C11 or later - pre-C11 C callers and C++
-   callers keep explicit OCI_ARG_* tags (the C++ API does not expose the
-   variadic helpers). */
+   Only defined when compiling as C11 or later - other compilation modes
+   keep using explicit OCI_ARG_* tags. */
 
 #ifndef __cplusplus
 #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)

@@ -213,43 +213,41 @@ static void OcilibExceptionFormatLibraryMessage
                        details != NULL ? details : OCI_TEXT(""));
 }
 
-#define EXCEPTION_IMPL(err_code, ...)                       \
-                                                            \
-        OCI_Char details[OCI_SIZE_LIB_ERR_DETAILS];         \
-        OcilibStringFormat                                  \
-        (                                                   \
-            details,                                        \
-            osizeof(details) - (OCI_Size)1,                 \
-            ErrorMessages[err_code],                        \
-            __VA_ARGS__                                     \
-        );                                                  \
-                                                            \
-        OcilibExceptionRaiseLibraryError                    \
-        (                                                   \
-            ctx,                                            \
-            (OCI_ErrorCode)(err_code),                      \
-            details                                         \
+#define EXCEPTION_IMPL(err_code, ...)               \
+                                                    \
+        OCI_Char details[OCI_SIZE_LIB_ERR_DETAILS]; \
+        OcilibStringFormat                          \
+        (                                           \
+    details,                                        \
+    osizeof(details) - (OCI_Size)1,                 \
+    ErrorMessages[err_code],                        \
+    __VA_ARGS__                                     \
+        );                                          \
+                                                    \
+        OcilibExceptionRaiseLibraryError            \
+        (                                           \
+    ctx,                                            \
+    (OCI_ErrorCode)(err_code),                      \
+    details                                         \
         )
 
-
-#define EXCEPTION_IMPL_NO_ARGS(err_code)                    \
-                                                            \
-        OCI_Char details[OCI_SIZE_LIB_ERR_DETAILS];         \
-        OcilibStringFormat                                  \
-        (                                                   \
-            details,                                        \
-            osizeof(details) - (OCI_Size)1,                 \
-            OCI_TEXT("%s"),                                 \
-            ErrorMessages[err_code]                         \
-        );                                                  \
-                                                            \
-        OcilibExceptionRaiseLibraryError                    \
-        (                                                   \
-            ctx,                                            \
-            (OCI_ErrorCode)(err_code),                      \
-            details                                         \
+#define EXCEPTION_IMPL_NO_ARGS(err_code)            \
+                                                    \
+        OCI_Char details[OCI_SIZE_LIB_ERR_DETAILS]; \
+        OcilibStringFormat                          \
+        (                                           \
+    details,                                        \
+    osizeof(details) - (OCI_Size)1,                 \
+    OCI_TEXT("%s"),                                 \
+    ErrorMessages[err_code]                         \
+        );                                          \
+                                                    \
+        OcilibExceptionRaiseLibraryError            \
+        (                                           \
+    ctx,                                            \
+    (OCI_ErrorCode)(err_code),                      \
+    details                                         \
         )
-
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibExceptionGetError
@@ -332,8 +330,8 @@ static void OcilibExceptionCallHandler
 
 static void OcilibExceptionRaiseLibraryError
 (
-    OCI_Context   *ctx,
-    OCI_ErrorCode  err_code,
+    OCI_Context    *ctx,
+    OCI_ErrorCode   err_code,
     const OCI_Char *details
 )
 {
@@ -363,7 +361,7 @@ static void OcilibExceptionRaiseLibraryError
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibExceptionOCI
+ * OcilibExceptionJson
  * --------------------------------------------------------------------------------------------- */
 
 void OcilibExceptionJson
@@ -402,6 +400,10 @@ void OcilibExceptionJson
         OcilibExceptionCallHandler(err);
     }
 }
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionOCI
+ * --------------------------------------------------------------------------------------------- */
 
 void OcilibExceptionOCI
 (
@@ -494,7 +496,7 @@ void OcilibExceptionNotInitialized
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibExceptionLoadingShareLib
+ * OcilibExceptionLoadingSharedLib
  * --------------------------------------------------------------------------------------------- */
 
 void OcilibExceptionLoadingSharedLib
@@ -629,7 +631,7 @@ void OcilibExceptionDatatypeNotSupported
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibExceptionParsingError
+ * OcilibExceptionParsingToken
  * --------------------------------------------------------------------------------------------- */
 
 void OcilibExceptionParsingToken
@@ -695,7 +697,7 @@ void OcilibExceptionUnfreedBytes
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibExceptionRuntimeLoading
+ * OcilibExceptionMaxBind
  * --------------------------------------------------------------------------------------------- */
 
 void OcilibExceptionMaxBind

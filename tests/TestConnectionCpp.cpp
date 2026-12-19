@@ -126,10 +126,6 @@ namespace TestCppApi
 
         ASSERT_GE(conn.GetMaxCursors(), 0u);
 
-        OCI_Int32 value = 42;
-        conn.SetUserData(&value);
-        ASSERT_EQ(static_cast<AnyPointer>(&value), conn.GetUserData());
-
         (void)conn.IsTAFCapable();
     }
 
@@ -152,17 +148,13 @@ namespace TestCppApi
         Environment& env = GetEnvironmentCpp();
         auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
 
-        OCI_Int32 value = 42;
-
         conn.SetAutoCommit(false)
             .SetStatementCacheSize(42)
-            .SetDefaultLobPrefetchSize(4096)
-            .SetUserData(&value);
+            .SetDefaultLobPrefetchSize(4096);
 
         ASSERT_FALSE(conn.GetAutoCommit());
         ASSERT_EQ(42u, conn.GetStatementCacheSize());
         ASSERT_EQ(4096u, conn.GetDefaultLobPrefetchSize());
-        ASSERT_EQ(static_cast<AnyPointer>(&value), conn.GetUserData());
 
         auto stmt = Statement(conn);
 

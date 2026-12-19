@@ -346,7 +346,7 @@ OCI_Vector ** OcilibVectorCreateArray
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibbVectorFreeArray
+ * OcilibVectorFreeArray
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibVectorFreeArray
