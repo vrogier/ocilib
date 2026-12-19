@@ -780,6 +780,48 @@ namespace TestCApi
         ASSERT_FALSE(OCI_NumberAdd(nullptr, OCI_NUM_INT32, &v));
     }
 
+
+    TEST(TestNumber, CloneOnPopulatedNumber_CopiesValue)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto number = OCI_NumberCreate(env);
+        OCI_Int32 value = 42;
+        ASSERT_TRUE(OCI_NumberSetValue(number, OCI_NUM_INT32, &value));
+
+        const auto clone = OCI_NumberClone(number);
+        ASSERT_NE(nullptr, clone);
+        EXPECT_EQ(0, OCI_NumberCompare(number, clone));
+
+        ASSERT_TRUE(OCI_NumberFree(clone));
+        ASSERT_TRUE(OCI_NumberFree(number));
+
+    }
+
+    TEST(TestNumber, CloneThenModifyOriginal_CloneKeepsValue)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto number = OCI_NumberCreate(env);
+        OCI_Int32 value = 42;
+        ASSERT_TRUE(OCI_NumberSetValue(number, OCI_NUM_INT32, &value));
+
+        const auto clone = OCI_NumberClone(number);
+        ASSERT_NE(nullptr, clone);
+
+        value = 7;
+        ASSERT_TRUE(OCI_NumberSetValue(number, OCI_NUM_INT32, &value));
+        EXPECT_LT(OCI_NumberCompare(number, clone), 0);
+
+        ASSERT_TRUE(OCI_NumberFree(clone));
+        ASSERT_TRUE(OCI_NumberFree(number));
+
+    }
+
     class TestNumberNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestNumberNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -795,6 +837,7 @@ namespace TestCApi
             { "NumberArrayFree", [] { return !OCI_NumberArrayFree(nullptr); } },
             { "NumberAssign", [] { return !OCI_NumberCopy(nullptr, nullptr); } },
             { "NumberCompare", [] { return -1 == OCI_NumberCompare(nullptr, nullptr); } },
+            { "NumberClone", [] { return nullptr == OCI_NumberClone(nullptr); } },
             { "NumberCreate", [] { return nullptr == OCI_NumberCreate(nullptr); } },
             { "NumberDivide", [] { return !OCI_NumberDivide(nullptr, 1, NullArgBuffer()); } },
             { "NumberFree", [] { return !OCI_NumberFree(nullptr); } },

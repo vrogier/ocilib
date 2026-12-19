@@ -655,6 +655,23 @@ OCI_Boolean OcilibJsonToBinary
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibJsonClone
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Json * OcilibJsonClone
+(
+    OCI_Json *json
+)
+{
+    CLONE_IMPL
+    (
+        /* type   */ Json,
+        /* handle */ OCI_IPC_JSON, json,
+        /* create */ OcilibJsonCreate(OcilibJsonGetConnection(json))
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibJsonCopy
  * --------------------------------------------------------------------------------------------- */
 
@@ -682,7 +699,53 @@ OCI_Boolean OcilibJsonCopy
     OCI_UInt32 bin_len = 0;
 
     CHECK(OcilibJsonToBinary(src, NULL, &bin_len));
-    CHECK(bin_len > 0);
+
+    if (0 == bin_len)
+    {
+        /* empty source document (created, never populated): there is no content
+           to serialize. Copying it must yield an empty destination */
+        if (OCI_OBJECT_ALLOCATED == dest->hstate)
+        {
+            /* reset the destination descriptor to its virgin state rather than
+               leaving any previous content behind */
+            if (NULL != dest->handle)
+            {
+                CHECK(OcilibMemoryFreeDescriptor(dest->con->env, (dvoid *) dest->handle, OCI_DTYPE_JSON));
+                dest->handle = NULL;
+                dest->jdoc   = NULL;
+            }
+
+            CHECK
+            (
+                OcilibMemoryAllocDescriptor
+                (
+                    dest->con->env,
+                    (dvoid *) dest->con->env->handle,
+                    (dvoid **) (void *) &dest->handle,
+                    OCI_DTYPE_JSON
+                )
+            );
+
+            SET_SUCCESS();
+            JUMP_CLEANUP();
+        }
+        else
+        {
+            /* a destination not owning its descriptor cannot be reseated. If it
+               already is empty the correct end state is reached; otherwise fall
+               through to the regular transfer, which fails honestly since empty
+               content cannot be serialized */
+            OCI_UInt32 dest_len = 0;
+
+            CHECK(OcilibJsonToBinary(dest, NULL, &dest_len));
+
+            if (0 == dest_len)
+            {
+                SET_SUCCESS();
+                JUMP_CLEANUP();
+            }
+        }
+    }
 
     bin = (ub1 *) OcilibMemoryAlloc(src->con->env, OCI_IPC_VOID, (OCI_Size) bin_len, 1, FALSE);
     CHECK_PTR(OCI_IPC_VOID, bin);

@@ -29,6 +29,7 @@
 
 static const OCI_Char * TypeNames[OCI_IPC_COUNT] =
 {
+    /* scalar data types (0-8) */
     OCI_TEXT("OCI_Boolean pointer"),
     OCI_TEXT("generic pointer"),
     OCI_TEXT("OCI_Int16 pointer"),
@@ -39,6 +40,29 @@ static const OCI_Char * TypeNames[OCI_IPC_COUNT] =
     OCI_TEXT("string pointer"),
     OCI_TEXT("function callback"),
 
+    /* internal allocation types (9-28) */
+    OCI_TEXT("Internal list handle"),
+    OCI_TEXT("Internal list item handle"),
+    OCI_TEXT("Internal array of bind handles"),
+    OCI_TEXT("Internal define handle"),
+    OCI_TEXT("Internal hash entry handle"),
+    OCI_TEXT("Internal array of hash entry handles"),
+    OCI_TEXT("Internal hash value handle"),
+    OCI_TEXT("Internal Oracle date handle"),
+    OCI_TEXT("Internal C time structure"),
+    OCI_TEXT("Internal array of resultset handles"),
+    OCI_TEXT("Internal array of PL/SQL return codes integers"),
+    OCI_TEXT("Internal server output handle"),
+    OCI_TEXT("Internal array of indicator integers"),
+    OCI_TEXT("Internal array of buffer length integers"),
+    OCI_TEXT("Internal array of data buffers"),
+    OCI_TEXT("Internal Long handle data buffer"),
+    OCI_TEXT("Internal trace info structure"),
+    OCI_TEXT("Internal array of direct path columns"),
+    OCI_TEXT("Internal array of batch error objects"),
+    OCI_TEXT("Internal statement array"),
+
+    /* public handles (29-72) */
     OCI_TEXT("Error handle"),
     OCI_TEXT("Environment handle"),
     OCI_TEXT("TypeInfo handle"),
@@ -78,34 +102,11 @@ static const OCI_Char * TypeNames[OCI_IPC_COUNT] =
     OCI_TEXT("SODA operation options handle"),
     OCI_TEXT("SODA collection cursor handle"),
     OCI_TEXT("SODA document cursor handle"),
-
-    OCI_TEXT("Internal list handle"),
-    OCI_TEXT("Internal list item handle"),
-    OCI_TEXT("Internal array of bind handles"),
-    OCI_TEXT("Internal define handle"),
-    OCI_TEXT("Internal array of define handles"),
-    OCI_TEXT("Internal hash entry handle"),
-    OCI_TEXT("Internal array of hash entry handles"),
-    OCI_TEXT("Internal hash value handle"),
-    OCI_TEXT("Internal thread key handle"),
-    OCI_TEXT("Internal Oracle date handle"),
-    OCI_TEXT("Internal C time structure"),
-    OCI_TEXT("Internal array of resultset handles"),
-    OCI_TEXT("Internal array of PL/SQL sizes integers"),
-    OCI_TEXT("Internal array of PL/SQL return codes integers"),
-    OCI_TEXT("Internal server output handle"),
-    OCI_TEXT("Internal array of indicator integers"),
-    OCI_TEXT("Internal array of buffer length integers"),
-    OCI_TEXT("Internal array of data buffers"),
-    OCI_TEXT("Internal Long handle data buffer"),
-    OCI_TEXT("Internal trace info structure"),
-    OCI_TEXT("Internal array of direct path columns"),
-    OCI_TEXT("Internal array of batch error objects"),
-    OCI_TEXT("Internal statement array"),
     OCI_TEXT("JSON handle"),
     OCI_TEXT("JSON node handle"),
     OCI_TEXT("Sharding key handle"),
-    OCI_TEXT("Authentication information handle")
+    OCI_TEXT("Authentication information handle"),
+    OCI_TEXT("String list handle")
 };
 
 static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
@@ -142,7 +143,8 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("Found %d non freed allocated bytes"),
     OCI_TEXT("Mutex failure"),
     OCI_TEXT("Invalid combination: %s"),
-    OCI_TEXT("Output buffer too small: %llu characters required (terminating NUL excluded)")
+    OCI_TEXT("Output buffer too small: %llu characters required (terminating NUL excluded)"),
+    OCI_TEXT("Cannot open file '%s'")
 };
 
 static const OCI_Char * OracleFeatures[OCI_FEATURE_COUNT] =
@@ -273,7 +275,7 @@ static void OcilibExceptionCallHandler
     if (err)
     {
         OCI_LogCategory log_cat = OCI_LOG_CAT_LIB;
-        OCI_LogLevel    level   = OCI_LOG_ERROR;
+        OCI_LogLevel    level   = OCI_LOG_LEVEL_ERROR;
         const OCI_Char *label   = OCI_TEXT("OCILIB");
         const OCI_Char *type    = OCI_TEXT("error");
 
@@ -302,7 +304,7 @@ static void OcilibExceptionCallHandler
 
         if (OCI_ERR_TYPE_WARNING == err->type)
         {
-            level = OCI_LOG_WARN;
+            level = OCI_LOG_LEVEL_WARN;
             type  = OCI_TEXT("warning");
         }
 
@@ -545,6 +547,19 @@ void OcilibExceptionNullPointer
 )
 {
     EXCEPTION_IMPL(OCI_ERR_NULL_POINTER, TypeNames[type]);
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionFileOpen
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibExceptionFileOpen
+(
+    OCI_Context   * ctx,
+    const OCI_Char* path
+)
+{
+    EXCEPTION_IMPL(OCI_ERR_FILE_OPEN, path);
 }
 
 /* --------------------------------------------------------------------------------------------- *

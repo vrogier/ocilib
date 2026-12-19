@@ -61,5 +61,7 @@ Feature availability also depends on the Oracle client version used by the appli
  @section Changelog Changelog
  
 See the \subpage changelog page.
+
+For the cost and value of automatic C++ object lifetime management, see the \subpage cpp_lifetime page.
  
  */

@@ -53,6 +53,53 @@ static OCI_UInt32 VectorSparseFormatValues[] =
         (IS_WIDE_ENV() && (v)->env->version_runtime >= OCI_23_7)
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibVectorProbeEmpty
+ *
+ * Returns 1 when the vector descriptor has no dimension yet (virgin/empty),
+ * 0 when it is populated, and -1 after reporting a genuine OCI failure.
+ * --------------------------------------------------------------------------------------------- */
+
+static int OcilibVectorProbeEmpty
+(
+    OCI_Context *ctx,
+    OCI_Vector  *vect
+)
+{
+    if (NULL == vect->handle)
+    {
+        return 1;
+    }
+
+    ub4 probe = 0;
+
+    const sword res = vect->env->api->OCIAttrGet
+                      (
+                          vect->handle, OCI_DTYPE_VECTOR, &probe, NULL,
+                          OCI_ATTR_VECTOR_DIMENSION, vect->env->err
+                      );
+
+    if (OCI_SUCCESS == res)
+    {
+        return 0;
+    }
+
+    sb4 err_code = 0;
+
+    vect->env->api->OCIErrorGet((dvoid *) vect->env->err, (ub4) 1,
+                                (OraText *) NULL, &err_code,
+                                (OraText *) NULL, (ub4) 0, (ub4) OCI_HTYPE_ERROR);
+
+    if (OCI_ORA_VECTOR_DIMENSION_UNSET == err_code)
+    {
+        return 1;
+    }
+
+    OcilibExceptionOCI(ctx, vect->env->err, res);
+
+    return -1;
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibVectorGetFormatSize
  * --------------------------------------------------------------------------------------------- */
 
@@ -1140,10 +1187,27 @@ OCI_Boolean OcilibVectorToString
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibVectorAssign
+ * OcilibVectorClone
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibVectorAssign
+OCI_Vector * OcilibVectorClone
+(
+    OCI_Vector *vect
+)
+{
+    CLONE_IMPL
+    (
+        /* type   */ Vector,
+        /* handle */ OCI_IPC_VECTOR, vect,
+        /* create */ OcilibVectorCreate(vect->env)
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibVectorCopy
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Boolean OcilibVectorCopy
 (
     OCI_Vector *vect,
     OCI_Vector *vect_src
@@ -1170,6 +1234,60 @@ OCI_Boolean OcilibVectorAssign
     OCI_VectorFormat format     = OCI_VEC_FLEX;
     boolean          use_text   = TRUE;
     boolean          sparse     = FALSE;
+
+    /* empty source vector (created, never populated): the OCI descriptor exists
+       but its dimension attribute is unset and reading it raises ORA-51865.
+       Copying it must yield an empty destination: reset the destination
+       descriptor to its virgin state rather than transferring content */
+
+    const int src_empty_probe = OcilibVectorProbeEmpty(&ocilib_call_context, vect_src);
+    CHECK(0 <= src_empty_probe);
+
+    const boolean src_empty = (1 == src_empty_probe);
+
+    if (src_empty)
+    {
+        if (OCI_OBJECT_ALLOCATED == vect->hstate)
+        {
+            /* reset the destination descriptor to its virgin state: copying
+               empty content must yield an empty destination, not a no-op */
+            if (NULL != vect->handle)
+            {
+                CHECK(OcilibMemoryFreeDescriptor(vect->env, (dvoid *) vect->handle, OCI_DTYPE_VECTOR));
+                vect->handle = NULL;
+            }
+
+            CHECK
+            (
+                OcilibMemoryAllocDescriptor
+                (
+                    vect->env,
+                    (dvoid *) vect->env->handle,
+                    (dvoid **) (void *) &vect->handle,
+                    (ub4) OCI_DTYPE_VECTOR
+                )
+            );
+
+            SET_SUCCESS();
+            JUMP_CLEANUP();
+        }
+
+        /* destinations not owning their descriptor (array elements, fetched
+           vectors) cannot be reseated. If the destination already is empty the
+           correct end state is reached; otherwise fall through to the regular
+           transfer, which fails with the genuine Oracle error raised when
+           reading the source dimensions */
+        {
+            const int dest_empty_probe = OcilibVectorProbeEmpty(&ocilib_call_context, vect);
+            CHECK(0 <= dest_empty_probe);
+
+            if (1 == dest_empty_probe)
+            {
+                SET_SUCCESS();
+                JUMP_CLEANUP();
+            }
+        }
+    }
 
     CHECK(OcilibVectorGetInfo(vect_src, &format, &dimensions));
     CHECK(OcilibVectorGetProperties(vect_src, &properties));

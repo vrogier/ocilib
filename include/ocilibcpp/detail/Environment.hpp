@@ -39,12 +39,21 @@ namespace ocilib
             throw std::runtime_error("OCILIB environment creation failed (check Oracle client library availability and version)");
         }
 
-        _handle.Acquire(env, true, nullptr, _store);
+        _handle.Acquire(env, true, nullptr, _store.get());
+
+        /* the environment is the parent of every environment-created scalar,
+           linked concurrently by all threads: shard its child list (before the
+           control is published below) */
+        _handle.GetHandleControl()->EnableChildSharding();
+
         _initialized = true;
 
-        _charMaxSize = core::ComputeCharMaxSize(GetCharset());
+        _binding.environment = this;
+        _binding.store = _store;
+        _binding.control = _handle.GetHandleControl();
+        OCI_HandleSetUserData(env, &_binding);
 
-        OCI_HandleSetUserData(env, this);
+        _charMaxSize = core::ComputeCharMaxSize(GetCharset());
     }
 
     inline Environment::~Environment()
@@ -55,7 +64,20 @@ namespace ocilib
                 OCI_HandleSetUserData(GetHandle(), nullptr);
             }
 
+            _binding.environment = nullptr;
+            _binding.store.reset();
+            _binding.control = nullptr;
+
             _handle.Release();
+
+            /* null the handle of any still-live registered control
+               (e.g. controls registered without a parent). After this point no
+               surviving control can touch the store again, so the raw store
+               pointer in controls stays valid for the whole store lifetime.
+               Concurrent use of environment objects while the environment is
+               being destroyed is unsupported, as in the underlying OCI layer. */
+            _store->Drain();
+
             _initialized = false;
         )
     }
@@ -162,6 +184,7 @@ namespace ocilib
                                          shutdownMode.GetValues(), shutdownFlags.GetValues()));
     }
 
+    // cppcheck-suppress functionStatic ; kept as an instance member for API consistency with the other database administration methods
     inline void Environment::ChangePassword(const AuthInfo& auth, StringArg db, StringArg newPwd)
     {
         core::Check(OCI_DatabaseChangePassword(auth, db.c_str(), newPwd.c_str()));
@@ -194,30 +217,9 @@ namespace ocilib
 
     inline Environment* Environment::GetInstance(OCI_Environment* env)
     {
-        return env ? static_cast<Environment*>(OCI_HandleGetUserData(env)) : nullptr;
-    }
+        const auto binding = env ? static_cast<const core::EnvironmentBinding*>(OCI_HandleGetUserData(env)) : nullptr;
 
-    namespace core
-    {
-        inline std::shared_ptr<HandleStore> HandleStore::ResolveStore(const Handle* parent, AnyPointer handle)
-        {
-            if (parent)
-            {
-                return parent->GetStore();
-            }
-
-            if (handle != nullptr)
-            {
-                const Environment* e = Environment::GetInstance(OCI_HandleGetEnvironment(handle));
-
-                if (e != nullptr)
-                {
-                    return e->_store;
-                }
-            }
-
-            return std::shared_ptr<HandleStore>();
-        }
+        return binding ? binding->environment : nullptr;
     }
 
     inline void Environment::HAHandler(void* ctx, OCI_Connection *pConnection, UInt32 source, UInt32 event, OCI_Timestamp  *pTimestamp)

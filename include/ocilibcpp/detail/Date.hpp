@@ -45,17 +45,7 @@ namespace ocilib
 
     inline Date& Date::operator= (const Date& other)
     {
-        if (this != &other)
-        {
-            if (IsNull())
-            {
-                Allocate(other.GetEnvironment(), other.GetParent());
-            }
-
-            core::Check(OCI_DateCopy(*this, other));
-        }
-
-        return *this;
+        return CopyInstance(*this, other);
     }
 
     inline Date::Date(const Environment& env, StringArg str, StringArg format)
@@ -92,16 +82,7 @@ namespace ocilib
 
     inline Date Date::Clone() const
     {
-        Date result;
-        result.AcquireAllocated
-        (
-            core::Check(OCI_DateCreate(GetEnvironment())),
-            GetParent()
-        );
-
-        core::Check(OCI_DateCopy(result, *this));
-
-        return result;
+        return CloneInstance<Date>(*this);
     }
 
     inline Int32 Date::Compare(const Date& other) const
@@ -309,7 +290,7 @@ namespace ocilib
             return core::GetText([&](OCI_Char* buffer, Size* length)
                                  {
                                      return OCI_DateToText(*this, format.c_str(), buffer, length);
-                                 });
+                                 }, OCI_SIZE_BUFFER);
         }
 
         return OCI_STRING_NULL;
@@ -322,7 +303,7 @@ namespace ocilib
             return OCI_STRING_NULL;
         }
 
-        return ToString(core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(), FormatDate))));
+        return ToString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(), FormatDate)));
     }
 
     inline Date& Date::operator ++ ()

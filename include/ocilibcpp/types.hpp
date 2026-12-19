@@ -595,6 +595,167 @@ namespace ocilib
 
     /**
      * @brief
+     * Process-wide logging configuration
+     *
+     * Static-only interface to the OCILIB logging subsystem. Logging is
+     * process-wide state: it is not tied to any Environment instance.
+     *
+     * The text output and the handler are independent consumers: every enabled
+     * line is delivered to whichever of them is configured.
+     *
+     */
+    class Log
+    {
+    public:
+
+        /**
+        * @brief
+        * Logging level enumerated values
+        *
+        */
+        enum LevelValues
+        {
+            /** Logging disabled */
+            None    = OCI_LOG_LEVEL_NONE,
+            /** OCILIB exceptions, memory leaks */
+            Error   = OCI_LOG_LEVEL_ERROR,
+            /** OCI exception warnings */
+            Warning = OCI_LOG_LEVEL_WARN,
+            /** Connect / disconnect, statement lifecycle, database operations */
+            Info    = OCI_LOG_LEVEL_INFO,
+            /** Non-critical diagnostics */
+            Debug   = OCI_LOG_LEVEL_DEBUG,
+            /** ENTER / LEAVE call tracing and the deepest diagnostics */
+            Trace   = OCI_LOG_LEVEL_TRACE
+        };
+
+        /**
+         * @brief
+         * Logging level
+         *
+         * Possible values are Log::LevelValues
+         *
+         */
+        typedef core::Enum<LevelValues> Level;
+
+        /**
+        * @brief
+        * Logging category enumerated values
+        *
+        */
+        enum CategoryValues
+        {
+            /** OCILIB diagnostics, exceptions, API ENTER / LEAVE call trace */
+            Library = OCI_LOG_CAT_LIB,
+            /** Memory and handle allocations, memory-leak reports */
+            Memory  = OCI_LOG_CAT_MEM,
+            /** ENTER / LEAVE trace of raw OCI calls */
+            Oci     = OCI_LOG_CAT_OCI,
+            /** All categories */
+            All     = OCI_LOG_CAT_ALL
+        };
+
+        /**
+         * @brief
+         * Logging category of a single line
+         *
+         * Possible values are Log::CategoryValues
+         *
+         */
+        typedef core::Enum<CategoryValues> Category;
+
+        /**
+         * @brief
+         * Logging categories filter
+         *
+         * Possible values are Log::CategoryValues
+         *
+         */
+        typedef core::Flags<CategoryValues> Categories;
+
+        /**
+         * @brief
+         * Structured logging line passed to a HandlerProc callback
+         *
+         * Unlike the C API counterpart, the strings are owned by the message:
+         * they remain valid after the callback returns.
+         *
+         */
+        struct Message
+        {
+            /** line severity */
+            Level      level;
+            /** line category */
+            Category   category;
+            /** operating system identifier of the emitting thread */
+            UInt64     threadId;
+            /** message text including the emitting function name - no prefix,
+                no trailing newline.
+                The view refers to library-owned memory valid only for the
+                duration of the callback: copy it to keep it beyond */
+            StringView message;
+        };
+
+        /**
+         * @brief
+         * Logging callback prototype - receives every enabled logging line in
+         * structured form, bridging OCILIB logging into application logging systems
+         *
+         * @warning
+         * The callback is invoked synchronously on the logging thread while the
+         * internal logger lock is held: it must be fast and must never call back
+         * into OCILIB, even indirectly, or it deadlocks.
+         *
+         */
+        typedef std::function<void (const Message& msg)> HandlerProc;
+
+        /**
+         * @brief
+         * Process-wide logging configuration for Log::SetConfiguration()
+         *
+         */
+        struct Configuration
+        {
+            /** maximum emitted level - None disables logging entirely */
+            Level       level;
+            /** bitmask of emitted categories */
+            Categories  categories;
+            /** empty: no text output - otherwise a file path, "STDOUT" or "STDERR" */
+            String      output;
+            /** empty: no callback */
+            HandlerProc handler;
+
+            Configuration() : level(None), categories(All) {}
+        };
+
+        /**
+         * @brief
+         * Replace the process-wide logging configuration atomically
+         *
+         * @param config - new configuration
+         *
+         * @note
+         * The configuration is applied atomically: it is either fully validated
+         * and installed or the previous state is left unchanged and an Exception
+         * is thrown.
+         *
+         * @note
+         * Environment variables seed the initial configuration when the logger
+         * first initializes (first Environment construction). Calling this method
+         * before any Environment exists initializes the logger directly and the
+         * environment variables are never read. The configuration resets when the
+         * last Environment is destroyed.
+         *
+         */
+        static void SetConfiguration(const Configuration& config);
+
+    private:
+
+        static void Handler(void* ctx, const OCI_LogMessage* msg);
+    };
+
+    /**
+     * @brief
      * RAII Oracle environment context
      *
      * Ownership: owned — an Environment instance initializes OCILIB/OCI for one
@@ -645,8 +806,6 @@ namespace ocilib
     friend class Column;
     template<class, Int32>
     friend class Lob;
-
-    friend class core::HandleStore;
 
     public:
 
@@ -1475,6 +1634,7 @@ namespace ocilib
         UInt32 _charMaxSize;
         bool _initialized;
         std::shared_ptr<core::HandleStore> _store;
+        core::EnvironmentBinding _binding;
     };
 
     /**
@@ -1557,7 +1717,11 @@ namespace ocilib
 
         /**
          * @brief
-         * Destroy the current Oracle pool of connections or sessions
+         * Destroy the current Oracle pool of connections or sessions immediately
+         *
+         * @note
+         * All wrappers sharing this pool control become null. Live child connections
+         * belonging to the pool are invalidated through the ownership cascade.
          *
          */
         void Close();
@@ -2208,7 +2372,12 @@ namespace ocilib
 
         /**
          * @brief
-         * Close the physical connection to the DB server
+         * Close the connection immediately
+         *
+         * @note
+         * All wrappers sharing this connection control become null. For a standalone
+         * connection, the physical server session is closed. For a pooled connection,
+         * the session is released back to its pool.
          *
          */
         void Close();
@@ -2850,14 +3019,15 @@ namespace ocilib
 
         /**
         * @brief
-        * Create an empty null number object
+        * Removed constructor: Number(env, bool) no longer exists
         *
-        * @param env    - Environment instance
-        * @param create - Indicates if a Oracle Number object must be must be created
+        * @note
+        * Number n(env) now creates a number initialized to 0. To create a null
+        * number object, use the default constructor Number().
         *
         */
         template<class T = bool, std::enable_if_t<std::is_same_v<T, bool>>* = nullptr>
-        Number(const Environment& env, T create = false);
+        Number(const Environment& env, T create) = delete;
 
         /**
         * @brief
@@ -2868,14 +3038,20 @@ namespace ocilib
 
         /**
         * @brief
-        * Create a number object initialized with given numerical value
+        * Create a number object initialized with the given numerical value
+        * (0 when omitted)
         *
         * @param env   - Environment instance
-        * @param value - value to assign
+        * @param value - value to assign - defaults to 0
+        *
+        * @note
+        * Number n(env) creates a valid number initialized to 0: it is ready for
+        * assignment and arithmetic. A default-constructed Number() is null instead
+        * and cannot be assigned a numerical value.
         *
         */
-        template<class T, core::SupportedNumericT<T>* = nullptr>
-        Number(const Environment& env, const T& value);
+        template<class T = UInt32, core::SupportedNumericT<T>* = nullptr>
+        Number(const Environment& env, const T& value = T{});
 
         /**
         * @brief
@@ -2896,6 +3072,10 @@ namespace ocilib
          *
          */
         Number& operator= (const Number& other);
+
+        Number(Number&& other) noexcept = default;
+
+        Number& operator=(Number&& other) noexcept = default;
 
         /**
         * @brief
@@ -3092,6 +3272,10 @@ namespace ocilib
         *
         */
         Date& operator= (const Date& other);
+
+        Date(Date&& other) noexcept = default;
+
+        Date& operator=(Date&& other) noexcept = default;
 
         /**
         * @brief
@@ -3559,6 +3743,10 @@ namespace ocilib
          */
         Interval& operator= (const Interval& other);
 
+        Interval(Interval&& other) noexcept = default;
+
+        Interval& operator=(Interval&& other) noexcept = default;
+
         /**
         * @brief
         * Create an interval object with the value provided by the input interval string
@@ -4001,6 +4189,10 @@ namespace ocilib
          *
          */
         Timestamp& operator= (const Timestamp& other);
+
+        Timestamp(Timestamp&& other) noexcept = default;
+
+        Timestamp& operator=(Timestamp&& other) noexcept = default;
 
         /**
         * @brief
@@ -4683,6 +4875,8 @@ namespace ocilib
         *
         * @note
         * - A call to Close() is not necessary to manipulate a Lob.
+        * - This closes the Oracle LOB object state only. It does not free the
+        *   locator handle, destroy the C++ wrapper, or invalidate other wrappers.
         *
         */
         void Close();
@@ -4936,6 +5130,10 @@ namespace ocilib
         /**
         * @brief
         * Close the file on the server
+        *
+        * @note
+        * This closes the Oracle file object state only. It does not free the
+        * locator handle, destroy the C++ wrapper, or invalidate other wrappers.
         *
         */
         void Close();
@@ -5226,6 +5424,30 @@ namespace ocilib
         *
         */
         Object(const TypeInfo& typeInfo);
+        /**
+        * @brief
+        * For value types, overrides HandleHolder copy constructor to perform assignment rather
+        * than ref counting management
+        *
+        * @param other - value to assign
+        *
+        */
+        Object(const Object& other);
+
+        /**
+         * @brief
+         * For value types, overrides HandleHolder assignment operator to perform assignment rather
+         * than ref counting management
+         *
+         * @param other - value to assign
+         *
+         */
+        Object& operator= (const Object& other);
+
+        Object(Object&& other) noexcept = default;
+
+        Object& operator=(Object&& other) noexcept = default;
+
 
         /**
         * @brief
@@ -5300,6 +5522,11 @@ namespace ocilib
         * For handle types, a returned engaged optional always holds a valid,
         * non-null handle; HandleHolder::IsNull() (an empty/unassigned handle
         * object) is a different, unrelated state.
+        *
+        * @warning
+        * For object types, the wrapped value is the same volatile view of the
+        * current row documented in Get<T>() - Clone() it to use it beyond the
+        * current row scope.
         *
         */
         template<class T>
@@ -5559,6 +5786,30 @@ namespace ocilib
 
         /**
          * @brief
+         * For value types, overrides HandleHolder copy constructor to perform assignment rather
+         * than ref counting management
+         *
+         * @param other - value to assign
+         *
+         */
+        Vector(const Vector& other);
+
+        /**
+        * @brief
+        * For value types, overrides HandleHolder assignment operator to perform assignment rather
+        * than ref counting management
+        *
+        * @param other - value to assign
+        *
+        */
+        Vector& operator= (const Vector& other);
+
+        Vector(Vector&& other) noexcept = default;
+
+        Vector& operator=(Vector&& other) noexcept = default;
+
+        /**
+         * @brief
          * Set the Vector content from a std::vector<T>
          *
          * @param values - values to set
@@ -5692,6 +5943,13 @@ namespace ocilib
         *
         */
         String ToString() const override;
+
+        /**
+        * @brief
+        * Clone the current instance into a new one with an independent copy of its vector content
+        *
+        */
+        [[nodiscard]] Vector Clone() const;
 
     private:
 
@@ -5859,6 +6117,30 @@ namespace ocilib
         *
         */
         Json(const Connection& connection);
+        /**
+        * @brief
+        * For value types, overrides HandleHolder copy constructor to perform assignment rather
+        * than ref counting management
+        *
+        * @param other - value to assign
+        *
+        */
+        Json(const Json& other);
+
+        /**
+         * @brief
+         * For value types, overrides HandleHolder assignment operator to perform assignment rather
+         * than ref counting management
+         *
+         * @param other - value to assign
+         *
+         */
+        Json& operator= (const Json& other);
+
+        Json(Json&& other) noexcept = default;
+
+        Json& operator=(Json&& other) noexcept = default;
+
 
         /**
         * @brief
@@ -6658,20 +6940,6 @@ namespace ocilib
 
         /**
         * @brief
-        * Deep-copy this node within its document
-        *
-        * The returned copy is initially detached. Until it is attached to the
-        * document, its JsonNode wrapper owns the copied DOM node.
-        *
-        * @return A JsonNode holding the deep copy.
-        *
-        * Ownership: shared — copies share the wrapper handle; while detached,
-        * the wrapper owns the copied underlying DOM node.
-        */
-        [[nodiscard]] JsonNode Clone() const;
-
-        /**
-        * @brief
         * Return the document owning this node.
         *
         * Ownership: borrowed — the returned object is a non-owning reference to
@@ -6928,6 +7196,30 @@ namespace ocilib
         *
         */
         Collection(const TypeInfo& typeInfo);
+        /**
+        * @brief
+        * For value types, overrides HandleHolder copy constructor to perform assignment rather
+        * than ref counting management
+        *
+        * @param other - value to assign
+        *
+        */
+        Collection(const Collection& other);
+
+        /**
+         * @brief
+         * For value types, overrides HandleHolder assignment operator to perform assignment rather
+         * than ref counting management
+         *
+         * @param other - value to assign
+         *
+         */
+        Collection& operator= (const Collection& other);
+
+        Collection(Collection&& other) noexcept = default;
+
+        Collection& operator=(Collection&& other) noexcept = default;
+
 
         /**
         * @brief
@@ -7028,6 +7320,22 @@ namespace ocilib
         *
         * @param index - Index of the element
         *
+        * @warning
+        * For object element types (Number, Date, Timestamp, Interval, Object,
+        * Vector, Json, Lob types, File, Reference), the returned object is a
+        * volatile view, NOT a snapshot: it borrows memory owned by the collection
+        * and is valid only until the next element access on the SAME collection.
+        * Reading any element - at any index - invalidates the previously returned
+        * object, which then silently reads wrong values. Consume the value
+        * immediately or keep an independent copy with Clone() (available on Number,
+        * Date, Timestamp, Interval, Object, Vector, Json; for Lob, File and
+        * Reference elements, use Assign() to own a duplicate locator):
+        *
+        *     Number n = coll.Get(0).Clone();   // stable snapshot
+        *
+        * Note that Number n = coll.Get(0); does NOT copy the value: n IS the view
+        * itself. Scalar element types (integer, floating point, boolean, String)
+        * are returned by value and are not affected.
         */
         [[nodiscard]] T Get(UInt32 index) const;
 
@@ -7153,6 +7461,22 @@ namespace ocilib
         * Only valid for string-indexed associative arrays
         * (e.g. when collection key type is Collection::KeyTypeString)
         *
+        * @warning
+        * For object element types (Number, Date, Timestamp, Interval, Object,
+        * Vector, Json, Lob types, File, Reference), the returned object is a
+        * volatile view, NOT a snapshot: it borrows memory owned by the collection
+        * and is valid only until the next element access on the SAME collection.
+        * Reading any element - at any index - invalidates the previously returned
+        * object, which then silently reads wrong values. Consume the value
+        * immediately or keep an independent copy with Clone() (available on Number,
+        * Date, Timestamp, Interval, Object, Vector, Json; for Lob, File and
+        * Reference elements, use Assign() to own a duplicate locator):
+        *
+        *     Number n = coll.Get(0).Clone();   // stable snapshot
+        *
+        * Note that Number n = coll.Get(0); does NOT copy the value: n IS the view
+        * itself. Scalar element types (integer, floating point, boolean, String)
+        * are returned by value and are not affected.
         */
         [[nodiscard]] T Get(StringArg key) const;
 
@@ -8831,6 +9155,11 @@ namespace ocilib
  * objects past the iteration step that produced them - copy out the
  * column values you need with Get<T>() instead.
  *
+ * Note that for object types (Number, Date, Timestamp, ...), the values
+ * returned by Get<T>() are themselves volatile views of the current row:
+ * see the warning on Resultset::Get(). Use Clone() to retain them beyond
+ * the current row scope.
+ *
  */
     template<class ... T>
     class ResultsetTypedRows;
@@ -9101,6 +9430,29 @@ namespace ocilib
         * Environment::SetFormat / Environment::GetFormat) - it is not a stable
         * serialized form.
         *
+        * @warning
+        * For object types (Number, Date, Timestamp, Interval, Object, Collection,
+        * Vector, Json, XmlType, Reference, Lob types, File, Long types), the returned
+        * object is a volatile view of the current row, NOT a snapshot. It borrows
+        * memory owned by the resultset and is valid only within the current row
+        * scope: fetching another row, reading the same column again, or releasing
+        * the resultset invalidates it, and a retained object then silently reads
+        * wrong values. Consume the value immediately or keep an independent copy
+        * with Clone():
+        *
+        *     Number n = rs.Get<Number>(0).Clone();   // stable snapshot
+        *
+        * Clone() exists on Number, Date, Timestamp, Interval, Object, Collection,
+        * Vector and Json. For the locator types (Clob, NClob, Blob, File,
+        * Reference), copying the wrapper shares the same locator handle - use
+        * Assign() instead: it duplicates the locator into a client handle you own
+        * (still pointing at the same server-side content). XmlType, Long types and
+        * cursor columns have no copy support at all: consume them within the row
+        * scope only.
+        *
+        * Note that Number n = rs.Get<Number>(0); does NOT copy the value: n IS the
+        * view itself. Scalar types (integer, floating point, boolean, String, Raw)
+        * are returned by value and are not affected.
         */
         template<class T>
         [[nodiscard]] T Get(UInt32 index) const;
@@ -9132,6 +9484,29 @@ namespace ocilib
         * @note
         * The column name is case insensitive.
         *
+        * @warning
+        * For object types (Number, Date, Timestamp, Interval, Object, Collection,
+        * Vector, Json, XmlType, Reference, Lob types, File, Long types), the returned
+        * object is a volatile view of the current row, NOT a snapshot. It borrows
+        * memory owned by the resultset and is valid only within the current row
+        * scope: fetching another row, reading the same column again, or releasing
+        * the resultset invalidates it, and a retained object then silently reads
+        * wrong values. Consume the value immediately or keep an independent copy
+        * with Clone():
+        *
+        *     Number n = rs.Get<Number>(0).Clone();   // stable snapshot
+        *
+        * Clone() exists on Number, Date, Timestamp, Interval, Object, Collection,
+        * Vector and Json. For the locator types (Clob, NClob, Blob, File,
+        * Reference), copying the wrapper shares the same locator handle - use
+        * Assign() instead: it duplicates the locator into a client handle you own
+        * (still pointing at the same server-side content). XmlType, Long types and
+        * cursor columns have no copy support at all: consume them within the row
+        * scope only.
+        *
+        * Note that Number n = rs.Get<Number>(0); does NOT copy the value: n IS the
+        * view itself. Scalar types (integer, floating point, boolean, String, Raw)
+        * are returned by value and are not affected.
         */
         template<class T>
         [[nodiscard]] T Get(StringArg name) const;
@@ -9152,6 +9527,11 @@ namespace ocilib
         * non-null handle; HandleHolder::IsNull() (an empty/unassigned handle
         * object) is a different, unrelated state.
         *
+        * @warning
+        * For object types, the wrapped value is the same volatile view of the
+        * current row documented in Get<T>() - Clone() it to use it beyond the
+        * current row scope.
+        *
         */
         template<class T>
         [[nodiscard]] std::optional<T> GetOptional(UInt32 index) const;
@@ -9171,6 +9551,11 @@ namespace ocilib
         * For handle types, a returned engaged optional always holds a valid,
         * non-null handle; HandleHolder::IsNull() (an empty/unassigned handle
         * object) is a different, unrelated state.
+        *
+        * @warning
+        * For object types, the wrapped value is the same volatile view of the
+        * current row documented in Get<T>() - Clone() it to use it beyond the
+        * current row scope.
         *
         */
         template<class T>
@@ -9929,6 +10314,11 @@ namespace ocilib
     *
     * This class wraps the OCILIB object handle OCI_Subscription and its related methods
     *
+    * @note
+    * Constructing a subscription registers it. Subscription wrappers share ownership
+    * of the underlying handle; the subscription is unregistered and freed when the
+    * last owning wrapper is released.
+    *
     * @warning
     * Environment::Events flag must be passed to the Environment constructor to be able to use subscriptions
 
@@ -10002,14 +10392,14 @@ namespace ocilib
 
         /**
         * @brief
-        * Default constructor
+        * Default constructor creating a null subscription handle
         *
         */
         Subscription();
 
         /**
         * @brief
-        * Register a notification against the given database
+        * Create and register a notification subscription against the given database
         *
         * @param connection  - Connection handle
         * @param name        - Notification name
@@ -10022,6 +10412,17 @@ namespace ocilib
         * The notification port is configured on the environment by calling
         * Environment::SetSubscriptionPort() before the first subscription is registered.
         *
+        * @note
+        * Subscription objects share ownership of the underlying subscription handle,
+        * like connections. The subscription is unregistered and freed when the last
+        * owning wrapper is released. The Environment destructor is the safety net for
+        * subscriptions still owned at environment shutdown.
+        *
+        * @note
+        * If the database connection used at creation time has been closed by the time
+        * the last owning wrapper is released, the library internally reconnects to the
+        * database, performs the unregistration and then disconnects.
+        *
         * @warning
         * With ModeSecureNotification, the notification callback address and
         * port must NOT be configured on the environment (see
@@ -10033,24 +10434,8 @@ namespace ocilib
         * Requires Oracle Client 10gR2 or above
         *
         */
-        void Register(const Connection& connection, StringArg name, ChangeTypes changeTypes, NotifyHandlerProc handler,
-                      SubscriptionMode mode = ModeValues::ModeDefault, UInt32 timeout = 0);
-
-        /**
-        * @brief
-        * Unregister a previously registered notification
-        *
-        * @note
-        * The Environment destructor will automatically unregister any non unregistered subscriptions
-        *
-        * @note
-        * If the database connection passed to Register()
-        * has been closed by the time that the application calls
-        * Unregister(), the library internally reconnects
-        * to the given database, performs the unregistration and then disconnects
-        *
-        */
-        void Unregister();
+        Subscription(const Connection& connection, StringArg name, ChangeTypes changeTypes, NotifyHandlerProc handler,
+                     SubscriptionMode mode = ModeValues::ModeDefault, UInt32 timeout = 0);
 
         /**
         * @brief
@@ -10078,12 +10463,14 @@ namespace ocilib
         * Return the connection  associated with a subscription handle
         *
         * @note
-        * It may return a null connection object if the connection used at Register() time has been closed
+        * It may return a null connection object if the connection used at creation time has been closed
         *
         */
         [[nodiscard]] Connection GetConnection() const;
 
     private:
+
+        static void OnFreeHandle(core::Handle* handle);
 
         Subscription(OCI_Subscription* pSubscription);
     };
@@ -12723,6 +13110,7 @@ namespace ocilib
 #define OCILIB_DEFINE_FLAG_OPERATORS(T)                                                               \
         inline core::Flags<T> operator | (T a, T b) { return core::Flags<T>(a) | core::Flags<T>(b); } \
 
+    OCILIB_DEFINE_FLAG_OPERATORS(Log::CategoryValues)
     OCILIB_DEFINE_FLAG_OPERATORS(Environment::EnvironmentFlagsValues)
     OCILIB_DEFINE_FLAG_OPERATORS(Environment::SessionFlagsValues)
     OCILIB_DEFINE_FLAG_OPERATORS(Environment::StartFlagsValues)

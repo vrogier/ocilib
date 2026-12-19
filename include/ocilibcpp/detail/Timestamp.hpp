@@ -57,17 +57,7 @@ namespace ocilib
 
     inline Timestamp& Timestamp::operator= (const Timestamp& other)
     {
-        if (this != &other)
-        {
-            if (IsNull())
-            {
-                Allocate(other.GetEnvironment(), other.GetType(), other.GetParent());
-            }
-
-            core::Check(OCI_TimestampCopy(*this, other));
-        }
-
-        return *this;
+        return CopyInstance(*this, other);
     }
 
     inline void Timestamp::Allocate(OCI_Environment* env, TimestampType type, core::Handle* parent)
@@ -81,16 +71,7 @@ namespace ocilib
 
     inline Timestamp Timestamp::Clone() const
     {
-        Timestamp result;
-        result.AcquireAllocated
-        (
-            core::Check(OCI_TimestampCreate(GetEnvironment(), GetType())),
-            GetParent()
-        );
-
-        core::Check(OCI_TimestampCopy(result, *this));
-
-        return result;
+        return CloneInstance<Timestamp>(*this);
     }
 
     inline Int32 Timestamp::Compare(const Timestamp& other) const
@@ -343,7 +324,7 @@ namespace ocilib
             return core::GetText([&](OCI_Char* buffer, Size* length)
                                  {
                                      return OCI_TimestampToText(*this, format.c_str(), precision, buffer, length);
-                                 });
+                                 }, OCI_SIZE_BUFFER);
         }
 
         return OCI_STRING_NULL;
@@ -356,7 +337,7 @@ namespace ocilib
             return OCI_STRING_NULL;
         }
 
-        return ToString(core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(), FormatTimestamp))), OCI_STRING_DEFAULT_PREC);
+        return ToString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(), FormatTimestamp)), OCI_STRING_DEFAULT_PREC);
     }
 
     inline Timestamp& Timestamp::operator ++ ()

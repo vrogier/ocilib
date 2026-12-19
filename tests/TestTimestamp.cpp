@@ -472,6 +472,48 @@ namespace TestCApi
 #endif
 
 
+
+    TEST_P(TestTimestamp, CloneWithEachType_CopiesValueAndType)
+    {
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto tmsp = OCI_TimestampCreate(env, GetParam());
+        ASSERT_TRUE(OCI_TimestampSysTimestamp(tmsp));
+
+        const auto clone = OCI_TimestampClone(tmsp);
+        ASSERT_NE(nullptr, clone);
+        EXPECT_EQ(GetParam(), OCI_TimestampGetType(clone));
+        EXPECT_EQ(0, OCI_TimestampCompare(tmsp, clone));
+
+        ASSERT_TRUE(OCI_TimestampFree(clone));
+        ASSERT_TRUE(OCI_TimestampFree(tmsp));
+
+    }
+
+    TEST_P(TestTimestamp, CloneThenModifyOriginal_CloneKeepsValue)
+    {
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto tmsp = OCI_TimestampCreate(env, GetParam());
+        ASSERT_TRUE(OCI_TimestampSysTimestamp(tmsp));
+
+        const auto clone = OCI_TimestampClone(tmsp);
+        ASSERT_NE(nullptr, clone);
+
+        const auto other = OCI_TimestampCreate(env, GetParam());
+        Sleep(100);
+        ASSERT_TRUE(OCI_TimestampSysTimestamp(other));
+        ASSERT_TRUE(OCI_TimestampCopy(tmsp, other));
+        EXPECT_NE(0, OCI_TimestampCompare(tmsp, clone));
+
+        ASSERT_TRUE(OCI_TimestampFree(other));
+        ASSERT_TRUE(OCI_TimestampFree(clone));
+        ASSERT_TRUE(OCI_TimestampFree(tmsp));
+
+    }
+
     class TestTimestampNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestTimestampNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -486,6 +528,7 @@ namespace TestCApi
             { "TimestampArrayFree", [] { return !OCI_TimestampArrayFree(nullptr); } },
             { "TimestampAssign", [] { return !OCI_TimestampCopy(nullptr, nullptr); } },
             { "TimestampCheck", [] { return 0 == OCI_TimestampCheck(nullptr); } },
+            { "TimestampClone", [] { return nullptr == OCI_TimestampClone(nullptr); } },
             { "TimestampCompare", [] { return -1 == OCI_TimestampCompare(nullptr, nullptr); } },
             { "TimestampConstruct", [] { return !OCI_TimestampConstruct(nullptr, 1, 1, 1, 1, 1, 1, 1, OCI_TEXT("x")); } },
             { "TimestampConvert", [] { return !OCI_TimestampConvert(nullptr, nullptr); } },

@@ -20,6 +20,8 @@
 
 #include "log.h"
 
+#include "exception.h"
+
 #include "stringutils.h"
 
 #include "threading.h"
@@ -48,6 +50,12 @@
 #define OcilibLogSnprintf   swprintf
 #define OcilibLogVsnprintf  vswprintf
 #define OcilibLogFputs      fputws
+#endif
+
+#ifdef OCI_CHARSET_ANSI
+#define OcilibLogStrlen     strlen
+#else
+#define OcilibLogStrlen     wcslen
 #endif
 
 #define OCILIB_LOG_BUFFER_SIZE  4096
@@ -84,12 +92,12 @@ const char * OcilibLogGetLevelName
 {
     switch (level)
     {
-        case OCI_LOG_ERROR: return "ERR";
-        case OCI_LOG_WARN:  return "WRN";
-        case OCI_LOG_INFO:  return "INF";
-        case OCI_LOG_TRACE: return "TRC";
-        case OCI_LOG_DEBUG: return "DBG";
-        case OCI_LOG_NONE: return "NIL";
+        case OCI_LOG_LEVEL_ERROR: return "ERR";
+        case OCI_LOG_LEVEL_WARN:  return "WRN";
+        case OCI_LOG_LEVEL_INFO:  return "INF";
+        case OCI_LOG_LEVEL_DEBUG: return "DBG";
+        case OCI_LOG_LEVEL_TRACE: return "TRC";
+        case OCI_LOG_LEVEL_NONE: return "NIL";
         default:            return "?";
     }
 }
@@ -114,28 +122,48 @@ const char * OcilibLogGetCategoryName
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibLogStrEquals
+ * OcilibLogStrEquals / OcilibLogNativeEquals
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibLogStrEquals
-(
-    const char *value,
-    const char *name
-)
-{
-    if (!value || !name)
-    {
-        return FALSE;
-    }
+/* Case-insensitive string comparison, generic over the character type:
+   OcilibLogStrEquals compares narrow environment-variable values while
+   OcilibLogNativeEquals compares native OCI_Char configuration strings.
+   Only ASCII letters are case-folded - sufficient for the level, category
+   and sink name tokens, which are plain ASCII in every supported charset. */
 
-    while (*value && *name && toupper((unsigned char) *value) == toupper((unsigned char) *name))
-    {
-        value++;
-        name++;
+#define OCILIB_LOG_DEFINE_STR_EQUALS(funcname, type)                        \
+                                                                            \
+    OCI_Boolean funcname                                                    \
+    (                                                                       \
+        const type *value,                                                  \
+        const type *name                                                    \
+    )                                                                       \
+    {                                                                       \
+        if (!value || !name)                                                \
+        {                                                                   \
+            return FALSE;                                                   \
+        }                                                                   \
+                                                                            \
+        while (*value && *name)                                             \
+        {                                                                   \
+            int a = (int) *value++;                                         \
+            int b = (int) *name++;                                          \
+                                                                            \
+            if (a >= 'a' && a <= 'z') a -= ('a' - 'A');                     \
+            if (b >= 'a' && b <= 'z') b -= ('a' - 'A');                     \
+                                                                            \
+            if (a != b)                                                     \
+            {                                                               \
+                return FALSE;                                               \
+            }                                                               \
+        }                                                                   \
+                                                                            \
+        return *value == 0 && *name == 0;                                   \
     }
+OCILIB_LOG_DEFINE_STR_EQUALS(OcilibLogStrEquals, char)
 
-    return *value == 0 && *name == 0;
-}
+OCILIB_LOG_DEFINE_STR_EQUALS(OcilibLogNativeEquals, OCI_Char)
+
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibLogGetTime
@@ -281,6 +309,104 @@ static void OcilibLogUnlock(void)
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibLogApplyConfigUnlocked
+ * --------------------------------------------------------------------------------------------- */
+
+/* Validate and install a complete logging configuration. The caller holds the
+   logger lock. Atomic: on failure nothing is modified and FALSE is returned.
+   Never raises errors and never allocates OCILIB memory, so it is safe to call
+   with the lock held. The output string is copied into the logger. */
+
+static OCI_Boolean OcilibLogApplyConfigUnlocked
+(
+    OCI_LogLevel             level,
+    OCI_LogCategory          categories,
+    const OCI_Char          *output,
+    OCI_LogHandler           handler,
+    void                    *handler_ctx,
+    OCI_LogHandlerContextDestroy handler_ctx_destroy
+)
+{
+    FILE       *file       = NULL;
+    OCI_Boolean file_owned = FALSE;
+
+    if (level > OCI_LOG_LEVEL_TRACE)
+    {
+        return FALSE;
+    }
+
+    if (output && output[0])
+    {
+        if (OcilibLogNativeEquals(output, OCI_TEXT("STDERR")))
+        {
+            file = stderr;
+        }
+        else if (OcilibLogNativeEquals(output, OCI_TEXT("STDOUT")))
+        {
+            file = stdout;
+        }
+        else
+        {
+            file = OcilibLogOpenFile(output);
+
+            if (!file)
+            {
+                return FALSE;
+            }
+
+            file_owned = TRUE;
+        }
+    }
+
+    if (OcilibLogger.file && OcilibLogger.file_owned)
+    {
+        fclose(OcilibLogger.file);
+    }
+
+    void                    *previous_ctx     = OcilibLogger.handler_ctx;
+    OCI_LogHandlerContextDestroy previous_destroy = OcilibLogger.handler_ctx_destroy;
+
+    OcilibLogger.level               = level;
+    OcilibLogger.categories          = categories;
+    OcilibLogger.file                = file;
+    OcilibLogger.file_owned          = file_owned;
+    OcilibLogger.handler             = handler;
+    OcilibLogger.handler_ctx         = handler_ctx;
+    OcilibLogger.handler_ctx_destroy = handler_ctx_destroy;
+
+    /* dispose the replaced context while still under the lock: handlers are
+       invoked under this same lock, so no invocation can be using it anymore */
+
+    if (previous_destroy && previous_ctx)
+    {
+        previous_destroy(previous_ctx);
+    }
+
+    OcilibLogger.output_path[0] = 0;
+
+    if (output)
+    {
+        OCI_Size i = 0;
+
+        while (i < OCI_SIZE_BUFFER && output[i])
+        {
+            OcilibLogger.output_path[i] = output[i];
+            i++;
+        }
+
+        OcilibLogger.output_path[i] = 0;
+    }
+
+    /* a successful configuration - programmatic or seeded - marks the logger
+       initialized: the write gate checks this flag, and environment creation
+       must not re-seed over it */
+
+    OcilibLogger.initialized = TRUE;
+
+    return TRUE;
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibLogInitializeUnlocked
  * --------------------------------------------------------------------------------------------- */
 
@@ -292,35 +418,39 @@ static OCI_Boolean OcilibLogInitializeUnlocked(void)
         return TRUE;
     }
 
-    OcilibLogger.level          = OCI_LOG_NONE;
+    OcilibLogger.level          = OCI_LOG_LEVEL_NONE;
     OcilibLogger.categories     = OCI_LOG_CAT_ALL;
     OcilibLogger.file           = NULL;
     OcilibLogger.file_owned     = FALSE;
     OcilibLogger.initialized    = FALSE;
     OcilibLogger.output_path[0] = 0;
     OcilibLogger.ref_count      = 0;
+    OcilibLogger.handler             = NULL;
+    OcilibLogger.handler_ctx         = NULL;
+    OcilibLogger.handler_ctx_destroy = NULL;
 
-    const char *level_str  = getenv("OCILIB_LOG");
-    const char *cat_str    = getenv("OCILIB_LOG_CATEGORIES");
+    const char *level_str  = getenv("OCILIB_LOG_LEVEL");
+    const char *cat_str    = getenv("OCILIB_LOG_CAT");
     const char *output_str = getenv("OCILIB_LOG_OUTPUT");
 
-    if (!level_str || level_str[0] == 0)
+    OCI_LogLevel level = OCI_LOG_LEVEL_NONE;
+
+    if (level_str && level_str[0])
+    {
+        if      (OcilibLogStrEquals(level_str, "ERROR")) level = OCI_LOG_LEVEL_ERROR;
+        else if (OcilibLogStrEquals(level_str, "WARN"))  level = OCI_LOG_LEVEL_WARN;
+        else if (OcilibLogStrEquals(level_str, "INFO"))  level = OCI_LOG_LEVEL_INFO;
+        else if (OcilibLogStrEquals(level_str, "DEBUG")) level = OCI_LOG_LEVEL_DEBUG;
+        else if (OcilibLogStrEquals(level_str, "TRACE")) level = OCI_LOG_LEVEL_TRACE;
+    }
+
+    if (level == OCI_LOG_LEVEL_NONE)
     {
         OcilibLogger.ref_count = 1;
         return TRUE;
     }
 
-    if      (OcilibLogStrEquals(level_str, "ERROR")) OcilibLogger.level = OCI_LOG_ERROR;
-    else if (OcilibLogStrEquals(level_str, "WARN"))  OcilibLogger.level = OCI_LOG_WARN;
-    else if (OcilibLogStrEquals(level_str, "INFO"))  OcilibLogger.level = OCI_LOG_INFO;
-    else if (OcilibLogStrEquals(level_str, "TRACE")) OcilibLogger.level = OCI_LOG_TRACE;
-    else if (OcilibLogStrEquals(level_str, "DEBUG")) OcilibLogger.level = OCI_LOG_DEBUG;
-
-    if (OcilibLogger.level == OCI_LOG_NONE)
-    {
-        OcilibLogger.ref_count = 1;
-        return TRUE;
-    }
+    OCI_LogCategory categories = OCI_LOG_CAT_ALL;
 
     if (cat_str)
     {
@@ -328,45 +458,41 @@ static OCI_Boolean OcilibLogInitializeUnlocked(void)
         char *token, *next;
 
         snprintf(cat_buf, sizeof(cat_buf), "%s", cat_str);
-        OcilibLogger.categories = 0;
+        categories = 0;
 
         for (token = cat_buf; token && *token; token = next)
         {
             next = strchr(token, ',');
             if (next) { *next = 0; next++; }
             while (*token == ' ') token++;
-            if      (OcilibLogStrEquals(token, "LIB")) OcilibLogger.categories |= OCI_LOG_CAT_LIB;
-            else if (OcilibLogStrEquals(token, "MEM")) OcilibLogger.categories |= OCI_LOG_CAT_MEM;
-            else if (OcilibLogStrEquals(token, "OCI")) OcilibLogger.categories |= OCI_LOG_CAT_OCI;
-            else if (OcilibLogStrEquals(token, "ALL")) OcilibLogger.categories |= OCI_LOG_CAT_ALL;
+            if      (OcilibLogStrEquals(token, "LIB")) categories |= OCI_LOG_CAT_LIB;
+            else if (OcilibLogStrEquals(token, "MEM")) categories |= OCI_LOG_CAT_MEM;
+            else if (OcilibLogStrEquals(token, "OCI")) categories |= OCI_LOG_CAT_OCI;
+            else if (OcilibLogStrEquals(token, "ALL")) categories |= OCI_LOG_CAT_ALL;
         }
     }
+
+    /* materialize the environment variables into the same configuration the
+       programmatic API applies, so seeding and runtime configuration can never
+       diverge. An unset output defaults to stderr. If the configured file
+       cannot be opened, fall back to stderr rather than losing the output. */
+
+    OCI_Char output_native[OCI_SIZE_BUFFER + 1];
+
+    const OCI_Char *output = OCI_TEXT("STDERR");
 
     if (output_str && output_str[0])
     {
-        OcilibStringMbcsToNative(output_str, OcilibLogger.output_path, OCI_SIZE_BUFFER);
-
-        if (OcilibLogStrEquals(output_str, "STDERR"))
-        {
-            OcilibLogger.file = stderr;
-        }
-        else if (OcilibLogStrEquals(output_str, "STDOUT"))
-        {
-            OcilibLogger.file = stdout;
-        }
-        else
-        {
-            OcilibLogger.file       = OcilibLogOpenFile(OcilibLogger.output_path);
-            OcilibLogger.file_owned = (OcilibLogger.file != NULL);
-        }
+        OcilibStringMbcsToNative(output_str, output_native, OCI_SIZE_BUFFER);
+        output = output_native;
     }
-    else
+
+    if (!OcilibLogApplyConfigUnlocked(level, categories, output, NULL, NULL, NULL))
     {
-        OcilibLogger.file = stderr;
+        OcilibLogApplyConfigUnlocked(level, categories, OCI_TEXT("STDERR"), NULL, NULL, NULL);
     }
 
-    OcilibLogger.initialized = TRUE;
-    OcilibLogger.ref_count   = 1;
+    OcilibLogger.ref_count = 1;
 
     return TRUE;
 }
@@ -408,8 +534,16 @@ OCI_Boolean OcilibLogCleanup(void)
             fclose(OcilibLogger.file);
         }
 
-        OcilibLogger.file       = NULL;
-        OcilibLogger.file_owned = FALSE;
+        if (OcilibLogger.handler_ctx_destroy && OcilibLogger.handler_ctx)
+        {
+            OcilibLogger.handler_ctx_destroy(OcilibLogger.handler_ctx);
+        }
+
+        OcilibLogger.file                = NULL;
+        OcilibLogger.file_owned          = FALSE;
+        OcilibLogger.handler             = NULL;
+        OcilibLogger.handler_ctx         = NULL;
+        OcilibLogger.handler_ctx_destroy = NULL;
 
         /* logger_mutex is intentionally not destroyed: see its declaration */
 
@@ -419,6 +553,53 @@ OCI_Boolean OcilibLogCleanup(void)
     OcilibLogUnlock();
 
     return TRUE;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibLogSetConfiguration
+ * --------------------------------------------------------------------------------------------- */
+
+/* This function deliberately does not use the standard API entry/exit trace
+   macros: logging the configuration of logging from inside the logging
+   machinery is a recursion trap. Errors are raised after the logger lock has
+   been released - raising allocates memory, which may itself be logged. */
+
+OCI_Boolean OcilibLogSetConfiguration
+(
+    OCI_LogConfig *config
+)
+{
+    OCI_Context ctx = { NULL, "OCI_LogSetConfiguration", OCI_UNKNOWN, NULL };
+
+    OCI_Boolean res;
+
+    if (!config)
+    {
+        OcilibExceptionNullPointer(&ctx, OCI_UNKNOWN);
+        return FALSE;
+    }
+
+    OcilibLogLock();
+
+    res = OcilibLogApplyConfigUnlocked(config->level, config->categories,
+                                       config->output, config->handler, config->handler_ctx,
+                                       config->handler_ctx_destroy);
+
+    OcilibLogUnlock();
+
+    if (!res)
+    {
+        if (config->level > OCI_LOG_LEVEL_TRACE)
+        {
+            OcilibExceptionArgInvalidValue(&ctx, OCI_TEXT("OCI_LogConfig::level"), (OCI_UInt32) config->level);
+        }
+        else
+        {
+            OcilibExceptionFileOpen(&ctx, config->output);
+        }
+    }
+
+    return res;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -457,40 +638,39 @@ void OcilibLogWrite
 {
     va_list args;
 
-    OCI_Char prefix[OCILIB_LOG_PREFIX_SIZE];
     OCI_Char message[OCILIB_LOG_BUFFER_SIZE];
-    OCI_Char line[OCILIB_LOG_LINE_SIZE];
-
-    OCI_Char level_text[16];
-    OCI_Char cat_text[16];
     OCI_Char func_text[256];
 
-    OCI_Int32 year = 0, month = 0, day = 0;
-    OCI_Int32 hour = 0, min = 0, sec = 0, msec = 0;
     OCI_Int32 chars;
 
     /* Unlocked fast-path gate.
-       Everything that touches the sink below is done under the lock. */
+       Everything that touches the sinks below is done under the lock. */
 
     if (!OcilibLogIsEnabled(category, level))
     {
         return;
     }
 
-    OcilibLogGetTime(&year, &month, &day, &hour, &min, &sec, &msec);
+    const OCI_UInt64 thread_id = OcilibLogGetThreadId();
 
-    OcilibStringMbcsToNative(OcilibLogGetLevelName(level),        level_text, OCILIB_LOG_COUNT(level_text));
-    OcilibStringMbcsToNative(OcilibLogGetCategoryName(category),  cat_text,   OCILIB_LOG_COUNT(cat_text));
-    OcilibStringMbcsToNative(function ? function : "",            func_text,  OCILIB_LOG_COUNT(func_text));
+    /* the message body and the function name serve both consumers: the text
+       sink (which adds its own prefix) and the handler (which gets them raw) */
 
-    OcilibLogSnprintf(prefix, OCILIB_LOG_COUNT(prefix),
-                      OCI_TEXT("%04d-%02d-%02d %02d:%02d:%02d.%03d [%s] [%s] [%llu] %s: "),
-                      year, month, day, hour, min, sec, msec,
-                      level_text, cat_text,
-                      OcilibLogGetThreadId(), func_text);
+    OcilibStringMbcsToNative(function ? function : "", func_text, OCILIB_LOG_COUNT(func_text));
+
+    /* compose the full message text once - "<func>: <body>" - serving both
+       consumers: it is the tail of the text line and the handler message as-is */
+
+    chars = OcilibLogSnprintf(message, OCILIB_LOG_COUNT(message), OCI_TEXT("%s: "), func_text);
+
+    if (chars < 0 || (OCI_Size) chars >= OCILIB_LOG_COUNT(message))
+    {
+        chars = 0;
+        message[0] = 0;
+    }
 
     va_start(args, format);
-    chars = OcilibLogVsnprintf(message, OCILIB_LOG_COUNT(message), format, args);
+    chars = OcilibLogVsnprintf(message + chars, OCILIB_LOG_COUNT(message) - (OCI_Size) chars, format, args);
     va_end(args);
 
     if (chars < 0)
@@ -498,19 +678,54 @@ void OcilibLogWrite
         message[0] = 0;
     }
 
-    chars = OcilibLogSnprintf(line, OCILIB_LOG_COUNT(line), OCI_TEXT("%s%s\n"), prefix, message);
-
-    if (chars < 0)
-    {
-        line[0] = 0;
-    }
-
     OcilibLogLock();
 
-    FILE *file = OcilibLogger.file ? OcilibLogger.file : stderr;
+    if (OcilibLogger.file)
+    {
+        OCI_Char prefix[OCILIB_LOG_PREFIX_SIZE];
+        OCI_Char line[OCILIB_LOG_LINE_SIZE];
 
-    OcilibLogFputs(line, file);
-    fflush(file);
+        OCI_Char level_text[16];
+        OCI_Char cat_text[16];
+
+        OCI_Int32 year = 0, month = 0, day = 0;
+        OCI_Int32 hour = 0, min = 0, sec = 0, msec = 0;
+
+        OcilibLogGetTime(&year, &month, &day, &hour, &min, &sec, &msec);
+
+        OcilibStringMbcsToNative(OcilibLogGetLevelName(level),       level_text, OCILIB_LOG_COUNT(level_text));
+        OcilibStringMbcsToNative(OcilibLogGetCategoryName(category), cat_text,   OCILIB_LOG_COUNT(cat_text));
+
+        OcilibLogSnprintf(prefix, OCILIB_LOG_COUNT(prefix),
+                          OCI_TEXT("%04d-%02d-%02d %02d:%02d:%02d.%03d [%s] [%s] [%llu] "),
+                          year, month, day, hour, min, sec, msec,
+                          level_text, cat_text,
+                          thread_id);
+
+        chars = OcilibLogSnprintf(line, OCILIB_LOG_COUNT(line), OCI_TEXT("%s%s\n"), prefix, message);
+
+        if (chars < 0)
+        {
+            line[0] = 0;
+        }
+
+        OcilibLogFputs(line, OcilibLogger.file);
+        fflush(OcilibLogger.file);
+    }
+
+    if (OcilibLogger.handler)
+    {
+        /* reuse the logger's own line struct: the handler runs under the lock,
+           so there is no reentrancy, and it must copy what it keeps anyway */
+
+        OcilibLogger.message.level       = level;
+        OcilibLogger.message.category    = category;
+        OcilibLogger.message.thread_id   = thread_id;
+        OcilibLogger.message.message     = message;
+        OcilibLogger.message.message_len = (OCI_UInt32) OcilibLogStrlen(message);
+
+        OcilibLogger.handler(OcilibLogger.handler_ctx, &OcilibLogger.message);
+    }
 
     OcilibLogUnlock();
 }

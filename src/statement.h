@@ -857,11 +857,9 @@ OCI_SYM_LOCAL const OCI_Char * OcilibStatementGetSqlVerb
     OCI_Statement* stmt
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibStatementGetParseBindNames
+OCI_SYM_LOCAL OCI_StringList * OcilibStatementGetParseBindNames
 (
-    OCI_Statement   * stmt,
-    OCI_UInt32      * count,
-    const OCI_Char*** names
+    OCI_Statement * stmt
 );
 
 OCI_SYM_LOCAL OCI_Error * OcilibStatementGetBatchError

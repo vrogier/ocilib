@@ -58,7 +58,7 @@ namespace ocilib
 
     inline void Connection::Close()
     {
-        Release();
+        ReleaseHandle();
     }
 
     inline void Connection::Commit()

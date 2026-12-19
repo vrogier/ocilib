@@ -155,11 +155,10 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select :id as id, :name as name from dual")));
 
-        OCI_UInt32 count = 0;
-        const OCI_Char** names = nullptr;
-        ASSERT_TRUE(OCI_StatementGetParseBindNames(stmt, &count, &names));
-        ASSERT_EQ(2u, count);
+        OCI_StringList* names = OCI_StatementGetParseBindNames(stmt);
         ASSERT_NE(nullptr, names);
+        ASSERT_EQ(2u, OCI_StringListGetCount(names));
+        ASSERT_TRUE(OCI_StringListFree(names));
 
         ASSERT_TRUE(OCI_StatementParse(stmt, OCI_TEXT("select 1 from dual")));
         ASSERT_TRUE(OCI_StatementDescribe(stmt, OCI_TEXT("select 1 as c from dual")));
@@ -1677,7 +1676,10 @@ namespace TestCApi
             { "GetFetchSize", [] { return 0 == OCI_StatementGetFetchSize(nullptr); } },
             { "GetLongMode", [] { return OCI_UNKNOWN == OCI_StatementGetLongMode(nullptr); } },
             { "GetNextResultset", [] { return nullptr == OCI_StatementGetNextResultset(nullptr); } },
-            { "GetParseBindNames", [] { return !OCI_StatementGetParseBindNames(nullptr, NullArgOut<OCI_UInt32>(), nullptr /* OCI_Char *** */); } },
+            { "GetParseBindNames", [] { return nullptr == OCI_StatementGetParseBindNames(nullptr); } },
+            { "StringListGetCount", [] { return 0u == OCI_StringListGetCount(nullptr); } },
+            { "StringListGetItem", [] { return nullptr == OCI_StringListGetItem(nullptr, 0); } },
+            { "StringListFree", [] { return !OCI_StringListFree(nullptr); } },
             { "GetPieceSize", [] { return 0 == OCI_StatementGetPieceSize(nullptr); } },
             { "GetPrefetchMemory", [] { return 0 == OCI_StatementGetPrefetchMemory(nullptr); } },
             { "GetPrefetchSize", [] { return 0 == OCI_StatementGetPrefetchSize(nullptr); } },

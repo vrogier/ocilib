@@ -46,7 +46,7 @@ main
 ├── Pool (OCI_POOL_CONNECTION, min=2 max=8)
 │     └── per-command OCI_Connection checkout
 ├── commands dispatch on argv[1]
-└── error handler → stderr (+ OCILIB_LOG for tracing)
+└── error handler → stderr (+ OCILIB_LOG_LEVEL for tracing)
 ```
 
 Each command checks out a pooled connection, does its work, commits once, and releases — the exact pattern from Checkpoint 3.

@@ -37,6 +37,23 @@ namespace TestCppApi
         ASSERT_TRUE(conn.IsNull());
     }
 
+    TEST(TestConnectionCpp, CloseInvalidatesSharedCopiesAndChildren)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
+        auto copy = conn;
+        auto stmt = Statement(conn);
+
+        ASSERT_FALSE(copy.IsNull());
+        ASSERT_FALSE(stmt.IsNull());
+
+        conn.Close();
+
+        ASSERT_TRUE(conn.IsNull());
+        ASSERT_TRUE(copy.IsNull());
+        ASSERT_TRUE(stmt.IsNull());
+    }
+
     TEST(TestConnectionCpp, SetAutoCommitThenRollback_AppliesTransactionMode)
     {
         Environment& env = GetEnvironmentCpp();

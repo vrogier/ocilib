@@ -898,19 +898,20 @@ namespace ocilib
 
     inline std::vector<String> Statement::GetParseBindNames() const
     {
-        UInt32           count = 0;
-        const OCI_Char** names = nullptr;
-
-        core::Check(OCI_StatementGetParseBindNames(*this, &count, &names));
+        OCI_StringList* list = core::Check(OCI_StatementGetParseBindNames(*this));
 
         std::vector<String> result;
+
+        const UInt32 count = core::Check(OCI_StringListGetCount(list));
 
         result.reserve(count);
 
         for (UInt32 i = 0; i < count; ++i)
         {
-            result.push_back(core::MakeString(names[i]));
+            result.push_back(core::MakeString(core::Check(OCI_StringListGetItem(list, i))));
         }
+
+        core::Check(OCI_StringListFree(list));
 
         return result;
     }
@@ -965,7 +966,7 @@ namespace ocilib
         {
             ctrl->FreeChildren([](core::HandleControlBase* c)
                                {
-                                   return dynamic_cast<core::HandleControl<OCI_Resultset*>*>(c) != nullptr;
+                                   return c->GetKind() == core::HandleKind::Resultset;
                                });
         }
     }

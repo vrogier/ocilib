@@ -29,15 +29,6 @@ namespace ocilib
     {
     }
 
-    template<class T, std::enable_if_t<std::is_same_v<T, bool>>*>
-    Number::Number(const Environment& env, T create)
-    {
-        if (create)
-        {
-            Allocate(env.GetHandle(), env.GetEnvironmentHandle());
-        }
-    }
-
     template<class T, core::SupportedNumericT<T>*>
     Number::Number(const Environment& env, const T &value)
     {
@@ -52,17 +43,7 @@ namespace ocilib
 
     inline Number& Number::operator= (const Number& other)
     {
-        if (this != &other)
-        {
-            if (IsNull())
-            {
-                Allocate(other.GetEnvironment(), other.GetParent());
-            }
-
-            core::Check(OCI_NumberCopy(*this, other));
-        }
-
-        return *this;
+        return CopyInstance(*this, other);
     }
 
     inline Number::Number(OCI_Number *pNumber, core::Handle *parent)
@@ -99,7 +80,7 @@ namespace ocilib
             return core::GetText([&](OCI_Char* buffer, Size* length)
                                  {
                                      return OCI_NumberToText(*this, format.c_str(), buffer, length);
-                                 });
+                                 }, OCI_SIZE_BUFFER);
         }
 
         return OCI_STRING_NULL;
@@ -112,21 +93,12 @@ namespace ocilib
             return OCI_STRING_NULL;
         }
 
-        return ToString(core::MakeString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(), FormatNumeric))));
+        return ToString(core::Check(OCI_EnvironmentGetFormat(GetEnvironment(), FormatNumeric)));
     }
 
     inline Number Number::Clone() const
     {
-        Number result;
-        result.AcquireAllocated
-        (
-            core::Check(OCI_NumberCreate(GetEnvironment())),
-            GetParent()
-        );
-
-        core::Check(OCI_NumberCopy(result, *this));
-
-        return result;
+        return CloneInstance<Number>(*this);
     }
 
     template<class T>
@@ -159,11 +131,6 @@ namespace ocilib
     template<class T>
     Number& Number::SetValue(const T &value)
     {
-        if (IsNull())
-        {
-            Allocate(GetEnvironment(), GetParent());
-        }
-
         core::Check(OCI_NumberSetValue(*this, support::NumericTypeResolver<T>::Value, GetNativeValue(value)));
 
         return *this;
@@ -284,17 +251,25 @@ namespace ocilib
 
     inline Number& Number::operator -- ()
     {
-        return *this += 1;
+        return *this -= 1;
     }
 
     inline Number Number::operator ++ (Int32)
     {
-        return *this + 1;
+        auto result = Clone();
+
+        *this += 1;
+
+        return result;
     }
 
     inline Number Number::operator -- (Int32)
     {
-        return *this - 1;
+        auto result = Clone();
+
+        *this -= 1;
+
+        return result;
     }
 
     inline bool Number::operator == (const Number& other) const

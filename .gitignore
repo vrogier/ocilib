@@ -185,6 +185,7 @@ testlog.manifest
 *.recipe
 *.txt
 !doc/tutorials/requirements.txt
+!doxygen/CppLifetime.txt
 
 # misc. VS files
 *.lock
@@ -210,3 +211,5 @@ demo/apps/*/*/Makefile
 /.tmp
 /CoverageReport-Log
 /nul
+/scripts/benchmark/cpp-auto-lifetime-management/*.exe
+/scripts/benchmark/cpp-auto-lifetime-management/*.dll

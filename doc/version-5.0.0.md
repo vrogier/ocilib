@@ -24,7 +24,7 @@ The release touches the C API, the C++ API, the internal handle/symbol architect
 - **C11 for the C layer and C++17 for the C++ layer.** The C implementation now uses ISO C11 `<threads.h>` for internal synchronization. The C++ header-only API now requires C++17 and uses `std::shared_ptr`, `std::mutex`, `std::unordered_map`, and `std::function` internally.
 - **Per-environment OCI symbol table.** All OCI function pointers are loaded into an `OCI_Symbols` table attached to each `OCI_Environment`, so every OCI call is dispatched through `env->api-><func>`.
 - **Unified handle polymorphism.** All internal handle structures now share a common base layout (`OCI_HANDLE` / `OCI_DATATYPE` macros in `src/types.h`). A new public helper, `OCI_HandleGetEnvironment()`, can retrieve the owning environment from any handle.
-- **Optional runtime logging.** A new logging subsystem in `src/log.c` is controlled by environment variables (`OCILIB_LOG`, `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT`) and instruments public API entry/exit, OCI calls, and error reporting.
+- **Optional runtime logging.** A new logging subsystem in `src/log.c` is controlled by environment variables (`OCILIB_LOG_LEVEL`, `OCILIB_LOG_CAT`, `OCILIB_LOG_OUTPUT`) and instruments public API entry/exit, OCI calls, and error reporting.
 - **Removal of legacy public APIs.** The `OCI_SESSION_XA` session mode, the public `OCI_Mutex` / `OCI_Thread` / `OCI_ThreadKey` C APIs, and the matching C++ threading wrappers are gone. Explicit local/global transaction branches remain available through `OCI_Transaction`; full XA resource-manager integration remains outside OCILIB. Internal synchronization has been replaced with native C11 primitives.
 - **Bug fixes in notification and AQ dequeue registration.** Row-level change notifications now work correctly, and AQ dequeue registration now registers all dequeues in a single call.
 - **Uniform 0-based indexing across the C and C++ APIs.** Every index parameter and index-returning function switches from 1-based to 0-based (`OCI_ResultsetGetColumn`, `OCI_Get*`, `OCI_StatementGetBind`, `OCI_CollectionGetElementByIndex`, `OCI_JsonNode*` item/field accessors, `OCI_TypeInfoGetColumn`, `OCI_DirectPath*` row/column indexes, bind array positions, `OCI_ResultsetFetchSeek` absolute offsets). Lookups and positions that can miss now return `OCI_Int32`/C++ `Int32` with **`-1`** as the "not found / no position" sentinel: `OCI_ResultsetGetColumnIndex`, `OCI_StatementGetBindIndex`, `OCI_ResultsetGetCurrentRow`, `OCI_ErrorGetRow`. In C++, `coll[i]`/`node[i]` and all iterators are likewise 0-based, `Exception::GetRow()` returns `-1` when unrelated, and new `Resultset::Rows()`/`Resultset::Columns()`/`TypeInfo::Columns()` views + `Row` proxy give idiomatic 0-based row/column access.
@@ -32,6 +32,7 @@ The release touches the C API, the C++ API, the internal handle/symbol architect
 - **Error model split into type, category and code.** `OCI_ErrorGetType()` now reports the error type only (`OCI_ERR_TYPE_ERROR`/`OCI_ERR_TYPE_WARNING`); the new `OCI_ErrorGetCategory()` reports the originating subsystem (`OCI_ERR_CAT_LIB`/`OCI_ERR_CAT_OCI`/`OCI_ERR_CAT_JZN`); and `OCI_ErrorGetOCICode()`/`OCI_ErrorGetInternalCode()` are unified into a single `OCI_ErrorGetCode()`. The C++ `ocilib::Exception` mirrors this with `GetType()` (error type), `GetCategory()`, and `GetCode()`. JSON DOM (`jzn*`) failures are reported through `OCI_Error` with the `OCI_ERR_CAT_JZN` category and reach the user error handler and the logging subsystem like every other error.
 - **JSON DOM API.** Full document-object-model support over Oracle's native JSON DOM (`jzn*`): `OCI_Json` documents (create from text/binary, mutable/immutable, root access) and `OCI_JsonNode` handles — scalar/object/array typed getters and setters, number accessors for every C numeric type plus `OCI_Number`, date/timestamp/interval/binary/string/boolean/null nodes, object field ops (`SetField`/`GetField`/`HasField`/`RemoveField`/`GetFieldCount`/`GetFieldByIndex`/`GetFieldName`), array ops (`GetItem`/`SetItem`/`AppendItem`/`InsertItem`/`RemoveItem`/`GetItemCount`), `GetParent`, `GetByPath`, `Clear`, `RemoveItems` (range delete), `RenameField`, `Equals` (deep compare), `Copy`/`CopyFrom` (deep copy into a node), `GetJson` (owning document). C++ `Json`/`JsonNode` mirrors it, including `node["key"]`/`node[i]` indexing and the generic `GetNumeric<T>`/`SetNumeric` templates covering all supported numeric types (`Number` included).
 - **SODA API.** Complete Simple Oracle Document Access surface: `OCI_SodaDatabase` (create/open/drop collections, collection-name list, document factories), `OCI_SodaCollection` (insert/replace/save single docs, bulk `InsertMany`, `Find`/`FindOne`/`FindOneWithKey`, `Count`, `Truncate`, data guide, index management `CreateIndex`/`DropIndex`/`ListIndexes`. `ReplaceOne`/`ReplaceOneByKey`/`InsertMany`/`Save` take a trailing `refresh` flag that updates the caller's document in place with server-assigned attributes (former `*AndGet` variants); `Find` supports key lists through documented per-key client-side emulation because native `OCISodaOperKeysSet` is unreliable on tested clients. 23ai additions: `OCI_JsonValidate`/`Json::Validate` for JSON schema validation and `OCI_ColumnHasJsonSchema`/`Column::HasJsonSchema` for JSON schema column constraints), `OCI_SodaDocument` (content/key/media-type/created-on/last-modified/version attributes), `OCI_SodaOptions` (fetch-array-size, limit, skip, lock, hint, filter), and document/collection cursors. C++ mirrors: `SodaDatabase`, `SodaCollection`, `SodaDocument`, `SodaOptions`, `SodaDocumentCursor`, `SodaCollectionCursor` (input-iterator `begin()`/`end()` for range-for).
+- **String lists.** New `OCI_StringList` handle type for caller-owned string collections returned by inspection APIs (`OCI_StatementGetParseBindNames`, `OCI_SodaDatabaseGetCollectionNames`, `OCI_SodaCollectionListIndexes`): immutable, self-describing (count travels with the object), inspected with `OCI_StringListGetCount`/`OCI_StringListGetItem` (bounds-checked), released with `OCI_StringListFree`. No C++ counterpart: the C++ API converts them directly into `std::vector<String>`.
 - **Iterator-capable C++ API.** `Resultset`, `JsonNode` and the SODA cursors expose `begin()`/`end()` input iterators — `for (auto&& row : rs)` replaces `while (rs.Next())`, `for (auto&& node : jsonNode)` iterates array items and object fields, and the cursors iterate documents. The iterators satisfy the `std::input_iterator` concept, making them directly usable with `std::ranges` and other iterator-based standard algorithms; scrollable `Resultset` iterators additionally support `--`, `+=`, `-=` and `[]` (seek) navigation.
 - **C++17 modernization.** The C++ API adopts standard C++17 idioms: `std::optional` support via `GetOptional<T>` on `Resultset`, `Object` and `Row` (`std::nullopt` on SQL NULL); `[[nodiscard]]` on all value-returning getters and factories; move semantics on `HandleHolder` (refcount-free returns and container moves); a `core::IsCollection` trait with `static_assert` diagnostics making `Resultset::Get<T>`/`Object::Get<T>`/`Collection::Get<T>` fail clearly on unsupported types instead of silently treating them as collections; and RAW getters fill the returned `Raw` buffer directly (one allocation instead of temp-vector+copy). The `ocilib::ostring` typedef is renamed `ocilib::String` (an `ostring` alias is kept for compatibility) and a `ocilib::StringView` (`std::basic_string_view<OCI_Char>`) typedef is available.
 - **Oracle Sharding support.** New `OCI_ShardingKey` handle (`OCI_ShardingKeyCreate`/`Free`/`Reset`, typed `OCI_ShardingKeyAdd*` column appenders for string/number/date/timestamp/raw, base64 `OCI_ShardingKeyToText` diagnostics). Keys are supplied to connections through the authentication handle: `OCI_AuthInfoSetShardingKeys()` on the `OCI_AuthInfo` passed to `OCI_ConnectionCreate()` (standalone) or `OCI_PoolGetConnection()` (per-acquisition shard routing). C++ mirrors: `ShardingKey` with templated `AddColumn<T>` and `AuthInfo::SetShardingKeys()`. Requires Oracle 12cR2 or above.
@@ -41,7 +42,7 @@ The release touches the C API, the C++ API, the internal handle/symbol architect
 - **String-indexed associative arrays (IBVC).** PL/SQL `TABLE ... INDEX BY VARCHAR2` collections can now be created, populated, read, navigated, and bound from C/C++ (requires Oracle client 23.6+; `OCI_CollectionGetKeyType` alone works on any client, reporting `OCI_CKT_NUMBER` for numeric index-by tables). New C APIs: `OCI_CollectionGetKeyType`, `OCI_CollectionKeyExists`, `OCI_CollectionGetElementByKey`, `OCI_CollectionSetElementByKey`, `OCI_CollectionDeleteElementByKey`, and `OCI_IteratorGetCurrentKey` (key of the current element while iterating a string-indexed collection). C++ mirrors on `Collection<T>`: `GetKeyType`, `KeyExists`, `Get(key)`, `Set(key, value)`, `Delete(key)`, `IsElementNull(key)`, `SetElementNull(key)`,.
 - **Oracle 21c JSON payload support in Advanced Queuing.** AQ messages can now carry native JSON documents: queue payload types described through `OCI_TypeInfoGet(con, "SYS.JSON", OCI_TIF_TYPE)` are recognized as JSON queues, with `OCI_MessageGetJson()`/`OCI_MessageSetJson()` in C and `Message::GetPayload<Json>()`/`SetPayload<Json>()` in C++ — same deep-copy semantics as object payloads. Detection is name-based on the canonical `SYS.JSON` spelling (synonyms unsupported). Enqueue of a message without payload is rejected up front (`OCI_ERR_INVALID_COMBINATION`); scalar indicators are inert for JSON (OCI neither reads nor writes them) so null-payload state is tracked internally. Array dequeue operations are not supported for JSON payloads, matching the OCI limitation, and `OCI_ADM_REMOVE_NODATA` dequeues fail inside the Oracle client (`ORA-21700`) on JSON queues — a client limitation shared with Oracle's own drivers.
 - **Known Oracle client limitations (wide builds).** `OCISodaIndexCreate`/`IndexDrop`/`IndexList` and `OCI_SRM_SECURE_NOTIFICATION` fail **inside the Oracle client itself** under `OCI_CHARSET_WIDE` (verified on 23ai); MBCS builds are unaffected. Oracle clients 23.7+ also truncate vector text produced through `OCI_VectorToText` in wide builds (only half of the UTF-16 output is returned). Public API docs carry `@warning` notes and the affected tests are `#ifdef OCI_CHARSET_MBCS`-guarded or disabled for wide vector text.
-- **Large test-suite expansion.** The gtest suite grew from **219 to 2,400+ test cases** (`TEST`/`TEST_P`/`TEST_F`; 2,406 registered gtest instances at run time), with many new test modules for previously uncovered areas.
+- **Large test-suite expansion.** The gtest suite grew from **219 to 2,500+ test cases** (`TEST`/`TEST_P`/`TEST_F`; 2,519 registered gtest instances at run time in the MBCS build), with many new test modules for previously uncovered areas.
 
 ---
 
@@ -85,8 +86,8 @@ The biggest user-visible change is the end of the global, static environment.
 A new, opt-in logging subsystem is introduced in `src/log.c` / `src/log.h`.
 
 - **Activation via environment variables** (read during `OCI_EnvironmentCreate`):
-  - `OCILIB_LOG` — level: `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
-  - `OCILIB_LOG_CATEGORIES` — `LIB`, `MEM`, `OCI`, `ALL`, comma-separated (default `ALL`)
+  - `OCILIB_LOG_LEVEL` — level: `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
+  - `OCILIB_LOG_CAT` — `LIB`, `MEM`, `OCI`, `ALL`, comma-separated (default `ALL`)
   - `OCILIB_LOG_OUTPUT` — `STDERR` (default), `STDOUT`, or a file path
 - A single global `OCI_Logger` instance is initialized before any OCI call; it is reference-counted across environments.
 - The log sink uses a platform-native lock (`CRITICAL_SECTION` on Windows, `pthread_mutex_t` elsewhere) so it can safely trace the OCI calls that create OCI mutexes.
@@ -95,11 +96,11 @@ A new, opt-in logging subsystem is introduced in `src/log.c` / `src/log.h`.
 - `OcilibExceptionCallHandler()` emits `[ERR]`/`[WRN]` lines for Oracle and OCILIB errors.
 - `OCIErrorGet` is deliberately untraced — it runs inside error handling.
 - Log files are plain text; `OCI_Char` messages are converted to UTF-8 before writing.
-- Logging is environment-variable driven — there is no programmatic control API.
+- **Programmatic control** — `OCI_LogSetConfiguration()` takes a single `OCI_LogConfig` struct covering level, categories, text output and an application callback (`OCI_LogHandler`): logging can be started, steered and stopped from code, and bridged into application logging systems (see below).
 
 ### Levels and categories
 
-Each log line: `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [step] fn: message` — 3-char level (`ERR` `WRN` `INF` `DBG` `TRC`), category (`LIB` `MEM` `OCI`), optional `ENTER`/`LEAVE` step for call traces, `fn` + `message`.
+Each log line: `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [TID] fn: message` — 3-char level (`ERR` `WRN` `INF` `DBG` `TRC`), category (`LIB` `MEM` `OCI`), numeric OS thread id, `fn` + `message`. Call tracing has no dedicated field: `ENTER`, `LEAVE` and `LEAVE (ret=...)` are the message body of `TRACE`-level lines.
 
 | Level | Semantics |
 |---|---|
@@ -122,13 +123,37 @@ Each log line: `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [step] fn: message` — 3-ch
 Typical lines:
 
 ```
-[TRC] [LIB] ENTER OcilibConnectionCreate
-[TRC] [LIB] LEAVE OcilibConnectionCreate (ret=0000000000484510)
-[DBG] [MEM] OcilibMemoryAlloc: ptr=[0000000000484510] bytes=[27] type=[7]
-[DBG] [MEM] OcilibMemoryFree:  ptr=[0000000000484510] bytes=[27] type=[7]
-[INF] [LIB] OcilibConnectionCreateInternal: handle=[...] connected db=[...] user=[usr]
-[TRC] [OCI] LEAVE OCIServerAttach (ret=0000000000000000)
+2026-03-31 14:22:07.415 [TRC] [LIB] [23876] OcilibConnectionCreate: ENTER
+2026-03-31 14:22:07.480 [TRC] [LIB] [23876] OcilibConnectionCreate: LEAVE (ret=0000000000484510)
+2026-03-31 14:22:07.481 [DBG] [MEM] [23876] OcilibMemoryAlloc: ptr=[0000000000484510] bytes=[27] type=[7]
+2026-03-31 14:22:07.482 [DBG] [MEM] [23876] OcilibMemoryFree:  ptr=[0000000000484510] bytes=[27] type=[7]
+2026-03-31 14:22:07.483 [INF] [LIB] [23876] OcilibConnectionCreateInternal: handle=[...] connected db=[...] user=[usr]
+2026-03-31 14:22:07.484 [TRC] [OCI] [23876] OCIServerAttach: LEAVE (ret=0000000000000000)
 ```
+
+### Programmatic configuration
+
+`OCI_LogSetConfiguration()` replaces the whole configuration atomically through one struct — either validating everything and applying it, or failing with `FALSE` and a library error while leaving the previous state untouched:
+
+```c
+OCI_LogConfig config;
+
+config.level               = OCI_LOG_LEVEL_DEBUG;
+config.categories          = OCI_LOG_CAT_ALL;
+config.output              = OCI_TEXT("STDERR");   /* NULL: no text output; otherwise a file path, "STDOUT" or "STDERR" */
+config.handler             = my_log_handler;       /* NULL: no callback */
+config.handler_ctx         = &my_logger;
+config.handler_ctx_destroy = NULL;                 /* NULL: the context is never disposed */
+
+OCI_LogSetConfiguration(&config);
+```
+
+- The text output and the handler are **independent consumers**: every enabled line goes to whichever of them is set. `output == NULL` with a non-NULL handler is valid pure-callback operation.
+- The handler receives a structured `OCI_LogMessage` (level, category, thread id, and the message text — which starts with the emitting function name — as a pointer/length pair, without prefix or newline) instead of a pre-formatted line, so application logging systems can map levels and layouts natively.
+- The handler is invoked synchronously on the logging thread under the internal logger lock: it must be fast and must never call back into OCILIB; the message is valid only for the duration of the call.
+- Environment variables seed the initial configuration once, when the logger first initializes; programmatic calls override it. Configuration is process-wide and resets when the last environment is freed.
+- The handler context can carry a disposal callback (`handler_ctx_destroy`) invoked when the library replaces or releases it — race-free by construction, since handlers run under the same lock that performs the disposal. The C++ API uses exactly this mechanism to manage its callback holder: no static state is involved anywhere.
+- The C++ API mirrors this with the static `ocilib::Log` interface — `Log::SetConfiguration()` takes a `Log::Configuration` struct and throws `ocilib::Exception` on failure; the handler is a `std::function` receiving a `Log::Message` whose text is a zero-copy `StringView` valid for the duration of the call, so no C API call is ever needed from C++ code.
 
 ---
 
@@ -225,6 +250,8 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
 7. **Notifications / AQ**
    - Pass `OCI_ENV_EVENTS` / `Environment::Events` when creating any environment that will register subscriptions, HA events, or AQ notifications. The flag cannot be enabled later; registration fails when attempted without it.
    - Call `OCI_EnvironmentSetSubscriptionPort(env, port)` before registering subscriptions or dequeue listeners.
+   - Replace `OCI_SubscriptionUnregister()` with `OCI_SubscriptionFree()`; the operation still unregisters the notification before freeing the handle.
+   - C++: replace default construction plus `Subscription::Register()` with the `Subscription` constructor, and remove `Subscription::Unregister()` calls — wrappers share ownership and the last owner release unregisters/frees the subscription automatically.
    - Update `OCI_DequeueSubscribe()` calls to the new connection + array signature.
    - Re-subscribing an already subscribed dequeue is now rejected; call `OCI_DequeueUnsubscribe()` / `Dequeue::Unsubscribe()` first when replacement is intended.
 
@@ -237,6 +264,8 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
    - A C++17 compiler is now required.
    - `ocilib::Mutex`, `ocilib::Thread`, and `ocilib::ThreadKey` are removed.
    - `ocilib::Environment` is constructed explicitly and is not a singleton.
+   - `Number` construction changes: `Number n(env)` creates a valid number initialized to `0` and is the replacement for v4's `Number n(true)` (there is no boolean `create` constructor anymore — passing one fails to compile). A default-constructed `Number` is null and assigning a scalar into it now throws; v4 silently lazily allocated it through the global environment, so rewrite `Number n; n = 1.0;` as `Number n(env); n = 1.0;`.
+   - `Number` increment/decrement operators were fixed (prefix `--` now decrements; postfix operators return the pre-mutation value). If v4 code appeared to work with them, verify the logic — the operators were broken in v4 (prefix `--` incremented; postfix operators did not mutate), so correct-looking v4 results were usually produced by accident.
    - Replace `Environment::GetAllocatedBytes()` with `Environment::GetStats(Environment::StatBytes)`.
 
 10. **Error model**
@@ -275,7 +304,8 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
 
 15. **Copy semantics: `Copy` vs `Assign` verbs**
    - Value/content copy functions are renamed to the `Copy` verb: `OCI_DateAssign` → `OCI_DateCopy`, `OCI_TimestampAssign` → `OCI_TimestampCopy`, `OCI_IntervalAssign` → `OCI_IntervalCopy`, `OCI_NumberAssign` → `OCI_NumberCopy`, `OCI_ObjectAssign` → `OCI_ObjectCopy`, `OCI_CollectionAssign` → `OCI_CollectionCopy` (old names aliased in `compat.h`). `Assign` is now reserved for locator/reference assignment: `OCI_LobAssign`, `OCI_FileAssign`, `OCI_ReferenceAssign` never copy content.
-   - C++: `Lob::Clone()`, `File::Clone()` and `Reference::Clone()` are removed (they duplicated only the locator/reference, never the target) — construct a destination and call the new `Assign()` method instead. `JsonNode::Assign()` is renamed `JsonNode::CopyFrom()`.
+   - New `Clone` family: `OCI_DateClone`, `OCI_NumberClone`, `OCI_TimestampClone`, `OCI_IntervalClone`, `OCI_ObjectClone`, `OCI_CollectionClone`, `OCI_JsonClone` and `OCI_VectorClone` return an independent deep copy in a newly allocated handle in one call — no more create-then-copy sequences. `OCI_VectorCopy` (previously internal) becomes public alongside it.
+   - C++: `Lob::Clone()`, `File::Clone()` and `Reference::Clone()` are removed (they duplicated only the locator/reference, never the target) — construct a destination and call the new `Assign()` method instead. `JsonNode::Assign()` is renamed `JsonNode::CopyFrom()`. `Vector` gains copy construction, copy assignment and `Clone()` — deep copies of the vector content. `Object`, `Collection<T>` and `Json` become full value types: copy construction and copy assignment perform deep copies of the content (in v4 both operations shared the underlying handle through reference counting — code relying on that aliasing must share one wrapper instance explicitly).
 
 16. **Charset builds are platform-scoped**
    - `OCI_CHARSET_WIDE` is supported on **Windows only** — `platform.h` emits a compile-time `#error` when it is defined on any other platform. The Unix UTF-16↔UTF-32 conversion layer (4-byte `wchar_t`) is removed entirely.
@@ -314,14 +344,14 @@ The following items require code changes when upgrading from v4.x to v5.0.0:
 
 The gtest-based suite was heavily expanded and updated for the v5.0 APIs.
 
-- **Test case count:** from **219** `TEST`/`TEST_P` cases in `master` (30 test files) to **2,400+** in v5.0.0 (112 test files) — 2,406 registered gtest instances at run time.
+- **Test case count:** from **219** `TEST`/`TEST_P` cases in `master` (30 test files) to **2,500+** in v5.0.0 (114 test files) — 2,519 registered gtest instances at run time in the MBCS build.
 - **New test modules** were added for previously untested or lightly tested areas such as Agent, Bind, Callback, Column, Dequeue, Element, Enqueue, Error, Event, Exception, File, Format, Handle, Hash, Helpers, Iterator, List, Log, Memory, Message, ReportedIssues, Resultset, Statement, Stringutils, Transaction, and TypeInfo.
 - **Removed test modules:** `TestThread.cpp` and `TestThreadKey.cpp` (APIs removed).
 - `TestConnection`, `TestPool`, `TestQueue`, `TestSubscription`, `TestNotifications`, and other existing modules were updated to use `OCI_EnvironmentCreate`, `std::thread`, the new subscription port API, and the new dequeue registration signature.
 - The Visual Studio test project (`msvc/tests/ocilib_tests.vcxproj`) and filters were updated to reflect the new file set.
 - **Version-emulated environments for coverage.** `GetSpecificEnvironment(handler, version)` builds a dedicated env whose effective OCI runtime version is passed to `OcilibEnvironmentCreate` at init time, so version-gated code paths are exercised on a modern client with no old Oracle install required: legacy `OCILob*` (ub4) calls, `OCIDescriptor*` array loops (pre-11.1), `CHECK_*_ENABLED` feature gates (SODA/JSON/VECTOR), the pre-8i `OCIInitialize`/`OCIEnvInit` init path, and the `<8i` threaded-mode rejection.
 - **Package-type regression tests.** `TestTypeInfoPlsql` covers `OCI_TypeInfoGet` on PL/SQL package types: flat and nested records, index-by tables, package-vs-schema type discrimination, PL/SQL-only scalars (`BINARY_INTEGER`, `PLS_INTEGER`, `BINARY_FLOAT`/`DOUBLE`), the `schema.package.type` qualification requirement, and the PL/SQL-only `SQLT_REC`/`SQLT_TAB`/`SQLT_*` sqltype-name arms of `OCI_ColumnGetSqlType`/`OCI_ColumnGetFullSqlType`.
-- **Logging coverage.** `OcilibLogWrite`/`OcilibLogCleanup` are exercised in-suite by driving the internal `OCI_SYM_LOCAL` logger entry points directly (draining the shared-environment refcount, re-initializing with `OCILIB_LOG*` vars, writing, and closing) — ~98% of `src\log.c` covered without enabling logging for the whole test session.
+- **Logging coverage.** `OcilibLogWrite`/`OcilibLogCleanup` are exercised in-suite by driving the internal `OCI_SYM_LOCAL` logger entry points directly (draining the shared-environment refcount, re-initializing with `OCILIB_LOG_LEVEL*` vars, writing, and closing) — ~98% of `src\log.c` covered without enabling logging for the whole test session.
 - **Attribute-format coverage.** `OCI_ObjectToText` is exercised on a fully populated object type so every per-datatype arm runs — RAW, DATE, TIMESTAMP, INTERVAL, LOB, BFILE, REF, nested OBJECT and COLLECTION.
 - **Error-source coverage.** `OCI_ErrorGetConnection` source-object arms (ELEMENT, LONG, SODA doc cursor) are covered via targeted error triggers; the ITERATOR and EVENT arms have no clean public trigger and remain uncovered by design.
 - **Code coverage (OpenCppCoverage, MBCS build): 96%+ line coverage** across `src\*.c` (see `doc/code-coverage.md`). Coverage is measured with `release-mbcs`\|x64 because the SODA index and secure-notification paths cannot run in wide builds (Oracle client bug). Most of the remaining ~4% consists of error-handling paths for legacy Oracle versions (`#if OCI_VERSION_COMPILE < OCI_x_y` compatibility branches and pre-12c error paths) and defensive branches that cannot be exercised safely.

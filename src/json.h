@@ -98,6 +98,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibJsonCopy
     OCI_Json *src
 );
 
+OCI_SYM_LOCAL OCI_Json* OcilibJsonClone
+(
+    OCI_Json *json
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonSetMutable
 (
     OCI_Json   *json,

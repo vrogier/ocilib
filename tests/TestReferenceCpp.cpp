@@ -59,4 +59,43 @@ namespace TestCppApi
         Reference ref;
         ASSERT_EQ(String(OCI_TEXT("NULL")), ref.ToString());
     }
+
+    TEST(TestRefCpp, AssignFetchedRef_SurvivesStatement)
+    {
+        IniTestRef();
+
+        Environment& env = GetEnvironmentCpp();
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
+
+        Reference keep;
+        {
+            auto stmt = Statement(conn);
+            stmt.Execute(OCI_TEXT("select ref(v) from vendors v"));
+            auto rst = stmt.GetResultset();
+            ASSERT_TRUE(rst.Next());
+            keep.Assign(rst.Get<Reference>(0));
+        }
+
+        ASSERT_FALSE(keep.IsNull());
+        ASSERT_TRUE(keep.ToString().size() > 0);
+
+        CleanupTestRef();
+    }
+
+    TEST(TestRefCpp, AssignNullRef_NullsTarget)
+    {
+        IniTestRef();
+
+        Environment& env = GetEnvironmentCpp();
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
+
+        auto tif = TypeInfo(conn, OCI_TEXT("vendor_t"), TypeInfo::Type);
+        auto ref = Reference(tif);
+        Reference nullRef;
+
+        ref.Assign(nullRef);
+        ASSERT_TRUE(ref.IsNull());
+
+        CleanupTestRef();
+    }
 }

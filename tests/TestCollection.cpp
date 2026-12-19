@@ -909,6 +909,39 @@ namespace TestCApi
         ExecDML(OCI_TEXT("drop type TestCollErr_VC"));
     }
 
+
+    TEST_F(TestCollVarray, CloneOnPopulatedCollection_CopiesElements)
+    {
+        AppendInt(10);
+        AppendInt(20);
+
+        const auto clone = OCI_CollectionClone(coll);
+        ASSERT_NE(nullptr, clone);
+        EXPECT_EQ(OCI_CollectionGetCount(coll), OCI_CollectionGetCount(clone));
+
+        auto e1 = OCI_CollectionGetElementByIndex(clone, 0);
+        ASSERT_NE(nullptr, e1);
+        EXPECT_EQ(10, OCI_ElementGetInt32(e1));
+        auto e2 = OCI_CollectionGetElementByIndex(clone, 1);
+        ASSERT_NE(nullptr, e2);
+        EXPECT_EQ(20, OCI_ElementGetInt32(e2));
+
+        ASSERT_TRUE(OCI_CollectionFree(clone));
+    }
+
+    TEST_F(TestCollVarray, CloneThenModifyOriginal_CloneKeepsValues)
+    {
+        AppendInt(10);
+
+        const auto clone = OCI_CollectionClone(coll);
+        ASSERT_NE(nullptr, clone);
+
+        AppendInt(20);
+        EXPECT_EQ(1u, OCI_CollectionGetCount(clone));
+
+        ASSERT_TRUE(OCI_CollectionFree(clone));
+    }
+
     class TestCollectionNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestCollectionNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -924,6 +957,7 @@ namespace TestCApi
             { "CollArrayFree", [] { return !OCI_CollectionArrayFree(nullptr); } },
             { "CollAssign", [] { return !OCI_CollectionCopy(nullptr, nullptr); } },
             { "CollClear", [] { return !OCI_CollectionClear(nullptr); } },
+            { "CollClone", [] { return nullptr == OCI_CollectionClone(nullptr); } },
             { "CollCreate", [] { return nullptr == OCI_CollectionCreate(nullptr); } },
             { "CollDeleteElem", [] { return !OCI_CollectionDeleteElementByIndex(nullptr, 1); } },
             { "CollFree", [] { return !OCI_CollectionFree(nullptr); } },

@@ -36,7 +36,7 @@ namespace ocilib
 
     inline Interval::Interval(OCI_Environment* env, IntervalTypeValues type)
     {
-        Allocate(env, type, nullptr);
+        Allocate(env, type, core::HandleStore::ResolveControl(env));
     }
 
     inline Interval::Interval(const Interval& other)
@@ -46,17 +46,7 @@ namespace ocilib
 
     inline Interval& Interval::operator= (const Interval& other)
     {
-        if (this != &other)
-        {
-            if (IsNull())
-            {
-                Allocate(other.GetEnvironment(), static_cast<IntervalTypeValues>(other.GetType()), other.GetParent());
-            }
-
-            core::Check(OCI_IntervalCopy(*this, other));
-        }
-
-        return *this;
+        return CopyInstance(*this, other);
     }
 
     inline Interval::Interval(const Environment& env, IntervalType type, StringArg data)
@@ -86,16 +76,7 @@ namespace ocilib
 
     inline Interval Interval::Clone() const
     {
-        Interval result;
-        result.AcquireAllocated
-        (
-            core::Check(OCI_IntervalCreate(GetEnvironment(), static_cast<UInt32>(GetType()))),
-            GetParent()
-        );
-
-        core::Check(OCI_IntervalCopy(result, *this));
-
-        return result;
+        return CloneInstance<Interval>(*this);
     }
 
     inline Int32 Interval::Compare(const Interval& other) const
@@ -298,7 +279,7 @@ namespace ocilib
             return core::GetText([&](OCI_Char* buffer, Size* length)
                                  {
                                      return OCI_IntervalToText(*this, leadingPrecision, fractionPrecision, buffer, length);
-                                 });
+                                 }, OCI_SIZE_BUFFER);
         }
 
         return OCI_STRING_NULL;

@@ -54,6 +54,10 @@ CUSTOM_BODY = {
     'OCI_EnvironmentCreate',
     'OCI_EnvironmentFree',
     'OCI_EnvironmentGetStats',
+    # Logging configuration: deliberately bypasses the entry/exit trace
+    # ceremony - logging the configuration of logging from inside the logging
+    # machinery is a recursion trap (see src/log.c).
+    'OCI_LogSetConfiguration',
     # Generic handle reflection helper.
     'OCI_HandleGetEnvironment',
     # Variadic printf-style wrappers: bodies marshal va_list before forwarding.

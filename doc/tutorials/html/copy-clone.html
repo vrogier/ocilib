@@ -76,13 +76,14 @@
 </tbody>
 </table>
 <p>The C API makes the operation explicit.</p>
-<p>You create a destination handle first, then copy into it.</p>
-<p>The C++ API adds one more distinction because copying a wrapper normally shares ownership of the existing handle instead of creating another one.</p>
+<p>You either copy into a destination handle you created first, or clone the source into a new handle in one call.</p>
+<p>The C++ API adds one more distinction because copying a wrapper means different things per family: copying a resource handle (<code>Environment</code>, <code>Connection</code>, <code>Statement</code>, <code>Pool</code>, <code>Resultset</code>...) shares ownership of the same underlying handle through reference counting, while copying a value type (<code>Date</code>, <code>Number</code>, <code>Timestamp</code>, <code>Interval</code>, <code>Vector</code>, <code>Object</code>, <code>Collection&lt;T&gt;</code>, <code>Json</code>) deep-copies the content into an independent handle.</p>
 <h2 id="copying-in-the-c-api">Copying in the C API</h2>
 <p>C copying calls use destination first.</p>
 <p>The verb tells you what kind of copy you get:</p>
 <ul>
 <li><strong><code>Copy</code></strong> copies the source <strong>value or content</strong> into the destination — the destination owns an independent copy;</li>
+<li><strong><code>Clone</code></strong> returns a <strong>new handle</strong> holding an independent copy of the source value or content — no destination to create first;</li>
 <li><strong><code>Assign</code></strong> assigns a <strong>locator or reference</strong> — the destination handle is yours, but it still refers to the same underlying LOB content, file, or target object.</li>
 </ul>
 <table>
@@ -144,6 +145,12 @@
 <td><code>dest</code> is repointed to the copied node</td>
 </tr>
 <tr>
+<td><code>OCI_Vector</code></td>
+<td><code>OCI_VectorCopy(dest, src)</code></td>
+<td>the complete vector content</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>OCI_Lob</code></td>
 <td><code>OCI_LobAssign(dest, src)</code></td>
 <td>only the locator handle</td>
@@ -183,25 +190,134 @@
 <span class="n">d2</span><span class="p">.</span><span class="n">AddDays</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w">                </span><span class="cm">/* d1 is unchanged   */</span>
 </pre></div>
 </div></div>
-<h2 id="copying-in-the-c-api_1">Copying in the C++ API</h2>
-<p>Copying a normal C++ wrapper copies shared ownership of the same underlying OCILIB handle.</p>
-<p>It does <strong>not</strong> generally duplicate server-side or client-side content.</p>
-<p>Use explicit cloning when the type supports it and you need another underlying value, object, or document — or explicit assignment when you need another locator or reference to the same target:</p>
-<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Json</span><span class="w"> </span><span class="o">*</span><span class="n">copy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonCreate</span><span class="p">(</span><span class="n">con</span><span class="p">);</span>
-<span class="n">OCI_JsonCopy</span><span class="p">(</span><span class="n">copy</span><span class="p">,</span><span class="w"> </span><span class="n">original</span><span class="p">);</span><span class="w">   </span><span class="cm">/* destination first */</span>
+<p>Every <code>Copy</code> function in the table above has a matching <code>Clone</code> function — except the locator/reference types, which have no cloning at all.</p>
+<p><code>Clone</code> allocates the destination for you and returns it, which is one call instead of two or three.</p>
+<p>For timestamps and intervals the difference is even bigger, because the create call needs the source subtype:</p>
+<div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* copying into an existing handle: create, query the subtype, copy */</span>
+<span class="n">OCI_Timestamp</span><span class="w"> </span><span class="o">*</span><span class="n">t1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TimestampCreate</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TimestampGetType</span><span class="p">(</span><span class="n">src</span><span class="p">));</span>
+<span class="n">OCI_TimestampCopy</span><span class="p">(</span><span class="n">t1</span><span class="p">,</span><span class="w"> </span><span class="n">src</span><span class="p">);</span>
+
+<span class="cm">/* cloning: one call */</span>
+<span class="n">OCI_Timestamp</span><span class="w"> </span><span class="o">*</span><span class="n">t2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_TimestampClone</span><span class="p">(</span><span class="n">src</span><span class="p">);</span>
 </pre></div>
-</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Json</span><span class="w"> </span><span class="n">alias</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">;</span><span class="w">           </span><span class="cm">/* same underlying OCI_Json document */</span>
-<span class="n">Json</span><span class="w"> </span><span class="n">copy</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">original</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">   </span><span class="cm">/* distinct JSON document content    */</span>
+</div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">Timestamp</span><span class="w"> </span><span class="n">t2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">src</span><span class="p">.</span><span class="n">Clone</span><span class="p">();</span><span class="w">   </span><span class="c1">// one call either way</span>
 </pre></div>
 </div></div>
-<p>Only these four scalar wrappers override copying to produce an independent value:</p>
+<h2 id="copying-in-the-c-api_1">Copying in the C++ API</h2>
+<p>In C++, what a copy constructor or <code>operator=</code> does depends on which of three families the type belongs to.
+This table is exact — there are no other cases:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Types</th>
+<th>Copy construction and <code>operator=</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Value types</strong></td>
+<td><code>Date</code>, <code>Number</code>, <code>Timestamp</code>, <code>Interval</code>, <code>Vector</code>, <code>Object</code>, <code>Collection&lt;T&gt;</code>, <code>Json</code>, <code>AuthInfo</code></td>
+<td><strong>Deep copy</strong> — the destination owns an independent value; mutating one never affects the other</td>
+</tr>
+<tr>
+<td><strong>Resource handles</strong></td>
+<td><code>Environment</code>, <code>Connection</code>, <code>Pool</code>, <code>Statement</code>, <code>Resultset</code>, <code>Transaction</code>, <code>Subscription</code>, <code>Agent</code>, <code>Message</code>, <code>Enqueue</code>, <code>Dequeue</code>, <code>DirectPath</code>, <code>TypeInfo</code>, <code>Column</code>, <code>Event</code>, <code>Long</code>, <code>XmlType</code>, <code>JsonNode</code></td>
+<td><strong>Shared ownership</strong> — both wrappers control the same underlying handle through reference counting; it is released when the last wrapper dies unless it has already been explicitly closed or invalidated</td>
+</tr>
+<tr>
+<td><strong>Locator types</strong></td>
+<td><code>Blob</code>, <code>Clob</code>, <code>NClob</code>, <code>File</code>, <code>Reference</code></td>
+<td><strong>Shared ownership of the same locator</strong> — copying does not even create a second locator; see below</td>
+</tr>
+</tbody>
+</table>
+<p>Some examples:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Date</span><span class="w"> </span><span class="n">d2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d1</span><span class="p">;</span><span class="w">             </span><span class="c1">// deep copy: d2 is independent of d1</span>
+<span class="n">Object</span><span class="w"> </span><span class="n">o2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">o1</span><span class="p">;</span><span class="w">           </span><span class="c1">// deep copy: independent object content</span>
+<span class="n">Json</span><span class="w"> </span><span class="n">j2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">j1</span><span class="p">;</span><span class="w">             </span><span class="c1">// deep copy: independent JSON document</span>
+
+<span class="n">Connection</span><span class="w"> </span><span class="n">c2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c1</span><span class="p">;</span><span class="w">       </span><span class="c1">// SAME connection — not a second session</span>
+<span class="n">Statement</span><span class="w"> </span><span class="n">st2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">st1</span><span class="p">;</span><span class="w">      </span><span class="c1">// SAME statement handle</span>
+
+<span class="n">Blob</span><span class="w"> </span><span class="n">b2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b1</span><span class="p">;</span><span class="w">             </span><span class="c1">// SAME locator handle — not even a second locator</span>
+</code></pre></div>
+
+<p>Two consequences worth remembering:</p>
 <ul>
-<li><code>Date</code></li>
-<li><code>Timestamp</code></li>
-<li><code>Interval</code></li>
-<li><code>Number</code></li>
+<li>Copying a <code>Connection</code> never creates a session.
+  If you need one, open a new connection.</li>
+<li>Copying a <code>Json</code> or an <code>Object</code> never shares content.
+  If you actually want two references to the same document or object, you must share the wrapper instance itself (for example by pointer or reference), not copy it.</li>
 </ul>
-<p>For all other handle wrappers, including <code>Object</code>, <code>Collection</code>, <code>Lob</code>, <code>File</code>, <code>Reference</code>, and <code>Json</code>, a copy constructor or copy assignment shares the underlying handle unless the type explicitly documents different behavior.</p>
+<p>For value types, copy construction, copy assignment and <code>Clone()</code> all produce the same deep-copy result; <code>Clone()</code> remains the explicit, self-documenting spelling.</p>
+<p>That independence is about content; wrapper lifetime remains type-dependent. Copies and clones are never tied to the transient statement or resultset they may have been fetched through. Scalar environment-backed values (<code>Date</code>, <code>Number</code>, <code>Timestamp</code>, <code>Interval</code>, <code>Vector</code>) follow the environment lifetime and may therefore outlive the fetching connection. <code>Object</code>, <code>Collection&lt;T&gt;</code> and <code>Json</code> follow the owning connection lifetime because their metadata and operations are connection-dependent: they survive statement teardown, not connection teardown.</p>
+<p><code>Object</code> and <code>Collection&lt;T&gt;</code> copies are deep for object and collection content, with the caveats already described for the C API: internal LOB attributes initially share their locator/content until flush, and REF attributes still identify the same target object.</p>
+<h3 id="locator-types-are-a-three-way-distinction">Locator types are a three-way distinction</h3>
+<p>For <code>Blob</code>/<code>Clob</code>/<code>NClob</code>, <code>File</code> and <code>Reference</code>, three different operations must not be confused:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Blob b2 = b1;</code> or <code>b2 = b1;</code></td>
+<td>both wrappers share <strong>the same locator handle</strong> — one single OCI locator, reference counted</td>
+</tr>
+<tr>
+<td><code>b2.Assign(b1);</code></td>
+<td><code>b2</code> owns a <strong>distinct locator handle</strong> that points at the <strong>same LOB content</strong></td>
+</tr>
+<tr>
+<td>(does not exist)</td>
+<td>duplicating the LOB <strong>content</strong> itself — neither operation ever does this</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>Assign()</code> when you need a genuinely separate locator — for example to bind two independent locator handles — while accepting that both still address the same underlying content.</p>
+<p>If the destination of <code>Assign()</code> is a default-constructed null wrapper, its handle is allocated first using the source connection or type information.</p>
+<p><code>JsonNode</code> has no <code>Clone()</code> — a node only exists within its document, so a cloned node could never be independent. Use <code>CopyFrom(src)</code> instead: it deep-copies another node's content into the existing node, preserving its position in the document tree — including across documents.</p>
+<h2 id="fetched-values-are-views-when-copies-do-not-happen">Fetched values are views — when copies do NOT happen</h2>
+<p>Everything above describes copying <em>objects you already own</em>. One situation breaks
+the pattern, and it is the most common one: reading values out of a resultset or
+a collection.</p>
+<p>Object values returned by <code>Resultset::Get&lt;T&gt;()</code>, <code>Row::Get&lt;T&gt;()</code> and
+<code>Collection&lt;T&gt;::Get()</code> are <strong>volatile views</strong> — they borrow memory owned by the
+resultset or collection and are valid only within the current row scope (for
+resultsets) or until the next element access on the same collection. See the big
+warnings in <a href="fetch-getters.html">Fetching rows</a> and
+<a href="collections-basics.html">Collections basics</a> for the exact rules.</p>
+<p>The copying trap is <em>how you receive them</em>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Number</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rs</span><span class="p">.</span><span class="n">Get</span><span class="o">&lt;</span><span class="n">Number</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w">    </span><span class="c1">// NO copy — n IS the view itself</span>
+</code></pre></div>
+
+<p>No copy constructor runs here: the getter's return value is a temporary, and C++
+move construction (or copy elision) simply transfers the view into <code>n</code>. The same
+applies to <code>n = rs.Get&lt;Number&gt;(0);</code> — move assignment, not value copying.</p>
+<p>Copying only happens when the source is a <strong>named object</strong> (an lvalue):</p>
+<div class="highlight"><pre><span></span><code><span class="n">Number</span><span class="w"> </span><span class="n">n2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w">   </span><span class="c1">// deep copy — IF n is a named object</span>
+</code></pre></div>
+
+<p>Relying on that distinction is fragile — it is invisible at the call site and
+inverts what most readers expect. The reliable, self-documenting rule is:</p>
+<div class="admonition tip">
+<p class="admonition-title">The retention rule</p>
+<p>To keep a fetched or collection value beyond its scope, call <code>Clone()</code> on it
+<strong>while it is still valid</strong>:</p>
+<p><code>cpp
+Number n = rs.Get&lt;Number&gt;(0).Clone();   // stable, independent — always correct</code></p>
+<p>For <code>Clob</code>/<code>NClob</code>/<code>Blob</code>, <code>File</code> and <code>Reference</code> — no <code>Clone()</code>, and copying
+shares the single locator handle — use <code>Assign()</code> instead: it duplicates the
+locator into a client handle you own (still addressing the same content).
+<code>XmlType</code>, longs and cursor columns have no copy support: consume them within
+the row scope only.</p>
+</div>
+<p><code>Clone()</code> reads the view's <em>current</em> value and builds an object that belongs to
+you — parented to the environment or connection, never to the transient resultset
+— exactly like any other clone described in this page.</p>
 <h2 id="the-exact-c-clone-and-assign-lists">The exact C++ clone and assign lists</h2>
 <p>Explicit cloning exists only for value/content types:</p>
 <table>
@@ -249,9 +365,9 @@
 <td><strong>Yes</strong></td>
 </tr>
 <tr>
-<td><code>JsonNode</code></td>
-<td>new node inside the same JSON document, containing copied node content</td>
-<td><strong>Yes for the node content</strong>, but it is not a separate document</td>
+<td><code>Vector</code></td>
+<td>new vector descriptor with copied content</td>
+<td><strong>Yes</strong></td>
 </tr>
 </tbody>
 </table>
@@ -287,8 +403,6 @@
 <span class="n">blob2</span><span class="p">.</span><span class="n">Assign</span><span class="p">(</span><span class="n">blob1</span><span class="p">);</span><span class="w">      </span><span class="c1">// then assign the locator</span>
 </pre></div>
 </div></div>
-<p>If the destination is a default-constructed null wrapper, <code>Assign()</code> allocates its handle first using the source connection or type information.</p>
-<p><code>JsonNode</code> also offers <code>CopyFrom(src)</code>: it deep-copies another node's content into the existing node, preserving its position in the document tree — including across documents, which <code>Clone()</code> cannot do.</p>
 <p>No general cloning operation exists for connection-oriented or execution-oriented objects such as <code>Environment</code>, <code>Connection</code>, <code>Statement</code>, <code>Resultset</code>, <code>Transaction</code>, or <code>Pool</code>.</p>
 <p>Copying those wrappers, where copying is available, shares the underlying handle rather than creating a second session or cursor.</p>
 <h2 id="full-example-independent-scalar-copies">Full example — independent scalar copies</h2>
@@ -435,10 +549,9 @@
 <span class="n">edit</span><span class="p">.</span><span class="n">SetMutable</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
 </pre></div>
 </div></div>
-<p>Node cloning is more specialized.</p>
-<p>It deep-copies the node content inside the <strong>same JSON document</strong> and returns a node pointing at that copy.</p>
-<p>It is not a way to create another JSON document.</p>
-<p>Clone the owning document first if that is what you need.</p>
+<p>Nodes have no cloning operation, because a node only exists within its document — a cloned node could never be independent of it.</p>
+<p>To duplicate node content, create a node in the receiving document and copy into it with <code>OCI_JsonNodeCopy()</code> or <code>JsonNode::CopyFrom()</code>.</p>
+<p>If what you need is a separate document, clone the owning document.</p>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>
 <ol>
 <li><strong>Ask what you need.</strong> Another variable for the same handle, another value, another structured object, or another server-side resource are different requirements.</li>
@@ -463,16 +576,16 @@ the server-side target. In OCILIB those are deliberately different operations.</
 </ol>
 <h2 id="common-pitfalls">Common pitfalls</h2>
 <ul>
-<li><strong>Assuming <code>Object copy = obj;</code> clones the object</strong> — for objects it copies the wrapper and shares the same underlying handle; use explicit cloning for copied object content.</li>
+<li><strong>Assuming resource handles copy by value</strong> — <code>Connection con2 = con;</code> shares the same underlying connection; the handle closes when the last wrapper sharing it is released, or earlier if <code>Close()</code> is called. Only value types copy content.</li>
 <li><strong>Assuming LOB assignment copies bytes</strong> — <code>OCI_LobAssign()</code> and <code>Lob::Assign()</code> copy the locator only. Editing through either locator can affect the same LOB content.</li>
-<li><strong>Using node cloning as a document clone</strong> — clone the JSON document when you need a separate document.</li>
+<li><strong>Looking for a node clone</strong> — there is none by design; copy node content into a created node, or clone the whole document when you need a separate document.</li>
 <li><strong>Expecting a copied REF to clone a row object</strong> — both REFs still identify the same object.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
-<li>C++ wrapper copies normally <strong>share</strong> the underlying handle.</li>
-<li>Independent C++ value copying is built in for <code>Date</code>, <code>Timestamp</code>, <code>Interval</code>, and <code>Number</code>.</li>
-<li>In C, <code>Copy</code> means value/content copying and <code>Assign</code> means locator/reference assignment.</li>
+<li>C++ resource-handle copies <strong>share</strong> the underlying handle through reference counting.</li>
+<li>Independent C++ value copying — copy construction, copy assignment and <code>Clone()</code> — is built in for <code>Date</code>, <code>Timestamp</code>, <code>Interval</code>, <code>Number</code>, <code>Vector</code>, <code>Object</code>, <code>Collection&lt;T&gt;</code> and <code>Json</code>.</li>
+<li>In C, <code>Copy</code> means value/content copying into an existing handle, <code>Clone</code> means the same copy into a new returned handle, and <code>Assign</code> means locator/reference assignment.</li>
 <li>Explicit C++ cloning exists only for the scalar value types, object/collection types, and JSON types listed above.</li>
 <li>LOB/File/Reference types have no <code>Clone()</code> — use their <code>Assign()</code> method for locator/reference duplication, never expecting the target to be copied.</li>
 <li>Object, collection, and JSON cloning are deep in different senses; check the table before relying on independence.</li>

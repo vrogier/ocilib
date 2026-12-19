@@ -100,7 +100,7 @@ OCI_Boolean OcilibPoolDispose
 
                     OcilibExceptionOCI(&ocilib_call_context, pool->err, destroy_ret);
 
-                    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+                    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                                OCI_TEXT("OCI_Pool %p: pool destruction failed"), (void *) pool);
                 }
             }
@@ -160,7 +160,7 @@ OCI_Boolean OcilibPoolDispose
 static OCI_Boolean OcilibPoolSetTokenAuth
 (
     OCI_Pool           *pool,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -239,7 +239,7 @@ static OCI_Boolean OcilibPoolSetTokenAuth
 
 OCI_Pool * OcilibPoolCreate
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db,
     OCI_PoolType        type,
     OCI_UInt32          min_con,
@@ -524,7 +524,7 @@ OCI_Pool * OcilibPoolCreate
 
         if (pool)
         {
-            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO,
+            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_INFO,
                        OCI_TEXT("pool created (min=%u, max=%u, incr=%u)"),
                        (OCI_UInt32) pool->min,
                        (OCI_UInt32) pool->max,
@@ -559,7 +559,7 @@ OCI_Boolean OcilibPoolFree
 
     FREE(pool);
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("pool freed"));
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_INFO, OCI_TEXT("pool freed"));
 
     SET_SUCCESS();
 
@@ -574,7 +574,7 @@ OCI_Connection * OcilibPoolGetConnection
 (
     OCI_Pool           *pool,
     const OCI_Char     *tag,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -711,7 +711,7 @@ OCI_Connection * OcilibPoolGetConnection
 
 #endif
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO,
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_INFO,
                OCI_TEXT("connection acquired from pool: %s/%s"),
                con->user ? con->user : OCI_TEXT(""),
                con->db ? con->db : OCI_TEXT(""));

@@ -359,8 +359,7 @@ namespace TestCApi
     extern "C" OCI_SYM_LOCAL OCI_Boolean OcilibLogInitialize(void);
     extern "C" OCI_SYM_LOCAL OCI_Boolean OcilibLogCleanup(void);
     extern "C" OCI_SYM_LOCAL void OcilibLogWrite(OCI_LogCategory category, OCI_LogLevel level,
-                                               const char* step, const char* function,
-                                               const OCI_Char* format, ...);
+                                               const char* function, const OCI_Char* format, ...);
 
     /* drains OcilibLogger.ref_count — clamped at 0 internally, so over-calling
        is safe; afterwards OcilibLogInitialize() fully re-reads the env vars */
@@ -381,25 +380,25 @@ namespace TestCApi
 
     static void LogCycle(const char* level, const char* categories, const char* output)
     {
-        SetLogEnvVar("OCILIB_LOG", nullptr);
-        SetLogEnvVar("OCILIB_LOG_CATEGORIES", nullptr);
+        SetLogEnvVar("OCILIB_LOG_LEVEL", nullptr);
+        SetLogEnvVar("OCILIB_LOG_CAT", nullptr);
         SetLogEnvVar("OCILIB_LOG_OUTPUT", nullptr);
         DrainLogRefCount();
 
-        SetLogEnvVar("OCILIB_LOG", level);
-        SetLogEnvVar("OCILIB_LOG_CATEGORIES", categories);
+        SetLogEnvVar("OCILIB_LOG_LEVEL", level);
+        SetLogEnvVar("OCILIB_LOG_CAT", categories);
         SetLogEnvVar("OCILIB_LOG_OUTPUT", output);
 
         ASSERT_TRUE(OcilibLogInitialize());
 
-        OcilibLogWrite(OCI_LOG_CAT_OCI, OCI_LOG_DEBUG, nullptr, __func__, OCI_TEXT("probe"));
-        OcilibLogWrite(OCI_LOG_CAT_LIB, OCI_LOG_ERROR, "STP", __func__, OCI_TEXT("probe %d"), 42);
-        OcilibLogWrite(OCI_LOG_CAT_MEM, OCI_LOG_INFO, "", __func__, OCI_TEXT("probe"));
+        OcilibLogWrite(OCI_LOG_CAT_OCI, OCI_LOG_LEVEL_DEBUG, __func__, OCI_TEXT("probe"));
+        OcilibLogWrite(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_ERROR, __func__, OCI_TEXT("probe %d"), 42);
+        OcilibLogWrite(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_INFO, __func__, OCI_TEXT("probe"));
 
         OcilibLogCleanup();   /* ref_count 0 + initialized → fclose + reset */
 
-        SetLogEnvVar("OCILIB_LOG", nullptr);
-        SetLogEnvVar("OCILIB_LOG_CATEGORIES", nullptr);
+        SetLogEnvVar("OCILIB_LOG_LEVEL", nullptr);
+        SetLogEnvVar("OCILIB_LOG_CAT", nullptr);
         SetLogEnvVar("OCILIB_LOG_OUTPUT", nullptr);
     }
 

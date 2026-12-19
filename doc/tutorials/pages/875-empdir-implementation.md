@@ -256,7 +256,7 @@ static int cmd_watch(void)
 
     getchar();   /* stay subscribed until the user stops the program */
 
-    OCI_SubscriptionUnregister(sub);
+    OCI_SubscriptionFree(sub);
     OCI_StatementFree(st);
     OCI_ConnectionFree(cn);
     return 0;
@@ -578,15 +578,13 @@ static int cmd_watch()
 {
     Connection con = checkout();
 
-    Subscription sub;
-    sub.Register(con, "empdir-watch", Subscription::AllChanges, on_change);
+    Subscription sub(con, "empdir-watch", Subscription::AllChanges, on_change);
     sub.Watch("select empno from employees");   // registers and executes the query
     std::cout << "watching employees — run DML in another session, Ctrl+C to stop\n";
 
     std::cin.get();
 
-    sub.Unregister();
-    return 0;
+    return 0;   // sub is unregistered and freed automatically
 }
 
 /* ------------------------------------------------------------------- jobs */

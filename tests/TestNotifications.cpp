@@ -200,7 +200,7 @@ namespace TestCApi
 
         ASSERT_EQ(SingleDDL1ExpectedEvents().size(), SingleDDL1EventCount);
 
-        ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
+        ASSERT_TRUE(OCI_SubscriptionFree(sub));
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
@@ -235,7 +235,7 @@ namespace TestCApi
 
         ASSERT_EQ(SingleDDL2ExpectedEvents().size(), SingleDDL2EventCount);
 
-        ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
+        ASSERT_TRUE(OCI_SubscriptionFree(sub));
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
@@ -276,7 +276,7 @@ namespace TestCApi
 
         ASSERT_EQ(MultipleDDLExpectedEvents().size(), MultipleDDLEventCount);
 
-        ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
+        ASSERT_TRUE(OCI_SubscriptionFree(sub));
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 
@@ -319,7 +319,7 @@ namespace TestCApi
 
         ASSERT_EQ(MultipleDMLExpectedEvents().size(), MultipleDMLEventCount);
 
-        ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
+        ASSERT_TRUE(OCI_SubscriptionFree(sub));
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 

@@ -282,6 +282,23 @@ OCI_TimestampType OcilibTimestampGetType
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibTimestampClone
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Timestamp * OcilibTimestampClone
+(
+    OCI_Timestamp *tmsp
+)
+{
+    CLONE_IMPL
+    (
+        /* type   */ Timestamp,
+        /* handle */ OCI_IPC_TIMESTAMP, tmsp,
+        /* create */ OcilibTimestampCreate(tmsp->env, OcilibTimestampGetType(tmsp))
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibTimestampCopy
  * --------------------------------------------------------------------------------------------- */
 

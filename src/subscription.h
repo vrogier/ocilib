@@ -39,7 +39,7 @@ OCI_SYM_LOCAL OCI_Subscription * OcilibSubscriptionCreate
     OCI_UInt32           timeout
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibSubscriptionUnregister
+OCI_SYM_LOCAL OCI_Boolean OcilibSubscriptionFree
 (
     OCI_Subscription *sub
 );

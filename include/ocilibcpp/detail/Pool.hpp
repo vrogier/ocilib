@@ -52,7 +52,7 @@ namespace ocilib
 
     inline void Pool::Close()
     {
-        Release();
+        ReleaseHandle();
     }
 
     inline Connection Pool::GetConnection(StringArg sessionTag)

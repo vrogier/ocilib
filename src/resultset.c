@@ -887,7 +887,7 @@ OCI_Boolean OcilibResultsetFetchNext
 
     SET_SUCCESS();
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG,
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_DEBUG,
                OCI_TEXT("handle=[%p] row fetched (abs=%lld, count=%lld)"),
                rs->stmt,
                (long long) rs->row_abs,

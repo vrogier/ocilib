@@ -216,6 +216,23 @@ OCI_Boolean OcilibCollectionArrayFree
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibCollectionClone
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Collection * OcilibCollectionClone
+(
+    OCI_Collection *coll
+)
+{
+    CLONE_IMPL
+    (
+        /* type   */ Collection,
+        /* handle */ OCI_IPC_COLLECTION, coll,
+        /* create */ OcilibCollectionCreate(OcilibCollectionGetTypeInfo(coll))
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibCollectionCopy
  * --------------------------------------------------------------------------------------------- */
 

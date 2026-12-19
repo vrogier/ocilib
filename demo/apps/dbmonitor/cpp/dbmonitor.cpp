@@ -314,7 +314,7 @@ int main(int argc, char* argv[])
 
             /* the handler lambda captures nothing globally: output serialization
                goes through the shared print mutex */
-            sub.Register(notify_con, subname, Subscription::AllChanges,
+            sub = Subscription(notify_con, subname, Subscription::AllChanges,
                          [](Event& evt)
                          {
                              std::string op;

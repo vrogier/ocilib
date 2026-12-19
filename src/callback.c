@@ -843,7 +843,7 @@ sword OcilibCallbackTokenRenewal
 
     if (NULL == renewal.token)
     {
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                    OCI_TEXT("token renewal callback did not supply a token"));
         CHECK(FALSE);
     }
@@ -870,22 +870,22 @@ sword OcilibCallbackTokenRenewal
 
     if (!has_token)
     {
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                    OCI_TEXT("token renewal: token string copy failed or is empty"));
     }
     else if (!token_fits)
     {
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                    OCI_TEXT("token renewal: token exceeds the maximum size of 16K bytes"));
     }
     else if (!key_pairing_ok)
     {
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                    OCI_TEXT("token renewal: IAM private key supplied but empty once normalized"));
     }
     else if (!type_matches)
     {
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                    OCI_TEXT("token renewal: renewal token type (bearer/IAM) does not match the pool initial token type"));
     }
 

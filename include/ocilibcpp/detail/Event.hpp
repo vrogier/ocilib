@@ -27,7 +27,7 @@ namespace ocilib
 
     inline Event::Event(OCI_Event *pEvent)
     {
-        AcquireTransient(pEvent, static_cast<core::Handle*>(nullptr));
+        AcquireTransient(pEvent, core::HandleStore::ResolveControl(OCI_EventGetSubscription(pEvent)));
     }
 
     inline Event::EventType Event::GetType() const

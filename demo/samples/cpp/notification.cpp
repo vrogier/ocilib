@@ -41,8 +41,7 @@ int main()
 
         env.SetSubscriptionPort(5468);
 
-        Subscription sub;
-        sub.Register(con, "sub-00", Subscription::AllChanges, EventHandler);
+        Subscription sub(con, "sub-00", Subscription::AllChanges, EventHandler);
         sub.Watch("select * from table1");
         sub.Watch("select * from table2");
 
@@ -74,7 +73,6 @@ int main()
         env.ShutdownDatabase(auth, "db", Environment::ShutdownAbort, Environment::ShutdownFull);
         WaitForDatabase();
 
-        sub.Unregister();
 
     }
     catch (const std::exception &ex)

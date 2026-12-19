@@ -52,7 +52,7 @@ namespace ocilib
     {
         if constexpr (std::is_same_v<T, Object>)
         {
-            return Object(core::Check(OCI_MessageGetObject(*this)), nullptr);
+            return Object(core::Check(OCI_MessageGetObject(*this)), GetHandle());
         }
         else if constexpr (std::is_same_v<T, Raw>)
         {
@@ -68,7 +68,7 @@ namespace ocilib
         }
         else if constexpr (std::is_same_v<T, Json>)
         {
-            return Json(core::Check(OCI_MessageGetJson(*this)), nullptr);
+            return Json(core::Check(OCI_MessageGetJson(*this)), GetHandle());
         }
         else
         {
@@ -102,7 +102,7 @@ namespace ocilib
 
     inline Date Message::GetEnqueueTime() const
     {
-        return Date(core::Check(OCI_MessageGetEnqueueTime(*this)), nullptr);
+        return Date(core::Check(OCI_MessageGetEnqueueTime(*this)), GetHandle());
     }
 
     inline Int32 Message::GetAttemptCount() const
@@ -202,7 +202,7 @@ namespace ocilib
 
     inline Agent Message::GetSender() const
     {
-        return Agent(core::Check(OCI_MessageGetSender(*this)), nullptr);
+        return Agent(core::Check(OCI_MessageGetSender(*this)), GetHandle());
     }
 
     inline Message& Message::SetSender(const Agent &agent)

@@ -63,6 +63,16 @@ of the time.
 
 It's an environment-created datatype handle like `Date`, carrying one exact decimal value you can convert, compare and compute on.
 
+!!! note "Construction semantics in C++"
+    `Number n(env)` creates a valid number **initialized to 0** — ready for
+    assignment, arithmetic and conversion. `Number n(env, 42)` initializes from
+    any scalar numeric type. A default-constructed `Number n` (no environment) is
+    **null**: it holds no value, and assigning a scalar into it throws — use it
+    only as a placeholder to be copy-assigned from another `Number` later. In C,
+    note that `OCI_NumberCreate` produces an *uninitialized* value — always
+    `SetValue`, `FromText` or copy into it before reading.
+
+
 | C function | C++ method | Purpose |
 |------------|------------|---------|
 | `OCI_NumberCreate` | `Number` ctor (`env`) | lifecycle |

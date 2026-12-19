@@ -173,6 +173,65 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentFree
 
 /**
  * @brief
+ * Return the number of strings in a string list
+ *
+ * @param list - String list handle
+ *
+ * @return
+ * The number of strings in the list on success, 0 on failure.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_StringListGetCount
+(
+    OCI_StringList * list
+);
+
+/**
+ * @brief
+ * Return the string at the given index in a string list
+ *
+ * @param list  - String list handle
+ * @param index - index of the string (0-based)
+ *
+ * The returned pointer refers to memory owned by the list: it is valid
+ * until the list is freed and must not be modified or released.
+ *
+ * @return
+ * The string at the given index on success, NULL on failure
+ * (including an out-of-range index).
+ *
+ */
+
+OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_StringListGetItem
+(
+    OCI_StringList * list,
+    OCI_UInt32       index
+);
+
+/**
+ * @brief
+ * Free a string list returned by an OCILIB function
+ *
+ * @param list - String list handle
+ *
+ * String lists returned by OCILIB functions - such as
+ * OCI_SodaDatabaseGetCollectionNames() or OCI_StatementGetParseBindNames() -
+ * are snapshots owned by the caller and must be released with this function
+ * once no longer needed, before their owning environment is freed.
+ *
+ * @return
+ * TRUE on success, FALSE on failure.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StringListFree
+(
+    OCI_StringList * list
+);
+
+/**
+ * @brief
  * Return the version of OCI used for compilation
  *
  * @param env - Environment handle
@@ -830,7 +889,7 @@ OCI_SYM_PUBLIC OCI_AuthInfo* OCI_API OCI_AuthInfoCreate
 
 OCI_SYM_PUBLIC OCI_AuthInfo* OCI_API OCI_AuthInfoClone
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 );
 
 /**
@@ -1175,7 +1234,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
 
 OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_ConnectionCreate
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db
 );
 
@@ -2152,7 +2211,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
 
 OCI_SYM_PUBLIC OCI_Pool* OCI_API OCI_PoolCreate
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db,
     OCI_PoolType        type,
     OCI_UInt32          min_con,
@@ -2246,7 +2305,7 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_PoolGetConnection
 (
     OCI_Pool           *pool,
     const OCI_Char     *tag,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 );
 
 /**
@@ -3383,9 +3442,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_StatementGetSqlVerb
  * @brief
  * Return the list of parsed bind names after an OCI_StatementPrepare() or OCI_StatementParse() call
  *
- * @param stmt  - Statement handle
- * @param count - Pointer to receive the bind count
- * @param names - Pointer to receive the array of bind names
+ * @param stmt - Statement handle
  *
  * @warning
  * Returned names are uppercase and do not contain the leading ':' character.
@@ -3395,15 +3452,15 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_StatementGetSqlVerb
  * The result is independent of any bind operation performed by the application.
  *
  * @return
- * TRUE on success, otherwise FALSE (including if \p count or \p names are NULL).
+ * A string list handle holding the bind names on success, NULL on failure.
+ * The list is a snapshot independent of the statement lifetime.
+ * Ownership: owned — release with OCI_StringListFree().
  *
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementGetParseBindNames
+OCI_SYM_PUBLIC OCI_StringList* OCI_API OCI_StatementGetParseBindNames
 (
-    OCI_Statement   * stmt,
-    OCI_UInt32      * count,
-    const OCI_Char*** names
+    OCI_Statement * stmt
 );
 
 /**
@@ -8265,6 +8322,28 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_CollectionCopy
 
 /**
  * @brief
+ * Clone a collection instance
+ *
+ * @param coll - Collection handle to clone
+ *
+ * @return
+ * A new collection handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_CollectionFree().
+
+ * @note
+ * The clone is created from the type descriptor of the source collection.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Collection* OCI_API OCI_CollectionClone
+(
+    OCI_Collection *coll
+);
+
+/**
+ * @brief
  * Return the type info object associated with the collection
  *
  * @param coll - Collection handle
@@ -11945,6 +12024,25 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_NumberCopy
 );
 
 /**
+ * @brief
+ * Clone a number handle
+ *
+ * @param number - Number handle to clone
+ *
+ * @return
+ * A new number handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_NumberFree().
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Number* OCI_API OCI_NumberClone
+(
+    OCI_Number *number
+);
+
+/**
 * @brief
 * Convert a number value from the given number handle to a string
 *
@@ -12363,6 +12461,25 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateCopy
 (
     OCI_Date* date,
     OCI_Date* date_src
+);
+
+/**
+ * @brief
+ * Clone a date handle
+ *
+ * @param date - Date handle to clone
+ *
+ * @return
+ * A new date handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_DateFree().
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Date* OCI_API OCI_DateClone
+(
+    OCI_Date *date
 );
 
 /**
@@ -12888,6 +13005,29 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_TimestampCopy
 
 /**
  * @brief
+ * Clone a timestamp handle
+ *
+ * @param tmsp - Timestamp handle to clone
+ *
+ * @return
+ * A new timestamp handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_TimestampFree().
+
+ * @note
+ * The clone has the same type (OCI_TIMESTAMP, OCI_TIMESTAMP_TZ or
+ * OCI_TIMESTAMP_LTZ) as the source handle.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Timestamp* OCI_API OCI_TimestampClone
+(
+    OCI_Timestamp *tmsp
+);
+
+/**
+ * @brief
  * Check if the given timestamp is valid
  *
  * @param tmsp - Timestamp handle
@@ -13394,6 +13534,29 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalCopy
 
 /**
  * @brief
+ * Clone an interval handle
+ *
+ * @param itv - Interval handle to clone
+ *
+ * @return
+ * A new interval handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_IntervalFree().
+
+ * @note
+ * The clone has the same type (OCI_INTERVAL_YM or OCI_INTERVAL_DS) as
+ * the source handle.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Interval* OCI_API OCI_IntervalClone
+(
+    OCI_Interval *itv
+);
+
+/**
+ * @brief
  * Check if the given interval is valid
  *
  * @param itv - Interval handle
@@ -13778,6 +13941,28 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ObjectCopy
 (
     OCI_Object* obj,
     OCI_Object* obj_src
+);
+
+/**
+ * @brief
+ * Clone an object instance
+ *
+ * @param obj - Object handle to clone
+ *
+ * @return
+ * A new object handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_ObjectFree().
+
+ * @note
+ * The clone is created from the type descriptor of the source object.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Object* OCI_API OCI_ObjectClone
+(
+    OCI_Object *obj
 );
 
 /**
@@ -15191,6 +15376,67 @@ OCI_SYM_PUBLIC OCI_Vector* OCI_API OCI_VectorCreate
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorFree
 (
     OCI_Vector* vect
+);
+
+/**
+ * @brief
+ * Copy the value of a vector handle to another one
+ *
+ * @param vect     - Vector handle to update
+ * @param vect_src - Vector handle to copy the value from
+ *
+ * @warning
+ * Support for SQL VECTOR type has been introduced in Oracle 23ai (Oracle 23.4)
+ *
+ * @note
+ * Oracle provides no native vector copy primitive: the copy is performed
+ * through a conversion round-trip proportional to the vector dimensions.
+ *
+ * @note
+ * A vector created with OCI_VectorCreate() and never populated is empty: it
+ * has no dimensions. Copying an empty source resets the destination to the
+ * empty state when the destination owns its descriptor (created with
+ * OCI_VectorCreate() or OCI_VectorClone()). When the destination does not
+ * own its descriptor (array elements, fetched vectors), emptiness cannot be
+ * transferred: the copy is a no-op success if the destination already is
+ * empty and fails otherwise.
+ *
+ * @return
+ * TRUE on success, otherwise FALSE.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorCopy
+(
+    OCI_Vector *vect,
+    OCI_Vector *vect_src
+);
+
+
+/**
+ * @brief
+ * Clone a vector handle
+ *
+ * @param vect - Vector handle to clone
+ *
+ * @warning
+ * Support for SQL VECTOR type has been introduced in Oracle 23ai (Oracle 23.4)
+ *
+ * @note
+ * Oracle provides no native vector copy primitive: the copy is performed
+ * through a conversion round-trip proportional to the vector dimensions.
+ *
+ * @return
+ * A new vector handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_VectorFree().
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Vector* OCI_API OCI_VectorClone
+(
+    OCI_Vector *vect
 );
 
 /**
@@ -19396,7 +19642,7 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_SubscriptionCreate
 
 /**
  * @brief
- * Unregister a previously registered notification
+ * Free a subscription handle and unregister the associated notification
  *
  * @param sub - Subscription handle
  *
@@ -19406,7 +19652,7 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_SubscriptionCreate
  * @note
  * If the database connection passed to OCI_SubscriptionCreate()
  * has been closed by the time that the application calls
- * OCI_SubscriptionUnregister(), the library internally reconnects
+ * OCI_SubscriptionFree(), the library internally reconnects
  * to the given database, performs the unregistration and then disconnects.
  *
  * @note
@@ -19418,7 +19664,7 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_SubscriptionCreate
  *
  */
 
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SubscriptionUnregister
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SubscriptionFree
 (
     OCI_Subscription* sub
 );
@@ -19467,7 +19713,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SubscriptionAddStatement
  *
  * @par Returned string lifetime
  * Ownership: borrowed — the returned pointer belongs to the OCI_Subscription handle. Do not free or modify it.
- * It remains valid until OCI_SubscriptionUnregister() is called (which frees the subscription).
+ * It remains valid until OCI_SubscriptionFree() is called (which frees the subscription).
  *
  */
 
@@ -19767,7 +20013,7 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_EventGetSubscription
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseStartup
 (
     OCI_Environment      *env,
-    const OCI_AuthInfo   *auth,
+    OCI_AuthInfo   *auth,
     const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
@@ -19838,7 +20084,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseStartup
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseShutdown
 (
     OCI_Environment         *env,
-    const OCI_AuthInfo      *auth,
+    OCI_AuthInfo      *auth,
     const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -19870,7 +20116,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseShutdown
 
 OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseChangePassword
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db,
     const OCI_Char     *new_pwd
 );
@@ -20112,39 +20358,16 @@ OCI_SYM_PUBLIC OCI_SodaCollectionCursor* OCI_API OCI_SodaDatabaseGetCollections
  * List the names of all SODA collections in the database
  *
  * @param sdb   - SODA database handle
- * @param count - filled with the number of returned collection names on success
  *
  * @return
- * An array of `count` collection name strings on success, NULL on failure.
- * Ownership: owned — each returned string and the array itself must be released
- * by the caller using OCI_SodaDatabaseFreeCollectionNames().
+ * A string list handle holding the collection names on success, NULL on failure.
+ * Ownership: owned — release with OCI_StringListFree().
  *
  */
 
-OCI_SYM_PUBLIC OCI_Char** OCI_API OCI_SodaDatabaseGetCollectionNames
+OCI_SYM_PUBLIC OCI_StringList* OCI_API OCI_SodaDatabaseGetCollectionNames
 (
-    OCI_SodaDatabase * sdb,
-    OCI_UInt32       * count
-);
-
-/**
- * @brief
- * Free the collection name list returned by OCI_SodaDatabaseGetCollectionNames()
- *
- * @param sdb   - SODA database handle
- * @param names - collection name array returned by OCI_SodaDatabaseGetCollectionNames()
- * @param count - number of elements in the array
- *
- * @return
- * TRUE on success, FALSE on failure.
- *
- */
-
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaDatabaseFreeCollectionNames
-(
-    OCI_SodaDatabase * sdb,
-    OCI_Char        ** names,
-    OCI_UInt32         count
+    OCI_SodaDatabase * sdb
 );
 
 /**
@@ -21086,7 +21309,6 @@ OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaCollectionGetDataGuide
  * List the index names defined on a SODA collection
  *
  * @param coll  - SODA collection handle
- * @param count - filled with the number of returned index names on success
  *
  * @warning
  * Oracle client bug (not an OCILIB bug): the OCISodaIndexList() OCI call
@@ -21096,36 +21318,14 @@ OCI_SYM_PUBLIC OCI_SodaDocument* OCI_API OCI_SodaCollectionGetDataGuide
  * release may fix this.
  *
  * @return
- * An array of `count` index name strings on success, NULL on failure.
- * Ownership: owned — each returned string and the array itself must be released
- * by the caller using OCI_SodaCollectionFreeIndexNames().
+ * A string list handle holding the index names on success, NULL on failure.
+ * Ownership: owned — release with OCI_StringListFree().
  *
  */
 
-OCI_SYM_PUBLIC OCI_Char** OCI_API OCI_SodaCollectionListIndexes
+OCI_SYM_PUBLIC OCI_StringList* OCI_API OCI_SodaCollectionListIndexes
 (
-    OCI_SodaCollection * coll,
-    OCI_UInt32         * count
-);
-
-/**
- * @brief
- * Free the index name list returned by OCI_SodaCollectionListIndexes()
- *
- * @param coll  - SODA collection handle
- * @param names - index name array returned by OCI_SodaCollectionListIndexes()
- * @param count - number of elements in the array
- *
- * @return
- * TRUE on success, FALSE on failure.
- *
- */
-
-OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionFreeIndexNames
-(
-    OCI_SodaCollection * coll,
-    OCI_Char          ** names,
-    OCI_UInt32           count
+    OCI_SodaCollection * coll
 );
 
 /**
@@ -21433,6 +21633,16 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonToBinary
  * @param dest - Destination JSON document
  * @param src  - Source JSON document
  *
+ * Copying is serialization-based: the source content is serialized to OSON
+ * binary and loaded into the destination.
+ *
+ * A document created with OCI_JsonCreate() and never populated with content
+ * is empty: it has no transferable content. Copying an empty source resets
+ * the destination to the empty state when the destination owns its document
+ * (created with OCI_JsonCreate() or OCI_JsonClone()). When the destination
+ * does not own its document, emptiness cannot be transferred: the copy is a
+ * no-op success if the destination already is empty and fails otherwise.
+ *
  * @return TRUE on success, FALSE otherwise
  */
 
@@ -21440,6 +21650,30 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonCopy
 (
     OCI_Json *dest,
     OCI_Json *src
+);
+
+/**
+ * @brief
+ * Clone a JSON handle
+ *
+ * @param json - Json handle to clone
+ *
+ * @return
+ * A new json handle holding an independent copy of the source value on
+ * success, or NULL on failure.
+ *
+ * Ownership: owned — release the returned handle with OCI_JsonFree().
+
+ * @note
+ * The clone is created on the same connection as the source handle.
+ * Cloning an empty document (created, never populated) yields a valid
+ * empty clone.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Json* OCI_API OCI_JsonClone
+(
+    OCI_Json *json
 );
 
 /**
@@ -22674,35 +22908,37 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetDouble
  * @{
  *
  * OCILIB emits structured, opt-in logging configured through environment
- * variables - no code changes needed. The logger is process-wide state shared
+ * variables - no code changes needed - or programmatically with
+ * OCI_LogSetConfiguration(). The logger is process-wide state shared
  * by all OCI_Environment instances: the variables are read once, when the
- * first environment of the process is created, and apply to every
- * environment. There is no per-environment logging configuration.
+ * first environment of the process is created (unless logging was already
+ * configured programmatically), and apply to every environment. There is no
+ * per-environment logging configuration.
  *
  * Configuration:
  *
- *   OCILIB_LOG            = ERROR | WARN | INFO | DEBUG | TRACE  (default: off)
- *   OCILIB_LOG_CATEGORIES = LIB | MEM | OCI | ALL, comma list    (default: ALL)
- *   OCILIB_LOG_OUTPUT     = file path | STDERR | STDOUT          (default: stderr)
- *   OCILIB_LOG_FLUSH      = ON | OFF                             (default: ON)
+ *   OCILIB_LOG_LEVEL   = ERROR | WARN | INFO | DEBUG | TRACE  (default: off)
+ *   OCILIB_LOG_CAT     = LIB | MEM | OCI | ALL, comma list    (default: ALL)
+ *   OCILIB_LOG_OUTPUT  = file path | STDERR | STDOUT          (default: stderr)
  *
- * Every line carries a severity + category + function + message:
- *   `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [step] fn: message`
- *   `[LVL]` 3 chars — `ERR` `WRN` `INF` `DBG` `TRC`; `[step]` is `ENTER`/`LEAVE`
- *   on call-trace lines only.
+ * Every line carries a severity + category + thread id + function + message:
+ *   `YYYY-MM-DD HH:MM:SS.mmm [LVL] [CAT] [TID] fn: message`
+ *   `[LVL]` 3 chars — `ERR` `WRN` `INF` `DBG` `TRC`. Call tracing has no
+ *   dedicated field: `ENTER`, `LEAVE` and `LEAVE (ret=...)` are the message
+ *   body of TRACE-level lines.
  *
  * Levels are cumulative — a level shows itself plus every lower level:
  *
- *   OCI_LOG_NONE    — logging disabled
- *   OCI_LOG_ERROR   — ocilib exceptions, memory leaks
- *   OCI_LOG_WARN    — OCI exception warnings
- *   OCI_LOG_INFO    — connect / disconnect, statement prepared / executed,
+ *   OCI_LOG_LEVEL_NONE    — logging disabled
+ *   OCI_LOG_LEVEL_ERROR   — ocilib exceptions, memory leaks
+ *   OCI_LOG_LEVEL_WARN    — OCI exception warnings
+ *   OCI_LOG_LEVEL_INFO    — connect / disconnect, statement prepared / executed,
  *                     OcilibDatabaseXXX() successful operations
- *   OCI_LOG_DEBUG   — other non-critical diagnostics (execute results, etc.)
- *   OCI_LOG_TRACE   — ENTER / LEAVE call tracing + the deepest diagnostics
+ *   OCI_LOG_LEVEL_DEBUG   — other non-critical diagnostics (execute results, etc.)
+ *   OCI_LOG_LEVEL_TRACE   — ENTER / LEAVE call tracing + the deepest diagnostics
  *                     (most verbose — shows everything)
  *
- * Categories (bitmask, `OCILIB_LOG_CATEGORIES` accepts a comma list):
+ * Categories (bitmask, `OCILIB_LOG_CAT` accepts a comma list):
  *
  *   OCI_LOG_CAT_LIB — OCILIB diagnostics, exceptions, connect / prepare /
  *                     execute, API ENTER / LEAVE call trace
@@ -22718,14 +22954,61 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetDouble
  * so pairs can be correlated by pointer; realloc lines emit `old_ptr`/`ptr`.
  *
  * Typical lines:
- *   `[TRC] [LIB] ENTER OcilibConnectionCreate`
- *   `[TRC] [LIB] LEAVE OcilibConnectionCreate (ret=0000000000484510)`
- *   `[DBG] [MEM] OcilibMemoryAlloc: ptr=[0000000000484510] bytes=[27] type=[7]`
- *   `[DBG] [MEM] OcilibMemoryFree:  ptr=[0000000000484510] bytes=[27] type=[7]`
- *   `[INF] [LIB] OcilibConnectionCreateInternal: handle=[...] connected ...`
- *   `[TRC] [OCI] LEAVE OCIServerAttach (ret=0000000000000000)`
+ *   `[TRC] [LIB] [23876] OcilibConnectionCreate: ENTER`
+ *   `[TRC] [LIB] [23876] OcilibConnectionCreate: LEAVE (ret=0000000000484510)`
+ *   `[DBG] [MEM] [23876] OcilibMemoryAlloc: ptr=[0000000000484510] bytes=[27] type=[7]`
+ *   `[DBG] [MEM] [23876] OcilibMemoryFree:  ptr=[0000000000484510] bytes=[27] type=[7]`
+ *   `[INF] [LIB] [23876] OcilibConnectionCreateInternal: handle=[...] connected ...`
+ *   `[TRC] [OCI] [23876] OCIServerAttach: LEAVE (ret=0000000000000000)`
  *
  */
+
+/**
+ * @brief
+ * Configure process-wide logging programmatically.
+ *
+ * @param config - Logging configuration; see OCI_LogConfig
+ *
+ * @return
+ * TRUE on success, FALSE on failure - call OCI_GetLastError() for details.
+ *
+ * @note
+ * The configuration is applied atomically: every field is validated first
+ * (level in range, output file openable) and the new configuration either
+ * fully replaces the previous one or the state is left unchanged.
+ *
+ * @note
+ * Text output and callback are independent consumers: every enabled line is
+ * delivered to the text output (formatted, with the prefix described above)
+ * and/or to the handler (as a structured OCI_LogMessage), whichever is set.
+ * A NULL output with a non-NULL handler selects pure callback operation; both
+ * NULL is valid and simply produces no output at all.
+ *
+ * @note
+ * The output string is copied internally: memory passed in the configuration
+ * only needs to outlive the call. Replacing the configuration closes the
+ * previously library-opened file, if any.
+ *
+ * @note
+ * Environment variables seed the initial configuration when the logger first
+ * initializes (first environment creation). Calling this function before any
+ * environment exists initializes the logger directly and the environment
+ * variables are never read.
+ *
+ * @warning
+ * The handler is invoked synchronously on the logging thread while the
+ * internal logger lock is held: it must be fast and must never call back
+ * into OCILIB, even indirectly, or it deadlocks.
+ *
+ * @warning
+ * This function intentionally does not emit ENTER/LEAVE trace lines.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LogSetConfiguration
+(
+    OCI_LogConfig *config
+);
 
 /**
  * @} OcilibCApiLogging

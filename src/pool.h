@@ -30,7 +30,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibPoolDispose
 
 OCI_SYM_LOCAL OCI_Pool * OcilibPoolCreate
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db,
     OCI_PoolType        type,
     OCI_UInt32          min_con,
@@ -47,7 +47,7 @@ OCI_SYM_LOCAL OCI_Connection * OcilibPoolGetConnection
 (
     OCI_Pool           *pool,
     const OCI_Char     *tag,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibPoolGetTimeout

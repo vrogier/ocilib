@@ -410,7 +410,7 @@ OCI_Boolean OcilibAuthInfoSetSessionMode
 
 OCI_Boolean OcilibAuthInfoHasProxyIdentity
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     return NULL != auth &&
@@ -426,7 +426,7 @@ OCI_Boolean OcilibAuthInfoHasProxyIdentity
 
 OCI_Boolean OcilibAuthInfoHasTokenMaterial
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     return NULL != auth &&
@@ -621,13 +621,13 @@ OCI_Boolean OcilibAuthInfoSetTokenCallback
 
 OCI_AuthInfo * OcilibAuthInfoClone
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
     (
         /* returns */ OCI_AuthInfo*, NULL,
-        /* context */ OCI_IPC_ENVIRONMENT, NULL != auth ? auth->env : NULL
+        /* context */ OCI_IPC_AUTH_INFO, auth
     );
 
     OCI_AuthInfo *copy = NULL;
@@ -694,7 +694,7 @@ void OcilibAuthInfoStripBorrowedReferences
 OCI_Boolean OcilibAuthInfoValidate
 (
     OCI_Environment    *env,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC

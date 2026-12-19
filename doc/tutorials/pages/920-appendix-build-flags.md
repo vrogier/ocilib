@@ -54,6 +54,6 @@ one of them. The session mode lives on the authentication object — see
 
 ## Diagnostics env vars
 
-`OCILIB_LOG`, `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT` — see the
+`OCILIB_LOG_LEVEL`, `OCILIB_LOG_CAT`, `OCILIB_LOG_OUTPUT` — see the
 [logging page](logging.html).
 `OCILIB_DEMO_DB/USR/PWD` — tutorial/demo credentials convention.

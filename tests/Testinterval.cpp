@@ -479,6 +479,46 @@ namespace TestCApi
 #endif
 
 
+
+    TEST(TestInterval, CloneOnPopulatedInterval_CopiesValueAndType)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_DS);
+        ASSERT_TRUE(OCI_IntervalSetDaySecond(itv, 2, 3, 4, 5, 0));
+
+        const auto clone = OCI_IntervalClone(itv);
+        ASSERT_NE(nullptr, clone);
+        EXPECT_EQ(OCI_INTERVAL_DS, OCI_IntervalGetType(clone));
+        EXPECT_EQ(0, OCI_IntervalCompare(itv, clone));
+
+        ASSERT_TRUE(OCI_IntervalFree(clone));
+        ASSERT_TRUE(OCI_IntervalFree(itv));
+
+    }
+
+    TEST(TestInterval, CloneThenModifyOriginal_CloneKeepsValue)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto itv = OCI_IntervalCreate(env, OCI_INTERVAL_YM);
+        ASSERT_TRUE(OCI_IntervalSetYearMonth(itv, 1, 6));
+
+        const auto clone = OCI_IntervalClone(itv);
+        ASSERT_NE(nullptr, clone);
+
+        ASSERT_TRUE(OCI_IntervalSetYearMonth(itv, 5, 2));
+        EXPECT_NE(0, OCI_IntervalCompare(itv, clone));
+
+        ASSERT_TRUE(OCI_IntervalFree(clone));
+        ASSERT_TRUE(OCI_IntervalFree(itv));
+
+    }
+
     class TestIntervalNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestIntervalNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -494,6 +534,7 @@ namespace TestCApi
             { "IntervalArrayFree", [] { return !OCI_IntervalArrayFree(nullptr); } },
             { "IntervalAssign", [] { return !OCI_IntervalCopy(nullptr, nullptr); } },
             { "IntervalCheck", [] { return -1 == OCI_IntervalCheck(nullptr); } },
+            { "IntervalClone", [] { return nullptr == OCI_IntervalClone(nullptr); } },
             { "IntervalCompare", [] { return 0 == OCI_IntervalCompare(nullptr, nullptr); } },
             { "IntervalCreate", [] { return nullptr == OCI_IntervalCreate(nullptr, 1); } },
             { "IntervalFree", [] { return !OCI_IntervalFree(nullptr); } },

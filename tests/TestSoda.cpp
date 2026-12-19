@@ -1887,25 +1887,23 @@ namespace TestCApi
     TEST_F(TestSodaOps, SodaDbGetCollectionNames_ReturnsNamesList)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        OCI_UInt32 ncount = 0;
 
-        OCI_Char** collNames = OCI_SodaDatabaseGetCollectionNames(sdb, &ncount);
+        OCI_StringList* collNames = OCI_SodaDatabaseGetCollectionNames(sdb);
 
         ASSERT_NE(nullptr, collNames);
-        ASSERT_TRUE(OCI_SodaDatabaseFreeCollectionNames(sdb, collNames, ncount));
+        ASSERT_TRUE(OCI_StringListFree(collNames));
     }
 
     TEST_F(TestSodaOps, SodaCollListIndexes_NoErrorWhenSupported)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
-        OCI_UInt32 ncount = 0;
 
         /* fails inside the OCI call in wide builds (OCI-22303) — tolerant */
-        OCI_Char** idxNames = OCI_SodaCollectionListIndexes(coll, &ncount);
+        OCI_StringList* idxNames = OCI_SodaCollectionListIndexes(coll);
 
         if (NULL != idxNames)
         {
-            ASSERT_TRUE(OCI_SodaCollectionFreeIndexNames(coll, idxNames, ncount));
+            ASSERT_TRUE(OCI_StringListFree(idxNames));
         }
     }
 
@@ -1944,11 +1942,13 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_SodaCollectionCreateIndex(coll, OCI_TEXT("{\"name\":\"OCILIB_SODA_IDX_NAME\"}")));
 
-        OCI_UInt32 ncount = 0;
-        OCI_Char** names = OCI_SodaCollectionListIndexes(coll, &ncount);
+        OCI_StringList* names = OCI_SodaCollectionListIndexes(coll);
         ASSERT_NE(nullptr, names);
-        ASSERT_GE(ncount, 1u);
-        ASSERT_TRUE(OCI_SodaCollectionFreeIndexNames(coll, names, ncount));
+        ASSERT_GE(OCI_StringListGetCount(names), 1u);
+        const OCI_Char* first = OCI_StringListGetItem(names, 0);
+        ASSERT_NE(nullptr, first);
+        ASSERT_NE(static_cast<OCI_Char>(0), first[0]);
+        ASSERT_TRUE(OCI_StringListFree(names));
 
         ASSERT_TRUE(OCI_SodaCollectionDropIndex(coll, OCI_TEXT("OCILIB_SODA_IDX_NAME")));
         ASSERT_TRUE(OCI_SodaCollectionDrop(coll));
@@ -2068,7 +2068,6 @@ namespace TestCApi
             { "SodaCollFindOne", [] { return nullptr == OCI_SodaCollectionFindOne(nullptr, nullptr); } },
             { "SodaCollFindOneByKey", [] { return nullptr == OCI_SodaCollectionFindOneByKey(nullptr, OCI_TEXT("x")); } },
             { "SodaCollFree", [] { return !OCI_SodaCollectionFree(nullptr); } },
-            { "SodaCollFreeIndexNames", [] { return !OCI_SodaCollectionFreeIndexNames(nullptr, nullptr /* OCI_Char ** */, 1); } },
             { "SodaCollGetConnection", [] { return nullptr == OCI_SodaCollectionGetConnection(nullptr); } },
             { "SodaCollGetDataGuide", [] { return nullptr == OCI_SodaCollectionGetDataGuide(nullptr); } },
             { "SodaCollGetMetadata", [] { return nullptr == OCI_SodaCollectionGetMetadata(nullptr); } },
@@ -2076,7 +2075,7 @@ namespace TestCApi
             { "SodaCollInsertDoc", [] { return !OCI_SodaCollectionInsertDocument(nullptr, nullptr); } },
             { "SodaCollInsertMany", [] { return !OCI_SodaCollectionInsertMany(nullptr, nullptr, 1, FALSE); } },
             { "SodaCollIsMapped", [] { return !OCI_SodaCollectionIsMapped(nullptr); } },
-            { "SodaCollListIndexes", [] { return nullptr == OCI_SodaCollectionListIndexes(nullptr, NullArgOut<OCI_UInt32>()); } },
+            { "SodaCollListIndexes", [] { return nullptr == OCI_SodaCollectionListIndexes(nullptr); } },
             { "SodaCollRemove", [] { return !OCI_SodaCollectionRemove(nullptr, nullptr, NullArgOut<OCI_UInt64>()); } },
             { "SodaCollRemoveOneByKey", [] { return !OCI_SodaCollectionRemoveOneByKey(nullptr, OCI_TEXT("x")); } },
             { "SodaCollReplaceOne", [] { return !OCI_SodaCollectionReplaceOne(nullptr, nullptr, nullptr, FALSE); } },
@@ -2086,8 +2085,7 @@ namespace TestCApi
             { "SodaDbCreate", [] { return nullptr == OCI_SodaDatabaseCreate(nullptr); } },
             { "SodaDbCreateColl", [] { return nullptr == OCI_SodaDatabaseCreateCollection(nullptr, OCI_TEXT("x"), OCI_TEXT("x")); } },
             { "SodaDbFree", [] { return !OCI_SodaDatabaseFree(nullptr); } },
-            { "SodaDbFreeCollectionNames", [] { return !OCI_SodaDatabaseFreeCollectionNames(nullptr, nullptr /* OCI_Char ** */, 1); } },
-            { "SodaDbGetCollectionNames", [] { return nullptr == OCI_SodaDatabaseGetCollectionNames(nullptr, NullArgOut<OCI_UInt32>()); } },
+            { "SodaDbGetCollectionNames", [] { return nullptr == OCI_SodaDatabaseGetCollectionNames(nullptr); } },
             { "SodaDbGetColls", [] { return nullptr == OCI_SodaDatabaseGetCollections(nullptr, OCI_TEXT("x")); } },
             { "SodaDbGetConnection", [] { return nullptr == OCI_SodaDatabaseGetConnection(nullptr); } },
             { "SodaDbOpenColl", [] { return nullptr == OCI_SodaDatabaseOpenCollection(nullptr, OCI_TEXT("x")); } },

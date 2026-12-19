@@ -344,7 +344,7 @@ OCI_Boolean OcilibListDisposeAll
         {
             failed++;
 
-            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                        OCI_TEXT("dispose failed for item %p (list type %d); item kept in list"),
                        item->data, (OCI_Int32)list->type);
 

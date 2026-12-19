@@ -1,3 +1,6 @@
+#include <memory>
+#include <thread>
+
     #include "ocilib_tests.h"
 
 namespace TestCppApi
@@ -15,6 +18,67 @@ namespace TestCppApi
         }
 
         ASSERT_TRUE(con.IsNull());
+    }
+
+    /* helper exposing the core-level unparented transient acquisition path:
+       the only way a control can be registered in the store without being
+       reachable through the ownership tree (the raw-pointer wrapper constructors
+       are private to the public API) */
+    class UnparentedDateHolder : public core::HandleHolder<OCI_Date*>
+    {
+    public:
+        void AcquireUnparented(OCI_Date* handle)
+        {
+            AcquireTransient(handle, nullptr);
+        }
+    };
+
+    TEST(TestHandle, EnvironmentDestroyed_UnparentedTransientOutlives_BecomesInertShell)
+    {
+        /* the store drain exists for exactly this case: a transient control
+           registered without a parent is not reachable through the ownership
+           tree, so the environment cascade cannot find it. The drain must still
+           invalidate it, and destroying the shell after the environment is gone
+           must be safe. */
+        std::unique_ptr<UnparentedDateHolder> shell;
+        OCI_Date* raw = nullptr;
+
+        {
+            auto env = Environment(Environment::Default | Environment::Threaded);
+            raw = OCI_DateCreate(env.GetHandle());
+            ASSERT_NE(raw, nullptr);
+
+            shell = std::make_unique<UnparentedDateHolder>();
+            shell->AcquireUnparented(raw);
+            ASSERT_FALSE(shell->IsNull());
+        }
+
+        ASSERT_TRUE(shell->IsNull());
+
+        /* dropping the shell now must not touch the dead store or Oracle memory;
+           the raw Oracle handle itself was invalidated with its environment */
+        shell.reset();
+    }
+
+    TEST(TestHandle, EnvironmentDestroyed_UnparentedTransientDiesFirst_NoStoreHazard)
+    {
+        /* companion case: the unparented wrapper dies before the environment.
+           Its removal path must not corrupt the store that the drain walks later */
+        OCI_Date* raw = nullptr;
+
+        {
+            auto env = Environment(Environment::Default | Environment::Threaded);
+            raw = OCI_DateCreate(env.GetHandle());
+            ASSERT_NE(raw, nullptr);
+
+            {
+                UnparentedDateHolder shell;
+                shell.AcquireUnparented(raw);
+                ASSERT_FALSE(shell.IsNull());
+            }
+        }
+
+        SUCCEED();
     }
 
     TEST(TestHandle, ConnectionDestroyed_FreesStatement)
@@ -280,4 +344,296 @@ namespace TestCppApi
         ASSERT_TRUE(stmt1.IsNull());
         ASSERT_TRUE(stmt2.IsNull());
     }
+    /* resultset transient pinning: the C getters reuse the same raw object
+       handle per column for the whole life of the resultset, so repeated
+       access must share a single control block. These tests are also the
+       tripwire for the C-layer object-reuse behavior the pinning relies on:
+       if src/resultset.c GET_HANDLE ever stops reusing def->obj, the sharing
+       assertions below start failing. */
+
+    TEST(TestHandleCpp, ResultsetGetter_SameColumnRepeated_SharesControl)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+
+        stmt.Execute(OCI_TEXT("SELECT SYSDATE AS D FROM dual"));
+        auto rs = stmt.GetResultset();
+        ASSERT_TRUE(rs.Next());
+
+        core::HandleControlBase* control = nullptr;
+
+        {
+            Date a = rs.Get<Date>(0);
+            Date b = rs.Get<Date>(0);
+            ASSERT_EQ(a.GetHandleControl(), b.GetHandleControl());
+            control = a.GetHandleControl();
+        }
+
+        /* the pinned control survives the wrappers and is reused */
+        Date c = rs.Get<Date>(0);
+        ASSERT_EQ(control, c.GetHandleControl());
+    }
+
+    TEST(TestHandleCpp, ResultsetGetter_ByNameAndIndex_ShareControl)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+
+        stmt.Execute(OCI_TEXT("SELECT SYSDATE AS D FROM dual"));
+        auto rs = stmt.GetResultset();
+        ASSERT_TRUE(rs.Next());
+
+        Date byIndex = rs.Get<Date>(0);
+        Date byName  = rs.Get<Date>(OCI_TEXT("D"));
+        ASSERT_EQ(byIndex.GetHandleControl(), byName.GetHandleControl());
+    }
+
+    TEST(TestHandleCpp, ResultsetGetter_ValueHeldAcrossNext_SharesHandleWithNewAccess)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+
+        stmt.Execute(OCI_TEXT("SELECT DATE '2020-01-01' + LEVEL AS D FROM dual CONNECT BY LEVEL <= 2"));
+        auto rs = stmt.GetResultset();
+        ASSERT_TRUE(rs.Next());
+
+        Date d = rs.Get<Date>(0);
+        auto* control = d.GetHandleControl();
+
+        ASSERT_TRUE(rs.Next());
+
+        Date e = rs.Get<Date>(0);
+        /* same raw handle reused across rows -> same control; the held value
+           follows the current row, which is the pre-existing behavior */
+        ASSERT_EQ(control, e.GetHandleControl());
+        ASSERT_TRUE(d == e);
+    }
+
+    TEST(TestHandleCpp, ResultsetGetter_StatementReexecuted_HeldValueBecomesNull)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+
+        stmt.Execute(OCI_TEXT("SELECT SYSDATE AS D FROM dual"));
+        auto rs = stmt.GetResultset();
+        ASSERT_TRUE(rs.Next());
+
+        Date d = rs.Get<Date>(0);
+        ASSERT_FALSE(d.IsNull());
+
+        stmt.Execute(OCI_TEXT("SELECT SYSDATE AS D FROM dual"));
+
+        ASSERT_TRUE(d.IsNull());
+    }
+
+    TEST(TestHandleCpp, ResultsetGetter_ResultsetReleased_HeldValueBecomesNull)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+        Date d;
+
+        {
+            stmt.Execute(OCI_TEXT("SELECT SYSDATE AS D FROM dual"));
+            auto rs = stmt.GetResultset();
+            ASSERT_TRUE(rs.Next());
+            d = rs.Get<Date>(0);
+            ASSERT_FALSE(d.IsNull());
+        }
+
+        ASSERT_TRUE(d.IsNull());
+    }
+
+    TEST(TestHandleCpp, ResultsetGetter_PinnableTypes_ShareControl)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+
+        stmt.Execute(OCI_TEXT("SELECT 1 AS N, SYSTIMESTAMP AS T, TO_CLOB('x') AS C FROM dual"));
+        auto rs = stmt.GetResultset();
+        ASSERT_TRUE(rs.Next());
+
+        Number n1 = rs.Get<Number>(0);
+        Number n2 = rs.Get<Number>(0);
+        ASSERT_EQ(n1.GetHandleControl(), n2.GetHandleControl());
+
+        Timestamp t1 = rs.Get<Timestamp>(1);
+        Timestamp t2 = rs.Get<Timestamp>(1);
+        ASSERT_EQ(t1.GetHandleControl(), t2.GetHandleControl());
+
+        Clob c1 = rs.Get<Clob>(2);
+        Clob c2 = rs.Get<Clob>(2);
+        ASSERT_EQ(c1.GetHandleControl(), c2.GetHandleControl());
+    }
+
+    TEST(TestHandleCpp, ResultsetGetter_NullColumn_ReturnsNullWithoutPin)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+
+        stmt.Execute(OCI_TEXT("SELECT CAST(NULL AS DATE) FROM dual"));
+        auto rs = stmt.GetResultset();
+        ASSERT_TRUE(rs.Next());
+
+        Date d = rs.Get<Date>(0);
+        ASSERT_TRUE(d.IsNull());
+    }
+
+
+    TEST(TestHandleCpp, ConcurrentEnvironmentChildChurn_ThenEnvironmentRelease_NullsSurvivors)
+    {
+        std::vector<Date> survivors;
+
+        {
+            Environment env(Environment::Default | Environment::Threaded);
+
+            {
+                std::vector<std::thread> workers;
+
+                for (int t = 0; t < 4; ++t)
+                {
+                    workers.emplace_back([&env]
+                    {
+                        for (int i = 0; i < 20000; ++i)
+                        {
+                            Date d(env, true);
+                        }
+                    });
+                }
+
+                for (auto& w : workers)
+                {
+                    w.join();
+                }
+            }
+
+            survivors.reserve(1000);
+
+            for (int i = 0; i < 1000; ++i)
+            {
+                survivors.emplace_back(env, true);
+            }
+        }
+
+        for (auto& d : survivors)
+        {
+            ASSERT_TRUE(d.IsNull());
+        }
+    }
+
+    TEST(TestHandleCpp, ShardedEnvironmentChildren_CrossThreadDestroyAndCascade_AllShardsHandled)
+    {
+        /* the environment child list is sharded per creating thread: children
+           created on many threads land in different shards, must unlink from
+           their own shard when destroyed on another thread, and every shard
+           must be cascaded when the environment dies */
+        static constexpr int threadCount = 12;
+        static constexpr int perThread = 500;
+
+        std::vector<std::vector<Date> > created(threadCount);
+        std::vector<Date> survivors;
+
+        {
+            Environment env(Environment::Default | Environment::Threaded);
+
+            {
+                std::vector<std::thread> workers;
+
+                for (int t = 0; t < threadCount; ++t)
+                {
+                    workers.emplace_back([&env, &created, t]
+                    {
+                        created[t].reserve(perThread);
+
+                        for (int i = 0; i < perThread; ++i)
+                        {
+                            created[t].emplace_back(env, true);
+                        }
+                    });
+                }
+
+                for (auto& w : workers)
+                {
+                    w.join();
+                }
+            }
+
+            {
+                /* destroy every other thread's half on a different thread than
+                   the creating one, concurrently */
+                std::vector<std::thread> destroyers;
+
+                for (int t = 0; t < threadCount; ++t)
+                {
+                    destroyers.emplace_back([&created, t]
+                    {
+                        auto& victims = created[(t + 1) % threadCount];
+                        victims.erase(victims.begin(), victims.begin() + perThread / 2);
+                    });
+                }
+
+                for (auto& d : destroyers)
+                {
+                    d.join();
+                }
+            }
+
+            for (auto& list : created)
+            {
+                ASSERT_EQ(list.size(), static_cast<std::size_t>(perThread - perThread / 2));
+
+                for (auto& d : list)
+                {
+                    ASSERT_FALSE(d.IsNull());
+                    survivors.push_back(std::move(d));
+                }
+            }
+
+            created.clear();
+        }
+
+        ASSERT_EQ(survivors.size(), static_cast<std::size_t>(threadCount * (perThread - perThread / 2)));
+
+        for (auto& d : survivors)
+        {
+            ASSERT_TRUE(d.IsNull());
+        }
+    }
+
+    TEST(TestHandleCpp, ResultsetWithManyPinnedAndUnpinnedChildren_ReleaseOrderIndependent)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        Statement stmt(con);
+
+        stmt.Execute(OCI_TEXT("SELECT SYSDATE AS D, SYSTIMESTAMP AS T, 1 AS N FROM dual"));
+        auto rs = stmt.GetResultset();
+        ASSERT_TRUE(rs.Next());
+
+        Date heldDate = rs.Get<Date>(0);
+        std::vector<Column> columns;
+        std::vector<Date> dates;
+
+        for (UInt32 i = 0; i < 3; ++i)
+        {
+            dates.push_back(rs.Get<Date>(0));
+            columns.push_back(rs.GetColumn(i));
+        }
+
+        /* destroy the non-pinned column wrappers in reverse order, then the
+           extra pinned date wrappers */
+        columns.clear();
+        dates.clear();
+
+        rs = Resultset();
+
+        ASSERT_TRUE(heldDate.IsNull());
+    }
 }
+

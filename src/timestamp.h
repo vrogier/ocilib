@@ -66,6 +66,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibTimestampCopy
     OCI_Timestamp *tmsp_src
 );
 
+OCI_SYM_LOCAL OCI_Timestamp* OcilibTimestampClone
+(
+    OCI_Timestamp *tmsp
+);
+
 OCI_SYM_LOCAL OCI_Int32 OcilibTimestampCheck
 (
     OCI_Timestamp *tmsp

@@ -354,7 +354,7 @@ OCI_Subscription * OcilibSubscriptionCreate
     (
         if (FAILURE && NULL != sub)
         {
-            OcilibSubscriptionUnregister(sub);
+            OcilibSubscriptionFree(sub);
             sub = NULL;
         }
 
@@ -363,10 +363,10 @@ OCI_Subscription * OcilibSubscriptionCreate
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibSubscriptionUnregister
+ * OcilibSubscriptionFree
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Boolean OcilibSubscriptionUnregister
+OCI_Boolean OcilibSubscriptionFree
 (
     OCI_Subscription *sub
 )

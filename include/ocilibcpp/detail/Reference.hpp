@@ -65,20 +65,7 @@ namespace ocilib
 
     inline Reference& Reference::Assign(const Reference& src)
     {
-        if (IsNull())
-        {
-            auto typeInfo = src.GetTypeInfo();
-            auto connection = typeInfo.GetConnection();
-
-            AcquireAllocated
-            (
-                core::Check(OCI_ReferenceCreate(typeInfo)),
-                connection.GetHandle()
-            );
-        }
-
-        core::Check(OCI_ReferenceAssign(*this, src));
-        return *this;
+        return AssignInstance(*this, src);
     }
 
     inline bool Reference::IsReferenceNull() const

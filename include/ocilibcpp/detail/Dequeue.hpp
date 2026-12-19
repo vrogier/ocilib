@@ -45,12 +45,12 @@ namespace ocilib
 
     inline Message Dequeue::Get()
     {
-        return Message(core::Check(OCI_DequeueGet(*this)), nullptr);
+        return Message(core::Check(OCI_DequeueGet(*this)), GetHandle());
     }
 
     inline Agent Dequeue::Listen(Int32 timeout)
     {
-        return Agent(core::Check(OCI_DequeueListen(*this, timeout)), nullptr);
+        return Agent(core::Check(OCI_DequeueListen(*this, timeout)), GetHandle());
     }
 
     inline String Dequeue::GetConsumer() const

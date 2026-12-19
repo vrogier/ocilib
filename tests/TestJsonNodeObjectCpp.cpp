@@ -55,7 +55,7 @@ namespace TestCppApi
         ASSERT_EQ(String(OCI_TEXT("only")), name);
     }
 
-    TEST(TestJsonNodeObjectCpp, RenameThenAssignThenClone_PropagatesValues)
+    TEST(TestJsonNodeObjectCpp, RenameThenCopyFromThenEquals_PropagatesValues)
     {
         Environment& env = GetEnvironmentCpp();
         auto con = Connection(AuthInfo(env, USR, PWD), DBS);
@@ -71,18 +71,16 @@ namespace TestCppApi
         ASSERT_TRUE(root.HasField(OCI_TEXT("c")));
         ASSERT_FALSE(root.HasField(OCI_TEXT("a")));
 
-        auto clone = root.Clone();
-        ASSERT_TRUE(root.Equals(clone));
-        ASSERT_TRUE(clone.Equals(root));
-        ASSERT_FALSE(clone.GetJson().IsNull());
-
-        auto other = json.CreateObject();
-        other.CopyFrom(root);
-        ASSERT_TRUE(other.Equals(root));
+        auto copy = json.CreateObject();
+        copy.CopyFrom(root);
+        ASSERT_TRUE(root.Equals(copy));
+        ASSERT_TRUE(copy.Equals(root));
+        ASSERT_FALSE(copy.GetJson().IsNull());
 
         /* same shape, one different value — proves Equals detects a real diff
            (comparing two totally-unrelated objects would pass even on error) */
-        auto different = root.Clone();
+        auto different = json.CreateObject();
+        different.CopyFrom(root);
         different.SetField(OCI_TEXT("b"), json.CreateString(OCI_TEXT("changed")));
         ASSERT_FALSE(different.Equals(root));
     }

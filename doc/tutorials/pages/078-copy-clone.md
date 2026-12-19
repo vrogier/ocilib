@@ -30,9 +30,9 @@ The correct answer depends on the type.
 
 The C API makes the operation explicit.
 
-You create a destination handle first, then copy into it.
+You either copy into a destination handle you created first, or clone the source into a new handle in one call.
 
-The C++ API adds one more distinction because copying a wrapper normally shares ownership of the existing handle instead of creating another one.
+The C++ API adds one more distinction because copying a wrapper means different things per family: copying a resource handle (`Environment`, `Connection`, `Statement`, `Pool`, `Resultset`...) shares ownership of the same underlying handle through reference counting, while copying a value type (`Date`, `Number`, `Timestamp`, `Interval`, `Vector`, `Object`, `Collection<T>`, `Json`) deep-copies the content into an independent handle.
 
 ## Copying in the C API
 
@@ -41,6 +41,7 @@ C copying calls use destination first.
 The verb tells you what kind of copy you get:
 
 - **`Copy`** copies the source **value or content** into the destination — the destination owns an independent copy;
+- **`Clone`** returns a **new handle** holding an independent copy of the source value or content — no destination to create first;
 - **`Assign`** assigns a **locator or reference** — the destination handle is yours, but it still refers to the same underlying LOB content, file, or target object.
 
 | Type | Copy call | What becomes independent? | Important caveat |
@@ -53,6 +54,7 @@ The verb tells you what kind of copy you get:
 | `OCI_Collection` | `OCI_CollectionCopy(dest, src)` | collection structure and element values | element values keep the semantics of their type; LOB/REF-like elements are not magically independent targets |
 | `OCI_Json` | `OCI_JsonCopy(dest, src)` | the complete JSON document | — |
 | `OCI_JsonNode` | `OCI_JsonNodeCopy(dest, src)` | the node content inside the destination document | `dest` is repointed to the copied node |
+| `OCI_Vector` | `OCI_VectorCopy(dest, src)` | the complete vector content | — |
 | `OCI_Lob` | `OCI_LobAssign(dest, src)` | only the locator handle | both locators address the same LOB content |
 | `OCI_File` | `OCI_FileAssign(dest, src)` | only the BFILE locator handle | both locators name the same directory/file |
 | `OCI_Reference` | `OCI_ReferenceAssign(dest, src)` | only the REF value/handle | both REFs point at the same object |
@@ -85,34 +87,129 @@ d2.AddDays(1);                /* d1 is unchanged   */
 ```
 :::
 
-## Copying in the C++ API
+Every `Copy` function in the table above has a matching `Clone` function — except the locator/reference types, which have no cloning at all.
 
-Copying a normal C++ wrapper copies shared ownership of the same underlying OCILIB handle.
+`Clone` allocates the destination for you and returns it, which is one call instead of two or three.
 
-It does **not** generally duplicate server-side or client-side content.
-
-Use explicit cloning when the type supports it and you need another underlying value, object, or document — or explicit assignment when you need another locator or reference to the same target:
+For timestamps and intervals the difference is even bigger, because the create call needs the source subtype:
 
 :::sample
 ```c
-OCI_Json *copy = OCI_JsonCreate(con);
-OCI_JsonCopy(copy, original);   /* destination first */
+/* copying into an existing handle: create, query the subtype, copy */
+OCI_Timestamp *t1 = OCI_TimestampCreate(env, OCI_TimestampGetType(src));
+OCI_TimestampCopy(t1, src);
+
+/* cloning: one call */
+OCI_Timestamp *t2 = OCI_TimestampClone(src);
 ```
 
 ```cpp
-Json alias = original;           /* same underlying OCI_Json document */
-Json copy  = original.Clone();   /* distinct JSON document content    */
+Timestamp t2 = src.Clone();   // one call either way
 ```
 :::
 
-Only these four scalar wrappers override copying to produce an independent value:
+## Copying in the C++ API
 
-- `Date`
-- `Timestamp`
-- `Interval`
-- `Number`
+In C++, what a copy constructor or `operator=` does depends on which of three families the type belongs to.
+This table is exact — there are no other cases:
 
-For all other handle wrappers, including `Object`, `Collection`, `Lob`, `File`, `Reference`, and `Json`, a copy constructor or copy assignment shares the underlying handle unless the type explicitly documents different behavior.
+| Family | Types | Copy construction and `operator=` |
+|---|---|---|
+| **Value types** | `Date`, `Number`, `Timestamp`, `Interval`, `Vector`, `Object`, `Collection<T>`, `Json`, `AuthInfo` | **Deep copy** — the destination owns an independent value; mutating one never affects the other |
+| **Resource handles** | `Environment`, `Connection`, `Pool`, `Statement`, `Resultset`, `Transaction`, `Subscription`, `Agent`, `Message`, `Enqueue`, `Dequeue`, `DirectPath`, `TypeInfo`, `Column`, `Event`, `Long`, `XmlType`, `JsonNode` | **Shared ownership** — both wrappers control the same underlying handle through reference counting; it is released when the last wrapper dies unless it has already been explicitly closed or invalidated |
+| **Locator types** | `Blob`, `Clob`, `NClob`, `File`, `Reference` | **Shared ownership of the same locator** — copying does not even create a second locator; see below |
+
+Some examples:
+
+```cpp
+Date d2 = d1;             // deep copy: d2 is independent of d1
+Object o2 = o1;           // deep copy: independent object content
+Json j2 = j1;             // deep copy: independent JSON document
+
+Connection c2 = c1;       // SAME connection — not a second session
+Statement st2 = st1;      // SAME statement handle
+
+Blob b2 = b1;             // SAME locator handle — not even a second locator
+```
+
+Two consequences worth remembering:
+
+- Copying a `Connection` never creates a session.
+  If you need one, open a new connection.
+- Copying a `Json` or an `Object` never shares content.
+  If you actually want two references to the same document or object, you must share the wrapper instance itself (for example by pointer or reference), not copy it.
+
+For value types, copy construction, copy assignment and `Clone()` all produce the same deep-copy result; `Clone()` remains the explicit, self-documenting spelling.
+
+That independence is about content; wrapper lifetime remains type-dependent. Copies and clones are never tied to the transient statement or resultset they may have been fetched through. Scalar environment-backed values (`Date`, `Number`, `Timestamp`, `Interval`, `Vector`) follow the environment lifetime and may therefore outlive the fetching connection. `Object`, `Collection<T>` and `Json` follow the owning connection lifetime because their metadata and operations are connection-dependent: they survive statement teardown, not connection teardown.
+
+`Object` and `Collection<T>` copies are deep for object and collection content, with the caveats already described for the C API: internal LOB attributes initially share their locator/content until flush, and REF attributes still identify the same target object.
+
+### Locator types are a three-way distinction
+
+For `Blob`/`Clob`/`NClob`, `File` and `Reference`, three different operations must not be confused:
+
+| Operation | Result |
+|---|---|
+| `Blob b2 = b1;` or `b2 = b1;` | both wrappers share **the same locator handle** — one single OCI locator, reference counted |
+| `b2.Assign(b1);` | `b2` owns a **distinct locator handle** that points at the **same LOB content** |
+| (does not exist) | duplicating the LOB **content** itself — neither operation ever does this |
+
+Use `Assign()` when you need a genuinely separate locator — for example to bind two independent locator handles — while accepting that both still address the same underlying content.
+
+If the destination of `Assign()` is a default-constructed null wrapper, its handle is allocated first using the source connection or type information.
+
+`JsonNode` has no `Clone()` — a node only exists within its document, so a cloned node could never be independent. Use `CopyFrom(src)` instead: it deep-copies another node's content into the existing node, preserving its position in the document tree — including across documents.
+
+## Fetched values are views — when copies do NOT happen
+
+Everything above describes copying *objects you already own*. One situation breaks
+the pattern, and it is the most common one: reading values out of a resultset or
+a collection.
+
+Object values returned by `Resultset::Get<T>()`, `Row::Get<T>()` and
+`Collection<T>::Get()` are **volatile views** — they borrow memory owned by the
+resultset or collection and are valid only within the current row scope (for
+resultsets) or until the next element access on the same collection. See the big
+warnings in [Fetching rows](fetch-getters.html) and
+[Collections basics](collections-basics.html) for the exact rules.
+
+The copying trap is *how you receive them*:
+
+```cpp
+Number n = rs.Get<Number>(0);    // NO copy — n IS the view itself
+```
+
+No copy constructor runs here: the getter's return value is a temporary, and C++
+move construction (or copy elision) simply transfers the view into `n`. The same
+applies to `n = rs.Get<Number>(0);` — move assignment, not value copying.
+
+Copying only happens when the source is a **named object** (an lvalue):
+
+```cpp
+Number n2 = n;   // deep copy — IF n is a named object
+```
+
+Relying on that distinction is fragile — it is invisible at the call site and
+inverts what most readers expect. The reliable, self-documenting rule is:
+
+!!! tip "The retention rule"
+    To keep a fetched or collection value beyond its scope, call `Clone()` on it
+    **while it is still valid**:
+
+    ```cpp
+    Number n = rs.Get<Number>(0).Clone();   // stable, independent — always correct
+    ```
+
+    For `Clob`/`NClob`/`Blob`, `File` and `Reference` — no `Clone()`, and copying
+    shares the single locator handle — use `Assign()` instead: it duplicates the
+    locator into a client handle you own (still addressing the same content).
+    `XmlType`, longs and cursor columns have no copy support: consume them within
+    the row scope only.
+
+`Clone()` reads the view's *current* value and builds an object that belongs to
+you — parented to the environment or connection, never to the transient resultset
+— exactly like any other clone described in this page.
 
 ## The exact C++ clone and assign lists
 
@@ -127,7 +224,7 @@ Explicit cloning exists only for value/content types:
 | `Object` | new object with copied attribute values | **Mostly yes** — ordinary/nested content is copied, with the Oracle internal-LOB locator caveat and REF caveat described below |
 | `Collection<T>` | new collection with copied element values | **Mostly yes** — collection content is copied; locator/reference-like elements retain their type semantics |
 | `Json` | new JSON document with copied content | **Yes** |
-| `JsonNode` | new node inside the same JSON document, containing copied node content | **Yes for the node content**, but it is not a separate document |
+| `Vector` | new vector descriptor with copied content | **Yes** |
 
 Locator and reference types have **no** `Clone()` — cloning would falsely suggest their target is duplicated.
 
@@ -145,10 +242,6 @@ Blob blob2(connection);   // construct a destination first
 blob2.Assign(blob1);      // then assign the locator
 ```
 :::
-
-If the destination is a default-constructed null wrapper, `Assign()` allocates its handle first using the source connection or type information.
-
-`JsonNode` also offers `CopyFrom(src)`: it deep-copies another node's content into the existing node, preserving its position in the document tree — including across documents, which `Clone()` cannot do.
 
 No general cloning operation exists for connection-oriented or execution-oriented objects such as `Environment`, `Connection`, `Statement`, `Resultset`, `Transaction`, or `Pool`.
 
@@ -342,13 +435,11 @@ edit.SetMutable(true);
 ```
 :::
 
-Node cloning is more specialized.
+Nodes have no cloning operation, because a node only exists within its document — a cloned node could never be independent of it.
 
-It deep-copies the node content inside the **same JSON document** and returns a node pointing at that copy.
+To duplicate node content, create a node in the receiving document and copy into it with `OCI_JsonNodeCopy()` or `JsonNode::CopyFrom()`.
 
-It is not a way to create another JSON document.
-
-Clone the owning document first if that is what you need.
+If what you need is a separate document, clone the owning document.
 
 ## Putting it together — the typical sequence
 
@@ -373,16 +464,16 @@ Clone the owning document first if that is what you need.
 
 ## Common pitfalls
 
-- **Assuming `Object copy = obj;` clones the object** — for objects it copies the wrapper and shares the same underlying handle; use explicit cloning for copied object content.
+- **Assuming resource handles copy by value** — `Connection con2 = con;` shares the same underlying connection; the handle closes when the last wrapper sharing it is released, or earlier if `Close()` is called. Only value types copy content.
 - **Assuming LOB assignment copies bytes** — `OCI_LobAssign()` and `Lob::Assign()` copy the locator only. Editing through either locator can affect the same LOB content.
-- **Using node cloning as a document clone** — clone the JSON document when you need a separate document.
+- **Looking for a node clone** — there is none by design; copy node content into a created node, or clone the whole document when you need a separate document.
 - **Expecting a copied REF to clone a row object** — both REFs still identify the same object.
 
 ## Recap
 
-- C++ wrapper copies normally **share** the underlying handle.
-- Independent C++ value copying is built in for `Date`, `Timestamp`, `Interval`, and `Number`.
-- In C, `Copy` means value/content copying and `Assign` means locator/reference assignment.
+- C++ resource-handle copies **share** the underlying handle through reference counting.
+- Independent C++ value copying — copy construction, copy assignment and `Clone()` — is built in for `Date`, `Timestamp`, `Interval`, `Number`, `Vector`, `Object`, `Collection<T>` and `Json`.
+- In C, `Copy` means value/content copying into an existing handle, `Clone` means the same copy into a new returned handle, and `Assign` means locator/reference assignment.
 - Explicit C++ cloning exists only for the scalar value types, object/collection types, and JSON types listed above.
 - LOB/File/Reference types have no `Clone()` — use their `Assign()` method for locator/reference duplication, never expecting the target to be copied.
 - Object, collection, and JSON cloning are deep in different senses; check the table before relying on independence.

@@ -53,7 +53,7 @@ OCI_StatementPrepare(st, OCI_TEXT("select * from employees"));
 OCI_SubscriptionAddStatement(sub, st);       /* watch objects this stmt touches */
 
 /* … when done … */
-OCI_SubscriptionUnregister(sub);
+OCI_SubscriptionFree(sub);
 ```
 
 ```cpp
@@ -74,12 +74,10 @@ Environment env(Environment::Events);
 /* … connect … */
 env.SetSubscriptionPort(5468);          /* optional fixed port */
 
-Subscription sub;
-sub.Register(con, "sub-00", Subscription::AllChanges, event_handler);
+Subscription sub(con, "sub-00", Subscription::AllChanges, event_handler);
 sub.Watch("select * from employees");   /* watch objects this query touches */
 
-/* … when done … */
-sub.Unregister();
+/* the subscription is unregistered and freed when its last owner goes away */
 ```
 :::
 
@@ -118,8 +116,10 @@ the environment: the Oracle client rejects that combination with ORA-24912.
   subscription to the objects they reference; `OCI_SubscriptionAddStatement`
   executes and registers the statement.
 - Name/timeout/connection inspect the registration.
-- Unregistering releases the server-side registration and the OCILIB handle;
-  environment cleanup unregisters subscriptions left behind.
+- In C, `OCI_SubscriptionFree` releases the server-side registration and the
+  OCILIB handle. In C++, subscription wrappers share ownership; the last owning
+  wrapper release performs the same teardown automatically. Environment cleanup
+  unregisters subscriptions left behind.
 
 ## Putting it together — the typical sequence
 
@@ -132,8 +132,8 @@ Database change notification is a subscription + callback model:
    `Subscription::Watch(sql)` wraps that pattern.
 3. **Get callbacks** — your handler fires when the data changes; the transient
    `OCI_Event` tells you what.
-4. **Unregister** — `OCI_SubscriptionUnregister` cleans up server-side and
-   client-side state.
+4. **Release** — `OCI_SubscriptionFree` cleans up server-side and client-side
+   state in C; in C++ the last owning `Subscription` wrapper does it automatically.
 
 !!! tip "Hints"
     The environment needs `OCI_ENV_EVENTS` at creation for notifications

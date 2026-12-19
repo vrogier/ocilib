@@ -70,19 +70,7 @@ namespace ocilib
 
     inline File& File::Assign(const File& src)
     {
-        if (IsNull())
-        {
-            auto connection = src.GetConnection();
-
-            AcquireAllocated
-            (
-                core::Check(OCI_FileCreate(connection, OCI_BFILE)),
-                connection.GetHandle()
-            );
-        }
-
-        core::Check(OCI_FileAssign(*this, src));
-        return *this;
+        return AssignInstance(*this, src);
     }
 
     inline bool File::Equals(const File& other) const

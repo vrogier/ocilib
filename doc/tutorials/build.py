@@ -361,15 +361,27 @@ def write_pygments_css():
     (OUT_DIR / "assets" / "pygments-dark.css").write_text(dark, encoding="utf-8")
 
 
+DEMO_SAMPLES_DIR = ROOT.parent.parent / "demo" / "samples"
+
+
+def resolve_demo_file(name):
+    """Demo files ship in demo/samples/<language>/ — probe every subdirectory,
+    so the resolution does not depend on getting the extension mapping right."""
+    for sub in ("c", "cpp", "sql"):
+        candidate = DEMO_SAMPLES_DIR / sub / name
+        if candidate.is_file():
+            return candidate
+    return DEMO_SAMPLES_DIR / name
+
+
 def demo_file_exists(name):
-    return (ROOT.parent.parent / "demo" / name).is_file()
+    return resolve_demo_file(name).is_file()
 
 
 def write_demo_assets(pages):
     """Generate a standalone syntax-highlighted HTML viewer for every demo
     file referenced in page front matter, so demo badges can link to an
     in-browser view of the source instead of being dead labels."""
-    demo_dir = ROOT.parent.parent / "demo"
     demo_out = OUT_DIR / "assets" / "demo"
     names = sorted({d for page in pages for d in expand_demos(page["meta"].get("demos", []))})
     if not names:
@@ -377,7 +389,7 @@ def write_demo_assets(pages):
     demo_out.mkdir(parents=True, exist_ok=True)
     missing = []
     for name in names:
-        source = demo_dir / name
+        source = resolve_demo_file(name)
         if not source.is_file():
             missing.append(name)
             continue
@@ -406,7 +418,6 @@ def copy_referenced_sql(pages):
     """Copy every page front-matter `sql:` file from demo/ into the output
     assets, so the rendered badge links resolve. Files already shipped in
     assets/sql/ (schemas maintained for the tutorials themselves) win."""
-    demo_dir = ROOT.parent.parent / "demo"
     sql_out = OUT_DIR / "assets" / "sql"
     sql_out.mkdir(parents=True, exist_ok=True)
     for page in pages:
@@ -414,7 +425,7 @@ def copy_referenced_sql(pages):
         if not name:
             continue
         target = sql_out / name
-        source = demo_dir / name
+        source = resolve_demo_file(name)
         if not target.exists() and source.exists():
             shutil.copy2(source, target)
 
@@ -462,7 +473,12 @@ def check_links(pages):
     for p in pages:
         rendered = (OUT_DIR / p["out"]).read_text(encoding="utf-8")
         for href in re.findall(r'href="([^"#]+?)(?:#[^"]*)?"', rendered):
-            if href.startswith(("http", "mailto:", "assets/")):
+            if href.startswith(("http", "mailto:")):
+                continue
+            if href.startswith("assets/"):
+                if not (OUT_DIR / href).is_file():
+                    print(f"  BROKEN ASSET LINK in {p['out']}: {href}")
+                    ok = False
                 continue
             if href not in valid:
                 print(f"  BROKEN LINK in {p['out']}: {href}")

@@ -269,6 +269,23 @@ OCI_IntervalType OcilibIntervalGetType
 }
 
 /* --------------------------------------------------------------------------------------------- *
+ * OcilibIntervalClone
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Interval * OcilibIntervalClone
+(
+    OCI_Interval *itv
+)
+{
+    CLONE_IMPL
+    (
+        /* type   */ Interval,
+        /* handle */ OCI_IPC_INTERVAL, itv,
+        /* create */ OcilibIntervalCreate(itv->env, OcilibIntervalGetType(itv))
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
  * OcilibIntervalCopy
  * --------------------------------------------------------------------------------------------- */
 

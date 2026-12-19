@@ -42,6 +42,18 @@ namespace ocilib
     }
 
     template<class T>
+    inline Collection<T>::Collection(const Collection& other)
+    {
+        *this = other;
+    }
+
+    template<class T>
+    inline Collection<T>& Collection<T>::operator= (const Collection& other)
+    {
+        return CopyInstance(*this, other);
+    }
+
+    template<class T>
     Collection<T>::Collection(OCI_Collection *pColl, [[maybe_unused]] core::Handle *parent)
     {
         AcquireTransient(pColl, parent);
@@ -50,24 +62,22 @@ namespace ocilib
     template<class T>
     Collection<T> Collection<T>::Clone() const
     {
-        Collection<T> result;
-        auto          typeInfo = GetTypeInfo();
-        auto          connection = typeInfo.GetConnection();
-        result.AcquireAllocated
-        (
-            core::Check(OCI_CollectionCreate(typeInfo)),
-            connection.GetHandle()
-        );
-
-        core::Check(OCI_CollectionCopy(result, *this));
-
-        return result;
+        return CloneInstance<Collection<T> >(*this);
     }
 
     template<class T>
     TypeInfo Collection<T>::GetTypeInfo() const
     {
-        return TypeInfo(core::Check(OCI_CollectionGetTypeInfo(*this)));
+        OCI_TypeInfo* typeInfo = core::Check(OCI_CollectionGetTypeInfo(*this));
+
+        Connection connection
+        (
+            core::Check(OCI_TypeInfoGetConnection(typeInfo)),
+            GetHandle(),
+            false
+        );
+
+        return TypeInfo(typeInfo, connection.GetHandle());
     }
 
     template<class T>

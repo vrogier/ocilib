@@ -43,6 +43,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibEnvironmentFree
     OCI_Environment *env
 );
 
+
 OCI_SYM_LOCAL OCI_UInt32 OcilibEnvironmentGetOCICompileVersion
 (
     OCI_Environment *env

@@ -941,6 +941,138 @@ namespace TestCApi
     }
 
 
+
+    TEST(TestVector, CopyIntoExistingVector_CopiesContent)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        const auto copy = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+        ASSERT_NE(nullptr, copy);
+
+        char values1[4] = { 1, 3, 2, 4 };
+        char values2[4] = { 0, 0, 0, 0 };
+
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_INT8, 4, values1));
+        ASSERT_TRUE(OCI_VectorCopy(copy, vect));
+        ASSERT_TRUE(OCI_VectorGetValues(copy, values2));
+
+        for (OCI_Int32 i = 0; i < 4; i++)
+        {
+            EXPECT_EQ(values1[i], values2[i]);
+        }
+
+        ASSERT_TRUE(OCI_VectorFree(copy));
+        ASSERT_TRUE(OCI_VectorFree(vect));
+
+    }
+
+    TEST(TestVector, CloneOnPopulatedVector_CopiesContent)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        float values1[3] = { 1.5f, -2.5f, 3.5f };
+        float values2[3] = { 0.0f, 0.0f, 0.0f };
+
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_FLOAT32, 3, values1));
+
+        const auto clone = OCI_VectorClone(vect);
+        ASSERT_NE(nullptr, clone);
+
+        OCI_UInt32 dimensions = 0;
+        OCI_UInt32 format = OCI_VEC_FLEX;
+        ASSERT_TRUE(OCI_VectorGetInfo(clone, &format, &dimensions));
+        EXPECT_EQ(3u, dimensions);
+        EXPECT_EQ((OCI_UInt32) OCI_VEC_FLOAT32, format);
+
+        ASSERT_TRUE(OCI_VectorGetValues(clone, values2));
+        for (OCI_Int32 i = 0; i < 3; i++)
+        {
+            EXPECT_EQ(values1[i], values2[i]);
+        }
+
+        ASSERT_TRUE(OCI_VectorFree(clone));
+        ASSERT_TRUE(OCI_VectorFree(vect));
+
+    }
+
+    TEST(TestVector, CloneThenModifyOriginal_CloneKeepsContent)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        char values1[2] = { 1, 2 };
+        char values2[2] = { 0, 0 };
+
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_INT8, 2, values1));
+
+        const auto clone = OCI_VectorClone(vect);
+        ASSERT_NE(nullptr, clone);
+
+        char values3[2] = { 9, 9 };
+        ASSERT_TRUE(OCI_VectorSetValues(vect, OCI_VEC_INT8, 2, values3));
+        ASSERT_TRUE(OCI_VectorGetValues(clone, values2));
+        EXPECT_EQ(1, values2[0]);
+        EXPECT_EQ(2, values2[1]);
+
+        ASSERT_TRUE(OCI_VectorFree(clone));
+        ASSERT_TRUE(OCI_VectorFree(vect));
+
+    }
+
+
+    TEST(TestVector, CloneOnSparseVector_PreservesSparseStorage)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
+
+        const auto vect = OCI_VectorCreate(env);
+        ASSERT_NE(nullptr, vect);
+
+        OCI_UInt32 indices_in[2] = { 0, 3 };
+        OCI_Float  values_in[2]  = { 1.5f, 2.5f };
+
+        ASSERT_TRUE(OCI_VectorSetSparseValues(vect, OCI_VEC_FLOAT32, 5, 2, indices_in, values_in));
+
+        const auto clone = OCI_VectorClone(vect);
+        ASSERT_NE(nullptr, clone);
+        EXPECT_TRUE(OCI_VectorIsSparse(clone));
+
+        OCI_UInt32 indices_out[5] = { 0 };
+        OCI_Float  values_out[5]  = { 0.0f };
+        OCI_UInt32 count          = 5;
+
+        ASSERT_TRUE(OCI_VectorGetSparseValues(clone, indices_out, values_out, &count));
+
+        EXPECT_EQ(2u, count);
+        EXPECT_EQ(0u, indices_out[0]);
+        EXPECT_EQ(3u, indices_out[1]);
+        EXPECT_FLOAT_EQ(1.5f, values_out[0]);
+        EXPECT_FLOAT_EQ(2.5f, values_out[1]);
+
+        ASSERT_TRUE(OCI_VectorFree(clone));
+        ASSERT_TRUE(OCI_VectorFree(vect));
+
+    }
+
     class TestVectorNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestVectorNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -953,6 +1085,8 @@ namespace TestCApi
         {
             { "VectorArrayCreate", [] { return nullptr == OCI_VectorArrayCreate(nullptr, 1); } },
             { "VectorArrayFree", [] { return !OCI_VectorArrayFree(nullptr); } },
+            { "VectorClone", [] { return nullptr == OCI_VectorClone(nullptr); } },
+            { "VectorCopy", [] { return !OCI_VectorCopy(nullptr, nullptr); } },
             { "VectorCreate", [] { return nullptr == OCI_VectorCreate(nullptr); } },
             { "VectorFree", [] { return !OCI_VectorFree(nullptr); } },
             { "VectorFromText", [] { return !OCI_VectorFromText(nullptr, OCI_TEXT("x"), 1, 1, 1); } },

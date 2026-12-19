@@ -65,14 +65,18 @@ typedef struct OCI_MemoryBlock OCI_MemoryBlock;
 
 struct OCI_Logger
 {
-    OCI_LogLevel    level;                          /* current global level */
-    OCI_LogCategory categories;                     /* bitmask of OCI_LogCategory */
-    FILE           *file;                           /* output stream or NULL for stderr */
-    OCI_Boolean     file_owned;                         /* close file on cleanup ? */
-    OCI_Boolean     initialized;                        /* TRUE once the sink and lock are ready */
-    OCI_Int32       ref_count;                            /* number of environments using the logger
-                                                          */
-    OCI_Char output_path[OCI_SIZE_BUFFER + 1];            /* cached path as OCI_Char */
+    OCI_LogLevel    level;                      /* current global level */
+    OCI_LogCategory categories;                 /* bitmask of OCI_LogCategory */
+    FILE           *file;                       /* output stream or NULL for stderr */
+    OCI_Boolean     file_owned;                 /* close file on cleanup ? */
+    OCI_Boolean     initialized;                /* TRUE once the sink and lock are ready */
+    OCI_Int32       ref_count;                  /* number of environments using the logger */
+    OCI_LogHandler  handler;                    /* application callback sink or NULL */
+    void           *handler_ctx;                /* user context for the handler */
+    OCI_LogHandlerContextDestroy handler_ctx_destroy; /* ctx disposal callback or NULL */
+    OCI_LogMessage  message;                    /* reusable line passed to the handler - safe because
+                                                   the handler is invoked under the logger lock */
+    OCI_Char output_path[OCI_SIZE_BUFFER + 1];  /* cached path as OCI_Char */
 
     /* The logger lock is a file-static mtx_t in log.c rather than a member:
        it must outlive every OCI_Environment and is created once via
@@ -231,7 +235,7 @@ typedef struct OCI_TraceInfo OCI_TraceInfo;
 struct OCI_LocaleInfo
 {
     OCI_UInt32 code;  /* local string code */
-    OCI_Char  *str;        /* local string content */
+    OCI_Char  *str;   /* local string content */
 };
 
 typedef struct OCI_LocaleInfo OCI_LocaleInfo;
@@ -256,6 +260,21 @@ struct OCI_Error
     OCI_UInt32        source_len;   /* capacity of source error message */
     ub4               row;          /* Error row offset (array DML) */
     OCI_Boolean       active;       /* to avoid recursive exceptions */
+};
+
+/*
+ * OCI_StringList : immutable string list inspection object.
+ *
+ * Pure-memory handle: values and count are set once at creation and never
+ * mutated afterwards. env (in the handle header) performs the deallocation.
+ *
+ */
+
+struct OCI_StringList
+{
+    OCI_HANDLE(void);
+    OCI_Char** values;
+    OCI_UInt32  count;
 };
 
 /*

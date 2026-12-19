@@ -58,7 +58,7 @@ namespace TestCApi
 
         ASSERT_EQ(1, TestEventCount);
 
-        ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
+        ASSERT_TRUE(OCI_SubscriptionFree(sub));
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
 

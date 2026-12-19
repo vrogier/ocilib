@@ -123,7 +123,7 @@ void * OcilibMemoryAlloc
 
     if (size == sizeof(OCI_MemoryBlock))
     {
-        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_WARN,
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_WARN,
                    OCI_TEXT("zero-size allocation requested for type %d"),
                    (OCI_Int32) ptr_type);
     }
@@ -147,7 +147,7 @@ void * OcilibMemoryAlloc
 
     void *ptr_mem = ((unsigned char*)block) + sizeof(*block);
 
-    OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+    OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG,
                OCI_TEXT("ptr=[%p] bytes=[%zu] type=[%d]"),
                ptr_mem, size, (OCI_Int32) block->type);
 
@@ -220,7 +220,7 @@ void * OcilibMemoryRealloc
 
             void *new_ptr_mem = ((unsigned char*)block) + sizeof(*block);
 
-            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG,
                        OCI_TEXT("old_ptr=[%p] ptr=[%p] old_bytes=[%zu] bytes=[%zu] type=[%d]"),
                        old_ptr_mem, new_ptr_mem, old_size, size, (OCI_Int32) block->type);
         }
@@ -259,7 +259,7 @@ void OcilibMemoryFree
 
             OcilibMemoryUpdateBytes(env, block->type, -(OCI_Int64) block->size);
 
-            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG,
                                  OCI_TEXT("ptr=[%p] bytes=[%zu] type=[%d]"),
                                  ptr_mem, block->size, (OCI_Int32) block->type);
 
@@ -299,7 +299,7 @@ OCI_Boolean OcilibMemoryAllocHandle
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, env->nb_hndlp++);
-        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), *hndlpp, (OCI_UInt32) type);
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), *hndlpp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -332,7 +332,7 @@ OCI_Boolean OcilibMemoryFreeHandle
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, { if (env->nb_hndlp > 0) env->nb_hndlp--;});
-        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), hndlp, (OCI_UInt32) type);
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), hndlp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -366,7 +366,7 @@ OCI_Boolean OcilibMemoryAllocDescriptor
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, {env->nb_descp++;});
-        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), *descpp, (OCI_UInt32) type);
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), *descpp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -420,7 +420,7 @@ OCI_Boolean OcilibMemoryAllocDescriptorArray
 
         for (ub4 i = 0; i < nb_elem; i++)
         {
-            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG,
                        OCI_TEXT("ptr=[%p] type=[%u] index=[%u] count=[%u]"),
                        descpp[i], (OCI_UInt32) type, (OCI_UInt32) i, (OCI_UInt32) nb_elem);
         }
@@ -457,7 +457,7 @@ OCI_Boolean OcilibMemoryFreeDescriptor
     if (OCI_SUCCESSFUL(ret))
     {
         MUTEXED_CALL(env, { if (env->nb_descp > 0) env->nb_descp--;});
-        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), descp, (OCI_UInt32) type);
+        OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("ptr=[%p] type=[%u]"), descp, (OCI_UInt32) type);
         SET_SUCCESS();
     }
 
@@ -513,7 +513,7 @@ OCI_Boolean OcilibMemoryFreeDescriptorArray
 
         for (ub4 i = 0; i < nb_elem; i++)
         {
-            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_DEBUG,
+            OCILIB_LOG(OCI_LOG_CAT_MEM, OCI_LOG_LEVEL_DEBUG,
                        OCI_TEXT("ptr=[%p] type=[%u] index=[%u] count=[%u]"),
                        descp[i], (OCI_UInt32) type, (OCI_UInt32) i, (OCI_UInt32) nb_elem);
         }

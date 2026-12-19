@@ -1111,6 +1111,61 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
+
+    TEST(TestJsonDom, CloneJson_DuplicatesContent)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        auto env = GetEnvironment(nullptr);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+
+        auto json = JsonFromText(conn, OCI_TEXT("{\"a\":1,\"arr\":[10,20]}"));
+        ASSERT_TRUE(NULL != json);
+
+        const auto clone = OCI_JsonClone(json);
+        ASSERT_NE(nullptr, clone);
+
+        OCI_Size len = 0;
+        ASSERT_TRUE(OCI_JsonToText(clone, 0, nullptr, &len));
+        std::vector<OCI_Char> buffer(len + 1);
+        OCI_Size len2 = len + 1;
+        ASSERT_TRUE(OCI_JsonToText(clone, 0, buffer.data(), &len2));
+        ASSERT_EQ(String(OCI_TEXT("{\"a\":1,\"arr\":[10,20]}")), String(buffer.data()));
+
+        ASSERT_TRUE(OCI_JsonFree(clone));
+        ASSERT_TRUE(OCI_JsonFree(json));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
+    TEST(TestJsonDom, CloneJsonThenModifyOriginal_CloneKeepsContent)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        auto env = GetEnvironment(nullptr);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+
+        auto json = JsonFromText(conn, OCI_TEXT("{\"a\":1}"));
+        ASSERT_TRUE(NULL != json);
+        ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
+
+        const auto clone = OCI_JsonClone(json);
+        ASSERT_NE(nullptr, clone);
+
+        OCI_JsonNode* root = OCI_JsonGetRoot(json);
+        ASSERT_TRUE(NULL != root);
+        ASSERT_TRUE(OCI_JsonNodeRemoveField(root, OCI_TEXT("a")));
+
+        OCI_JsonNode* cloneRoot = OCI_JsonGetRoot(clone);
+        ASSERT_TRUE(NULL != cloneRoot);
+        EXPECT_TRUE(OCI_JsonNodeHasField(cloneRoot, OCI_TEXT("a")));
+
+        ASSERT_TRUE(OCI_JsonNodeFree(cloneRoot));
+        ASSERT_TRUE(OCI_JsonNodeFree(root));
+        ASSERT_TRUE(OCI_JsonFree(clone));
+        ASSERT_TRUE(OCI_JsonFree(json));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
+
+
     class TestJsonDomNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestJsonDomNullArgs, CalledWithNullHandle_ReturnsFailure)

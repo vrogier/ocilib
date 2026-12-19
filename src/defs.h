@@ -165,51 +165,6 @@ typedef OCI_UInt16 dbtext;
 #endif
 
 /* --------------------------------------------------------------------------------------------- *
- * Internal Pointer Codes
- * --------------------------------------------------------------------------------------------- */
-
-/* -- external C pointers ---- */
-
-#define OCI_IPC_BOOLEAN          0
-#define OCI_IPC_VOID             1
-#define OCI_IPC_SHORT            2
-#define OCI_IPC_INT              3
-#define OCI_IPC_BIGINT           4
-#define OCI_IPC_DOUBLE           5
-#define OCI_IPC_FLOAT            6
-#define OCI_IPC_STRING           7
-#define OCI_IPC_PROC             8
-
-/* ---- Internal pointers ----- */
-
-#define OCI_IPC_LIST             48
-#define OCI_IPC_LIST_ITEM        49
-#define OCI_IPC_BIND_ARRAY       50
-#define OCI_IPC_DEFINE           51
-#define OCI_IPC_HASHENTRY        53
-#define OCI_IPC_HASHENTRY_ARRAY  54
-#define OCI_IPC_HASHVALUE        55
-#define OCI_IPC_OCIDATE          57
-#define OCI_IPC_TM               58
-#define OCI_IPC_RESULTSET_ARRAY  59
-#define OCI_IPC_PLS_RCODE_ARRAY  61
-#define OCI_IPC_SERVER_OUPUT     62
-#define OCI_IPC_INDICATOR_ARRAY  63
-#define OCI_IPC_LEN_ARRAY        64
-#define OCI_IPC_BUFF_ARRAY       65
-#define OCI_IPC_LONG_BUFFER      66
-#define OCI_IPC_TRACE_INFO       67
-#define OCI_IPC_DP_COL_ARRAY     68
-#define OCI_IPC_BATCH_ERRORS     69
-#define OCI_IPC_STATEMENT_ARRAY  70
-#define OCI_IPC_JSON             71
-#define OCI_IPC_JSON_NODE        72
-#define OCI_IPC_SHARDING_KEY     73
-#define OCI_IPC_AUTH_INFO        74
-
-#define OCI_IPC_COUNT            (OCI_IPC_AUTH_INFO + 1)
-
-/* --------------------------------------------------------------------------------------------- *
  * Oracle conditional features
  * --------------------------------------------------------------------------------------------- */
 
@@ -356,6 +311,7 @@ typedef OCI_UInt16 dbtext;
 /* Oracle server error codes */
 
 #define OCI_ORA_NO_DATA_FOUND            1403
+#define OCI_ORA_VECTOR_DIMENSION_UNSET   51865
 #define OCI_ORA_JSON_BUFFER_UNDERFLOW    40781
 
 #define OCI_SIZE_TMP_CVT        128

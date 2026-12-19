@@ -86,7 +86,6 @@ orphan subtree; destroying the orphan destroys the whole subtree.
 | Navigation inside a detached subtree | Linked below the detached root | Releases only that wrapper, but the node dies if the detached root is destroyed |
 | Creation: `OCI_JsonNodeCreate*` / `Json::Create*` before insertion | Detached orphan root | Also destroys the orphan DOM node and its descendants |
 | Successful insertion or root assignment | Linked into the receiving tree | Releases only the wrapper; the inserted node remains in that tree |
-| `JsonNode::Clone()` result | Detached deep copy | Until attached, destroying the wrapper destroys the copy |
 | `OCI_JsonNodeCopy` / `CopyFrom` target | Preserves the target attachment state | The target wrapper remains valid and is repointed at the copy |
 | Removed or replaced subtree | Destroyed by the DOM | No wrapper to that subtree remains valid |
 
@@ -98,8 +97,8 @@ a successful insertion you may release the wrapper immediately: the receiving
 tree keeps the DOM node. If the receiving container is itself detached, the
 inserted node remains part of that detached subtree until the container is
 attached to the document. If you need the same value in two places, copy it explicitly —
-for example use `JsonNode::Clone()` in C++, or copy into a created node with
-`OCI_JsonNodeCopy` in C — and insert the copy.
+copy into a created node with `OCI_JsonNodeCopy` in C or `CopyFrom` in C++ —
+and insert the copy.
 
 Replacement and removal are destructive at the DOM level. Replacing the root,
 replacing an existing field or array item, removing fields/items, clearing a

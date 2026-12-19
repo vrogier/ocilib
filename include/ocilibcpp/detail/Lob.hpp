@@ -151,19 +151,7 @@ namespace ocilib
     template<class T, Int32 U>
     Lob<T, U>& Lob<T, U>::Assign(const Lob& src)
     {
-        if (IsNull())
-        {
-            auto connection = src.GetConnection();
-
-            AcquireAllocated
-            (
-                core::Check(OCI_LobCreate(connection, U)),
-                connection.GetHandle()
-            );
-        }
-
-        core::Check(OCI_LobAssign(*this, src));
-        return *this;
+        return AssignInstance(*this, src);
     }
 
     template<class T, Int32 U>

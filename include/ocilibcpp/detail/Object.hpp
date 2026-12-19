@@ -39,6 +39,16 @@ namespace ocilib
         );
     }
 
+    inline Object::Object(const Object& other)
+    {
+        *this = other;
+    }
+
+    inline Object& Object::operator= (const Object& other)
+    {
+        return CopyInstance(*this, other);
+    }
+
     inline Object::Object(OCI_Object *pObject, core::Handle *parent)
     {
         AcquireTransient(pObject, parent);
@@ -46,18 +56,7 @@ namespace ocilib
 
     inline Object Object::Clone() const
     {
-        Object result;
-        auto   typeInfo = GetTypeInfo();
-        auto   connection = typeInfo.GetConnection();
-        result.AcquireAllocated
-        (
-            core::Check(OCI_ObjectCreate(typeInfo)),
-            connection.GetHandle()
-        );
-
-        core::Check(OCI_ObjectCopy(result, *this));
-
-        return result;
+        return CloneInstance<Object>(*this);
     }
 
     inline bool Object::IsAttributeNull(StringArg name) const

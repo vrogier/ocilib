@@ -210,10 +210,10 @@ ocilib_exit_label:                  \
         OCILIB_LOG_WITH_FUNC(__func__, (cat), (lvl), __VA_ARGS__)
 
 #define OCILIB_LOG_API_ENTRY() \
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER"))
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER"))
 
 #define OCILIB_LOG_API_EXIT_VOID() \
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE"))
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("LEAVE"))
 
 /* Type-aware rendering of a return value for trace logging, using C11 _Generic.
    The controlling expression has the real static type of the value, so the
@@ -247,7 +247,7 @@ ocilib_exit_label:                  \
         do                                                                         \
         {                                                                          \
             OCI_Char ocilib_retval_log[OCILIB_LOG_RETVAL_SIZE];                    \
-            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("LEAVE (ret=%s)"), \
+            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("LEAVE (ret=%s)"), \
                        LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE,       \
                                   ocilib_call_retval));                            \
         }                                                                          \
@@ -521,6 +521,36 @@ ocilib_exit_label:                  \
 #define IS_MBCS_ENV()   (ocilib_call_context.env && (OCI_CHAR_MBCS == ocilib_call_context.env->charset))
 #define IS_UTF8_ENV()   (ocilib_call_context.env && (TRUE == ocilib_call_context.env->nls_utf8))
 
+/* clone implementation for value datatypes: create a same-kind handle, copy the
+   content, release the partial clone on failure. type is the name infix used for
+   token pasting (Date -> OcilibDateCopy/Free), stype the OCI_IPC_* constant,
+   sptr the source parameter name and create the creation expression evaluated
+   in place */
+
+#define CLONE_IMPL(type, stype, sptr, create)                          \
+                                                                             \
+        ENTER_FUNC(OCI_##type*, NULL, stype, sptr)                           \
+                                                                             \
+        OCI_##type *clone = NULL;                                            \
+                                                                             \
+        CHECK_PTR(stype, sptr);                                              \
+                                                                             \
+        clone = create;                                                      \
+        CHECK_NULL(clone);                                                   \
+                                                                             \
+        CHECK(Ocilib##type##Copy(clone, sptr));                              \
+                                                                             \
+        CLEANUP_AND_EXIT_FUNC                                                \
+        (                                                                    \
+            if (FAILURE && NULL != clone)                                    \
+            {                                                                \
+                Ocilib##type##Free(clone);                                   \
+                clone = NULL;                                                \
+            }                                                                \
+                                                                             \
+            SET_RETVAL(clone);                                               \
+        )
+
 #define GET_PROP(rtype, rvalue, stype, sptr, prop) \
                                                    \
         ENTER_FUNC(rtype, rvalue, stype, sptr)     \
@@ -652,10 +682,10 @@ ocilib_exit_label:                  \
             CHECK_NULL(ocilib_call_context.env);                                                \
             CHECK_NULL(ocilib_call_context.env->api);                                           \
             OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                        \
-                                 OCI_LOG_TRACE, OCI_TEXT("ENTER"));                             \
+                                 OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER"));                             \
             (ret) = ocilib_call_context.env->api->func(__VA_ARGS__);                            \
             OCILIB_LOG_WITH_FUNC(#func, OCI_LOG_CAT_OCI,                                        \
-                                 OCI_LOG_TRACE,                                                 \
+                                 OCI_LOG_LEVEL_TRACE,                                                 \
                                  OCI_TEXT("LEAVE (ret=%s)"),                                    \
                                  LOG_RETVAL(ocilib_retval_log, OCILIB_LOG_RETVAL_SIZE, (ret))); \
         }                                                                                       \
@@ -798,7 +828,7 @@ ocilib_exit_label:                  \
             ocilib_dispose_ok = (cb(item));                        \
             if (!ocilib_dispose_ok)                                \
             {                                                      \
-                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,          \
+                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,          \
                            OCI_TEXT("dispose failed for item %p"), \
                            (void*) item);                          \
             }                                                      \

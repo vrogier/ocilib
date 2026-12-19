@@ -43,6 +43,7 @@
 #include "jsonnode.h"
 #include "environment.h"
 #include "lob.h"
+#include "log.h"
 #include "long.h"
 #include "macros.h"
 #include "message.h"
@@ -58,6 +59,7 @@
 #include "sodacollectioncursor.h"
 #include "shardingkey.h"
 #include "sodadatabase.h"
+#include "stringutils.h"
 #include "sodadocument.h"
 #include "sodadocumentcursor.h"
 #include "sodaoptions.h"
@@ -86,28 +88,28 @@
 
 #define CALL_IMPL(impl, ...)                                                                   \
         do {                                                                                   \
-            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
             CALL_RESET_ERR();                                                                  \
             return impl(__VA_ARGS__);                                                          \
         } while(0);
 
 #define CALL_IMPL_E(impl, env, ...)                                                            \
         do {                                                                                   \
-            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
             CALL_RESET_ERR();                                                                  \
             return impl(env, __VA_ARGS__);                                                     \
         } while(0);
 
 #define CALL_IMPL_NO_ARGS_E(impl, env)                                                         \
         do {                                                                                   \
-            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
             CALL_RESET_ERR();                                                                  \
             return impl(env);                                                                  \
         } while(0);
 
 #define CALL_IMPL_VA(impl, obj, fmt)                                                           \
         do {                                                                                   \
-            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_TRACE, OCI_TEXT("ENTER")); \
+            OCILIB_LOG_WITH_FUNC(__func__, OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("ENTER")); \
             CALL_RESET_ERR();                                                                  \
             OCI_Boolean res = FALSE;                                                           \
             va_list args;                                                                      \
@@ -381,6 +383,14 @@ OCI_Boolean OCI_API OCI_CollectionCopy
 )
 {
     CALL_IMPL(OcilibCollectionCopy, coll, coll_src);
+}
+
+OCI_Collection * OCI_API OCI_CollectionClone
+(
+    OCI_Collection *coll
+)
+{
+    CALL_IMPL(OcilibCollectionClone, coll);
 }
 
 OCI_CollType OCI_API OCI_CollectionGetType
@@ -786,7 +796,7 @@ OCI_AuthInfo * OCI_API OCI_AuthInfoCreate
 
 OCI_AuthInfo * OCI_API OCI_AuthInfoClone
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     CALL_IMPL(OcilibAuthInfoClone, auth);
@@ -911,7 +921,7 @@ OCI_Boolean OCI_API OCI_AuthInfoSetTokenCallback
 
 OCI_Connection * OCI_API OCI_ConnectionCreate
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db
 )
 {
@@ -1362,6 +1372,14 @@ OCI_Boolean OCI_API OCI_DateCopy
 )
 {
     CALL_IMPL(OcilibDateCopy, date, date_src);
+}
+
+OCI_Date * OCI_API OCI_DateClone
+(
+    OCI_Date *date
+)
+{
+    CALL_IMPL(OcilibDateClone, date);
 }
 
 OCI_Int32 OCI_API OCI_DateCheck
@@ -2909,6 +2927,14 @@ OCI_Boolean OCI_API OCI_IntervalCopy
     CALL_IMPL(OcilibIntervalCopy, itv, itv_src);
 }
 
+OCI_Interval * OCI_API OCI_IntervalClone
+(
+    OCI_Interval *itv
+)
+{
+    CALL_IMPL(OcilibIntervalClone, itv);
+}
+
 OCI_Int32 OCI_API OCI_IntervalCheck
 (
     OCI_Interval* itv
@@ -3097,6 +3123,40 @@ OCI_Boolean OCI_API OCI_EnvironmentFree
     return OcilibEnvironmentFree(env);
 }
 
+OCI_Boolean OCI_API OCI_LogSetConfiguration
+(
+    OCI_LogConfig *config
+)
+{
+    CALL_RESET_ERR();
+    return OcilibLogSetConfiguration(config);
+}
+
+OCI_UInt32 OCI_API OCI_StringListGetCount
+(
+    OCI_StringList *list
+)
+{
+    CALL_IMPL(OcilibStringListGetCount, list);
+}
+
+const OCI_Char* OCI_API OCI_StringListGetItem
+(
+    OCI_StringList *list,
+    OCI_UInt32      index
+)
+{
+    CALL_IMPL(OcilibStringListGetItem, list, index);
+}
+
+OCI_Boolean OCI_API OCI_StringListFree
+(
+    OCI_StringList *list
+)
+{
+    CALL_IMPL(OcilibStringListFree, list);
+}
+
 OCI_UInt32 OCI_API OCI_EnvironmentGetOCICompileVersion
 (
     OCI_Environment *env
@@ -3168,7 +3228,7 @@ OCI_Boolean OCI_API OCI_EnvironmentSetErrorHandler
 OCI_Boolean OCI_API OCI_DatabaseStartup
 (
     OCI_Environment      *env,
-    const OCI_AuthInfo   *auth,
+    OCI_AuthInfo   *auth,
     const OCI_Char       *db,
     OCI_DatabaseStartMode start_mode,
     OCI_DatabaseStartFlag start_flag,
@@ -3181,7 +3241,7 @@ OCI_Boolean OCI_API OCI_DatabaseStartup
 OCI_Boolean OCI_API OCI_DatabaseShutdown
 (
     OCI_Environment         *env,
-    const OCI_AuthInfo      *auth,
+    OCI_AuthInfo      *auth,
     const OCI_Char          *db,
     OCI_DatabaseShutdownMode shut_mode,
     OCI_DatabaseShutdownFlag shut_flag
@@ -3192,7 +3252,7 @@ OCI_Boolean OCI_API OCI_DatabaseShutdown
 
 OCI_Boolean OCI_API OCI_DatabaseChangePassword
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db,
     const OCI_Char     *new_pwd
 )
@@ -3873,6 +3933,14 @@ OCI_Boolean OCI_API OCI_NumberCopy
     CALL_IMPL(OcilibNumberCopy, number, number_src);
 }
 
+OCI_Number * OCI_API OCI_NumberClone
+(
+    OCI_Number *number
+)
+{
+    CALL_IMPL(OcilibNumberClone, number);
+}
+
 OCI_Boolean OCI_API OCI_NumberToText
 (
     OCI_Number     *number,
@@ -4024,6 +4092,14 @@ OCI_Boolean OCI_API OCI_ObjectCopy
 )
 {
     CALL_IMPL(OcilibObjectCopy, obj, obj_src);
+}
+
+OCI_Object * OCI_API OCI_ObjectClone
+(
+    OCI_Object *obj
+)
+{
+    CALL_IMPL(OcilibObjectClone, obj);
 }
 
 OCI_ObjectType OCI_API OCI_ObjectGetType
@@ -4486,7 +4562,7 @@ OCI_Boolean OCI_API OCI_ObjectToText
 
 OCI_Pool* OCI_API OCI_PoolCreate
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     const OCI_Char     *db,
     OCI_PoolType        type,
     OCI_UInt32          min_con,
@@ -4509,7 +4585,7 @@ OCI_Connection* OCI_API OCI_PoolGetConnection
 (
     OCI_Pool           *pool,
     const OCI_Char     *tag,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     CALL_IMPL(OcilibPoolGetConnection, pool, tag, auth);
@@ -4870,6 +4946,23 @@ OCI_Boolean OCI_API OCI_VectorFree
 )
 {
     CALL_IMPL(OcilibVectorFree, vect);
+}
+
+OCI_Boolean OCI_API OCI_VectorCopy
+(
+    OCI_Vector *vect,
+    OCI_Vector *vect_src
+)
+{
+    CALL_IMPL(OcilibVectorCopy, vect, vect_src);
+}
+
+OCI_Vector * OCI_API OCI_VectorClone
+(
+    OCI_Vector *vect
+)
+{
+    CALL_IMPL(OcilibVectorClone, vect);
 }
 
 OCI_Vector** OCI_API OCI_VectorArrayCreate
@@ -6766,14 +6859,12 @@ const OCI_Char* OCI_API OCI_StatementGetSqlVerb
     CALL_IMPL(OcilibStatementGetSqlVerb, stmt);
 }
 
-OCI_Boolean OCI_API OCI_StatementGetParseBindNames
+OCI_StringList* OCI_API OCI_StatementGetParseBindNames
 (
-    OCI_Statement   * stmt,
-    OCI_UInt32      * count,
-    const OCI_Char*** names
+    OCI_Statement * stmt
 )
 {
-    CALL_IMPL(OcilibStatementGetParseBindNames, stmt, count, names);
+    CALL_IMPL(OcilibStatementGetParseBindNames, stmt);
 }
 
 OCI_Error* OCI_API OCI_StatementGetBatchError
@@ -6810,12 +6901,12 @@ OCI_Subscription* OCI_API OCI_SubscriptionCreate
     CALL_IMPL(OcilibSubscriptionCreate, con, name, type, handler, ctx, mode, timeout);
 }
 
-OCI_Boolean OCI_API OCI_SubscriptionUnregister
+OCI_Boolean OCI_API OCI_SubscriptionFree
 (
     OCI_Subscription* sub
 )
 {
-    CALL_IMPL(OcilibSubscriptionUnregister, sub);
+    CALL_IMPL(OcilibSubscriptionFree, sub);
 }
 
 OCI_Boolean OCI_API OCI_SubscriptionAddStatement
@@ -6905,6 +6996,14 @@ OCI_Boolean OCI_API OCI_TimestampCopy
 )
 {
     CALL_IMPL(OcilibTimestampCopy, tmsp, tmsp_src);
+}
+
+OCI_Timestamp * OCI_API OCI_TimestampClone
+(
+    OCI_Timestamp *tmsp
+)
+{
+    CALL_IMPL(OcilibTimestampClone, tmsp);
 }
 
 OCI_Int32 OCI_API OCI_TimestampCheck
@@ -7321,27 +7420,12 @@ OCI_SodaCollectionCursor* OCI_API OCI_SodaDatabaseGetCollections
  * OCI_SodaDatabaseGetCollectionNames
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Char** OCI_API OCI_SodaDatabaseGetCollectionNames
+OCI_StringList* OCI_API OCI_SodaDatabaseGetCollectionNames
 (
-    OCI_SodaDatabase *sdb,
-    OCI_UInt32       *count
+    OCI_SodaDatabase *sdb
 )
 {
-    CALL_IMPL(OcilibSodaDatabaseGetCollectionNames, sdb, count);
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OCI_SodaDatabaseFreeCollectionNames
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OCI_API OCI_SodaDatabaseFreeCollectionNames
-(
-    OCI_SodaDatabase *sdb,
-    OCI_Char        **names,
-    OCI_UInt32        count
-)
-{
-    CALL_IMPL(OcilibSodaDatabaseFreeCollectionNames, sdb, names, count);
+    CALL_IMPL(OcilibSodaDatabaseGetCollectionNames, sdb);
 }
 
 OCI_SodaDocument* OCI_API OCI_SodaDocumentCreateFromText
@@ -7759,27 +7843,12 @@ OCI_SodaDocument* OCI_API OCI_SodaCollectionGetDataGuide
  * OCI_SodaCollectionListIndexes
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Char** OCI_API OCI_SodaCollectionListIndexes
+OCI_StringList* OCI_API OCI_SodaCollectionListIndexes
 (
-    OCI_SodaCollection *coll,
-    OCI_UInt32         *count
+    OCI_SodaCollection *coll
 )
 {
-    CALL_IMPL(OcilibSodaCollectionListIndexes, coll, count);
-}
-
-/* --------------------------------------------------------------------------------------------- *
- * OCI_SodaCollectionFreeIndexNames
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OCI_API OCI_SodaCollectionFreeIndexNames
-(
-    OCI_SodaCollection *coll,
-    OCI_Char          **names,
-    OCI_UInt32          count
-)
-{
-    CALL_IMPL(OcilibSodaCollectionFreeIndexNames, coll, names, count);
+    CALL_IMPL(OcilibSodaCollectionListIndexes, coll);
 }
 
 OCI_Boolean OCI_API OCI_SodaCollectionSave
@@ -7897,6 +7966,14 @@ OCI_Boolean OCI_API OCI_JsonCopy
 )
 {
     CALL_IMPL(OcilibJsonCopy, dest, src);
+}
+
+OCI_Json * OCI_API OCI_JsonClone
+(
+    OCI_Json *json
+)
+{
+    CALL_IMPL(OcilibJsonClone, json);
 }
 
 OCI_Boolean OCI_API OCI_JsonSetMutable
@@ -8340,7 +8417,6 @@ OCI_Boolean OCI_API OCI_JsonNodeCopy
 {
     CALL_IMPL(OcilibJsonNodeCopy, node, src);
 }
-
 OCI_Boolean OCI_API OCI_JsonNodeRemoveField
 (
     OCI_JsonNode   *node,

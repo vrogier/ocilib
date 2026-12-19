@@ -232,7 +232,7 @@ The standalone demos in `demo/` take their connection parameters from environmen
 - `OCILIB_DEMO_USR` — user name
 - `OCILIB_DEMO_PWD` — password
 
-The unit test suite (`tests/`, gtest-based, 2,400+ tests covering the C and C++ APIs) requires a reachable Oracle database. Connection parameters are read at startup from environment variables (see `tests/ocilib_tests.h` for the full list):
+The unit test suite (`tests/`, gtest-based, 2,500+ tests covering the C and C++ APIs) requires a reachable Oracle database. Connection parameters are read at startup from environment variables (see `tests/ocilib_tests.h` for the full list):
 
 - `OCILIB_TEST_DB` — connection string (e.g. `localhost:1521/FREEPDB1`)
 - `OCILIB_TEST_USR` / `OCILIB_TEST_PWD` — application user credentials

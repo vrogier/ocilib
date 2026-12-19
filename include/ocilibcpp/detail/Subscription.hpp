@@ -32,15 +32,15 @@ namespace ocilib
 
     inline Subscription::Subscription(OCI_Subscription* pSubscription)
     {
-        AcquireTransient(pSubscription, static_cast<core::Handle*>(nullptr));
+        AcquireTransient(pSubscription, core::HandleStore::ResolveControl(OCI_HandleGetEnvironment(pSubscription)));
     }
 
-    inline void Subscription::Register(const Connection& connection, StringArg name, ChangeTypes changeTypes, NotifyHandlerProc handler,SubscriptionMode mode,
-                                       UInt32 timeout)
+    inline Subscription::Subscription(const Connection& connection, StringArg name, ChangeTypes changeTypes, NotifyHandlerProc handler, SubscriptionMode mode,
+                                      UInt32 timeout)
     {
         Environment* env = Environment::GetInstance(connection.GetEnvironment());
 
-        AcquireAllocated
+        AcquireAllocatedWithNotification
         (
             core::Check
             (
@@ -52,19 +52,26 @@ namespace ocilib
                     mode.GetValue(), timeout
                 )
             ),
-            connection.GetHandle()
+            env->GetEnvironmentHandle(),
+            OnFreeHandle
         );
 
         env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), std::move(handler));
     }
 
-    inline void Subscription::Unregister()
+    inline void Subscription::OnFreeHandle(core::Handle* handle)
     {
-        Environment* env = Environment::GetInstance(GetEnvironment());
+        auto control = (handle->GetKind() == core::HandleKind::Subscription) ? static_cast<core::HandleControl<OCI_Subscription*>*>(handle) : nullptr;
 
-        env->SetUserCallback<Subscription::NotifyHandlerProc>(static_cast<OCI_Subscription*>(*this), nullptr);
+        if (!control || !control->GetHandle())
+        {
+            return;
+        }
 
-        Release();
+        if (auto env = Environment::GetInstance(handle->GetEnvironment()))
+        {
+            env->SetUserCallback<Subscription::NotifyHandlerProc>(control->GetHandle(), nullptr);
+        }
     }
 
     inline void Subscription::Watch(StringArg sql)
@@ -89,16 +96,9 @@ namespace ocilib
 
     inline Connection Subscription::GetConnection() const
     {
-        core::Handle* selfHandle = this->GetHandle();
-        core::Handle* parentHandle = selfHandle ? selfHandle->GetParent() : nullptr;
-        core::Handle* connectionParent = parentHandle ? parentHandle->GetParent() : GetHandle();
+        OCI_Connection* connection = core::Check(OCI_SubscriptionGetConnection(*this));
 
-        return Connection
-               (
-                   core::Check(OCI_SubscriptionGetConnection(*this)),
-                   connectionParent,
-                   false
-               );
+        return Connection(connection, core::HandleStore::ResolveControl(connection), false);
     }
 
 }

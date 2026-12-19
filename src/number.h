@@ -85,6 +85,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibNumberCopy
     OCI_Number* number_src
 );
 
+OCI_SYM_LOCAL OCI_Number* OcilibNumberClone
+(
+    OCI_Number *number
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibNumberToString
 (
     OCI_Number     *number,

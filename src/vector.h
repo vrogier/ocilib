@@ -126,10 +126,15 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorToString
     OCI_Size   *length
 );
 
-OCI_SYM_LOCAL OCI_Boolean OcilibVectorAssign
+OCI_SYM_LOCAL OCI_Boolean OcilibVectorCopy
 (
     OCI_Vector *vect,
     OCI_Vector *vect_src
+);
+
+OCI_SYM_LOCAL OCI_Vector* OcilibVectorClone
+(
+    OCI_Vector *vect
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibVectorWriteText

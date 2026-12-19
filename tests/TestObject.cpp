@@ -1133,6 +1133,33 @@ namespace TestCApi
     }
 
 
+
+    TEST_F(TestObjectAttrs, CloneOnPopulatedObject_CopiesAttributeValues)
+    {
+        ASSERT_TRUE(OCI_ObjectSetInt32(obj, OCI_TEXT("I"), 99));
+        ASSERT_TRUE(OCI_ObjectSetString(obj, OCI_TEXT("S"), OCI_TEXT("clone me")));
+
+        const auto clone = OCI_ObjectClone(obj);
+        ASSERT_NE(nullptr, clone);
+        EXPECT_EQ(99, OCI_ObjectGetInt32(clone, OCI_TEXT("I")));
+        EXPECT_EQ(String(OCI_TEXT("clone me")), String(OCI_ObjectGetString(clone, OCI_TEXT("S"))));
+
+        ASSERT_TRUE(OCI_ObjectFree(clone));
+    }
+
+    TEST_F(TestObjectAttrs, CloneThenModifyOriginal_CloneKeepsValue)
+    {
+        ASSERT_TRUE(OCI_ObjectSetInt32(obj, OCI_TEXT("I"), 99));
+
+        const auto clone = OCI_ObjectClone(obj);
+        ASSERT_NE(nullptr, clone);
+
+        ASSERT_TRUE(OCI_ObjectSetInt32(obj, OCI_TEXT("I"), 1));
+        EXPECT_EQ(99, OCI_ObjectGetInt32(clone, OCI_TEXT("I")));
+
+        ASSERT_TRUE(OCI_ObjectFree(clone));
+    }
+
     class TestObjectNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestObjectNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -1146,6 +1173,7 @@ namespace TestCApi
             { "ObjectArrayCreate", [] { return nullptr == OCI_ObjectArrayCreate(nullptr, 1); } },
             { "ObjectArrayFree", [] { return !OCI_ObjectArrayFree(nullptr); } },
             { "ObjectAssign", [] { return !OCI_ObjectCopy(nullptr, nullptr); } },
+            { "ObjectClone", [] { return nullptr == OCI_ObjectClone(nullptr); } },
             { "ObjectCreate", [] { return nullptr == OCI_ObjectCreate(nullptr); } },
             { "ObjectFree", [] { return !OCI_ObjectFree(nullptr); } },
             { "ObjectGetBigInt", [] { return 0 == OCI_ObjectGetInt64(nullptr, OCI_TEXT("x")); } },

@@ -440,4 +440,135 @@ namespace TestCppApi
         EXPECT_NO_THROW(Vector vect(env));
     }
 
+
+    TEST(TestVectorCpp, CopyConstructOnPopulatedVector_CopiesContent)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+        Environment& env = GetEnvironmentCpp();
+
+        Vector vect(env);
+        static std::vector<float> values = { 1.5f, -2.5f, 3.5f };
+        vect.Set(values);
+
+        Vector copy(vect);
+        ASSERT_FALSE(copy.IsNull());
+        EXPECT_TRUE(values == copy.Get<float>());
+    }
+
+    TEST(TestVectorCpp, AssignFromPopulatedVector_CopiesContent)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+        Environment& env = GetEnvironmentCpp();
+
+        Vector vect(env);
+        static std::vector<float> values = { 1.5f, -2.5f, 3.5f };
+        vect.Set(values);
+
+        Vector copy;
+        copy = vect;
+        ASSERT_FALSE(copy.IsNull());
+        EXPECT_TRUE(values == copy.Get<float>());
+    }
+
+    TEST(TestVectorCpp, CloneOnPopulatedVector_CopiesContent)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+        Environment& env = GetEnvironmentCpp();
+
+        Vector vect(env);
+        static std::vector<float> values = { 1.5f, -2.5f, 3.5f };
+        vect.Set(values);
+
+        auto clone = vect.Clone();
+        ASSERT_FALSE(clone.IsNull());
+        EXPECT_TRUE(values == clone.Get<float>());
+        EXPECT_EQ(vect.GetDimensionCount(), clone.GetDimensionCount());
+        EXPECT_EQ(vect.GetFormat(), clone.GetFormat());
+    }
+
+    TEST(TestVectorCpp, CloneThenModifyOriginal_CloneKeepsContent)
+    {
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_4, "vector descriptors require Oracle client 23.4+");
+        Environment& env = GetEnvironmentCpp();
+
+        Vector vect(env);
+        static std::vector<float> values = { 1.5f, -2.5f, 3.5f };
+        vect.Set(values);
+
+        auto clone = vect.Clone();
+        ASSERT_FALSE(clone.IsNull());
+
+        static std::vector<float> others = { 9.0f, 9.0f, 9.0f };
+        vect.Set(others);
+        EXPECT_TRUE(values == clone.Get<float>());
+    }
+
+
+    TEST(TestVectorCpp, CloneOnSparseVector_PreservesSparseStorage)
+    {
+        Environment& env = GetEnvironmentCpp();
+
+        SKIP_UNLESS(GetTestCaps().client_ver >= OCI_23_7, "sparse vector descriptors require Oracle client 23.7+");
+
+        Vector vect(env);
+
+        static std::vector<OCI_UInt32> indices_in = { 0, 3 };
+        static std::vector<OCI_Float>  values_in  = { 1.5f, 2.5f };
+
+        vect.SetSparse(indices_in, values_in, 5);
+
+        auto clone = vect.Clone();
+        ASSERT_FALSE(clone.IsNull());
+        EXPECT_TRUE(clone.IsSparse());
+
+        std::vector<OCI_UInt32> indices_out;
+        std::vector<OCI_Float>  values_out;
+
+        clone.GetSparse(indices_out, values_out);
+
+        ASSERT_EQ(2, indices_out.size());
+        ASSERT_EQ(2, values_out.size());
+        EXPECT_EQ(0, indices_out[0]);
+        EXPECT_EQ(3, indices_out[1]);
+        EXPECT_FLOAT_EQ(1.5f, values_out[0]);
+        EXPECT_FLOAT_EQ(2.5f, values_out[1]);
+    }
+
+
+    TEST(TestVectorCpp, CloneEmptyVector_YieldsValidEmptyClone)
+    {
+        Environment& env = GetEnvironmentCpp();
+
+        Vector v(env);
+        auto clone = v.Clone();
+
+        ASSERT_FALSE(clone.IsNull());
+    }
+
+    TEST(TestVectorCpp, CopyAssignEmptyVector_ResetsTargetToEmpty)
+    {
+        Environment& env = GetEnvironmentCpp();
+
+        Vector empty(env);
+        Vector target(env);
+        target.FromString(OCI_TEXT("[1,2,3]"), Vector::Float32, 3);
+        ASSERT_EQ(3u, target.GetDimensionCount());
+
+        target = empty;
+
+        /* copying an empty vector must empty the target, not leave content behind */
+        EXPECT_THROW((void)target.GetDimensionCount(), Exception);
+
+        /* the reset descriptor must be fully reusable */
+        target.FromString(OCI_TEXT("[4,5,6]"), Vector::Float32, 3);
+        EXPECT_EQ(3u, target.GetDimensionCount());
+    }
+
+    TEST(TestVectorCpp, CopyConstructFromNullVector_YieldsNull)
+    {
+        Vector a;
+        Vector b(a);
+        EXPECT_TRUE(b.IsNull());
+    }
+
 }

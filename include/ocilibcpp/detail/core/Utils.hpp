@@ -67,11 +67,16 @@ namespace ocilib
         }
 
         template<class F>
-        String GetText(F&& func)
+        String GetText(F&& func, Int32 maxLength)
         {
-            Size length = 0;
+            /* a known maximum length presizes the result and skips the length
+               query, which renders the whole value just like the fill call */
+            Size length = maxLength < 0 ? 0 : static_cast<Size>(maxLength);
 
-            Check(func(static_cast<OCI_Char*>(nullptr), &length));
+            if (maxLength < 0)
+            {
+                Check(func(static_cast<OCI_Char*>(nullptr), &length));
+            }
 
             String result(length + 1, OCI_Char{});
 

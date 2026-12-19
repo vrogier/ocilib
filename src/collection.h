@@ -58,6 +58,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibCollectionCopy
     OCI_Collection* coll_src
 );
 
+OCI_SYM_LOCAL OCI_Collection* OcilibCollectionClone
+(
+    OCI_Collection *coll
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibCollectionWriteText
 (
     OCI_Collection *coll,

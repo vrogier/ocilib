@@ -142,50 +142,107 @@
 #define OCI_ERR_MUTEX                       30
 #define OCI_ERR_INVALID_COMBINATION         31
 #define OCI_ERR_BUFFER_TOO_SMALL            32
+#define OCI_ERR_FILE_OPEN                   33
 
-#define OCI_ERR_COUNT                       33
+#define OCI_ERR_COUNT                       34
 
-/* Public OCILIB handles */
+/* Internal pointer / allocation type codes (OCI_PointerType).
 
-#define OCI_IPC_ERROR             9
-#define OCI_IPC_ENVIRONMENT      10
-#define OCI_IPC_TYPE_INFO        11
-#define OCI_IPC_CONNECTION       12
-#define OCI_IPC_POOL             13
-#define OCI_IPC_TRANSACTION      14
-#define OCI_IPC_STATEMENT        15
-#define OCI_IPC_RESULTSET        16
-#define OCI_IPC_COLUMN           17
-#define OCI_IPC_DATE             18
-#define OCI_IPC_TIMESTAMP        19
-#define OCI_IPC_INTERVAL         20
-#define OCI_IPC_LOB              21
-#define OCI_IPC_FILE             22
-#define OCI_IPC_LONG             23
-#define OCI_IPC_OBJECT           24
-#define OCI_IPC_COLLECTION       25
-#define OCI_IPC_ITERATOR         26
-#define OCI_IPC_ELEMENT          27
-#define OCI_IPC_NUMBER           28
-#define OCI_IPC_HASHTABLE        29
-#define OCI_IPC_BIND             30
-#define OCI_IPC_REF              31
-#define OCI_IPC_DIRPATH          32
-#define OCI_IPC_NOTIFY           33
-#define OCI_IPC_EVENT            34
-#define OCI_IPC_ARRAY            35
-#define OCI_IPC_MSG              36
-#define OCI_IPC_ENQUEUE          37
-#define OCI_IPC_DEQUEUE          38
-#define OCI_IPC_AGENT            39
-#define OCI_IPC_XMLTYPE          40
-#define OCI_IPC_VECTOR           41
-#define OCI_IPC_SODA_DB          42
-#define OCI_IPC_SODA_COLL        43
-#define OCI_IPC_SODA_DOC         44
-#define OCI_IPC_SODA_OPTIONS     45
-#define OCI_IPC_SODA_COLL_CURSOR 46
-#define OCI_IPC_SODA_DOC_CURSOR  47
+   Single numeric namespace shared by handle type tags and internal memory
+   allocation tags. The values are compile-time constants only: no public API
+   consumes or returns them. Layout: scalar data types first, then the
+   internal-only allocation types, then public handle types last - so new
+   public handle types can always append at the end of the range without
+   renumbering anything.
+
+   Internal-only allocation types (OCI_IPC_LIST .. OCI_IPC_STATEMENT_ARRAY)
+   are implementation details, not part of any public contract. */
+
+/* scalar data types */
+
+#define OCI_IPC_BOOLEAN                0
+#define OCI_IPC_VOID                   1
+#define OCI_IPC_SHORT                  2
+#define OCI_IPC_INT                    3
+#define OCI_IPC_BIGINT                 4
+#define OCI_IPC_DOUBLE                 5
+#define OCI_IPC_FLOAT                  6
+#define OCI_IPC_STRING                 7
+#define OCI_IPC_PROC                   8
+
+/* internal-only allocation types - implementation details, never exposed
+   through handles; defined here because allocation type tags share the same
+   numeric namespace (indexed by the internal type-name table) */
+
+#define OCI_IPC_LIST                   9
+#define OCI_IPC_LIST_ITEM              10
+#define OCI_IPC_BIND_ARRAY             11
+#define OCI_IPC_DEFINE                 12
+#define OCI_IPC_HASHENTRY              13
+#define OCI_IPC_HASHENTRY_ARRAY        14
+#define OCI_IPC_HASHVALUE              15
+#define OCI_IPC_OCIDATE                16
+#define OCI_IPC_TM                     17
+#define OCI_IPC_RESULTSET_ARRAY        18
+#define OCI_IPC_PLS_RCODE_ARRAY        19
+#define OCI_IPC_SERVER_OUTPUT          20
+#define OCI_IPC_INDICATOR_ARRAY        21
+#define OCI_IPC_LEN_ARRAY              22
+#define OCI_IPC_BUFF_ARRAY             23
+#define OCI_IPC_LONG_BUFFER            24
+#define OCI_IPC_TRACE_INFO             25
+#define OCI_IPC_DP_COL_ARRAY           26
+#define OCI_IPC_BATCH_ERRORS           27
+#define OCI_IPC_STATEMENT_ARRAY        28
+
+/* public OCILIB handles */
+
+#define OCI_IPC_ERROR                  29
+#define OCI_IPC_ENVIRONMENT            30
+#define OCI_IPC_TYPE_INFO              31
+#define OCI_IPC_CONNECTION             32
+#define OCI_IPC_POOL                   33
+#define OCI_IPC_TRANSACTION            34
+#define OCI_IPC_STATEMENT              35
+#define OCI_IPC_RESULTSET              36
+#define OCI_IPC_COLUMN                 37
+#define OCI_IPC_DATE                   38
+#define OCI_IPC_TIMESTAMP              39
+#define OCI_IPC_INTERVAL               40
+#define OCI_IPC_LOB                    41
+#define OCI_IPC_FILE                   42
+#define OCI_IPC_LONG                   43
+#define OCI_IPC_OBJECT                 44
+#define OCI_IPC_COLLECTION             45
+#define OCI_IPC_ITERATOR               46
+#define OCI_IPC_ELEMENT                47
+#define OCI_IPC_NUMBER                 48
+#define OCI_IPC_HASHTABLE              49
+#define OCI_IPC_BIND                   50
+#define OCI_IPC_REF                    51
+#define OCI_IPC_DIRPATH                52
+#define OCI_IPC_NOTIFY                 53
+#define OCI_IPC_EVENT                  54
+#define OCI_IPC_ARRAY                  55
+#define OCI_IPC_MSG                    56
+#define OCI_IPC_ENQUEUE                57
+#define OCI_IPC_DEQUEUE                58
+#define OCI_IPC_AGENT                  59
+#define OCI_IPC_XMLTYPE                60
+#define OCI_IPC_VECTOR                 61
+#define OCI_IPC_SODA_DB                62
+#define OCI_IPC_SODA_COLL              63
+#define OCI_IPC_SODA_DOC               64
+#define OCI_IPC_SODA_OPTIONS           65
+#define OCI_IPC_SODA_COLL_CURSOR       66
+#define OCI_IPC_SODA_DOC_CURSOR        67
+#define OCI_IPC_JSON                   68
+#define OCI_IPC_JSON_NODE              69
+#define OCI_IPC_SHARDING_KEY           70
+#define OCI_IPC_AUTH_INFO              71
+#define OCI_IPC_STRING_LIST            72
+
+#define OCI_IPC_COUNT            (OCI_IPC_STRING_LIST + 1)
 
 /* binding */
 
@@ -745,12 +802,12 @@
 /*   DEBUG = other non-critical diagnostics (statement execute results, etc.)   */
 /*   TRACE = ENTER / LEAVE call tracing + the deepest diagnostics               */
 
-#define OCI_LOG_NONE                        0
-#define OCI_LOG_ERROR                       1
-#define OCI_LOG_WARN                        2
-#define OCI_LOG_INFO                        3
-#define OCI_LOG_DEBUG                       4
-#define OCI_LOG_TRACE                       5
+#define OCI_LOG_LEVEL_NONE                        0
+#define OCI_LOG_LEVEL_ERROR                       1
+#define OCI_LOG_LEVEL_WARN                        2
+#define OCI_LOG_LEVEL_INFO                        3
+#define OCI_LOG_LEVEL_DEBUG                       4
+#define OCI_LOG_LEVEL_TRACE                       5
 
 /* log categories â€” bitmask; OCILIB_LOG_CATEGORIES accepts a comma list         */
 /*   LIB = OCILIB diagnostics, exceptions, connect / prepare / execute,           */

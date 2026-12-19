@@ -45,7 +45,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 4 | Authentication redesign: `Connection`/`Pool` constructors and `Open()` take an `AuthInfo` object instead of `(db, user, pwd, sessionFlags)`; user/password convenience overloads removed | Medium (mechanical, every program) |
 | 5 | **All** indexes switch from 1-based to **0-based**: `coll[i]`/`node[i]`, iterators, and every index-taking method; index lookups return `Int32` with `-1` = miss | Medium–High (runtime, not compile-time) |
 | 6 | `Exception` model split: `GetType()` = error type, new `GetCategory()`, code getters → `GetCode()` | Low |
-| 7 | Subscription port moved to `Environment::SetSubscriptionPort`; `Dequeue::Subscribe` is now a static batch call | Low–Medium |
+| 7 | Subscription port moved to `Environment::SetSubscriptionPort`; `Subscription` is constructor-based shared RAII (`Register`/`Unregister` removed); `Dequeue::Subscribe` is now a static batch call | Low–Medium |
 | 8 | `Statement::Bind*` returns `BindInfo` instead of `void`; bind direction is immutable (`Register*` unchanged) | None (source-compatible) |
 | 9 | `ocilib::Mutex`, `ocilib::Thread`, `ocilib::ThreadKey` removed | Low–High |
 | 10 | `Environment::SessionXA` removed; explicit transaction branches remain available | Low |
@@ -55,7 +55,7 @@ For the C layer (`ocilib.h`), see `migration-guide-c-api.md`.
 | 14 | `OTEXT(x)` → `OCI_TEXT(x)`; underlying `otext` type → `OCI_Char` | Trivial (mechanical; old names still work via `compat.h`) |
 | 15 | C callback typedefs renamed (`POCI_ERROR` → `OCI_ErrorHandler`, `POCI_NOTIFY` → `OCI_NotifyHandler`, `POCI_NOTIFY_AQ` → `OCI_AQNotifyHandler`, `POCI_TAF_HANDLER` → `OCI_TAFHandler`, `POCI_HA_HANDLER` → `OCI_HAHandler`) | Trivial (mechanical; old names still work via `compat.h`) |
 | 16 | `Timestamp::Substract()` returns the `Interval` by value (interval type passed as argument) instead of filling a pre-allocated out-param | Trivial |
-| 17 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()`; `JsonNode::Assign()` renamed `CopyFrom()` | Low (compile-time) |
+| 17 | `Lob`/`File`/`Reference::Clone()` removed — use construct + `Assign()` | Low (compile-time) |
 | 18 | `Connection::GetDatabase()` renamed `Connection::GetDatabaseName()` | Trivial (mechanical) |
 | 19 | Public `Set*` methods return their enclosing object reference (`T&`) instead of `void`, enabling chained configuration | None (source-compatible) |
 | 20 | `Connection::GetPassword()` removed; use `Connection::ChangePassword(newPwd)` on an active connection, or `Environment::ChangePassword(auth, db, newPwd)` without one | Low |
@@ -229,7 +229,8 @@ takes `const Environment&`:
 
 ```cpp
 /* v4 */                              /* v5 */
-Number n(true /*create*/);        →    Number n(env, true);
+Number n(true /*create*/);        →    Number n(env);        // valid number, initialized to 0
+Number n(false);                  →    Number n;             // null — see note below
 Number n(value);                  →    Number n(env, value);
 Number n(str, format);            →    Number n(env, str, format);
 
@@ -255,6 +256,19 @@ vector operations; SQL errors still surface through their statement/connection c
 > **Note:** there is no public `Allocate()` escape hatch anymore — the internal
 > `Allocate(OCI_Environment*, core::Handle*)` is private. Always construct value
 > types through the `const Environment&` constructors (or `SysDate`/`SysTimestamp`).
+
+> **Note — `Number` construction and null semantics changed:** in v4, a
+> default-constructed `Number n;` (or `Number n(false)`) was null but *lazy* —
+> assigning a scalar (`n = 1.0`) silently allocated it through the global
+> environment, so the pattern worked. In v5 there is no global environment:
+> assigning a scalar into a null `Number` **throws**. Use `Number n(env)` — it
+> creates a valid number initialized to `0`, ready for assignment and arithmetic.
+> The v4-style boolean constructor `Number(env, true/false)` does not exist
+> anymore and fails to compile: pass a numeric initial value instead, or none
+> for zero. Side benefit: in v4, `Number n(true)` held an *uninitialized* value
+> (garbage, and `ToString()` raised `OCI-22060`) until first assignment; in v5
+> `Number n(env)` is a defined zero from the start.
+
 
 ### Objects owned by parents: unchanged (no `env` needed)
 
@@ -572,14 +586,12 @@ index-taking method (`Get`, `GetItem`, `GetFieldByIndex`, `GetColumn`, `Seek`,
 /* ---- v4 ---- */
 for (OCI_UInt32 i = 1, n = coll.GetSize(); i <= n; ++i)
     process(coll[i]);                     // coll[1] = first element
-JsonNode item = node[1];                  // node[1] = first JSON item
 auto it = coll.begin();                   // position 1
 for (; it != coll.end(); ++it) { /* ... */ }
 
 /* ---- v5 ---- */
 for (OCI_UInt32 i = 0, n = coll.GetSize(); i < n; ++i)
     process(coll[i]);                     // coll[0] = first element
-JsonNode item = node[0];                  // node[0] = first JSON item
 auto it = coll.begin();                   // position 0 — end() is now GetCount()
 for (; it != coll.end(); ++it) { /* ... */ }  // unchanged — iterators self-adjust
 ```
@@ -590,9 +602,8 @@ for (; it != coll.end(); ++it) { /* ... */ }  // unchanged — iterators self-ad
 |----|----|
 | `coll[i]`, `node[i]` — `i` 1-based | same syntax, `i` **0-based** |
 | `Collection<T>::begin()`/`end()` — positions 1 / `count+1` | positions **0** / `count` |
-| `JsonNode::begin()`/`end()` — positions 1 / `count+1` | positions **0** / `count` |
 | `coll[i]`/`node[i]` loops written `i = 1; i <= n` | rewrite `i = 0; i < n` — or better, a range-for |
-| `coll.GetElem(i)`, `coll.IsElementNull(i)`, `node.GetItem(i)`, `node.GetFieldByIndex(i)`, `node.GetFieldName(i)`, `node.SetItem(i)`/`InsertItem(i)`/`RemoveItem(i)`, `row.Get(i)`, `rs.GetColumn(i)`, `rs.Seek(SeekAbsolute, i)`, `ti.GetColumn(i)` — `i` 1-based | same methods — `i` now **0-based** (absolute seeks take the row index directly; `InsertItem` accepts `count` to append) |
+| `coll.GetElem(i)`, `coll.IsElementNull(i)`, `row.Get(i)`, `rs.GetColumn(i)`, `rs.Seek(SeekAbsolute, i)`, `ti.GetColumn(i)` — `i` 1-based | same methods — `i` now **0-based** (absolute seeks take the row index directly) |
 | `stmt.GetBind(i)`, `stmt.BindToResultSet`, `BindInfo` array positions (`SetNullAtPos`, `SetDataSizeAtPos`, `GetDataSizeAtPos`, `IsNullAtPos`), `dp.SetColumn(i,…)`, `dp.SetEntry(row,col,…)` — 1-based | same — all **0-based** |
 | `rs.GetColumnIndex(name)`, `ti.GetColumnIndex(name)`, `stmt.GetBindIndex(name)` — 1-based, `0` = not found | `Int32` result — **0-based** index, **`-1`** = not found |
 | `rs.GetCurrentRow()` — 1-based, `0` = not fetched | `Int32` result — **0-based** row, **`-1`** if not fetched/empty |
@@ -863,10 +874,15 @@ Do not rely on the compiler alone — these compile fine but behave differently:
    created by `RegisterXxx()` leaked through the shared name map, returning an
    internal position that could not be used with `GetBind()`. In v5 it returns
    **`-1`** for register names — registers are out-params, not binds.
-6. **Copy semantics use shared ownership backed by `std::shared_ptr`.** Handle
-   wrappers still behave as reference-counted smart handles — semantics are
-   preserved, but the old manual reference-list internals are gone. No source
-   change expected.
+6. **Copy semantics use shared ownership backed by `std::shared_ptr` — for
+   resource handles.** Wrappers such as `Environment`, `Connection`, `Statement`,
+   `Resultset`, `Pool` or `Transaction` behave as reference-counted smart
+   handles — copying shares the underlying handle, released when the last
+   wrapper dies. The old manual reference-list internals are gone; no source
+   change expected. **Value types are the deliberate exception**: `Date`,
+   `Number`, `Timestamp`, `Interval`, `Vector`, `Object`, `Collection<T>`,
+   `Json` and `AuthInfo` perform deep copies on copy construction and copy
+   assignment (see step 13).
 7. **`TypeInfo` wrong-kind probes now throw consistently.** Constructing a `TypeInfo`
    for an existing object with the wrong `TypeInfo::Type` (e.g. a view probed as
    `TypeInfo::Table`) now throws through the normal error channel, because the C
@@ -877,9 +893,12 @@ Do not rely on the compiler alone — these compile fine but behave differently:
    OCILIB-category errors change from `Error occurred at <location>: A null ...`
    to `Error occurred at <location>: LIB-00007: A null ...` (with the actual
    five-digit error code). Oracle-category diagnostics are unchanged.
-9. **New opt-in logging** (process-wide, env-var driven): `OCILIB_LOG`,
-   `OCILIB_LOG_CATEGORIES`, `OCILIB_LOG_OUTPUT`, `OCILIB_LOG_FLUSH` — set before constructing
-   `Environment`. Useful for debugging a migration.
+9. **New opt-in logging** (process-wide): `OCILIB_LOG_LEVEL`,
+   `OCILIB_LOG_CAT`, `OCILIB_LOG_OUTPUT` — set before constructing
+   `Environment` — or configured at runtime through `ocilib::Log::SetConfiguration()`,
+   whose `std::function` handler receives `Log::Message` lines with zero-copy
+   `StringView` text (valid for the duration of the call) for bridging into
+   application logging systems. Useful for debugging a migration.
 
 ---
 
@@ -896,20 +915,56 @@ env.SetSubscriptionPort(port);
 unsigned int port = env.GetSubscriptionPort();   // read back / auto-assigned
 ```
 
-### 8.2 `Subscription::Register` lost its `port` parameter, gained `mode`
+### 8.2 `Subscription` is constructor-based shared RAII
 
 ```cpp
-/* v4 */ void Register(const Connection&, const ostring& name, ChangeTypes,
-                       NotifyHandlerProc, unsigned int port = 0, unsigned int timeout = 0);
-/* v5 */ void Register(const Connection&, const String& name, ChangeTypes,
-                       NotifyHandlerProc,
-                       SubscriptionMode mode = Subscription::ModeDefault,
-                       unsigned int timeout = 0);
+/* v4 */
+Subscription sub;
+sub.Register(con, name, changes, handler, port, timeout);
+/* ... */
+sub.Unregister();
+
+/* v5 */
+env.SetSubscriptionPort(port);              // once, before the first subscription
+Subscription sub(con, name, changes, handler,
+                 Subscription::ModeDefault, timeout);
+/* ... — no Unregister(): the last owning wrapper release unregisters and frees it */
+```
+
+`Subscription::Register()` and `Subscription::Unregister()` are removed. Creation is
+the constructor, whose signature is:
+
+```cpp
+Subscription(const Connection& connection, StringArg name, ChangeTypes changeTypes,
+             NotifyHandlerProc handler,
+             SubscriptionMode mode = Subscription::ModeDefault,
+             UInt32 timeout = 0);
 ```
 
 `mode` is a `Subscription::SubscriptionMode` enum (`Subscription::ModeDefault` /
 `Subscription::ModeSecureNotification`, i.e. `OCI_SRM_*`). Keep the default to
 preserve v4 behavior; `ModeSecureNotification` requires Oracle client 12c+.
+
+Like `Connection` and `Pool`, subscription wrappers share ownership of the same
+underlying handle: copies do not duplicate the server registration. The callback
+registration is removed automatically and the subscription is unregistered/freed when
+the last owning wrapper is released. The default constructor still creates a null
+subscription, which is useful as a movable/assignable member or out-of-scope target;
+assigning a null subscription is the explicit way to release one ownership reference
+early:
+
+```cpp
+Subscription sub;
+{
+    Subscription registered(con, name, changes, handler);
+    sub = registered;       // shared ownership — no second server registration
+}                           // registered releases one reference; sub remains valid
+
+sub = Subscription();       // release this reference; teardown occurs with the last owner
+```
+
+The `Environment` destructor remains the safety net for subscriptions still owned at
+environment shutdown, but depending on that order is not the intended lifecycle.
 
 ### 8.3 `Dequeue::Subscribe` is now a static batch call
 
@@ -1069,15 +1124,57 @@ copy2.Assign(file);           // Assign allocates the locator for null wrappers
 | `Lob<T,U>::Clone()` | removed — construct + `Lob::Assign(const Lob&)` |
 | `File::Clone()` | removed — construct + `File::Assign(const File&)` |
 | `Reference::Clone()` | removed — construct + `Reference::Assign(const Reference&)` |
-| `JsonNode::Assign(src)` | renamed `JsonNode::CopyFrom(src)` (it deep-copies content — not a reference assignment) |
 
 `Assign()` allocates the destination handle first when called on a
 default-constructed (null) wrapper, using the source connection/type
 information — so `Blob b; b.Assign(src);` works.
 
 Value/content types are unaffected: `Date`, `Timestamp`, `Interval`, `Number`,
-`Object`, `Collection<T>`, `Json` and `JsonNode` keep their `Clone()` methods,
-which genuinely return independent copies.
+`Object`, `Collection<T>` and `Json` keep their `Clone()` methods,
+which genuinely return independent copies. `JsonNode` has no `Clone()` — a node
+only exists within its document; use `CopyFrom()` to copy node content into an
+existing node, including across documents. Internally they now delegate to the
+new one-call C clones (`OCI_DateClone()` and siblings), so the create-then-copy
+dance no longer appears in the wrapper implementations.
+
+`Vector` joins the value-type family in v5: it gains a copy constructor, copy
+assignment and `Clone()`, all performing deep copies of the vector content (in
+v4 vectors could not be copied at all).
+
+**`Object`, `Collection<T>` and `Json` become full value types**: they gain
+copy construction and copy assignment performing deep copies through the same
+mechanism (in v4 both operations shared the underlying handle through reference
+counting). Code that relied on copy-construction aliasing for these three types
+must now share a single wrapper instance explicitly (by pointer or reference)
+instead of copying it.
+
+All value types (`Date`, `Number`, `Timestamp`, `Interval`, `Vector`, `Object`,
+`Collection<T>`, `Json`) also gain **move construction and move assignment**:
+assigning or constructing from a temporary transfers the handle instead of
+deep-copying it — so fixture-style sequences like `json = Json(con);` remain
+cheap handle transfers, exactly as in v4.
+
+Deep copies are independent in **content**, with type-dependent wrapper
+lifetimes. A copy or clone is never parented to the transient statement or
+resultset chain it may have been fetched through. Scalar environment-backed
+types (`Date`, `Number`, `Timestamp`, `Interval`, `Vector`) adopt their owning
+environment's lifetime and can therefore outlive the connection they were
+fetched through, subject to the normal rule that the environment outlives all its
+objects. `Object`, `Collection<T>` and `Json` remain connection-scoped because
+they depend on connection-owned metadata or use the connection in their
+operations; they survive statement teardown but are invalidated when their
+owning connection is released. The same connection scope applies to distinct
+locator handles allocated by `Lob::Assign()`, `File::Assign()` and
+`Reference::Assign()`.
+
+Null-source copies are uniform in v5: copy-constructing or copy-assigning from a null wrapper nulls the target for all value types instead of throwing (this supersedes the v4 throw-on-null-copy behavior of the scalar types).
+
+One edge case is worth knowing: a `Json` document created with `Json(con)`
+and never populated is *empty* — it has no content yet. Copying or cloning an
+empty document yields a valid empty copy rather than failing; copying an empty
+source into a populated destination resets the destination to the empty state
+(the same applies to `Vector` — see `OCI_JsonCopy()` and `OCI_VectorCopy()`
+for the exact contract, including destinations that do not own their content).
 
 ---
 
@@ -1318,8 +1415,10 @@ can reduce server round-trips while increasing client-side row-buffer memory.
         GetInternalErrorCode() → GetCode(); audit every Exception::GetMessage()
         call and replace it with ToString() wherever the v4 composed diagnostic
         is expected.
-10. [ ] env.SetSubscriptionPort(port) before subscriptions; drop `port` arg from
-        Subscription::Register; convert Dequeue::Subscribe to the static batch form.
+10. [ ] env.SetSubscriptionPort(port) before subscriptions; replace default-construct
+        + Subscription::Register with the Subscription constructor; remove every
+        Subscription::Unregister call and rely on shared RAII teardown; convert
+        Dequeue::Subscribe to the static batch form.
 11. [ ] Replace ocilib::Mutex/Thread/ThreadKey with <mutex>/<thread>/thread_local.
 12. [ ] Remove Environment::SessionXA; use explicit Transaction/OCI_Transaction branches where applicable.
 13. [ ] Timestamp::Substract(lsh, rsh, result) → result = Timestamp::Substract(lsh, rsh, type).

@@ -287,15 +287,14 @@ OCI_SodaCollectionCursor * OcilibSodaDatabaseGetCollections
  * OcilibSodaDatabaseGetCollectionNames
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Char** OcilibSodaDatabaseGetCollectionNames
+OCI_StringList* OcilibSodaDatabaseGetCollectionNames
 (
-    OCI_SodaDatabase * sdb,
-    OCI_UInt32       * count
+    OCI_SodaDatabase * sdb
 )
 {
     ENTER_FUNC
     (
-        /* returns */ OCI_Char**, NULL,
+        /* returns */ OCI_StringList*, NULL,
         /* context */ OCI_IPC_SODA_DB, sdb
     );
 
@@ -306,10 +305,7 @@ OCI_Char** OcilibSodaDatabaseGetCollectionNames
     OCI_UInt32                found  = 0;
 
     CHECK_PTR(OCI_IPC_SODA_DB, sdb);
-    CHECK_PTR(OCI_IPC_VOID, count);
     CHECK_SODA_ENABLED(sdb->con);
-
-    *count = 0;
 
     names = OcilibMemoryAlloc(sdb->env, OCI_IPC_VOID, sizeof(*names), cap, TRUE);
 
@@ -350,9 +346,9 @@ OCI_Char** OcilibSodaDatabaseGetCollectionNames
     CHECK(OcilibSodaCollectionCursorFree(cursor));
     cursor = NULL;
 
-    *count = found;
+    /* the list handle adopts the array in all cases - including failure */
 
-    SET_RETVAL(names);
+    SET_RETVAL(OcilibStringListWrap(sdb->env, names, found));
     names = NULL;
 
     CLEANUP_AND_EXIT_FUNC
@@ -380,41 +376,3 @@ OCI_Char** OcilibSodaDatabaseGetCollectionNames
     );
 }
 
-/* --------------------------------------------------------------------------------------------- *
- * OcilibSodaDatabaseFreeCollectionNames
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibSodaDatabaseFreeCollectionNames
-(
-    OCI_SodaDatabase * sdb,
-    OCI_Char        ** names,
-    OCI_UInt32         count
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_SODA_DB, sdb
-    );
-
-    OCI_UInt32 i = 0;
-
-    CHECK_PTR(OCI_IPC_SODA_DB, sdb);
-
-    if (NULL != names)
-    {
-        for (i = 0; i < count; i++)
-        {
-            if (NULL != names[i])
-            {
-                OcilibMemoryFree(sdb->env, names[i]);
-            }
-        }
-
-        OcilibMemoryFree(sdb->env, names);
-    }
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
-}

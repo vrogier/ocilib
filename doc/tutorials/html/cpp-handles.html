@@ -43,6 +43,7 @@
 <li>explain what happens when you copy a <code>ocilib::Connection</code> (or any wrapper)</li>
 <li>tell owned handles from borrowed ones in the C++ API</li>
 <li>predict when the underlying <code>OCI_*</code> handle actually gets freed</li>
+<li>explain the cost of automatic lifetime management and what it buys</li>
 <li>use <code>Close()</code> for early release without breaking the sharing model</li>
 <li>know which types can really copy or clone their content</li>
 </ul>
@@ -70,6 +71,7 @@ ocilib::Connection ─┼─ shared_ptr ──► HandleControl ──► OCI_Co
                     │                    │  parent / children links
                     │                    │  free-notification hook
                     └─ the last shared_ptr out triggers the free
+                       (unless Close()/parent cascade already did)
 </code></pre></div>
 
 <ul>
@@ -114,6 +116,19 @@ side <em>created</em> the object or merely <em>observed</em> it:</p>
 </table>
 <p>Borrowed handles mirror the C rule "don't free what you didn't create" — the
 wrapper stays valid only while its owner lives.</p>
+<div class="admonition warning">
+<p class="admonition-title">Fetched object values are volatile views — not ordinary objects</p>
+<p>Borrowed handles have a sharper edge for the object <em>values</em> read out of
+resultsets and collections (<code>Number</code>, <code>Date</code>, <code>Timestamp</code>, <code>Interval</code>,
+<code>Object</code>, <code>Collection</code>, <code>Vector</code>, <code>Json</code>, LOBs, <code>File</code>, <code>Reference</code>):
+the memory backing them is <strong>reused</strong> by the owning resultset or collection.
+What <code>rs.Get&lt;Number&gt;(0)</code> or <code>coll.Get(0)</code> returns is a live view of the
+current row/element — retaining it silently reads wrong values later.
+Consume the value immediately or take a snapshot with <code>.Clone()</code> while the
+view is still valid. The full rules and per-type recipes are in
+<a href="fetch-getters.html">Fetching rows</a>, <a href="collections-basics.html">Collections basics</a>
+and <a href="copy-clone.html">Copying and cloning</a>.</p>
+</div>
 <h2 id="the-handle-store-one-control-block-per-oci-handle">The handle store — one control block per OCI handle</h2>
 <p>Each <code>ocilib::Environment</code> keeps a registry (the <code>HandleStore</code>) mapping raw
 <code>OCI_*</code> handles to their control blocks. When the C++ layer wraps a handle it
@@ -126,6 +141,17 @@ consults the store first:</p>
   double-free it.</li>
 <li><strong>new?</strong> → a fresh control block is created, registered, and linked under its
   parent.</li>
+</ul>
+<p>Two implementation details matter for understanding the cost model:</p>
+<ul>
+<li><strong>Store entries are weak references.</strong> The store can <em>find</em> a control block
+  but never <em>keeps it alive</em> — lifetimes stay decided by wrapper shares and the
+  ownership tree alone. When a control block dies, its store entry simply goes
+  stale and is dropped.</li>
+<li><strong>The store is sharded.</strong> The table is split into 32 independently locked
+  shards keyed by the raw handle value, so two threads wrapping <em>different</em>
+  handles almost never touch the same lock. This is what makes concurrent
+  wrapper creation scale instead of serializing on one environment-wide mutex.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Environments must come from the C++ API</p>
@@ -149,28 +175,196 @@ Resultset):</p>
   lifetime; if you drop every wrapper of a statement, it is freed even though
   its connection outlives it.</li>
 </ul>
+<p>A control block is linked to its parent exactly once, the first time a
+parented wrapper is created — a single atomic claim prevents racing threads
+from double-linking a shared control. The parent's child list is a compact
+vector with O(1) removal, so teardown cost stays flat even for hubs with
+thousands of children. The environment — parent of every scalar you create
+from it, from every thread — goes one step further: its child list is split
+into 8 independently locked shards, one per thread, so threads creating dates
+and numbers concurrently do not queue on a single lock.</p>
 <p>Freeing is <strong>idempotent and thread-safe</strong>: the raw handle is swapped out
 atomically, so the first <code>Free()</code>/<code>Close()</code> wins and racing wrappers see a
 no-op — no double-free even under <code>OCI_ENV_THREADED</code>.</p>
-<h2 id="explicit-release-close-and-friends">Explicit release — <code>Close()</code> and friends</h2>
-<p>Automatic release happens at scope exit, but Oracle-side resources are real
-(server sessions, cursors, latches). To give one up <em>early</em>, call the wrapper's
-explicit close — it drops that wrapper's share; the actual OCI free still waits
-for the last sharer:</p>
+<h2 id="what-happens-when-the-environment-dies">What happens when the environment dies</h2>
+<p>The root rule bears repeating: the <code>Environment</code> must outlive everything
+created from it — destroying it while other threads still use its objects is
+unsupported, exactly as in the underlying OCI layer. But because real programs
+do occasionally let wrappers outlive their environment by mistake, it is worth
+knowing what the machinery does in that situation.</p>
+<p>Teardown happens in a fixed order:</p>
+<ol>
+<li><strong>the cascade walks the ownership tree</strong> — every live child handle is
+   invalidated in the correct order, deepest objects first;</li>
+<li><strong>the handle store is drained</strong> — any remaining registered handle that was
+   not reachable through the tree is invalidated too;</li>
+<li>only then is the store itself released.</li>
+</ol>
+<p>The result is a safety net rather than a crash: a wrapper that outlives its
+environment becomes an <em>inert shell</em> — it cannot touch Oracle memory anymore,
+throws if you try to use it, and is cheap to destroy. The machinery can
+guarantee this because control blocks reach the store through a non-owning
+link whose ordering is fully controlled by the steps above — one of the small
+deliberate design decisions that keep the per-object cost down without
+sacrificing safety.</p>
+<h2 id="the-cost-of-automatic-lifetime-management">The cost of automatic lifetime management</h2>
+<p>This machinery is not zero-overhead. Every C++ wrapper share participates in reference counting, handle-store registration, and parent/child tracking. That cost is deliberate: it is what allows the API to invalidate children safely instead of leaving dangling Oracle handles.</p>
+<p>Indicative release-build measurements on one Windows x64 machine, using the repeatable benchmark in <code>scripts/benchmark/cpp-auto-lifetime-management</code>, show the following order of magnitude:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th style="text-align: right;">raw C cost</th>
+<th style="text-align: right;">C++ RAII cost</th>
+<th style="text-align: right;">C++ overhead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>transient scalar resultset access</td>
+<td style="text-align: right;">0.02 µs</td>
+<td style="text-align: right;">0.06 µs</td>
+<td style="text-align: right;">about 0.04 µs per access</td>
+</tr>
+<tr>
+<td>owned scalar create/free</td>
+<td style="text-align: right;">0.27 µs</td>
+<td style="text-align: right;">0.59 µs</td>
+<td style="text-align: right;">about 0.32 µs per object</td>
+</tr>
+<tr>
+<td>scalar clone/free</td>
+<td style="text-align: right;">0.29 µs</td>
+<td style="text-align: right;">0.63 µs</td>
+<td style="text-align: right;">about 0.34 µs per object</td>
+</tr>
+<tr>
+<td>shared <code>Connection</code> copy/destroy</td>
+<td style="text-align: right;">negligible</td>
+<td style="text-align: right;">0.01 µs</td>
+<td style="text-align: right;">about 11 ns per copy</td>
+</tr>
+</tbody>
+</table>
+<p>Those per-operation figures look large in ratio, but they shrink quickly once real Oracle work is involved:</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">raw C</th>
+<th style="text-align: right;">C++ RAII</th>
+<th style="text-align: right;">C++ overhead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fetch 10000 rows, 3 typed getters per row (local database)</td>
+<td style="text-align: right;">7.66 ms</td>
+<td style="text-align: right;">8.59 ms</td>
+<td style="text-align: right;">about 12%</td>
+</tr>
+<tr>
+<td>create 1000 temporary CLOBs (one server round trip each)</td>
+<td style="text-align: right;">83.9 ms</td>
+<td style="text-align: right;">85.5 ms</td>
+<td style="text-align: right;">about 2%</td>
+</tr>
+<tr>
+<td>full mass ownership tree (creation and teardown)</td>
+<td style="text-align: right;">88.2 ms</td>
+<td style="text-align: right;">90.7 ms</td>
+<td style="text-align: right;">about 3%</td>
+</tr>
+</tbody>
+</table>
+<p>The fetch loop is the worst realistic case: the database is local, the rows are tiny, and every row builds three typed values. With a remote server or wider rows, the network and the server dominate even more.</p>
+<p>The transient-access comparison still has the largest relative difference — roughly 2.5–3× in that benchmark — because the raw C getter only returns a borrowed pointer while the C++ expression constructs and destroys a complete lifetime-managed wrapper. The absolute cost is small: since v5 resultset pinning, repeated access to the same column reuses a pinned control block instead of rebuilding a wrapper every time, which cut the transient cost by about an order of magnitude during v5 development.</p>
+<p>A diagnostic decomposition of that transient-wrapper cost gives approximately:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th style="text-align: right;">Typical cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>control-block allocation/destruction</td>
+<td style="text-align: right;">about 0.12 µs</td>
+</tr>
+<tr>
+<td>handle-store registration/removal increment</td>
+<td style="text-align: right;">about 0.12–0.16 µs</td>
+</tr>
+<tr>
+<td>parent/child registration/removal increment</td>
+<td style="text-align: right;">about 0.08–0.11 µs</td>
+</tr>
+</tbody>
+</table>
+<p>The control block itself is compact — 88 bytes for scalar types, down from 112 in early v5 development.</p>
+<p>The cost remains linear with the number of live objects. In a stress tree containing thousands of environment-owned dates and connection-owned temporary CLOBs, the stable client-side measurements were approximately:</p>
+<table>
+<thead>
+<tr>
+<th>Mass-tree phase</th>
+<th style="text-align: right;">Typical overhead per child object</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>date creation/registration</td>
+<td style="text-align: right;">about 0.27 µs</td>
+</tr>
+<tr>
+<td>environment cascade and date release</td>
+<td style="text-align: right;">about 0.21 µs</td>
+</tr>
+<tr>
+<td>destruction of post-cascade null wrapper shells</td>
+<td style="text-align: right;">about 0.06 µs</td>
+</tr>
+<tr>
+<td>aggregate child teardown</td>
+<td style="text-align: right;">about 0.27 µs</td>
+</tr>
+</tbody>
+</table>
+<p>Increasing the number of live child objects did not show superlinear growth. The per-object cost stayed in the same range.</p>
+<p>Multithreaded transient churn scales well. In an extreme test where threads continuously created and destroyed transient scalar wrappers, aggregate C++ cost <em>decreased</em> from roughly 0.07 µs per access with one thread to about 0.023 µs with four threads — the sharded store and pinning do their job.</p>
+<p>Children of one shared parent scale less well. Every scalar you create from an environment — <code>Date</code>, <code>Number</code>, <code>Timestamp</code>, <code>Interval</code>, and their copies and clones — is a child of that environment. With one environment and many threads, which is the usual layout, all of those objects link into the same parent. The environment's sharded child list removes most of the lock contention; what remains is the update of the parent's reference counts on every link. Measured with no Oracle work at all, linking and unlinking costs about 0.18 µs with one thread; four threads sharing the environment cost about 0.15–0.16 µs aggregate per object (about 0.35 µs before sharding), against about 0.05 µs with distinct parents.</p>
+<p>In real object creation this C++ cost is partly hidden by a larger one underneath: object allocation on a shared environment serializes inside the Oracle client layer itself. Raw C creation and destruction, with no C++ code involved, degrades from about 0.24 µs per object with one thread to 0.92 µs with four.</p>
+<p>What this overhead buys is substantial:</p>
+<ul>
+<li>child wrappers are invalidated instead of dereferencing freed Oracle handles;</li>
+<li>parent destruction releases dependent resources in the correct order;</li>
+<li>duplicate wrappers for the same raw handle share one owner instead of double-freeing it;</li>
+<li>copies and clones receive the correct environment or connection lifetime;</li>
+<li>explicit cleanup remains deterministic even when wrapper objects outlive their parent.</li>
+</ul>
+<p>For ordinary database code, network and server execution normally dominate these sub-microsecond costs. The overhead becomes visible only in tight client-side loops that create large numbers of short-lived wrappers — for example repeatedly wrapping the same scalar value in a fetch loop. In such code, fetch or copy the value once and reuse it rather than recreating wrappers unnecessarily. Do not work around the tracking model itself: it is the mechanism that makes the lifetime guarantees possible.</p>
+<h2 id="explicit-release-close-on-connections-and-pools">Explicit release — <code>Close()</code> on connections and pools</h2>
+<p>Automatic release happens when the last shared wrapper for a control block is released. <code>Close()</code> is different: it is an explicit operation on the underlying resource, not merely the loss of one wrapper share.</p>
+<p>For a connection or pool, <code>Close()</code> invalidates the shared control immediately. Every wrapper sharing it observes a null/closed object, and the underlying Oracle resource is still released exactly once:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ocilib</span><span class="o">::</span><span class="n">Connection</span><span class="w"> </span><span class="nf">con</span><span class="p">(</span><span class="n">ocilib</span><span class="o">::</span><span class="n">AuthInfo</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="n">usr</span><span class="p">,</span><span class="w"> </span><span class="n">pwd</span><span class="p">),</span><span class="w"> </span><span class="n">db</span><span class="p">);</span>
-<span class="n">ocilib</span><span class="o">::</span><span class="n">Connection</span><span class="w"> </span><span class="n">alsoCon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">con</span><span class="p">;</span><span class="w">   </span><span class="c1">// same OCI_Connection</span>
+<span class="n">ocilib</span><span class="o">::</span><span class="n">Connection</span><span class="w"> </span><span class="n">alsoCon</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">con</span><span class="p">;</span><span class="w">   </span><span class="c1">// same underlying connection</span>
 
-<span class="n">con</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span><span class="w">                        </span><span class="c1">// drops con's share — still open!</span>
-<span class="n">alsoCon</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span><span class="w">                    </span><span class="c1">// last share out → OCI_ConnectionFree now</span>
+<span class="n">con</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span><span class="w">                        </span><span class="c1">// closes/invalidates the shared control now</span>
+
+<span class="c1">// con and alsoCon are both null here; neither can use the connection</span>
 </code></pre></div>
 
-<p><code>Close()</code> exists on <code>Connection</code>, <code>Lob</code>, <code>File</code>, <code>Pool</code>, …; a closed wrapper
-reads as false in <code>if (wrapper)</code> and can be re-<code>Open</code>ed/re-acquired.</p>
+<p>For a connection obtained from a pool, closing the connection returns it to the pool rather than necessarily severing the physical server session. The wrapper invalidation rule is the same: all wrappers sharing that connection control become closed.</p>
+<p>Closing a pool invalidates the pool control and cascades to live child objects belonging to it. As always, the control-block machinery ensures that the underlying Oracle resource is released once even when several wrappers exist.</p>
+<div class="admonition note">
+<p class="admonition-title">LOB and file <code>Close()</code> operations are unrelated</p>
+<p><code>Lob::Close()</code> and <code>File::Close()</code> are Oracle object-state operations. They close an opened LOB or server file, but they do not destroy the C++ wrapper, free the locator handle, or invalidate other wrappers. Do not confuse them with <code>Connection::Close()</code> or <code>Pool::Close()</code>.</p>
+</div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
-<li>Copy a <code>Connection</code> into a second variable, <code>Close()</code> the first — run a
-   statement through the second: still connected, because the last sharer
-   holds the handle.</li>
+<li>Copy a <code>Connection</code> into a second variable, <code>Close()</code> the first — verify
+   that both wrappers become null, because closing is an operation on the shared
+   underlying connection.</li>
 <li>Call <code>stmt.GetConnection()</code> twice and compare with <code>==</code> — same underlying
    control block, courtesy of the handle store.</li>
 <li>Let a <code>Resultset</code> outlive… nothing — observe it becomes unusable after its
@@ -188,20 +382,27 @@ reads as false in <code>if (wrapper)</code> and can be re-<code>Open</code>ed/re
 <li><strong>Keeping children after freeing the parent</strong> — the cascade frees them for
   you, but the wrapper objects then hold closed handles; check with
   <code>if (wrapper)</code> before reuse.</li>
-<li><strong>Expecting <code>Close()</code> to close now</strong> — it releases <em>your</em> share; other
-  copies keep the handle alive by design.</li>
+<li><strong>Expecting <code>Close()</code> to affect only one wrapper</strong> — for connections and
+  pools it invalidates the shared resource control, so every copy becomes closed.</li>
+<li><strong>Confusing unrelated close operations</strong> — <code>Lob::Close()</code> and <code>File::Close()</code>
+  change Oracle object state; they do not free the wrapper or locator handle.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
 <li>C++ wrappers share a control block; the last <code>shared_ptr</code> out frees the OCI
-  handle — copies share rather than duplicate, except for the scalar value
-  types documented in <a href="copy-clone.html">copying and cloning</a>.</li>
+  handle unless explicit closure or parent cascade teardown already did —
+  copies share rather than duplicate, except for the scalar value types
+  documented in <a href="copy-clone.html">copying and cloning</a>.</li>
 <li>Owned handles are freed on release; borrowed ones (getters, raw-pointer
   constructors) are never freed by the wrapper.</li>
 <li>The environment's handle store deduplicates wrappers — one control block per
   raw handle — and requires <code>ocilib::Environment</code>-created environments.</li>
-<li>Freeing cascades down the parent/child tree; <code>Close()</code> releases your share
-  early, safely, thread-safe.</li>
+<li>Freeing cascades down the parent/child tree; <code>Connection::Close()</code> and
+  <code>Pool::Close()</code> invalidate the shared resource immediately for every wrapper.</li>
+<li>Environment teardown cascades the tree then drains the store; wrappers that
+  outlive their environment become inert shells that throw if used.</li>
+<li>Automatic tracking has a measurable but linear sub-microsecond cost per object;
+  in exchange, wrappers are invalidated safely instead of dangling.</li>
 </ul>
 <p><strong>Next:</strong> what copying really means for each type —
 <a href="copy-clone.html">copying, assigning, and cloning</a>.</p>

@@ -136,6 +136,29 @@ for (auto &&p : prods)
 }
 ```
 
+!!! warning "Object elements are volatile views — `Clone()` to keep them"
+    For scalar element types (`int`, `double`, `String`, ...) `Get()`, `operator[]`
+    and the iterator yield independent copies. For object element types (`Number`,
+    `Date`, `Timestamp`, `Interval`, `Object`, `Vector`, `Json`, LOBs, `File`,
+    `Reference`) they yield a **volatile view** that borrows memory owned by the
+    collection: the view is valid only until the **next element access on the same
+    collection** — reading any element, at any index, invalidates the previous one,
+    which then silently reads wrong values:
+
+    ```cpp
+    Number a = coll.Get(0);   // a IS the view — no copy happens
+    Number b = coll.Get(1);   // accessing another element invalidates a!
+    // a now silently reads garbage or b's value
+
+    Number x = coll.Get(0).Clone();   // stable snapshot — safe to retain
+    Number y = coll.Get(1).Clone();
+    ```
+
+    Consume each element immediately inside the loop (the common case — perfectly
+    fine), or `Clone()` the ones you need to keep. This mirrors the C rule "pulled
+    elements are borrowed", but it is a bigger trap in C++ because the returned
+    objects *look* like ordinary value types.
+
 ## Putting it together — the typical sequence
 
 Collections are array-typed columns — VARRAYs and nested tables:

@@ -224,7 +224,7 @@ tutorials:</p>
 <tr>
 <td><strong>shared</strong></td>
 <td>C++ wrappers share ownership of one underlying control block/handle.</td>
-<td>The last wrapper release frees the underlying handle; do not free it manually.</td>
+<td>The last wrapper release frees the underlying handle unless it has already been explicitly closed or invalidated; do not free it manually.</td>
 </tr>
 </tbody>
 </table>

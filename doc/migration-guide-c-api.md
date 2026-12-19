@@ -49,7 +49,7 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 7 | `boolean` → `OCI_Boolean`; fixed-width `OCI_Int*`/`OCI_UInt*`/`OCI_Size`/`OCI_Float`/`OCI_Double` typedefs | Low (mechanical) |
 | 8 | `*2` suffixes renamed `*ByName`; LOB read/write/append signatures; `OCI_CollGetElem2` removed | Low (mechanical) |
 | 9 | `OCI_Bind{Type}` / `OCI_BindArrayOf{Type}` return `OCI_Bind*`, take a mandatory bind direction, and `OCI_BindSetDirection` is removed | Low–Medium |
-| 10 | Subscription port moved to the environment; `OCI_SubscriptionRegister` gained `mode`; `OCI_DequeueSubscribe` is now a batch call | Low–Medium |
+| 10 | Subscription port moved to the environment; `OCI_SubscriptionRegister`/`OCI_SubscriptionUnregister` renamed `OCI_SubscriptionCreate`/`OCI_SubscriptionFree`; creation gained `ctx` and `mode`; `OCI_DequeueSubscribe` is now a batch call | Low–Medium |
 | 11 | Threading API removed (`OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey`) | Low–High (depends on usage) |
 | 12 | Raw `OCI_HandleGet*` accessors removed | Low–Medium |
 | 13 | `OCI_SESSION_XA` session mode removed; explicit global transaction branches remain available | Low |
@@ -66,6 +66,38 @@ For the C++ layer (`ocilib.hpp`), see `migration-guide-cpp-api.md`.
 | 24 | `OCI_ConnectionGetPassword` removed; use `OCI_ConnectionChangePassword(con, new_pwd)` on an active connection, or `OCI_DatabaseChangePassword(auth, db, new_pwd)` without one | Low |
 | 25 | `OCI_StatementGetAffectedRows` and `OCI_ResultsetGetRowCount` return `OCI_UInt64` | Low |
 | 26 | `OCI_ResultsetGetColl[ByName]` renamed `OCI_ResultsetGetCollection[ByName]` | Trivial (mechanical; old names aliased) |
+| 27 | `OCI_StatementGetParseBindNames` returns a caller-owned `OCI_StringList*` instead of filling a library-owned array through out-parameters; inspect with `OCI_StringListGetCount`/`OCI_StringListGetItem`, release with `OCI_StringListFree` | Low (compile-time) |
+
+
+### Bind-name inspection: library-owned → caller-owned snapshot
+
+v4 filled a caller-provided `const OCI_Char***` with a pointer into memory owned
+by the statement handle — valid only until the next parse or statement free:
+
+```c
+/* v4 */
+OCI_UInt32 count = 0;
+const OCI_Char** names = NULL;
+OCI_GetParseBindNames(stmt, &count, &names);   /* library-owned: do not free, expires with the statement */
+```
+
+v5 returns an immutable self-describing snapshot you own:
+
+```c
+/* v5 */
+OCI_StringList* names = OCI_StatementGetParseBindNames(stmt);
+
+for (OCI_UInt32 i = 0; i < OCI_StringListGetCount(names); i++)
+{
+    const OCI_Char* name = OCI_StringListGetItem(names, i);   /* list-owned: valid until OCI_StringListFree */
+}
+
+OCI_StringListFree(names);
+```
+
+The snapshot is independent of the statement lifetime and immune to re-parsing.
+The same `OCI_StringList` contract is used by the new SODA inspection APIs
+(`OCI_SodaDatabaseGetCollectionNames`, `OCI_SodaCollectionListIndexes`).
 
 > **ABI warning:** v5 is source-migration oriented, not binary compatible.
 > Compatibility macros preserve many old *source* names, but a v4-built executable,
@@ -156,7 +188,7 @@ OCI_Boolean    OCI_EnvironmentSetHAHandler(OCI_Environment *env, OCI_HAHandler h
 const OCI_Char*   OCI_EnvironmentGetLocaleString(OCI_Environment *env, OCI_LocaleCode code);
 OCI_Boolean    OCI_EnvironmentSetFormat(OCI_Environment *env, OCI_FormatType type, const OCI_Char *format);
 const OCI_Char*   OCI_EnvironmentGetFormat(OCI_Environment *env, OCI_FormatType type);
-OCI_Boolean    OCI_DatabaseChangePassword(const OCI_AuthInfo *auth,
+OCI_Boolean    OCI_DatabaseChangePassword(OCI_AuthInfo *auth,
                                    const OCI_Char *db, const OCI_Char *new_pwd);
 ```
 
@@ -204,12 +236,12 @@ required when the vector is bound, registered, or fetched through SQL.
 ```c
 OCI_HashTable* OCI_HashTableCreate(OCI_Environment *env, OCI_UInt32 size, OCI_HashType type);
 
-OCI_Boolean OCI_DatabaseStartup(OCI_Environment *env, const OCI_AuthInfo *auth,
+OCI_Boolean OCI_DatabaseStartup(OCI_Environment *env, OCI_AuthInfo *auth,
                                 const OCI_Char *db,
                                 OCI_DatabaseStartMode start_mode,
                                 OCI_DatabaseStartFlag start_flag, const OCI_Char *spfile);
 
-OCI_Boolean OCI_DatabaseShutdown(OCI_Environment *env, const OCI_AuthInfo *auth,
+OCI_Boolean OCI_DatabaseShutdown(OCI_Environment *env, OCI_AuthInfo *auth,
                                  const OCI_Char *db,
                                  OCI_DatabaseShutdownMode shut_mode,
                                  OCI_DatabaseShutdownFlag shut_flag);
@@ -534,7 +566,6 @@ index-returning functions are 0-based**, and lookups that can miss return
 | Type info columns | `OCI_TypeInfoGetColumn(typinf, i)` |
 | Binds | `OCI_StatementGetBind(stmt, i)`; array element position `pos` of `OCI_BindSetNullAtPos`, `OCI_BindSetNotNullAtPos`, `OCI_BindIsNullAtPos`, `OCI_BindSetDataSizeAtPos`, `OCI_BindGetDataSizeAtPos` (scalar binds use position `0`) |
 | Collections | `OCI_CollGetElem`, `OCI_CollSetElem`, `OCI_CollDeleteElem` |
-| JSON DOM | `OCI_JsonNodeGetFieldName`, `OCI_JsonNodeGetFieldByIndex`, `OCI_JsonNodeGetItem`, `OCI_JsonNodeSetItem`, `OCI_JsonNodeInsertItem`, `OCI_JsonNodeRemoveItem`, `OCI_JsonNodeRemoveItems` |
 | Direct path | `OCI_DirectPathSetColumn(dp, i,…)` and the row/column arguments of `OCI_DirectPathSetEntry`/`GetEntry`/`GetEntryCount` |
 
 ### Return values — new 0-based or `-1` semantics
@@ -575,7 +606,7 @@ index-returning functions are 0-based**, and lookups that can miss return
    Enable warnings on the environment if the application wants warning notifications.
    The setting is evaluated when the warning is raised; toggling it later does not
    retroactively hide or reveal the diagnostic.
-3. **Row-level change notifications now fire.** `OCI_SubscriptionRegister` with
+3. **Row-level change notifications now fire.** `OCI_SubscriptionCreate` with
    `OCI_CNT_ROWS` now actually delivers per-row events with rowids — previously they
    were silently dropped. Audit notification handlers for assumptions.
 4. **AQ dequeue registration is atomic.** `OCI_DequeueSubscribe` registers all queues
@@ -616,10 +647,15 @@ index-returning functions are 0-based**, and lookups that can miss return
    statement. Do not mix independent handle hierarchies unless an API explicitly
    documents that combination as supported.
 12. **New opt-in logging.** Set environment variables before `OCI_EnvironmentCreate`:
-    - `OCILIB_LOG` — `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
-    - `OCILIB_LOG_CATEGORIES` — `LIB`, `MEM`, `OCI`, `ALL` (default `ALL`)
+    - `OCILIB_LOG_LEVEL` — `NONE` (default), `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`
+    - `OCILIB_LOG_CAT` — `LIB`, `MEM`, `OCI`, `ALL` (default `ALL`)
     - `OCILIB_LOG_OUTPUT` — `STDERR` (default), `STDOUT`, or a file path
-    - `OCILIB_LOG_FLUSH` — `ON` (default) flushes every line; `OFF` reduces hot-path I/O cost but can lose buffered lines if the process terminates abnormally
+
+    Or configure it programmatically at runtime with `OCI_LogSetConfiguration()`:
+    one `OCI_LogConfig` struct covers level, categories, text output and an
+    `OCI_LogHandler` callback that receives structured `OCI_LogMessage` lines —
+    the bridge into application logging systems. The call atomically replaces
+    the whole configuration or fails without touching it.
 
 ---
 
@@ -857,7 +893,7 @@ not a mutable property. `OCI_BindGetDirection()` remains available for introspec
 `OCI_Register*` functions are unchanged — they still return `OCI_Boolean` and are
 output-only registrations.
 
-Affected: `OCI_BindBoolean`, `OCI_Bind{Number,Short,UnsignedShort,Int,UnsignedInt,BigInt,UnsignedBigInt,String,Raw,Double,Float,Date,Timestamp,Interval,Lob,File,Object,Vector,Coll,Ref,Statement,Long,Json}` and all `OCI_BindArrayOf{…}` variants — or, in v5 names, every `OCI_StatementBind*` factory.
+Affected: `OCI_BindBoolean`, `OCI_Bind{Number,Short,UnsignedShort,Int,UnsignedInt,BigInt,UnsignedBigInt,String,Raw,Double,Float,Date,Timestamp,Interval,Lob,File,Object,Vector,Coll,Ref,Statement,Long}` and all `OCI_BindArrayOf{…}` variants — or, in v5 names, every `OCI_StatementBind*` factory.
 
 ```c
 /* v4 — input bind */
@@ -925,7 +961,22 @@ OCI_SubscriptionCreate(con, name, type, handler, ctx, mode, timeout);
 `OCI_SRM_SECURE_NOTIFICATION` (client initiates it; requires Oracle client 12c+).
 Use `OCI_SRM_DEFAULT` to keep v4 behavior.
 
-### 10.3 `OCI_DequeueSubscribe` is now a batch call
+### 10.3 Teardown is `OCI_SubscriptionFree`
+
+```c
+/* v4 */
+OCI_SubscriptionUnregister(sub);
+
+/* v5 */
+OCI_SubscriptionFree(sub);
+```
+
+The operation still unregisters the server-side notification before releasing the
+client-side subscription handle; the name now follows the same create/free lifecycle
+model as the other v5 handle types. `compat.h` aliases the v4 name unless
+`OCI_NO_COMPAT` is defined.
+
+### 10.4 `OCI_DequeueSubscribe` is now a batch call
 
 ```c
 /* v4 — one dequeue, explicit port */
@@ -1155,6 +1206,29 @@ The OCI-client-side figure is no longer exposed.
   never copy content. This split finally matches the pre-existing
   `OCI_LobCopy` (content) vs `OCI_LobAssign` (locator) distinction.
 
+- **New `Clone` family** — one-call duplication into a new handle:
+  `OCI_DateClone`, `OCI_NumberClone`, `OCI_TimestampClone`, `OCI_IntervalClone`,
+  `OCI_ObjectClone`, `OCI_CollectionClone`, `OCI_JsonClone`
+  and `OCI_VectorClone` take a single source handle and return an independent
+  deep copy in a newly allocated handle (free it with the matching
+  `OCI_<Type>Free`). This replaces the v4 create-then-copy dance — which for
+  timestamps and intervals also meant querying the subtype first:
+
+  ```c
+  /* v4 */
+  OCI_Timestamp *copy = OCI_TimestampCreate(env, OCI_TimestampGetType(src));
+  OCI_TimestampAssign(copy, src);
+
+  /* v5 */
+  OCI_Timestamp *copy = OCI_TimestampClone(src);
+  ```
+
+  `OCI_VectorCopy()` is also new: vector copy/clone was previously internal
+  only. Note: cloning a collection array element yields a standalone
+  collection. JSON nodes are deliberately excluded from the family — a node
+  only exists within its document, so copy node content explicitly with
+  `OCI_JsonNodeCopy()` instead.
+
 - **New convenience helpers** (pure additions, adopt if useful):
 
   ```c
@@ -1380,6 +1454,7 @@ OCI_NumberToText(n, fmt, buffer, &len);    /* write */
         folded into that direction and removed.
 14. [ ] Call OCI_EnvironmentSetSubscriptionPort(env, port) before subscriptions;
         drop `port` and add `ctx` in OCI_SubscriptionCreate;
+        replace OCI_SubscriptionUnregister with OCI_SubscriptionFree;
         convert OCI_DequeueSubscribe to (con, array, count, timeout, cb, ctx).
 15. [ ] Replace OCI_Mutex*/OCI_Thread*/OCI_ThreadKey* with <threads.h>.
 16. [ ] Remove OCI_SESSION_XA; use explicit OCI_Transaction branches where applicable.
@@ -1765,23 +1840,6 @@ names — they were already locator/reference assignments, never content copies.
 | `OCI_IterGetNext` | `OCI_IteratorGetNext` |
 | `OCI_IterGetPrev` | `OCI_IteratorGetPrev` |
 
-### Json
-
-| v4 name | v5 name |
-|---------|---------|
-| `OCI_JsonNodeGetBigInt` | `OCI_JsonNodeGetInt64` |
-| `OCI_JsonNodeGetBigUInt` | `OCI_JsonNodeGetUInt64` |
-| `OCI_JsonNodeGetInt` | `OCI_JsonNodeGetInt32` |
-| `OCI_JsonNodeGetShort` | `OCI_JsonNodeGetInt16` |
-| `OCI_JsonNodeGetUInt` | `OCI_JsonNodeGetUInt32` |
-| `OCI_JsonNodeGetUShort` | `OCI_JsonNodeGetUInt16` |
-| `OCI_JsonNodeSetBigInt` | `OCI_JsonNodeSetInt64` |
-| `OCI_JsonNodeSetBigUInt` | `OCI_JsonNodeSetUInt64` |
-| `OCI_JsonNodeSetInt` | `OCI_JsonNodeSetInt32` |
-| `OCI_JsonNodeSetShort` | `OCI_JsonNodeSetInt16` |
-| `OCI_JsonNodeSetUInt` | `OCI_JsonNodeSetUInt32` |
-| `OCI_JsonNodeSetUShort` | `OCI_JsonNodeSetUInt16` |
-
 ### Message
 
 | v4 name | v5 name |
@@ -1882,8 +1940,6 @@ names — they were already locator/reference assignments, never content copies.
 | `OCI_GetIntByName` | `OCI_ResultsetGetInt32ByName` |
 | `OCI_GetInterval` | `OCI_ResultsetGetInterval` |
 | `OCI_GetIntervalByName` | `OCI_ResultsetGetIntervalByName` |
-| `OCI_GetJson` | `OCI_ResultsetGetJson` |
-| `OCI_GetJsonByName` | `OCI_ResultsetGetJsonByName` |
 | `OCI_GetLob` | `OCI_ResultsetGetLob` |
 | `OCI_GetLobByName` | `OCI_ResultsetGetLobByName` |
 | `OCI_GetLong` | `OCI_ResultsetGetLong` |
@@ -1959,7 +2015,6 @@ names — they were already locator/reference assignments, never content copies.
 | `OCI_BindFloat` | `OCI_StatementBindFloat` |
 | `OCI_BindInt` | `OCI_StatementBindInt32` |
 | `OCI_BindInterval` | `OCI_StatementBindInterval` |
-| `OCI_BindJson` | `OCI_StatementBindJson` |
 | `OCI_BindLob` | `OCI_StatementBindLob` |
 | `OCI_BindLong` | `OCI_StatementBindLong` |
 | `OCI_BindNumber` | `OCI_StatementBindNumber` |
@@ -2017,7 +2072,6 @@ names — they were already locator/reference assignments, never content copies.
 | `OCI_RegisterFloat` | `OCI_StatementRegisterFloat` |
 | `OCI_RegisterInt` | `OCI_StatementRegisterInt32` |
 | `OCI_RegisterInterval` | `OCI_StatementRegisterInterval` |
-| `OCI_RegisterJson` | `OCI_StatementRegisterJson` |
 | `OCI_RegisterLob` | `OCI_StatementRegisterLob` |
 | `OCI_RegisterNumber` | `OCI_StatementRegisterNumber` |
 | `OCI_RegisterObject` | `OCI_StatementRegisterObject` |
@@ -2045,6 +2099,7 @@ names — they were already locator/reference assignments, never content copies.
 | v4 name | v5 name |
 |---------|---------|
 | `OCI_SubscriptionRegister` | `OCI_SubscriptionCreate` |
+| `OCI_SubscriptionUnregister` | `OCI_SubscriptionFree` |
 
 ---
 

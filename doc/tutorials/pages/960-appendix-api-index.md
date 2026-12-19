@@ -144,6 +144,10 @@ Each family links to the tutorial page that teaches it.
 
 `OCI_LobAppend`, `OCI_LobAppendLob`, `OCI_LobArrayCreate`, `OCI_LobArrayFree`, `OCI_LobAssign`, `OCI_LobClose`, `OCI_LobCopy`, `OCI_LobCopyFromFile`, `OCI_LobCreate`, `OCI_LobEnableBuffering`, `OCI_LobErase`, `OCI_LobFlush`, `OCI_LobFree`, `OCI_LobGetChunkSize`, `OCI_LobGetConnection`, `OCI_LobGetLength`, `OCI_LobGetMaxSize`, `OCI_LobGetOffset`, `OCI_LobGetType`, `OCI_LobIsEqual`, `OCI_LobIsRemote`, `OCI_LobIsTemporary`, `OCI_LobOpen`, `OCI_LobRead`, `OCI_LobSeek`, `OCI_LobTruncate`, `OCI_LobWrite`
 
+## `OCI_Log* — Logging` → [logging](logging.html)
+
+`OCI_LogSetConfiguration`
+
 ## `OCI_Long* — Long` → [longs](longs.html)
 
 `OCI_LongCreate`, `OCI_LongFree`, `OCI_LongGetBuffer`, `OCI_LongGetSize`, `OCI_LongGetType`, `OCI_LongRead`, `OCI_LongWrite`
@@ -218,7 +222,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_SodaCollection* — SodaCollection` → [soda-basics](soda-basics.html)
 
-`OCI_SodaCollectionCreateIndex`, `OCI_SodaCollectionDocumentCount`, `OCI_SodaCollectionDocumentCountWithFilter`, `OCI_SodaCollectionDrop`, `OCI_SodaCollectionDropIndex`, `OCI_SodaCollectionFind`, `OCI_SodaCollectionFindOne`, `OCI_SodaCollectionFindOneByKey`, `OCI_SodaCollectionFree`, `OCI_SodaCollectionFreeIndexNames`, `OCI_SodaCollectionGetConnection`, `OCI_SodaCollectionGetDataGuide`, `OCI_SodaCollectionGetMetadata`, `OCI_SodaCollectionGetName`, `OCI_SodaCollectionInsertDocument`, `OCI_SodaCollectionInsertMany`, `OCI_SodaCollectionIsMapped`, `OCI_SodaCollectionListIndexes`, `OCI_SodaCollectionRemove`, `OCI_SodaCollectionRemoveOneByKey`, `OCI_SodaCollectionReplaceOne`, `OCI_SodaCollectionReplaceOneByKey`, `OCI_SodaCollectionSave`, `OCI_SodaCollectionTruncate`
+`OCI_SodaCollectionCreateIndex`, `OCI_SodaCollectionDocumentCount`, `OCI_SodaCollectionDocumentCountWithFilter`, `OCI_SodaCollectionDrop`, `OCI_SodaCollectionDropIndex`, `OCI_SodaCollectionFind`, `OCI_SodaCollectionFindOne`, `OCI_SodaCollectionFindOneByKey`, `OCI_SodaCollectionFree`, `OCI_SodaCollectionGetConnection`, `OCI_SodaCollectionGetDataGuide`, `OCI_SodaCollectionGetMetadata`, `OCI_SodaCollectionGetName`, `OCI_SodaCollectionInsertDocument`, `OCI_SodaCollectionInsertMany`, `OCI_SodaCollectionIsMapped`, `OCI_SodaCollectionListIndexes`, `OCI_SodaCollectionRemove`, `OCI_SodaCollectionRemoveOneByKey`, `OCI_SodaCollectionReplaceOne`, `OCI_SodaCollectionReplaceOneByKey`, `OCI_SodaCollectionSave`, `OCI_SodaCollectionTruncate`
 
 ## `OCI_SodaCollectionCursor* — SodaCollectionCursor` → [soda-advanced](soda-advanced.html)
 
@@ -226,7 +230,7 @@ Each family links to the tutorial page that teaches it.
 
 ## `OCI_SodaDatabase* — SodaDatabase` → [soda-basics](soda-basics.html)
 
-`OCI_SodaDatabaseCreate`, `OCI_SodaDatabaseCreateCollection`, `OCI_SodaDatabaseFree`, `OCI_SodaDatabaseFreeCollectionNames`, `OCI_SodaDatabaseGetCollectionNames`, `OCI_SodaDatabaseGetCollections`, `OCI_SodaDatabaseGetConnection`, `OCI_SodaDatabaseOpenCollection`
+`OCI_SodaDatabaseCreate`, `OCI_SodaDatabaseCreateCollection`, `OCI_SodaDatabaseFree`, `OCI_SodaDatabaseGetCollectionNames`, `OCI_SodaDatabaseGetCollections`, `OCI_SodaDatabaseGetConnection`, `OCI_SodaDatabaseOpenCollection`
 
 ## `OCI_SodaDocument* — SodaDocument` → [soda-basics](soda-basics.html)
 
@@ -240,13 +244,17 @@ Each family links to the tutorial page that teaches it.
 
 `OCI_SodaOptionsCreate`, `OCI_SodaOptionsFree`, `OCI_SodaOptionsSetFetchArraySize`, `OCI_SodaOptionsSetFilter`, `OCI_SodaOptionsSetHint`, `OCI_SodaOptionsSetKey`, `OCI_SodaOptionsSetKeys`, `OCI_SodaOptionsSetLimit`, `OCI_SodaOptionsSetLock`, `OCI_SodaOptionsSetSkip`, `OCI_SodaOptionsSetVersion`
 
+## `OCI_StringList* — StringList` → [soda-advanced](soda-advanced.html)
+
+`OCI_StringListGetCount`, `OCI_StringListGetItem`, `OCI_StringListFree`
+
 ## `OCI_Statement* — Statement` → [statement-lifecycle](statement-lifecycle.html)
 
 `OCI_StatementCreate`, `OCI_StatementFree`, `OCI_StatementGetConnection`
 
 ## `OCI_Subscription* — Subscription` → [notifications](notifications.html)
 
-`OCI_SubscriptionAddStatement`, `OCI_SubscriptionGetConnection`, `OCI_SubscriptionGetName`, `OCI_SubscriptionGetTimeout`, `OCI_SubscriptionCreate`, `OCI_SubscriptionUnregister`
+`OCI_SubscriptionAddStatement`, `OCI_SubscriptionGetConnection`, `OCI_SubscriptionGetName`, `OCI_SubscriptionGetTimeout`, `OCI_SubscriptionCreate`, `OCI_SubscriptionFree`
 
 ## `OCI_Timestamp* — Timestamp` → [timestamps](timestamps.html)
 

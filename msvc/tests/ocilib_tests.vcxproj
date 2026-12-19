@@ -268,6 +268,7 @@
     <ClCompile Include="..\..\tests\TestEnqueue.cpp" />
     <ClCompile Include="..\..\tests\TestEnvironment.cpp" />
     <ClCompile Include="..\..\tests\TestError.cpp" />
+    <ClCompile Include="..\..\tests\TestLogging.cpp" />
     <ClCompile Include="..\..\tests\TestEvent.cpp" />
     <ClCompile Include="..\..\tests\TestException.cpp" />
     <ClCompile Include="..\..\tests\TestExceptionCpp.cpp" />
@@ -423,7 +424,7 @@
     <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindResolver.hpp" />
     <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindsHolder.hpp" />
     <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindTypeAdaptor.hpp" />
-    <ClInclude Include="..\..\include\ocilibcpp\detail\support\HandleDeleter.hpp" />
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\HandleTypeTraits.hpp" />
     <ClInclude Include="..\..\include\ocilibcpp\detail\support\NumericTypeResolver.hpp" />
     <ClInclude Include="..\..\include\ocilibcpp\detail\Timestamp.hpp" />
     <ClInclude Include="..\..\include\ocilibcpp\detail\TokenRenewal.hpp" />

@@ -68,6 +68,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibObjectCopy
     OCI_Object *obj_src
 );
 
+OCI_SYM_LOCAL OCI_Object* OcilibObjectClone
+(
+    OCI_Object *obj
+);
+
 OCI_SYM_LOCAL OCI_Boolean OcilibObjectWriteText
 (
     OCI_Object     *obj,

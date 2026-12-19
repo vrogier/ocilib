@@ -1333,15 +1333,14 @@ OCI_Boolean OcilibSodaCollectionSave
  * OcilibSodaCollectionListIndexes
  * --------------------------------------------------------------------------------------------- */
 
-OCI_Char** OcilibSodaCollectionListIndexes
+OCI_StringList* OcilibSodaCollectionListIndexes
 (
-    OCI_SodaCollection * coll,
-    OCI_UInt32         * count
+    OCI_SodaCollection * coll
 )
 {
     ENTER_FUNC
     (
-        /* returns */ OCI_Char**, NULL,
+        /* returns */ OCI_StringList*, NULL,
         /* context */ OCI_IPC_SODA_COLL, coll
     );
 
@@ -1352,11 +1351,8 @@ OCI_Char** OcilibSodaCollectionListIndexes
     OCI_UInt32 found = 0;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
-    CHECK_PTR(OCI_IPC_VOID, count);
     CHECK_PTR(OCI_IPC_SODA_DB, coll->sdb);
     CHECK_SODA_ENABLED(coll->sdb->con);
-
-    *count = 0;
 
     CHECK_OCI
     (
@@ -1419,9 +1415,9 @@ OCI_Char** OcilibSodaCollectionListIndexes
         }
     }
 
-    *count = found;
+    /* the list handle adopts the array in all cases - including failure */
 
-    SET_RETVAL(names);
+    SET_RETVAL(OcilibStringListWrap(coll->sdb->env, names, found));
     names = NULL;
 
     CLEANUP_AND_EXIT_FUNC
@@ -1449,41 +1445,3 @@ OCI_Char** OcilibSodaCollectionListIndexes
     );
 }
 
-/* --------------------------------------------------------------------------------------------- *
- * OcilibSodaCollectionFreeIndexNames
- * --------------------------------------------------------------------------------------------- */
-
-OCI_Boolean OcilibSodaCollectionFreeIndexNames
-(
-    OCI_SodaCollection * coll,
-    OCI_Char          ** names,
-    OCI_UInt32           count
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_SODA_COLL, coll
-    );
-
-    OCI_UInt32 i = 0;
-
-    CHECK_PTR(OCI_IPC_SODA_COLL, coll);
-
-    if (NULL != names)
-    {
-        for (i = 0; i < count; i++)
-        {
-            if (NULL != names[i])
-            {
-                OcilibMemoryFree(coll->sdb->env, names[i]);
-            }
-        }
-
-        OcilibMemoryFree(coll->sdb->env, names);
-    }
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
-}

@@ -20,12 +20,17 @@
 
 #pragma once
 
+#include <algorithm>
+#include <array>
+#include <cassert>
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
 #include <shared_mutex>
 #include <string>
+#include <thread>
 #include <type_traits>
 #include <unordered_map>
 #include <vector>
@@ -65,11 +70,14 @@ namespace ocilib
 
         /**
          * @brief Internal usage.
-         * Builds a string from a C *ToText call following the unified text output convention
-         * (size query with a NULL buffer, then fill). func is invoked as func(OCI_Char*, Size*)
+         * Builds a string from a C *ToText call following the unified text output convention.
+         * func is invoked as func(OCI_Char*, Size*).
+         * With maxLength < 0 (unbounded output), the length is queried with a NULL buffer first,
+         * then the text is filled (two conversions). With maxLength >= 0, the caller guarantees
+         * the output never exceeds maxLength characters and the text is converted in one call.
          */
         template<class F>
-        String GetText(F&& func);
+        String GetText(F&& func, Int32 maxLength = -1);
 
         /**
          * @brief Internal usage.
@@ -213,6 +221,26 @@ namespace ocilib
 
         using Handle = HandleControlBase;
 
+        /* Type identity of a handle control. An integer kind (not RTTI, not
+           inline-variable addresses) compares cheaply and stays valid across
+           DLL boundaries. HandleControl<T> is final, so exact-kind comparison
+           is equivalent to a dynamic cast. */
+        enum class HandleKind : std::uint8_t
+        {
+            AuthInfo, Environment, Connection, Pool, Transaction, Number, Date, Interval, Timestamp,
+            Lob, Long, File, Collection, Object, Reference, Vector, Json, JsonNode, XmlType, Statement,
+            Subscription, Agent, Message, Enqueue, Dequeue, DirectPath, SodaDatabase, ShardingKey,
+            SodaCollection, SodaDocument, SodaOptions, SodaCollectionCursor, SodaDocumentCursor,
+            Resultset, Column, Bind, Event, TypeInfo
+        };
+
+        struct EnvironmentBinding
+        {
+            Environment* environment = nullptr;
+            std::shared_ptr<HandleStore> store;
+            Handle* control = nullptr;
+        };
+
         /**
          * @brief Internal usage.
          * Base class for C API handle control blocks (parent/child tree, shared ownership)
@@ -223,36 +251,181 @@ namespace ocilib
 
             using FreeNotifyFunc = void (*)(HandleControlBase*);
 
-            HandleControlBase(std::weak_ptr<HandleStore> store = std::weak_ptr<HandleStore>(), FreeNotifyFunc freeNotify = nullptr,
+            /* P1b: non-owning store pointer. The store is owned by the Environment
+               object and outlives every control that can reach it: environment
+               destruction cascades all parented children, then drains the store
+               (nulling every remaining registered handle) before the store member
+               is destroyed. A control whose handle is null never touches the store. */
+            HandleControlBase(HandleStore* store = nullptr, FreeNotifyFunc freeNotify = nullptr,
                               AnyPointer extraInfo = nullptr, std::shared_ptr<void> lifetime = std::shared_ptr<void>());
 
-            virtual ~HandleControlBase() = default;
+            virtual ~HandleControlBase();
 
             virtual void Free() = 0;
+            virtual void FreeFromParentCascade() = 0;
+            virtual bool IsAllocated() const = 0;
             virtual OCI_Environment* GetEnvironment() const = 0;
 
-            AnyPointer GetExtraInfos() const { return _extraInfo; }
-            void SetExtraInfos(AnyPointer extraInfo) { _extraInfo = extraInfo; }
+            /* zero-storage type identity: the class already has a vtable, so a
+               virtual constant costs no per-instance memory (a stored kind byte
+               measurably grew the control block into a worse heap size class) */
+            virtual HandleKind GetKind() const noexcept = 0;
 
-            void AddChild(std::shared_ptr<HandleControlBase> child);
+            AnyPointer GetExtraInfos() const;
+            void SetExtraInfos(AnyPointer extraInfo);
+
+            void AddChild(HandleControlBase* child);
             void RemoveChild(HandleControlBase* child);
             void FreeChildren();
             void FreeChildren(const std::function<bool(HandleControlBase*)>& predicate);
 
             HandleControlBase* GetParent() const;
-            std::shared_ptr<HandleStore> GetStore() const;
+            HandleStore* GetStore() const;
+
+            /* single-shot parent claim: only the first successful claimant links
+               the control to a parent. A parent always cascades its children
+               before dying, so a live control can never need re-parenting. The
+               claim also closes the race where two threads deduplicating the
+               same handle would otherwise both write the non-atomic _parent.
+               The claim bit is packed into bit 0 of the children-state pointer:
+               heap allocations are aligned, so the low bits are always zero and
+               a separate flag word would cost a full padding slot. */
+            bool ClaimParent() noexcept
+            {
+                auto current = _childrenState.load(std::memory_order_acquire);
+
+                for (;;)
+                {
+                    if (reinterpret_cast<std::uintptr_t>(current) & ParentClaimedBit)
+                    {
+                        return false;
+                    }
+
+                    auto desired = reinterpret_cast<ChildrenState*>(reinterpret_cast<std::uintptr_t>(current) | ParentClaimedBit);
+
+                    if (_childrenState.compare_exchange_weak(current, desired, std::memory_order_acq_rel, std::memory_order_acquire))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            /* resultset transient pinning: a parent that opts in keeps one
+               control per stable raw child handle, so repeated column access
+               reuses the control block instead of rebuilding it */
+            void EnableChildPinning() noexcept
+            {
+                auto current = _childrenState.load(std::memory_order_acquire);
+
+                while (!(reinterpret_cast<std::uintptr_t>(current) & PinsChildrenBit))
+                {
+                    auto desired = reinterpret_cast<ChildrenState*>(reinterpret_cast<std::uintptr_t>(current) | PinsChildrenBit);
+
+                    if (_childrenState.compare_exchange_weak(current, desired, std::memory_order_acq_rel, std::memory_order_acquire))
+                    {
+                        return;
+                    }
+                }
+            }
+
+            bool PinsChildren() const noexcept
+            {
+                return (reinterpret_cast<std::uintptr_t>(_childrenState.load(std::memory_order_acquire)) & PinsChildrenBit) != 0;
+            }
+
+            std::shared_ptr<HandleControlBase> FindPinned(AnyPointer handle, HandleKind kind) const;
+            void Pin(AnyPointer handle, const std::shared_ptr<HandleControlBase>& child);
+
+            /* hub child sharding: a parent that many threads link children into
+               concurrently (the environment, parent of every environment-created
+               scalar) spreads its child list over cacheline-padded shards, one
+               picked per thread, so concurrent link/unlink no longer serializes
+               on one lock. Must be called before the control is shared with any
+               other thread. Not combinable with child pinning. */
+            void EnableChildSharding();
 
         protected:
 
+            struct ChildEntry
+            {
+                HandleControlBase* ptr;
+                std::weak_ptr<HandleControlBase> weak;
+            };
+
+            struct ChildList
+            {
+                std::vector<ChildEntry> children;
+                std::mutex mutex;
+            };
+
+            static constexpr std::size_t ChildShardCount = 8;
+
+            struct alignas(64) ChildShard : ChildList
+            {
+            };
+
+            /* the inherited mutex guards the inherited (unsharded) child list
+               and the pinned list; when shards exist, children live only in
+               the shards, each guarded by its own mutex */
+            struct ChildrenState : ChildList
+            {
+                std::vector<std::pair<AnyPointer, std::shared_ptr<HandleControlBase> > > pinned;
+                std::unique_ptr<ChildShard[]> shards;
+            };
+
+            // cppcheck-suppress constParameterReference ; the unsharded branch returns the state itself as a mutable child list
+            static ChildList& GetChildList(ChildrenState& state, std::uint8_t shard) noexcept
+            {
+                return state.shards ? static_cast<ChildList&>(state.shards[shard]) : static_cast<ChildList&>(state);
+            }
+
+            /* shard derivation per thread: no shared counter state at all -
+               distinct thread ids spread across shards well enough for a
+               load-balancing hint, which is all the shard index is */
+            static std::uint8_t GetCurrentThreadShard() noexcept
+            {
+                thread_local const auto shard = static_cast<std::uint8_t>(std::hash<std::thread::id>{}(std::this_thread::get_id()) % ChildShardCount);
+
+                return shard;
+            }
+
+            static constexpr std::uintptr_t ParentClaimedBit = 1u;
+            static constexpr std::uintptr_t PinsChildrenBit  = 2u;
+            static constexpr std::uintptr_t ChildrenStateMask = ~static_cast<std::uintptr_t>(0xF);
+            static constexpr std::uint32_t InvalidChildIndex = 0xFFFFFFFFu;
+
+            static ChildrenState* UntagChildrenState(const ChildrenState* ptr) noexcept
+            {
+                return const_cast<ChildrenState*>(reinterpret_cast<const ChildrenState*>(reinterpret_cast<std::uintptr_t>(ptr) & ChildrenStateMask));
+            }
+
+            /* rarely populated fields (statement bind holder, free notification,
+               pool lifetime) are factored out of the hot control block layout:
+               most controls never carry any of them */
+            struct Extras
+            {
+                AnyPointer extraInfo = nullptr;
+                FreeNotifyFunc freeNotify = nullptr;
+                std::shared_ptr<void> lifetime;
+            };
+
+            ChildrenState* GetChildrenState() const;
+            ChildrenState* EnsureChildrenState();
+            Extras* GetExtras() const;
+            Extras* EnsureExtras();
             void SetParent(HandleControlBase* parent);
 
-            std::unordered_map<HandleControlBase*, std::weak_ptr<HandleControlBase> > _children;
-            std::mutex _childrenMutex;
+            std::atomic<ChildrenState*> _childrenState{ nullptr };
+            std::atomic<Extras*> _extras{ nullptr };
             std::weak_ptr<HandleControlBase> _parent;
-            std::weak_ptr<HandleStore> _store;
-            AnyPointer _extraInfo = nullptr;
-            FreeNotifyFunc _freeNotify = nullptr;
-            std::shared_ptr<void> _lifetime;
+            HandleStore* _store;
+            /* slot of this control in the parent's children vector;
+               guarded by the mutex of the parent child list holding it */
+            std::uint32_t _indexInParent = InvalidChildIndex;
+            /* parent child-list shard holding this control: written once when
+               linking, before the control can be released by another thread,
+               and never changed afterwards (fits in existing padding) */
+            std::uint8_t _shardInParent = 0;
         };
 
         /**
@@ -264,16 +437,20 @@ namespace ocilib
         {
         public:
 
-            HandleControl(T handle, bool allocated, std::weak_ptr<HandleStore> store, FreeNotifyFunc freeNotify = nullptr, AnyPointer extraInfo = nullptr,
+            HandleControl(T handle, bool allocated, HandleStore* store, FreeNotifyFunc freeNotify = nullptr, AnyPointer extraInfo = nullptr,
                           std::shared_ptr<void> lifetime = std::shared_ptr<void>());
             ~HandleControl() noexcept override;
 
             void Free() override;
+            void FreeFromParentCascade() override;
             T GetHandle() const;
-            bool IsAllocated() const;
+            bool IsAllocated() const override;
+            HandleKind GetKind() const noexcept override;
             OCI_Environment* GetEnvironment() const override;
 
         private:
+
+            void FreeInternal(bool removeFromParent);
 
             std::atomic<T> _handle;
             bool _allocated;
@@ -292,17 +469,39 @@ namespace ocilib
             template <class T>
             std::shared_ptr<HandleControl<T> > Find(AnyPointer handle);
 
-            void Register(AnyPointer handle, std::shared_ptr<HandleControlBase> ctrl);
+            template <class T, class Factory>
+            std::shared_ptr<HandleControl<T> > FindOrRegister(AnyPointer handle, Factory&& factory);
+
+            template <class T, class Factory>
+            std::shared_ptr<HandleControl<T> > RegisterAllocated(AnyPointer handle, Factory&& factory);
+
             void Remove(AnyPointer handle, const HandleControlBase* ctrl);
 
-            static std::shared_ptr<HandleStore> ResolveStore(const Handle* parent, AnyPointer handle);
+            static HandleStore* ResolveStore(const Handle* parent, AnyPointer handle);
+
+            /* environment teardown: nulls the handle of every still-live registered
+               control, so that no surviving control can touch the store again once
+               the owning Environment (and this store) is gone */
+            void Drain();
+
+            template <class T>
+            static Handle* ResolveControl(T handle);
 
         private:
 
             /* readers (Find) vastly outnumber writers: transient wrappers created on
                every row (Get<Date>, Get<Clob>, ...) only look the handle up */
-            mutable std::shared_mutex _mutex;
-            std::unordered_map<AnyPointer, std::weak_ptr<HandleControlBase> > _map;
+            static constexpr std::size_t ShardCount = 32;
+
+            struct alignas(64) Shard
+            {
+                mutable std::shared_mutex mutex;
+                std::unordered_map<AnyPointer, std::weak_ptr<HandleControlBase> > map;
+            };
+
+            Shard& GetShard(AnyPointer handle);
+
+            std::array<Shard, ShardCount> _shards;
         };
 
         /**
@@ -355,9 +554,24 @@ namespace ocilib
             void Acquire(const HandleHolder& other);
             void AcquireControl(std::shared_ptr<HandleControl<T> > control);
 
-            void Acquire(T handle, bool allocated, Handle* parent, std::shared_ptr<HandleStore> store, FreeNotifyFunc freeNotify = nullptr,
+            template<class W>
+            static W CloneInstance(const HandleHolder& self);
+
+            template<class W, bool CloneAdopt>
+            static W& MutateInstance(W& self, const W& other, bool(*verb)(T, T));
+
+            template<class W>
+            static W& CopyInstance(W& self, const W& other);
+
+            template<class W>
+            static W& AssignInstance(W& self, const W& src);
+
+            static Handle* AdoptParent(T handle);
+
+            void Acquire(T handle, bool allocated, Handle* parent, HandleStore* store, FreeNotifyFunc freeNotify = nullptr,
                          AnyPointer extraInfo = nullptr, std::shared_ptr<void> lifetime = std::shared_ptr<void>());
             void Release();
+            void ReleaseHandle();
 
         private:
 

@@ -58,11 +58,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_Iter                         OCI_Iterator
 #define OCI_Msg                          OCI_Message
 #define OCI_Ref                          OCI_Reference
-#define OCI_SodaColl                     OCI_SodaCollection
-#define OCI_SodaCollCursor               OCI_SodaCollectionCursor
-#define OCI_SodaDb                       OCI_SodaDatabase
-#define OCI_SodaDoc                      OCI_SodaDocument
-#define OCI_SodaDocCursor                OCI_SodaDocumentCursor
 
 /* renamed constants - sized integer type scheme */
 
@@ -278,21 +273,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_IterGetNext                  OCI_IteratorGetNext
 #define OCI_IterGetPrev                  OCI_IteratorGetPrev
 
-/* Json */
-
-#define OCI_JsonNodeGetBigInt            OCI_JsonNodeGetInt64
-#define OCI_JsonNodeGetBigUInt           OCI_JsonNodeGetUInt64
-#define OCI_JsonNodeGetInt               OCI_JsonNodeGetInt32
-#define OCI_JsonNodeGetShort             OCI_JsonNodeGetInt16
-#define OCI_JsonNodeGetUInt              OCI_JsonNodeGetUInt32
-#define OCI_JsonNodeGetUShort            OCI_JsonNodeGetUInt16
-#define OCI_JsonNodeSetBigInt            OCI_JsonNodeSetInt64
-#define OCI_JsonNodeSetBigUInt           OCI_JsonNodeSetUInt64
-#define OCI_JsonNodeSetInt               OCI_JsonNodeSetInt32
-#define OCI_JsonNodeSetShort             OCI_JsonNodeSetInt16
-#define OCI_JsonNodeSetUInt              OCI_JsonNodeSetUInt32
-#define OCI_JsonNodeSetUShort            OCI_JsonNodeSetUInt16
-
 /* Message */
 
 #define OCI_MsgCreate                    OCI_MessageCreate
@@ -385,8 +365,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_GetIntByName                 OCI_ResultsetGetInt32ByName
 #define OCI_GetInterval                  OCI_ResultsetGetInterval
 #define OCI_GetIntervalByName            OCI_ResultsetGetIntervalByName
-#define OCI_GetJson                      OCI_ResultsetGetJson
-#define OCI_GetJsonByName                OCI_ResultsetGetJsonByName
 #define OCI_GetLob                       OCI_ResultsetGetLob
 #define OCI_GetLobByName                 OCI_ResultsetGetLobByName
 #define OCI_GetLong                      OCI_ResultsetGetLong
@@ -423,56 +401,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_IsNullByName                 OCI_ResultsetIsColumnNullByName
 #define OCI_SetStructNumericType         OCI_ResultsetSetStructNumericType
 #define OCI_SetStructNumericTypeByName   OCI_ResultsetSetStructNumericTypeByName
-
-/* Soda */
-
-#define OCI_SodaCollCreateIndex          OCI_SodaCollectionCreateIndex
-#define OCI_SodaCollCursorFree           OCI_SodaCollectionCursorFree
-#define OCI_SodaCollCursorGetNext        OCI_SodaCollectionCursorGetNext
-#define OCI_SodaCollDocCount             OCI_SodaCollectionDocumentCount
-#define OCI_SodaCollDocCountWithFilter   OCI_SodaCollectionDocumentCountWithFilter
-#define OCI_SodaCollDrop                 OCI_SodaCollectionDrop
-#define OCI_SodaCollDropIndex            OCI_SodaCollectionDropIndex
-#define OCI_SodaCollFind                 OCI_SodaCollectionFind
-#define OCI_SodaCollFindOne              OCI_SodaCollectionFindOne
-#define OCI_SodaCollFindOneByKey         OCI_SodaCollectionFindOneByKey
-#define OCI_SodaCollFree                 OCI_SodaCollectionFree
-#define OCI_SodaCollFreeIndexNames       OCI_SodaCollectionFreeIndexNames
-#define OCI_SodaCollGetConnection        OCI_SodaCollectionGetConnection
-#define OCI_SodaCollGetDataGuide         OCI_SodaCollectionGetDataGuide
-#define OCI_SodaCollGetMetadata          OCI_SodaCollectionGetMetadata
-#define OCI_SodaCollGetName              OCI_SodaCollectionGetName
-#define OCI_SodaCollInsertDoc            OCI_SodaCollectionInsertDocument
-#define OCI_SodaCollInsertMany           OCI_SodaCollectionInsertMany
-#define OCI_SodaCollIsMapped             OCI_SodaCollectionIsMapped
-#define OCI_SodaCollListIndexes          OCI_SodaCollectionListIndexes
-#define OCI_SodaCollRemove               OCI_SodaCollectionRemove
-#define OCI_SodaCollRemoveOneByKey       OCI_SodaCollectionRemoveOneByKey
-#define OCI_SodaCollReplaceOne           OCI_SodaCollectionReplaceOne
-#define OCI_SodaCollReplaceOneByKey      OCI_SodaCollectionReplaceOneByKey
-#define OCI_SodaCollSave                 OCI_SodaCollectionSave
-#define OCI_SodaCollTruncate             OCI_SodaCollectionTruncate
-#define OCI_SodaDbCreate                 OCI_SodaDatabaseCreate
-#define OCI_SodaDbCreateColl             OCI_SodaDatabaseCreateCollection
-#define OCI_SodaDbFree                   OCI_SodaDatabaseFree
-#define OCI_SodaDbFreeCollectionNames    OCI_SodaDatabaseFreeCollectionNames
-#define OCI_SodaDbGetCollectionNames     OCI_SodaDatabaseGetCollectionNames
-#define OCI_SodaDbGetColls               OCI_SodaDatabaseGetCollections
-#define OCI_SodaDbGetConnection          OCI_SodaDatabaseGetConnection
-#define OCI_SodaDbOpenColl               OCI_SodaDatabaseOpenCollection
-#define OCI_SodaDocCreateFromJson        OCI_SodaDocumentCreateFromJson
-#define OCI_SodaDocCreateFromText        OCI_SodaDocumentCreateFromText
-#define OCI_SodaDocCursorFree            OCI_SodaDocumentCursorFree
-#define OCI_SodaDocCursorGetNext         OCI_SodaDocumentCursorGetNext
-#define OCI_SodaDocFree                  OCI_SodaDocumentFree
-#define OCI_SodaDocGetCreatedOn          OCI_SodaDocumentGetCreatedOn
-#define OCI_SodaDocGetIsJson             OCI_SodaDocumentGetIsJson
-#define OCI_SodaDocGetJson               OCI_SodaDocumentGetJson
-#define OCI_SodaDocGetKey                OCI_SodaDocumentGetKey
-#define OCI_SodaDocGetLastModified       OCI_SodaDocumentGetLastModified
-#define OCI_SodaDocGetMediaType          OCI_SodaDocumentGetMediaType
-#define OCI_SodaDocGetText               OCI_SodaDocumentGetText
-#define OCI_SodaDocGetVersion            OCI_SodaDocumentGetVersion
 
 /* Statement */
 
@@ -522,7 +450,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_RegisterFloat                OCI_StatementRegisterFloat
 #define OCI_RegisterInt                  OCI_StatementRegisterInt32
 #define OCI_RegisterInterval             OCI_StatementRegisterInterval
-#define OCI_RegisterJson                 OCI_StatementRegisterJson
 #define OCI_RegisterLob                  OCI_StatementRegisterLob
 #define OCI_RegisterNumber               OCI_StatementRegisterNumber
 #define OCI_RegisterObject               OCI_StatementRegisterObject
@@ -552,7 +479,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_BindArrayOfFloats(stmt, name, data, extra)              OCI_StatementBindFloatArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
 #define OCI_BindArrayOfIntervals(stmt, name, data, extra1, nbelem)  OCI_StatementBindIntervalArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
 #define OCI_BindArrayOfInts(stmt, name, data, extra)                OCI_StatementBindInt32Array((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
-#define OCI_BindArrayOfJsons(stmt, name, data, extra)               OCI_StatementBindJsonArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
 #define OCI_BindArrayOfLobs(stmt, name, data, extra1, nbelem)       OCI_StatementBindLobArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
 #define OCI_BindArrayOfNumbers(stmt, name, data, extra)             OCI_StatementBindNumberArray((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
 #define OCI_BindArrayOfObjects(stmt, name, data, extra1, nbelem)    OCI_StatementBindObjectArray((stmt), (name), (data), (extra1), (nbelem), OCI_BDM_IN_OUT)
@@ -574,7 +500,6 @@ typedef OCI_UInt64 big_uint;
 #define OCI_BindFloat(stmt, name, data)                             OCI_StatementBindFloat((stmt), (name), (data), OCI_BDM_IN_OUT)
 #define OCI_BindInt(stmt, name, data)                               OCI_StatementBindInt32((stmt), (name), (data), OCI_BDM_IN_OUT)
 #define OCI_BindInterval(stmt, name, data)                          OCI_StatementBindInterval((stmt), (name), (data), OCI_BDM_IN_OUT)
-#define OCI_BindJson(stmt, name, data)                              OCI_StatementBindJson((stmt), (name), (data), OCI_BDM_IN_OUT)
 #define OCI_BindLob(stmt, name, data)                               OCI_StatementBindLob((stmt), (name), (data), OCI_BDM_IN_OUT)
 #define OCI_BindLong(stmt, name, data, extra)                       OCI_StatementBindLong((stmt), (name), (data), (extra), OCI_BDM_IN_OUT)
 #define OCI_BindNumber(stmt, name, data)                            OCI_StatementBindNumber((stmt), (name), (data), OCI_BDM_IN_OUT)
@@ -593,6 +518,7 @@ typedef OCI_UInt64 big_uint;
 /* Subscription */
 
 #define OCI_SubscriptionRegister         OCI_SubscriptionCreate
+#define OCI_SubscriptionUnregister       OCI_SubscriptionFree
 
 /* renamed copy functions - value/content copies use Copy,            */
 /* Assign is now reserved for locator/reference assignment semantics   */

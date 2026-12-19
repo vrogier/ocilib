@@ -922,6 +922,7 @@ INPUT                  = Introduction.txt \
                          Changelog.dox \
                          ../CHANGELOG.md \
                          DataTypes.txt \
+                         CppLifetime.txt \
                          ../ \
                          ../include \
                          ../include/ocilibc \

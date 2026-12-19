@@ -489,4 +489,111 @@ namespace TestCppApi
         ASSERT_FALSE(bad.Validate(schema, errors));
         ASSERT_TRUE(errors.GetRoot().GetFieldCount() > 0);
     }
+    TEST(TestJsonDomCpp, CopyConstructOnPopulatedJson_CopiesContent)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto json = Json(con);
+        json.FromString(OCI_TEXT("{\"a\":1}"));
+
+        const auto before = json.ToString();
+
+        auto copy = json;
+        ASSERT_FALSE(copy.IsNull());
+        EXPECT_EQ(before, copy.ToString());
+
+        json.FromString(OCI_TEXT("{\"a\":2}"));
+        EXPECT_EQ(before, copy.ToString());
+    }
+
+    TEST(TestJsonDomCpp, CopyAssignIntoNullTarget_CopiesContent)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto json = Json(con);
+        json.FromString(OCI_TEXT("{\"a\":1}"));
+
+        const auto before = json.ToString();
+
+        Json target;
+        ASSERT_TRUE(target.IsNull());
+        target = json;
+        ASSERT_FALSE(target.IsNull());
+        EXPECT_EQ(before, target.ToString());
+
+        json.FromString(OCI_TEXT("{\"a\":2}"));
+        EXPECT_EQ(before, target.ToString());
+    }
+
+    TEST(TestJsonDomCpp, CopyAssignIntoNonNullTarget_CopiesContent)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto json = Json(con);
+        json.FromString(OCI_TEXT("{\"a\":1}"));
+
+        auto target = Json(con);
+        target.FromString(OCI_TEXT("{\"b\":9}"));
+
+        const auto before = json.ToString();
+
+        target = json;
+        EXPECT_EQ(before, target.ToString());
+
+        json.FromString(OCI_TEXT("{\"a\":2}"));
+        EXPECT_EQ(before, target.ToString());
+    }
+
+
+    TEST(TestJsonDomCpp, CloneOnEmptyDocument_ProducesValidClone)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto json = Json(con);
+
+        const auto clone = json.Clone();
+        ASSERT_FALSE(clone.IsNull());
+    }
+
+    TEST(TestJsonDomCpp, CopyAssignEmptyDocumentIntoNullTarget_ProducesValidCopy)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto json = Json(con);
+
+        Json target;
+        target = json;
+        ASSERT_FALSE(target.IsNull());
+    }
+
+
+    TEST(TestJsonDomCpp, CopyAssignEmptyDocumentIntoPopulatedTarget_ResetsTargetToEmpty)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto empty = Json(con);
+        auto target = Json(con);
+        target.FromString(OCI_TEXT("{\"a\":1}"));
+        ASSERT_FALSE(target.ToBinary().empty());
+
+        target = empty;
+
+        EXPECT_TRUE(target.ToBinary().empty());
+
+        target.FromString(OCI_TEXT("{\"a\":2}"));
+        EXPECT_FALSE(target.ToBinary().empty());
+    }
+
 }

@@ -92,7 +92,7 @@ int main(void)
 
     printf("=> Unregistering subscription...\n\n");
 
-    OCI_SubscriptionUnregister(sub);
+    OCI_SubscriptionFree(sub);
 
     printf("=> Disconnecting from DB...\n\n");
 

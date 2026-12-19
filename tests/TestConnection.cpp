@@ -413,10 +413,10 @@ namespace TestCApi
         ASSERT_NE(nullptr, sub);
 
         /* freeing the connection first detaches the subscription, which keeps
-           the connection credentials needed by OCI_SubscriptionUnregister() */
+           the connection credentials needed by OCI_SubscriptionFree() */
         ASSERT_TRUE(OCI_ConnectionFree(con));
 
-        ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
+        ASSERT_TRUE(OCI_SubscriptionFree(sub));
     }
 
     TEST(TestConnection, SetTAFHandlerOnNonTafService_MatchesCapability)

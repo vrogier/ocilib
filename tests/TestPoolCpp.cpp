@@ -57,6 +57,23 @@ namespace TestCppApi
         ASSERT_EQ(String(OCI_TEXT("mytag")), conn2.GetSessionTag());
     }
 
+    TEST(TestPoolCpp, CloseInvalidatesSharedCopiesAndChildren)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto pool = Pool(AuthInfo(env, USR, PWD), DBS, Pool::SessionPool, 1, 3, 1);
+        auto copy = pool;
+        auto conn = pool.GetConnection();
+
+        ASSERT_FALSE(copy.IsNull());
+        ASSERT_FALSE(conn.IsNull());
+
+        pool.Close();
+
+        ASSERT_TRUE(pool.IsNull());
+        ASSERT_TRUE(copy.IsNull());
+        ASSERT_TRUE(conn.IsNull());
+    }
+
     TEST(TestPoolCpp, PoolOpenThenGetConnectionThenClose_Works)
     {
         Environment& env = GetEnvironmentCpp();

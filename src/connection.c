@@ -73,7 +73,7 @@ static const OCI_UInt32 TimeoutTypeValues[] =
             if (!(expr))                                             \
             {                                                        \
                 res = FALSE;                                         \
-                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,            \
+                OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,            \
                            OCI_TEXT("OCI_Connection %p: %s failed"), \
                            (void *)con, name);                       \
             }                                                        \
@@ -486,7 +486,7 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
     void               *handle,
     ub4                 htype,
     ub4                 client_attr,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -658,7 +658,7 @@ static OCI_Boolean OcilibConnectionLogonLegacy
 (
     OCI_Connection     *con,
     const OCI_Char     *new_pwd,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -926,7 +926,7 @@ static void OcilibConnectionReleaseFailedSessionGet
 
     if (OCI_FAILURE(release_ret))
     {
-        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+        OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                    OCI_TEXT("OCI_Connection %p: session release on failed logon failed"), (void *) con);
     }
 
@@ -969,7 +969,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 (
     OCI_Connection     *con,
     const OCI_Char     *tag,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -1270,7 +1270,7 @@ OCI_Boolean OcilibConnectionLogon
     OCI_Connection     *con,
     const OCI_Char     *new_pwd,
     const OCI_Char     *tag,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 )
 {
     ENTER_FUNC
@@ -1516,7 +1516,7 @@ static OCI_Boolean OcilibConnectionLogOff
 
     con->cstate = OCI_CONN_ATTACHED;
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("handle=[%p] disconnected"), con);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_INFO, OCI_TEXT("handle=[%p] disconnected"), con);
 
     SET_RETVAL(res);
 
@@ -1598,7 +1598,7 @@ OCI_Boolean OcilibConnectionDispose
 
 OCI_Connection * OcilibConnectionCreate
 (
-    const OCI_AuthInfo *auth,
+    OCI_AuthInfo *auth,
     OCI_Pool           *pool,
     const OCI_Char     *db,
     const OCI_Char     *tag
@@ -1697,7 +1697,7 @@ OCI_Connection * OcilibConnectionCreate
     CHECK(OcilibConnectionAttach(con));
     CHECK(OcilibConnectionLogon(con, NULL, tag, auth));
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO,
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_INFO,
                OCI_TEXT("handle=[%p] connected db=[%s] user=[%s] tag =[%s]"),
                con,
                db ? db : OCI_TEXT(""),
@@ -1801,7 +1801,7 @@ OCI_Boolean OcilibConnectionCommit
         con->handle, con->err, (ub4)OCI_DEFAULT
     );
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OCI_TEXT("handle=[%p] Commit"), con);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("handle=[%p] Commit"), con);
 
     SET_SUCCESS();
 
@@ -1832,7 +1832,7 @@ OCI_Boolean OcilibConnectionRollback
         con->handle, con->err, (ub4)OCI_DEFAULT
     );
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OCI_TEXT("handle=[%p] Rollback"), con);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("handle=[%p] Rollback"), con);
 
     SET_SUCCESS();
 
@@ -2392,7 +2392,7 @@ OCI_Boolean OcilibConnectionEnableServerOutput
 
     /* initialize the output buffer on server side */
 
-    ALLOC_DATA(OCI_IPC_SERVER_OUPUT, con->svopt, 1);
+    ALLOC_DATA(OCI_IPC_SERVER_OUTPUT, con->svopt, 1);
 
     /* allocation internal buffer if needed */
 

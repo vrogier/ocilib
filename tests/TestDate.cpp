@@ -491,6 +491,73 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateFree(date));
     }
 
+
+    TEST(TestDate, CloneOnPopulatedDate_CopiesValue)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto date = OCI_DateCreate(env);
+        ASSERT_TRUE(OCI_DateSysDate(date));
+
+        const auto clone = OCI_DateClone(date);
+        ASSERT_NE(nullptr, clone);
+        EXPECT_EQ(0, OCI_DateCompare(date, clone));
+
+        ASSERT_TRUE(OCI_DateFree(clone));
+        ASSERT_TRUE(OCI_DateFree(date));
+
+    }
+
+    TEST(TestDate, CloneThenModifyOriginal_CloneKeepsValue)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto date = OCI_DateCreate(env);
+        ASSERT_TRUE(OCI_DateSysDate(date));
+
+        const auto clone = OCI_DateClone(date);
+        ASSERT_NE(nullptr, clone);
+
+        ASSERT_TRUE(OCI_DateAddDays(date, 10));
+        EXPECT_NE(0, OCI_DateCompare(date, clone));
+
+        ASSERT_TRUE(OCI_DateFree(clone));
+        ASSERT_TRUE(OCI_DateFree(date));
+
+    }
+
+
+    TEST(TestDate, CloneOnArrayElement_IsStandalone)
+    {
+        auto env = GetEnvironment(nullptr);
+
+        ASSERT_NE(nullptr, env);
+
+        const auto dates = OCI_DateArrayCreate(env, ARRAY_SIZE);
+        ASSERT_TRUE(nullptr != dates);
+        ASSERT_TRUE(OCI_DateSetDate(dates[0], 2026, 1, 15));
+
+        const auto clone = OCI_DateClone(dates[0]);
+        ASSERT_NE(nullptr, clone);
+
+        ASSERT_TRUE(OCI_DateArrayFree(dates));
+
+        /* the clone must survive the source array */
+
+        OCI_Int32 year = 0, month = 0, day = 0;
+        ASSERT_TRUE(OCI_DateGetDate(clone, &year, &month, &day));
+        EXPECT_EQ(2026, year);
+        EXPECT_EQ(1, month);
+        EXPECT_EQ(15, day);
+
+        ASSERT_TRUE(OCI_DateFree(clone));
+
+    }
+
     class TestDateNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestDateNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -507,6 +574,7 @@ namespace TestCApi
             { "DateArrayFree", [] { return !OCI_DateArrayFree(nullptr); } },
             { "DateAssign", [] { return !OCI_DateCopy(nullptr, nullptr); } },
             { "DateCheck", [] { return -1 == OCI_DateCheck(nullptr); } },
+            { "DateClone", [] { return nullptr == OCI_DateClone(nullptr); } },
             { "DateCompare", [] { return 0 == OCI_DateCompare(nullptr, nullptr); } },
             { "DateCreate", [] { return nullptr == OCI_DateCreate(nullptr); } },
             { "DateDaysBetween", [] { return 0 == OCI_DateDaysBetween(nullptr, nullptr); } },

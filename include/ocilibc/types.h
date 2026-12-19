@@ -409,6 +409,16 @@ typedef struct OCI_JsonNode OCI_JsonNode;
 typedef struct OCI_SodaDatabase OCI_SodaDatabase;
 
 /**
+ * @typedef OCI_StringList
+ *
+ * @brief
+ * String list handle - an immutable ordered collection of strings returned
+ * by OCILIB inspection functions
+ *
+ */
+typedef struct OCI_StringList OCI_StringList;
+
+/**
  * @typedef OCI_SodaCollection
  *
  * @brief
@@ -710,6 +720,8 @@ typedef OCI_UInt32 OCI_FailoverEvent;         /* OCI_FOE_*                      
 typedef OCI_UInt32 OCI_HAEventSource;         /* OCI_HES_*                            */
 typedef OCI_UInt32 OCI_HAEventType;           /* OCI_HET_*                            */
 typedef OCI_UInt32 OCI_PointerType;           /* OCI_IPC_*                            */
+typedef OCI_UInt32 OCI_LogLevel;              /* OCI_LOG_LEVEL_*                            */
+typedef OCI_UInt32 OCI_LogCategory;           /* OCI_LOG_CAT_*                        */
 
 /*
  * Logging — level + category are configured via environment variables:
@@ -733,8 +745,106 @@ typedef OCI_UInt32 OCI_PointerType;           /* OCI_IPC_*                      
  *   OCI = ENTER / LEAVE trace of raw env->api->Xxx OCI calls
  *   ALL = LIB | MEM | OCI
  */
-typedef OCI_UInt32 OCI_LogLevel;              /* OCI_LOG_*                            */
-typedef OCI_UInt32 OCI_LogCategory;           /* OCI_LOG_CAT_*                        */
+
+/**
+ * @struct OCI_LogMessage
+ *
+ * @brief
+ * Structured logging line passed to an OCI_LogHandler callback.
+ *
+ * All string pointers are valid only for the duration of the callback.
+ * Fields are only ever appended in future versions, never reordered.
+ *
+ */
+
+typedef struct OCI_LogMessage
+{
+    OCI_LogLevel    level;        /* level of this line                          */
+    OCI_LogCategory category;     /* single OCI_LOG_CAT_* value                  */
+    OCI_UInt64      thread_id;    /* emitting thread                             */
+    const OCI_Char *message;      /* message text including the emitting function
+                                     name - no prefix, no trailing newline       */
+    OCI_UInt32      message_len;  /* length of message in characters, excluding
+                                     the terminating null character              */
+}
+OCI_LogMessage;
+
+/**
+ * @var OCI_LogHandler
+ *
+ * @brief
+ * Logging callback prototype - receives every enabled logging line in
+ * structured form, bridging OCILIB logging into application logging systems.
+ *
+ * @param ctx - User context pointer given when registering the callback
+ * @param msg - Logging line; valid only for the duration of the call
+ *
+ * @warning
+ * The callback is invoked synchronously on the logging thread while the
+ * internal logger lock is held: it must be fast and must never call back
+ * into OCILIB, even indirectly, or it deadlocks.
+ *
+ */
+
+typedef void (*OCI_LogHandler)
+(
+    void                 *ctx,
+    const OCI_LogMessage *msg
+);
+
+/**
+ * @var OCI_LogHandlerContextDestroy
+ *
+ * @brief
+ * Context disposal callback prototype - invoked by the library when a
+ * handler context is replaced by a newer configuration or released during
+ * logging cleanup.
+ *
+ * @param ctx - User context pointer previously given in OCI_LogConfig
+ *
+ * Allows owners of a handler context (for example the C++ API, which heap
+ * allocates its callback holder) to be notified when the library no longer
+ * references it, so it can be destroyed safely.
+ *
+ * @warning
+ * The callback is invoked while the internal logger lock is held: it must
+ * be fast and must never log, nor call back into OCILIB, even indirectly,
+ * or it deadlocks.
+ *
+ * @note
+ * Disposal is race-free by construction: handlers are invoked under the
+ * same logger lock, so no handler invocation can be using the context when
+ * it is destroyed.
+ *
+ */
+
+typedef void (*OCI_LogHandlerContextDestroy)
+(
+    void *ctx
+);
+
+/**
+ * @struct OCI_LogConfig
+ *
+ * @brief
+ * Process-wide logging configuration for OCI_LogSetConfiguration().
+ *
+ * text output and callback are independent consumers: every enabled line
+ * is delivered to whichever of them is set.
+ *
+ */
+
+typedef struct OCI_LogConfig
+{
+    OCI_LogLevel             level;                /* OCI_LOG_LEVEL_NONE .. OCI_LOG_LEVEL_TRACE - NONE disables entirely */
+    OCI_LogCategory          categories;           /* bitmask of OCI_LOG_CAT_*       */
+    const OCI_Char          *output;               /* NULL: no text output - otherwise a file path, OCI_TEXT("STDOUT") or OCI_TEXT("STDERR") */
+    OCI_LogHandler           handler;              /* NULL: no callback              */
+    void                    *handler_ctx;          /* first argument to the handler  */
+    OCI_LogHandlerContextDestroy handler_ctx_destroy;  /* NULL: ctx never disposed - otherwise invoked when the
+                                                      library replaces or releases handler_ctx              */
+}
+OCI_LogConfig;
 typedef OCI_UInt32 OCI_ErrorCode;             /* error code in the category's namespace
                                                * (OCI/OCILIB/JZN) */
 

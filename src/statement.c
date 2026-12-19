@@ -1124,7 +1124,7 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
                 }
                 case OCI_ARG_VECTOR:
                 {
-                    SET_ARG_HANDLE(OCI_Vector, OcilibResultsetGetVector, OcilibVectorAssign);
+                    SET_ARG_HANDLE(OCI_Vector, OcilibResultsetGetVector, OcilibVectorCopy);
                     break;
                 }
                 case OCI_ARG_JSON:
@@ -1483,7 +1483,7 @@ OCI_Boolean OcilibStatementPrepareInternal
 
     stmt->sql = OcilibStringDuplicate(stmt->con->env, sql, 0);
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_INFO, OCI_TEXT("handle=[%p] sql=[%s]"), stmt, sql ? sql : OCI_TEXT(""));
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_INFO, OCI_TEXT("handle=[%p] sql=[%s]"), stmt, sql ? sql : OCI_TEXT(""));
 
     dbstr  = (dbtext *) (stmt->sql);
     dbsize = OcilibStringDBSize(stmt->sql);
@@ -1717,7 +1717,7 @@ OCI_Boolean OcilibStatementExecuteInternal
         THROW(OcilibExceptionOCI, stmt->con->err, ret);
     }
 
-    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_DEBUG, OCI_TEXT("handle=[%p] type=[%d]"), stmt, (OCI_Int32) stmt->type);
+    OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("handle=[%p] type=[%d]"), stmt, (OCI_Int32) stmt->type);
 
     SET_SUCCESS();
 
@@ -4865,32 +4865,35 @@ OCI_SQLCommand OcilibStatementGetSqlCommand
  * OcilibStatementGetParseBindNames
  * --------------------------------------------------------------------------------------------- */
 
-OCI_SYM_LOCAL OCI_Boolean OcilibStatementGetParseBindNames
+OCI_SYM_LOCAL OCI_StringList * OcilibStatementGetParseBindNames
 (
-    OCI_Statement   * stmt,
-    OCI_UInt32      * count,
-    const OCI_Char*** names
+    OCI_Statement * stmt
 )
 {
     ENTER_FUNC
     (
-        /* returns */ OCI_Boolean, FALSE,
+        /* returns */ OCI_StringList*, NULL,
         /* context */ OCI_IPC_STATEMENT, stmt
     );
 
     CHECK_PTR(OCI_IPC_STATEMENT, stmt);
-    CHECK_PTR(OCI_IPC_VOID, count);
-    CHECK_PTR(OCI_IPC_VOID, names);
-
-    *count = 0;
-    *names = NULL;
 
     CHECK(OcilibStatementGetParseBinds(stmt));
 
-    *count = stmt->parse_binds->count;
-    *names = (const OCI_Char**)stmt->parse_binds->names;
+    /* caller-owned snapshot of the internal parse cache: the copy is
+       independent from the statement lifetime and immune to re-parsing.
+       The list handle adopts the array in all cases - including failure */
 
-    SET_SUCCESS();
+    OCI_Char **copy = OcilibStringArrayDuplicate
+                      (
+                          stmt->con->env,
+                          (const OCI_Char **) stmt->parse_binds->names,
+                          stmt->parse_binds->count
+                      );
+
+    CHECK_NULL(copy);
+
+    SET_RETVAL(OcilibStringListWrap(stmt->con->env, copy, stmt->parse_binds->count));
 
     EXIT_FUNC();
 }

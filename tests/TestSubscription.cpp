@@ -42,7 +42,7 @@ namespace TestCApi
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestRegisterSecureMode")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        ASSERT_TRUE(OCI_SubscriptionUnregister(sub));
+        ASSERT_TRUE(OCI_SubscriptionFree(sub));
         ASSERT_TRUE(OCI_StatementFree(stmt));
         ASSERT_TRUE(OCI_ConnectionFree(conn));
         ASSERT_TRUE(OCI_EnvironmentFree(env));
@@ -66,8 +66,8 @@ namespace TestCApi
             { "SubscriptionGetConnection", [] { return nullptr == OCI_SubscriptionGetConnection(nullptr); } },
             { "SubscriptionGetName", [] { return nullptr == OCI_SubscriptionGetName(nullptr); } },
             { "SubscriptionGetTimeout", [] { return 0 == OCI_SubscriptionGetTimeout(nullptr); } },
-            { "SubscriptionRegister", [] { return nullptr == OCI_SubscriptionCreate(nullptr, OCI_TEXT("x"), 1, nullptr, nullptr, 1, 1); } },
-            { "SubscriptionUnregister", [] { return !OCI_SubscriptionUnregister(nullptr); } },
+            { "SubscriptionCreate", [] { return nullptr == OCI_SubscriptionCreate(nullptr, OCI_TEXT("x"), 1, nullptr, nullptr, 1, 1); } },
+            { "SubscriptionFree", [] { return !OCI_SubscriptionFree(nullptr); } },
         }));
 
     /* OCI_SRM_SECURE_NOTIFICATION requires client and server >= 19.4 —
@@ -124,9 +124,91 @@ namespace TestCApi
 
 namespace TestCppApi
 {
+    static std::atomic<OCI_Int32> TestSubscriptionCppEventCount{ 0 };
+
     static void OnSubscriptionEventCpp(ocilib::Event& event)
     {
-        (void) event;
+        if (ocilib::Event::ObjectChanged == event.GetType())
+        {
+            TestSubscriptionCppEventCount++;
+        }
+    }
+
+    TEST(TestSubscription, RegisteredSubscription_OutlivesConnection)
+    {
+#ifdef OCI_CHARSET_WIDE
+        const OCI_Char* subscriptionName = OCI_TEXT("TestSubOutlivesConW");
+#else
+        const OCI_Char* subscriptionName = OCI_TEXT("TestSubOutlivesConM");
+#endif
+
+        auto& env = GetEnvironmentCpp();
+        ocilib::Subscription sub;
+
+        {
+            ocilib::Connection con(ocilib::AuthInfo(env, USR, PWD), DBS);
+
+            {
+                ocilib::Subscription registered(con, subscriptionName, ocilib::Subscription::AllChanges, OnSubscriptionEventCpp);
+
+                sub = registered;
+
+                ASSERT_FALSE(sub.IsNull());
+                ASSERT_NE(nullptr, sub.GetParent());
+                ASSERT_EQ(nullptr, sub.GetParent()->GetParent());
+                ASSERT_FALSE(sub.GetConnection().IsNull());
+            }
+
+            ASSERT_FALSE(sub.IsNull());
+        }
+
+        ASSERT_FALSE(sub.IsNull());
+        ASSERT_TRUE(sub.GetConnection().IsNull());
+
+        sub = ocilib::Subscription();
+
+        ASSERT_TRUE(sub.IsNull());
+    }
+
+    TEST(TestSubscription, ConstructorSharedOwnership_RaisesEvent)
+    {
+#ifdef OCI_CHARSET_WIDE
+        const OCI_Char* subscriptionName = OCI_TEXT("TestSubCtorSharedW");
+#else
+        const OCI_Char* subscriptionName = OCI_TEXT("TestSubCtorSharedM");
+#endif
+
+        TestSubscriptionCppEventCount = 0;
+
+        ExecDML(OCI_TEXT("drop table TestSubscriptionCppEvent"));
+        ExecDML(OCI_TEXT("create table TestSubscriptionCppEvent(code number)"));
+
+        auto& env = GetEnvironmentCpp();
+
+        {
+            ocilib::Connection con(ocilib::AuthInfo(env, USR, PWD), DBS);
+            ocilib::Subscription sub;
+
+            {
+                ocilib::Subscription registered(con, subscriptionName, ocilib::Subscription::RowChanges, OnSubscriptionEventCpp);
+
+                sub = registered;
+            }
+
+            ASSERT_FALSE(sub.IsNull());
+
+            sub.Watch(OCI_TEXT("select * from TestSubscriptionCppEvent"));
+
+            ocilib::Statement st(con);
+            st.Execute(OCI_TEXT("insert into TestSubscriptionCppEvent(code) values (42)"));
+            con.Commit();
+
+            Sleep(1000);
+
+            ASSERT_EQ(1, TestSubscriptionCppEventCount);
+        }
+
+        ExecDML(OCI_TEXT("drop table TestSubscriptionCppEvent"));
     }
 
 #ifdef OCI_CHARSET_MBCS
@@ -144,9 +226,7 @@ namespace TestCppApi
         ocilib::Connection con(ocilib::AuthInfo(env, USR, PWD), DBS);
         ocilib::Statement stmt(con);
 
-        ocilib::Subscription sub;
-
-        sub.Register(con, OCI_TEXT("TestSubscriptionSecureSubCpp"), ocilib::Subscription::AllChanges,
+        ocilib::Subscription sub(con, OCI_TEXT("TestSubscriptionSecureSubCpp"), ocilib::Subscription::AllChanges,
             OnSubscriptionEventCpp, ocilib::Subscription::ModeSecureNotification);
 
         ASSERT_FALSE(sub.IsNull());
@@ -155,7 +235,7 @@ namespace TestCppApi
         ASSERT_TRUE(OCI_StatementPrepare(stmt, OCI_TEXT("select * from TestSubscriptionData")));
         ASSERT_TRUE(OCI_SubscriptionAddStatement(sub, stmt));
 
-        sub.Unregister();
+        sub = ocilib::Subscription();
 
         ExecDML(OCI_TEXT("drop table TestSubscriptionData"));
     }
@@ -174,11 +254,9 @@ namespace TestCppApi
 
         SKIP_IF_FEATURE_AVAILABLE(env, &con, OCI_FEATURE_SECURE_NOTIFICATION);
 
-        ocilib::Subscription sub;
-
         try
         {
-            sub.Register(con, OCI_TEXT("TestSecureSubNotAvail"), ocilib::Subscription::AllChanges,
+            ocilib::Subscription sub(con, OCI_TEXT("TestSecureSubNotAvail"), ocilib::Subscription::AllChanges,
                          OnSubscriptionEventCpp, ocilib::Subscription::ModeSecureNotification);
             FAIL() << "expected ocilib::Exception";
         }

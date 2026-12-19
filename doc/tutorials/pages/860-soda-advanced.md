@@ -214,7 +214,7 @@ if (guide)
 - `OCI_SodaCollectionDrop` / `Drop` — drop the collection; it does not implicitly commit, so commit or roll back pending document changes first or ORA-40626 can result
 - `OCI_SodaCollectionGetMetadata` / `GetMetadata` — creation metadata descriptor
 - `OCI_SodaCollectionIsMapped` / `IsMapped` — whether the collection is a mapped collection; requires Oracle client 23.4+
-- `OCI_SodaDatabaseGetCollectionNames` / `GetCollectionNames` — snapshot array of names; in C, free it with `OCI_SodaDatabaseFreeCollectionNames`
+- `OCI_SodaDatabaseGetCollectionNames` / `GetCollectionNames` — snapshot list of names; in C it is an `OCI_StringList` handle: inspect it with `OCI_StringListGetCount`/`OCI_StringListGetItem` and free it with `OCI_StringListFree`
 - `OCI_SodaDatabaseGetCollections` / `GetCollections` — cursor over collection handles; in C, each returned collection and the cursor itself are owned by the caller
 
 ## Putting it together — the typical sequence

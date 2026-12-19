@@ -208,7 +208,7 @@ MBCS builds are unaffected. This is an Oracle client bug, not an OCILIB bug.</p>
 <li><code>OCI_SodaCollectionDrop</code> / <code>Drop</code> — drop the collection; it does not implicitly commit, so commit or roll back pending document changes first or ORA-40626 can result</li>
 <li><code>OCI_SodaCollectionGetMetadata</code> / <code>GetMetadata</code> — creation metadata descriptor</li>
 <li><code>OCI_SodaCollectionIsMapped</code> / <code>IsMapped</code> — whether the collection is a mapped collection; requires Oracle client 23.4+</li>
-<li><code>OCI_SodaDatabaseGetCollectionNames</code> / <code>GetCollectionNames</code> — snapshot array of names; in C, free it with <code>OCI_SodaDatabaseFreeCollectionNames</code></li>
+<li><code>OCI_SodaDatabaseGetCollectionNames</code> / <code>GetCollectionNames</code> — snapshot list of names; in C it is an <code>OCI_StringList</code> handle: inspect it with <code>OCI_StringListGetCount</code>/<code>OCI_StringListGetItem</code> and free it with <code>OCI_StringListFree</code></li>
 <li><code>OCI_SodaDatabaseGetCollections</code> / <code>GetCollections</code> — cursor over collection handles; in C, each returned collection and the cursor itself are owned by the caller</li>
 </ul>
 <h2 id="putting-it-together-the-typical-sequence">Putting it together — the typical sequence</h2>

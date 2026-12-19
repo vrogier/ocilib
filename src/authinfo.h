@@ -35,7 +35,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoFree
 
 OCI_SYM_LOCAL OCI_AuthInfo* OcilibAuthInfoClone
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 );
 
 OCI_SYM_LOCAL void OcilibAuthInfoStripBorrowedReferences
@@ -110,12 +110,12 @@ OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoSetIAMToken
 
 OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoHasProxyIdentity
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoHasTokenMaterial
 (
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 );
 
 OCI_SYM_LOCAL void OcilibAuthInfoNormalizePrivateKey
@@ -133,7 +133,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoSetTokenCallback
 OCI_SYM_LOCAL OCI_Boolean OcilibAuthInfoValidate
 (
     OCI_Environment    *env,
-    const OCI_AuthInfo *auth
+    OCI_AuthInfo *auth
 );
 
 #endif /* OCILIB_AUTHINFO_H_INCLUDED */

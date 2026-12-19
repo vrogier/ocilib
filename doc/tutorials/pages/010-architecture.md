@@ -73,7 +73,7 @@ tutorials:
 | **borrowed** | A non-owning handle, pointer or reference belongs to another object. | Never free it. Use it only during its documented lifetime. |
 | **retained copy** | The library copies input data or configuration and keeps that independent copy after the call. | You may release or mutate the original after the call unless the API says otherwise. |
 | **retained borrowed reference** | The library keeps a non-owning reference after the call. | Keep the referenced object alive for the documented lifetime. |
-| **shared** | C++ wrappers share ownership of one underlying control block/handle. | The last wrapper release frees the underlying handle; do not free it manually. |
+| **shared** | C++ wrappers share ownership of one underlying control block/handle. | The last wrapper release frees the underlying handle unless it has already been explicitly closed or invalidated; do not free it manually. |
 
 JSON DOM documentation also uses **attached** and **detached**. Those terms
 describe structural DOM state — whether a node is linked into a tree — and are

@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>demo/date.cpp</title><link rel="stylesheet" href="../pygments.css"><style>body{font-family:monospace;margin:1em 2em}.highlight{white-space:pre;font-size:14px;line-height:1.45}h1{font-size:15px;font-family:sans-serif}</style></head><body><h1>demo/date.cpp</h1><pre class="highlight"><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
+
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"ocilib.hpp"</span>
+
+<span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">ocilib</span><span class="p">;</span>
+
+<span class="k">const</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"YYYY-MM-DD HH24:MI:SS"</span><span class="p">;</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">try</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Environment</span><span class="w"> </span><span class="n">env</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">Date</span><span class="w"> </span><span class="n">date</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="s">"1978-04-13 20:20:12"</span><span class="p">,</span><span class="w"> </span><span class="n">format</span><span class="p">);</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">date</span><span class="p">.</span><span class="n">ToString</span><span class="p">(</span><span class="n">format</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">date</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Date</span><span class="o">::</span><span class="n">SysDate</span><span class="p">(</span><span class="n">env</span><span class="p">);</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">date</span><span class="p">.</span><span class="n">ToString</span><span class="p">(</span><span class="n">format</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">date</span><span class="p">.</span><span class="n">AddDays</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
+<span class="w">        </span><span class="n">date</span><span class="p">.</span><span class="n">AddMonths</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Date + 5 days and 2 months is "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">date</span><span class="p">.</span><span class="n">ToString</span><span class="p">(</span><span class="n">format</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Last day of the month : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">date</span><span class="p">.</span><span class="n">LastDay</span><span class="p">().</span><span class="n">ToString</span><span class="p">(</span><span class="n">format</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"Number of days until the end of the months : "</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">date</span><span class="p">.</span><span class="n">LastDay</span><span class="p">().</span><span class="n">DaysBetween</span><span class="p">(</span><span class="n">date</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">exception</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ex</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">ex</span><span class="p">.</span><span class="n">what</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">EXIT_SUCCESS</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></body></html>

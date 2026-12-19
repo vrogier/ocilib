@@ -71,7 +71,7 @@ OCI_Boolean OcilibTransactionDispose
 
         if (OCI_FAILURE(unbind_ret))
         {
-            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_WARN,
+            OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                        OCI_TEXT("OCI_Transaction %p: service context unbind failed"), (void *) trans);
         }
     }

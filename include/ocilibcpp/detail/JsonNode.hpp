@@ -238,13 +238,6 @@ namespace ocilib
         return *this;
     }
 
-    inline JsonNode JsonNode::Clone() const
-    {
-        auto result = JsonNode(GetJson().CreateNull(), GetJson().GetHandle());
-        result.CopyFrom(*this);
-        return result;
-    }
-
     inline Json JsonNode::GetJson() const
     {
         return Json(core::Check(OCI_JsonNodeGetJson(*this)), GetHandle());

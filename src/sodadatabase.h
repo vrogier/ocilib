@@ -51,17 +51,9 @@ OCI_SYM_LOCAL OCI_SodaCollection * OcilibSodaDatabaseOpenCollection
     const OCI_Char   *name
 );
 
-OCI_SYM_LOCAL OCI_Char ** OcilibSodaDatabaseGetCollectionNames
+OCI_SYM_LOCAL OCI_StringList * OcilibSodaDatabaseGetCollectionNames
 (
-    OCI_SodaDatabase * sdb,
-    OCI_UInt32       * count
-);
-
-OCI_SYM_LOCAL OCI_Boolean OcilibSodaDatabaseFreeCollectionNames
-(
-    OCI_SodaDatabase * sdb,
-    OCI_Char        ** names,
-    OCI_UInt32         count
+    OCI_SodaDatabase * sdb
 );
 
 OCI_SYM_LOCAL OCI_SodaCollectionCursor * OcilibSodaDatabaseGetCollections

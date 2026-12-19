@@ -183,13 +183,14 @@ namespace ocilib
 #include "ocilibcpp/detail/support/BindObjectAdaptor.hpp"
 #include "ocilibcpp/detail/support/BindTypeAdaptor.hpp"
 #include "ocilibcpp/detail/support/BindsHolder.hpp"
-#include "ocilibcpp/detail/support/HandleDeleter.hpp"
+#include "ocilibcpp/detail/support/HandleTypeTraits.hpp"
 #include "ocilibcpp/detail/support/NumericTypeResolver.hpp"
 
 /* Including types implementations  */
 
 #include "ocilibcpp/detail/Exception.hpp"
 #include "ocilibcpp/detail/Environment.hpp"
+#include "ocilibcpp/detail/Log.hpp"
 
 #include "ocilibcpp/detail/TokenRenewal.hpp"
 #include "ocilibcpp/detail/AuthInfo.hpp"

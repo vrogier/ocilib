@@ -28,6 +28,17 @@ namespace ocilib
     {
     }
 
+    inline Json::Json(const Json& other)
+    {
+        *this = other;
+    }
+
+    inline Json& Json::operator= (const Json& other)
+    {
+        return CopyInstance(*this, other);
+    }
+
+
     inline Json::Json(const Connection& connection)
     {
         AcquireAllocated(core::Check(OCI_JsonCreate(connection)), connection.GetHandle());
@@ -113,13 +124,7 @@ namespace ocilib
 
     inline Json Json::Clone() const
     {
-        Json result;
-
-        result.AcquireAllocated(core::Check(OCI_JsonCreate(core::Check(OCI_JsonGetConnection(*this)))), GetParent());
-
-        core::Check(OCI_JsonCopy(result, *this));
-
-        return result;
+        return CloneInstance<Json>(*this);
     }
 
     inline Json& Json::SetMutable(bool value)

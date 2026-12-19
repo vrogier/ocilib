@@ -60,17 +60,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionTruncate
     OCI_SodaCollection *coll
 );
 
-OCI_SYM_LOCAL OCI_Char ** OcilibSodaCollectionListIndexes
+OCI_SYM_LOCAL OCI_StringList * OcilibSodaCollectionListIndexes
 (
-    OCI_SodaCollection * coll,
-    OCI_UInt32         * count
-);
-
-OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionFreeIndexNames
-(
-    OCI_SodaCollection * coll,
-    OCI_Char          ** names,
-    OCI_UInt32           count
+    OCI_SodaCollection * coll
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibSodaCollectionFree

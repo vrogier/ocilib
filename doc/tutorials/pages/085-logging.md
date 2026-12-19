@@ -15,7 +15,7 @@ level: beginner
 
 ## Concepts
 
-OCILIB emits **structured, opt-in logging** — turned on and steered entirely through environment variables.
+OCILIB emits **structured, opt-in logging** — steered through environment variables or programmatically from code.
 
 The variables are read when the first live environment initializes the process-global logger.
 
@@ -25,13 +25,13 @@ Three variables configure everything:
 
 | Variable | Values | Default |
 |----------|--------|---------|
-| `OCILIB_LOG` | `ERROR` \| `WARN` \| `INFO` \| `DEBUG` \| `TRACE` | off |
-| `OCILIB_LOG_CATEGORIES` | `LIB`, `MEM`, `OCI`, `ALL` — comma-separated list | `ALL` |
+| `OCILIB_LOG_LEVEL` | `ERROR` \| `WARN` \| `INFO` \| `DEBUG` \| `TRACE` | off |
+| `OCILIB_LOG_CAT` | `LIB`, `MEM`, `OCI`, `ALL` — comma-separated list | `ALL` |
 | `OCILIB_LOG_OUTPUT` | a file path \| `STDERR` \| `STDOUT` | `stderr` |
 
 ```bash
-export OCILIB_LOG=DEBUG
-export OCILIB_LOG_CATEGORIES=LIB,OCI
+export OCILIB_LOG_LEVEL=DEBUG
+export OCILIB_LOG_CAT=LIB,OCI
 export OCILIB_LOG_OUTPUT=/tmp/ocilib.log
 ./my_app
 ```
@@ -55,7 +55,7 @@ Pick the *smallest* level that answers your question: `INFO` for "did it connect
 ## Categories — which subsystem reports
 
 Categories filter *what* logs; they're a bitmask combined as a comma list in
-`OCILIB_LOG_CATEGORIES`:
+`OCILIB_LOG_CAT`:
 
 | Category | Contents |
 |----------|----------|
@@ -143,8 +143,8 @@ int main()
 Run it with tracing on:
 
 ```bash
-export OCILIB_LOG=TRACE
-export OCILIB_LOG_CATEGORIES=ALL
+export OCILIB_LOG_LEVEL=TRACE
+export OCILIB_LOG_CAT=ALL
 ./connect_demo            # log goes to stderr
 ```
 
@@ -153,15 +153,22 @@ raw Oracle calls it makes underneath (`OCI` category), the allocations behind th
 scenes (`MEM`), and the call closing (`LEAVE`) with its return value:
 
 ```output
-2026-11-07 10:12:03.411 [TRC] [LIB] [32728] OcilibConnectionCreate: ENTER
-2026-11-07 10:12:03.412 [DBG] [MEM] [32728] OcilibMemoryAlloc: bytes=27 type=7
-2026-11-07 10:12:03.418 [TRC] [OCI] [32728] OCIServerAttach: ENTER
-2026-11-07 10:12:03.530 [TRC] [OCI] [32728] OCIServerAttach: LEAVE (ret=0000000000000000)
-2026-11-07 10:12:03.531 [INF] [LIB] [32728] OcilibConnectionCreateInternal: handle=0000000000484510 connected to FREEPDB1
-2026-11-07 10:12:03.531 [TRC] [LIB] [32728] OcilibConnectionCreate: LEAVE (ret=0000000000484510)
-2026-11-07 10:12:03.540 [TRC] [LIB] [32728] OcilibConnectionFree: ENTER
-2026-11-07 10:12:03.545 [TRC] [LIB] [32728] OcilibConnectionFree: LEAVE (ret=1)
+2026-12-11 17:15:18.208 [TRC] [LIB] [23712] OcilibConnectionCreate: ENTER
+2026-12-11 17:15:18.208 [DBG] [MEM] [23712] OcilibMemoryAlloc: ptr=[000001FAAD15F790] bytes=[272] type=[12]
+2026-12-11 17:15:18.208 [TRC] [OCI] [23712] OCIHandleAlloc: ENTER
+2026-12-11 17:15:18.208 [TRC] [OCI] [23712] OCIHandleAlloc: LEAVE (ret=0)
+2026-12-11 17:15:18.252 [TRC] [OCI] [23712] OCISessionGet: ENTER
+2026-12-11 17:15:18.356 [TRC] [OCI] [23712] OCISessionGet: LEAVE (ret=0)
+2026-12-11 17:15:18.356 [INF] [LIB] [23712] OcilibConnectionCreate: handle=[000001FAAD15F790] connected db=[localhost:1522/FREEPDB1] user=[usr] tag =[]
+2026-12-11 17:15:18.356 [TRC] [LIB] [23712] OcilibConnectionCreate: LEAVE (ret=000001FAAD15F790)
+2026-12-11 17:15:18.356 [TRC] [LIB] [23712] OcilibConnectionFree: ENTER
+2026-12-11 17:15:18.356 [TRC] [LIB] [23712] OcilibConnectionFree: LEAVE (ret=1)
 ```
+
+A `LEAVE (ret=…)` value is rendered according to the call's return type: integers
+print as plain decimal (`ret=0`, `ret=1`), pointers as addresses
+(`ret=000001FAAD15F790`), and strings as quoted text (`ret="…"`) — so `ret=0` on
+an OCI call is the Oracle success code `OCI_SUCCESS`, not an address.
 
 Read traces as **matched ENTER/LEAVE pairs**: the calls between an `ENTER` and its `LEAVE` are what that call did internally — including which OCI primitives it used and what they returned.
 
@@ -196,8 +203,8 @@ A `LEAVE (ret=…)` showing an error return is where a failure surfaced.
 OCILIB logging is a process-global diagnostic channel shared by every environment
 in the application:
 
-1. **Configure it before startup** — set `OCILIB_LOG`; optionally narrow
-   `OCILIB_LOG_CATEGORIES` or redirect `OCILIB_LOG_OUTPUT`.
+1. **Configure it before startup** — set `OCILIB_LOG_LEVEL`; optionally narrow
+   `OCILIB_LOG_CAT` or redirect `OCILIB_LOG_OUTPUT`.
 2. **Create the environment and run your code** — the first live environment
    reads those variables; matching API, memory and raw OCI events are written
    as they happen.
@@ -213,9 +220,74 @@ in the application:
     the SQL text logged at prepare time is often the fastest way to confirm what
     statement text OCILIB actually sent.
 
+## Configuring from code — `OCI_LogSetConfiguration`
+
+Environment variables need no rebuild, but sometimes code is the right place:
+a support mode toggled from your UI, a test harness capturing lines, or bridging
+OCILIB into your application's own logging system. One function, one struct:
+
+```c
+static void my_bridge(void *ctx, const OCI_LogMessage *msg)
+{
+    app_log_write((app_logger *) ctx, msg->level, msg->message, msg->message_len);
+}
+
+OCI_LogConfig config;
+
+config.level               = OCI_LOG_LEVEL_DEBUG;   /* OCI_LOG_LEVEL_NONE disables entirely */
+config.categories          = OCI_LOG_CAT_ALL;
+config.output              = OCI_TEXT("STDERR");    /* NULL: no text output; otherwise file path, "STDOUT", "STDERR" */
+config.handler             = my_bridge;             /* NULL: no callback */
+config.handler_ctx         = &my_logger;
+config.handler_ctx_destroy = NULL;                  /* NULL: the context is never disposed */
+
+if (!OCI_LogSetConfiguration(&config))
+{
+    /* FALSE: nothing was applied — inspect OCI_GetLastError() */
+}
+```
+
+The call is **atomic**: it validates everything first — level in range, output
+file openable — and either replaces the whole configuration or fails with
+`FALSE` and a library error, leaving the previous state untouched.
+
+The text output and the handler are **independent consumers**: every enabled
+line goes to whichever of them is set. `output == NULL` with a handler is valid
+pure-callback operation — no text written anywhere.
+
+The handler receives a **structured** `OCI_LogMessage` — level, category, thread
+id, and the message text (which starts with the emitting function name) as a
+pointer/length pair, without prefix or newline — so your logging system maps
+levels and layout natively instead of parsing a flat line.
+
+Always initialize **every** field of `OCI_LogConfig` — the simplest way is to
+zero the struct first (`OCI_LogConfig config = { 0 };`) and then set what you
+need. In particular, `handler_ctx_destroy` lets the library notify you when it
+replaces or releases your context, so memory you tied to it can be freed safely
+(disposal is race-free: handlers run under the same lock that performs the
+disposal). Most applications pass `NULL` because their context is static.
+
+!!! warning "Handler rules"
+    The handler runs synchronously on the logging thread under the internal
+    logger lock: it must be **fast**, must **never call back into OCILIB** (that
+    deadlocks), and the message pointers are valid only for the duration of the
+    call — copy what you forward asynchronously.
+
+Configuration is process-wide. Environment variables seed it once when the
+logger first initializes; programmatic calls then override it — and a
+programmatic call made before the first environment suppresses the seeding
+entirely. The configuration resets when the last environment is freed.
+
+!!! note "C++ programs"
+    The C++ API has its own mirror — `ocilib::Log::SetConfiguration()` taking a
+    `ocilib::Log::Configuration` — so you never call the C function directly.
+    Differences: failures throw `ocilib::Exception`, the handler is a
+    `std::function`, and the delivered `Log::Message` owns its strings — they
+    stay valid after the callback returns.
+
 ## Try it yourself
 
-1. Run your connection sample with `OCILIB_LOG=TRACE` — follow the
+1. Run your connection sample with `OCILIB_LOG_LEVEL=TRACE` — follow the
    create→connect→free pairs from ENTER to LEAVE.
 2. Introduce a bad password and read the `ERR` line *in context* of the calls
    around it.
@@ -234,9 +306,9 @@ in the application:
 
 ## Recap
 
-- `OCILIB_LOG` + `OCILIB_LOG_CATEGORIES` + `OCILIB_LOG_OUTPUT` = structured tracing
+- `OCILIB_LOG_LEVEL` + `OCILIB_LOG_CAT` + `OCILIB_LOG_OUTPUT` = structured tracing
   with zero code.
 - Levels stack `ERROR→TRACE`; categories pick `LIB` (API), `MEM` (memory) or `OCI`
-  (raw Oracle calls); every line is `[LVL] [CAT] [step] fn: message`.
+  (raw Oracle calls); every line is `[LVL] [CAT] [ThreadId] fn: message`.
 
 **Next:** a checklist for the classic "it doesn't even start" problems.

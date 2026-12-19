@@ -71,6 +71,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibDateCopy
     OCI_Date* date_src
 );
 
+OCI_SYM_LOCAL OCI_Date* OcilibDateClone
+(
+    OCI_Date *date
+);
+
 OCI_SYM_LOCAL OCI_Int32 OcilibDateCheck
 (
     OCI_Date* date

@@ -72,6 +72,12 @@ OCI_SYM_LOCAL void OcilibExceptionNullPointer
     OCI_PointerType type
 );
 
+OCI_SYM_LOCAL void OcilibExceptionFileOpen
+(
+    OCI_Context   * ctx,
+    const OCI_Char* path
+);
+
 OCI_SYM_LOCAL void OcilibExceptionDatatypeNotSupported
 (
     OCI_Context* ctx,

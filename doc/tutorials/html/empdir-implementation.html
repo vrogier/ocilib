@@ -278,7 +278,7 @@ privileges on the queue for non-owner users).</p>
 
 <span class="w">    </span><span class="n">getchar</span><span class="p">();</span><span class="w">   </span><span class="cm">/* stay subscribed until the user stops the program */</span>
 
-<span class="w">    </span><span class="n">OCI_SubscriptionUnregister</span><span class="p">(</span><span class="n">sub</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_SubscriptionFree</span><span class="p">(</span><span class="n">sub</span><span class="p">);</span>
 <span class="w">    </span><span class="n">OCI_StatementFree</span><span class="p">(</span><span class="n">st</span><span class="p">);</span>
 <span class="w">    </span><span class="n">OCI_ConnectionFree</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
@@ -598,15 +598,13 @@ privileges on the queue for non-owner users).</p>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">Connection</span><span class="w"> </span><span class="n">con</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">checkout</span><span class="p">();</span>
 
-<span class="w">    </span><span class="n">Subscription</span><span class="w"> </span><span class="n">sub</span><span class="p">;</span>
-<span class="w">    </span><span class="n">sub</span><span class="p">.</span><span class="n">Register</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"empdir-watch"</span><span class="p">,</span><span class="w"> </span><span class="n">Subscription</span><span class="o">::</span><span class="n">AllChanges</span><span class="p">,</span><span class="w"> </span><span class="n">on_change</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Subscription</span><span class="w"> </span><span class="n">sub</span><span class="p">(</span><span class="n">con</span><span class="p">,</span><span class="w"> </span><span class="s">"empdir-watch"</span><span class="p">,</span><span class="w"> </span><span class="n">Subscription</span><span class="o">::</span><span class="n">AllChanges</span><span class="p">,</span><span class="w"> </span><span class="n">on_change</span><span class="p">);</span>
 <span class="w">    </span><span class="n">sub</span><span class="p">.</span><span class="n">Watch</span><span class="p">(</span><span class="s">"select empno from employees"</span><span class="p">);</span><span class="w">   </span><span class="c1">// registers and executes the query</span>
 <span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">"watching employees — run DML in another session, Ctrl+C to stop</span><span class="se">\n</span><span class="s">"</span><span class="p">;</span>
 
 <span class="w">    </span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">.</span><span class="n">get</span><span class="p">();</span>
 
-<span class="w">    </span><span class="n">sub</span><span class="p">.</span><span class="n">Unregister</span><span class="p">();</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="c1">// sub is unregistered and freed automatically</span>
 <span class="p">}</span>
 
 <span class="cm">/* ------------------------------------------------------------------- jobs */</span>

@@ -66,6 +66,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibIntervalCopy
     OCI_Interval *itv_src
 );
 
+OCI_SYM_LOCAL OCI_Interval* OcilibIntervalClone
+(
+    OCI_Interval *itv
+);
+
 OCI_SYM_LOCAL OCI_Int32 OcilibIntervalCheck
 (
     OCI_Interval *itv

@@ -280,6 +280,9 @@
     <ClCompile Include="..\..\tests\TestError.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\tests\TestLogging.cpp">
+      <Filter>Tests suite</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\tests\TestEvent.cpp">
       <Filter>Tests suite</Filter>
     </ClCompile>
@@ -724,7 +727,7 @@
     <ClInclude Include="..\..\include\ocilibcpp\detail\support\BindTypeAdaptor.hpp">
       <Filter>Include\ocilibcpp\detail\support</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\include\ocilibcpp\detail\support\HandleDeleter.hpp">
+    <ClInclude Include="..\..\include\ocilibcpp\detail\support\HandleTypeTraits.hpp">
       <Filter>Include\ocilibcpp\detail\support</Filter>
     </ClInclude>
     <ClInclude Include="..\..\include\ocilibcpp\detail\support\NumericTypeResolver.hpp">

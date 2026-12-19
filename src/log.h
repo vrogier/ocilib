@@ -41,6 +41,11 @@ OCI_SYM_LOCAL OCI_Boolean OcilibLogCleanup
     void
 );
 
+OCI_SYM_LOCAL OCI_Boolean OcilibLogSetConfiguration
+(
+    OCI_LogConfig *config
+);
+
 OCI_SYM_LOCAL void OcilibLogWrite
 (
     OCI_LogCategory category,

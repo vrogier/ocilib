@@ -50,6 +50,21 @@ namespace ocilib
         );
     }
 
+    inline Vector::Vector(const Vector& other)
+    {
+        *this = other;
+    }
+
+    inline Vector& Vector::operator= (const Vector& other)
+    {
+        return CopyInstance(*this, other);
+    }
+
+    inline Vector Vector::Clone() const
+    {
+        return CloneInstance<Vector>(*this);
+    }
+
     inline Vector::Vector(OCI_Vector *pVector, core::Handle *parent)
     {
         AcquireTransient(pVector, parent);

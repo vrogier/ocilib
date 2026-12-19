@@ -42,6 +42,11 @@ namespace TestCppApi
 
         auto enqueueTime = msg.GetEnqueueTime();
         ASSERT_TRUE(enqueueTime);
+        EXPECT_EQ(msg.GetHandle(), enqueueTime.GetParent());
+
+        const auto clonedTime = enqueueTime.Clone();
+        ASSERT_NE(nullptr, clonedTime.GetParent());
+        EXPECT_EQ(ocilib::core::HandleKind::Environment, clonedTime.GetParent()->GetKind());
 
         (void)msg.GetID();
     }

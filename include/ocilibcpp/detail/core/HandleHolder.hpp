@@ -80,7 +80,7 @@ namespace ocilib
         template<class T>
         void HandleHolder<T>::AcquireAllocated(T handle, Handle* parent)
         {
-            std::shared_ptr<HandleStore> store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
+            HandleStore* store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
 
             Acquire(handle, true, parent, store);
         }
@@ -88,7 +88,7 @@ namespace ocilib
         template<class T>
         void HandleHolder<T>::AcquireTransient(T handle, Handle* parent)
         {
-            std::shared_ptr<HandleStore> store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
+            HandleStore* store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
 
             Acquire(handle, false, parent, store);
         }
@@ -96,7 +96,7 @@ namespace ocilib
         template<class T>
         void HandleHolder<T>::AcquireAllocatedWithNotification(T handle, Handle* parent, FreeNotifyFunc freeNotify)
         {
-            std::shared_ptr<HandleStore> store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
+            HandleStore* store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
 
             Acquire(handle, true, parent, store, freeNotify);
         }
@@ -104,7 +104,7 @@ namespace ocilib
         template<class T>
         void HandleHolder<T>::AcquireAllocatedWithLifetime(T handle, Handle* parent, std::shared_ptr<void> lifetime)
         {
-            std::shared_ptr<HandleStore> store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
+            HandleStore* store = HandleStore::ResolveStore(parent, static_cast<AnyPointer>(handle));
 
             Acquire(handle, true, parent, store, nullptr, nullptr, std::move(lifetime));
         }
@@ -127,7 +127,111 @@ namespace ocilib
         }
 
         template<class T>
-        void HandleHolder<T>::Acquire(T handle, bool allocated, Handle* parent, std::shared_ptr<HandleStore> store, FreeNotifyFunc freeNotify,
+        template<class U>
+        U HandleHolder<T>::CloneInstance(const HandleHolder& self)
+        {
+            U result;
+
+            T handle = core::Check(support::HandleTypeTraits<T>::Clone(static_cast<T>(self)));
+
+            result.AcquireAllocated(handle, AdoptParent(handle));
+
+            return result;
+        }
+
+        template<class T>
+        Handle* HandleHolder<T>::AdoptParent(T handle)
+        {
+            /* a copied, cloned or assigned handle must not be parented to the
+               source's direct parent: for a fetched source that parent is the
+               transient resultset/statement chain and the new handle would die
+               with it. For environment-backed scalars, the newly created handle
+               belongs to the same environment as its source, so resolve its
+               canonical environment control directly from the C handle rather
+               than inferring it from the source wrapper chain. Connection-
+               dependent values likewise resolve the canonical control of their
+               owning connection. */
+
+            constexpr auto adoption = support::HandleTypeTraits<T>::Adoption;
+
+            if constexpr (adoption == support::AdoptionScope::Environment)
+            {
+                Handle* parent = HandleStore::ResolveControl(OCI_HandleGetEnvironment(handle));
+
+                assert(parent && "OCI handle environment must be resolvable to its C++ environment control");
+
+                return parent;
+            }
+            else
+            {
+                OCI_Connection* connection = core::Check(support::HandleTypeTraits<T>::GetConnection(handle));
+                Handle* parent = HandleStore::ResolveControl(connection);
+
+                assert(parent && "OCI handle connection must be resolvable to its C++ connection control");
+
+                return parent;
+            }
+        }
+
+        template<class T>
+        template<class W, bool CloneAdopt>
+        W& HandleHolder<T>::MutateInstance(W& self, const W& other, bool(*verb)(T, T))
+        {
+            if (&self != &other)
+            {
+                /* null source nulls the target, consistently with AuthInfo:
+                   copying or assigning "no value" yields "no value" */
+                if (other.IsNull())
+                {
+                    self.Release();
+
+                    return self;
+                }
+
+                bool adopted = false;
+
+                if (self.IsNull())
+                {
+                    T handle;
+
+                    if constexpr (CloneAdopt)
+                    {
+                        handle  = core::Check(support::HandleTypeTraits<T>::Clone(static_cast<T>(other)));
+                        adopted = true;
+                    }
+                    else
+                    {
+                        handle = core::Check(support::HandleTypeTraits<T>::CreateForAssign(static_cast<T>(other)));
+                    }
+
+                    self.AcquireAllocated(handle, AdoptParent(handle));
+                }
+
+                if (!adopted)
+                {
+                    core::Check(verb(static_cast<T>(self), static_cast<T>(other)));
+                }
+            }
+
+            return self;
+        }
+
+        template<class T>
+        template<class W>
+        W& HandleHolder<T>::CopyInstance(W& self, const W& other)
+        {
+            return MutateInstance<W, true>(self, other, support::HandleTypeTraits<T>::Copy);
+        }
+
+        template<class T>
+        template<class W>
+        W& HandleHolder<T>::AssignInstance(W& self, const W& src)
+        {
+            return MutateInstance<W, false>(self, src, support::HandleTypeTraits<T>::Assign);
+        }
+
+        template<class T>
+        void HandleHolder<T>::Acquire(T handle, bool allocated, Handle* parent, HandleStore* store, FreeNotifyFunc freeNotify,
                                       AnyPointer extraInfo, std::shared_ptr<void> lifetime)
         {
             if (_control && _control->GetHandle() == handle)
@@ -142,46 +246,66 @@ namespace ocilib
                 return;
             }
 
-            if (store)
+            /* resultset transient pinning: a pinning parent keeps one
+               control per raw handle and repeated access reuses it. Correctness
+               never depends on the reuse: if the C layer ever stops reusing
+               objects, lookups simply miss and the regular path applies. */
+            [[maybe_unused]] bool pin = false;
+
+            if constexpr (support::IsPinnableTransientV<T>)
             {
-                _control = store->Find<T>(handle);
-            }
+                pin = !allocated && parent && parent->PinsChildren();
 
-            if (_control)
-            {
-                /* The first registration of a C handle defines its canonical
-                   ownership. Claiming ownership of a handle already registered
-                   as transient is always a usage error (the reverse - a
-                   transient wrapper around an owned handle - is legitimate and
-                   safely shares the owning control, e.g. HA/TAF callbacks). */
-
-                assert(!(allocated && !_control->IsAllocated()) &&
-                       "OCI handle ownership conflict: handle already registered as transient");
-
-                /* The deduplicated control may predate any parent registration
-                   (first wrapper created without a parent). Register it now so
-                   that cascade destruction still reaches the object. An
-                   existing different parent is canonical and kept: a control
-                   has a single parent by design. */
-
-                if (parent && !_control->GetParent())
+                if (pin)
                 {
-                    parent->AddChild(_control);
+                    if (auto pinned = parent->FindPinned(static_cast<AnyPointer>(handle), support::HandleTypeTraits<T>::Kind))
+                    {
+                        auto typed = std::static_pointer_cast<HandleControl<T> >(std::move(pinned));
+
+                        if (typed->GetHandle() == handle)
+                        {
+                            _control = std::move(typed);
+                            return;
+                        }
+                    }
                 }
-
-                return;
             }
 
-            _control = std::make_shared<HandleControl<T> >(handle, allocated, std::weak_ptr<HandleStore>(store), freeNotify, extraInfo, std::move(lifetime));
-
-            if (store)
+            auto createControl = [&]
             {
-                store->Register(handle, _control);
+                return std::make_shared<HandleControl<T> >(handle, allocated, store, freeNotify, extraInfo, std::move(lifetime));
+            };
+
+            _control = !store     ? createControl()
+                     :  allocated ? store->template RegisterAllocated<T>(handle, createControl)
+                     :              store->template FindOrRegister<T>(handle, createControl);
+
+            /* The first registration of a C handle defines its canonical
+               ownership. Claiming ownership of a handle already registered
+               as transient is always a usage error (the reverse - a
+               transient wrapper around an owned handle - is legitimate and
+               safely shares the owning control, e.g. HA/TAF callbacks). */
+
+            assert(!(allocated && !_control->IsAllocated()) &&
+                   "OCI handle ownership conflict: handle already registered as transient");
+
+            /* The deduplicated control may predate any parent registration
+               (first wrapper created without a parent). Register it now so
+               that cascade destruction still reaches the object. An
+               existing different parent is canonical and kept: a control
+               has a single parent by design. */
+
+            if (parent && _control->ClaimParent())
+            {
+                parent->AddChild(_control.get());
             }
 
-            if (parent)
+            if constexpr (support::IsPinnableTransientV<T>)
             {
-                parent->AddChild(_control);
+                if (pin && _control->GetParent() == parent)
+                {
+                    parent->Pin(static_cast<AnyPointer>(handle), _control);
+                }
             }
         }
 
@@ -189,6 +313,17 @@ namespace ocilib
         inline HandleControlBase* HandleHolder<T>::GetParent() const
         {
             return _control ? _control->GetParent() : nullptr;
+        }
+
+        template<class T>
+        void HandleHolder<T>::ReleaseHandle()
+        {
+            if (_control)
+            {
+                _control->Free();
+            }
+
+            Release();
         }
 
         template<class T>

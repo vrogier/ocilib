@@ -3820,7 +3820,7 @@ OCI_Boolean OcilibJsonNodeEquals
 }
 
 /* --------------------------------------------------------------------------------------------- *
- * OcilibJsonNodeClone
+ * OcilibJsonNodeCopy
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibJsonNodeCopy

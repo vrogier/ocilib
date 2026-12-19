@@ -30,29 +30,121 @@ namespace ocilib
         {
         }
 
-        inline void HandleStore::Register(AnyPointer handle, std::shared_ptr<HandleControlBase> ctrl)
+        inline HandleStore::Shard& HandleStore::GetShard(AnyPointer handle)
         {
-            std::unique_lock<std::shared_mutex> lock(_mutex);
+            std::size_t hash = std::hash<AnyPointer>{}(handle);
+            hash ^= hash >> 16;
 
-            _map[handle] = ctrl;
+            return _shards[hash & (ShardCount - 1)];
         }
 
         inline void HandleStore::Remove(AnyPointer handle, const HandleControlBase* ctrl)
         {
-            std::unique_lock<std::shared_mutex> lock(_mutex);
+            auto& shard = GetShard(handle);
+            std::unique_lock<std::shared_mutex> lock(shard.mutex);
 
-            auto it = _map.find(handle);
+            auto it = shard.map.find(handle);
 
-            if (it != _map.end())
+            if (it != shard.map.end())
             {
                 auto base = it->second.lock();
 
                 if (!base || base.get() == ctrl)
                 {
-                    _map.erase(it);
+                    shard.map.erase(it);
                 }
             }
         }
+
+        inline void HandleStore::Drain()
+        {
+            /* collect strong refs under the shard locks, then free outside them:
+               Free() re-enters Remove() on the same shards */
+            std::vector<std::shared_ptr<HandleControlBase> > live;
+
+            for (auto& shard : _shards)
+            {
+                std::shared_lock<std::shared_mutex> lock(shard.mutex);
+
+                for (const auto& entry : shard.map)
+                {
+                    if (auto ctrl = entry.second.lock())
+                    {
+                        /* invariant: every allocated control is parented and therefore
+                           already cascade-nulled when the environment drain runs; only
+                           transient (non-owning) controls may survive to this point.
+                           Freeing an allocated object here would release Oracle memory
+                           after its environment is gone. This includes the environment
+                           control itself: Environment is not copyable, so its only strong
+                           owner is the Environment being destroyed. If it survives anyway
+                           (unsupported concurrent use during teardown), freeing it here
+                           nulls its handle, so its later destruction never touches this
+                           store once it is gone */
+                        assert(!ctrl->IsAllocated() && "allocated control survived environment cascade to the store drain");
+
+                        live.push_back(std::move(ctrl));
+                    }
+                }
+            }
+
+            for (const auto& ctrl : live)
+            {
+                ctrl->Free();
+            }
+        }
+
+        inline HandleStore* HandleStore::ResolveStore(const Handle* parent, AnyPointer handle)
+        {
+            if (parent)
+            {
+                return parent->GetStore();
+            }
+
+            if (handle != nullptr)
+            {
+                OCI_Environment* env = OCI_HandleGetEnvironment(handle);
+                const auto binding = env ? static_cast<const EnvironmentBinding*>(OCI_HandleGetUserData(env)) : nullptr;
+
+                if (binding != nullptr)
+                {
+                    return binding->store.get();
+                }
+            }
+
+            return nullptr;
+        }
+
+        template <class T>
+        inline Handle* HandleStore::ResolveControl(T handle)
+        {
+            if (handle == nullptr)
+            {
+                return nullptr;
+            }
+
+            if constexpr (std::is_same_v<T, OCI_Environment*>)
+            {
+                /* the environment control is reachable in O(1) through the
+                   user-data binding installed by the Environment constructor */
+                const auto binding = static_cast<const EnvironmentBinding*>(OCI_HandleGetUserData(handle));
+
+                return binding ? binding->control : nullptr;
+            }
+            else
+            {
+                auto store = ResolveStore(nullptr, handle);
+
+                if (!store)
+                {
+                    return nullptr;
+                }
+
+                auto control = store->template Find<T>(handle);
+
+                return control ? control.get() : nullptr;
+            }
+        }
+
 
     }
 }

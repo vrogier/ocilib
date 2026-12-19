@@ -68,6 +68,35 @@ loops.
     valid only until the next fetch or seek — copy out the values you need with
     `Get<T>()` rather than storing `Row` objects.
 
+!!! warning "Object values returned by getters are volatile views — `Clone()` to keep them"
+    Scalar getters (`Get<int>`, `Get<Double>`, `Get<String>`, ...) return
+    independent copies. Object getters do **not**: `Number`, `Date`, `Timestamp`,
+    `Interval`, `Object`, `Collection`, `Vector`, `Json` and the LOB/FILE/REF types
+    are backed by memory the resultset owns and reuses. What you receive is a
+    **live view of the current row**, not a snapshot of the row you read it from.
+
+    ```cpp
+    Number a = rs.Get<Number>(0);   // a IS the view — no copy happens
+    // ... fetch more rows or read the column again ...
+    // a now silently reads the WRONG value
+    ```
+
+    The view is valid only within the current row scope: fetching another row,
+    reading the same column again, or releasing the resultset invalidates it.
+    Consume the value immediately, or take a snapshot with `Clone()`:
+
+    ```cpp
+    Number a = rs.Get<Number>(0).Clone();   // stable, independent value
+    ```
+
+    `Clone()` exists on `Number`, `Date`, `Timestamp`, `Interval`, `Object`,
+    `Collection`, `Vector` and `Json`. For `Clob`/`NClob`/`Blob`, `File` and
+    `Reference` — which have no `Clone()`, and whose plain copy shares the same
+    locator handle — use `Assign()`: it duplicates the locator into a client
+    handle you own (it still points at the same server-side content). `XmlType`,
+    longs and cursor columns cannot be copied at all: use them within the row
+    scope only.
+
 ## NULL handling — the rules
 
 | C function | C++ method | Role |

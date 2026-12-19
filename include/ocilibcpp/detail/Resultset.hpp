@@ -32,6 +32,17 @@ namespace ocilib
     inline Resultset::Resultset(OCI_Resultset *resultset, core::Handle *parent)
     {
         AcquireTransient(resultset, parent);
+
+        /* the C getters of a resultset reuse the same raw object handle per
+           column for the whole life of the resultset (see the GET_HANDLE
+           macro in src/resultset.c), so transient child controls are stable
+           and worth pinning. Correctness never depends on that reuse: pin
+           lookups are keyed by exact raw handle, so a change in the C layer
+           would only degrade to the regular creation path. */
+        if (auto* control = GetHandleControl())
+        {
+            control->EnableChildPinning();
+        }
     }
 
     inline bool Resultset::Next()
@@ -101,7 +112,7 @@ namespace ocilib
 
     inline Statement Resultset::GetStatement() const
     {
-        return Statement( core::Check(OCI_ResultsetGetStatement(*this)), nullptr);
+        return Statement(core::Check(OCI_ResultsetGetStatement(*this)), GetHandle());
     }
 
     inline ResultsetRows Resultset::Rows()

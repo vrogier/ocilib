@@ -660,7 +660,12 @@ namespace TestCppApi
         auto nm1 = Number(env, 1);
         Number nm2;
 
-        ASSERT_THROW((void)(nm1 = nm2), Exception);
+        /* v5 uniform null-source policy: copying a null value nulls the target
+           instead of throwing (supersedes the issue #388 throw expectation;
+           copy assignment still must not be noexcept since copies can throw
+           on OCI errors) */
+        nm1 = nm2;
+        ASSERT_TRUE(nm1.IsNull());
     }
 
     TEST(ReportedIssuesCpp, Issue388_Date)
@@ -670,7 +675,12 @@ namespace TestCppApi
         auto dt1 = Date(env, true);
         Date dt2;
 
-        ASSERT_THROW((void)(dt1 = dt2), Exception);
+        /* v5 uniform null-source policy: copying a null value nulls the target
+           instead of throwing (supersedes the issue #388 throw expectation;
+           copy assignment still must not be noexcept since copies can throw
+           on OCI errors) */
+        dt1 = dt2;
+        ASSERT_TRUE(dt1.IsNull());
     }
 
     // Issue 391 : data race on pooled connections - OCI_Pool had no thread-safe
