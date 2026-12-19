@@ -27,19 +27,6 @@ public:
     {
         AcquireTransient(handle, parent);
     }
-
-    /* templated so the benchmark source compiles against both the baseline
-       (shared_ptr store parameter) and the optimized (raw pointer) headers */
-    template<class StoreT>
-    void AcquireWithStoreForBench(OCI_Date* handle, StoreT store)
-    {
-        Acquire(handle, false, nullptr, store);
-    }
-
-    void AcquireWithParentOnlyForBench(OCI_Date* handle, ocilib::core::Handle* parent)
-    {
-        Acquire(handle, false, parent, nullptr);
-    }
 };
 
 static std::string Env(const char* name, const char* fallback = "")
@@ -551,65 +538,6 @@ static ConcurrentResult MeasureConcurrentOwnedCppPrivateEnv(const std::vector<st
     });
 }
 
-/* C++ parent link/unlink with NO OCI work in the timed loop: each thread acquires a
-   transient control on its own pre-created OCI_Date, parented to a C++ control, and drops
-   it (control allocation + store insert/remove + parent child link/unlink). With
-   sharedParent every thread links into the same parent (the environment control, as for
-   every environment-created scalar); otherwise each thread uses its own environment */
-static ConcurrentResult MeasureConcurrentParentLink(const std::vector<std::unique_ptr<ocilib::Environment> >& envs, bool sharedParent,
-                                                    bool parentOnly, int threadCount, std::size_t iterations)
-{
-    std::vector<OCI_Date*> dates(static_cast<std::size_t>(threadCount), nullptr);
-    std::vector<ocilib::core::Handle*> parents(static_cast<std::size_t>(threadCount), nullptr);
-
-    for (int t = 0; t < threadCount; ++t)
-    {
-        auto& env = *envs[sharedParent ? 0 : static_cast<std::size_t>(t)];
-
-        dates[static_cast<std::size_t>(t)]   = OCI_DateCreate(env.GetHandle());
-        parents[static_cast<std::size_t>(t)] = ocilib::core::HandleStore::ResolveControl(env.GetHandle());
-    }
-
-    const auto result = RunConcurrentWorkers(threadCount, iterations, [&](int t, std::size_t count, std::atomic<int>& started, std::atomic<bool>& go, std::atomic<int>&)
-    {
-        OCI_Date* handle = dates[static_cast<std::size_t>(t)];
-        ocilib::core::Handle* parent = parents[static_cast<std::size_t>(t)];
-
-        ++started;
-
-        while (!go.load(std::memory_order_acquire))
-        {
-            std::this_thread::yield();
-        }
-
-        for (std::size_t i = 0; i < count; ++i)
-        {
-            DiagnosticDate value;
-
-            if (parentOnly)
-            {
-                value.AcquireWithParentOnlyForBench(handle, parent);
-            }
-            else
-            {
-                value.AcquireTransientForBench(handle, parent);
-            }
-
-            g_sink = static_cast<OCI_Date*>(value);
-        }
-    });
-
-    for (auto* date : dates)
-    {
-        if (date)
-        {
-            OCI_DateFree(date);
-        }
-    }
-
-    return result;
-}
-
 static ConcurrentResult MeasureConcurrentCloneRaw(OCI_Environment* env, int threadCount, std::size_t iterations)
 {
     return RunConcurrentWorkers(threadCount, iterations, [&](int, std::size_t count, std::atomic<int>& started, std::atomic<bool>& go, std::atomic<int>&)
@@ -1099,10 +1027,9 @@ int main()
             return 6;
         }
 
-        /* diagnostic resultset on the C++ connection, never wrapped in C++:
-           its handles resolve the real environment store but are never
-           pinned, so the decomposition below measures the uncached machinery
-           path even though resultsets now pin their transient children */
+        /* diagnostic resultset on the C++ connection. Its statement is never
+           wrapped in C++, but its environment is the regular C++ environment,
+           so transient child controls are published in their handle slots */
         OCI_Statement* diagStmt = OCI_StatementCreate(static_cast<OCI_Connection*>(cppCon));
         OCI_Resultset* diagRs = nullptr;
 
@@ -1119,7 +1046,7 @@ int main()
 
         Checkpoint("cpp setup done");
         /* warmup: first use of the OCI memory manager, the CRT heap, the
-           handle store and the thread machinery pays one-time costs (memory
+           control slots and the thread machinery pays one-time costs (memory
            pool initialization, lazy page-in, DLL working-set growth) that
            would otherwise contaminate the earliest measurements. Exercise
            every measured path once, then discard. */
@@ -1294,43 +1221,10 @@ int main()
             g_sink = value;
         });
 
-        const double controlOnlyDiagnosticNs = MeasureMedian(transientIterations, repetitions, [&]
-        {
-            DiagnosticDate value;
-            value.AcquireTransientForBench(ocilib::core::Check(OCI_ResultsetGetDate(rawRs, 0)), nullptr);
-            g_sink = static_cast<OCI_Date*>(value);
-        });
-
-        const double storeOnlyDiagnosticNs = MeasureMedian(transientIterations, repetitions, [&]
+        const double slotTransientDiagnosticNs = MeasureMedian(transientIterations, repetitions, [&]
         {
             DiagnosticDate value;
             value.AcquireTransientForBench(ocilib::core::Check(OCI_ResultsetGetDate(diagRs, 0)), nullptr);
-            g_sink = static_cast<OCI_Date*>(value);
-        });
-
-        auto cppStore = ocilib::core::HandleStore::ResolveStore(nullptr, static_cast<ocilib::AnyPointer>(OCI_ResultsetGetDate(diagRs, 0)));
-
-        const double storePreResolvedDiagnosticNs = MeasureMedian(transientIterations, repetitions, [&]
-        {
-            DiagnosticDate value;
-            value.AcquireWithStoreForBench(ocilib::core::Check(OCI_ResultsetGetDate(diagRs, 0)), cppStore);
-            g_sink = static_cast<OCI_Date*>(value);
-        });
-
-        /* the parent stages use the statement control: every resultset
-           control pins its children now, and statements do not pin. The
-           parent-link machinery cost is independent of the parent type */
-        const double parentOnlyDiagnosticNs = MeasureMedian(transientIterations, repetitions, [&]
-        {
-            DiagnosticDate value;
-            value.AcquireWithParentOnlyForBench(ocilib::core::Check(OCI_ResultsetGetDate(diagRs, 0)), cppStmt.GetHandle());
-            g_sink = static_cast<OCI_Date*>(value);
-        });
-
-        const double fullTransientDiagnosticNs = MeasureMedian(transientIterations, repetitions, [&]
-        {
-            DiagnosticDate value;
-            value.AcquireTransientForBench(ocilib::core::Check(OCI_ResultsetGetDate(diagRs, 0)), cppStmt.GetHandle());
             g_sink = static_cast<OCI_Date*>(value);
         });
 
@@ -1404,15 +1298,6 @@ int main()
         const auto concurrentOwnedRaw4Private = measureConcurrentMedian([&] { return MeasureConcurrentOwnedRawPrivateEnv(privateRawEnvs, concurrentThreads, concurrentOwnedIterations); });
         const auto concurrentOwnedCpp4Private = measureConcurrentMedian([&] { return MeasureConcurrentOwnedCppPrivateEnv(privateCppEnvs, concurrentThreads, concurrentOwnedIterations); });
 
-        constexpr std::size_t parentLinkIterations = 100000;
-
-        const auto parentLink1        = measureConcurrentMedian([&] { return MeasureConcurrentParentLink(privateCppEnvs, true,  false, 1, parentLinkIterations); });
-        const auto parentLink4Shared  = measureConcurrentMedian([&] { return MeasureConcurrentParentLink(privateCppEnvs, true,  false, concurrentThreads, parentLinkIterations); });
-        const auto parentLink4Private = measureConcurrentMedian([&] { return MeasureConcurrentParentLink(privateCppEnvs, false, false, concurrentThreads, parentLinkIterations); });
-        const auto parentOnly1        = measureConcurrentMedian([&] { return MeasureConcurrentParentLink(privateCppEnvs, true,  true,  1, parentLinkIterations); });
-        const auto parentOnly4Shared  = measureConcurrentMedian([&] { return MeasureConcurrentParentLink(privateCppEnvs, true,  true,  concurrentThreads, parentLinkIterations); });
-        const auto parentOnly4Private = measureConcurrentMedian([&] { return MeasureConcurrentParentLink(privateCppEnvs, false, true,  concurrentThreads, parentLinkIterations); });
-
         privateCppEnvs.clear();
 
         for (auto* env : privateRawEnvs)
@@ -1445,19 +1330,7 @@ int main()
         std::cout << "  per-thread env, raw C, 4 threads:    " << concurrentOwnedRaw4Private.nsPerOperation << " (failures " << concurrentOwnedRaw4Private.failures << ")\n"
                   << "  per-thread env, C++ RAII, 4 threads: " << concurrentOwnedCpp4Private.nsPerOperation << " (failures " << concurrentOwnedCpp4Private.failures << ")\n";
         std::cout << "  (per-thread-environment rows remove both the shared-environment OCI serialization and the\n"
-                  << "   shared C++ parent: they measure UNSHARED scaling only, see the parent-link rows for contention)\n";
-
-        std::cout << "\nC++ parent link/unlink, no OCI work in the loop (aggregate wall-clock ns/op, "
-                  << parentLinkIterations << " iterations/thread)\n";
-        std::cout << std::fixed << std::setprecision(1)
-                  << "  control + store + parent, 1 thread:          " << parentLink1.nsPerOperation << '\n'
-                  << "  control + store + parent, 4 threads shared:  " << parentLink4Shared.nsPerOperation << '\n'
-                  << "  control + store + parent, 4 threads private: " << parentLink4Private.nsPerOperation << '\n'
-                  << "  control + parent only, 1 thread:             " << parentOnly1.nsPerOperation << '\n'
-                  << "  control + parent only, 4 threads shared:     " << parentOnly4Shared.nsPerOperation << '\n'
-                  << "  control + parent only, 4 threads private:    " << parentOnly4Private.nsPerOperation << '\n';
-        std::cout << "  (shared = every thread links into the same environment control, as every environment-created\n"
-                  << "   scalar does; this is the shared-parent contention gate)\n";
+                  << "   shared C++ parent: they measure unshared scaling only)\n";
 
         std::cout << "\nconcurrent DATE clone/free, same environment (aggregate wall-clock ns/op, "
                   << concurrentOwnedIterations << " iterations/thread)\n";
@@ -1467,20 +1340,11 @@ int main()
                   << "  raw C, 4 threads:   " << concurrentCloneRaw4.nsPerOperation << " (failures " << concurrentCloneRaw4.failures << ")\n"
                   << "  C++ RAII, 4 threads: " << concurrentCloneCpp4.nsPerOperation << " (failures " << concurrentCloneCpp4.failures << ")\n";
 
-        std::cout << "\ntransient-wrapper diagnostic decomposition (median ns/op; unsupported manual wrapping used only for measurement)\n";
+        std::cout << "\ntransient-wrapper diagnostic (median ns/op; unsupported manual wrapping used only for measurement)\n";
         std::cout << std::fixed << std::setprecision(1)
                   << "  raw C getter only:                        " << rawTransientAccessNs << '\n'
-                  << "  control allocation only:                  " << controlOnlyDiagnosticNs << '\n'
-                  << "  control + store (C-API store resolution): " << storeOnlyDiagnosticNs << '\n'
-                  << "  control + store (pre-resolved):           " << storePreResolvedDiagnosticNs << '\n'
-                  << "  control + parent only (no store):         " << parentOnlyDiagnosticNs << '\n'
-                  << "  control + store + parent tracking:        " << fullTransientDiagnosticNs << '\n'
-                  << "  store increment (pre-resolved):           " << (storePreResolvedDiagnosticNs - controlOnlyDiagnosticNs) << '\n'
-                  << "  parent increment (isolated):              " << (parentOnlyDiagnosticNs - controlOnlyDiagnosticNs) << '\n'
-                  << "  residual (full - control - store - parent): "
-                  << (fullTransientDiagnosticNs - controlOnlyDiagnosticNs
-                      - (storePreResolvedDiagnosticNs - controlOnlyDiagnosticNs)
-                      - (parentOnlyDiagnosticNs - controlOnlyDiagnosticNs)) << '\n';
+                  << "  slot transient re-wrap:                   " << slotTransientDiagnosticNs << '\n'
+                  << "  slot re-wrap increment:                   " << (slotTransientDiagnosticNs - rawTransientAccessNs) << '\n';
 
         OCI_DateFree(rawSrc);
         OCI_StatementFree(diagStmt);

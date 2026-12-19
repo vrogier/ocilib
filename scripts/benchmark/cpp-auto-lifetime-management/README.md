@@ -22,12 +22,10 @@ the much smaller wrapper overhead.
 7. Fetch loop: iterate `OCILIB_BENCH_FETCH_ROWS` rows (default `10000`) of a three-column query
    (`DATE`, `NUMBER`, `TIMESTAMP`), comparing raw `OCI_ResultsetGet*` access with C++ `Get<T>` per row.
    This is the realistic row-processing scenario. Fetch size is set to 1000 on both sides.
-8. Diagnostic decomposition of transient wrapper cost:
-   - control allocation;
-   - handle-store tracking (with the store resolved through the C API, as in older measurements,
-     and with a pre-resolved store, matching the real parent-driven path);
-   - parent tracking in isolation (no store registration);
-   - residual cost not attributable to the three components.
+8. Diagnostic transient-wrapper probe:
+   - raw `OCI_ResultsetGetDate` access;
+   - repeated manual transient wrapping through the handle `usrdata` publication slot;
+   - the slot re-wrap increment over the raw getter.
 9. Mass ownership tree, default `1000` environment-owned `DATE` values and `1000`
    connection-owned temporary CLOBs:
    - creation;

@@ -60,6 +60,8 @@ CUSTOM_BODY = {
     'OCI_LogSetConfiguration',
     # Generic handle reflection helper.
     'OCI_HandleGetEnvironment',
+    'OCI_HandleGetUserData',
+    'OCI_HandleSetUserData',
     # Variadic printf-style wrappers: bodies marshal va_list before forwarding.
     'OCI_ConnectionImmediate',
     'OCI_ConnectionImmediateFormat',
