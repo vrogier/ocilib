@@ -1,5 +1,6 @@
 #include "ocilib_tests.h"
 #include "NullArgs.h"
+#include "TestFeatures.h"
 #include "ocilib.hpp"
 #ifdef _WIN32
 #include <windows.h>
@@ -54,6 +55,31 @@ namespace TestCApi
         const OCI_Char*  str = OCI_EnvironmentGetLocaleString(env, 998);
         ASSERT_EQ(nullptr, str);
 
+    }
+
+    TEST(TestEnvironment, EnvironmentCreateFailure_DetachesErrorEnvironment)
+    {
+        /* regression: thread-local error objects outlive environments. A failed
+           creation releases the half-built environment while the thread error
+           keeps the diagnostic - but its environment pointer must be detached,
+           otherwise OCI_HandleGetEnvironment(error) returns a dangling pointer */
+
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, OCI_TEXT("Z:\no_such_dir_42"), OCI_ENV_DEFAULT);
+
+        if (env)
+        {
+            /* path ignored in linkage builds: nothing to exercise here */
+            ASSERT_TRUE(OCI_EnvironmentFree(env));
+            SkipTest("lib_path ignored in OCI_IMPORT_LINKAGE builds");
+            return;
+        }
+
+        const auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        ASSERT_EQ(OCI_ERR_LOADING_SHARED_LIB, OCI_ErrorGetCode(err));
+
+        /* the diagnostic survives but the environment pointer is detached */
+        EXPECT_EQ(nullptr, OCI_HandleGetEnvironment(err));
     }
 
     TEST(TestEnvironment, FreeEventsEnvironmentAfterConnection_PreservesOtherEnvironments)

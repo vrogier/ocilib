@@ -170,6 +170,47 @@ namespace TestCppApi
         ASSERT_TRUE(sub.IsNull());
     }
 
+    TEST(TestSubscription, WatchRepeatedly_ReleasesStatements)
+    {
+        /* regression: Watch() must not retain its internal statement until disconnect -
+           each call used to leak the statement into the connection for the whole
+           session because the wrapper was acquired as borrowed instead of owned */
+
+#ifdef OCI_CHARSET_WIDE
+        const OCI_Char* subscriptionName = OCI_TEXT("TestSubWatchRelW");
+#else
+        const OCI_Char* subscriptionName = OCI_TEXT("TestSubWatchRelM");
+#endif
+
+        ExecDML(OCI_TEXT("drop table TestSubscriptionWatchRel"));
+        ExecDML(OCI_TEXT("create table TestSubscriptionWatchRel(code number)"));
+
+        auto& env = GetEnvironmentCpp();
+
+        {
+            ocilib::Connection con(ocilib::AuthInfo(env, USR, PWD), DBS);
+            ocilib::Subscription sub(con, subscriptionName, ocilib::Subscription::RowChanges, OnSubscriptionEventCpp);
+            ASSERT_FALSE(sub.IsNull());
+
+            /* warmup: absorb one-time client notification infrastructure allocations */
+
+            sub.Watch(OCI_TEXT("select * from TestSubscriptionWatchRel"));
+            sub.Watch(OCI_TEXT("select * from TestSubscriptionWatchRel"));
+
+            const auto before = env.GetStats(ocilib::Environment::StatBytes);
+
+            sub.Watch(OCI_TEXT("select * from TestSubscriptionWatchRel"));
+            sub.Watch(OCI_TEXT("select * from TestSubscriptionWatchRel"));
+            sub.Watch(OCI_TEXT("select * from TestSubscriptionWatchRel"));
+
+            const auto after = env.GetStats(ocilib::Environment::StatBytes);
+
+            EXPECT_EQ(before, after);
+        }
+
+        ExecDML(OCI_TEXT("drop table TestSubscriptionWatchRel"));
+    }
+
     TEST(TestSubscription, ConstructorSharedOwnership_RaisesEvent)
     {
 #ifdef OCI_CHARSET_WIDE

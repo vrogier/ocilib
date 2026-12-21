@@ -150,7 +150,7 @@ namespace ocilib
 
     inline Transaction Connection::GetTransaction() const
     {
-        return Transaction(core::Check(OCI_ConnectionGetTransaction(*this)));
+        return Transaction(core::Check(OCI_ConnectionGetTransaction(*this)), *this);
     }
 
     inline Connection& Connection::SetTransaction(const Transaction &transaction)

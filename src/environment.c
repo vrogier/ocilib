@@ -1481,6 +1481,7 @@ static void OcilibEnvironmentReleaseCreateFailure
     free(env->api);
 
     OcilibErrorResetSource(NULL, env);
+    OcilibErrorResetEnvironment(env);
 
     OcilibLogCleanup();
 
@@ -2054,6 +2055,7 @@ OCI_Boolean OcilibEnvironmentFree
     env->api = NULL;
 
     OcilibErrorResetSource(NULL, env);
+    OcilibErrorResetEnvironment(env);
 
     OcilibLogCleanup();
 
@@ -2297,6 +2299,15 @@ OCI_Boolean OcilibEnvironmentSetHAHandler
         callback = (void*)OcilibCallbackHAEvent;
     }
 
+    /* the context must be registered before the callback: OcilibCallbackHAEvent
+       receives it as evtctx and uses it to identify this environment */
+
+    CHECK_ATTRIB_SET
+    (
+        OCI_HTYPE_ENV, OCI_ATTR_EVTCTX,
+        env->handle, (dvoid *) (handler ? env : NULL), 0
+    );
+
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_ENV, OCI_ATTR_EVTCBK,
@@ -2478,50 +2489,39 @@ const OCI_Char* OcilibEnvironmentGetLocaleString
         THROW(OcilibExceptionArgInvalidValue, OCI_TEXT("Locale Code"), code);
     }
 
+    /* slot reads and the lazy fill are both done under the mutex: unsynchronized
+       double-checked reads would race with the one-time publication */
+
+    if (LIB_THREADED(env))
+    {
+        mtx_lock(&env->mutex);
+        mtx_locked = TRUE;
+    }
+
     if (env->locale_strings[i].str == NULL)
     {
-        /* the lazy fill is guarded per environment so that two threads
-           cannot allocate the same slot twice */
+        lsi_str = (OCI_Char*)OcilibMemoryAlloc(env, OCI_IPC_STRING, (OCI_Size)OCI_SIZE_BUFFER_LSI + 1, (OCI_Size)1, TRUE);
 
-        if (LIB_THREADED(env))
-        {
-            mtx_lock(&env->mutex);
-            mtx_locked = TRUE;
-        }
+        CHECK_NULL(lsi_str);
 
-        /* re-test now that the slot is protected */
+        dbstr = (dbtext *) (lsi_str);
 
-        if (env->locale_strings[i].str == NULL)
-        {
-            lsi_str = (OCI_Char*)OcilibMemoryAlloc(env, OCI_IPC_STRING, (OCI_Size)OCI_SIZE_BUFFER_LSI + 1, (OCI_Size)1, TRUE);
+        CHECK_NULL(dbstr);
 
-            CHECK_NULL(lsi_str);
+        CHECK_OCI
+        (
+            OCINlsGetInfo,
+            env->handle,
+            CTX_ERR,
+            (OraText*)dbstr,
+            (OCI_Size)dbsize,
+            (ub2)code
+        );
 
-            dbstr = (dbtext *) (lsi_str);
+        /* publish the slot only on success so a failed fill can be retried */
 
-            CHECK_NULL(dbstr);
-
-            CHECK_OCI
-            (
-                OCINlsGetInfo,
-                env->handle,
-                CTX_ERR,
-                (OraText*)dbstr,
-                (OCI_Size)dbsize,
-                (ub2)code
-            );
-
-            /* publish the slot only on success so a failed fill can be retried */
-
-            env->locale_strings[i].str = lsi_str;
-            lsi_str                    = NULL;
-        }
-
-        if (mtx_locked)
-        {
-            mtx_unlock(&env->mutex);
-            mtx_locked = FALSE;
-        }
+        env->locale_strings[i].str = lsi_str;
+        lsi_str                    = NULL;
     }
 
     SET_RETVAL(env->locale_strings[i].str);

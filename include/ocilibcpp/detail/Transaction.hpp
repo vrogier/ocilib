@@ -34,9 +34,9 @@ namespace ocilib
         );
     }
 
-    inline Transaction::Transaction(OCI_Transaction *trans)
+    inline Transaction::Transaction(OCI_Transaction *trans, const Connection& connection)
     {
-        AcquireTransient(trans, GetHandle());
+        AcquireTransient(trans, connection.GetHandle());
     }
 
     inline void Transaction::Prepare()

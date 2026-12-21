@@ -5,6 +5,21 @@ using namespace ocilib;
 
 namespace TestCppApi
 {
+    /* input-iterator contract regression guards: a single-pass input iterator must be
+       default-constructible (the end-sentinel idiom) - without it the iterator is not
+       semiregular and the row views do not satisfy the C++20 input_range concept.
+       These checks are C++17-compatible and active in every build. */
+
+    static_assert(std::is_default_constructible<RowIterator>::value,
+                  "RowIterator must be default-constructible (end-of-range sentinel)");
+    static_assert(std::is_copy_constructible<RowIterator>::value,
+                  "RowIterator must be copyable");
+    static_assert(std::is_same<std::iterator_traits<RowIterator>::iterator_category, std::input_iterator_tag>::value,
+                  "RowIterator must be an input iterator");
+    static_assert(std::is_same<std::iterator_traits<RowIterator>::value_type, Row>::value,
+                  "RowIterator value_type must be Row");
+    static_assert(std::is_default_constructible<ResultsetTypedRows<int>::Iterator>::value,
+                  "typed rows Iterator must be default-constructible (end-of-range sentinel)");
 
     static Resultset GetColsResultset(Statement& st)
     {

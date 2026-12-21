@@ -2997,7 +2997,7 @@ namespace ocilib
 
     private:
 
-        Transaction(OCI_Transaction* trans);
+        Transaction(OCI_Transaction* trans, const Connection& connection);
     };
 
     /**
@@ -9277,6 +9277,13 @@ namespace ocilib
 
         /**
         * @brief
+        * Default constructor: end-of-range sentinel value
+        *
+        */
+        RowIterator() = default;
+
+        /**
+        * @brief
         * Return a Row proxy for the current row
         *
         */
@@ -9362,8 +9369,8 @@ namespace ocilib
 
         RowIterator(Resultset* resultset, bool eof);
 
-        Resultset* _rs;
-        bool _eof;
+        Resultset* _rs  = nullptr;
+        bool        _eof = true;
 
         friend class ResultsetRows;
     };
@@ -10289,6 +10296,13 @@ namespace ocilib
             typedef std::ptrdiff_t difference_type;
             typedef void pointer;
             typedef value_type reference;
+
+            /**
+            * @brief
+            * Default constructor: end-of-range sentinel value
+            *
+            */
+            Iterator() = default;
 
             value_type operator * () const;
             Iterator& operator ++ ();

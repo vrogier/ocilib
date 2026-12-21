@@ -77,7 +77,7 @@ namespace ocilib
     inline void Subscription::Watch(StringArg sql)
     {
         auto      connection = GetConnection();
-        Statement st(core::Check(OCI_StatementCreate(connection)), connection.GetHandle());
+        Statement st(connection);
 
         st.Execute(sql);
 

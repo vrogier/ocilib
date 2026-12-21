@@ -37,6 +37,25 @@ namespace TestCppApi
         ASSERT_FALSE(current.IsNull());
     }
 
+    TEST(TestTransactionCpp, GetTransactionAfterConnectionClose_IsNull)
+    {
+        /* regression: the borrowed transaction wrapper must be linked to the
+           connection so that connection teardown invalidates it - it used to be
+           parented to its own empty handle and kept a dangling native transaction.
+           Uses the default transaction: no owning wrapper shares its control, so
+           only correct parent linkage can invalidate it */
+
+        Environment& env = GetEnvironmentCpp();
+        auto conn = Connection(AuthInfo(env, USR, PWD), DBS);
+
+        auto current = conn.GetTransaction();
+        ASSERT_FALSE(current.IsNull());
+
+        conn.Close();
+
+        EXPECT_TRUE(current.IsNull());
+    }
+
     TEST(TestTransactionCpp, CreateGlobalTransactionThenGetters_ReturnAttributes)
     {
         Environment& env = GetEnvironmentCpp();

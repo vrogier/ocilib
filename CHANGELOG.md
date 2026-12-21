@@ -277,7 +277,7 @@ Non-breaking modifications: existing code keeps compiling (aliases provided wher
   - RAW getters (`Resultset`/`Object`/`Collection`) fill the returned `Raw` buffer directly, removing a temporary vector and copy
   - Removed redundant `ocilib::` namespace qualification throughout the headers
   - Added iterator capabilities across the C++ API
-    - `ocilib::Resultset` exposes `begin()`/`end()` input iterators yielding `ocilib::Row` proxies (typed `Get<T>(index)`/`Get<T>(name)`), usable in range-for loops and `std::ranges` algorithms; scrollable resultsets additionally support `operator--`, `operator+=`, `operator-=` and `operator[]` (seek) navigation
+    - `Resultset::Rows()` exposes `begin()`/`end()` input iterators yielding `ocilib::Row` proxies (typed `Get<T>(index)`/`Get<T>(name)`), usable in range-for loops and `std::ranges` algorithms; scrollable resultsets additionally support `operator--`, `operator+=`, `operator-=` and `operator[]` (seek) navigation
     - `Resultset::Rows()`/`Resultset::Columns()`/`TypeInfo::Columns()` return view objects for range-for access; `ocilib::ColumnView` proxies expose column attributes (name, type, size, nullability)
     - `ocilib::JsonNode` exposes `begin()`/`end()` input iterators over array items and object fields
     - SODA cursors (`SodaCollectionCursor`/`SodaDocumentCursor`) expose `begin()`/`end()` for range-for

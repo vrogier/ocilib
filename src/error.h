@@ -73,6 +73,11 @@ OCI_SYM_LOCAL void OcilibErrorResetSource
     void     * source_ptr
 );
 
+OCI_SYM_LOCAL void OcilibErrorResetEnvironment
+(
+    OCI_Environment* env
+);
+
 OCI_SYM_LOCAL OCI_Error * OcilibErrorGet
 (
     OCI_Environment *env,

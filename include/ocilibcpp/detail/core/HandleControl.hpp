@@ -90,14 +90,18 @@ namespace ocilib
                 return;
             }
 
-            if (_allocated)
-            {
-                support::HandleTypeTraits<T>::Free(h);
-            }
+            /* unregister before releasing the native memory: once the handle is freed its
+               address may be reused by a concurrent allocation, and a stale registration
+               would bind the recycled handle to this cleared control */
 
             if (_store)
             {
                 _store->Remove(h, this);
+            }
+
+            if (_allocated)
+            {
+                support::HandleTypeTraits<T>::Free(h);
             }
 
             if (removeFromParent)
