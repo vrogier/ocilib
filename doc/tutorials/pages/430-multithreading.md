@@ -55,10 +55,13 @@ back with `OCI_EnvironmentGetMode()` — C++: `Environment::GetMode()`.
 Oracle 21c introduced an improved client multithreading mode with significantly
 lower client-side CPU cost under concurrency. Setting the
 `OCILIB_ENABLE_THREADED_V2` environment variable opts into it (measured gain:
-up to ~60% throughput on heavily concurrent pooled workloads). Only enable it
-if your application creates its environment(s) once and never recreates one
-after destroying it — current Oracle clients crash on recreation after a
-teardown in the new mode (see the concurrency contract page).
+up to ~60% throughput on heavily concurrent pooled workloads). Most
+multithreaded production applications should enable it — the typical shape
+(create the environment once at startup, destroy at process exit) is fully
+safe. The one exclusion: applications that destroy an environment and create
+another one afterwards, even sequentially — current Oracle clients crash on
+recreation after a teardown in the new mode (see the concurrency contract
+page).
 
 :::sample
 ```c

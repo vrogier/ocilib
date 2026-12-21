@@ -39,8 +39,7 @@ namespace ocilib
 
         _texts = CaptureTexts(OCI_ErrorGetMessage(err), OCI_ErrorGetString(err));
 
-        /* must come last: resolving the handle store calls the C API, which
-           resets the thread error object 'err' may point to */
+        /* must come last: resolving the handle store calls the C API, which resets the error object */
 
         _statement = CaptureSource(pStatement);
         _connection = CaptureSource(pConnection);

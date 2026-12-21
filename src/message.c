@@ -80,10 +80,8 @@ OCI_Message * OcilibMessageCreate
         msg->json = OcilibJsonCreate(typinf->con);
         CHECK_NULL(msg->json);
 
-        /* unlike object payloads, OCI does not allocate JSON descriptors on dequeue:
-           it fills in place a caller-provided descriptor and silently drops the
-           payload when none is supplied. Pre-seed the payload slot so that it always
-           points to the message's own JSON descriptor */
+        /* OCI fills a caller-provided descriptor in place and silently drops the payload
+           otherwise: pre-seed with the message's own JSON descriptor */
 
         msg->payload = msg->json->handle;
     }

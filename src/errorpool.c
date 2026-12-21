@@ -29,33 +29,15 @@
 /* -----------------------------------------------------------------------------------------------
  * Error handle pool.
  *
- * In shared threaded environments, operations that do not belong to a
- * serialized connection domain must not write diagnostics into object-owned
- * error handles shared with other threads. They lease a private OCIError for
- * the duration of the call from this per-environment pool instead.
+ * In shared threaded environments, operations outside a serialized connection
+ * domain lease a private OCIError per call instead of writing into object-owned
+ * handles shared with other threads.
  *
- * The pool sits BELOW the entry machinery on purpose: it is invoked from the
- * CONTEXT macro while a function context is being built, so none of its code
- * paths can use ENTER_FUNC - entering the machinery here would recurse through
- * lease acquisition without bound. OCI handles go through raw dispatch table
- * calls, and handle accounting counters are maintained manually under the
- * environment mutex, mirroring memory.c.
- *
- * Internal structures use plain CRT calloc/realloc/free as a deliberate
- * design, not a limitation: the pool is internal infrastructure, and its
- * resources are excluded from the environment statistics on both axes -
- * handles are not counted in nb_hndlp and bytes are not counted in memory
- * tracking. The cache grows lazily to the concurrency high-water mark and is
- * held for the environment lifetime, so tracked growth would be
- * indistinguishable from a leak in per-test stat deltas. (The memory byte
- * routines are lease-free, so OcilibMemory* would not structurally recurse
- * here; the exclusion is a measurement-semantics decision, not a recursion
- * necessity.) Raw CRT allocation also keeps growth safe inside the pool
- * mutex: realloc failure preserves the original array and no error handler
- * can fire with the mutex held.
- *
- * Lock ordering: the pool mutex is a pure leaf - raw CRT allocation takes no
- * OCILIB locks, so no ordering constraints exist at all.
+ * Sits below the entry machinery by necessity (invoked while the context is
+ * being built): no ENTER_FUNC, raw dispatch calls, manual accounting. Plain CRT
+ * allocation and exclusion from environment statistics are deliberate: the
+ * cache is held for the environment lifetime and tracked growth would look like
+ * a leak. Leaf mutex, no lock ordering constraints.
  * --------------------------------------------------------------------------------------------- */
 
 #define OCI_ERRORPOOL_INITIAL_CAPACITY 8
@@ -64,12 +46,9 @@
  * OcilibErrorPoolAllocHandle (raw dispatch call, no entry machinery)
  * --------------------------------------------------------------------------------------------- */
 
-/* the pool error handles are internal infrastructure, not application-visible
-   resources: they are deliberately excluded from the environment handle
-   statistics (nb_hndlp). Cached idle handles would otherwise be
-   indistinguishable from leaks in per-test stat deltas, since the cache holds
-   them for the environment lifetime by design. The pool own leak detection is
-   the outstanding counter checked at teardown. */
+/* pool handles are internal infrastructure, excluded from the environment statistics:
+   cached for the environment lifetime, they would look like leaks. Leak detection is
+   the outstanding counter checked at teardown */
 
 static OCIError * OcilibErrorPoolAllocHandle
 (
@@ -234,8 +213,7 @@ OCIError * OcilibErrorPoolAcquire
 
     if (NULL == err)
     {
-        /* pool empty: allocate a fresh handle outside the mutex. OCIHandleAlloc
-           has no error-handle parameter, so failure simply yields NULL. */
+        /* allocate outside the mutex; failure simply yields NULL */
 
         err = OcilibErrorPoolAllocHandle(pool->env);
 
@@ -271,9 +249,7 @@ OCI_Boolean OcilibErrorPoolRelease
     CHECK_NULL(pool);
     CHECK_NULL(err);
 
-    /* realloc failure leaves the original array intact, and no error handler
-       can fire from raw CRT allocation: growth is safe inside the mutex.
-       Growth is amortized and rare. */
+    /* realloc failure leaves the array intact: growth is safe inside the mutex */
 
     mtx_lock(&pool->mutex);
 
@@ -321,23 +297,15 @@ OCI_Boolean OcilibErrorPoolRelease
 /* --------------------------------------------------------------------------------------------- *
  * OcilibErrorResolveContext
  *
- * Entry-time resolution of the call error handle, invoked from the CONTEXT
- * macro. Runs below the entry machinery: no ENTER_FUNC, no exceptions, no
- * memory module. Rules:
+ * Entry-time resolution of the call error handle. Runs below the entry
+ * machinery: no ENTER_FUNC, no exceptions, no memory module. Rules:
  *
- *   - NULL source or unresolved environment: no handle (validation-failure
- *     and bootstrap paths never reach an OCI call)
- *   - connection-domain object: embedded con->err in every mode - the domain
- *     is externally serialized, zero pool interaction
- *   - anything else in default/serialized mode: the object-owned embedded
- *     handle, exactly as before this machinery existed
- *   - anything else in shared threaded mode: a lease from the environment
- *     error pool, returned by the exit hook
+ *   - connection-domain object: embedded con->err in every mode
+ *   - anything else in default/serialized mode: the object embedded handle
+ *   - anything else in shared threaded mode: a lease returned by the exit hook
  *
- * Pool acquisition failure leaves err NULL: OCI calls tolerate a NULL error
- * handle (no diagnostics), which is acceptable degradation on a path that is
- * already out of memory - falling back to a shared embedded handle would
- * silently reintroduce the race this machinery exists to kill.
+ * Pool acquisition failure leaves err NULL: acceptable degradation - falling
+ * back to a shared handle would reintroduce the race this machinery kills.
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Boolean OcilibErrorResolveContext
@@ -355,14 +323,8 @@ OCI_Boolean OcilibErrorResolveContext
         return FALSE;
     }
 
-    /* user-created longs are owned by the caller, not by their statement:
-       unlike strictly-owned children (resultsets, binds, defines), a long
-       may legally be freed after its statement - its teardown is pure memory
-       reclamation, deliberately written parent-independent. Walking the dead
-       statement chain here would dereference freed memory (ASan-verified in
-       TestBind.BindLongAndNclob_BindsData). Treat longs as environment-scoped:
-       identical outcome in non-shared tiers (con->err aliases env->err there)
-       and a correct lease in shared threaded mode. */
+    /* longs are caller-owned and may be freed after their statement: walking the dead
+       parent chain is use-after-free (ASan-verified). Treat as environment-scoped */
 
     if (OCI_IPC_LONG != ctx->source_type)
     {
@@ -376,12 +338,8 @@ OCI_Boolean OcilibErrorResolveContext
         return TRUE;
     }
 
-    /* environment-scoped object: the single environment handle in non-shared
-       modes, a per-operation lease in shared threaded mode. Pools and
-       subscriptions carry no embedded error handle - they are environment
-       scoped by design: their operations are intrinsically concurrent, so
-       an embedded handle could never be consumed safely (Oracle requires one
-       error handle per concurrent thread, not per object) */
+    /* environment-scoped object: single embedded handle in non-shared modes,
+       per-operation lease in shared threaded mode */
 
     if (OCI_ETM_SHARED != ctx->env->threading_mode)
     {

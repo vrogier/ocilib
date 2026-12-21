@@ -55,10 +55,8 @@ static OCI_Boolean OcilibDatabaseValidateAdminAuth
               OCI_TEXT("authentication information handle belongs to another environment"));
     }
 
-    /* the only valid database administration session modes are SYSDBA or
-       SYSOPER combined with explicit preliminary authentication.
-       Preliminary authentication is normalized internally for the phases
-       where Oracle does not use it */
+    /* the only valid admin modes are SYSDBA or SYSOPER with explicit preliminary
+       authentication (normalized internally for phases where Oracle does not use it) */
 
     if (auth->mode != (OCI_SESSION_SYSDBA  | OCI_SESSION_PRELIM_AUTH) &&
         auth->mode != (OCI_SESSION_SYSOPER | OCI_SESSION_PRELIM_AUTH))
@@ -136,10 +134,8 @@ OCI_Boolean OcilibDatabaseStartup
 
     if (start_mode & OCI_DB_SPM_START)
     {
-        /* connect with the caller supplied preliminary authentication mode.
-           The authentication material is passed directly: the connection
-           retains its own copy internally — only the second leg below needs
-           a copy, to mask out the preliminary authentication mode */
+            /* the connection retains its own copy internally; only the second leg needs
+               a copy masking out the preliminary authentication mode */
 
         con = OcilibConnectionCreate(auth, NULL, db, NULL);
         CHECK_NULL(con);
@@ -173,9 +169,7 @@ OCI_Boolean OcilibDatabaseStartup
         con = NULL;
     }
 
-    /* connect in regular privileged mode: preliminary authentication is only
-       used for the startup phase and masked out here because Oracle does not
-       use it for mount/open stages */
+    /* preliminary authentication is only for the startup phase: masked out for mount/open */
 
     copy = OcilibAuthInfoClone(auth);
     CHECK_NULL(copy);
@@ -282,10 +276,7 @@ OCI_Boolean OcilibDatabaseShutdown
 
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
-    /* connect in regular privileged mode: Oracle requires an active regular
-       SYSDBA/SYSOPER session for shutdown, so preliminary authentication is
-       masked out even though the caller must supply it for uniformity with
-       database startup */
+    /* shutdown requires an active regular session: preliminary authentication masked out */
 
     copy = OcilibAuthInfoClone(auth);
     CHECK_NULL(copy);

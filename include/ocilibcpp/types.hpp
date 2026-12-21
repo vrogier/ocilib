@@ -862,6 +862,15 @@ namespace ocilib
          * needed later, either pass the flag upfront or create a separate
          * environment with it.
          *
+         * @note
+         * With Environment::Threaded, the improved Oracle client multithreading
+         * implementation (21.3+, up to ~60% throughput gain on concurrent pooled
+         * workloads) can be enabled by setting the environment variable
+         * "OCILIB_ENABLE_THREADED_V2" before construction. Applications that create
+         * their environment(s) once should enable it; applications that destroy an
+         * environment and recreate one afterwards must NOT (Oracle client defect -
+         * see @ref concurrency).
+         *
          */
         Environment(EnvironmentFlags mode = Environment::Default, StringArg libpath = OCI_TEXT(""));
 
@@ -13092,8 +13101,7 @@ namespace ocilib
         [[nodiscard]] String ToString() const;
     };
 
-    /* Source-compatibility aliases for the pre-rename SODA class names.
-       Define OCILIBPP_NO_COMPAT to disable them. */
+    /* source-compatibility aliases for the pre-rename SODA class names */
 
 #ifndef OCILIBPP_NO_COMPAT
     using SodaDb = SodaDatabase;

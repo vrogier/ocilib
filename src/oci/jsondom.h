@@ -38,11 +38,8 @@
 
 #include "types.h"
 
-/* In OCI_IMPORT_LINKAGE builds against Oracle 21c+ SDKs, the real jzntypes.h
-   and jzndom.h are already included via import.h — skip the vendored
-   declarations below to avoid duplicate/conflicting definitions.
-   JsonDomGetFields is a macro defined by the real jzndom.h, so its presence
-   is a reliable marker that the real header was seen.                       */
+/* linkage builds against 21c+ SDKs already include the real jzndom.h: skip the
+   vendored declarations below. JsonDomGetFields is the reliable marker.      */
 
 #if !defined(JsonDomGetFields)
 
@@ -252,9 +249,7 @@ struct jznDomNameValuePair
     jznDomNode        *node_jznDomNameValuePair;
 };
 
-/* DOM method table - the real Oracle jznDomAPI structure is a superset; the
-   first members have the same layout and can be reached through the returned
-   method pointer. */
+/* the real jznDomAPI is a superset with the same leading layout */
 typedef struct jznDomAPI
 {
     jznDomNode *(*jznDomLoadFromInputEventSrc)(jznDomDoc *jdoc, void *evtsrc);
@@ -286,8 +281,7 @@ typedef struct jznDomAPI
 
 
 
-    /* 21c declares this as void, 23c as jsonerr - the vendored form follows
-       23c; callers must not rely on the return value anyway */
+    /* 21c: void, 23c: jsonerr - callers must not rely on the return value */
     jsonerr     (*jznDomSetRootNode)(jznDomDoc *jdoc, jznDomNode *root);
     sword       (*jznDomPutFieldValue)(jznDomDoc *jdoc, jznDomObject *obj,
                                        oratext *key, ub2 keylen,

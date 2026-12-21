@@ -404,12 +404,8 @@ typedef OCI_UInt32 OCI_ThreadingMode;  /* OCI_ETM_* */
 
 #define NB_ARG_VERSION                  3
 
-/* infrastructure synchronization (memory accounting, internal lists, locale
-   lazy fill) is only needed in the shared threaded tier: externally serialized
-   environments engage no mutexes at all, and non-threaded ones are single
-   threaded by contract. Keyed on threading_mode rather than the mode bits:
-   bootstrap entries before tier assignment resolve as default and never lock,
-   which is sound because creation is single threaded. */
+/* infrastructure synchronization only in the shared threaded tier. Keyed on threading_mode:
+   bootstrap entries before tier assignment never lock - sound, creation is single threaded */
 
 #define LIB_THREADED(env)               ((env) && (OCI_ETM_SHARED == (env)->threading_mode))
 

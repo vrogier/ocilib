@@ -19,20 +19,11 @@
  */
 
 /*
- * Internal threading abstraction.
- *
- * OCILIB uses a small C11 <threads.h> surface: mtx_t, tss_t and call_once().
- * C11 threads are an OPTIONAL feature; several advertised platforms do not
- * ship the header (macOS SDK, older glibc/toolchains, MinGW, embedded).
- *
- * Selection order:
- *   1. Windows: require MSVC >= 17.8 (VS2022), which ships <threads.h>.
- *   2. Any toolchain where <threads.h> is found via __has_include.
- *   3. POSIX fallback implemented over pthreads (see threading.c).
- *
- * An explicit escape hatch is provided for cross-compiles where
- * __has_include reports wrong results:
- *   -DOCILIB_NO_C11_THREADS  forces the POSIX/pthread implementation.
+ * Internal threading abstraction over the C11 <threads.h> surface (mtx_t,
+ * tss_t, call_once). Selection order: MSVC >= 17.8, then __has_include,
+ * then the pthread fallback (see threading.c).
+ * -DOCILIB_NO_C11_THREADS forces the POSIX implementation (cross-compiles
+ * where __has_include lies).
  */
 
 #ifndef OCILIB_THREADING_H_INCLUDED
@@ -42,9 +33,7 @@
 
 #  if defined(_MSC_VER)
 
-/* C11 <threads.h> requires MSVC 17.8 (VS2022) or newer — ocilib ships
-       Windows binaries built with VS2026, so a lower floor is a hard error
-       rather than a shim. */
+/* C11 threads.h requires MSVC 17.8+: hard error rather than a shim */
 
 #    if _MSC_VER < 1938
 #      error "OCILIB requires MSVC 17.8+ (Visual Studio 2022) for C11 <threads.h> on Windows"
@@ -54,9 +43,7 @@
 
 #  endif
 
-/* non-MSVC Windows toolchains (MinGW, clang-cl without MSVC STL) fall
-       through to the feature detection below — MinGW-w64 resolves to the
-       pthread shim via winpthreads. */
+/* non-MSVC Windows toolchains fall through to the feature detection below */
 
 #endif
 
@@ -176,8 +163,7 @@ void OcilibThreadsCallOnce
 
 #endif /* !Windows || non-MSVC */
 
-/* Thread-local storage class keyword used as a fast path in front of tss_get().
-   Left undefined when no keyword is known; callers must then use tss_* only. */
+/* fast-path TLS keyword in front of tss_get(); undefined when no keyword is known */
 
 #if !defined(OCILIB_THREAD_LOCAL) && !defined(OCILIB_NO_THREAD_LOCAL)
 #  if defined(_MSC_VER)

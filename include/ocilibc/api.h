@@ -103,6 +103,15 @@
      * lifetime - what may be shared, what may run concurrently, and what events
      * imply. See @ref concurrency for the threading tiers and sharing rules.
      *
+     * @note
+     * With OCI_ENV_THREADED, threaded environments can use the improved Oracle
+     * client multithreading implementation (21.3+, up to ~60% throughput gain on
+     * concurrent pooled workloads) by setting the environment variable
+     * "OCILIB_ENABLE_THREADED_V2" before initialization - see
+     * @ref OcilibCApiEnvironmentVariables. Applications that create their
+     * environment(s) once should enable it; applications that destroy an
+     * environment and recreate one afterwards must NOT (Oracle client defect).
+     *
      * @warning
      * OCI_ENV_EVENTS must be decided when the environment is created. It cannot
      * be enabled later on an existing environment. Subscription registration,

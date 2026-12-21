@@ -33,12 +33,8 @@ namespace ocilib
     {
         AcquireTransient(resultset, parent);
 
-        /* the C getters of a resultset reuse the same raw object handle per
-           column for the whole life of the resultset (see the GET_HANDLE
-           macro in src/resultset.c), so transient child controls are stable
-           and worth pinning. Correctness never depends on that reuse: pin
-           lookups are keyed by exact raw handle, so a change in the C layer
-           would only degrade to the regular creation path. */
+        /* the C layer reuses the same raw handle per column for the resultset lifetime:
+           stable transients worth pinning. Correctness never depends on the reuse */
         if (auto* control = GetHandleControl())
         {
             control->EnableChildPinning();

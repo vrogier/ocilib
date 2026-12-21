@@ -491,8 +491,7 @@ OCI_Boolean OcilibReferenceWriteText
     CHECK_PTR(OCI_IPC_REF,  ref);
     CHECK_PTR(OCI_IPC_VOID, writer);
 
-    /* hex size is exact and cheap (no OCI call) - write only when the
-       remaining capacity can hold the complete representation */
+    /* write only when the remaining capacity holds the complete representation */
 
     const OCI_UInt32 text_size = OcilibReferenceGetHexSize(ref);
 

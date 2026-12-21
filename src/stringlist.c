@@ -36,8 +36,7 @@ OCI_StringList * OcilibStringListCreate
     OCI_UInt32       count
 )
 {
-    /* adopts the array in all cases: on failure the array is released here,
-       so callers never have to care about ownership on their error path */
+    /* adopts the array in all cases: released here on failure */
 
     OCI_StringList *list = (OCI_StringList *) OcilibMemoryAlloc(env, OCI_IPC_STRING_LIST,
                                                                 sizeof(*list), 1, TRUE);

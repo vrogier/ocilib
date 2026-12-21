@@ -381,8 +381,7 @@ static OCI_Boolean OcilibStatementGetParseBinds
             dupl, NULL
         );
 
-        /* names[] is packed: duplicates and positional binds are skipped,
-           so names[0 .. count-1] never contains NULL holes */
+        /* names[] is packed: duplicates and positional binds are skipped, no NULL holes */
 
         for (sb4 i = 0; i < found && stmt->parse_binds->count < count; i++)
         {
@@ -978,16 +977,8 @@ OCI_Boolean OcilibStatementFetchIntoUserVariables
 
                         if (src && col)
                         {
-                            /* OCI_ARG_TEXT carries no destination size, so the
-                               only bound available is the column's declared
-                               character width, which the caller is documented
-                               to have allocated for. For non-character columns
-                               (ROWID, numbers, ...) charsize is 0 and bufsize
-                               is the raw descriptor size -- not a character
-                               count -- so the bound is the produced string's
-                               own length (already bounded internally by the
-                               conversion buffer). Callers wanting a real bound
-                               must use OCI_ARG_TEXT_N. */
+                            /* OCI_ARG_TEXT carries no size: bound is the column declared width (charsize 0 for
+                               non-character columns means the produced string length). Real bound: OCI_ARG_TEXT_N */
 
                             OCI_Size max_chars = (OCI_Size) col->charsize;
 
@@ -1593,9 +1584,7 @@ OCI_Boolean OcilibStatementExecuteInternal
 
     if (stmt->rsts)
     {
-        /* Release any previous resultset before re-executing the statement;
-           the SQL may have changed and the cached define objects/descriptors
-           must not be reused or leaked. */
+    /* cached define objects must not be reused or leaked across re-execution */
 
         CHECK(OcilibStatementReleaseResultsets(stmt));
     }
@@ -3557,11 +3546,8 @@ OCI_Bind* OcilibStatementBindCollection
     OCI_BindDirection direction
 )
 {
-    /* OCI defect: binding an INDEX BY VARCHAR2 collection as an IN OUT (or
-       OUT) PL/SQL parameter makes OCIStmtExecute() fail with ORA-22141 in
-       UTF-16 environments (reproduced with raw OCI, no OCILIB involved -
-       see .vince/BugReport_IBVC_UTF16_INOUT.md). IN binds and numeric-keyed
-       index-by tables are unaffected. */
+    /* OCI defect: string-indexed collections bound IN OUT/OUT fail with ORA-22141 in UTF-16
+       environments (reproduced with raw OCI, no OCILIB involved) */
 
     BIND_CALL_NULL_FORBIDDEN
     (
@@ -3583,9 +3569,7 @@ OCI_Bind* OcilibStatementBindCollectionArray
     OCI_BindDirection direction
 )
 {
-    /* see the ORA-22141 UTF-16 caveat on OcilibStatementBindCollection() -
-       the same OCI defect applies to string-indexed collections bound as
-       IN OUT/OUT PL/SQL parameters */
+    /* same ORA-22141 UTF-16 caveat as OcilibStatementBindCollection() */
 
     BIND_CALL_NULL_FORBIDDEN
     (
@@ -4699,10 +4683,8 @@ OCI_Int32 OcilibStatementGetBindIndex
  * OcilibStatementGetSqlCommand
  * --------------------------------------------------------------------------------------------- */
 
-/* OCI_ATTR_SQLFNCODE returns Oracle OCI SQL function codes, whose numbering
-   differs from the OCI_SFC_* public constants (based on V$SESSION.COMMAND).
-   This table maps each OCI function code (index) to its OCI_SFC_* value.
-   Entries without an OCI_SFC_* equivalent are set to OCI_UNKNOWN.           */
+/* OCI_ATTR_SQLFNCODE numbering differs from OCI_SFC_* (based on V$SESSION.COMMAND):
+   map each function code (index) to its OCI_SFC_* value; unmapped entries are OCI_UNKNOWN */
 
 static const ub2 OcilibSqlFunctionCodeMap[100] =
 {
@@ -4863,9 +4845,8 @@ OCI_SYM_LOCAL OCI_StringList * OcilibStatementGetParseBindNames
 
     CHECK(OcilibStatementGetParseBinds(stmt));
 
-    /* caller-owned snapshot of the internal parse cache: the copy is
-       independent from the statement lifetime and immune to re-parsing.
-       The list handle adopts the array in all cases - including failure */
+    /* caller-owned snapshot independent from the statement lifetime; the list adopts
+       the array in all cases - including failure */
 
     OCI_Char **copy = OcilibStringArrayDuplicate
                       (

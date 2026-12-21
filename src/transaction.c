@@ -43,19 +43,14 @@ OCI_Boolean OcilibTransactionDispose
 
     if (trans->started)
     {
-        /* best effort: a global branch that was prepared or resolved
-           cannot be detached again, but the handle must still be freed */
+        /* best effort: prepared/resolved branches cannot be detached again,
+           but the handle must still be freed */
 
         OcilibTransactionStop(trans);
     }
 
-    /* unbind the transaction from the service context before closing its
-       handle: the service context references it through OCI_ATTR_TRANS and
-       closing the handle while still bound leaves a dangling reference that
-       crashes the session teardown (OCISessionRelease/OCISessionEnd).
-       Best effort: a failure here must not skip the handle close and the
-       connection unlink below — this code runs during teardown, precisely
-       when the service context may already be degraded */
+    /* unbind before closing: closing while bound leaves a dangling OCI_ATTR_TRANS
+       reference that crashes session teardown. Best effort - runs during teardown */
 
     if (trans->handle && trans->con->trs == trans && trans->con->handle)
     {
@@ -206,8 +201,7 @@ OCI_Boolean OcilibTransactionStart
 
     CHECK_PTR(OCI_IPC_TRANSACTION, trans);
 
-    /* attach the transaction handle to the service context so that
-       OCITransStart() uses its XID for global transactions */
+    /* attach so that OCITransStart() uses its XID for global transactions */
 
     if (!trans->local)
     {
@@ -264,10 +258,8 @@ OCI_Boolean OcilibTransactionStop
     }
     else
     {
-        /* a global transaction branch is suspended, not ended - the
-           transaction manager decides its outcome. Committing or rolling
-           back here would end and detach the branch, making the subsequent
-           OCITransDetach() fail with ORA-25352 */
+        /* a suspended branch is not ended: committing or rolling back here would make
+           the subsequent OCITransDetach() fail with ORA-25352 */
 
         CHECK_OCI
         (
@@ -301,8 +293,7 @@ OCI_Boolean OcilibTransactionResume
 
     CHECK_PTR(OCI_IPC_TRANSACTION, trans);
 
-    /* attach the transaction handle to the service context so that
-       OCITransStart() resumes the branch identified by its XID */
+    /* attach so that OCITransStart() resumes the branch identified by its XID */
 
     if (!trans->local)
     {

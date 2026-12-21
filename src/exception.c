@@ -425,10 +425,7 @@ void OcilibExceptionOCI
 
         buffer[0] = 0;
 
-        /* the failing OCI call wrote its diagnostics into the context error
-           handle resolved at entry. It can only be NULL when the pool was
-           exhausted (out of memory), in which case the fallback messages below
-           still apply. */
+        /* NULL only when the pool was exhausted: the fallback messages below still apply */
 
         if (NULL != ctx->err)
         {

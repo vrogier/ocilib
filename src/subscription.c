@@ -57,18 +57,12 @@ OCI_Boolean OcilibSubscriptionDispose
     {
         if (NULL == sub->con)
         {
-            /* reestablish a session with a copy of the parent connection
-               authentication material (captured when the connection went
-               away): faithful for external credentials, proxy client
-               identity and token authentication, unlike user/password only */
+            /* reestablish a session with the saved copy of the parent connection auth material:
+               faithful for external credentials, proxy identity and tokens */
 
-            /* the reconnection session mode is carried by the saved
-               authentication material copy: it is faithful to the session
-               the subscription was detached from */
+            /* session mode carried by the saved copy: faithful to the original session */
 
-            /* no CHECK here: a reconnection failure must not skip the resource
-               releases below (subscription handle, error handle, strings) —
-               the unregister simply cannot happen without a session */
+            /* no CHECK here: a reconnection failure must not skip the resource releases below */
 
             sub->con = OcilibConnectionCreate(sub->saved_auth, NULL, sub->saved_db, NULL);
 
@@ -76,9 +70,7 @@ OCI_Boolean OcilibSubscriptionDispose
 
             if (!alloc)
             {
-                /* the reconnection is best effort: discard its failure error,
-                   otherwise a successful dispose leaves a stale reconnection
-                   error in the thread error context and the next unrelated
+                /* best effort: discard the reconnection failure error, otherwise the next unrelated
                    OCI_GetLastError() reports it */
 
                 OcilibErrorReset(OcilibErrorGet(NULL, FALSE, FALSE));
@@ -92,9 +84,7 @@ OCI_Boolean OcilibSubscriptionDispose
 
             /* Thus, if using OCI in Unicode mode, discard  error ORA-24915 */
 
-            /* a failure to unregister is not fatal: it is reported after all
-               resources are freed, otherwise every subsequent free would be
-               skipped and leaked */
+            /* a failure to unregister is not fatal: reported after all resources are freed */
 
   #if defined(OCI_CHARSET_WIDE)
 
@@ -120,9 +110,8 @@ OCI_Boolean OcilibSubscriptionDispose
 
             if (alloc && NULL != sub->con)
             {
-                /* detach the member before freeing: the free would otherwise
-                   retrigger the subscription detach logic and overwrite the
-                   saved reconnection material (leaking the previous copy) */
+                /* detach before freeing: the free would retrigger the detach logic and overwrite
+                   the saved reconnection material */
 
                 OCI_Connection *tmp = sub->con;
                 sub->con = NULL;

@@ -89,16 +89,11 @@
         ocilib_call_context.env         = (src_ptr) ? ((OCI_Handle *) (src_ptr))->env : NULL;   \
         OcilibErrorResolveContext(&ocilib_call_context);
 
-/* shorthand for the context error handle - read-only at call sites.
-   Writes stay confined to entry resolution and the ConnectionBreak lease
-   promotion, which use the full field expression. */
+/* read-only shorthand for the context error handle - writes confined to entry resolution
+   and the break lease promotion */
 
-/* in assert-enabled builds the read asserts non-NULL: consumption means the
-   handle is passed to an OCI invocation or extracted after a failure, and a
-   NULL handle there is always a machinery defect - typically an OCI call
-   added later to an ENTER_FUNC_NO_OCI function. Debug-only tripwire, not a
-   contractual invariant. Writes bypass the macro through the full field
-   expression, so the assertion applies to consumption only. */
+/* consumption asserts non-NULL in debug builds: a NULL handle passed to OCI is always
+   a machinery defect (debug-only tripwire, not a contractual invariant) */
 
 #ifdef NDEBUG
   #define CTX_ERR (ocilib_call_context.err)
@@ -106,11 +101,8 @@
   #define CTX_ERR (assert(NULL != ocilib_call_context.err), ocilib_call_context.err)
 #endif
 
-/* drop the context lease, switching the context back to the embedded
-   environment handle. Environment creation failure teardown and environment
-   destruction release the pool inside the very function that holds the lease:
-   they must return it first or the exit hook would release into freed memory.
-   Both paths are single-threaded by contract, so the embedded handle is safe. */
+/* drop the lease, switching back to the embedded environment handle - required when the
+   pool is destroyed inside the very function holding the lease */
 
 #define CTX_UNLEASE()                                          \
                                                                \
@@ -130,16 +122,10 @@
         }                                                      \
         while (0)
 
-/* CONTEXT_NO_OCI: context for functions that NEVER consume the context error
-   handle. ctx->err has exactly two consumers library-wide: OCI calls receiving
-   it as their error-handle argument, and OcilibExceptionOCI extracting what a
-   failed call wrote into it. OCILIB library exceptions never touch it. A
-   function that makes no OCI calls at all - or only calls whose Oracle
-   signature has no error-handle parameter (OCIHandleAlloc, OCIDescriptorAlloc,
-   OCIHandleFree, ...) - therefore needs no error handle: resolution is
-   replaced by explicit NULL writes, skipping the pool lease round-trip in
-   shared threaded mode. This is what allows infrastructure below the entry
-   machinery (the error pool) to use these routines without recursion. */
+/* CONTEXT_NO_OCI: functions making no OCI calls need no error handle - resolution is
+   replaced by explicit NULL writes, skipping the pool lease round-trip. Allows
+   infrastructure below the entry machinery (the error pool) to use these routines
+   without recursion */
 
 #define CONTEXT_NO_OCI(src_type, src_ptr)                                                    \
                                                                                              \
@@ -160,11 +146,8 @@
         CONTEXT(src_type, src_ptr)                         \
         OCILIB_LOG_API_ENTRY();                            \
 
-/* enter in a call performing no OCI invocation - see CONTEXT_NO_OCI.
-   Restricted to leaf infrastructure routines (memory byte allocation, pure
-   string/data-structure utilities). Never use in object modules: adding an
-   OCI call to such a function later compiles fine but passes a NULL error
-   handle to Oracle. */
+/* restricted to leaf infrastructure routines: adding an OCI call to such a function
+   later compiles fine but passes a NULL error handle to Oracle */
 
 #define ENTER_FUNC_NO_OCI(ret_type, ret_value, src_type, src_ptr) \
                                                                   \
@@ -173,11 +156,8 @@
         CONTEXT_NO_OCI(src_type, src_ptr)                         \
         OCILIB_LOG_API_ENTRY();
 
-/* no-log entries: no entry/exit logging. For entry-machinery infrastructure
-   invoked BY the resolution or teardown of another call (the error pool):
-   logging them would multiply the trace volume of every library call with
-   nested infrastructure noise. Must pair with EXIT_FUNC_NOLOG
-   so no orphan LEAVE lines are emitted. */
+/* no entry/exit logging for infrastructure invoked BY the machinery itself (the error
+   pool): the trace would drown in nested noise. Must pair with EXIT_FUNC_NOLOG */
 
 #define ENTER_FUNC_NO_OCI_NOLOG(ret_type, ret_value, src_type, src_ptr) \
                                                                         \
@@ -201,8 +181,7 @@
         }                              \
         while (0)
 
-/* JUMP_EXIT_NO_CLEANUP skips the cleanup block entirely. Prefer JUMP_CLEANUP:
-   bypassing cleanup silently drops resource releases and failure bookkeeping. */
+/* prefer JUMP_CLEANUP: bypassing cleanup silently drops resource releases */
 
 #define JUMP_EXIT_NO_CLEANUP()      \
                                     \
@@ -343,19 +322,10 @@ ocilib_exit_label:                                     \
 #define OCILIB_LOG_API_EXIT_VOID() \
         OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_TRACE, OCI_TEXT("LEAVE"))
 
-/* Type-aware rendering of a return value for trace logging, using C11 _Generic.
-   The controlling expression has the real static type of the value, so the
-   branch matching that type is selected at compile time. Every branch casts
-   through OCI_Size so that all branch expressions compile no matter what the
-   actual type of the value is (only the selected branch is ever evaluated).
-   Integer types print as decimal numbers, strings as quoted text, and all
-   unlisted types (pointers, enums) fall into the default branch, which renders
-   them as an address-sized value - equivalent to the former generic %p output.
-   Note: floating-point types cannot be listed here because casting a pointer
-   to double is illegal in C, which would break compilation of the branches in
-   functions returning pointers (all branch expressions must be valid for the
-   fixed type of the controlling expression). No OCILIB function returns a
-   floating-point type anyway. */
+/* C11 _Generic type-aware rendering of return values for trace logging. Every branch casts
+   through OCI_Size so all branch expressions compile whatever the value type; only the
+   selected branch is evaluated. Floating-point cannot be listed (casting a pointer to
+   double is illegal) - no OCILIB function returns one anyway */
 
 #define LOG_RETVAL(buffer, count, value)                                                                                                \
         _Generic((value),                                                                                                               \
@@ -649,11 +619,8 @@ ocilib_exit_label:                                     \
 #define IS_MBCS_ENV()   (ocilib_call_context.env && (OCI_CHAR_MBCS == ocilib_call_context.env->charset))
 #define IS_UTF8_ENV()   (ocilib_call_context.env && (TRUE == ocilib_call_context.env->nls_utf8))
 
-/* clone implementation for value datatypes: create a same-kind handle, copy the
-   content, release the partial clone on failure. type is the name infix used for
-   token pasting (Date -> OcilibDateCopy/Free), stype the OCI_IPC_* constant,
-   sptr the source parameter name and create the creation expression evaluated
-   in place */
+/* clone implementation for value datatypes: create same-kind handle, copy content,
+   release the partial clone on failure */
 
 #define CLONE_IMPL(type, stype, sptr, create)                          \
                                                                              \
@@ -900,9 +867,7 @@ ocilib_exit_label:                                     \
     }                                                   \
         )
 
-/* Dispose every list item through cb. Items whose dispose fails are kept
-   in the list (and logged by OcilibListDisposeAll) instead of being silently
-   unlinked, so a failed teardown no longer loses the only object reference. */
+/* items whose dispose fails stay in the list instead of being silently unlinked */
 
 #define LIST_ATOMIC_REMOVE_ALL(list, cb) \
                                          \

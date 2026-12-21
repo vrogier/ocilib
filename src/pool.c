@@ -63,8 +63,7 @@ OCI_Boolean OcilibPoolDispose
 
             if (NULL != pool->name)
             {
-                /* a pool destruction failure is reported but must not skip the
-                   remaining resource releases (handles, strings) */
+                /* report the failure but keep releasing the remaining resources */
 
                 sword destroy_ret = OCI_SUCCESS;
 
@@ -254,8 +253,6 @@ OCI_Pool * OcilibPoolCreate
 
     CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
 
-    /* the environment is owned by the authentication information handle:
-       single source of truth, no mismatch possible */
 
     OCI_Environment *env = auth->env;
 
@@ -275,9 +272,7 @@ OCI_Pool * OcilibPoolCreate
                   OCI_TEXT("sharding keys cannot be set at pool creation: they are routing directives supplied per acquired connection"));
         }
 
-        /* session pools must be established through OCISessionGet(): any
-           session mode other than plain SYSDBA forces the legacy
-           OCISessionBegin() logon path, which does not support session pools */
+        /* session pools require OCISessionGet(): non-SYSDBA modes force the legacy path */
 
         if (OCI_POOL_SESSION == type && (auth->mode & ~(OCI_UInt32) OCI_SESSION_SYSDBA) != 0)
         {
@@ -285,8 +280,7 @@ OCI_Pool * OcilibPoolCreate
                   OCI_TEXT("session pool modes are limited to OCI_SESSION_DEFAULT and OCI_SESSION_SYSDBA"));
         }
 
-        /* token authentication pools are homogeneous session pools carrying
-           the token material on the pool authentication handle */
+        /* token authentication requires session pools */
 
         if (OcilibAuthInfoHasTokenMaterial(auth) && OCI_POOL_SESSION != type)
         {
@@ -294,8 +288,7 @@ OCI_Pool * OcilibPoolCreate
                   OCI_TEXT("token authentication requires a session pool"));
         }
 
-        /* pool wide proxy client identities are not supported yet;
-           client identity is supplied per acquired connection */
+        /* pool wide proxy identities not supported: client identity is per acquired connection */
 
         if (OcilibAuthInfoHasProxyIdentity(auth))
         {
@@ -371,21 +364,13 @@ OCI_Pool * OcilibPoolCreate
                                           (dvoid **)(void *)&pool->authp,
                                           OCI_HTYPE_AUTHINFO));
 
-            /* set OCILIB driver layer name attribute only for session pools here
-                For standalone connections and connection pool this attribute is set
-                in OCI_ConnectionLogon() */
+            /* driver name set here for session pools only; other kinds set it in OCI_ConnectionLogon() */
 
             CHECK(OcilibConnectionSetDriverName(env, pool->authp, OCI_HTYPE_AUTHINFO));
 
-            /* set authentication handle on the session pool.
-
-               Ordering is significant and verified live against 23ai: the
-               token material must be populated AFTER attaching the handle to
-               the pool. Attaching an already populated token authentication
-               handle crashes OCI inside OCISessionGet() when the renewal
-               callback path is exercised — whether OCI copies or references
-               the handle contents at attach time is not documented, and the
-               attach-first ordering is the one reference drivers use */
+            /* ordering verified live against 23ai: token material populated AFTER attaching the handle -
+               attaching an already populated token handle crashes OCI inside OCISessionGet() on the
+               renewal callback path */
 
             CHECK_ATTRIB_SET
             (
@@ -492,9 +477,7 @@ OCI_Pool * OcilibPoolCreate
 
         if (FAILURE && NULL != pool)
         {
-            /* pool may be NULL when validation failed before allocation:
-               OcilibPoolFree would raise a null pointer error overwriting
-               the original validation error */
+            /* pool may be NULL on validation failure: freeing would clobber the original error */
 
             OcilibPoolFree(pool);
             pool = NULL;
@@ -530,8 +513,6 @@ OCI_Boolean OcilibPoolFree
 
     CHECK_PTR(OCI_IPC_POOL, pool);
 
-    /* the environment is owned by the pool: single source of truth,
-       no mismatch possible at destruction time */
 
     LIST_ATOMIC_REMOVE(pool->env->pools, pool, OcilibPoolDispose);
 
@@ -577,8 +558,7 @@ OCI_Connection * OcilibPoolGetConnection
 
 #if OCI_VERSION_COMPILE >= OCI_9_2
 
-        /* connection pools are homogeneous: per connection credentials
-           overrides are only meaningful for session pools */
+        /* per connection credential overrides are only meaningful for session pools */
 
         if (OCI_HTYPE_SPOOL != pool->kind &&
             (NULL != auth->user || NULL != auth->password))
@@ -597,10 +577,8 @@ OCI_Connection * OcilibPoolGetConnection
                   OCI_TEXT("a session mode cannot be set per acquired connection: it is a pool wide property supplied at pool creation"));
         }
 
-        /* homogeneous session pools ignore the authentication information of
-           acquired sessions: overriding credentials would silently connect as
-           the pool base user instead of the supplied one. Heterogeneous
-           acquisition requires a pool created without base credentials */
+        /* homogeneous pools ignore acquisition auth overrides: they would silently connect as the
+           pool base user. Heterogeneous acquisition requires a pool created without base credentials */
 
         if (pool->homogeneous &&
             (NULL != auth->user || NULL != auth->password))
@@ -618,9 +596,7 @@ OCI_Connection * OcilibPoolGetConnection
                   OCI_TEXT("token authentication material cannot be supplied per acquired connection: it is set at pool creation"));
         }
 
-        /* OCI does not support proxy sessions from homogeneous session pools
-           (ORA-24419): proxy acquisition requires a heterogeneous pool and
-           application server credentials per acquisition */
+        /* OCI does not support proxy sessions from homogeneous pools (ORA-24419) */
 
         if (pool->homogeneous && OcilibAuthInfoHasProxyIdentity(auth))
         {
@@ -631,8 +607,7 @@ OCI_Connection * OcilibPoolGetConnection
 
 #endif
 
-        /* shared n-tier client sessions cannot be acquired from a pool:
-           they are multiplexed on their proxy connection physical connection */
+        /* shared sessions cannot be pooled: they multiplex on the proxy connection */
 
         if (NULL != auth->proxy_connection)
         {
@@ -654,9 +629,7 @@ OCI_Connection * OcilibPoolGetConnection
         merged = *auth;
     }
 
-    /* the environment is required even when no per acquisition authentication
-       material is supplied: the zeroed struct carries none otherwise. Set it
-       after the shallow copy as the copy could overwrite it */
+    /* env required even without auth material: the zeroed struct carries none. Set after the shallow copy */
 
     merged.env = pool->env;
 

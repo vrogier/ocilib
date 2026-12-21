@@ -113,8 +113,7 @@ namespace TestCppApi
         coll.SetElementNull(OCI_TEXT("nulled"));
 
         /* OCI does not preserve element null indicators in string-indexed
-           collections (OCICollKeyAssignElem drops OCI_IND_NULL — see
-           .vince/BugReport_OCICollKeyAssignElem.md) */
+           collections (OCICollKeyAssignElem drops OCI_IND_NULL) */
         EXPECT_FALSE(coll.IsElementNull(OCI_TEXT("nulled")));
     }
 

@@ -100,9 +100,7 @@ struct OCI_Logger
                                                    the handler is invoked under the logger lock */
     OCI_Char output_path[OCI_SIZE_BUFFER + 1];  /* cached path as OCI_Char */
 
-    /* The logger lock is a file-static mtx_t in log.c rather than a member:
-       it must outlive every OCI_Environment and is created once via
-       call_once(), so it cannot share this struct's lifetime. */
+    /* lock is file-static in log.c: it must outlive every environment */
 };
 
 typedef struct OCI_Logger OCI_Logger;
@@ -1087,9 +1085,8 @@ struct OCI_SodaOptions
 {
     OCI_HANDLE(OCISodaOperationOptions);
     OCI_SodaDatabase *sdb;                  /* parent SODA database (not owned) */
-    OraText         **keys;                 /* key byte strings passed to OCISodaOperKeysSet(),
-                                               owned because OCI references them until the
-                                               operation executes or new keys are set */
+    OraText         **keys;                 /* key byte strings passed to OCISodaOperKeysSet(), owned:
+                                               OCI references them until the operation executes */
     ub4       *key_lengths;                 /* byte lengths of the keys entries */
     OCI_UInt32 key_count;                   /* number of key entries */
 };

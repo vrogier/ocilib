@@ -38,11 +38,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStringRequestBuffer
     OCI_UInt32       request_size
 );
 
-/* Copies 'count' dbtext characters from an Oracle string into a native
-   OCI_Char buffer and NUL-terminates it. dbtext and OCI_Char are the same
-   size on every supported build (MBCS: both char; wide: Windows-only, both
-   2 bytes), so this is a straight element copy - no charset conversion is
-   involved (MBCS/UTF-8 transcoding happens in the dedicated functions). */
+/* straight element copy: dbtext and OCI_Char are the same size on every supported
+   build - no charset conversion involved */
 
 OCI_SYM_LOCAL void OcilibStringCopyOracleToNative
 (
@@ -265,12 +262,8 @@ OCI_SYM_LOCAL OCI_Int32 OcilibStringFormat
     ...
 ) OCI_ATTR_FORMAT(3, 4);
 
-/* Unified *ToText output buffer convention:
- * - buffer == NULL : size query, *length receives the required length (NUL excluded)
- * - buffer != NULL : *length is the buffer capacity in characters (NUL included);
- *                    on success it receives the number of characters written (NUL excluded),
- *                    when too small it receives the required length and
- *                    OCI_ERR_BUFFER_TOO_SMALL is raised */
+/* unified *ToText output buffer convention: buffer NULL = size query; otherwise *length is
+   the capacity (NUL included) and receives written/required length - OCI_ERR_BUFFER_TOO_SMALL when too small */
 
 OCI_SYM_LOCAL OCI_Boolean OcilibStringCheckTextBuffer
 (

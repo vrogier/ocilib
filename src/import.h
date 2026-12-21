@@ -41,8 +41,7 @@ extern "C" {
     #include <jzndom.h>
   #endif
 
-/* the Json DOM API public names changed between OCI versions:
-     map the legacy names used in the code to the newer ones      */
+/* Json DOM public names changed between OCI versions: map legacy to newer   */
   #if defined(JsonDomCreateObject) && !defined(JsonDomNewObject)
     #define JsonDomNewObject(jd, sz)        JsonDomCreateObject(jd)
     #define JsonDomNewArray(jd, sz)         JsonDomCreateArray(jd)
@@ -53,10 +52,8 @@ extern "C" {
     #define JsonDomPutItem(jd, ar, ix, nd)  JsonDomAddElement(jd, ar, nd, ix)
   #endif
 
-/* the real jzndom.h exposes the same jznDomDoc method table but with
-     different public macro names/arity than the vendored oci/jsondom.h.
-     Map the helper forms used by OCILIB onto the underlying jznDomAPI
-     methods so the same call sites compile in both import modes.       */
+/* the real jzndom.h exposes the same method table with different macro
+   names/arity: map the helper forms onto it for both import modes.       */
   #if defined(JsonDomGetFields)
     #undef JsonDomGetError
     #define JsonDomGetError(jd, jerr, clr) \

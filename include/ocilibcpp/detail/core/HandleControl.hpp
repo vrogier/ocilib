@@ -180,10 +180,7 @@ namespace ocilib
             return ctrl;
         }
 
-        /* Freshly allocated handles cannot have a live registration: skip the
-           shared-lock probe and insert under the exclusive lock directly. A
-           live entry can only occur for the rare non-fresh uses (e.g. the
-           environment handle itself) and is still honored. */
+        /* fresh handles cannot have a live registration: skip the probe, insert under exclusive lock */
         template<class T, class Factory>
         inline std::shared_ptr<HandleControl<T> > HandleStore::RegisterAllocated(AnyPointer handle, Factory&& factory)
         {
@@ -230,8 +227,7 @@ namespace ocilib
                 }
             }
 
-            /* expired entry: purge it under exclusive lock (re-checked as another
-               thread may have registered a new control for the same handle) */
+            /* expired entry: purge under exclusive lock (re-checked) */
 
             auto lock = ConditionalLock<StoreWriteLock>(shard.mutex, _synchronized);
 

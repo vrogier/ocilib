@@ -69,8 +69,7 @@ namespace ocilib
         template<class F>
         String GetText(F&& func, Int32 maxLength)
         {
-            /* a known maximum length presizes the result and skips the length
-               query, which renders the whole value just like the fill call */
+            /* a known maximum presizes the result and skips the length query */
             Size length = maxLength < 0 ? 0 : static_cast<Size>(maxLength);
 
             if (maxLength < 0)

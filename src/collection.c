@@ -412,8 +412,7 @@ OCI_Element * OcilibCollectionGetElementByIndex
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
 
-    /* reject string-indexed associative arrays: index semantics are
-       undefined for them (use the ByKey API instead) */
+    /* string-indexed arrays: index semantics undefined, use the ByKey API */
 
     CHECK_COMPAT(OCI_CKT_STRING != OcilibCollectionGetKeyType(coll));
 
@@ -461,8 +460,7 @@ OCI_Boolean OcilibCollectionSetElementByIndex
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
 
-    /* reject string-indexed associative arrays: index semantics are
-       undefined for them (use the ByKey API instead) */
+    /* string-indexed arrays: index semantics undefined, use the ByKey API */
 
     CHECK_COMPAT(OCI_CKT_STRING != OcilibCollectionGetKeyType(coll));
     CHECK_PTR(OCI_IPC_ELEMENT,    elem);
@@ -572,8 +570,7 @@ OCI_Boolean OcilibCollectionDeleteElementByIndex
 
     CHECK_PTR(OCI_IPC_COLLECTION, coll);
 
-    /* reject string-indexed associative arrays: index semantics are
-       undefined for them (use the ByKey API instead) */
+    /* string-indexed arrays: index semantics undefined, use the ByKey API */
 
     CHECK_COMPAT(OCI_CKT_STRING != OcilibCollectionGetKeyType(coll));
 
@@ -613,9 +610,8 @@ OCI_CollKeyType OcilibCollectionGetKeyType
 
     if (OCI_TYPECODE_ITABLE == coll->typinf->colcode)
     {
-        /* Numeric-indexed associative arrays are the only index-by tables
-           pre-23.6 clients can manipulate; and on 23.6+ clients,
-           OCICollGetKeytype() errors on numeric-indexed tables anyway */
+        /* numeric-indexed tables are the only ones pre-23.6 clients can manipulate;
+           on 23.6+ OCICollGetKeytype() errors on them anyway */
 
         result = OCI_CKT_NUMBER;
 
@@ -634,16 +630,14 @@ OCI_CollKeyType OcilibCollectionGetKeyType
 
             if (OCI_SUCCESSFUL(ret))
             {
-                /* OCI_KEYTYPE_* values map 1:1 to OCI_CKT_* (STRING=1, SB4=2) —
-                   a direct cast avoids referencing constants that may be
-                   absent when compiling against older Oracle SDKs */
+                /* OCI_KEYTYPE_* map 1:1 to OCI_CKT_*: direct cast avoids constants absent
+                   in older SDKs */
 
                 result = (OCI_CollKeyType) keytype;
             }
             else
             {
-                /* drain the expected OCI-21560 on numeric-indexed tables so
-                   OCI_GetLastError() does not report a spurious error */
+            /* drain the expected OCI-21560 so OCI_GetLastError() stays clean */
 
                 sb4 errcode = 0;
 
@@ -724,9 +718,8 @@ OCI_Element * OcilibCollectionGetElementByKey
 
     CHECK_COMPAT(OCI_CKT_STRING == OcilibCollectionGetKeyType(coll));
 
-    /* OCICollKeyGetElem() requires 'elemind' to point to caller-provided
-       OCIInd storage: it writes through the pointer (unlike OCICollGetElem()
-       which returns a pointer to OCI-owned indicator storage) */
+    /* OCICollKeyGetElem() writes through caller-provided indicator storage
+       (unlike OCICollGetElem()) */
 
     CHECK_OCI
     (

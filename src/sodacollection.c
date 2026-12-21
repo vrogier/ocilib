@@ -1242,9 +1242,8 @@ OCI_Boolean OcilibSodaCollectionSave
     {
 #if defined(OCI_CHARSET_WIDE)
 
-        /* OCISodaSaveAndGet() crashes with UTF-16 environments (OCI bug);
-           save then emulate the get with a lookup to refresh the
-           document metadata in place */
+        /* OCISodaSaveAndGet() crashes in UTF-16 environments (OCI bug):
+           save then emulate the get with a lookup */
 
         CHECK_OCI
         (
@@ -1376,8 +1375,7 @@ OCI_StringList* OcilibSodaCollectionListIndexes
 
         if (exists && NULL != elem)
         {
-            /* elem is the element address — for this collection the elements
-               are OCIString*, so *elem is the OCIString handle itself */
+            /* elements are OCIString*: *elem is the handle itself */
             names[found] = OcilibStringFromStringPtr(coll->sdb->env,
                                                      *(OCIString **)elem,
                                                      &names[found],

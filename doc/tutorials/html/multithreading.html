@@ -99,10 +99,13 @@ back with <code>OCI_EnvironmentGetMode()</code> — C++: <code>Environment::GetM
 <p>Oracle 21c introduced an improved client multithreading mode with significantly
 lower client-side CPU cost under concurrency. Setting the
 <code>OCILIB_ENABLE_THREADED_V2</code> environment variable opts into it (measured gain:
-up to ~60% throughput on heavily concurrent pooled workloads). Only enable it
-if your application creates its environment(s) once and never recreates one
-after destroying it — current Oracle clients crash on recreation after a
-teardown in the new mode (see the concurrency contract page).</p>
+up to ~60% throughput on heavily concurrent pooled workloads). Most
+multithreaded production applications should enable it — the typical shape
+(create the environment once at startup, destroy at process exit) is fully
+safe. The one exclusion: applications that destroy an environment and create
+another one afterwards, even sequentially — current Oracle clients crash on
+recreation after a teardown in the new mode (see the concurrency contract
+page).</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span>
 <span class="w">    </span><span class="n">err_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
 <span class="w">    </span><span class="n">OCI_ENV_THREADED</span><span class="p">);</span><span class="w">          </span><span class="cm">/* shared threaded tier */</span>

@@ -323,8 +323,7 @@ namespace TestCApi
         ASSERT_NE(nullptr, got);
 
         /* OCI does not preserve element null indicators in string-indexed
-           collections (OCICollKeyAssignElem drops OCI_IND_NULL — see
-           .vince/BugReport_OCICollKeyAssignElem.md) */
+           collections (OCICollKeyAssignElem drops OCI_IND_NULL) */
         EXPECT_FALSE(OCI_ElementIsNull(got));
 
         ASSERT_TRUE(OCI_CollectionFree(coll));
@@ -371,7 +370,7 @@ namespace TestCApi
 #ifdef OCI_CHARSET_WIDE
         /* OCI defect: an IN OUT bind of an INDEX BY VARCHAR2 collection fails
            at OCIStmtExecute with ORA-22141 in UTF-16 environments (reproduced
-           with raw OCI, no OCILIB involved - see .vince/BugReport_IBVC_UTF16_INOUT.md) */
+           with raw OCI, no OCILIB involved) */
         SkipTest("ORA-22141: INDEX BY VARCHAR2 IN OUT bind fails in UTF-16");
         return;
 #endif

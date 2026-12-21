@@ -80,8 +80,7 @@ static OCI_TypeInfo* OcilibTypeInfoFindOrCreate(OCI_Connection* con, TypeInfoFin
         typinf->struct_size = 0;
         typinf->align       = 0;
 
-        /* on allocation failure, drop the half-initialized entry rather than
-           leaving it in the connection cache with NULL name/schema fields */
+        /* on allocation failure, drop the half-initialized cache entry */
 
         if ((NULL != p_find_params->name   && NULL == typinf->name) ||
             (NULL != p_find_params->schema && NULL == typinf->schema))
@@ -299,8 +298,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
                like on previous Oracle versions, let's use OCITypeByName()
             */
 
-            /* OCITypeByName() does not support package level types (PL/SQL records and
-               PL/SQL index by tables). When it fails, fall back to describing the object */
+            /* OCITypeByName() does not support package level types: fall back to describing */
 
             OCI_CALL
             (
@@ -509,10 +507,8 @@ OCI_TypeInfo * OcilibTypeInfoGet
             case OCI_PTYPE_TABLE_ALIAS:
 #endif
             {
-                /* record the actual object kind regardless of the requested one:
-                   a mismatch is rejected by the final type checking sanity checks
-                   with OcilibExceptionTypeInfoWrongType, so that probing callers
-                   get a uniform error instead of a silent failure */
+                /* record the actual kind: mismatches are rejected by the final type check,
+                   giving probing callers a uniform error */
 
                 typinf->type = (OCI_PTYPE_VIEW == desc_type ? OCI_TIF_VIEW : OCI_TIF_TABLE);
                 attr_type    = OCI_ATTR_LIST_COLUMNS;

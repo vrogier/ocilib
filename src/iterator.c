@@ -282,8 +282,7 @@ const OCI_Char * OcilibIteratorGetCurrentKey
 
     if (NULL != key && keylen > 0)
     {
-        /* key is a non NUL-terminated dbtext string: request keylen+1 otexts
-           in the iterator-owned reusable buffer, copy, terminate */
+        /* key is non NUL-terminated dbtext: copy into the iterator-owned buffer and terminate */
 
         OCI_UInt32 bufsize = 0;
 

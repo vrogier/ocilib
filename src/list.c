@@ -314,9 +314,7 @@ OCI_Boolean OcilibListDisposeAll
     CHECK_PTR(OCI_IPC_LIST, list);
     CHECK_PTR(OCI_IPC_VOID, proc);
 
-    /* walk the list and dispose each item; on failure the item is kept in
-       the list (with its data) so the failure stays visible and the object
-       reference is not silently lost */
+    /* failed disposals stay in the list: the object reference is not silently lost */
 
     item = list->head;
 

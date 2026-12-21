@@ -55,8 +55,7 @@ OCI_UInt32 OcilibStringBinaryToString
 {
     char hex_str[] = "0123456789ABCDEF";
 
-    /* Each input byte produces two hex characters, so anything above
-       UINT_MAX / 2 would wrap and make `buffer[len] = 0' write out of bounds. */
+    /* overflow guard: two hex chars per input byte, buffer[len] would write out of bounds */
 
     if (binary_size > (UINT_MAX - 1) / 2)
     {
@@ -90,9 +89,7 @@ OCI_Boolean OcilibStringCharsToBytes
     OCI_UInt32      * bytes
 )
 {
-    /* converts a character count (excluding NUL terminator) into the buffer
-       size in bytes needed to hold it, applying the UTF-8 worst-case factor
-       for MBCS/UTF-8 environments */
+    /* character count to buffer bytes, applying the UTF-8 worst-case factor for MBCS/UTF-8 */
 
     if (NULL == bytes || NULL == env)
     {
@@ -103,9 +100,7 @@ OCI_Boolean OcilibStringCharsToBytes
         ? (OCI_Size)OCI_UTF8_BYTES_PER_CHAR
         : sizeof(OCI_Char);
 
-    /* Computed in OCI_Size: doing this in OCI_UInt32 wrapped for large requests
-       and produced a buffer far smaller than *buffer_size claimed, which the
-       callers then overran. */
+    /* computed in OCI_Size: OCI_UInt32 wrapped for large requests */
 
     const OCI_Size needed = ((OCI_Size)chars + 1) * char_size;
 
@@ -131,9 +126,7 @@ OCI_Boolean OcilibStringRequestBuffer
     OCI_UInt32       request_size
 )
 {
-    /* request_size is a BYTE count; *buffer_size tracks the allocated
-       capacity in bytes. Callers compute the byte size (see
-       OcilibStringCharsToBytes for char-based requests). */
+    /* request_size and *buffer_size are byte counts */
 
     OCI_Boolean res = FALSE;
 
@@ -198,11 +191,7 @@ OCI_Size OcilibStringMbcsToNative
     OCI_Size    count
 )
 {
-    /* Copies up to 'count' bytes of the MBCS source into 'dst', stopping at
-       the source NUL. Widens bytes one-to-one (session charset / ASCII
-       semantics — this is NOT a UTF-8 decoder, see OcilibStringUTF8ToNative).
-       'dst' must have room for count + 1 elements and is always
-       NUL-terminated. */
+    /* widen bytes one-to-one (NOT a UTF-8 decoder); dst always NUL-terminated, room for count+1 */
 
     OCI_Size len = 0;
 
@@ -247,9 +236,7 @@ OCI_Size OcilibStringNativeToMbcs
     OCI_Size        count
 )
 {
-    /* Mirrors OcilibStringMbcsToNative: narrows up to 'count' OCI_Char elements
-       to single bytes (values above 0xFF are truncated). 'dst' must have room
-       for count + 1 bytes and is always NUL-terminated. */
+    /* narrow to single bytes, truncating values above 0xFF; dst always NUL-terminated */
 
     OCI_Size i = 0;
 
@@ -351,9 +338,7 @@ OCI_Size OcilibStringUTF8ToNative
     OCI_Size    dst_cap
 )
 {
-    /* Decodes src_len bytes of UTF-8 input into 'dst' (capacity dst_cap
-       elements including the NUL). Returns the number of OCI_Char elements
-       produced or required; pass dst == NULL for a sizing query. */
+    /* returns elements produced or required; dst == NULL for a sizing query */
 
     if (NULL == src)
     {
@@ -472,10 +457,7 @@ OCI_Size OcilibStringNativeToUTF8
     OCI_Size        dst_cap
 )
 {
-    /* Converts src_len OCI_Char elements (src_len == (OCI_Size)-1 for
-       NUL-terminated input) to UTF-8 in 'dst' (capacity dst_cap bytes
-       including the NUL). Returns bytes produced or required; pass
-       dst == NULL for a sizing query. */
+    /* returns bytes produced or required; dst == NULL for a sizing query; src_len -1: NUL-terminated input */
 
     if (NULL == src)
     {
@@ -564,9 +546,7 @@ OCI_Int32 OcilibStringDBSize
     const OCI_Char * src
 )
 {
-    /* Byte size of a NUL-terminated OCI_Char string passed to an OCI call
-       taking a dbtext argument — OCI_Char and dbtext are the same type on
-       every supported build. */
+    /* OCI_Char and dbtext are the same type on every supported build */
 
     return NULL == src ? 0 : (OCI_Int32) (ostrlen(src) * sizeof(dbtext));
 }
@@ -582,12 +562,8 @@ char* OcilibStringGetDBMbcsString
     OCI_Int32      * size
 )
 {
-    /* Returns a byte string for OCI entry points that take oratext data in a
-       byte-oriented encoding regardless of the environment charset (e.g.
-       JZN/JSON, which exchanges UTF-8). On MBCS builds this is a borrowed
-       pointer to the input; on wide builds the input is transcoded to UTF-8
-       in a freshly allocated buffer that must be released with
-       OcilibStringReleaseDBMbcsString(). '*size' receives the byte count. */
+    /* byte string for byte-oriented OCI entry points (JSON/UTF-8): borrowed pointer on MBCS,
+       transcoded buffer on wide builds - release with OcilibStringReleaseDBMbcsString() */
 
     char   * dst = NULL;
     OCI_Size len = 0;
@@ -956,17 +932,9 @@ OCI_UInt32 OcilibStringGetFromType
 * OcilibStringAppendChecked
 * --------------------------------------------------------------------------------------------- */
 
-/* Appends at most 'count' characters of 'src' to 'dest' at 'offset'.
- *
- * 'limit' is the maximum number of characters that may be written to 'dest',
- * excluding the terminating NUL: 'dest' must therefore have room for
- * 'limit' + 1 elements, which is the convention used by every caller of
- * OcilibStringGetTypeName() / OcilibStringGetFullTypeName().
- *
- * The result is always NUL terminated, the write is always clamped to 'limit',
- * and the returned offset is always <= 'limit'. Used instead of ostrncpy()
- * because ostrncpy() is strncpy()/wcsncpy(), which does not terminate when the
- * source is longer than the bound.
+/* Appends at most 'count' characters of 'src' to 'dest' at 'offset', clamped
+ * to 'limit' (NUL excluded) and always NUL terminated - unlike ostrncpy(),
+ * which does not terminate when the source exceeds the bound.
  */
 
 static OCI_UInt32 OcilibStringAppendChecked
@@ -1081,8 +1049,7 @@ OCI_UInt32 OcilibStringGetFullTypeName
 
     name[0] = 0;
 
-    /* Every step is guarded on 'offset < length' so that the sub-calls never
-       receive an underflowed (length - offset) as their own capacity. */
+        /* guard every step on offset < length: no underflowed capacity for the sub-calls */
 
     if (IS_STRING_VALID(schema) && offset < length)
     {
@@ -1167,9 +1134,7 @@ void OcilibStringSecureFree
     OCI_Char       * str
 )
 {
-    /* scrub secret material (passwords, tokens, private keys) before
-       releasing the memory: freed blocks can otherwise be reallocated and
-       their content inspected while the secret is still needed nowhere */
+    /* scrub secret material before releasing the memory */
 
     if (NULL != str)
     {
@@ -1392,8 +1357,7 @@ OCI_Char ** OcilibStringArrayDuplicate
         return NULL;
     }
 
-    /* allocate at least one entry: a zero-count array is still a valid empty
-       snapshot the caller must be able to free normally */
+    /* allocate at least one entry: a zero-count array is still a valid freeable snapshot */
 
     OCI_Char **copy = (OCI_Char **) OcilibMemoryAlloc(env, OCI_IPC_VOID, sizeof(*copy), count ? count : 1, TRUE);
 

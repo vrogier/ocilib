@@ -44,10 +44,8 @@ static OCI_UInt32 VectorSparseFormatValues[] =
     OCI_VEC_INT8
 };
 
-/* Oracle clients >= 23.7 exchange vector text in the environment charset
-   (UTF-16 in wide builds, sized in bytes) instead of always using MBCS.
-   Known Oracle client issue: in UTF-16 environments, OCIVectorToText only
-   writes as many bytes as there are characters, so its output is truncated */
+/* clients >= 23.7 exchange vector text in the environment charset. Known Oracle issue:
+   in UTF-16 environments OCIVectorToText truncates its output */
 
 #define VECTOR_TEXT_USES_ENV_CHARSET(v) \
         (IS_WIDE_ENV() && (v)->env->version_runtime >= OCI_23_7)
@@ -140,9 +138,7 @@ static OCI_Size OcilibVectorGetFormatBufferSize
 
     if (OCI_VEC_BINARY == format)
     {
-        /* BINARY vectors pack eight dimensions per byte. Oracle requires
-           dimensions to be a multiple of eight; round up defensively for
-           malformed/flexible descriptors. */
+        /* Oracle requires multiples of eight; round up defensively for malformed descriptors */
         return ((OCI_Size) dimensions + 7u) / 8u;
     }
 
@@ -798,9 +794,8 @@ static OCI_Boolean OcilibVectorSerializeText
 
     if (VECTOR_TEXT_USES_ENV_CHARSET(vect))
     {
-        /* OCIVectorToText sizes its output buffer in bytes, including the
-           terminator. The input size of this helper is a character capacity
-           excluding the terminator, like the other text write helpers. */
+        /* OCI sizes output in bytes including terminator; input here is a character
+           capacity excluding it */
 
         mbcs_size = (ub4) (char_capacity * sizeof(dbtext));
 
@@ -983,11 +978,8 @@ OCI_Boolean OcilibVectorWriteText
         THROW(OcilibExceptionMemory, OCI_IPC_STRING, (OCI_Size) max_size);
     }
 
-    /* Oracle can reject an exactly-sized output buffer even when the
-       serialized text would fit (observed with INT8 vectors on 23ai).
-       Serialize directly when the remaining writer capacity reaches Oracle's
-       own maximum; otherwise use one temporary maximum-capacity serialization
-       and copy back what fits. */
+    /* Oracle can reject an exactly-sized buffer even when the text fits (23ai INT8):
+       serialize directly at maximum capacity, otherwise copy back from a temporary */
 
     OCI_Char *target         = NULL;
     OCI_Size  remaining_size = 0;
@@ -1223,10 +1215,8 @@ OCI_Boolean OcilibVectorCopy
     boolean          use_text   = TRUE;
     boolean          sparse     = FALSE;
 
-    /* empty source vector (created, never populated): the OCI descriptor exists
-       but its dimension attribute is unset and reading it raises ORA-51865.
-       Copying it must yield an empty destination: reset the destination
-       descriptor to its virgin state rather than transferring content */
+    /* empty source: dimension attribute unset, reading it raises ORA-51865 - the copy
+       must yield an empty destination, resetting it to its virgin state */
 
     const int src_empty_probe = OcilibVectorProbeEmpty(&ocilib_call_context, vect_src);
     CHECK(0 <= src_empty_probe);
@@ -1237,8 +1227,7 @@ OCI_Boolean OcilibVectorCopy
     {
         if (OCI_OBJECT_ALLOCATED == vect->hstate)
         {
-            /* reset the destination descriptor to its virgin state: copying
-               empty content must yield an empty destination, not a no-op */
+            /* reset to virgin state: copying empty content must yield an empty destination */
             if (NULL != vect->handle)
             {
                 CHECK(OcilibMemoryFreeDescriptor(vect->env, (dvoid *) vect->handle, OCI_DTYPE_VECTOR));
@@ -1260,11 +1249,8 @@ OCI_Boolean OcilibVectorCopy
             JUMP_CLEANUP();
         }
 
-        /* destinations not owning their descriptor (array elements, fetched
-           vectors) cannot be reseated. If the destination already is empty the
-           correct end state is reached; otherwise fall through to the regular
-           transfer, which fails with the genuine Oracle error raised when
-           reading the source dimensions */
+        /* non-owning destinations (array elements, fetched vectors) cannot be reseated:
+           already empty is correct, otherwise fall through to the genuine Oracle error */
         {
             const int dest_empty_probe = OcilibVectorProbeEmpty(&ocilib_call_context, vect);
             CHECK(0 <= dest_empty_probe);
@@ -1284,9 +1270,8 @@ OCI_Boolean OcilibVectorCopy
 
     if (sparse)
     {
-        /* preserve the sparse storage representation when the 23.7
-           conversion functions are available; otherwise fall back to
-           the text round-trip which also keeps the sparse form        */
+        /* preserve sparse storage when the 23.7 conversion functions exist,
+           otherwise text round-trip */
 
         if (NULL != vect->env->api->OCIVectorToSparseArray &&
             NULL != vect->env->api->OCIVectorFromSparseArray)

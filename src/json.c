@@ -301,12 +301,8 @@ OCI_Boolean OcilibJsonLoadText
 
 #if OCI_VERSION_COMPILE >= OCI_21_1
 
-    /* JZN text exchange is byte-oriented UTF-8 whatever the environment
-       charset: the helper borrows the buffer on MBCS builds and transcodes
-       OCI_Char to UTF-8 on wide builds (same convention as OcilibJsonNode
-       setters). Feeding raw UTF-16 relies on JZN_INPUT_DETECT sniffing a
-       BOM-less UTF-16 buffer — older clients (e.g. instant client 21.15)
-       silently parse it to an empty document. */
+    /* JZN text is byte-oriented UTF-8 whatever the charset: raw UTF-16 input is
+       silently misparsed by older clients (21.15) */
 
     mbstr = OcilibStringGetDBMbcsString(json->con->env, json_text, &dbsize);
     CHECK_NULL(mbstr);
@@ -414,10 +410,8 @@ OCI_Boolean OcilibJsonWriteText
         /* context */ OCI_IPC_JSON, json
     );
 
-    /* first serialization attempt uses a stack buffer: small documents
-       (the common case) need no heap allocation at all. Larger ones fall
-       into the doubling retry loop since OCIJsonToTextBuffer has no
-       size-query mode. */
+    /* stack buffer first: small documents need no heap; OCIJsonToTextBuffer has no
+       size-query mode */
 
     char stack_buf[2048];
 
@@ -436,10 +430,8 @@ OCI_Boolean OcilibJsonWriteText
 
 #if OCI_VERSION_COMPILE >= OCI_21_1
 
-    /* request AL32UTF8 output: JZN text exchange is byte-oriented UTF-8
-       whatever the environment charset. OCI_JSON_TEXT_ENV_NLS asks for the
-       environment csid — UTF-16 on wide builds — which older clients (e.g.
-       instant client 21.15) silently fail to produce. */
+    /* request AL32UTF8: OCI_JSON_TEXT_ENV_NLS output (UTF-16 on wide) is silently
+       not produced by older clients (21.15) */
 
     const OCI_Int32 max_attempts = 16;
     OCI_Int32       attempt      = 0;
@@ -490,8 +482,7 @@ OCI_Boolean OcilibJsonWriteText
     }
     while (res < 0);
 
-    /* dbstr holds AL32UTF8 — OcilibStringUTF8ToNative is a bounded copy on
-       MBCS builds and a real UTF-8 -> UTF-16 transcode on wide builds */
+    /* AL32UTF8 input: bounded copy on MBCS, real transcode on wide builds */
 
     required_size = OcilibStringUTF8ToNative(dbstr, (OCI_Size) bytes, NULL, 0);
 
@@ -699,8 +690,7 @@ OCI_Boolean OcilibJsonCopy
 
     if (0 == bin_len)
     {
-        /* empty source document (created, never populated): there is no content
-           to serialize. Copying it must yield an empty destination */
+        /* empty source: no content to serialize, the copy must yield an empty destination */
         if (OCI_OBJECT_ALLOCATED == dest->hstate)
         {
             /* reset the destination descriptor to its virgin state rather than
@@ -728,10 +718,8 @@ OCI_Boolean OcilibJsonCopy
         }
         else
         {
-            /* a destination not owning its descriptor cannot be reseated. If it
-               already is empty the correct end state is reached; otherwise fall
-               through to the regular transfer, which fails honestly since empty
-               content cannot be serialized */
+            /* non-owning destination cannot be reseated: already empty is correct, otherwise
+               fall through to the honest failure */
             OCI_UInt32 dest_len = 0;
 
             CHECK(OcilibJsonToBinary(dest, NULL, &dest_len));
@@ -982,8 +970,7 @@ OCI_Boolean OcilibJsonSetRoot
 
     CHECK_JSON_DOC(json);
 
-    /* Oracle 21 implements jznDomSetRootNode as void while later clients
-       return jsonerr. Do not rely on the return value; verify the root. */
+    /* Oracle 21 implements jznDomSetRootNode as void: verify the root instead of the return value */
 
     JsonDomSetRoot(json->jdoc, node->handle);
 

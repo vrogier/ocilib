@@ -121,8 +121,7 @@ void OcilibStringWriterCommit
  * OcilibStringWriterWrite
  * --------------------------------------------------------------------------------------------- */
 
-/* copies at most what fits in the remaining capacity, without advancing length.
-   Length advancement and NUL termination are performed by OcilibStringWriterCommit() */
+/* copies at most what fits; length advancement and NUL termination happen in Commit() */
 
 static void OcilibStringWriterWrite
 (
@@ -343,9 +342,7 @@ static OCI_Boolean OcilibStringWriterWriteLob
 
     if (0 == lob_length)
     {
-        /* Empty temporary collection lobs can report ORA-1403 instead of a
-           zero length. A successfully queried zero length is valid too. Any
-           other failure must remain visible to the caller. */
+        /* empty temporary collection lobs can report ORA-1403 instead of zero length; other failures stay visible */
 
         OCI_Error *err = OcilibErrorGet(con->env, FALSE, FALSE);
 

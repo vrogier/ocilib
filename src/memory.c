@@ -60,13 +60,9 @@ static void OcilibMemoryUpdateBytes
  * OcilibMemoryComputeSize
  * --------------------------------------------------------------------------------------------- */
 
-/* Computes sizeof(OCI_MemoryBlock) + block_size * block_count with overflow
- * detection, returning FALSE if the result is not representable in a OCI_Size.
- *
- * Without this check a wrapped product makes malloc() hand back a block far
- * smaller than the caller believes it obtained, turning every subsequent write
- * into a heap overflow. Callers pass sizes derived from column widths, string
- * lengths and bind array counts, so the inputs are not all trusted.
+/* Overflow-checked size computation: a wrapped product would make malloc()
+ * hand back a block smaller than expected, turning later writes into heap
+ * overflows. Inputs derive from column widths and bind counts - not trusted.
  */
 
 static OCI_Boolean OcilibMemoryComputeSize
@@ -197,10 +193,8 @@ void * OcilibMemoryRealloc
 
             if (NULL == ptr_new)
             {
-                /* Contract: on failure the original block is released and NULL
-                   is returned, so the caller must not keep using its previous
-                   pointer. REALLOC_BUFFER() overwrites it with the NULL return,
-                   so releasing here is what avoids a guaranteed leak. */
+                /* contract: failure releases the original block and returns NULL,
+                   overwriting the caller pointer */
 
                 OcilibMemoryFree(env, ptr_mem);
                 THROW(OcilibExceptionMemory, ptr_type, size);
@@ -253,9 +247,7 @@ void OcilibMemoryFree
 
         if (block)
         {
-            /* Must negate after the cast: block->size is a OCI_Size, so
-               `(OCI_Int64) 0 - block->size' would promote both operands to
-               unsigned and add a huge positive value to the counter. */
+            /* negate after the cast: unsigned promotion would add a huge positive value */
 
             OcilibMemoryUpdateBytes(env, block->type, -(OCI_Int64) block->size);
 

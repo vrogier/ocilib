@@ -37,10 +37,8 @@
 #ifndef OCILIB_OCI_TYPES_H_INCLUDED
 #define OCILIB_OCI_TYPES_H_INCLUDED
 
-/* In OCI_IMPORT_LINKAGE builds the real Oracle headers (oratypes.h, ...) are
-   already included via import.h — skip the vendored declarations below to
-   avoid duplicate/conflicting definitions. In OCI_IMPORT_RUNTIME builds no
-   Oracle headers are available, so the vendored content is compiled.      */
+/* linkage builds already include the real Oracle headers via import.h: skip the
+   vendored declarations below (compiled only in runtime import mode).        */
 
 #if !defined(ORATYPES)
 

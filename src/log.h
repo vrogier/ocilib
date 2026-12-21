@@ -73,8 +73,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibLogStrEquals
     const char *name
 );
 
-/* type-aware value rendering used by the LOG_RETVAL() macro in macros.h.
-   Each helper writes into the caller-provided buffer and returns it. */
+/* type-aware value rendering helpers for LOG_RETVAL() */
 
 #define OCILIB_LOG_RETVAL_SIZE 128
 

@@ -25,9 +25,7 @@
 #include "stringutils.h"
 #include "threading.h"
 
-/* Upper bound applied to the location and message parts of an error string.
-    Prevents overflow of the length arithmetic in OcilibErrorSet() and of the
-    OCI_UInt32 capacities cached on OCI_Error. */
+/* upper bound preventing overflow of the length arithmetic and cached capacities */
 
 #define OCI_ERR_TEXT_MAX_LEN ((OCI_Size) 65536)
 
@@ -323,10 +321,6 @@ void OcilibErrorSet
     OCI_Size message_len  = message ? ostrlen(message) : 0;
     OCI_Size location_len = location ? strlen(location) : 0;
 
-    /* Errors are diagnostics, not payloads: bounding both inputs keeps the
-       sum below from overflowing and keeps the cached capacities (which are
-       OCI_UInt32) from being truncated. */
-
     if (message_len > OCI_ERR_TEXT_MAX_LEN)
     {
         message_len = OCI_ERR_TEXT_MAX_LEN;
@@ -337,14 +331,7 @@ void OcilibErrorSet
         location_len = OCI_ERR_TEXT_MAX_LEN;
     }
 
-    /* The source message is stored verbatim. Producers are responsible for
-       any subsystem-specific prefix it carries. */
-
     OCI_Size source_len = message_len;
-
-    /* Capacities actually available, in OCI_Char elements, excluding the
-       terminating NUL. These must never be assumed to have grown: when
-       realloc() fails the previous, smaller buffer is still what we hold. */
 
     OCI_Size location_capacity = err->location_len;
     OCI_Size message_capacity  = err->message_len;

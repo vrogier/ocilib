@@ -195,10 +195,8 @@ OCI_Boolean OcilibSodaOptionsSetKey
 
     CHECK_PTR(OCI_IPC_SODA_OPTIONS, options);
 
-    /* per Oracle documentation, setting attribute OCI_ATTR_SODA_KEY after
-       OCISodaOperKeysSet() overrides the key list. The key byte strings are
-       released only once the attribute has been set successfully because
-       OCI references the key list memory until it is overridden. */
+    /* OCI_ATTR_SODA_KEY overrides the key list: release the strings only after the
+       attribute is set - OCI references the list memory until then */
 
     CHECK(OcilibSodaOptionsSetKeyAttr(options, key));
 
@@ -238,17 +236,9 @@ OCI_Boolean OcilibSodaOptionsSetKeys
     CHECK_PTR(OCI_IPC_SODA_DB, options->sdb);
     CHECK_SODA_ENABLED(options->sdb->con);
 
-    /* OCI does not copy the key arrays passed to OCISodaOperKeysSet(): the
-       memory must stay valid until the operation executes. The options object
-       therefore owns copies of the keys, released when new keys are set or
-       the object is freed.
-
-       Known Oracle client defect: OCISodaOperKeysSet() crashes inside the OCI
-       client library when the environment is UTF-16 (wide builds), even with
-       a NULL/empty key list, on all tested client versions (21c to 23ai).
-       Oracle's own drivers never hit it because they only run UTF-8 client
-       environments. There is no workaround: multi-key operations are
-       effectively unavailable in wide builds. */
+    /* OCI does not copy the key arrays: the options object owns copies. Known defect:
+       OCISodaOperKeysSet() crashes in UTF-16 environments on all tested clients (21c-23ai) -
+       no workaround, multi-key operations unavailable in wide builds */
 
     OcilibSodaOptionsClearKeys(options);
 

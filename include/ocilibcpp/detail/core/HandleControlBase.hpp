@@ -153,10 +153,8 @@ namespace ocilib
                 auto& list = GetChildList(*state, child->_shardInParent);
                 auto lock = ConditionalLock<std::unique_lock>(list.mutex, _syncLocking);
 
-                /* invariant: any entry still present belongs to a child that has
-                   not yet completed RemoveChild. Its object is alive, because a
-                   dying child unlinks itself inside its destructor body before
-                   member destruction, whenever its parent is alive. */
+                /* entries still present belong to live children: dying children unlink
+                   themselves inside their destructor */
                 const auto i = child->_indexInParent;
 
                 if (i < list.children.size() && list.children[i].ptr == child)
@@ -188,10 +186,7 @@ namespace ocilib
                 }
             }
 
-            /* the pinned control must be released outside the lock: its destructor
-               re-enters Free(), hence RemoveChild(), on this same state. The child
-               calling RemoveChild is always kept alive by its caller, so dropping
-               the last pin reference here cannot reenter the dying child. */
+            /* release the pin outside the lock: its destructor re-enters RemoveChild() on this state */
         }
 
         // cppcheck-suppress constParameterPointer ; AnyPointer is the established opaque handle type across the whole API
@@ -262,9 +257,7 @@ namespace ocilib
                         children.push_back(c);
                     }
 
-                    /* entries that fail to lock belong to dying children whose
-                       pending RemoveChild finds a mismatched ptr and does nothing;
-                       never write to them */
+                    /* entries failing to lock belong to dying children: never write to them */
                 }
 
                 list.children.clear();
@@ -291,8 +284,7 @@ namespace ocilib
                 c->FreeFromParentCascade();
             }
 
-            /* pinned controls are released here, outside the lock: their
-               destructors re-enter RemoveChild() on this same state */
+            /* pinned controls released outside the lock: destructors re-enter RemoveChild() */
         }
 
         inline void HandleControlBase::FreeChildren(const std::function<bool(HandleControlBase*)>& predicate)

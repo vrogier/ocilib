@@ -146,17 +146,9 @@
 
 #define OCI_ERR_COUNT                       34
 
-/* Internal pointer / allocation type codes (OCI_PointerType).
-
-   Single numeric namespace shared by handle type tags and internal memory
-   allocation tags. The values are compile-time constants only: no public API
-   consumes or returns them. Layout: scalar data types first, then the
-   internal-only allocation types, then public handle types last - so new
-   public handle types can always append at the end of the range without
-   renumbering anything.
-
-   Internal-only allocation types (OCI_IPC_LIST .. OCI_IPC_STATEMENT_ARRAY)
-   are implementation details, not part of any public contract. */
+/* internal pointer/allocation type codes (OCI_PointerType): single numeric namespace -
+   scalars first, internal-only allocation types next, public handle types last so new
+   public types can append without renumbering. Compile-time constants only */
 
 /* scalar data types */
 
@@ -170,9 +162,7 @@
 #define OCI_IPC_STRING                 7
 #define OCI_IPC_PROC                   8
 
-/* internal-only allocation types - implementation details, never exposed
-   through handles; defined here because allocation type tags share the same
-   numeric namespace (indexed by the internal type-name table) */
+/* internal-only allocation types: implementation details sharing the same namespace */
 
 #define OCI_IPC_LIST                   9
 #define OCI_IPC_LIST_ITEM              10
@@ -354,27 +344,16 @@
 #define OCI_ARG_FLOAT                       18
 #define OCI_ARG_NUMBER                      19
 
-/* Size-carrying variant of OCI_ARG_TEXT. Expects TWO variadic arguments,
-   'OCI_Char *buffer' followed by 'OCI_UInt32 buffer_char_count', and never
-   writes more than buffer_char_count characters including the terminating
-   null. Prefer it over OCI_ARG_TEXT, which carries no size at all. */
+/* size-carrying variant of OCI_ARG_TEXT taking buffer + character count:
+   prefer it - OCI_ARG_TEXT carries no size at all */
 
 #define OCI_ARG_TEXT_N                      20
 #define OCI_ARG_VECTOR                      21
 #define OCI_ARG_JSON                        22
 
-/* Type-checked placeholder for OCI_ImmediateXXX() variadic arguments.
-   Expands to 'tag, ptr' where the tag is deduced from the pointer type at
-   compile time (C11 _Generic), so a tag/pointer mismatch becomes a compile
-   error instead of undefined behavior.
-   Example: OCI_ConnectionImmediate(con, "select c1, c2 from t",
-                          OCI_ARG_OF(&count), OCI_ARG_OF(&name));
-   Only OCI_ARG_TEXT_N is not covered: it requires a second argument (the
-   buffer capacity) - keep passing it explicitly.
-   Note: 'OCI_Char *' maps to OCI_ARG_TEXT, which carries no destination size;
-   prefer OCI_ARG_TEXT_N for bounded string copies.
-   Only defined when compiling as C11 or later - other compilation modes
-   keep using explicit OCI_ARG_* tags. */
+/* type-checked placeholder for OCI_ImmediateXXX() variadic arguments: the tag is deduced
+   from the pointer type at compile time (C11 _Generic), mismatches become compile errors.
+   OCI_ARG_TEXT_N is not covered: pass it explicitly. C11 or later only */
 
 #ifndef __cplusplus
 #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
@@ -1227,6 +1206,20 @@
 *    - This workaround retrieves column names using direct access to undocumented Oracle structures instead of using buggy Oracle calls
 *    - As Oracle undocumented structures may change upon versions, this workaround is provided as-is in case the Oracle bug represents an real issue for applications
 *    - This workaround has been tested with 32bit and 64bit Oracle 12g clients and wide OCILIB builds
+*
+* - "OCILIB_ENABLE_THREADED_V2": This variable enables the improved Oracle client multithreading
+*   implementation introduced in Oracle 21c for threaded environments (OCI_ENV_THREADED):
+*    - Measured gain: up to ~60% throughput on heavily concurrent pooled workloads
+*    - The concurrency contract is unchanged - it is purely an implementation improvement
+*    - Requires compiling against a 21.3+ client SDK and running a 21.3+ client (there is no 21.2)
+*    - Never applies to environments created with OCI_ENV_NO_MUTEX
+*    - Most production applications create their environment once at startup and should enable it
+*    - WARNING - restriction: current Oracle clients (21c, 23ai) corrupt their process-wide state
+*      when an environment using the new mode that owned a connection is destroyed and another
+*      environment is created afterwards - the recreation crashes inside the Oracle client with an
+*      access violation. Do NOT enable it if your application destroys an environment and creates
+*      another one afterwards (even sequentially, even a single one at a time), as test harnesses
+*      and repeatedly connecting tools typically do. See @ref concurrency for details
 */
 
 #define VAR_OCILIB_WORKAROUND_UTF16_COLUMN_NAME "OCILIB_WORKAROUND_UTF16_COLUMN_NAME"

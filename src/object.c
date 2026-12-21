@@ -165,8 +165,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 
     CHECK_PTR(OCI_IPC_TYPE_INFO, typinf);
 
-    /* no instance to inspect (object creation path) — the real type is the
-       static one: legitimate early out, not a failure */
+    /* creation path with no instance to inspect: the static type is the answer */
 
     if (NULL == object)
     {

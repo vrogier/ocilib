@@ -738,9 +738,7 @@ OCI_SYM_LOCAL sb4 OcilibCallbackDynamicDefine
 
     ub4 bufsize = def->rs->stmt->piece_size;
 
-    /* always keep trailing_size bytes of spare capacity so that the
-       terminating null character can be appended past the last piece in
-       OcilibLongFinalizeDynamicFetch() without overflowing the buffer */
+    /* keep trailing_size spare bytes: the terminating null is appended past the last piece */
 
     if (!lg->buffer)
     {
@@ -788,9 +786,7 @@ OCI_SYM_LOCAL sb4 OcilibCallbackDynamicDefine
 
 #if OCI_VERSION_COMPILE >= OCI_19_13
 
-/* OCILIB translation layer: Oracle hands the raw authentication handle to the
-   application for renewal; OCILIB instead exposes a plain carrier and performs
-   the attribute sets itself */
+/* Oracle hands the raw auth handle to the application; OCILIB exposes a plain carrier instead */
 
 sword OcilibCallbackTokenRenewal
 (
@@ -799,12 +795,7 @@ sword OcilibCallbackTokenRenewal
     ub4   mode
 )
 {
-    /* raw OCI renewal callback: OCI invokes it on the pool authentication
-       handle when a fresh token is required. Renewal validation outcomes
-       cannot usefully be raised to the application — OCI only consumes the
-       returned status and the acquisition failure reported to the application
-       is the Oracle one — so they are logged instead. Any failure path returns
-       OCI_ERROR, which is the initial return value */
+    /* validation outcomes cannot be raised (OCI only consumes the status): logged instead */
 
     ENTER_FUNC
     (
@@ -834,8 +825,7 @@ sword OcilibCallbackTokenRenewal
         CHECK(FALSE);
     }
 
-    /* renewal strings are borrowed from callback-owned storage: retain copies
-       right away. Sizes are optional character counts, computed when not set */
+    /* renewal strings are borrowed: retain copies. Sizes computed when not set */
 
     token_buf = OcilibStringDuplicate(pool->env, renewal.token, renewal.token_size);
     pkey_buf  = OcilibStringDuplicate(pool->env, renewal.iam_private_key, renewal.iam_private_key_size);
@@ -848,9 +838,8 @@ sword OcilibCallbackTokenRenewal
     const OCI_Boolean has_valid_pkey = (NULL != pkey_buf && 0 != pkey_buf[0]);
     const OCI_Boolean key_pairing_ok = (!renewal_is_iam || has_valid_pkey);
 
-    /* the renewal token type must match the pool initial token type:
-       mixing bearer and IAM material on the same pool is rejected.
-       An IAM renewal carries a private key, a bearer renewal does not */
+    /* the renewal token type must match the pool initial type: an IAM renewal carries
+       a private key, a bearer renewal does not */
 
     const OCI_Boolean type_matches = (renewal_is_iam != pool->token_is_bearer);
 
@@ -877,14 +866,9 @@ sword OcilibCallbackTokenRenewal
 
     CHECK(has_token && token_fits && key_pairing_ok && type_matches);
 
-    /* the renewal fires synchronously inside OCISessionGet while the
-       interrupted acquisition operation is in progress. In shared threaded
-       mode the context error handle is already a lease private to this
-       thread; in the other modes it resolves to the embedded pool handle
-       shared with that outer operation, so substitute a private one — neither
-       the pool nor the connection error handles are safe to borrow. Note that
-       OCIAttrSet requires a valid error handle: passing NULL crashes OCI when
-       it reports an attribute error. */
+    /* the renewal fires inside the in-progress acquisition: in non-shared modes the context
+       error handle is shared with that outer operation - substitute a private one. OCIAttrSet
+       requires a valid error handle: NULL crashes OCI on attribute errors */
 
     if (OCI_ETM_SHARED != pool->env->threading_mode)
     {
@@ -899,8 +883,7 @@ sword OcilibCallbackTokenRenewal
         authhp, token_buf, OcilibStringDBSize(token_buf)
     );
 
-    /* a renewed private key means an IAM token,
-       otherwise the renewed token is an OAuth bearer token */
+    /* a renewed private key means IAM, otherwise OAuth bearer */
 
     if (NULL == pkey_buf)
     {

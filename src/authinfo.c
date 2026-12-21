@@ -125,12 +125,6 @@ OCI_Boolean OcilibAuthInfoSetCredentials
     FREE(auth->user);
     OcilibStringSecureFree(auth->env, auth->password);
 
-    /* empty strings are normalized to NULL: validation tests presence with
-       NULL while logon tests it with IS_STRING_VALID — an empty string must
-       not mean both "present" and "absent" depending on the consumer. This
-       is also the only way to clear a value for callers that never pass
-       NULL strings */
-
     auth->user     = IS_STRING_VALID(user) ? OcilibStringDuplicate(auth->env, user, 0) : NULL;
     auth->password = IS_STRING_VALID(pwd)  ? OcilibStringDuplicate(auth->env, pwd, 0)  : NULL;
 
@@ -305,8 +299,7 @@ OCI_Boolean OcilibAuthInfoSetProxyConnection
 
     CHECK_PTR(OCI_IPC_AUTH_INFO, auth);
 
-    /* retained borrowed reference: the proxy connection is not owned by the
-       authentication handle and must outlive all sessions derived from it */
+    /* borrowed reference: the proxy connection must outlive all derived sessions */
 
     auth->proxy_connection = con;
 
@@ -375,8 +368,7 @@ OCI_Boolean OcilibAuthInfoSetSessionMode
               OCI_TEXT("administrative session privileges are mutually exclusive"));
     }
 
-    /* preliminary authentication is only meaningful for database
-       startup/shutdown through SYSDBA or SYSOPER */
+    /* preliminary authentication is only meaningful for startup/shutdown */
 
     if ((mode & OCI_SESSION_PRELIM_AUTH) &&
         !(mode & (OCI_SESSION_SYSDBA | OCI_SESSION_SYSOPER)))
@@ -444,9 +436,7 @@ void OcilibAuthInfoNormalizePrivateKey
     OCI_Char *key
 )
 {
-    /* OCI expects the base64 body of the PKCS#8 key: strip the PEM armor
-       ("-----BEGIN PRIVATE KEY-----" / "-----END PRIVATE KEY-----") and
-       whitespaces. Base64 never contains '-' */
+    /* OCI expects the base64 body: strip the PEM armor and whitespaces */
 
     if (NULL != key)
     {
@@ -500,9 +490,7 @@ static OCI_Boolean OcilibAuthInfoSetTokenMaterial
     const OCI_Char *iam_private_key
 )
 {
-    /* file local helper without its own call context:
-       memory primitives are invoked directly instead of the FREE() macro.
-       Empty strings are normalized to NULL — see OcilibAuthInfoSetCredentials() */
+    /* file local helper without call context: direct memory primitives */
 
     OcilibStringSecureFree(auth->env, auth->token);
     OcilibStringSecureFree(auth->env, auth->token_iam_private_key);
@@ -637,11 +625,8 @@ OCI_AuthInfo * OcilibAuthInfoClone
     copy = OcilibAuthInfoCreate(auth->env);
     CHECK_NULL(copy);
 
-    /* scalar material is retained as independent copies through the setters
-       (single source of truth for the copy logic). proxy_connection and
-       sharding keys are retained borrowed references: copied as-is, they must
-       outlive the copy. The token callback and its context are retained as-is:
-       token renewal remains functional on sessions derived from the copy */
+    /* scalar material is copied through the setters; proxy/sharding stay borrowed
+       references; token callback and context retained as-is */
 
     CHECK(OcilibAuthInfoSetCredentials(copy, auth->user, auth->password));
     CHECK(OcilibAuthInfoSetProxyClientName(copy, auth->proxy_client_name));
@@ -711,18 +696,14 @@ OCI_Boolean OcilibAuthInfoValidate
         {
 #if OCI_VERSION_COMPILE >= OCI_19_13
 
-            /* runtime feature availability is token type dependent and Oracle
-               version line dependent (Oracle OCI Programmer's Guide and
-               Database Security Guide):
-               - IAM proof-of-possession tokens : 19.13+, 21.5+ (limited) or 23ai+
-               - OAuth2 bearer tokens           : 19.16+ or 23ai+ (not 21c) */
+            /* availability depends on token type and version line:
+               IAM tokens 19.13+/21.5+/23ai+, OAuth2 bearer tokens 19.16+/23ai+ */
 
             {
                 const OCI_UInt32 ver = env->version_runtime;
                 const OCI_UInt32 maj = OCI_VER_MAJ(ver);
 
-                /* bearer tokens : 19.16+ or 23ai+ (never supported on 21c)
-                   IAM tokens    : 19.13+, 21.5+ (limited) or 23ai+ */
+                /* bearer: 19.16+ or 23ai+ (never 21c); IAM: 19.13+, 21.5+ or 23ai+ */
 
                 const OCI_Boolean bearer_supported = (19 == maj && ver >= OCI_19_16) || maj >= 23;
                 const OCI_Boolean iam_supported    = (19 == maj && ver >= OCI_19_13) ||
@@ -736,8 +717,7 @@ OCI_Boolean OcilibAuthInfoValidate
                 }
             }
 
-            /* tokens are an external credential: the token carries the
-               identity (external authentication is required) */
+            /* tokens are an external credential: the token carries the identity */
 
             if (NULL != auth->user || NULL != auth->password)
             {
@@ -776,11 +756,8 @@ OCI_Boolean OcilibAuthInfoValidate
 #endif
         }
 
-        /* sharding keys and token authentication material can only be carried
-           through the OCISessionGet() logon path: they cannot be combined with
-           session modes that force the legacy path (any mode other than plain
-           SYSDBA: preliminary authentication, SYSOPER and other administrative
-           modes) */
+        /* sharding keys and tokens require the OCISessionGet() path: incompatible with
+           session modes forcing the legacy path */
 
         const OCI_Boolean forces_legacy_path = ((auth->mode & ~(OCI_UInt32) OCI_SESSION_SYSDBA) != 0);
 
@@ -799,9 +776,8 @@ OCI_Boolean OcilibAuthInfoValidate
             }
         }
 
-        /* n-tier shared sessions: the client session is multiplexed on the
-           application server (proxy) connection physical connection.
-           It cannot carry its own credentials, tokens or shard routing */
+        /* shared sessions multiplex on the proxy connection: no own credentials,
+           tokens or shard routing */
 
         if (NULL != auth->proxy_connection)
         {
@@ -823,8 +799,7 @@ OCI_Boolean OcilibAuthInfoValidate
                       OCI_TEXT("shared sessions cannot carry sharding keys"));
             }
 
-            /* the proxy connection must be a regular standalone connection:
-               neither a pooled connection nor itself a shared client session */
+            /* the proxy connection must be a regular standalone connection */
 
             if (NULL != auth->proxy_connection->pool || auth->proxy_connection->shared_server)
             {
@@ -832,10 +807,7 @@ OCI_Boolean OcilibAuthInfoValidate
                       OCI_TEXT("the proxy connection must be a regular standalone connection (not pooled, not itself shared)"));
             }
 
-            /* the proxy connection must be logged on: its server handle is
-               borrowed as the physical connection of the shared session.
-               Checked here, upfront, rather than after the connection
-               allocation and authentication material copies */
+            /* checked upfront: the shared session borrows its server handle */
 
             if (NULL == auth->proxy_connection->svr)
             {
@@ -843,9 +815,8 @@ OCI_Boolean OcilibAuthInfoValidate
                       OCI_TEXT("the proxy connection is not connected"));
             }
 
-            /* a shared session must carry at least one client identity
-               element: OCI_CRED_PROXY with no identity reaches OCISessionBegin()
-               and surfaces as a raw ORA error instead of a clean rejection */
+            /* require a client identity upfront: OCI_CRED_PROXY without one surfaces
+               as a raw ORA error instead of a clean rejection */
 
             if (!OcilibAuthInfoHasProxyIdentity(auth))
             {
@@ -868,9 +839,7 @@ OCI_Boolean OcilibAuthInfoValidate
                   OCI_TEXT("proxy initial roles array and count are inconsistent"));
         }
 
-        /* the application server account required by a proxy client identity
-           is checked at connection creation: it is merged from the pool base
-           credentials for pooled sessions */
+        /* the application server account requirement is checked at connection creation */
     }
 
     SET_SUCCESS();

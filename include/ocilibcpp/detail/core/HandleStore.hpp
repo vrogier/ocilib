@@ -63,8 +63,7 @@ namespace ocilib
 
         inline void HandleStore::Drain()
         {
-            /* collect strong refs under the shard locks, then free outside them:
-               Free() re-enters Remove() on the same shards */
+            /* collect strong refs under the shard locks, free outside: Free() re-enters Remove() */
             std::vector<std::shared_ptr<HandleControlBase> > live;
 
             for (auto& shard : _shards)
@@ -75,16 +74,9 @@ namespace ocilib
                 {
                     if (auto ctrl = entry.second.lock())
                     {
-                        /* invariant: every allocated control is parented and therefore
-                           already cascade-nulled when the environment drain runs; only
-                           transient (non-owning) controls may survive to this point.
-                           Freeing an allocated object here would release Oracle memory
-                           after its environment is gone. This includes the environment
-                           control itself: Environment is not copyable, so its only strong
-                           owner is the Environment being destroyed. If it survives anyway
-                           (unsupported concurrent use during teardown), freeing it here
-                           nulls its handle, so its later destruction never touches this
-                           store once it is gone */
+                        /* invariant: allocated controls are cascade-nulled before this point - only transient
+                           controls may survive. Freeing here nulls the handle, so later destruction never touches
+                           the store */
                         assert(!ctrl->IsAllocated() && "allocated control survived environment cascade to the store drain");
 
                         live.push_back(std::move(ctrl));
@@ -129,8 +121,7 @@ namespace ocilib
 
             if constexpr (std::is_same_v<T, OCI_Environment*>)
             {
-                /* the environment control is reachable in O(1) through the
-                   user-data binding installed by the Environment constructor */
+            /* O(1) through the user-data binding installed by the Environment constructor */
                 const auto binding = static_cast<const EnvironmentBinding*>(OCI_HandleGetUserData(handle));
 
                 return binding ? binding->control : nullptr;

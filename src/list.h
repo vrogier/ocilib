@@ -56,8 +56,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibListForEach
     POCI_LIST_FOR_EACH proc
 );
 
-/* dispose callback returning success status; unlike POCI_LIST_FOR_EACH,
-   its return value is honoured by OcilibListDisposeAll() */
+/* unlike POCI_LIST_FOR_EACH, the return value is honoured by OcilibListDisposeAll() */
 
 typedef OCI_Boolean (*POCI_LIST_DISPOSE)
 (

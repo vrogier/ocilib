@@ -44,16 +44,24 @@ threading applies process-wide.
 Oracle 21c introduced an improved client multithreading mode that
 significantly reduces client-side mutex CPU cost under concurrency (it first
 appears in the 21.3 client — there is no 21.2 — so it requires compiling
-against a 21.3+ client SDK and running a 21.3+ client).
-Applications may opt into it by setting the `OCILIB_ENABLE_THREADED_V2`
-environment variable (measured: ~60% throughput gain on concurrent pooled
-workloads; the concurrency contract is unchanged — it is purely an
-implementation improvement). **Restriction:** current clients corrupt their
-process-wide state when an environment using the new mode that owned a
-connection is destroyed and another environment is created afterwards — the
-recreation crashes inside the Oracle client. Only enable it if your
-application creates its environment(s) once and never recreates them after
-destruction. OCILIB therefore keeps the classic implementation by default.
+against a 21.3+ client SDK and running a 21.3+ client). It is enabled by
+setting the `OCILIB_ENABLE_THREADED_V2` environment variable (measured: ~60%
+throughput gain on concurrent pooled workloads; the concurrency contract is
+unchanged — it is purely an implementation improvement).
+
+**Most multithreaded production applications should enable it.** The typical
+production shape — create the environment(s) once at startup, destroy at
+process exit — is fully unaffected by the restriction below, and the gain is
+free throughput on every concurrent workload.
+
+**Restriction:** current clients corrupt their process-wide state when an
+environment using the new mode that owned a connection is destroyed and
+another environment is created afterwards — the recreation crashes inside
+the Oracle client. The hazard is environment *recreation*, even strictly
+sequential: applications that destroy an environment and create another one
+afterwards (test harnesses, repeatedly connecting tools, plugin hosts) must
+not enable it. OCILIB therefore keeps the classic implementation by default
+rather than risk crashing the minority pattern.
 
 ## Object sharing rules
 

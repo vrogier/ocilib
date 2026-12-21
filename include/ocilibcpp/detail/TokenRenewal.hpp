@@ -32,9 +32,7 @@ namespace ocilib
 
     inline TokenRenewal& TokenRenewal::SetToken(StringArg token)
     {
-        /* Ownership: retained copy — the carrier owns this member string;
-           the underlying C structure borrows it until the library copies it
-           when the callback returns */
+        /* retained copy: the carrier owns this string; the C structure borrows it */
 
         _token = token;
         _carrier.token = _token.c_str();

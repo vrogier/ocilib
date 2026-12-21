@@ -148,16 +148,9 @@ OCI_Boolean OcilibColumnGetAttributeInfo
  * OcilibColumnGetAttrPackageName
  * --------------------------------------------------------------------------------------------- */
 
-/* When describing the attributes of a type, OCI_ATTR_PACKAGE_NAME is not supported by the
-   attribute parameter handle and raises ORA-24328. Moreover a PL/SQL index by table attribute
-   and a schema level object attribute are both reported as SQLT_NTY with no package information,
-   so they cannot be told apart on the attribute parameter itself.
-
-   Describing the type descriptor the attribute refers to gives the authoritative qualification :
-   package level types (PL/SQL records and index by tables) yield a package name while schema
-   level types yield none, in which case package_name is left empty.
-
-   This is a best effort lookup : it never throws, any failure simply returns FALSE */
+/* the attribute parameter handle cannot qualify package level types (ORA-24328 on
+   OCI_ATTR_PACKAGE_NAME, SQLT_NTY ambiguity): describe the referenced type descriptor
+   instead. Best effort lookup - never throws */
 
 static OCI_Boolean OcilibColumnGetAttrPackageName
 (
@@ -647,8 +640,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         }
         else
         {
-            /* see OcilibColumnGetAttrPackageName() : describing a type attribute can not get
-               the package name from the attribute parameter handle */
+                /* see OcilibColumnGetAttrPackageName() */
 
             OcilibColumnGetAttrPackageName(con, param, package_name);
         }

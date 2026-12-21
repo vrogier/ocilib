@@ -39,8 +39,7 @@
   #include <pthread.h>
 #endif
 
-/* Native (OCI_Char) formatted output helpers. In MBCS builds OCI_Char is char,
-   in wide builds OCI_Char is wchar_t, so we map to the matching CRT functions. */
+/* map to the CRT functions matching the OCI_Char width */
 
 #ifdef OCI_CHARSET_MBCS
 #define OcilibLogSnprintf   snprintf
@@ -75,8 +74,7 @@ OCI_Boolean OcilibLogIsEnabled
     OCI_LogLevel    level
 )
 {
-    /* Unlocked fast-path check. This is a benign race: the worst outcome is one
-       extra or one missing line around a concurrent level change or cleanup. */
+    /* unlocked fast-path check: benign race, worst case one extra or missing line */
 
     return (OcilibLogger.initialized && (OcilibLogger.categories & category) != 0 && OcilibLogger.level >= level);
 }
@@ -125,11 +123,7 @@ const char * OcilibLogGetCategoryName
  * OcilibLogStrEquals / OcilibLogNativeEquals
  * --------------------------------------------------------------------------------------------- */
 
-/* Case-insensitive string comparison, generic over the character type:
-   OcilibLogStrEquals compares narrow environment-variable values while
-   OcilibLogNativeEquals compares native OCI_Char configuration strings.
-   Only ASCII letters are case-folded - sufficient for the level, category
-   and sink name tokens, which are plain ASCII in every supported charset. */
+/* ASCII-only case folding: sufficient for the level/category/sink tokens */
 
 #define OCILIB_LOG_DEFINE_STR_EQUALS(funcname, type)        \
                                                             \
@@ -263,16 +257,9 @@ static FILE * OcilibLogOpenFile
 #endif
 }
 
-/* The logger is process-global state shared by every OCI_Environment, so its
- * lock must be valid before the first environment exists and must stay valid
- * until after the last one is gone. It is therefore created exactly once via
- * call_once() and deliberately never destroyed: destroying it in
- * OcilibLogCleanup() would leave a concurrent OcilibLogWrite() locking freed
- * memory. One never-freed mtx_t is a fair price for that guarantee.
- *
- * The same lock guards both the sink (file/handler) and the logger state
- * (ref_count/level/categories), so initialize and cleanup are serialised
- * against each other and against writers.
+/* The logger lock is process-global: created once via call_once() and never
+ * destroyed - destroying it would leave a concurrent OcilibLogWrite() locking
+ * freed memory. The same lock guards the sink and the logger state.
  */
 
 static mtx_t     logger_mutex;
@@ -311,10 +298,7 @@ static void OcilibLogUnlock(void)
  * OcilibLogApplyConfigUnlocked
  * --------------------------------------------------------------------------------------------- */
 
-/* Validate and install a complete logging configuration. The caller holds the
-   logger lock. Atomic: on failure nothing is modified and FALSE is returned.
-   Never raises errors and never allocates OCILIB memory, so it is safe to call
-   with the lock held. The output string is copied into the logger. */
+/* atomic: on failure nothing is modified. Never raises, never allocates - safe under the lock */
 
 static OCI_Boolean OcilibLogApplyConfigUnlocked
 (
@@ -373,8 +357,7 @@ static OCI_Boolean OcilibLogApplyConfigUnlocked
     OcilibLogger.handler_ctx         = handler_ctx;
     OcilibLogger.handler_ctx_destroy = handler_ctx_destroy;
 
-    /* dispose the replaced context while still under the lock: handlers are
-       invoked under this same lock, so no invocation can be using it anymore */
+    /* dispose under the lock: handlers are invoked under this same lock */
 
     if (previous_destroy && previous_ctx)
     {
@@ -396,9 +379,7 @@ static OCI_Boolean OcilibLogApplyConfigUnlocked
         OcilibLogger.output_path[i] = 0;
     }
 
-    /* a successful configuration - programmatic or seeded - marks the logger
-       initialized: the write gate checks this flag, and environment creation
-       must not re-seed over it */
+    /* successful configuration marks the logger initialized: creation must not re-seed over it */
 
     OcilibLogger.initialized = TRUE;
 
@@ -471,10 +452,8 @@ static OCI_Boolean OcilibLogInitializeUnlocked(void)
         }
     }
 
-    /* materialize the environment variables into the same configuration the
-       programmatic API applies, so seeding and runtime configuration can never
-       diverge. An unset output defaults to stderr. If the configured file
-       cannot be opened, fall back to stderr rather than losing the output. */
+    /* seeding materializes into the same configuration the programmatic API applies;
+       unset output defaults to stderr, unopenable file falls back to stderr */
 
     OCI_Char output_native[OCI_SIZE_BUFFER + 1];
 
@@ -558,10 +537,7 @@ OCI_Boolean OcilibLogCleanup(void)
  * OcilibLogSetConfiguration
  * --------------------------------------------------------------------------------------------- */
 
-/* This function deliberately does not use the standard API entry/exit trace
-   macros: logging the configuration of logging from inside the logging
-   machinery is a recursion trap. Errors are raised after the logger lock has
-   been released - raising allocates memory, which may itself be logged. */
+/* no standard entry/exit trace macros here: logging the logging machinery is a recursion trap */
 
 OCI_Boolean OcilibLogSetConfiguration
 (
@@ -652,13 +628,11 @@ void OcilibLogWrite
 
     const OCI_UInt64 thread_id = OcilibLogGetThreadId();
 
-    /* the message body and the function name serve both consumers: the text
-       sink (which adds its own prefix) and the handler (which gets them raw) */
+    /* body and function name serve both the text sink and the handler */
 
     OcilibStringMbcsToNative(function ? function : "", func_text, OCILIB_LOG_COUNT(func_text));
 
-    /* compose the full message text once - "<func>: <body>" - serving both
-       consumers: it is the tail of the text line and the handler message as-is */
+    /* compose '<func>: <body>' once for both consumers */
 
     chars = OcilibLogSnprintf(message, OCILIB_LOG_COUNT(message), OCI_TEXT("%s: "), func_text);
 
@@ -714,8 +688,7 @@ void OcilibLogWrite
 
     if (OcilibLogger.handler)
     {
-        /* reuse the logger's own line struct: the handler runs under the lock,
-           so there is no reentrancy, and it must copy what it keeps anyway */
+        /* reuse the logger line struct: the handler runs under the lock, no reentrancy */
 
         OcilibLogger.message.level       = level;
         OcilibLogger.message.category    = category;

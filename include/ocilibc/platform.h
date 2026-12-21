@@ -172,22 +172,15 @@
 #define OCI_CHARSET_ANSI
 #endif
 
-/* Wide builds rely on wchar_t being a 2-byte UTF-16 unit — only true on
-   Windows. Anywhere else, wchar_t is 4 bytes (UTF-32) and the build would
-   need a conversion layer that no longer exists: fail loudly instead of
-   silently producing a library with a different ABI than requested. */
+/* wide builds require 2-byte wchar_t (Windows-only): fail loudly instead of a wrong ABI */
 
 #if defined(OCI_CHARSET_WIDE) && !defined(_WINDOWS)
 #error "OCI_CHARSET_WIDE is supported on Windows only. " \
     "On Unix/macOS, build with OCI_CHARSET_MBCS (OCI_Char = char, UTF-8/ANSI via NLS_LANG)."
 #endif
 
-/* printf-style format checking for functions taking an OCI_Char format string
-   followed by variadic arguments. GCC and Clang check the format/argument
-   consistency at compile time; MSVC does not support __attribute__ and the
-   wide-format archetypes (wprintf/gnu_wprintf/ms_wprintf) are not consistently
-   available across GCC targets, so the macro is only enabled for MBCS builds
-   on GCC/Clang and expands to nothing otherwise. */
+/* printf-style format checking: enabled for GCC/Clang MBCS builds only (wide-format
+   archetypes are not consistently available across targets) */
 
 #if (defined(__GNUC__) || defined(__clang__)) && defined(OCI_CHARSET_MBCS)
 #define OCI_ATTR_FORMAT(fmt_idx, arg_idx) __attribute__((format(printf, fmt_idx, arg_idx)))

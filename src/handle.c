@@ -37,12 +37,9 @@ OCI_Environment * OcilibHandleGetEnvironment
 /* --------------------------------------------------------------------------------------------- *
  * OcilibHandleGetConnection
  *
- * Derives the connection owning a source object, if any. The object type is
- * read from the object header: every object self-describes. Ownership chains
- * are structural invariants, so only src_ptr itself is null-checked; types
- * without a connection (scalars, environment-scoped objects) fall through to
- * NULL, meaning environment-scoped. Plain leaf helper by design: it is called
- * from the error-handle resolver, which sits below the entry machinery.
+ * Derives the connection owning a source object, if any; types without one
+ * fall through to NULL (environment-scoped). Plain leaf helper: called from
+ * the error-handle resolver, which sits below the entry machinery.
  * --------------------------------------------------------------------------------------------- */
 
 OCI_Connection * OcilibHandleGetConnection
@@ -55,9 +52,7 @@ OCI_Connection * OcilibHandleGetConnection
         return NULL;
     }
 
-    /* object ownership chains are structural invariants: a resultset always
-       has its statement, a define its resultset, soda objects their database
-       handle, and so on - no nullability checks needed beyond src_ptr itself */
+    /* ownership chains are structural invariants: no nullability checks beyond src_ptr */
 
     switch (((OCI_Handle *) src_ptr)->htype)
     {

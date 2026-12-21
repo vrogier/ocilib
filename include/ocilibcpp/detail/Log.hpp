@@ -24,13 +24,9 @@
 
 namespace ocilib
 {
-    /* The logging callback holder is heap allocated and handed to the C library
-       as the handler context: the library, which is the single process-wide
-       source of truth for the logging configuration, owns its lifetime and
-       disposes of it through handler_ctx_destroy when it is replaced or
-       released. Handlers run under the logger lock and disposal happens under
-       the same lock, so no synchronization is needed on the C++ side - the
-       holder is immutable once created. No static state is involved at all. */
+    /* heap-allocated holder owned by the C library as handler context, disposed through
+       handler_ctx_destroy. Handlers and disposal run under the logger lock: no C++ side
+       synchronization needed, the holder is immutable once created */
 
     namespace core
     {

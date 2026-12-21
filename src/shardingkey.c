@@ -426,8 +426,7 @@ const OCI_Char * OcilibShardingKeyToText
 
     if (NULL != b64 && b64size > 0)
     {
-        /* the base64 representation is a single byte oratext string,
-           it requires a conversion to OCI_Char in wide charset builds */
+        /* base64 is a byte string: conversion needed in wide builds */
 
         ALLOC_DATA(OCI_IPC_STRING, skey->str, (OCI_Size)b64size + 1);
         OcilibStringMbcsToNative((const char *)b64, skey->str, (OCI_Size)b64size);

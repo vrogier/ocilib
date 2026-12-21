@@ -318,11 +318,7 @@ namespace ocilib
             static OCI_DirectPath* Create(A&&... args) { return OCI_DirectPathCreate(std::forward<A>(args)...); }
         };
 
-        /* SODA documents, collections and cursors have no single canonical
-           OCI_<Type>Create entry point: they are produced by operation-specific
-           factories (CreateFromText/CreateFromJson, database collection
-           operations, find operations). Types with a canonical factory carry
-           its variadic Create forwarder. */
+        /* no single canonical Create entry point: produced by operation-specific factories */
         template<> struct HandleTypeTraits<OCI_SodaDatabase*>
         {
             static constexpr core::HandleKind Kind = core::HandleKind::SodaDatabase;
@@ -371,14 +367,9 @@ namespace ocilib
             static bool Free(OCI_SodaDocumentCursor* handle) { return OCI_SodaDocumentCursorFree(handle); }
         };
 
-        /* Transient and borrowed handles: destruction is owned elsewhere, so Free()
-           is a deliberate no-op written out explicitly.
-           - OCI_Resultset: owned by its statement
-           - OCI_Column:    owned by its resultset/statement metadata
-           - OCI_Bind:      owned by its statement
-           - OCI_Event:     valid only for the duration of the notification callback
-           - OCI_TypeInfo:  cached per connection inside the library
-        */
+        /* transient/borrowed handles - destruction owned elsewhere, Free() is a deliberate no-op:
+           resultset (statement), column (resultset), bind (statement), event (callback scope),
+           typeinfo (library cache) */
         template<> struct HandleTypeTraits<OCI_Resultset*>
         {
             static constexpr core::HandleKind Kind = core::HandleKind::Resultset;

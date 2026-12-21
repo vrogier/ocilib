@@ -120,9 +120,7 @@ OCI_Boolean OcilibDequeueFree
 
     CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
 
-    /* Unsubscribe notification if needed. This is best effort, consistently
-       with subscription disposal: destruction must still release local resources
-       when the server-side unregistration cannot be performed */
+    /* best effort unsubscribe: destruction must still release local resources */
 
     if (NULL != dequeue->subhp)
     {
@@ -958,9 +956,7 @@ OCI_Boolean OcilibDequeueSubscribe
 
     ALLOC_DATA(OCI_IPC_VOID, subs, count);
 
-    /* allocate and configure all subscription handles before registering the
-       batch. Handles are attached to their dequeue only after a successful
-       registration, so local setup failures leave all dequeues unchanged */
+    /* handles are attached to their dequeue only after a successful registration */
 
     for (OCI_UInt32 i = 0; i < count; i++)
     {
@@ -1095,8 +1091,7 @@ OCI_Boolean OcilibDequeueSubscribe
         CTX_ERR,(ub4) OCI_DEFAULT
     );
 
-    /* registration succeeded: the configured handles become owned by their
-       dequeues. The temporary slots are nulled so cleanup does not release them */
+    /* null the temporary slots so cleanup does not release the now-owned handles */
 
     for (OCI_UInt32 i = 0; i < count; i++)
     {
@@ -1118,11 +1113,8 @@ OCI_Boolean OcilibDequeueSubscribe
                 {
                     if (NULL != subs[i])
                     {
-                        /* Oracle does not specify whether a failed batch
-                           registration can partially succeed. Best-effort
-                           unregister every temporary handle before freeing it.
-                           No previous subscriptions exist at this point because
-                           re-subscription is rejected during validation */
+                    /* partial success unspecified by Oracle: best-effort unregister
+                       every temporary handle before freeing it */
 
                         if (registration_attempted)
                         {
@@ -1159,8 +1151,7 @@ OCI_Boolean OcilibDequeueUnsubscribe
 
     if (NULL != dequeue->subhp)
     {
-        /* unregister the subscription. Keep the callback and handle installed
-           if unregistration fails, since the dequeue may still be subscribed */
+        /* keep the callback and handle installed if unregistration fails */
 
         CHECK_OCI
         (

@@ -142,15 +142,8 @@ namespace ocilib
         template<class T>
         Handle* HandleHolder<T>::AdoptParent(T handle)
         {
-            /* a copied, cloned or assigned handle must not be parented to the
-               source's direct parent: for a fetched source that parent is the
-               transient resultset/statement chain and the new handle would die
-               with it. For environment-backed scalars, the newly created handle
-               belongs to the same environment as its source, so resolve its
-               canonical environment control directly from the C handle rather
-               than inferring it from the source wrapper chain. Connection-
-               dependent values likewise resolve the canonical control of their
-               owning connection. */
+            /* copies/clones must not inherit the source's parent: resolve the canonical
+               environment (or owning connection) control directly from the C handle */
 
             constexpr auto adoption = support::HandleTypeTraits<T>::Adoption;
 
@@ -179,8 +172,7 @@ namespace ocilib
         {
             if (&self != &other)
             {
-                /* null source nulls the target, consistently with AuthInfo:
-                   copying or assigning "no value" yields "no value" */
+                /* copying no value yields no value */
                 if (other.IsNull())
                 {
                     self.Release();
@@ -246,10 +238,7 @@ namespace ocilib
                 return;
             }
 
-            /* resultset transient pinning: a pinning parent keeps one
-               control per raw handle and repeated access reuses it. Correctness
-               never depends on the reuse: if the C layer ever stops reusing
-               objects, lookups simply miss and the regular path applies. */
+            /* correctness never depends on the pin reuse: lookups simply miss and the regular path applies */
             [[maybe_unused]] bool pin = false;
 
             if constexpr (support::IsPinnableTransientV<T>)
@@ -280,20 +269,14 @@ namespace ocilib
                      :  allocated ? store->template RegisterAllocated<T>(handle, createControl)
                      :              store->template FindOrRegister<T>(handle, createControl);
 
-            /* The first registration of a C handle defines its canonical
-               ownership. Claiming ownership of a handle already registered
-               as transient is always a usage error (the reverse - a
-               transient wrapper around an owned handle - is legitimate and
-               safely shares the owning control, e.g. HA/TAF callbacks). */
+            /* first registration defines canonical ownership: claiming a handle already
+               registered as transient is a usage error (the reverse is legitimate) */
 
             assert(!(allocated && !_control->IsAllocated()) &&
                    "OCI handle ownership conflict: handle already registered as transient");
 
-            /* The deduplicated control may predate any parent registration
-               (first wrapper created without a parent). Register it now so
-               that cascade destruction still reaches the object. An
-               existing different parent is canonical and kept: a control
-               has a single parent by design. */
+            /* register the parent when unclaimed so cascade destruction reaches the object;
+               an existing parent is canonical and kept */
 
             if (parent && _control->ClaimParent())
             {

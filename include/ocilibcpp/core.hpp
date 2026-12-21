@@ -221,10 +221,8 @@ namespace ocilib
 
         using Handle = HandleControlBase;
 
-        /* Type identity of a handle control. An integer kind (not RTTI, not
-           inline-variable addresses) compares cheaply and stays valid across
-           DLL boundaries. HandleControl<T> is final, so exact-kind comparison
-           is equivalent to a dynamic cast. */
+        /* integer kind, not RTTI: cheap, valid across DLL boundaries; HandleControl<T> is final,
+           so exact-kind comparison is equivalent to a dynamic cast */
         enum class HandleKind : std::uint8_t
         {
             AuthInfo, Environment, Connection, Pool, Transaction, Number, Date, Interval, Timestamp,
@@ -251,11 +249,8 @@ namespace ocilib
 
             using FreeNotifyFunc = void (*)(HandleControlBase*);
 
-            /* P1b: non-owning store pointer. The store is owned by the Environment
-               object and outlives every control that can reach it: environment
-               destruction cascades all parented children, then drains the store
-               (nulling every remaining registered handle) before the store member
-               is destroyed. A control whose handle is null never touches the store. */
+            /* non-owning: the Environment owns the store and nulls every surviving registered
+               handle before destroying it. A control whose handle is null never touches the store */
             HandleControlBase(HandleStore* store = nullptr, FreeNotifyFunc freeNotify = nullptr,
                               AnyPointer extraInfo = nullptr, std::shared_ptr<void> lifetime = std::shared_ptr<void>());
 
@@ -266,9 +261,8 @@ namespace ocilib
             virtual bool IsAllocated() const = 0;
             virtual OCI_Environment* GetEnvironment() const = 0;
 
-            /* zero-storage type identity: the class already has a vtable, so a
-               virtual constant costs no per-instance memory (a stored kind byte
-               measurably grew the control block into a worse heap size class) */
+            /* virtual constant: no per-instance cost - a stored byte grew the control block
+               into a worse heap size class */
             virtual HandleKind GetKind() const noexcept = 0;
 
             AnyPointer GetExtraInfos() const;
@@ -282,14 +276,9 @@ namespace ocilib
             HandleControlBase* GetParent() const;
             HandleStore* GetStore() const;
 
-            /* single-shot parent claim: only the first successful claimant links
-               the control to a parent. A parent always cascades its children
-               before dying, so a live control can never need re-parenting. The
-               claim also closes the race where two threads deduplicating the
-               same handle would otherwise both write the non-atomic _parent.
-               The claim bit is packed into bit 0 of the children-state pointer:
-               heap allocations are aligned, so the low bits are always zero and
-               a separate flag word would cost a full padding slot. */
+            /* single-shot parent claim: a live control never needs re-parenting (parents cascade
+               children before dying) and the claim closes the deduplication race on the non-atomic
+               _parent. Bit packed into the low bits of the children-state pointer */
             bool ClaimParent() noexcept
             {
                 auto current = _childrenState.load(std::memory_order_acquire);
@@ -310,9 +299,7 @@ namespace ocilib
                 }
             }
 
-            /* resultset transient pinning: a parent that opts in keeps one
-               control per stable raw child handle, so repeated column access
-               reuses the control block instead of rebuilding it */
+            /* pinning: keep one control per stable raw child handle, repeated access reuses it */
             void EnableChildPinning() noexcept
             {
                 auto current = _childrenState.load(std::memory_order_acquire);
@@ -336,12 +323,8 @@ namespace ocilib
             std::shared_ptr<HandleControlBase> FindPinned(AnyPointer handle, HandleKind kind) const;
             void Pin(AnyPointer handle, const std::shared_ptr<HandleControlBase>& child);
 
-            /* hub child sharding: a parent that many threads link children into
-               concurrently (the environment, parent of every environment-created
-               scalar) spreads its child list over cacheline-padded shards, one
-               picked per thread, so concurrent link/unlink no longer serializes
-               on one lock. Must be called before the control is shared with any
-               other thread. Not combinable with child pinning. */
+            /* spread the child list over cacheline-padded shards picked per thread, so concurrent
+               link/unlink no longer serializes on one lock. Call before sharing the control. */
             void EnableChildSharding();
 
         protected:
@@ -364,9 +347,7 @@ namespace ocilib
             {
             };
 
-            /* the inherited mutex guards the inherited (unsharded) child list
-               and the pinned list; when shards exist, children live only in
-               the shards, each guarded by its own mutex */
+            /* the inherited mutex guards the unsharded and pinned lists; shards carry their own */
             struct ChildrenState : ChildList
             {
                 std::vector<std::pair<AnyPointer, std::shared_ptr<HandleControlBase> > > pinned;
@@ -379,9 +360,7 @@ namespace ocilib
                 return state.shards ? static_cast<ChildList&>(state.shards[shard]) : static_cast<ChildList&>(state);
             }
 
-            /* shard derivation per thread: no shared counter state at all -
-               distinct thread ids spread across shards well enough for a
-               load-balancing hint, which is all the shard index is */
+            /* thread-id derived shard hint: no shared counter state */
             static std::uint8_t GetCurrentThreadShard() noexcept
             {
                 thread_local const auto shard = static_cast<std::uint8_t>(std::hash<std::thread::id>{}(std::this_thread::get_id()) % ChildShardCount);
@@ -399,9 +378,7 @@ namespace ocilib
                 return const_cast<ChildrenState*>(reinterpret_cast<const ChildrenState*>(reinterpret_cast<std::uintptr_t>(ptr) & ChildrenStateMask));
             }
 
-            /* rarely populated fields (statement bind holder, free notification,
-               pool lifetime) are factored out of the hot control block layout:
-               most controls never carry any of them */
+            /* rarely populated fields factored out of the hot control block layout */
             struct Extras
             {
                 AnyPointer extraInfo = nullptr;
@@ -419,17 +396,12 @@ namespace ocilib
             std::atomic<Extras*> _extras{ nullptr };
             std::weak_ptr<HandleControlBase> _parent;
             HandleStore* _store;
-            /* copy of the store's synchronization flag taken at construction:
-               destructor-window paths (FreeChildren, RemoveChild) may run after
-               the store is gone - dereferencing _store there is use-after-free
-               (ASan-verified). The flag is immutable, copying it is safe */
+            /* copy of the store synchronization flag: destructor paths may run after the store
+               is gone - dereferencing _store there is use-after-free (ASan-verified) */
             bool _syncLocking;
-            /* slot of this control in the parent's children vector;
-               guarded by the mutex of the parent child list holding it */
+            /* slot in the parent's children vector, guarded by its list mutex */
             std::uint32_t _indexInParent = InvalidChildIndex;
-            /* parent child-list shard holding this control: written once when
-               linking, before the control can be released by another thread,
-               and never changed afterwards (fits in existing padding) */
+            /* shard holding this control: written once at linking, never changed */
             std::uint8_t _shardInParent = 0;
         };
 
@@ -467,10 +439,8 @@ namespace ocilib
         template<class M> using StoreReadLock = std::shared_lock<M>;
         template<class M> using StoreWriteLock = std::unique_lock<M>;
 
-        /* conditional lock factory for tier-aware elision: returns an engaged
-           lock when enabled, an empty one otherwise. Both branches are prvalues
-           of the same type, so the return is guaranteed copy-elided and the
-           disabled case costs nothing beyond the branch */
+        /* engaged lock when enabled, empty one otherwise - prvalue branches guarantee copy
+           elision, the disabled case costs nothing beyond the branch */
         template<template<class> class Lock, class Mutex>
         inline Lock<Mutex> ConditionalLock(Mutex& m, bool enabled)
         {
@@ -485,11 +455,8 @@ namespace ocilib
         {
         public:
 
-            /* synchronized=false elides shard mutex acquisition: only valid
-               when the owning environment's threading tier guarantees single
-               threaded access (non-shared tiers). Stores are scoped to exactly
-               one environment, so no cross environment sharing can reintroduce
-               contention */
+            /* synchronized=false elides locking: valid only for non-shared tiers. Stores are
+               scoped to exactly one environment */
             explicit HandleStore(bool synchronized = true);
 
             bool IsSynchronized() const noexcept;
@@ -507,9 +474,8 @@ namespace ocilib
 
             static HandleStore* ResolveStore(const Handle* parent, AnyPointer handle);
 
-            /* environment teardown: nulls the handle of every still-live registered
-               control, so that no surviving control can touch the store again once
-               the owning Environment (and this store) is gone */
+            /* environment teardown: nulls every surviving registered handle so no control
+               can touch the store again */
             void Drain();
 
             template <class T>
@@ -517,8 +483,7 @@ namespace ocilib
 
         private:
 
-            /* readers (Find) vastly outnumber writers: transient wrappers created on
-               every row (Get<Date>, Get<Clob>, ...) only look the handle up */
+            /* readers (Find) vastly outnumber writers */
             static constexpr std::size_t ShardCount = 32;
 
             struct alignas(64) Shard

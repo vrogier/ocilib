@@ -119,9 +119,8 @@ static OCI_Double JsonNodeDecodeCanonicalDouble
     return value;
 }
 
-/* jzn calls whose NULL/absent result is legitimate (missing field, node without
-   parent) still record an error in the DOM document. Left in place, that stale
-   error makes the next mutating JZN call fail spuriously. */
+/* legitimate NULL/absent jzn results still record a DOM error: drain it or the next
+   mutating call fails spuriously */
 
 static void JsonNodeDrainDomError
 (
@@ -157,8 +156,7 @@ static void JsonNodeCacheStr
                                                src_len + 1, sizeof(OCI_Char), TRUE);
     if (NULL != node->str)
     {
-        /* JZN oratext payloads are UTF-8 bytes whatever the environment
-           charset — decode them properly on wide builds */
+        /* JZN payloads are UTF-8 bytes whatever the environment charset */
 
         OcilibStringUTF8ToNative((const char *) src, src_len, node->str, src_len + 1);
     }
@@ -269,12 +267,9 @@ static OCI_Boolean OcilibJsonNodeSplice
     jznDomNode   *hnd
 )
 {
-    /* Repoint an attached node at a new DOM node: the parent (object field,
-       array slot or document root) is updated so the document actually
-       references the new content. Parent positions are resolved when the
-       mutation occurs because inserting or removing sibling items invalidates
-       any positional information cached by node accessors. Detached nodes are
-       orphans and must be explicitly returned to the DOM allocator. */
+/* repoint an attached node at new content: update the parent reference. Positions resolved
+   at mutation time - sibling inserts/removes invalidate cached positions. Orphans must be
+   returned to the DOM allocator explicitly */
 
     jznDomDoc  *jdoc   = node->json ? node->json->jdoc : NULL;
     jznDomNode *parent = NULL;
@@ -318,16 +313,14 @@ static OCI_Boolean OcilibJsonNodeSplice
 
         JsonNodeDrainDomError(jdoc);
 
-        /* Oracle 21 implements jznDomSetRootNode as void while later clients
-           return jsonerr. Do not rely on the return value; verify the root. */
+        /* Oracle 21 implements jznDomSetRootNode as void: verify the root instead of the return value */
 
         JsonDomSetRoot(jdoc, hnd);
         ok = (JsonDomGetRoot(jdoc) == hnd);
     }
     else
     {
-        /* getting the parent/root of an orphan node is a legitimate NULL
-           result that can still leave a DOM error behind */
+        /* orphan parent/root lookup is a legitimate NULL that can leave a DOM error behind */
 
         JsonNodeDrainDomError(jdoc);
 
@@ -499,22 +492,15 @@ OCI_Boolean OcilibJsonNodeFree
 
 #if OCI_VERSION_COMPILE >= OCI_21_1
 
-    /* Nodes attached to the document (or its root) are owned by the DOM and
-       must not be freed here. Orphan nodes - created nodes never attached to
-       the tree, or copies not yet spliced - are only reachable through this
-       wrapper and would otherwise accumulate in the document arena until the
-       whole document is freed. */
+    /* attached nodes are DOM-owned; orphans are only reachable through this wrapper
+       and would accumulate in the document arena */
 
     if (NULL != node->handle && NULL != node->json && NULL != node->json->jdoc)
     {
         jznDomDoc *jdoc = node->json->jdoc;
 
-        /* the root check must come first: querying the parent of the root is a
-           legitimate NULL result that still records a DOM error, and a pending
-           DOM error makes subsequent DOM calls fail spuriously. Any stale error
-           is drained first so that the lookups themselves start from a clean
-           state - a spurious failure here would free a node still attached to
-           the document */
+        /* root check first: querying the parent of the root leaves a DOM error behind that
+           makes later calls fail spuriously. Drain first so the lookups start clean */
 
         JsonNodeDrainDomError(jdoc);
 
@@ -1225,8 +1211,7 @@ OCI_Number * OcilibJsonNodeGetNumber
 
         CHECK_NULL(fmt);
 
-        /* the DOM keeps the scalar text in oratext form; OCINumberFromText
-           expects both the value and the format in the environment charset */
+        /* DOM keeps scalar text as oratext; OCINumberFromText expects the environment charset */
 
         otstr = (OCI_Char *) OcilibMemoryAlloc(node->json->env, OCI_IPC_VOID,
                                                (OCI_Size) sval.len_jznScalarVal + 1, sizeof(OCI_Char), FALSE);
@@ -3308,8 +3293,7 @@ OCI_JsonNode * OcilibJsonNodeGetByPath
 
 not_found:
 
-    /* call_retval stays at its ENTER_FUNC default (NULL); do NOT SET_RETVAL here —
-       the success path above falls through to this label and must keep `cur`. */
+    /* do NOT SET_RETVAL here: the success path falls through and must keep cur */
     ;
 
 #else
@@ -3844,8 +3828,7 @@ OCI_Boolean OcilibJsonNodeCopy
     CHECK_JSON_DOC(node->json);
     CHECK_JSON_DOC(src->json);
 
-    /* deep-copy src into node's document, then repoint the node at the copy
-       — the DOM frees the previous node itself when the splice replaces it */
+    /* deep-copy then repoint: the DOM frees the previous node when the splice replaces it */
 
     copied = JsonDomCopy(src->json->jdoc, (jznDomNode *)src->handle, node->json->jdoc);
 

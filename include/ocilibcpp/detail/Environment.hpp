@@ -38,11 +38,8 @@ namespace ocilib
             throw std::runtime_error("OCILIB environment creation failed (check Oracle client library availability and version)");
         }
 
-        /* mode-aware lock elision: in non-shared threading tiers the concurrency
-           contract guarantees no concurrent access inside the environment domain,
-           making store/child-list mutex acquisition pure overhead. The effective
-           mode is read back from the C layer so that creation-time normalization
-           (events imply threaded mode) is reflected in the decision */
+        /* lock elision for non-shared tiers: the contract guarantees no concurrent access.
+           effective mode read back from the C layer (events imply threaded normalization) */
 
         const unsigned int effectiveMode = OCI_EnvironmentGetMode(env);
         const bool synchronized = ((effectiveMode & OCI_ENV_THREADED) != 0) && ((effectiveMode & OCI_ENV_NO_MUTEX) == 0);
@@ -51,9 +48,7 @@ namespace ocilib
 
         _handle.Acquire(env, true, nullptr, _store.get());
 
-        /* the environment is the parent of every environment-created scalar,
-           linked concurrently by all threads: shard its child list (before the
-           control is published below) */
+        /* the environment parents every scalar linked concurrently by all threads: shard its child list */
         _handle.GetHandleControl()->EnableChildSharding();
 
         _initialized = true;
@@ -80,12 +75,8 @@ namespace ocilib
 
             _handle.Release();
 
-            /* null the handle of any still-live registered control
-               (e.g. controls registered without a parent). After this point no
-               surviving control can touch the store again, so the raw store
-               pointer in controls stays valid for the whole store lifetime.
-               Concurrent use of environment objects while the environment is
-               being destroyed is unsupported, as in the underlying OCI layer. */
+            /* null surviving registered handles: after this no control can touch the store again.
+               concurrent use during teardown is unsupported, as in the underlying OCI layer */
             _store->Drain();
 
             _initialized = false;
@@ -94,9 +85,7 @@ namespace ocilib
 
     inline Environment::EnvironmentFlags Environment::GetMode() const
     {
-        /* delegate to the C layer: reports the effective mode, including
-           creation-time normalization (events imply threaded mode) and the
-           NoMutex modifier */
+        /* the C layer reports the effective mode incl. creation-time normalization */
         return EnvironmentFlags(static_cast<EnvironmentFlagsValues>(core::Check(OCI_EnvironmentGetMode(GetHandle()))));
     }
 
