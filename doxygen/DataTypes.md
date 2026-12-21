@@ -1,5 +1,4 @@
-@defgroup OcilibCApiDataTypes Data types
-@{
+# Data types
 
 | DATABASE TYPE | VERSION | C API TYPE | C API SUBTYPE | C++ API | C++ API SUBTYPE |
 |---|---|---|---|---|---|
@@ -48,5 +47,3 @@
 | XMLTYPE | 9i | OCI_XmlType * |  | ocilib::XmlType |  |
 | VECTOR | 23ai | OCI_Vector * |  | ocilib::Vector |  |
 | JSON | 21c | OCI_Json * |  | ocilib::Json |  |
-
-@}

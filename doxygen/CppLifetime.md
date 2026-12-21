@@ -1,7 +1,6 @@
-@defgroup cpp_lifetime C++ lifetime
-@{
+# C++ lifetime
 
-@section cpp_lifetime_value Value of automatic lifetime management
+## Value of automatic lifetime management
 
 The C++ API manages OCILIB handles through shared control blocks, an
 environment-scoped handle store, and parent/child lifetime links.
@@ -20,7 +19,7 @@ These guarantees are not zero-overhead. They require reference counting,
 control-block allocation, handle-store registration/removal, parent/child
 registration/removal, and synchronization in threaded environments.
 
-@section cpp_lifetime_machinery How the machinery works
+## How the machinery works
 
 Every C++ wrapper object holds a `shared_ptr` share of a small control block
 (88 bytes for scalar types) rather than the raw Oracle handle itself:
@@ -59,7 +58,7 @@ Every C++ wrapper object holds a `shared_ptr` share of a small control block
 The store and the parent/child tree are internal machinery. They never
 change the public value semantics of wrappers.
 
-@section cpp_lifetime_volatile Volatile views: fetched and collection object values
+## Volatile views: fetched and collection object values
 
 Object values returned by `Resultset::Get<T>()`, `Row::Get<T>()` and
 `Collection<T>::Get()` — `Number`, `Date`, `Timestamp`, `Interval`, `Object`,
@@ -97,7 +96,7 @@ content. `XmlType`, Long types and cursor columns have no copy support: consume
 them within the row scope only. Scalar types (integer, floating point, boolean,
 `String`, `Raw`) are returned by value and are not affected.
 
-@section cpp_lifetime_close Explicit invalidation and unrelated close operations
+## Explicit invalidation and unrelated close operations
 
 `Connection::Close()` and `Pool::Close()` are explicit operations on the
 underlying shared resource. They invalidate the shared control immediately:
@@ -112,7 +111,7 @@ invalidates the pool and cascades to live child objects belonging to it.
 operations. They close an opened LOB or server file but do not destroy the
 C++ wrapper, free the locator handle, or invalidate other wrappers.
 
-@section cpp_lifetime_cost Measured overhead
+## Measured overhead
 
 Reference measurements were made during OCILIB v5 development with the
 repeatable benchmark in `scripts/benchmark/cpp-auto-lifetime-management`.
@@ -174,7 +173,7 @@ These components are measured with diagnostic probes and carry amplified
 run-to-run noise; they are orders of magnitude, not precise figures. The
 control block itself shrank from 112 to 88 bytes during v5 development.
 
-@section cpp_lifetime_scaling Scaling and cascade teardown
+## Scaling and cascade teardown
 
 The cost is approximately linear in the number of live objects. In a stress
 ownership tree containing thousands of environment-owned dates and
@@ -220,7 +219,7 @@ the client layer itself. Raw C creation and destruction degrades from about
 0.24 µs per object with one thread to 0.92 µs with four, with no C++ code
 involved.
 
-@section cpp_lifetime_env_teardown Environment teardown precondition
+## Environment teardown precondition
 
 Destroying an `Environment` object while other threads are still using any
 objects that belong to it is unsupported, exactly as in the underlying OCI
@@ -229,7 +228,7 @@ subtree and then invalidates every remaining registered handle; any wrapper
 that outlives its environment becomes an inert shell that throws if used.
 Dropping such shells after the environment is gone is safe and cheap.
 
-@section cpp_lifetime_pinning Resultset transient pinning
+## Resultset transient pinning
 
 Resultset column getters (for scalar object types such as `Date`, `Number`,
 `Timestamp`, `Interval`, LOBs, objects, collections, references, vectors and
@@ -252,7 +251,7 @@ Pinning does not change value semantics: because the underlying raw object
 is shared, a wrapper held across `Resultset::Next()` follows the current
 row, which is the pre-existing behavior for resultset objects.
 
-@section cpp_lifetime_guidance Practical guidance
+## Practical guidance
 
 For ordinary database applications, network and server execution normally
 dominate these sub-microsecond costs. The overhead becomes visible mainly in
@@ -266,4 +265,3 @@ the C++ lifetime guarantees possible.
 The C and C++ APIs remain alternative programming interfaces. Applications
 requiring absolute manual control may choose the C API, but the two APIs must
 not be mixed on objects belonging to the same environment.
-@}

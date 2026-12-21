@@ -1,14 +1,13 @@
-@defgroup concurrency Concurrency
-@{
+# Concurrency
 
 This page is the authoritative contract for using OCILIB from multithreaded
 applications: what each environment threading tier guarantees, which objects
 may be shared or used concurrently, and how errors behave per thread.
 
-@section concurrency_tiers Environment threading tiers
+## Environment threading tiers
 
 The threading behavior of OCILIB is scoped to the environment: it is fixed
-at @ref OCI_EnvironmentCreate() time from the mode flags and cannot change
+at `OCI_EnvironmentCreate()` time from the mode flags and cannot change
 afterwards. Three tiers exist:
 
 | Tier | Mode flags | Guarantee | Cost |
@@ -56,7 +55,7 @@ recreation crashes inside the Oracle client. Only enable it if your
 application creates its environment(s) once and never recreates them after
 destruction. OCILIB therefore keeps the classic implementation by default.
 
-@section concurrency_sharing Object sharing rules
+## Object sharing rules
 
 In shared threaded mode:
 
@@ -86,7 +85,7 @@ synchronized so that all prior use happens-before any later use - mutexes,
 queues, thread join, and pool checkout/return, which is the idiomatic
 handoff mechanism.
 
-@section concurrency_connections One connection, one thread at a time
+## One connection, one thread at a time
 
 Concurrent operations in the same connection domain are unsupported. This
 specifically means no concurrent statements on one connection. A database
@@ -103,12 +102,12 @@ settings are configuration and should be established before worker threads
 start; destruction of any object must not overlap any use of the object or
 its domain.
 
-There is one deliberate narrow exception: @ref OCI_ConnectionBreak() may be
+There is one deliberate narrow exception: `OCI_ConnectionBreak()` may be
 called from another thread while a thread is blocked inside the connection
 domain - in shared threaded mode only. That is its designed purpose, and it
 is the only intentional cross-thread operation on a busy connection.
 
-@section concurrency_scalars Environment-created values
+## Environment-created values
 
 Distinct scalar/value objects created from the environment - dates,
 timestamps, intervals, numbers, vectors, JSON values - may be created, used
@@ -119,16 +118,16 @@ Environment format slots are the one refinement to the configuration rule:
 distinct `OCI_FormatType` slots are independent storage slots and may be
 updated concurrently, but the same slot remains an ordinary mutable object -
 concurrent update of one slot is invalid, and a pointer returned by
-@ref OCI_EnvironmentGetFormat() is borrowed and must not be used after that
+`OCI_EnvironmentGetFormat()` is borrowed and must not be used after that
 slot is changed.
 
-@section concurrency_errors Error model
+## Error model
 
 Application-facing error reporting is thread-local by design:
 
-- each thread has its own last-error object: @ref OCI_GetLastError() never
+- each thread has its own last-error object: `OCI_GetLastError()` never
   reports another thread's error;
-- the returned @ref OCI_Error pointer is borrowed: it must not be shared
+- the returned `OCI_Error` pointer is borrowed: it must not be shared
   across threads or retained beyond its documented lifetime;
 - a registered error handler runs synchronously on the thread that raised
   the error.
@@ -138,7 +137,7 @@ own OCI error handle for the duration of the call, as Oracle requires.
 Concurrent operations therefore never overwrite each other's diagnostics -
 which is what makes the sharing rules above meaningful in practice.
 
-@section concurrency_callbacks Callbacks
+## Callbacks
 
 Notification, AQ, high-availability and token-renewal callbacks are
 concurrent callback contexts:
@@ -160,10 +159,10 @@ concurrent callback contexts:
   is the application's responsibility: quiesce callbacks before freeing
   their context.
 
-@section concurrency_cpp C++ API notes
+## C++ API notes
 
 The C++ API inherits exactly the same object and domain rules. The automatic
-lifetime machinery described in @ref cpp_lifetime is thread-aware in
+lifetime machinery described in [C++ lifetime](CppLifetime.md) is thread-aware in
 threaded mode, but changes nothing about operation concurrency:
 
 - distinct wrapper objects sharing one control block follow normal
@@ -176,4 +175,3 @@ threaded mode, but changes nothing about operation concurrency:
   object for operation-concurrency purposes;
 - if releasing the last wrapper share destroys the underlying object, that
   destruction must not overlap active use of the object.
-@}

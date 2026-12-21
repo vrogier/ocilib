@@ -1,0 +1,19 @@
+/**
+@defgroup OcilibCApiInstallation Installation
+@copydoc md_Installation
+*/
+
+/**
+@defgroup OcilibCApiDataTypes Data types
+@copydoc md_DataTypes
+*/
+
+/**
+@defgroup concurrency Concurrency
+@copydoc md_Concurrency
+*/
+
+/**
+@defgroup cpp_lifetime C++ lifetime
+@copydoc md_CppLifetime
+*/

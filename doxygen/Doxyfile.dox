@@ -184,7 +184,7 @@ FULL_PATH_NAMES        = NO
 # will be relative from the directory where doxygen is started.
 # This tag requires that the tag FULL_PATH_NAMES is set to YES.
 
-STRIP_FROM_PATH        = "C:/Program Files/doxygen/bin/                                        "
+STRIP_FROM_PATH        = . ..
 
 # The STRIP_FROM_INC_PATH tag can be used to strip a user-defined part of the
 # path mentioned in the documentation of a class, which tells the reader which
@@ -921,10 +921,13 @@ INPUT                  = Installation.md \
                          DataTypes.md \
                          Concurrency.md \
                          CppLifetime.md \
+                         Topics.dox \
                          Changelog.dox \
                          ApiDesign.dox \
                          ../README.md \
                          ../CHANGELOG.md \
+                         ../doc/c-api-design.md \
+                         ../doc/cpp-api-design.md \
                          ../include \
                          ../include/ocilibc \
                          ../include/ocilibcpp \

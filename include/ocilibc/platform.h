@@ -316,7 +316,7 @@ typedef wchar_t OCI_Char;
 #endif
 
 /**
- * @} OcilibCApiSupportedCharsets
+ * @}
  */
 
 /**
@@ -369,11 +369,11 @@ typedef int OCI_Boolean;
 #endif
 
 /**
- * @} OcilibCApiDatatypes
+ * @}
  */
 
 /**
- * @} OcilibCApi
+ * @}
  */
 
 #endif /* OCILIB_OCILIBC_PLATFORM_H_INCLUDED */

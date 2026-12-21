@@ -98,7 +98,7 @@ namespace ocilib
  *  - Each C OCILIB object handle has its C++ class counter part.
  *  - The whole OCILIB C Documentation (concepts, use cases, features) is still valid for OCILIB++
  *
- * @} OcilibCppApiOverview
+ * @}
  */
  
 /**
@@ -108,7 +108,7 @@ namespace ocilib
  * Main C++ demo  source
  * @include ocilib_demo.cpp
  *
- * @} OcilibCppApiMainDemoApplication
+ * @}
  */
 
  /**
@@ -138,12 +138,12 @@ namespace ocilib
   * @par Database notifications
   * @include notification.cpp
   *
-  * @} OcilibCppApiDemoListApplication
+  * @}
   */
 
  /**
  *
- * @} OcilibCppApi
+ * @}
  */
 
 }

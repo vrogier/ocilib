@@ -1,9 +1,9 @@
 /**
 @page c_api_design OCILIB C API Design
-@include{doc} doc/c-api-design.md
+@copydoc md_doc_c_api_design
 */
 
 /**
 @page cpp_api_design OCILIB C++ API Design
-@include{doc} doc/cpp-api-design.md
+@copydoc md_doc_cpp_api_design
 */

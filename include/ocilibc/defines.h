@@ -1233,11 +1233,11 @@
 #define VAR_OCILIB_ENABLE_THREADED_V2           "OCILIB_ENABLE_THREADED_V2"
 
 /**
-* @} OcilibCApiEnvironmentVariables
+* @}
 */
 
 /**
- * @} OcilibCApi
+ * @}
  */
 
 #endif /* OCILIB_OCILIBC_DEFINES_H_INCLUDED */

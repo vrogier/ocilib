@@ -1065,11 +1065,11 @@ typedef void (*OCI_AuthTokenCallback)
 );
 
 /**
- * @} OcilibCApiDatatypes
+ * @}
  */
 
 /**
- * @} OcilibCApi
+ * @}
  */
 
 #endif    /* OCILIB_OCILIBC_TYPES_H_INCLUDED */

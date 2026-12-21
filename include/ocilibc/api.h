@@ -538,7 +538,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
 );
 
 /**
- * @} OcilibCApiInitialization
+ * @}
  */
 
 /**
@@ -864,7 +864,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ErrorGetLocation
 );
 
 /**
- * @} OcilibCApiErrorHandling
+ * @}
  */
 
 /**
@@ -2157,7 +2157,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ConnectionGetMaxCursors
 );
 
 /**
- * @} OcilibCApiConnections
+ * @}
  */
 
 /**
@@ -2562,7 +2562,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolSetStatementCacheSize
 );
 
 /**
- * @} OcilibCApiPools
+ * @}
  */
 
 /**
@@ -2802,7 +2802,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ShardingKeyToText
 );
 
 /**
- * @} OcilibCApiSharding
+ * @}
  */
 
 /**
@@ -3079,7 +3079,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_TransactionGetTimeout
 );
 
 /**
- * @} OcilibCApiTransactions
+ * @}
  */
 
 /**
@@ -3508,7 +3508,7 @@ OCI_SYM_PUBLIC OCI_StringList* OCI_API OCI_StatementGetParseBindNames
 );
 
 /**
- * @} OcilibCApiStatements
+ * @}
  */
 
 /**
@@ -5812,7 +5812,7 @@ OCI_SYM_PUBLIC OCI_BindAllocationMode OCI_API OCI_BindGetAllocationMode
 );
 
 /**
- * @} OcilibCApiBinding
+ * @}
  */
 
 /**
@@ -8108,7 +8108,7 @@ OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_ResultsetGetDataLength
 );
 
 /**
- * @} OcilibCApiFetching
+ * @}
  */
 
 /**
@@ -8223,7 +8223,7 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_ConnectionGetServerOutput
 );
 
 /**
- * @} OcilibCApiPlSql
+ * @}
  */
 
 /**
@@ -9735,7 +9735,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ElementSetNull
 );
 
 /**
- * @} OcilibCApiCollections
+ * @}
  */
 
 /**
@@ -10217,7 +10217,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementRegisterJson
 );
 
 /**
- * @} OcilibCApiFeatureReturningInto
+ * @}
  */
 
 /**
@@ -10234,7 +10234,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_StatementRegisterJson
   * @par Example
   * @include rowid.c
   *
-  * @} OcilibCApiRowIds
+  * @}
  */
 
 /**
@@ -10659,7 +10659,7 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_StatementGetConnection
 );
 
 /**
- * @} OcilibCApiStatementControl
+ * @}
  */
 
 /**
@@ -11350,7 +11350,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LobIsRemote
 );
 
 /**
- * @} OcilibCApiLobs
+ * @}
  */
 
 /**
@@ -11770,7 +11770,7 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_FileGetConnection
 );
 
 /**
- * @} OcilibCApiFiles
+ * @}
  */
 
 /**
@@ -11954,7 +11954,7 @@ OCI_SYM_PUBLIC void* OCI_API OCI_LongGetBuffer
 );
 
 /**
- * @} OcilibCApiLongs
+ * @}
  */
 
 /**
@@ -12358,7 +12358,7 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_NumberCompare
 );
 
 /**
- * @} OcilibCApiOracleNumber
+ * @}
  */
 
 /**
@@ -12896,7 +12896,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DateFromCTime
 );
 
 /**
- * @} OcilibCApiDatetimes
+ * @}
  */
 
 /**
@@ -13833,7 +13833,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_IntervalSubtract
 );
 
 /**
- * @} OcilibCApiTimestamps
+ * @}
  */
 
 /**
@@ -15848,7 +15848,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorSetSparseValues
 );
 
 /**
- * @} OcilibCApiUserTypes
+ * @}
  */
 
 /**
@@ -15904,7 +15904,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_ConnectionBreak
 );
 
 /**
- * @} OcilibCApiAbort
+ * @}
  */
 
 /**
@@ -16169,7 +16169,7 @@ OCI_SYM_PUBLIC OCI_TypeInfo* OCI_API OCI_TypeInfoGetSuperType
 );
 
 /**
- * @} OcilibCApiMetadata
+ * @}
  */
 
 /**
@@ -16487,7 +16487,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_StatementDescribeFormat
 ) OCI_ATTR_FORMAT(2, 3);
 
 /**
- * @} OcilibCApiFormatting
+ * @}
  */
 
 /**
@@ -16811,7 +16811,7 @@ OCI_SYM_PUBLIC OCI_HashEntry* OCI_API OCI_HashTableGetEntry
 );
 
 /**
- * @} OcilibCApiHashTables
+ * @}
  */
 
 /**
@@ -17528,7 +17528,7 @@ OCI_SYM_PUBLIC OCI_Int32 OCI_API OCI_DirectPathGetErrorRow
 );
 
 /**
- * @} OcilibCApiDirectPath
+ * @}
  */
 
 /**
@@ -19545,7 +19545,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_QueueTableMigrate
 );
 
 /**
- * @} OcilibCApiAdvancedQueuing
+ * @}
  */
 
 /**
@@ -19989,7 +19989,7 @@ OCI_SYM_PUBLIC OCI_Subscription* OCI_API OCI_EventGetSubscription
 );
 
 /**
- * @} OcilibCApiSubscriptions
+ * @}
  */
 
 /**
@@ -20170,7 +20170,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseChangePassword
 );
 
 /**
- * @} OcilibCApiInstancesManagement
+ * @}
  */
 
 /**
@@ -20222,7 +20222,7 @@ OCI_SYM_PUBLIC OCI_Environment* OCI_API OCI_HandleGetEnvironment
 );
 
 /**
- * @} OcilibCApiRawHandles
+ * @}
  */
 
 /**
@@ -20235,7 +20235,7 @@ OCI_SYM_PUBLIC OCI_Environment* OCI_API OCI_HandleGetEnvironment
   * Portable Main demo application source
   * @include ocilib_demo.c
   *
-  * @} OcilibCApiDemoApplication
+  * @}
  */
 
 /**
@@ -21403,7 +21403,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionSave
 );
 
 /**
- * @} OcilibCApiSoda
+ * @}
  */
 
 /**
@@ -22948,7 +22948,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeSetDouble
 );
 
 /**
- * @} OcilibCApiJson
+ * @}
  */
 
 /**
@@ -23059,11 +23059,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_LogSetConfiguration
 );
 
 /**
- * @} OcilibCApiLogging
+ * @}
  */
 
 /**
-  * @} OcilibCApi
+  * @}
  */
 
 #endif /* OCILIB_OCILIBC_API_H_INCLUDED */
