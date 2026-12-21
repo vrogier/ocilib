@@ -3,6 +3,8 @@
   <navindex>
     <tab type="mainpage" visible="yes" title="README"/>
     <tab type="user" url="changelog.html" title="Change Log"/>
+    <tab type="user" url="c_api_design.html" title="C API design"/>
+    <tab type="user" url="cpp_api_design.html" title="C++ API design"/>
     <tab type="pages" visible="no" title=""/>
     <tab type="modules" visible="yes" title="Documentation"/>
     <tab type="namespaces" visible="yes" title="">

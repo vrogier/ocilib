@@ -917,11 +917,12 @@ WARN_LOGFILE           =
 # spaces. See also FILE_PATTERNS and EXTENSION_MAPPING
 # Note: If this tag is empty the current directory is searched.
 
-INPUT                  = Installation.txt \
-                         DataTypes.txt \
-                         Concurrency.txt \
-                         CppLifetime.txt \
+INPUT                  = Installation.md \
+                         DataTypes.md \
+                         Concurrency.md \
+                         CppLifetime.md \
                          Changelog.dox \
+                         ApiDesign.dox \
                          ../README.md \
                          ../CHANGELOG.md \
                          ../include \
