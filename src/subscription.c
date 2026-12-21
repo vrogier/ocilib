@@ -100,12 +100,12 @@ OCI_Boolean OcilibSubscriptionDispose
 
             sword res;
 
-            OCI_CALL(res, OCISubscriptionUnRegister, sub->con->handle, sub->handle, sub->err, (ub4)sub->mode);
+            OCI_CALL(res, OCISubscriptionUnRegister, sub->con->handle, sub->handle, CTX_ERR, (ub4)sub->mode);
             if (OCI_FAILURE(res))
             {
                 sb4 code = 0;
 
-                OCI_ERROR_GET(sub->err, &code, NULL, 0);
+                OCI_ERROR_GET(CTX_ERR, &code, NULL, 0);
 
                 if (OCI_ERR_SUB_BUG_OCI_UTF16 != code)
                 {
@@ -114,7 +114,7 @@ OCI_Boolean OcilibSubscriptionDispose
             }
   #else
 
-            OCI_CALL(unreg_res, OCISubscriptionUnRegister, sub->con->handle, sub->handle, sub->err, (ub4)sub->mode);
+            OCI_CALL(unreg_res, OCISubscriptionUnRegister, sub->con->handle, sub->handle, CTX_ERR, (ub4)sub->mode);
 
   #endif
 
@@ -140,14 +140,7 @@ OCI_Boolean OcilibSubscriptionDispose
 
     if (OCI_FAILURE(unreg_res))
     {
-        OcilibExceptionOCI(&ocilib_call_context, sub->err, unreg_res);
-    }
-
-    /* close error handle */
-
-    if (NULL != sub->err)
-    {
-        OcilibMemoryFreeHandle(sub->env, sub->err, OCI_HTYPE_ERROR);
+        OcilibExceptionOCI(&ocilib_call_context, unreg_res);
     }
 
 #endif
@@ -224,10 +217,6 @@ OCI_Subscription * OcilibSubscriptionCreate
 
     CHECK_NULL(sub);
 
-    /* allocate error handle */
-
-    CHECK(OcilibMemoryAllocHandle(con->env, con->env->handle, (dvoid **)(void *)&sub->err, OCI_HTYPE_ERROR));
-
     /* allocate subscription handle */
 
     CHECK(OcilibMemoryAllocHandle(con->env, con->env->handle, (dvoid **)(void *)&sub->handle, OCI_HTYPE_SUBSCRIPTION));
@@ -241,6 +230,8 @@ OCI_Subscription * OcilibSubscriptionCreate
     sub->type        = type;
     sub->mode        = mode;
     sub->name        = OcilibStringDuplicate(sub->con->env, name, 0);
+    sub->event.env   = con->env;
+    sub->event.htype = OCI_IPC_EVENT;
     sub->event.sub   = sub;
 
     /* set timeout */
@@ -251,8 +242,7 @@ OCI_Subscription * OcilibSubscriptionCreate
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_TIMEOUT,
             sub->handle, &sub->timeout,
-            sizeof(sub->timeout),
-            sub->con->err
+            sizeof(sub->timeout)
         );
     }
 
@@ -261,8 +251,7 @@ OCI_Subscription * OcilibSubscriptionCreate
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_NAME,
-        sub->handle, (sub->name), OcilibStringDBSize(sub->name),
-        sub->con->err
+        sub->handle, (sub->name), OcilibStringDBSize(sub->name)
     );
 
     /* namespace for CDN */
@@ -271,8 +260,7 @@ OCI_Subscription * OcilibSubscriptionCreate
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_NAMESPACE,
-        sub->handle, &attr, sizeof(attr),
-        sub->con->err
+        sub->handle, &attr, sizeof(attr)
     );
 
     /* protocol for CDN */
@@ -281,8 +269,7 @@ OCI_Subscription * OcilibSubscriptionCreate
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_RECPTPROTO,
-        sub->handle, &attr, sizeof(attr),
-        sub->con->err
+        sub->handle, &attr, sizeof(attr)
     );
 
     /* On MSVC, casting a function pointer to a data pointer generates a warning.
@@ -300,8 +287,7 @@ OCI_Subscription * OcilibSubscriptionCreate
         OCI_ATTR_SUBSCR_CALLBACK,
         sub->handle,
         OcilibCallbackNotifyChanges,
-        0,
-        sub->con->err
+        0
     );
 
     WARNING_RESTORE_CAST_FUNC_TYPE
@@ -315,8 +301,7 @@ OCI_Subscription * OcilibSubscriptionCreate
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_CHNF_ROWIDS,
-            sub->handle, &attr, sizeof(attr),
-            sub->con->err
+            sub->handle, &attr, sizeof(attr)
         );
     }
 
@@ -325,18 +310,16 @@ OCI_Subscription * OcilibSubscriptionCreate
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_CTX,
-        sub->handle, sub, 0,
-        sub->con->err
+        sub->handle, sub, 0
     );
 
     /* all attributes set, let's register the subscription ! */
 
     CHECK_OCI
     (
-        sub->con->err,
         OCISubscriptionRegister,
         sub->con->handle, &sub->handle,
-        (ub2)1, sub->con->err, (ub4)mode
+        (ub2)1, CTX_ERR, (ub4)mode
     );
 
 #else
@@ -417,8 +400,7 @@ OCI_Boolean OcilibSubscriptionAddStatement
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_STMT, OCI_ATTR_CHNF_REGHANDLE,
-            stmt->handle, sub->handle, 0,
-            stmt->con->err
+            stmt->handle, sub->handle, 0
         );
 
         CHECK(OcilibStatementExecutePrepared(stmt));

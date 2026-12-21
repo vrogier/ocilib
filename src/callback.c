@@ -164,8 +164,7 @@ sb4 OcilibCallbackOutBind
             CHECK_ATTRIB_GET
             (
                 OCI_HTYPE_BIND, OCI_ATTR_ROWS_RETURNED,
-                bnd->buffer.handle, &rows, NULL,
-                bnd->stmt->con->err
+                bnd->buffer.handle, &rows, NULL
             );
 
             bnd->stmt->rsts[iter] = OcilibResultsetCreate(bnd->stmt, (OCI_Int32) rows);
@@ -301,8 +300,7 @@ ub4 OcilibCallbackNotifyChanges
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_CHDES, OCI_ATTR_CHDES_NFYTYPE,
-        desc, &type, NULL,
-        sub->err
+        desc, &type, NULL
     );
 
     switch(type)
@@ -347,8 +345,7 @@ ub4 OcilibCallbackNotifyChanges
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_CHDES, OCI_ATTR_CHDES_TABLE_CHANGES,
-            desc, &tables, NULL,
-            sub->err
+            desc, &tables, NULL
         );
 
         if (tables)
@@ -361,7 +358,7 @@ ub4 OcilibCallbackNotifyChanges
 
             /* get number of tables in the collection */
 
-            CHECK_OCI(sub->err, OCICollSize, sub->env->handle, sub->err, tables, &nb_tables);
+            CHECK_OCI(OCICollSize, sub->env->handle, CTX_ERR, tables, &nb_tables);
 
             for (sb4 i = 0; i < nb_tables; i++)
             {
@@ -383,9 +380,8 @@ ub4 OcilibCallbackNotifyChanges
 
                 CHECK_OCI
                 (
-                    sub->err,
                     OCICollGetElem,
-                    sub->env->handle, sub->err,  tables, i, (boolean*) &tbl_exist,
+                    sub->env->handle, CTX_ERR,  tables, i, (boolean*) &tbl_exist,
                     (dvoid**) (dvoid*) &tbl_elem, (dvoid**) &tbl_ind
                 );
 
@@ -400,8 +396,7 @@ ub4 OcilibCallbackNotifyChanges
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_TABLE_CHDES, OCI_ATTR_CHDES_TABLE_OPFLAGS,
-                    *tbl_elem, &sub->event.op, NULL,
-                    sub->err
+                    *tbl_elem, &sub->event.op, NULL
                 );
 
                 sub->event.op &= (ub4) ~OCI_OPCODE_ALLROWS;
@@ -418,8 +413,7 @@ ub4 OcilibCallbackNotifyChanges
                     CHECK_ATTRIB_GET
                     (
                         OCI_DTYPE_TABLE_CHDES, OCI_ATTR_CHDES_TABLE_ROW_CHANGES,
-                        *tbl_elem, &rows, NULL,
-                        sub->err
+                        *tbl_elem, &rows, NULL
                     );
 
                     if (rows)
@@ -432,9 +426,8 @@ ub4 OcilibCallbackNotifyChanges
 
                         CHECK_OCI
                         (
-                            sub->err,
                             OCICollSize,
-                            sub->env->handle, sub->err,
+                            sub->env->handle, CTX_ERR,
                             rows, &nb_rows
                         );
 
@@ -451,9 +444,8 @@ ub4 OcilibCallbackNotifyChanges
 
                             CHECK_OCI
                             (
-                                sub->err,
                                 OCICollGetElem,
-                                sub->env->handle, sub->err, rows, j, (boolean*) &row_exist,
+                                sub->env->handle, CTX_ERR, rows, j, (boolean*) &row_exist,
                                 (dvoid**) (dvoid*) &row_elem, (dvoid**) &row_ind
                             );
 
@@ -468,8 +460,7 @@ ub4 OcilibCallbackNotifyChanges
                             CHECK_ATTRIB_GET
                             (
                                 OCI_DTYPE_ROW_CHDES, OCI_ATTR_CHDES_ROW_OPFLAGS,
-                                *row_elem, &sub->event.op, NULL,
-                                sub->err
+                                *row_elem, &sub->event.op, NULL
                             );
 
                             if (NULL != sub->handler)
@@ -623,8 +614,7 @@ void OcilibCallbackHAEvent
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_EVENT, OCI_ATTR_HA_TIMESTAMP,
-            evt, &params.dthp, NULL,
-            env->err
+            evt, &params.dthp, NULL
         );
 
         /* get status */
@@ -632,8 +622,7 @@ void OcilibCallbackHAEvent
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_EVENT, OCI_ATTR_HA_STATUS,
-            evt, &params.event, NULL,
-            env->err
+            evt, &params.event, NULL
         );
 
         /* get source */
@@ -641,8 +630,7 @@ void OcilibCallbackHAEvent
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_EVENT, OCI_ATTR_HA_SOURCE,
-            evt, &params.source, NULL,
-            env->err
+            evt, &params.source, NULL
         );
 
         /* get first server */
@@ -650,8 +638,7 @@ void OcilibCallbackHAEvent
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_EVENT, OCI_ATTR_HA_SRVFIRST,
-            evt, &params.srvhp, NULL,
-            env->err
+            evt, &params.srvhp, NULL
         );
 
         while (params.srvhp)
@@ -667,8 +654,7 @@ void OcilibCallbackHAEvent
             CHECK_ATTRIB_GET
             (
                 OCI_HTYPE_EVENT, OCI_ATTR_HA_SRVNEXT,
-                evt, &params.srvhp, NULL,
-                env->err
+                evt, &params.srvhp, NULL
             );
         }
     }
@@ -891,18 +877,26 @@ sword OcilibCallbackTokenRenewal
 
     CHECK(has_token && token_fits && key_pairing_ok && type_matches);
 
-    /* OCIAttrSet requires a valid error handle: passing NULL crashes OCI
-       when it reports an attribute error. Allocate a temporary one — the
-       renewal can fire on any acquisition thread, so neither the pool nor
-       the connection error handles are safe to borrow */
+    /* the renewal fires synchronously inside OCISessionGet while the
+       interrupted acquisition operation is in progress. In shared threaded
+       mode the context error handle is already a lease private to this
+       thread; in the other modes it resolves to the embedded pool handle
+       shared with that outer operation, so substitute a private one — neither
+       the pool nor the connection error handles are safe to borrow. Note that
+       OCIAttrSet requires a valid error handle: passing NULL crashes OCI when
+       it reports an attribute error. */
 
-    CHECK(OcilibMemoryAllocHandle(pool->env, pool->env->handle, (dvoid **) &renewal_err, OCI_HTYPE_ERROR));
+    if (OCI_ETM_SHARED != pool->env->threading_mode)
+    {
+        CHECK(OcilibMemoryAllocHandle(pool->env, pool->env->handle, (dvoid **) &renewal_err, OCI_HTYPE_ERROR));
+
+        ocilib_call_context.err = renewal_err;
+    }
 
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN,
-        authhp, token_buf, OcilibStringDBSize(token_buf),
-        renewal_err
+        authhp, token_buf, OcilibStringDBSize(token_buf)
     );
 
     /* a renewed private key means an IAM token,
@@ -915,8 +909,7 @@ sword OcilibCallbackTokenRenewal
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_ISBEARER,
-            authhp, &is_bearer, sizeof(is_bearer),
-            renewal_err
+            authhp, &is_bearer, sizeof(is_bearer)
         );
     }
     else
@@ -924,8 +917,7 @@ sword OcilibCallbackTokenRenewal
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_IAM_PRIVKEY,
-            authhp, pkey_buf, OcilibStringDBSize(pkey_buf),
-            renewal_err
+            authhp, pkey_buf, OcilibStringDBSize(pkey_buf)
         );
     }
 

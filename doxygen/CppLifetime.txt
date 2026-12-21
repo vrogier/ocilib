@@ -1,5 +1,6 @@
 /**
- * @page cpp_lifetime C++ automatic lifetime management
+ * @defgroup cpp_lifetime C++ lifetime
+ * @{
  *
  * @section cpp_lifetime_value Value of automatic lifetime management
  *
@@ -263,4 +264,5 @@
  * The C and C++ APIs remain alternative programming interfaces. Applications
  * requiring absolute manual control may choose the C API, but the two APIs must
  * not be mixed on objects belonging to the same environment.
+ * @}
  */

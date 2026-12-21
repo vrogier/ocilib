@@ -75,7 +75,7 @@ static int OcilibVectorProbeEmpty
     const sword res = vect->env->api->OCIAttrGet
                       (
                           vect->handle, OCI_DTYPE_VECTOR, &probe, NULL,
-                          OCI_ATTR_VECTOR_DIMENSION, vect->env->err
+                          OCI_ATTR_VECTOR_DIMENSION, ctx->err
                       );
 
     if (OCI_SUCCESS == res)
@@ -85,7 +85,7 @@ static int OcilibVectorProbeEmpty
 
     sb4 err_code = 0;
 
-    vect->env->api->OCIErrorGet((dvoid *) vect->env->err, (ub4) 1,
+    vect->env->api->OCIErrorGet((dvoid *) ctx->err, (ub4) 1,
                                 (OraText *) NULL, &err_code,
                                 (OraText *) NULL, (ub4) 0, (ub4) OCI_HTYPE_ERROR);
 
@@ -94,7 +94,7 @@ static int OcilibVectorProbeEmpty
         return 1;
     }
 
-    OcilibExceptionOCI(ctx, vect->env->err, res);
+    OcilibExceptionOCI(ctx, res);
 
     return -1;
 }
@@ -395,15 +395,13 @@ OCI_Boolean OcilibVectorGetInfo
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_DIMENSION,
-        vect->handle, &oci_dimensions, NULL,
-        vect->env->err
+        vect->handle, &oci_dimensions, NULL
     );
 
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_DATA_FORMAT,
-        vect->handle, &oci_format, NULL,
-        vect->env->err
+        vect->handle, &oci_format, NULL
     );
 
     *dimensions = (OCI_UInt32) oci_dimensions;
@@ -491,10 +489,9 @@ OCI_Boolean OcilibVectorGetValues
 
     CHECK_OCI
     (
-        vect->env->err,
         OCIVectorToArray,
         vect->handle,
-        vect->env->err,
+        CTX_ERR,
         oci_format,
         &oci_dimensions,
         values,
@@ -542,10 +539,9 @@ OCI_Boolean OcilibVectorSetValues
 
     CHECK_OCI
     (
-        vect->env->err,
         OCIVectorFromArray,
         vect->handle,
-        vect->env->err,
+        CTX_ERR,
         (ub1) format,
         (ub4) dimensions,
         (void *) values,
@@ -594,8 +590,7 @@ OCI_Boolean OcilibVectorGetProperties
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_PROPERTY,
-        vect->handle, &oci_properties, NULL,
-        vect->env->err
+        vect->handle, &oci_properties, NULL
     );
 
     *properties = (OCI_UInt32) oci_properties;
@@ -683,10 +678,9 @@ OCI_Boolean OcilibVectorGetSparseValues
 
     CHECK_OCI
     (
-        vect->env->err,
         OCIVectorToSparseArray,
         vect->handle,
-        vect->env->err,
+        CTX_ERR,
         (ub1) format,
         &vdim,
         &actual,
@@ -743,10 +737,9 @@ OCI_Boolean OcilibVectorSetSparseValues
 
     CHECK_OCI
     (
-        vect->env->err,
         OCIVectorFromSparseArray,
         vect->handle,
-        vect->env->err,
+        CTX_ERR,
         (ub1) format,
         (ub4) dimensions,
         (ub4) count,
@@ -813,10 +806,9 @@ static OCI_Boolean OcilibVectorSerializeText
 
         CHECK_OCI
         (
-            vect->env->err,
             OCIVectorToText,
             vect->handle,
-            vect->env->err,
+            CTX_ERR,
             (OraText*)str,
             &mbcs_size,
             OCI_DEFAULT
@@ -841,10 +833,9 @@ static OCI_Boolean OcilibVectorSerializeText
 
         CHECK_OCI
         (
-            vect->env->err,
             OCIVectorToText,
             vect->handle,
-            vect->env->err,
+            CTX_ERR,
             (OraText*)mbcs_str,
             &mbcs_size,
             OCI_DEFAULT
@@ -916,8 +907,7 @@ static OCI_Boolean OcilibVectorSerializeTextAlloc
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_MAX_STRING_SIZE,
-        vect->handle, &max_size, NULL,
-        vect->env->err
+        vect->handle, &max_size, NULL
     );
 
     if (max_size > ((size_t) (ub4) ~0) - 1)
@@ -985,8 +975,7 @@ OCI_Boolean OcilibVectorWriteText
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_VECTOR, OCI_ATTR_VECTOR_MAX_STRING_SIZE,
-        vect->handle, &max_size, NULL,
-        vect->env->err
+        vect->handle, &max_size, NULL
     );
 
     if (max_size > ((size_t) (ub4) ~0) - 1)
@@ -1103,10 +1092,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibVectorFromString
 
     CHECK_OCI
     (
-        vect->env->err,
         OCIVectorFromText,
         vect->handle,
-        vect->env->err,
+        CTX_ERR,
         (ub1) format,
         (ub4) dimensions,
         oci_str,
@@ -1317,10 +1305,9 @@ OCI_Boolean OcilibVectorCopy
 
             CHECK_OCI
             (
-                vect_src->env->err,
                 OCIVectorToSparseArray,
                 vect_src->handle,
-                vect_src->env->err,
+                CTX_ERR,
                 (ub1) format,
                 &vdim,
                 &actual,
@@ -1331,10 +1318,9 @@ OCI_Boolean OcilibVectorCopy
 
             CHECK_OCI
             (
-                vect->env->err,
                 OCIVectorFromSparseArray,
                 vect->handle,
-                vect->env->err,
+                CTX_ERR,
                 (ub1) format,
                 (ub4) dimensions,
                 actual,

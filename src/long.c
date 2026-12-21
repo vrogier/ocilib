@@ -244,9 +244,8 @@ OCI_UInt32 OcilibLongWrite
 
     CHECK_OCI
     (
-        lg->handle->con->err,
         OCIStmtGetPieceInfo,
-        lg->handle->handle, lg->handle->con->err,
+        lg->handle->handle, CTX_ERR,
         &handle, &type, &in_out, &iter, &dx, &piece
     );
 
@@ -277,9 +276,8 @@ OCI_UInt32 OcilibLongWrite
 
     CHECK_OCI
     (
-        lg->handle->con->err,
         OCIStmtSetPieceInfo,
-        handle, type, lg->handle->con->err,
+        handle, type, CTX_ERR,
         (dvoid *) obuf, &count,  piece,
         (dvoid *) NULL, (ub2 *) NULL
     );
@@ -287,13 +285,13 @@ OCI_UInt32 OcilibLongWrite
     /* perform write call */
 
     OCI_CALL(code, OCIStmtExecute, lg->handle->con->handle, lg->handle->handle,
-             lg->handle->con->err, (ub4) 1, (ub4) 0,
+             CTX_ERR, (ub4) 1, (ub4) 0,
              (OCISnapshot *) NULL, (OCISnapshot *) NULL,
              (ub4) 0);
 
     if (OCI_FAILURE(code) && (OCI_NEED_DATA != code))
     {
-        THROW(OcilibExceptionOCI, lg->handle->con->err, code);
+        THROW(OcilibExceptionOCI, code);
     }
 
     /* update size */

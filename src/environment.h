@@ -54,6 +54,11 @@ OCI_SYM_LOCAL OCI_UInt32 OcilibEnvironmentGetOCIRuntimeVersion
     OCI_Environment *env
 );
 
+OCI_SYM_LOCAL OCI_UInt32 OcilibEnvironmentGetMode
+(
+    OCI_Environment *env
+);
+
 OCI_SYM_LOCAL OCI_ImportMode OcilibEnvironmentGetImportMode
 (
     OCI_Environment *env

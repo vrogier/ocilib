@@ -308,9 +308,8 @@ OCI_Boolean OcilibIntervalCopy
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalAssign,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         itv_src->handle, itv->handle
     );
 
@@ -344,9 +343,8 @@ OCI_Int32 OcilibIntervalCheck
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalCheck,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         itv->handle, &value
     );
 
@@ -382,9 +380,8 @@ OCI_Int32 OcilibIntervalCompare
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalCompare,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         itv->handle, itv2->handle,
         &value
     );
@@ -419,9 +416,8 @@ OCI_Boolean OcilibIntervalFromString
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalFromText,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         (OraText *) (str), (OCI_Size) OcilibStringDBSize(str),
         itv->handle
     );
@@ -471,9 +467,8 @@ OCI_Boolean OcilibIntervalToString
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalToText,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         (OCIInterval *) itv->handle,
         (ub1) leading_prec, (ub1) fraction_prec,
         (OraText *) dbstr, (OCI_Size) dbsize,
@@ -521,9 +516,8 @@ OCI_Boolean OcilibIntervalFromTimeZone
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalFromTZ,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         (CONST OraText *) (str),
         (OCI_Size) OcilibStringDBSize(str), itv->handle
     );
@@ -571,9 +565,8 @@ OCI_Boolean OcilibIntervalGetDaySecond
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalGetDaySecond,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         (sb4 *) day, (sb4 *) hour, (sb4 *) min,
         (sb4 *) sec, (sb4 *) nsec, itv->handle
     );
@@ -621,9 +614,8 @@ OCI_Boolean OcilibIntervalGetYearMonth
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalGetYearMonth,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         (sb4 *) year, (sb4 *) month,
         itv->handle
     );
@@ -661,9 +653,8 @@ OCI_Boolean OcilibIntervalSetDaySecond
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalSetDaySecond,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         (sb4) day, (sb4) hour, (sb4) min,
         (sb4) sec, (sb4) nsec, itv->handle
     );
@@ -706,9 +697,8 @@ OCI_Boolean OcilibIntervalSetYearMonth
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalSetYearMonth,
-        (dvoid *) itv->env->handle, itv->env->err,
+        (dvoid *) itv->env->handle, CTX_ERR,
         (sb4) year, (sb4) month, itv->handle
     );
 
@@ -747,9 +737,8 @@ OCI_Boolean OcilibIntervalAdd
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalAdd,
-        (dvoid *) itv->env->handle, itv->env->err, itv->handle,
+        (dvoid *) itv->env->handle, CTX_ERR, itv->handle,
         itv2->handle, itv->handle
     );
 
@@ -783,9 +772,8 @@ OCI_Boolean OcilibIntervalSubtract
 
     CHECK_OCI
     (
-        itv->env->err,
         OCIIntervalSubtract,
-        (dvoid *) itv->env->handle, itv->env->err, itv->handle,
+        (dvoid *) itv->env->handle, CTX_ERR, itv->handle,
         itv2->handle, itv->handle
     );
 

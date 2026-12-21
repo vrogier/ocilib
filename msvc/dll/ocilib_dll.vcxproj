@@ -127,6 +127,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClCompile Include="..\..\src\lob.c" />
     <ClCompile Include="..\..\src\long.c" />
     <ClCompile Include="..\..\src\memory.c" />
+    <ClCompile Include="..\..\src\errorpool.c" />
     <ClCompile Include="..\..\src\message.c" />
     <ClCompile Include="..\..\src\number.c" />
     <ClCompile Include="..\..\src\object.c" />
@@ -198,6 +199,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClInclude Include="..\..\src\long.h" />
     <ClInclude Include="..\..\src\macros.h" />
     <ClInclude Include="..\..\src\memory.h" />
+    <ClInclude Include="..\..\src\errorpool.h" />
     <ClInclude Include="..\..\src\message.h" />
     <ClInclude Include="..\..\src\number.h" />
     <ClInclude Include="..\..\src\object.h" />

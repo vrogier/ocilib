@@ -18,6 +18,9 @@ These tutorials target **v5**. If you know OCILIB 4.x, the map is short:
 | `OCI_ErrorGetType` (err vs warning) + `GetOCICode`/`GetInternalCode` | `GetType` (severity), `GetCategory` (`LIB`/`OCI`/`JZN`), unified `GetCode`; `OCI_ErrorGetMessage` exposes the prefixed source message | 080/915 |
 | C++ `Exception::GetMessage()` = composed error text | **breaking semantic split:** use `Exception::ToString()` for the old composed text; `GetMessage()` now returns only the `ORA-…`/`LIB-…` source message. OCILIB errors also gain the `LIB-XXXXX:` prefix | 080/915 |
 | XA transactions, public `OCI_Mutex`/`OCI_Thread`/`OCI_ThreadKey` | **removed** — C11 threads inside; `OCI_Transaction` covers local/global tx | 415/430 |
+| threading flags independent | `OCI_ENV_EVENTS` now implies `OCI_ENV_THREADED` — the effective mode is threaded whenever events are enabled; see the concurrency contract | 430 |
+| — | opt-in improved client multithreading mode introduced in Oracle 21c via `OCILIB_ENABLE_THREADED_V2` (~60% throughput gain measured on concurrent pooled workloads) — restricted to applications that never recreate an environment after destroying one (Oracle client defect) | 430 |
+| — | new `OCI_ENV_NO_MUTEX` advanced modifier (serialized tier) and `OCI_EnvironmentGetMode()` reporting the effective mode | 430 |
 | `ocilib::ostring` | `ocilib::String` (`ostring` kept as alias) | 510 |
 | JSON/SODA/sharding/vectors | new in v5 | 540/570/850–860 |
 

@@ -130,7 +130,7 @@ OCI_SodaDocument * OcilibSodaDocumentCursorGetNext
                       cursor->coll->sdb->con->handle,
                       cursor->handle,
                       &doc->handle,
-                      cursor->coll->sdb->con->err,
+                      CTX_ERR,
                       OCI_DEFAULT
                   );
 
@@ -143,7 +143,7 @@ OCI_SodaDocument * OcilibSodaDocumentCursorGetNext
 
         if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
         {
-            THROW(OcilibExceptionOCI, cursor->coll->sdb->con->err, oci_ret);
+            THROW(OcilibExceptionOCI, oci_ret);
         }
 
         CHECK(NULL != doc->handle);

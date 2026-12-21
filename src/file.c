@@ -155,9 +155,8 @@ OCI_Boolean OcilibFileGetInfo
 
     CHECK_OCI
     (
-        file->con->err,
         OCILobFileGetName,
-        file->con->env->handle, file->con->err, file->handle,
+        file->con->env->handle, CTX_ERR, file->handle,
         (OraText *) dbstr1, (ub2*) &usize1,
         (OraText *) dbstr2, (ub2*) &usize2
     );
@@ -408,9 +407,8 @@ OCI_UInt32 OcilibFileRead
 
         CHECK_OCI
         (
-            file->con->err,
             OCILobRead2,
-            file->con->handle, file->con->err,
+            file->con->handle, CTX_ERR,
             file->handle, &size_byte,
             &size_char, (ub8) file->offset,
             buffer, (ub8) size_in,
@@ -430,9 +428,8 @@ OCI_UInt32 OcilibFileRead
 
         CHECK_OCI
         (
-            file->con->err,
             OCILobRead,
-            file->con->handle, file->con->err,
+            file->con->handle, CTX_ERR,
             file->handle,  &size_out, offset,
             buffer, size_in, (dvoid *) NULL,
             NULL, (ub2) 0, (ub1) SQLCS_IMPLICIT
@@ -488,9 +485,8 @@ OCI_UInt64 OcilibFileGetSize
     {
         CHECK_OCI
         (
-            file->con->err,
             OCILobGetLength2,
-            file->con->handle, file->con->err,
+            file->con->handle, CTX_ERR,
             file->handle, (ub8 *) &size
         );
     }
@@ -503,9 +499,8 @@ OCI_UInt64 OcilibFileGetSize
 
         CHECK_OCI
         (
-            file->con->err,
             OCILobGetLength,
-            file->con->handle, file->con->err,
+            file->con->handle, CTX_ERR,
             file->handle, &size32
         );
 
@@ -538,9 +533,8 @@ OCI_Boolean OcilibFileExists
 
     CHECK_OCI
     (
-        file->con->err,
         OCILobFileExists, file->con->handle,
-        file->con->err, file->handle,
+        CTX_ERR, file->handle,
         (boolean*) &exists
     );
 
@@ -570,10 +564,9 @@ OCI_Boolean OcilibFileSetName
 
     CHECK_OCI
     (
-        file->con->err,
         OCILobFileSetName,
         file->con->env->handle,
-        file->con->err,
+        CTX_ERR,
         &file->handle,
         (OraText *) (dir), (ub2) OcilibStringDBSize(dir),
         (OraText *) (name), (ub2) OcilibStringDBSize(name)
@@ -659,9 +652,8 @@ OCI_Boolean OcilibFileOpen
 
     CHECK_OCI
     (
-        file->con->err,
         OCILobFileOpen,
-        file->con->handle, file->con->err,
+        file->con->handle, CTX_ERR,
         file->handle, (ub1) OCI_LOB_READONLY
     );
 
@@ -693,9 +685,8 @@ OCI_Boolean OcilibFileIsOpen
 
     CHECK_OCI
     (
-        file->con->err,
         OCILobFileIsOpen, file->con->handle,
-        file->con->err, file->handle,
+        CTX_ERR, file->handle,
         (boolean*) &is_opened
     );
 
@@ -723,9 +714,8 @@ OCI_Boolean OcilibFileClose
 
     CHECK_OCI
     (
-        file->con->err,
         OCILobFileClose,
-        file->con->handle, file->con->err,
+        file->con->handle, CTX_ERR,
         file->handle
     );
 
@@ -759,7 +749,6 @@ OCI_Boolean OcilibFileIsEqual
 
     CHECK_OCI
     (
-        file->con->err,
         OCILobIsEqual,
         file->con->env->handle, file->handle,
         file2->handle, (boolean*) &is_equal
@@ -793,9 +782,8 @@ OCI_Boolean OcilibFileAssign
     {
         CHECK_OCI
         (
-            file->con->err,
             OCILobLocatorAssign,
-            file->con->handle, file->con->err,
+            file->con->handle, CTX_ERR,
             file_src->handle, &file->handle
         );
     }
@@ -803,9 +791,8 @@ OCI_Boolean OcilibFileAssign
     {
         CHECK_OCI
         (
-            file->con->err,
             OCILobAssign,
-            file->con->env->handle, file->con->err,
+            file->con->env->handle, CTX_ERR,
             file_src->handle, &file->handle
         );
     }

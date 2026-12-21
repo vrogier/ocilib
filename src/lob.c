@@ -112,15 +112,13 @@ OCI_Lob * OcilibLobInitialize
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_LOB, OCI_ATTR_LOBEMPTY,
-            lob->handle, &empty, sizeof(empty),
-            lob->con->err
+            lob->handle, &empty, sizeof(empty)
         );
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobCreateTemporary,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             csid, csfrm, lobtype, FALSE, OCI_DURATION_SESSION
         );
     }
@@ -189,9 +187,8 @@ OCI_Boolean OcilibLobFree
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobFreeTemporary,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle
         );
     }
@@ -426,9 +423,8 @@ OCI_Boolean OcilibLobRead
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobRead2,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             &size_in_out_byte, &size_in_out_char,
             (ub8) lob->offset, buffer,(ub8) (*byte_count),
             (ub1) OCI_ONE_PIECE, (void *) NULL,
@@ -448,9 +444,8 @@ OCI_Boolean OcilibLobRead
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobRead,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             &size_in_out_char_byte, (ub4) lob->offset,
             buffer, (ub4) (*byte_count), (void *) NULL,
             NULL, csid, csfrm
@@ -577,9 +572,8 @@ OCI_Boolean OcilibLobWrite
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobWrite2,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             &size_in_out_byte, &size_in_out_char,
             (ub8) lob->offset, obuf, (ub8) (*byte_count),
             (ub1) OCI_ONE_PIECE, (void *) NULL,
@@ -608,9 +602,8 @@ OCI_Boolean OcilibLobWrite
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobWrite,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             &size_in_out_char_byte, (ub4) lob->offset,
             obuf, (ub4) (*byte_count), (ub1) OCI_ONE_PIECE,
             (void *) NULL, NULL, csid, csfrm
@@ -668,9 +661,8 @@ OCI_Boolean OcilibLobTruncate
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobTrim2,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, (ub8) size
         );
     }
@@ -681,9 +673,8 @@ OCI_Boolean OcilibLobTruncate
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobTrim,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, (ub4) size
         );
     }
@@ -726,9 +717,8 @@ OCI_UInt64 OcilibLobErase
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobErase2,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, (ub8 *) &lob_size,
             (ub8) (offset + 1)
         );
@@ -744,9 +734,8 @@ OCI_UInt64 OcilibLobErase
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobErase,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle,  &lob_size,
             (ub4) offset + 1
         );
@@ -785,9 +774,8 @@ OCI_UInt64 OcilibLobGetLength
         ub8 lob_size = 0;
         CHECK_OCI
         (
-            lob->con->err,
             OCILobGetLength2,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, &lob_size
         );
 
@@ -802,9 +790,8 @@ OCI_UInt64 OcilibLobGetLength
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobGetLength,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, &lob_size
         );
 
@@ -837,9 +824,8 @@ OCI_UInt32 OcilibLobGetChunkSize
 
     CHECK_OCI
     (
-        lob->con->err,
         OCILobGetChunkSize,
-        lob->con->handle, lob->con->err,
+        lob->con->handle, CTX_ERR,
         lob->handle, &size
     );
 
@@ -876,9 +862,8 @@ OCI_Boolean OcilibLobCopy
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobCopy2,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             lob_src->handle, (ub8) count,
             (ub8) (offset_dst + 1),
             (ub8) (offset_src + 1)
@@ -891,9 +876,8 @@ OCI_Boolean OcilibLobCopy
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobCopy,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             lob_src->handle, (ub4) count,
             (ub4) (offset_dst + 1),
             (ub4) (offset_src + 1)
@@ -933,9 +917,8 @@ OCI_Boolean OcilibLobCopyFromFile
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobLoadFromFile2,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, file->handle,
             (ub8) count,
             (ub8) (offset_dst + 1),
@@ -949,9 +932,8 @@ OCI_Boolean OcilibLobCopyFromFile
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobLoadFromFile,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, file->handle,
             (ub4) count,
             (ub4) (offset_dst + 1),
@@ -1057,9 +1039,8 @@ OCI_Boolean OcilibLobAppend
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobWriteAppend2,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             &size_in_out_byte, &size_in_out_char,
             obuf, (ub8)  (*byte_count), (ub1) OCI_ONE_PIECE,
             (dvoid *) NULL, NULL, csid, csfrm
@@ -1090,9 +1071,8 @@ OCI_Boolean OcilibLobAppend
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobWriteAppend,
-            lob->con->handle, lob->con->err, lob->handle,
+            lob->con->handle, CTX_ERR, lob->handle,
             &size_in_out_char_byte, obuf,  (*byte_count),
             (ub1) OCI_ONE_PIECE, (dvoid *) NULL, NULL, csid, csfrm
         );
@@ -1146,9 +1126,8 @@ OCI_Boolean OcilibLobAppendLob
 
     CHECK_OCI
     (
-        lob->con->err,
         OCILobAppend,
-        lob->con->handle, lob->con->err,
+        lob->con->handle, CTX_ERR,
         lob->handle, lob_src->handle
     );
 
@@ -1180,9 +1159,8 @@ OCI_Boolean OcilibLobIsTemporary
 
     CHECK_OCI
     (
-        lob->con->err,
         OCILobIsTemporary,
-        lob->con->env->handle, lob->con->err,
+        lob->con->env->handle, CTX_ERR,
         lob->handle, (boolean*) &is_temp
     );
 
@@ -1212,9 +1190,8 @@ OCI_Boolean OcilibLobOpen
 
     CHECK_OCI
     (
-        lob->con->err,
         OCILobOpen,
-        lob->con->handle, lob->con->err,
+        lob->con->handle, CTX_ERR,
         lob->handle, (ub1) mode
     );
 
@@ -1242,9 +1219,8 @@ OCI_Boolean OcilibLobClose
 
     CHECK_OCI
     (
-        lob->con->err,
         OCILobClose,
-        lob->con->handle, lob->con->err,
+        lob->con->handle, CTX_ERR,
         lob->handle
     );
 
@@ -1276,7 +1252,6 @@ OCI_Boolean OcilibLobIsEqual
 
     CHECK_OCI
     (
-        lob->con->err,
         OCILobIsEqual,
         lob->con->env->handle, lob->handle,
         lob2->handle, (boolean*) &is_equal
@@ -1310,9 +1285,8 @@ OCI_Boolean OcilibLobAssign
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobLocatorAssign,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob_src->handle, &lob->handle
         );
     }
@@ -1320,9 +1294,8 @@ OCI_Boolean OcilibLobAssign
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobAssign, lob->con->env->handle,
-            lob->con->err, lob_src->handle,
+            CTX_ERR, lob_src->handle,
             &lob->handle
         );
     }
@@ -1359,9 +1332,8 @@ OCI_UInt64 OcilibLobGetMaxSize
 
         CHECK_OCI
         (
-            lob->con->err,
             OCILobGetStorageLimit,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle, (ub8 *) &size
         );
 
@@ -1394,9 +1366,8 @@ OCI_Boolean OcilibLobFlush
 
     CHECK_OCI
     (
-        lob->con->err,
         OCILobFlushBuffer,
-        lob->con->handle, lob->con->err,
+        lob->con->handle, CTX_ERR,
         lob->handle, (ub4) OCI_DEFAULT
     );
 
@@ -1427,9 +1398,8 @@ OCI_Boolean OcilibLobEnableBuffering
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobEnableBuffering,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle
         );
     }
@@ -1437,9 +1407,8 @@ OCI_Boolean OcilibLobEnableBuffering
     {
         CHECK_OCI
         (
-            lob->con->err,
             OCILobDisableBuffering,
-            lob->con->handle, lob->con->err,
+            lob->con->handle, CTX_ERR,
             lob->handle
         );
     }
@@ -1492,8 +1461,7 @@ OCI_Boolean OcilibLobIsRemote
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_LOB, OCI_ATTR_LOB_REMOTE,
-            lob->handle, &is_remote, sizeof(is_remote),
-            lob->con->err
+            lob->handle, &is_remote, sizeof(is_remote)
         );
     }
 

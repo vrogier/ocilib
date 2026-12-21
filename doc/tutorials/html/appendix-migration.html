@@ -89,6 +89,21 @@
 <td>415/430</td>
 </tr>
 <tr>
+<td>threading flags independent</td>
+<td><code>OCI_ENV_EVENTS</code> now implies <code>OCI_ENV_THREADED</code> — the effective mode is threaded whenever events are enabled; see the concurrency contract</td>
+<td>430</td>
+</tr>
+<tr>
+<td>—</td>
+<td>opt-in improved client multithreading mode introduced in Oracle 21c via <code>OCILIB_ENABLE_THREADED_V2</code> (~60% throughput gain measured on concurrent pooled workloads) — restricted to applications that never recreate an environment after destroying one (Oracle client defect)</td>
+<td>430</td>
+</tr>
+<tr>
+<td>—</td>
+<td>new <code>OCI_ENV_NO_MUTEX</code> advanced modifier (serialized tier) and <code>OCI_EnvironmentGetMode()</code> reporting the effective mode</td>
+<td>430</td>
+</tr>
+<tr>
 <td><code>ocilib::ostring</code></td>
 <td><code>ocilib::String</code> (<code>ostring</code> kept as alias)</td>
 <td>510</td>

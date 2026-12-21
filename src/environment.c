@@ -24,6 +24,7 @@
 #include "callback.h"
 #include "connection.h"
 #include "error.h"
+#include "errorpool.h"
 #include "hashtable.h"
 #include "list.h"
 #include "log.h"
@@ -36,7 +37,8 @@ WARNING_DISABLE_CAST_FUNC_TYPE
 
 const char * EnvironmentVarNames[OCI_VARS_COUNT] =
 {
-    VAR_OCILIB_WORKAROUND_UTF16_COLUMN_NAME
+    VAR_OCILIB_WORKAROUND_UTF16_COLUMN_NAME,
+    VAR_OCILIB_ENABLE_THREADED_V2
 };
 
 static OCI_UInt32 EnvironmentStatValues[] =
@@ -1449,6 +1451,10 @@ static void OcilibEnvironmentReleaseCreateFailure
         }
     }
 
+    OcilibErrorPoolFree(env->err_pool);
+
+    env->err_pool = NULL;
+
     /* OCI handles are released before the mutex because both the error handle
        accounting and the Oracle memory callbacks lock it in threaded mode */
 
@@ -1516,6 +1522,17 @@ OCI_Environment * OcilibEnvironmentCreate
         /* context */ OCI_IPC_ENVIRONMENT, env
     );
 
+    /* events imply threaded mode: notification delivery is inherently
+       concurrent - OCI invokes callbacks on its own threads - so an events
+       environment is always a threaded environment. Normalized before any
+       consumer: mutex creation, feature checks, OCI mode mapping, threading
+       tier derivation and the stored env_mode all read the effective mode. */
+
+    if (mode & OCI_ENV_EVENTS)
+    {
+        mode |= OCI_ENV_THREADED;
+    }
+
     OCI_UInt32 i = 0;
 
     sword ret = OCI_SUCCESS;
@@ -1546,13 +1563,30 @@ OCI_Environment * OcilibEnvironmentCreate
 
     CHECK(OcilibErrorInitialize());
 
+    /* OCI_ENV_NO_MUTEX is a threaded-mode modifier selecting the externally
+       serialized tier: meaningless without threading, and incompatible with
+       events because OCI owned callback threads would violate the external
+       serialization the tier contracts for */
+
+    if ((mode & OCI_ENV_NO_MUTEX) && !(mode & OCI_ENV_THREADED))
+    {
+        THROW(OcilibExceptionInvalidCombination,
+              OCI_TEXT("OCI_ENV_NO_MUTEX requires OCI_ENV_THREADED"));
+    }
+
+    if ((mode & OCI_ENV_NO_MUTEX) && (mode & OCI_ENV_EVENTS))
+    {
+        THROW(OcilibExceptionInvalidCombination,
+              OCI_TEXT("OCI_ENV_NO_MUTEX is incompatible with OCI_ENV_EVENTS: notification callbacks run on OCI owned threads and would violate external serialization"));
+    }
+
     /* Create the mutex before the runtime version becomes known: LIB_THREADED
        stays FALSE while version_runtime is zero, so no memory/handle
        accounting can lock the mutex before this point. It is recursive
        because guarded sections (e.g. the locale string lazy fill) call back
        into the memory layer, which locks it again through MUTEXED_CALL. */
 
-    if (mode & OCI_ENV_THREADED)
+    if ((mode & OCI_ENV_THREADED) && !(mode & OCI_ENV_NO_MUTEX))
     {
         CHECK(mtx_init(&env->mutex, mtx_recursive) == thrd_success);
 
@@ -1729,7 +1763,47 @@ OCI_Environment * OcilibEnvironmentCreate
 
     if (mode & OCI_ENV_THREADED)
     {
+        /* OCI_THREADED_V2 is the improved mutex implementation advertised by
+           Oracle for threaded environments (standalone spelling, matching
+           OCCI's THREADED_MUTEXED_V2). Measured gain on concurrent pooled
+           workloads: ~60% throughput. It is OPT-IN only, through the
+           OCILIB_ENABLE_THREADED_V2 environment variable: raw-OCI reproduction
+           shows the clients (verified on 21.15 and 23.26) corrupt process-wide
+           state when a V2 environment that owned a connection is destroyed and
+           a further environment is created afterwards - the third creation
+           crashes inside OCIEnvNlsCreate. Single-environment applications
+           (create once, destroy at exit) are unaffected and get the full
+           benefit. See .vince/bug-reports/oracle-threaded-v2-env-recreate-crash.md
+           The serialized tier never maps: V2 combined with OCI_NO_MUTEX is
+           accepted by the client but its mutex elision semantics are
+           undocumented - no reason to stack two threading behavior changes.
+
+           The constant is compile gated on the 21.3 SDK: it first appears in
+           Oracle client headers in 21.3 (verified absent in the 18.5 and 21.1
+           instantclient SDKs, present in 21.3 and later - there is no 21.2
+           release). The runtime gate matches the introduction release: a 21.1
+           client has no V2 implementation and must never receive the bit.
+           Compiling against a pre-21.3 SDK silently sticks to the classic
+           threading implementation. */
+
+#if OCI_VERSION_COMPILE >= OCI_21_3
+
+        const OCI_Boolean use_v2 = !(mode & OCI_ENV_NO_MUTEX) &&
+                                   (env->version_runtime >= OCI_21_3) &&
+                                   env->env_vars[OCI_VARS_ENABLE_THREADED_V2];
+
+        oci_mode |= use_v2 ? OCI_THREADED_V2 : OCI_THREADED;
+
+#else
+
         oci_mode |= OCI_THREADED;
+
+#endif
+
+        if (mode & OCI_ENV_NO_MUTEX)
+        {
+            oci_mode |= OCI_NO_MUTEX;
+        }
     }
 
     if (mode & OCI_ENV_EVENTS)
@@ -1804,9 +1878,35 @@ OCI_Environment * OcilibEnvironmentCreate
         THROW_NO_ARGS(OcilibExceptionOCIEnvironment);
     }
 
+    /* threading topology and error lease pool. threading_mode is assigned
+       only once the pool exists so that every entry during bootstrap resolves
+       as default mode and keeps using embedded handles. */
+
+    if ((mode & OCI_ENV_THREADED) && !(mode & OCI_ENV_NO_MUTEX))
+    {
+        env->err_pool = OcilibErrorPoolCreate(env);
+        CHECK_NULL(env->err_pool);
+
+        env->threading_mode = OCI_ETM_SHARED;
+    }
+    else if (mode & OCI_ENV_THREADED)
+    {
+        /* externally serialized tier: no concurrency inside the environment,
+           embedded error handles are safe - no infrastructure mutexes, no
+           lease pool */
+
+        env->threading_mode = OCI_ETM_SERIALIZED;
+    }
+
     if (NULL != env->api->OCINlsNumericInfoGet)
     {
         sb4 char_max_bytes = 0;
+
+        /* env->err directly, never CTX_ERR: entry resolution snapshots the
+           context error before the embedded handle is allocated further up,
+           so CTX_ERR is NULL for the whole creation scope. Creation is
+           single-threaded by contract - the embedded handle is correct in
+           every tier */
 
         OCI_CALL(ret, OCINlsNumericInfoGet, env->handle, env->err,
                  &char_max_bytes, OCI_NLS_CHARSET_MAXBYTESZ);
@@ -1845,8 +1945,12 @@ OCI_Environment * OcilibEnvironmentCreate
 
     CLEANUP_AND_EXIT_FUNC
     (
-        if (!ocilib_call_status && env)
+        if (FAILURE && env)
         {
+            /* the failure teardown releases the error pool: return this
+               context's lease to it first */
+            CTX_UNLEASE();
+
             OcilibEnvironmentReleaseCreateFailure(env);
         }
     );
@@ -1874,6 +1978,11 @@ OCI_Boolean OcilibEnvironmentFree
     CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
 
     success = TRUE;
+
+    /* environment teardown destroys the error pool below and is single
+       threaded by contract: return this context's lease to the pool first
+       and run the teardown on the embedded environment handle */
+    CTX_UNLEASE();
 
     /* dispose list items; objects whose dispose failed stay in their list
        (and were logged) so the failures are reported below instead of being
@@ -1914,6 +2023,14 @@ OCI_Boolean OcilibEnvironmentFree
     {
         FREE(env->locale_strings[i].str);
     }
+
+    /* release the error lease pool before the embedded error handle: all
+       leases are back by contract at this point and cached handles must be
+       returned to Oracle before the handle accounting check below */
+
+    OcilibErrorPoolFree(env->err_pool);
+
+    env->err_pool = NULL;
 
     /* close error handle */
 
@@ -2027,6 +2144,23 @@ OCI_UInt32 OcilibEnvironmentGetOCIRuntimeVersion
         env,
         /* result */ OCI_UInt32, OCI_UNKNOWN,
         /* value  */ env->version_runtime
+    );
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibEnvironmentGetMode
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_UInt32 OcilibEnvironmentGetMode
+(
+    OCI_Environment *env
+)
+{
+    GET_LIB_PROP
+    (
+        env,
+        /* result */ OCI_UInt32, OCI_UNKNOWN,
+        /* value  */ env->env_mode
     );
 }
 
@@ -2212,8 +2346,7 @@ OCI_Boolean OcilibEnvironmentSetHAHandler
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_ENV, OCI_ATTR_EVTCBK,
-        env->handle, callback, 0,
-        env->err
+        env->handle, callback, 0
     );
 
     env->ha_handler     = handler;
@@ -2261,8 +2394,7 @@ OCI_Boolean OcilibEnvironmentSetSubscriptionPort
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_ENV, OCI_ATTR_SUBSCR_PORTNO,
-            env->handle, &oci_port, sizeof(oci_port),
-            env->err
+            env->handle, &oci_port, sizeof(oci_port)
         );
     }
 
@@ -2309,8 +2441,7 @@ OCI_Boolean OcilibEnvironmentSetSubscriptionAddress
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_ENV, OCI_ATTR_SUBSCR_IPADDR,
-        env->handle, (void *) (void *) attr_value, (ub4) attr_size,
-        env->err
+        env->handle, (void *) (void *) attr_value, (ub4) attr_size
     );
 
     SET_SUCCESS();
@@ -2347,8 +2478,7 @@ OCI_UInt32 OcilibEnvironmentGetSubscriptionPort
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_ENV, OCI_ATTR_SUBSCR_PORTNO,
-        env->handle, &port, &size,
-        env->err
+        env->handle, &port, &size
     );
 
     SET_RETVAL((OCI_UInt32)port);
@@ -2421,10 +2551,9 @@ const OCI_Char* OcilibEnvironmentGetLocaleString
 
             CHECK_OCI
             (
-                env->err,
                 OCINlsGetInfo,
                 env->handle,
-                env->err,
+                CTX_ERR,
                 (OraText*)dbstr,
                 (OCI_Size)dbsize,
                 (ub2)code

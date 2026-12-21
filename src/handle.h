@@ -28,6 +28,11 @@ OCI_SYM_LOCAL OCI_Environment * OcilibHandleGetEnvironment
     void *handle
 );
 
+OCI_SYM_LOCAL OCI_Connection * OcilibHandleGetConnection
+(
+    void *src_ptr
+);
+
 OCI_SYM_LOCAL void * OcilibHandleGetUserData
 (
     void *handle

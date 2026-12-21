@@ -26,8 +26,13 @@ namespace ocilib
 {
     namespace core
     {
-        inline HandleStore::HandleStore()
+        inline HandleStore::HandleStore(bool synchronized) : _synchronized(synchronized)
         {
+        }
+
+        inline bool HandleStore::IsSynchronized() const noexcept
+        {
+            return _synchronized;
         }
 
         inline HandleStore::Shard& HandleStore::GetShard(AnyPointer handle)
@@ -41,7 +46,7 @@ namespace ocilib
         inline void HandleStore::Remove(AnyPointer handle, const HandleControlBase* ctrl)
         {
             auto& shard = GetShard(handle);
-            std::unique_lock<std::shared_mutex> lock(shard.mutex);
+            auto lock = ConditionalLock<StoreWriteLock>(shard.mutex, _synchronized);
 
             auto it = shard.map.find(handle);
 
@@ -64,7 +69,7 @@ namespace ocilib
 
             for (auto& shard : _shards)
             {
-                std::shared_lock<std::shared_mutex> lock(shard.mutex);
+                auto lock = ConditionalLock<StoreReadLock>(shard.mutex, _synchronized);
 
                 for (const auto& entry : shard.map)
                 {

@@ -139,7 +139,6 @@ OCI_SodaCollection * OcilibSodaDatabaseCreateCollection
 
     CHECK_OCI
     (
-        sdb->con->err,
         OCISodaCollCreateWithMetadata,
         sdb->con->handle,
         (const OraText*)(name),
@@ -147,7 +146,7 @@ OCI_SodaCollection * OcilibSodaDatabaseCreateCollection
         (OraText*)(metadata),
         (ub4)OcilibStringDBSize(metadata),
         &coll->handle,
-        sdb->con->err,
+        CTX_ERR,
         (ub4)OCI_DEFAULT
     );
 
@@ -196,7 +195,7 @@ OCI_SodaCollection * OcilibSodaDatabaseOpenCollection
                         (const OraText*)(name),
                         (ub4)OcilibStringDBSize(name),
                         &coll->handle,
-                        sdb->con->err,
+                        CTX_ERR,
                         OCI_DEFAULT
                     );
 
@@ -260,13 +259,12 @@ OCI_SodaCollectionCursor * OcilibSodaDatabaseGetCollections
 
     CHECK_OCI
     (
-        sdb->con->err,
         OCISodaCollList,
         sdb->con->handle,
         (const OraText*)dbstr,
         (ub4)dbsize,
         &cursor->handle,
-        sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 

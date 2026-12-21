@@ -917,13 +917,13 @@ WARN_LOGFILE           =
 # spaces. See also FILE_PATTERNS and EXTENSION_MAPPING
 # Note: If this tag is empty the current directory is searched.
 
-INPUT                  = Introduction.txt \
-                         Installation.txt \
-                         Changelog.dox \
-                         ../CHANGELOG.md \
+INPUT                  = Installation.txt \
                          DataTypes.txt \
+                         Concurrency.txt \
                          CppLifetime.txt \
-                         ../ \
+                         Changelog.dox \
+                         ../README.md \
+                         ../CHANGELOG.md \
                          ../include \
                          ../include/ocilibc \
                          ../include/ocilibcpp \
@@ -1022,6 +1022,8 @@ EXCLUDE_SYMBOLS        =
 # command).
 
 EXAMPLE_PATH           = ../demo \
+                         ../demo/samples/c \
+                         ../demo/samples/cpp \
                          ../
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the
@@ -1106,7 +1108,7 @@ FILTER_SOURCE_PATTERNS =
 # (index.html). This can be useful if you have a project on for instance GitHub
 # and want to reuse the introduction page also for the doxygen output.
 
-USE_MDFILE_AS_MAINPAGE =
+USE_MDFILE_AS_MAINPAGE = ../README.md
 
 # The Fortran standard specifies that for fixed formatted Fortran code all
 # characters from position 72 are to be considered as comment. A common
@@ -2331,7 +2333,7 @@ SEARCH_INCLUDES        = NO
 # RECURSIVE has no effect here.
 # This tag requires that the tag SEARCH_INCLUDES is set to YES.
 
-INCLUDE_PATH           =
+INCLUDE_PATH           = ..
 
 # You can use the INCLUDE_FILE_PATTERNS tag to specify one or more wildcard
 # patterns (like *.h and *.hpp) to filter out the header-files in the

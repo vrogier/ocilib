@@ -419,6 +419,11 @@ namespace ocilib
             std::atomic<Extras*> _extras{ nullptr };
             std::weak_ptr<HandleControlBase> _parent;
             HandleStore* _store;
+            /* copy of the store's synchronization flag taken at construction:
+               destructor-window paths (FreeChildren, RemoveChild) may run after
+               the store is gone - dereferencing _store there is use-after-free
+               (ASan-verified). The flag is immutable, copying it is safe */
+            bool _syncLocking;
             /* slot of this control in the parent's children vector;
                guarded by the mutex of the parent child list holding it */
             std::uint32_t _indexInParent = InvalidChildIndex;
@@ -456,6 +461,22 @@ namespace ocilib
             bool _allocated;
         };
 
+        /* store locking types: sharded read/write mutex - readers (Find)
+           vastly outnumber writers */
+        using StoreMutex = std::shared_mutex;
+        template<class M> using StoreReadLock = std::shared_lock<M>;
+        template<class M> using StoreWriteLock = std::unique_lock<M>;
+
+        /* conditional lock factory for tier-aware elision: returns an engaged
+           lock when enabled, an empty one otherwise. Both branches are prvalues
+           of the same type, so the return is guaranteed copy-elided and the
+           disabled case costs nothing beyond the branch */
+        template<template<class> class Lock, class Mutex>
+        inline Lock<Mutex> ConditionalLock(Mutex& m, bool enabled)
+        {
+            return enabled ? Lock<Mutex>(m) : Lock<Mutex>();
+        }
+
         /**
         * @brief Internal usage.
          * Provide a store for C Handles to C++ Handles mapping
@@ -464,7 +485,14 @@ namespace ocilib
         {
         public:
 
-            HandleStore();
+            /* synchronized=false elides shard mutex acquisition: only valid
+               when the owning environment's threading tier guarantees single
+               threaded access (non-shared tiers). Stores are scoped to exactly
+               one environment, so no cross environment sharing can reintroduce
+               contention */
+            explicit HandleStore(bool synchronized = true);
+
+            bool IsSynchronized() const noexcept;
 
             template <class T>
             std::shared_ptr<HandleControl<T> > Find(AnyPointer handle);
@@ -495,13 +523,14 @@ namespace ocilib
 
             struct alignas(64) Shard
             {
-                mutable std::shared_mutex mutex;
+                mutable StoreMutex mutex;
                 std::unordered_map<AnyPointer, std::weak_ptr<HandleControlBase> > map;
             };
 
             Shard& GetShard(AnyPointer handle);
 
             std::array<Shard, ShardCount> _shards;
+            bool _synchronized;
         };
 
         /**

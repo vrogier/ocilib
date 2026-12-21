@@ -85,9 +85,8 @@ static OCI_Boolean OcilibDirectPathSetArray
 
             CHECK_OCI
             (
-                dp->con->err,
                 OCIDirPathColArrayEntrySet,
-                dp->arr, dp->con->err, (ub4) dp->nb_entries,
+                dp->arr, CTX_ERR, (ub4) dp->nb_entries,
                 (ub2) (col), (ub1*) data, (ub4) size, flag
             );
         }
@@ -125,7 +124,7 @@ static OCI_DirPathResult OcilibDirectPathArrayToStream
 
     /* convert the array to a stream */
 
-    OCI_CALL(ret, OCIDirPathColArrayToStream, dp->arr, dp->handle, dp->strm, dp->con->err, dp->nb_entries, (ub4) 0);
+    OCI_CALL(ret, OCIDirPathColArrayToStream, dp->arr, dp->handle, dp->strm, CTX_ERR, dp->nb_entries, (ub4) 0);
 
     switch (ret)
     {
@@ -143,7 +142,7 @@ static OCI_DirPathResult OcilibDirectPathArrayToStream
 
             if (OCI_DCM_DEFAULT == dp->cvt_mode)
             {
-                OcilibExceptionOCI(&ocilib_call_context, dp->con->err, ret);
+                OcilibExceptionOCI(&ocilib_call_context, ret);
             }
             break;
         }
@@ -171,8 +170,7 @@ static OCI_DirPathResult OcilibDirectPathArrayToStream
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_DIRPATH_COLUMN_ARRAY, OCI_ATTR_COL_COUNT,
-            dp->arr, &err_col, &size,
-            dp->con->err
+            dp->arr, &err_col, &size
         );
 
         size = sizeof(err_row);
@@ -180,8 +178,7 @@ static OCI_DirPathResult OcilibDirectPathArrayToStream
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_DIRPATH_COLUMN_ARRAY, OCI_ATTR_ROW_COUNT,
-            dp->arr, &err_row, &size,
-            dp->con->err
+            dp->arr, &err_row, &size
         );
 
         /* update converted rows so far */
@@ -234,7 +231,7 @@ static OCI_DirPathResult OcilibDirectPathLoadStream
 
     /* load the stream */
 
-    OCI_CALL(ret, OCIDirPathLoadStream, dp->handle, dp->strm, dp->con->err);
+    OCI_CALL(ret, OCIDirPathLoadStream, dp->handle, dp->strm, CTX_ERR);
 
     switch (ret)
     {
@@ -247,7 +244,7 @@ static OCI_DirPathResult OcilibDirectPathLoadStream
         case OCI_ERROR:
         {
             status = OCI_DPR_ERROR;
-            OcilibExceptionOCI(&ocilib_call_context, dp->con->err, ret);
+            OcilibExceptionOCI(&ocilib_call_context, ret);
             break;
         }
         case OCI_NO_DATA:
@@ -267,8 +264,7 @@ static OCI_DirPathResult OcilibDirectPathLoadStream
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_DIRPATH_STREAM, OCI_ATTR_ROW_COUNT,
-        dp->strm, &nb_loaded, &size_loaded,
-        dp->con->err
+        dp->strm, &nb_loaded, &size_loaded
     );
 
     /* retrieve the offset of the last processed row */
@@ -276,8 +272,7 @@ static OCI_DirPathResult OcilibDirectPathLoadStream
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_DIRPATH_STREAM, OCI_ATTR_STREAM_OFFSET,
-        dp->strm, &dp->load_offset, &size_offset,
-        dp->con->err
+        dp->strm, &dp->load_offset, &size_offset
     );
 
     dp->nb_loaded    += nb_loaded;
@@ -353,8 +348,7 @@ OCI_DirectPath * OcilibDirectPathCreate
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_NAME,
-        dp->handle, (dp->typinf->name), OcilibStringDBSize(dp->typinf->name),
-        typinf->con->err
+        dp->handle, (dp->typinf->name), OcilibStringDBSize(dp->typinf->name)
     );
 
     /* set schema name attribute */
@@ -365,8 +359,7 @@ OCI_DirectPath * OcilibDirectPathCreate
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_SCHEMA_NAME,
-            dp->handle, (dp->typinf->schema), OcilibStringDBSize(dp->typinf->schema),
-            typinf->con->err
+            dp->handle, (dp->typinf->schema), OcilibStringDBSize(dp->typinf->schema)
         );
     }
 
@@ -378,8 +371,7 @@ OCI_DirectPath * OcilibDirectPathCreate
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_SUB_NAME,
-            dp->handle, (dbtext *) (partition), OcilibStringDBSize(partition),
-            typinf->con->err
+            dp->handle, (dbtext *) (partition), OcilibStringDBSize(partition)
         );
     }
 
@@ -392,8 +384,7 @@ OCI_DirectPath * OcilibDirectPathCreate
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_NUM_ROWS,
-            dp->handle, &num_rows, sizeof(num_rows),
-            typinf->con->err
+            dp->handle, &num_rows, sizeof(num_rows)
         );
     }
 
@@ -402,8 +393,7 @@ OCI_DirectPath * OcilibDirectPathCreate
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_NUM_COLS,
-        dp->handle, &dp->nb_cols, sizeof(dp->nb_cols),
-        typinf->con->err
+        dp->handle, &dp->nb_cols, sizeof(dp->nb_cols)
     );
 
     /* allocating the column array */
@@ -609,18 +599,16 @@ OCI_Boolean OcilibDirectPathSetColumn
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_LIST_COLUMNS,
-        dp->handle, &hlist, NULL,
-        dp->typinf->con->err
+        dp->handle, &hlist, NULL
     );
 
     /* get column attribute handle */
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIParamGet,
         (dvoid *) hlist, OCI_DTYPE_PARAM,
-        dp->con->err,
+        CTX_ERR,
         (dvoid** ) (dvoid *) &hattr,
         (ub4) (index + 1)
     );
@@ -630,8 +618,7 @@ OCI_Boolean OcilibDirectPathSetColumn
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_PARAM, OCI_ATTR_NAME,
-        hattr, (dbtext *) (name), OcilibStringDBSize(name),
-        dp->typinf->con->err
+        hattr, (dbtext *) (name), OcilibStringDBSize(name)
     );
 
     /* set column type */
@@ -639,8 +626,7 @@ OCI_Boolean OcilibDirectPathSetColumn
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_PARAM, OCI_ATTR_DATA_TYPE,
-        hattr, &dpcol->sqlcode, sizeof(dpcol->sqlcode),
-        dp->typinf->con->err
+        hattr, &dpcol->sqlcode, sizeof(dpcol->sqlcode)
     );
 
     /* set column size */
@@ -650,8 +636,7 @@ OCI_Boolean OcilibDirectPathSetColumn
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_DATA_SIZE,
-            hattr, &dpcol->maxsize, sizeof(dpcol->maxsize),
-            dp->typinf->con->err
+            hattr, &dpcol->maxsize, sizeof(dpcol->maxsize)
         );
     }
     else
@@ -661,8 +646,7 @@ OCI_Boolean OcilibDirectPathSetColumn
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_DATA_SIZE,
-            hattr, &legacy_col_size, sizeof(legacy_col_size),
-            dp->typinf->con->err
+            hattr, &legacy_col_size, sizeof(legacy_col_size)
         );
     }
 
@@ -673,8 +657,7 @@ OCI_Boolean OcilibDirectPathSetColumn
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_PRECISION,
-            hattr, &col->prec, sizeof(col->prec),
-            dp->typinf->con->err
+            hattr, &col->prec, sizeof(col->prec)
         );
     }
 
@@ -685,8 +668,7 @@ OCI_Boolean OcilibDirectPathSetColumn
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_SCALE,
-            hattr, &col->scale, sizeof(col->scale),
-            dp->typinf->con->err
+            hattr, &col->scale, sizeof(col->scale)
         );
     }
 
@@ -698,8 +680,7 @@ OCI_Boolean OcilibDirectPathSetColumn
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_DATEFORMAT,
-            hattr, (dpcol->format), OcilibStringDBSize(dpcol->format),
-            dp->typinf->con->err
+            hattr, (dpcol->format), OcilibStringDBSize(dpcol->format)
         );
     }
 
@@ -712,8 +693,7 @@ OCI_Boolean OcilibDirectPathSetColumn
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_CHARSET_ID,
-            hattr, &csid, sizeof(csid),
-            dp->typinf->con->err
+            hattr, &csid, sizeof(csid)
         );
     }
 
@@ -756,10 +736,9 @@ OCI_Boolean OcilibDirectPathPrepare
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIDirPathPrepare,
         dp->handle, dp->con->handle,
-        dp->con->err
+        CTX_ERR
     );
 
     /* allocate column array handle */
@@ -793,8 +772,7 @@ OCI_Boolean OcilibDirectPathPrepare
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_DIRPATH_COLUMN_ARRAY, OCI_ATTR_NUM_ROWS,
-        dp->arr, &num_rows, &size,
-        dp->typinf->con->err
+        dp->arr, &num_rows, &size
     );
 
     dp->nb_cur  = (ub2) num_rows;
@@ -960,18 +938,16 @@ OCI_Boolean OcilibDirectPathReset
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIDirPathColArrayReset,
-        dp->arr, dp->con->err
+        dp->arr, CTX_ERR
     );
 
     /* reset stream */
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIDirPathStreamReset,
-        dp->strm, dp->con->err
+        dp->strm, CTX_ERR
     );
 
     SET_SUCCESS();
@@ -1017,9 +993,8 @@ OCI_DirPathResult OcilibDirectPathConvert
     {
         CHECK_OCI
         (
-            dp->typinf->con->err,
             OCIDirPathStreamReset,
-            dp->strm, dp->con->err
+            dp->strm, CTX_ERR
         );
     }
 
@@ -1144,9 +1119,8 @@ OCI_Boolean OcilibDirectPathFinish
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIDirPathFinish,
-        dp->handle, dp->con->err
+        dp->handle, CTX_ERR
     );
 
     dp->status = OCI_DPS_TERMINATED;
@@ -1176,9 +1150,8 @@ OCI_Boolean OcilibDirectPathAbort
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIDirPathAbort,
-        dp->handle, dp->con->err
+        dp->handle, CTX_ERR
     );
 
     dp->status = OCI_DPS_TERMINATED;
@@ -1208,9 +1181,8 @@ OCI_Boolean OcilibDirectPathSave
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIDirPathDataSave,
-        dp->handle, dp->con->err,
+        dp->handle, CTX_ERR,
         OCI_DIRPATH_DATASAVE_SAVEONLY
     );
 
@@ -1239,9 +1211,8 @@ OCI_Boolean OcilibDirectPathFlushRow
 
     CHECK_OCI
     (
-        dp->typinf->con->err,
         OCIDirPathFlushRow,
-        dp->handle, dp->con->err
+        dp->handle, CTX_ERR
     );
 
     SET_SUCCESS();
@@ -1332,8 +1303,7 @@ OCI_Boolean OcilibDirectPathSetDateFormat
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_DATEFORMAT,
-        dp->handle, (dbtext *) (format), OcilibStringDBSize(format),
-        dp->typinf->con->err
+        dp->handle, (dbtext *) (format), OcilibStringDBSize(format)
     );
 
     SET_SUCCESS();
@@ -1365,8 +1335,7 @@ OCI_Boolean OcilibDirectPathSetParallel
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_DIRPATH_PARALLEL,
-        dp->handle, &enabled, sizeof(enabled),
-        dp->typinf->con->err
+        dp->handle, &enabled, sizeof(enabled)
     );
 
     SET_SUCCESS();
@@ -1398,8 +1367,7 @@ OCI_Boolean OcilibDirectPathSetNoLog
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_DIRPATH_NOLOG,
-        dp->handle, &nolog, sizeof(nolog),
-        dp->typinf->con->err
+        dp->handle, &nolog, sizeof(nolog)
     );
 
     SET_SUCCESS();
@@ -1434,15 +1402,13 @@ OCI_Boolean OcilibDirectPathSetCacheSize
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_DIRPATH_DCACHE_SIZE,
-        dp->handle, &cache_size, sizeof(cache_size),
-        dp->typinf->con->err
+        dp->handle, &cache_size, sizeof(cache_size)
     );
 
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_DIRPATH_DCACHE_DISABLE,
-        dp->handle, &enabled, sizeof(enabled),
-        dp->typinf->con->err
+        dp->handle, &enabled, sizeof(enabled)
     );
 
 #else
@@ -1481,8 +1447,7 @@ OCI_Boolean OcilibDirectPathSetBufferSize
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_DIRPATH_CTX, OCI_ATTR_BUF_SIZE,
-        dp->handle, &bufsize, sizeof(bufsize),
-        dp->typinf->con->err
+        dp->handle, &bufsize, sizeof(bufsize)
     );
 
     SET_SUCCESS();

@@ -60,8 +60,6 @@ OCI_Reference * OcilibReferenceInitialize
         }
 
         CHECK(OcilibMemoryAllocateObject(ref->con->env,
-                                         ref->con->env->handle,
-                                         ref->con->err,
                                          ref->con->handle,
                                          (OCITypeCode) SQLT_REF,
                                          (OCIType*) NULL,
@@ -112,9 +110,8 @@ OCI_Boolean OcilibReferencePin
 
     CHECK_OCI
     (
-        ref->con->err,
         OCIObjectPin,
-        ref->con->env->handle, ref->con->err, ref->handle, (OCIComplexObject *) 0,
+        ref->con->env->handle, CTX_ERR, ref->handle, (OCIComplexObject *) 0,
         OCI_PIN_ANY, OCI_DURATION_SESSION, OCI_LOCK_NONE, &obj_handle
     );
 
@@ -154,9 +151,8 @@ OCI_Boolean OcilibReferenceUnpin
         {
             CHECK_OCI
             (
-                ref->con->err,
                 OCIObjectUnpin,
-                ref->con->env->handle, ref->con->err,
+                ref->con->env->handle, CTX_ERR,
                 ref->obj->handle
             );
 
@@ -217,7 +213,7 @@ OCI_Boolean OcilibReferenceFree
 
     if ((OCI_OBJECT_ALLOCATED == ref->hstate) || (OCI_OBJECT_ALLOCATED_ARRAY == ref->hstate))
     {
-        OcilibMemoryFreeObject(ref->con->env, ref->con->env->handle, ref->con->err, ref->handle, OCI_DEFAULT);
+        OcilibMemoryFreeObject(ref->con->env, ref->handle, OCI_DEFAULT);
     }
 
     if (OCI_OBJECT_ALLOCATED_ARRAY != ref->hstate)
@@ -331,9 +327,8 @@ OCI_Boolean OcilibReferenceAssign
 
     CHECK_OCI
     (
-        ref->con->err,
         OCIRefAssign,
-        ref->con->env->handle, ref->con->err,
+        ref->con->env->handle, CTX_ERR,
         ref_src->handle, &ref->handle
     );
 
@@ -451,9 +446,8 @@ static OCI_Boolean OcilibReferenceWriteHex
 
     CHECK_OCI
     (
-        ref->con->err,
         OCIRefToHex,
-        ref->con->env->handle, ref->con->err, ref->handle,
+        ref->con->env->handle, CTX_ERR, ref->handle,
         (OraText *) dbstr, (ub4 *) &char_count
     );
 

@@ -1,10 +1,10 @@
-﻿[![Docs](https://img.shields.io/badge/docs-latest-green.svg)](https://ocilib.net/doc/html/)
+﻿# OCILIB
+
+[![Docs](https://img.shields.io/badge/docs-latest-green.svg)](https://ocilib.net/doc/html/)
 [![Releases](https://img.shields.io/github/release/vrogier/ocilib/all.svg?style=flat-square)](https://github.com/vrogier/ocilib/releases)
 [![License](https://img.shields.io/github/license/vrogier/ocilib.svg?style=flat-square)](https://github.com/vrogier/ocilib/blob/main/LICENSE)
 
-<picture>
-  <img alt="ocilib logo" src="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png"  width=400 />
-</picture>
+<img alt="ocilib logo" src="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png" width="400" style="max-width:100%;height:auto" />
 
 ## 1. About
 
@@ -267,7 +267,9 @@ following activities:
 - **Unit testing** — generation of unit tests for existing APIs
 - **Code analysis** — assistance in identifying potential bugs, flaws and areas for improvement in existing code
 - **Automated refactoring** — assistance with large-scale, repetitive refactoring across multiple source files, significantly reducing the time required for these changes while maintaining consistency throughout the codebase
-- **Feature Analysis** — preliminary analysis and implementation draft proposals, subsequently subject to extensive design review, debugging, modification and integration to ensure consistency with OCILIB's architecture, coding conventions and design principles
+- **Feature Analysis** — preliminary analysis and draft proposals, subsequently subject to extensive design review, debugging, modification and integration to ensure consistency with OCILIB's architecture, coding conventions and design principles
 
-All resulting changes are reviewed and validated by the maintainer, who retains full responsibility for
-the implementation, code quality and ongoing maintenance.
+Any content produced by AI tools is thoroughly reviewed, amended, modified or rewritten by the maintainer
+before integration. No AI-generated output is ever merged as-is: the final outcome is in all cases the
+maintainer's own work and designs, and the maintainer retains full responsibility for the implementation, code quality
+and ongoing maintenance.

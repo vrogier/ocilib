@@ -139,10 +139,9 @@ OCI_Boolean OcilibShardingKeyReset
 
     CHECK_OCI
     (
-        skey->env->err,
         OCIShardingKeyReset,
         skey->handle,
-        skey->env->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -183,10 +182,9 @@ OCI_Boolean OcilibShardingKeyAddString
 
     CHECK_OCI
     (
-        skey->env->err,
         OCIShardingKeyColumnAdd,
         skey->handle,
-        skey->env->err,
+        CTX_ERR,
         (dbtext *) (value),
         (ub4)OcilibStringDBSize(value),
         (ub2)SQLT_CHR,
@@ -230,10 +228,9 @@ OCI_Boolean OcilibShardingKeyAddNumber
 
     CHECK_OCI
     (
-        skey->env->err,
         OCIShardingKeyColumnAdd,
         skey->handle,
-        skey->env->err,
+        CTX_ERR,
         value->handle,
         (ub4)sizeof(OCINumber),
         (ub2)SQLT_VNU,
@@ -277,10 +274,9 @@ OCI_Boolean OcilibShardingKeyAddDate
 
     CHECK_OCI
     (
-        skey->env->err,
         OCIShardingKeyColumnAdd,
         skey->handle,
-        skey->env->err,
+        CTX_ERR,
         value->handle,
         (ub4)sizeof(OCIDate),
         (ub2)SQLT_DAT,
@@ -324,10 +320,9 @@ OCI_Boolean OcilibShardingKeyAddTimestamp
 
     CHECK_OCI
     (
-        skey->env->err,
         OCIShardingKeyColumnAdd,
         skey->handle,
-        skey->env->err,
+        CTX_ERR,
         value->handle,
         (ub4)sizeof(value->handle),
         (ub2)SQLT_TIMESTAMP,
@@ -372,10 +367,9 @@ OCI_Boolean OcilibShardingKeyAddRaw
 
     CHECK_OCI
     (
-        skey->env->err,
         OCIShardingKeyColumnAdd,
         skey->handle,
-        skey->env->err,
+        CTX_ERR,
         (void *)value,
         (ub4)size,
         (ub2)SQLT_BIN,
@@ -425,8 +419,7 @@ const OCI_Char * OcilibShardingKeyToText
         OCI_ATTR_SHARDING_KEY_B64,
         skey->handle,
         &b64,
-        &b64size,
-        skey->env->err
+        &b64size
     );
 
     FREE(skey->str);

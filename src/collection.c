@@ -66,7 +66,7 @@ OCI_Collection * OcilibCollectionInitialize
         (
             OcilibMemoryAllocateObject
             (
-                coll->con->env, coll->con->env->handle, coll->con->err, coll->con->handle,
+                coll->con->env, coll->con->handle,
                 typinf->colcode, typinf->handle, (void *) NULL,
                 OCI_DURATION_SESSION, TRUE, (dvoid **) &coll->handle
             )
@@ -144,7 +144,7 @@ OCI_Boolean OcilibCollectionFree
 
     if ((OCI_OBJECT_ALLOCATED == coll->hstate) || (OCI_OBJECT_ALLOCATED_ARRAY == coll->hstate))
     {
-        OcilibMemoryFreeObject(coll->con->env, coll->con->env->handle, coll->con->err, coll->handle, OCI_DEFAULT);
+        OcilibMemoryFreeObject(coll->con->env, coll->handle, OCI_DEFAULT);
     }
 
     if (OCI_OBJECT_ALLOCATED_ARRAY != coll->hstate)
@@ -254,9 +254,8 @@ OCI_Boolean OcilibCollectionCopy
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollAssign,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         coll_src->handle, coll->handle
     );
 
@@ -354,9 +353,8 @@ OCI_UInt32 OcilibCollectionGetSize
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollSize,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         coll->handle, &value
     );
 
@@ -386,9 +384,8 @@ OCI_Boolean OcilibCollectionTrim
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollTrim,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         (sb4) nb_elem, coll->handle
     );
 
@@ -426,9 +423,8 @@ OCI_Element * OcilibCollectionGetElementByIndex
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollGetElem,
-        coll->con->env->handle, coll->con->err, coll->handle,
+        coll->con->env->handle, CTX_ERR, coll->handle,
         (sb4)index, (boolean*)  &exists, &data,
         (dvoid**)(dvoid*)&ind
     );
@@ -474,9 +470,8 @@ OCI_Boolean OcilibCollectionSetElementByIndex
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollAssignElem,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         (sb4)index, elem->handle,
         elem->pind, coll->handle
     );
@@ -508,9 +503,8 @@ OCI_Boolean OcilibCollectionAppend
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollAppend,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         elem->handle, elem->pind, coll->handle
     );
 
@@ -587,9 +581,8 @@ OCI_Boolean OcilibCollectionDeleteElementByIndex
     {
         CHECK_OCI
         (
-            coll->con->err,
             OCITableDelete,
-            coll->con->env->handle, coll->con->err,
+            coll->con->env->handle, CTX_ERR,
             (sb4)index, coll->handle
         );
     }
@@ -635,7 +628,7 @@ OCI_CollKeyType OcilibCollectionGetKeyType
             (
                 ret,
                 OCICollGetKeytype,
-                coll->con->env->handle, coll->con->err,
+                coll->con->env->handle, CTX_ERR,
                 coll->handle, &keytype
             );
 
@@ -654,7 +647,7 @@ OCI_CollKeyType OcilibCollectionGetKeyType
 
                 sb4 errcode = 0;
 
-                OCI_ERROR_GET(coll->con->err, &errcode, NULL, 0);
+                OCI_ERROR_GET(CTX_ERR, &errcode, NULL, 0);
             }
         }
     }
@@ -692,9 +685,8 @@ OCI_Boolean OcilibCollectionKeyExists
 
     CHECK_OCI
     (
-        coll->con->err,
         OCITableKeyExists,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         (const dbtext*) key, (ub4) OcilibStringDBSize(key),
         coll->handle, (boolean*) &exists
     );
@@ -738,9 +730,8 @@ OCI_Element * OcilibCollectionGetElementByKey
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollKeyGetElem,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         coll->handle, (const dbtext*) key,
         (ub4) OcilibStringDBSize(key), &data, &pind
     );
@@ -789,9 +780,8 @@ OCI_Boolean OcilibCollectionSetElementByKey
 
     CHECK_OCI
     (
-        coll->con->err,
         OCICollKeyAssignElem,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         (const dbtext*) key, (ub4) OcilibStringDBSize(key),
         elem->handle, elem->pind, coll->handle
     );
@@ -827,9 +817,8 @@ OCI_Boolean OcilibCollectionDeleteElementByKey
 
     CHECK_OCI
     (
-        coll->con->err,
         OCITableKeyDelete,
-        coll->con->env->handle, coll->con->err,
+        coll->con->env->handle, CTX_ERR,
         (const dbtext*) key, (ub4) OcilibStringDBSize(key),
         coll->handle
     );
@@ -862,9 +851,8 @@ OCI_UInt32 OcilibCollectionGetCount
     {
         CHECK_OCI
         (
-            coll->con->err,
             OCITableSize,
-            coll->con->env->handle, coll->con->err,
+            coll->con->env->handle, CTX_ERR,
             coll->handle, &value
         );
     }
@@ -872,9 +860,8 @@ OCI_UInt32 OcilibCollectionGetCount
     {
         CHECK_OCI
         (
-            coll->con->err,
             OCICollSize,
-            coll->con->env->handle, coll->con->err,
+            coll->con->env->handle, CTX_ERR,
             coll->handle, &value
         );
     }

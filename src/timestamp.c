@@ -345,9 +345,8 @@ OCI_Boolean OcilibTimestampCopy
 
     CHECK_OCI
     (
-        tmp_tmsp->env->err,
         OCIDateTimeAssign,
-        (dvoid *)tmp_tmsp->env->handle, tmp_tmsp->env->err,
+        (dvoid *)tmp_tmsp->env->handle, CTX_ERR,
         tmp_tmsp_src->handle, tmp_tmsp->handle
     );
 
@@ -401,9 +400,8 @@ OCI_Int32 OcilibTimestampCheck
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeCheck,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp->handle, &value
     );
 
@@ -440,9 +438,8 @@ OCI_Int32 OcilibTimestampCompare
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeCompare,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp->handle, tmsp2->handle,
         &value
     );
@@ -484,9 +481,8 @@ OCI_Boolean OcilibTimestampConstruct
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeConstruct,
-        (dvoid *) tmsp->env->handle, tmsp->env->err,
+        (dvoid *) tmsp->env->handle, CTX_ERR,
         tmsp->handle,
         (sb2) year, (ub1) month, (ub1) day,
         (ub1) hour, (ub1) min,(ub1) sec,
@@ -536,9 +532,8 @@ OCI_Boolean OcilibTimestampConvert
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeConvert,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp_src->handle, tmsp->handle
     );
 
@@ -590,9 +585,8 @@ OCI_Boolean OcilibTimestampFromString
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeFromText,
-        (dvoid *) tmsp->env->handle, tmsp->env->err,
+        (dvoid *) tmsp->env->handle, CTX_ERR,
         (OraText *) dbstr1, (OCI_Size) dbsize1,
         (OraText *) dbstr2, (ub1) dbsize2,
         (OraText *) NULL, (OCI_Size) 0,
@@ -659,9 +653,8 @@ OCI_Boolean OcilibTimestampToString
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeToText,
-        (dvoid *) tmsp->env->handle, tmsp->env->err,
+        (dvoid *) tmsp->env->handle, CTX_ERR,
         tmsp->handle, (OraText *) dbstr2,
         (ub1) dbsize2, (ub1) precision,
         (OraText *) NULL, (OCI_Size) 0,
@@ -719,9 +712,8 @@ OCI_Boolean OcilibTimestampGetDate
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeGetDate,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp->handle, &yr, &mt, &dy
     );
 
@@ -785,9 +777,8 @@ OCI_Boolean OcilibTimestampGetTime
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeGetTime,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp->handle, &hr, &mn, &sc, &fs
     );
 
@@ -864,9 +855,8 @@ OCI_Boolean OcilibTimestampGetTimeZoneName
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeGetTimeZoneName,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp->handle, (ub1*) dbstr,
         (ub4*) &dbsize
     );
@@ -917,9 +907,8 @@ OCI_Boolean OcilibTimestampGetTimeZoneOffset
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeGetTimeZoneOffset,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp->handle, &sb_hour, &sb_min
     );
 
@@ -978,9 +967,8 @@ OCI_Boolean OcilibTimestampIntervalAdd
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeIntervalAdd,
-        (dvoid *)tmp->env->handle, tmp->env->err,
+        (dvoid *)tmp->env->handle, CTX_ERR,
         tmp->handle, itv->handle,
         tmp->handle
     );
@@ -1049,9 +1037,8 @@ OCI_Boolean OcilibTimestampIntervalSub
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeIntervalSub,
-        (dvoid *)tmp->env->handle, tmp->env->err,
+        (dvoid *)tmp->env->handle, CTX_ERR,
         tmp->handle, itv->handle,
         tmp->handle
     );
@@ -1106,9 +1093,8 @@ OCI_Boolean OcilibTimestampSubtract
 
     CHECK_OCI
     (
-        tmsp->env->err,
         OCIDateTimeSubtract,
-        (dvoid *)tmsp->env->handle, tmsp->env->err,
+        (dvoid *)tmsp->env->handle, CTX_ERR,
         tmsp->handle, tmsp2->handle,
         itv->handle
     );
@@ -1157,9 +1143,8 @@ OCI_Boolean OcilibTimestampSysTimestamp
 
     CHECK_OCI
     (
-        tmp_tmsp->env->err,
         OCIDateTimeSysTimeStamp,
-        (dvoid *)tmp_tmsp->env->handle, tmp_tmsp->env->err, tmp_tmsp->handle
+        (dvoid *)tmp_tmsp->env->handle, CTX_ERR, tmp_tmsp->handle
     );
 
     if (OCI_TIMESTAMP == tmsp->type)

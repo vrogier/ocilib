@@ -49,7 +49,7 @@ static OCI_Item * OcilibListCreateItem
     OCI_Int32        size
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Item*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, env
@@ -103,7 +103,7 @@ OCI_List* OcilibListCreate
     OCI_PointerType  type
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_List*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, env
@@ -151,7 +151,7 @@ OCI_Boolean OcilibListFree
     OCI_List *list
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (list ? list->env : NULL)
@@ -185,7 +185,7 @@ void * OcilibListAppend
     OCI_Int32 size
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ void*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, (list ? list->env : NULL)
@@ -231,7 +231,7 @@ OCI_Boolean OcilibListClear
     OCI_List *list
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (list ? list->env : NULL)
@@ -275,7 +275,7 @@ OCI_Boolean OcilibListForEach
     POCI_LIST_FOR_EACH proc
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (list ? list->env : NULL)
@@ -301,7 +301,7 @@ OCI_Boolean OcilibListDisposeAll
     POCI_LIST_DISPOSE proc
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (list ? list->env : NULL)
@@ -396,7 +396,7 @@ OCI_Boolean OcilibListRemove
     void     *data
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (list ? list->env : NULL)

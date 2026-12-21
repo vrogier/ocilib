@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multithreading — OCILIB Tutorials</title>
+<title>Multithreading and the concurrency model — OCILIB Tutorials</title>
 <meta name="description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <link rel="canonical" href="https://ocilib.net/doc/tutorials/multithreading.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OCILIB Tutorials">
-<meta property="og:title" content="Multithreading — OCILIB Tutorials">
+<meta property="og:title" content="Multithreading and the concurrency model — OCILIB Tutorials">
 <meta property="og:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta property="og:url" content="https://ocilib.net/doc/tutorials/multithreading.html">
 <meta property="og:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Multithreading — OCILIB Tutorials">
+<meta name="twitter:title" content="Multithreading and the concurrency model — OCILIB Tutorials">
 <meta name="twitter:description" content="Learn OCILIB, the open-source C and C++ driver for Oracle — hands-on tutorials from first connection to JSON, SODA and advanced features.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/vrogier/ocilib/develop-v5.0.0/images/ocilib-logo-with-text-details.png">
 <link rel="icon" type="image/png" sizes="156x156" href="assets/ocilib-logo-small.png">
@@ -37,81 +37,134 @@
   <div class="sidebar-scrim" id="sidebar-scrim"></div>
   <main class="content">
     <div class="badges"><span class="badge badge-level badge-advanced">Advanced</span><a class="badge badge-demo" href="assets/demo/abort.c.html" target="_blank" rel="noopener" title="open demo/abort.c in a new tab">demo/abort.c</a><a class="badge badge-demo" href="assets/demo/abort.cpp.html" target="_blank" rel="noopener" title="open demo/abort.cpp in a new tab">demo/abort.cpp</a></div>
-    <h1 id="multithreading">Multithreading</h1>
+    <h1 id="multithreading-and-the-concurrency-model">Multithreading and the concurrency model</h1>
 <p><strong>Objectives</strong> — by the end of this page you will be able to:</p>
 <ul>
-<li>create a thread-safe environment (<code>OCI_ENV_THREADED</code>)</li>
-<li>state the object-sharing rules across threads</li>
-<li>use per-thread error contexts correctly</li>
+<li>choose among the three environment threading tiers</li>
+<li>state the object-sharing rules across threads, and what a connection domain is</li>
+<li>use per-thread error reporting correctly</li>
+<li>know the one designed cross-thread exception, and the rules for callbacks</li>
 </ul>
 <h2 id="concepts">Concepts</h2>
-<p>Oracle's client library is thread-capable, but you must <em>tell</em> the library your
-program uses threads — the environment's threaded flag engages the internal
-synchronization:</p>
+<p>Oracle's client library is thread-capable, but you must <em>tell</em> it how your
+program uses threads.</p>
+<p>The choice happens once, at environment creation, and it cannot change for the
+lifetime of that environment.</p>
+<p>It is not one flag but a <em>tier</em> decision, and each tier trades guarantees
+against synchronization cost.</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>C flags</th>
+<th>C++ flags</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Non-threaded</td>
+<td><code>OCI_ENV_DEFAULT</code></td>
+<td><code>Environment::Default</code></td>
+<td>single-threaded use — fastest, no synchronization at all</td>
+</tr>
+<tr>
+<td>Serialized threaded</td>
+<td><code>OCI_ENV_THREADED</code> | <code>OCI_ENV_NO_MUTEX</code></td>
+<td><em>(advanced — see note)</em></td>
+<td>cross-thread use valid only under your own full serialization</td>
+</tr>
+<tr>
+<td>Shared threaded</td>
+<td><code>OCI_ENV_THREADED</code></td>
+<td><code>Environment::Threaded</code></td>
+<td>independent objects may be used concurrently — the general answer</td>
+</tr>
+</tbody>
+</table>
+<p>The default tier is the right choice for single-threaded applications: OCI is
+created without threading support and OCILIB engages no locking.</p>
+<p>Using such an environment from multiple threads is outside the supported
+contract — even if you believe you are serializing every call yourself.</p>
+<p>If a multithreaded program wants supported cross-thread use, it creates a
+threaded environment.</p>
+<p>The serialized tier is for advanced designs — typically one environment per
+worker thread — where the whole environment (and everything derived from it)
+is externally serialized, so Oracle mutexes nothing.</p>
+<p>Events are incompatible with that tier, because Oracle's own callback threads
+would violate the serialization — creating an environment with the events
+flag implies shared threaded mode, even without the threaded flag.</p>
+<p>The effective mode of an environment — after this normalization — can be read
+back with <code>OCI_EnvironmentGetMode()</code> — C++: <code>Environment::GetMode()</code>.</p>
+<p>Oracle 21c introduced an improved client multithreading mode with significantly
+lower client-side CPU cost under concurrency. Setting the
+<code>OCILIB_ENABLE_THREADED_V2</code> environment variable opts into it (measured gain:
+up to ~60% throughput on heavily concurrent pooled workloads). Only enable it
+if your application creates its environment(s) once and never recreates one
+after destroying it — current Oracle clients crash on recreation after a
+teardown in the new mode (see the concurrency contract page).</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_Environment</span><span class="w"> </span><span class="o">*</span><span class="n">env</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_EnvironmentCreate</span><span class="p">(</span>
 <span class="w">    </span><span class="n">err_handler</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span>
-<span class="w">    </span><span class="n">OCI_ENV_THREADED</span><span class="p">);</span><span class="w">     </span><span class="cm">/* enables internal synchronization */</span>
+<span class="w">    </span><span class="n">OCI_ENV_THREADED</span><span class="p">);</span><span class="w">          </span><span class="cm">/* shared threaded tier */</span>
 </pre></div>
 </div><div class="code-pane" data-lang="cpp" hidden><div class="highlight"><pre><span></span><span class="n">ocilib</span><span class="o">::</span><span class="n">Environment</span><span class="w"> </span><span class="nf">env</span><span class="p">(</span><span class="n">Environment</span><span class="o">::</span><span class="n">Threaded</span><span class="p">);</span>
 <span class="cm">/* combine: Environment::Threaded | Environment::Events */</span>
 </pre></div>
 </div></div>
-<table>
-<thead>
-<tr>
-<th>C enum</th>
-<th>C++ enum</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>OCI_ENV_DEFAULT</code></td>
-<td><code>Environment::Default</code></td>
-<td>single-threaded app — no sync overhead</td>
-</tr>
-<tr>
-<td><code>OCI_ENV_THREADED</code></td>
-<td><code>Environment::Threaded</code></td>
-<td>threads will call the API — mutexes engaged</td>
-</tr>
-<tr>
-<td><code>OCI_ENV_EVENTS</code></td>
-<td><code>Environment::Events</code></td>
-<td>notification/event work (Part 7)</td>
-</tr>
-</tbody>
-</table>
+<p>One more Oracle rule worth knowing: threading is process-wide inside the OCI
+client — once any environment in the process is threaded, the Oracle client
+operates in threaded mode everywhere.</p>
 <h2 id="the-sharing-rules">The sharing rules</h2>
+<p>Two definitions carry the whole model.</p>
+<p>A <strong>connection domain</strong> is one connection plus everything derived from it or
+tied to its server session: statements, resultsets, transactions, LOBs, type
+information, objects, collections, AQ and direct-path objects, subscriptions
+created from it.</p>
+<p><strong>Independent objects</strong> are objects that share no connection domain and are
+not copies or wrappers of the same underlying object — two distinct
+connections, or two distinct environment-created values, are independent.</p>
 <table>
 <thead>
 <tr>
 <th>Object</th>
-<th>Safe to share across threads?</th>
+<th>Share across threads?</th>
+<th>Concurrent use?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>environment</td>
 <td>✓ — it <em>is</em> the synchronization root</td>
-</tr>
-<tr>
-<td>connection</td>
-<td>✗ — one per thread; hand it off with synchronization, don't use it concurrently</td>
-</tr>
-<tr>
-<td>statement / resultset</td>
-<td>✗ — one thread at a time; hand it off, don't share</td>
+<td>yes, as the root of independent work</td>
 </tr>
 <tr>
 <td>pool</td>
-<td>✓ — built for concurrent checkouts (this is what it's for)</td>
+<td>✓ — built for it</td>
+<td>concurrent checkout/return of distinct connections</td>
+</tr>
+<tr>
+<td>connection domain</td>
+<td>handoff only</td>
+<td>✗ — one thread at a time</td>
+</tr>
+<tr>
+<td>distinct environment values (dates, timestamps, intervals, numbers, vectors, JSON)</td>
+<td>✓</td>
+<td>yes — distinct objects are fully concurrent</td>
 </tr>
 </tbody>
 </table>
+<p>The rule behind the table: the same mutable object must never be used
+concurrently, even for operations that look read-only — Oracle handles are
+opaque and OCILIB objects carry cached state.</p>
+<p>Passing an object from one thread to another is fine when the transfer is
+synchronized — a mutex, a queue, a thread join — so that everything the first
+thread did is visible to the second.</p>
+<p>Pool checkout/return is the idiomatic form of that handoff: it already
+contains the synchronization you need.</p>
 <p>So the canonical threaded design: <strong>one threaded environment + one pool + a
-connection per worker thread</strong> — each worker runs its own statements on its own
-connection.</p>
+connection per worker thread</strong> — each worker runs its own statements on its
+own connection.</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="cm">/* worker */</span>
 <span class="n">OCI_Connection</span><span class="w"> </span><span class="o">*</span><span class="n">cn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_PoolGetConnection</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">);</span><span class="w">   </span><span class="cm">/* my own session */</span>
 <span class="n">OCI_Statement</span><span class="w">  </span><span class="o">*</span><span class="n">st</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_StatementCreate</span><span class="p">(</span><span class="n">cn</span><span class="p">);</span>
@@ -126,12 +179,67 @@ connection.</p>
 <span class="cm">/* scope exit → statement + connection released back to the pool */</span>
 </pre></div>
 </div></div>
+<h2 id="one-connection-one-thread-at-a-time">One connection, one thread at a time</h2>
+<p>Why so strict? A database session is not a socket — it carries transaction
+state, session state, failover state and statement cache state.</p>
+<p>Oracle's own answer to two threads sharing one service context is to serialize
+or block them, not to run them in parallel — so even if it were safe, there is
+no parallelism to gain.</p>
+<p>Parallel server work requires parallel sessions; that is what the pool is for.</p>
+<p>Configuration follows the same ownership logic: object properties may be
+changed by the thread that currently owns the domain.</p>
+<p>Environment-wide and pool settings are configuration — establish them before
+the worker threads start.</p>
+<p>And destroying any object must never overlap a use of that object or its
+domain — quiesce first, then destroy.</p>
+<p>There is exactly one designed exception: the connection break.</p>
+<p>A thread blocked in a long-running call can be interrupted from another
+thread — in shared threaded mode only — because that is what the break
+primitive exists for.</p>
+<h2 id="environment-created-values">Environment-created values</h2>
+<p>Dates, timestamps, intervals, numbers, vectors and JSON values created from
+the environment belong to no connection domain.</p>
+<p>Distinct value objects may be created, used and destroyed fully concurrently
+in shared threaded mode — this is what makes it safe for worker threads to
+manipulate scalar values without any locking of their own.</p>
+<p>Environment format slots are the one refinement: distinct format slots are
+independent storage and may be set concurrently.</p>
+<p>But one slot is an ordinary mutable object — and a pointer returned by the
+format getter is borrowed, invalid as soon as that slot is changed.</p>
 <h2 id="errors-per-thread">Errors per thread</h2>
-<p>The narrow exception to the no-concurrent-connection rule is
-<code>OCI_ConnectionBreak()</code> / <code>Connection::Break()</code>: it is specifically designed to
-be called from another thread to interrupt a blocking call on that connection.</p>
-<p>Last-error is <strong>thread-local</strong> — each thread sees its own.</p>
-<p>The error handler callback also fires on the calling thread.</p>
+<p>Error reporting is thread-local by design — each thread has its own
+last-error object, and reading it never reports another thread's error.</p>
+<p>The error object pointer you get back is borrowed: do not keep it, do not pass
+it to another thread.</p>
+<p>A registered error handler callback fires synchronously on the thread that
+raised the error — so the handler always sees the failing thread's context.</p>
+<p>Behind the scenes, OCILIB gives every concurrent operation its own Oracle
+error handle for the duration of the call, which is exactly why concurrent
+operations cannot overwrite each other's diagnostics.</p>
+<h2 id="callbacks-and-threads">Callbacks and threads</h2>
+<p>Notification, AQ, high-availability and token-renewal callbacks are concurrent
+contexts: Oracle may invoke them on its own listener threads or on arbitrary
+threads acquiring objects — never on a thread you choose.</p>
+<p>Keep them short, and never assume anything about the thread they run on.</p>
+<p>Transient objects handed to a callback are valid only for the documented
+callback lifetime.</p>
+<p>The connection rule applies inside callbacks exactly as everywhere else: if
+callback work needs the parent connection (an AQ dequeue, say), no other
+thread may be using that domain at the same time — the practical designs are a
+connection reserved for asynchronous work, or an independent connection for
+the callback.</p>
+<p>The user context pointer you pass to a callback is yours: its lifetime and its
+synchronization are your responsibility — quiesce the callback stream before
+freeing what it points at.</p>
+<h2 id="c-notes">C++ notes</h2>
+<p>The C++ API inherits exactly the same rules — one connection domain, one
+thread at a time.</p>
+<p>The automatic lifetime machinery is thread-aware: distinct wrapper objects
+sharing one control block may be copied and destroyed concurrently at the
+<em>ownership</em> level, the way <code>shared_ptr</code> copies can.</p>
+<p>But that is ownership bookkeeping, not operations: concurrent member calls on
+the same underlying object remain invalid, and copies wrapping one C handle
+count as the same object.</p>
 <div class="admonition important">
 <p class="admonition-title">Concurrent connection use is unsupported</p>
 <p>Even where OCI serializes individual calls on a service context, an OCILIB
@@ -158,7 +266,9 @@ Parallel work needs parallel connections (the pool).</p>
 always; <code>OCI_ENV_THREADED</code> is checked at environment creation —
 forgetting it is the classic crash-under-load bug. Any standard threading
 library works — <code>std::mutex</code> in C++, C11 <code>mtx_t</code>, or <code>pthread</code> directly —
-the OCI side only cares about the environment flag.</p>
+the OCI side only cares about the environment flag. If you need events,
+pass the events flag upfront: it implies threaded mode and cannot be
+enabled later.</p>
 </div>
 <h2 id="try-it-yourself">Try it yourself</h2>
 <ol>
@@ -172,11 +282,15 @@ the OCI side only cares about the environment flag.</p>
 <li><strong>Forgetting the threaded flag</strong> — intermittent corruption/crashes, worst kind.</li>
 <li><strong>Sharing statements across threads</strong> — race on the cursor state.</li>
 <li><strong>Reading last-error on the wrong thread</strong> — you see <em>that</em> thread's error.</li>
+<li><strong>Using the parent connection inside a notification callback</strong> — same-domain concurrency, just less visible.</li>
+<li><strong>Enabling events late</strong> — impossible by design; events must be decided at creation.</li>
 </ul>
 <h2 id="recap">Recap</h2>
 <ul>
 <li>Threaded environment upfront; env/pool shared, connections-per-worker, statements
   never shared.</li>
+<li>Distinct environment-created values are fully concurrent; errors are per-thread;
+  the connection break is the one designed cross-thread exception.</li>
 </ul>
 <p><strong>Checkpoint:</strong> next page — put pool + threads + statements together.</p>
     <nav class="prev-next"><a class="pn-link pn-prev" href="pool-tuning.html"><span class="pn-dir">← Previous</span>Pool tuning &amp; monitoring</a><a class="pn-link pn-next" href="checkpoint-3.html"><span class="pn-dir">Next →</span>Checkpoint 3 pool workers</a></nav>

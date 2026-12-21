@@ -58,6 +58,106 @@ namespace TestCApi
         ASSERT_EQ(MaxThread, ConnCreatedCount);
     }
 
+    TEST(TestPool, ConcurrentCheckoutErrorIsolation)
+    {
+        /* many threads check out pooled connections and execute statements
+           against thread-unique nonexistent tables: ORA-00942 diagnostics
+           embed the table name, so any cross-thread error-handle contamination
+           shows up as a mismatched message. This is the end-to-end validation
+           of the per-call error handle isolation in shared threaded mode */
+
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        const auto pool = OCI_PoolCreate(GetAuthInfo(), DBS, OCI_POOL_SESSION, 0, 10, 1);
+        ASSERT_NE(nullptr, pool);
+
+        constexpr int WorkerCount    = 4;
+        constexpr int IterationCount = 50;
+
+        std::atomic<int> failures{ 0 };
+        std::vector<std::thread> workers;
+
+        for (int w = 0; w < WorkerCount; w++)
+        {
+            workers.emplace_back([pool, w, &failures, IterationCount]
+            {
+                const String table = OTEXT("POOL_ISO_NOEXIST_") + TO_STRING(w);
+
+                for (int i = 0; i < IterationCount; i++)
+                {
+                    const auto conn = OCI_PoolGetConnection(pool, nullptr, nullptr);
+
+                    if (!conn)
+                    {
+                        failures++;
+                        continue;
+                    }
+
+                    const auto stmt = OCI_StatementCreate(conn);
+
+                    if (!stmt)
+                    {
+                        failures++;
+                        OCI_ConnectionFree(conn);
+                        continue;
+                    }
+
+                    const String sql = OTEXT("select * from ") + table;
+
+                    OCI_StatementPrepare(stmt, sql.c_str());
+
+                    if (OCI_StatementExecutePrepared(stmt))
+                    {
+                        /* selecting from a nonexistent table must fail */
+                        failures++;
+                    }
+                    else
+                    {
+                        const auto err = OCI_GetLastError();
+
+                        if (!err)
+                        {
+                            failures++;
+                        }
+                        else
+                        {
+                            const auto msg = OCI_ErrorGetMessage(err);
+
+                            if (!msg)
+                            {
+                                failures++;
+                            }
+                            else
+                            {
+                                /* the diagnostics must reference THIS thread's
+                                   table - cross-thread contamination shows up
+                                   as a foreign table name or a missing one */
+                                const String message = msg;
+
+                                if (message.find(table) == String::npos)
+                                {
+                                    failures++;
+                                }
+                            }
+                        }
+                    }
+
+                    OCI_StatementFree(stmt);
+                    OCI_ConnectionFree(conn);
+                }
+            });
+        }
+
+        for (auto& worker : workers)
+        {
+            worker.join();
+        }
+
+        ASSERT_TRUE(OCI_PoolFree(pool));
+        ASSERT_EQ(0, failures.load());
+    }
+
     class TestSessionPool : public ::testing::Test
     {
     protected:

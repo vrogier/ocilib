@@ -57,7 +57,7 @@
                 OCIInd *ind  = NULL;                                                    \
                 type   *data = (type *) OcilibObjectGetAttr(obj, index, &ind);          \
                                                                                         \
-                CHECK_OCI(obj->con->err, func, __VA_ARGS__);                            \
+                CHECK_OCI(func, __VA_ARGS__);                            \
                                                                                         \
                 *ind = OCI_IND_NOTNULL;                                                 \
             }                                                                           \
@@ -185,24 +185,21 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 
     /* create a local REF to store a REF to the object real type */
 
-    CHECK(OcilibMemoryAllocateObject(typinf->con->env, typinf->con->env->handle, typinf->con->err,
-                                     typinf->con->handle, SQLT_REF, (OCIType *)0,
+    CHECK(OcilibMemoryAllocateObject(typinf->con->env, typinf->con->handle, SQLT_REF, (OCIType *)0,
                                      NULL, OCI_DURATION_SESSION, 0, (void**)&ref));
 
     CHECK_OCI
     (
-        typinf->con->err,
         OCIObjectGetTypeRef,
         typinf->con->env->handle,
-        typinf->con->err,
+        CTX_ERR,
         (dvoid*)object, ref
     );
 
     CHECK_OCI
     (
-        typinf->con->err,
         OCITypeByRef, typinf->con->env->handle,
-        typinf->con->err, ref,
+        CTX_ERR, ref,
         OCI_DURATION_SESSION, OCI_TYPEGET_HEADER,
         &tdo
     );
@@ -243,9 +240,8 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
 
     CHECK_OCI
     (
-        typinf->con->err,
         OCIDescribeAny,
-        typinf->con->handle, typinf->con->err,
+        typinf->con->handle, CTX_ERR,
         (dvoid *)tdo, 0, OCI_OTYPE_PTR, OCI_DEFAULT,
         OCI_PTYPE_UNK, descr
     );
@@ -253,8 +249,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_DESCRIBE, OCI_ATTR_PARAM,
-        descr, &param, NULL,
-        typinf->con->err
+        descr, &param, NULL
     );
 
     CHECK(OcilibStringGetAttribute(typinf->con, param, OCI_DTYPE_PARAM,
@@ -281,7 +276,7 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
         {
             if (NULL != ref)
             {
-                OcilibMemoryFreeObject(typinf->con->env, typinf->con->env->handle, typinf->con->err, ref, OCI_DEFAULT);
+                OcilibMemoryFreeObject(typinf->con->env, ref, OCI_DEFAULT);
             }
 
             if (NULL != descr)
@@ -655,7 +650,7 @@ OCI_Object * OcilibObjectInitialize
             obj->hstate = OCI_OBJECT_ALLOCATED;
         }
 
-        CHECK(OcilibMemoryAllocateObject(obj->con->env, obj->con->env->handle, obj->con->err, obj->con->handle,
+        CHECK(OcilibMemoryAllocateObject(obj->con->env, obj->con->handle,
                                          (OCITypeCode)obj->typinf->typecode, obj->typinf->handle,
                                          (dvoid *) NULL, (OCIDuration) OCI_DURATION_SESSION,
                                          (OCI_Boolean) TRUE, (dvoid **) &obj->handle));
@@ -679,7 +674,7 @@ OCI_Object * OcilibObjectInitialize
         {
             sword ret;
 
-            OCI_CALL(ret, OCIObjectGetProperty, obj->con->env->handle, obj->con->err,
+            OCI_CALL(ret, OCIObjectGetProperty, obj->con->env->handle, CTX_ERR,
                      obj->handle,
                      (OCIObjectPropId) OCI_OBJECTPROP_LIFETIME,
                      (void *) &obj->type, &size);
@@ -696,9 +691,8 @@ OCI_Object * OcilibObjectInitialize
         {
             CHECK_OCI
             (
-                obj->con->err,
                 OCIObjectGetInd,
-                obj->con->env->handle, obj->con->err,
+                obj->con->env->handle, CTX_ERR,
                 (dvoid *)obj->handle,
                 (dvoid **) &obj->tab_ind
             );
@@ -963,7 +957,7 @@ OCI_Boolean OcilibObjectFree
 
     if ((OCI_OBJECT_ALLOCATED == obj->hstate) || (OCI_OBJECT_ALLOCATED_ARRAY == obj->hstate))
     {
-        OcilibMemoryFreeObject(obj->con->env, obj->con->env->handle, obj->con->err, obj->handle, OCI_DEFAULT);
+        OcilibMemoryFreeObject(obj->con->env, obj->handle, OCI_DEFAULT);
     }
 
     if (OCI_OBJECT_ALLOCATED_ARRAY != obj->hstate)
@@ -1070,9 +1064,8 @@ OCI_Boolean OcilibObjectCopy
 
     CHECK_OCI
     (
-        obj->con->err,
         OCIObjectCopy,
-        obj->con->env->handle, obj->con->err, obj->con->handle,
+        obj->con->env->handle, CTX_ERR, obj->con->handle,
         obj_src->handle, (obj_src->tab_ind + obj_src->idx_ind),
         obj->handle, (obj->tab_ind + obj->idx_ind),
         obj->typinf->handle, OCI_DURATION_SESSION, OCI_DEFAULT
@@ -1745,7 +1738,7 @@ OCI_Boolean OcilibObjectSetNumber
         OCI_CDT_NUMERIC,
         OCINumber,
         OCINumberAssign,
-        obj->con->err,
+        CTX_ERR,
         value->handle,
         data
     );
@@ -1898,7 +1891,7 @@ OCI_Boolean OcilibObjectSetString
         OCIInd     *ind  = NULL;
         OCIString **data = (OCIString **)OcilibObjectGetAttr(obj, index, &ind);
 
-        CHECK(OcilibStringToStringPtr(obj->con->env, obj->con->env->handle, data, obj->con->err, value));
+        CHECK(OcilibStringToStringPtr(obj->con->env, data, value));
 
         *ind = OCI_IND_NOTNULL;
     }
@@ -1926,7 +1919,7 @@ OCI_Boolean OcilibObjectSetRaw
         OCIRaw*,
         OCIRawAssignBytes,
         obj->con->env->handle,
-        obj->con->err,
+        CTX_ERR,
         (ub1*) value,
         len,
         data
@@ -1949,7 +1942,7 @@ OCI_Boolean OcilibObjectSetDate
         OCI_CDT_DATETIME,
         OCIDate,
         OCIDateAssign,
-        obj->con->err,
+        CTX_ERR,
         value->handle,
         data
     );
@@ -1974,7 +1967,7 @@ OCI_Boolean OcilibObjectSetTimestamp
         OCIDateTime*,
         OCIDateTimeAssign,
         (dvoid *) obj->con->env->handle,
-        obj->con->err,
+        CTX_ERR,
         value->handle, *data
     );
 
@@ -2012,7 +2005,7 @@ OCI_Boolean OcilibObjectSetInterval
         OCIInterval*,
         OCIIntervalAssign,
         (dvoid *) obj->con->env->handle,
-        obj->con->err,
+        CTX_ERR,
         value->handle,
         *data
     );
@@ -2049,7 +2042,7 @@ OCI_Boolean OcilibObjectSetColl
         OCIColl*,
         OCICollAssign,
         obj->con->env->handle,
-        obj->con->err,
+        CTX_ERR,
         value->handle,
         *data
     );
@@ -2072,7 +2065,7 @@ OCI_Boolean OcilibObjectSetObject
         void,
         OCIObjectCopy,
         obj->con->env->handle,
-        obj->con->err,
+        CTX_ERR,
         obj->con->handle,
         value->handle,
         (value->tab_ind + value->idx_ind),
@@ -2101,7 +2094,7 @@ OCI_Boolean OcilibObjectSetLob
         OCILobLocator*,
         OCILobLocatorAssign,
         obj->con->handle,
-        obj->con->err,
+        CTX_ERR,
         value->handle,
         (OCILobLocator **) data
     );
@@ -2124,7 +2117,7 @@ OCI_Boolean OcilibObjectSetFile
         OCILobLocator*,
         OCILobLocatorAssign,
         obj->con->handle,
-        obj->con->err,
+        CTX_ERR,
         value->handle,
         (OCILobLocator **) data
     );
@@ -2147,7 +2140,7 @@ OCI_Boolean OcilibObjectSetReference
         OCIRef*,
         OCIRefAssign,
         obj->con->env->handle,
-        obj->con->err,
+        CTX_ERR,
         value->handle,
         data
     );
@@ -2278,9 +2271,8 @@ OCI_Boolean OcilibObjectGetSelfReference
 
     CHECK_OCI
     (
-        obj->con->err,
         OCIObjectGetObjectRef,
-        obj->con->env->handle, obj->con->err,
+        obj->con->env->handle, CTX_ERR,
         obj->handle, ref->handle
     );
 

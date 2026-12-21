@@ -342,8 +342,7 @@ static OCI_Boolean OcilibStatementGetParseBinds
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_BIND_COUNT,
-            stmt->handle, &count, NULL,
-            stmt->con->err
+            stmt->handle, &count, NULL
         );
 
         stmt->parse_binds = (OCI_ParseBinds*)OcilibMemoryAlloc(stmt->con->env,OCI_IPC_VOID, sizeof(OCI_ParseBinds), 1, TRUE);
@@ -373,10 +372,9 @@ static OCI_Boolean OcilibStatementGetParseBinds
 
         CHECK_OCI
         (
-            stmt->con->err,
             OCIStmtGetBindInfo,
             stmt->handle,
-            stmt->con->err,
+            CTX_ERR,
             count, 1, &found,
             bvnp, bvnl,
             invp, inpl,
@@ -499,9 +497,8 @@ static OCI_Boolean OcilibStatementReset
             {
                 CHECK_OCI
                 (
-                    stmt->con->err,
                     OCIStmtRelease,
-                    stmt->handle, stmt->con->err, NULL, 0, mode
+                    stmt->handle, CTX_ERR, NULL, 0, mode
                 );
             }
             else
@@ -590,9 +587,8 @@ static OCI_Boolean OcilibStatementBindCheck
                     {
                         CHECK_OCI
                         (
-                            bnd->stmt->con->err,
                             OCINumberAssign,
-                            bnd->stmt->con->err,
+                            CTX_ERR,
                             src_num->handle, dst_num
                         );
                     }
@@ -618,9 +614,8 @@ static OCI_Boolean OcilibStatementBindCheck
             {
                 CHECK_OCI
                 (
-                    bnd->stmt->con->err,
                     OCIDateAssign,
-                    bnd->stmt->con->err,
+                    CTX_ERR,
                     src_date->handle, dst_date
                 );
             }
@@ -708,9 +703,8 @@ static OCI_Boolean OcilibStatementBindUpdate
                 {
                     CHECK_OCI
                     (
-                        bnd->stmt->con->err,
                         OCINumberAssign,
-                        bnd->stmt->con->err,
+                        CTX_ERR,
                         src_num, dst_num->handle
                     );
                 }
@@ -755,9 +749,8 @@ static OCI_Boolean OcilibStatementBindUpdate
         {
             CHECK_OCI
             (
-                bnd->stmt->con->err,
                 OCIDateAssign,
-                bnd->stmt->con->err, src_date,
+                CTX_ERR, src_date,
                 dst_date->handle
             );
         }
@@ -1209,8 +1202,7 @@ OCI_Statement * OcilibStatementInitialize
             CHECK_ATTRIB_GET
             (
                 OCI_HTYPE_STMT, OCI_ATTR_STATEMENT,
-                stmt->handle, &dbstr, &dbsize,
-                stmt->con->err
+                stmt->handle, &dbstr, &dbsize
             );
 
             if (NULL !=  dbstr)
@@ -1296,8 +1288,7 @@ static OCI_Boolean OcilibStatementCheckImplicitResultsets
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_IMPLICIT_RESULT_COUNT,
-            stmt->handle, &stmt->nb_stmt, NULL,
-            stmt->con->err
+            stmt->handle, &stmt->nb_stmt, NULL
         );
 
         if (stmt->nb_stmt > 0)
@@ -1315,7 +1306,7 @@ static OCI_Boolean OcilibStatementCheckImplicitResultsets
             {
                 sword rs_next;
 
-                OCI_CALL(rs_next, OCIStmtGetNextResult, stmt->handle, stmt->con->err, (dvoid  **)&result, &rs_type, OCI_DEFAULT);
+                OCI_CALL(rs_next, OCIStmtGetNextResult, stmt->handle, CTX_ERR, (dvoid  **)&result, &rs_type, OCI_DEFAULT);
 
                 if (OCI_SUCCESS != rs_next)
                 {
@@ -1375,8 +1366,7 @@ static OCI_Boolean OcilibStatementBatchErrorInit
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_STMT, OCI_ATTR_NUM_DML_ERRORS,
-        stmt->handle, &err_count, NULL,
-        stmt->con->err
+        stmt->handle, &err_count, NULL
     );
 
     if (err_count > 0)
@@ -1408,8 +1398,8 @@ static OCI_Boolean OcilibStatementBatchErrorInit
 
             sword ret;
 
-            OCI_CALL(ret, OCIParamGet, (dvoid *) stmt->con->err, OCI_HTYPE_ERROR,
-                     stmt->con->err, (dvoid **) (void *) &hndl, i);
+            OCI_CALL(ret, OCIParamGet, (dvoid *) CTX_ERR, OCI_HTYPE_ERROR,
+                     CTX_ERR, (dvoid **) (void *) &hndl, i);
 
             if (NULL != hndl)
             {
@@ -1423,7 +1413,7 @@ static OCI_Boolean OcilibStatementBatchErrorInit
 
                 OCI_CALL(rethndl, OCIAttrGet, (dvoid *)hndl, (ub4)OCI_HTYPE_ERROR,
                          (void *)&row, (ub4 *)NULL,
-                         (ub4)OCI_ATTR_DML_ROW_OFFSET, stmt->con->err);
+                         (ub4)OCI_ATTR_DML_ROW_OFFSET, CTX_ERR);
 
                 OCI_ERROR_GET(hndl, &err_code, err_msg, err_size);
 
@@ -1515,9 +1505,8 @@ OCI_Boolean OcilibStatementPrepareInternal
 
         CHECK_OCI
         (
-            stmt->con->err,
             OCIStmtPrepare2,
-            stmt->con->handle, &stmt->handle, stmt->con->err, (OraText *) dbstr,
+            stmt->con->handle, &stmt->handle, CTX_ERR, (OraText *) dbstr,
             (ub4) dbsize, NULL, 0, (ub4) OCI_NTV_SYNTAX, (ub4) mode
         );
     }
@@ -1528,9 +1517,8 @@ OCI_Boolean OcilibStatementPrepareInternal
     {
         CHECK_OCI
         (
-            stmt->con->err,
             OCIStmtPrepare,
-            stmt->handle,stmt->con->err, (OraText *) dbstr, (ub4) dbsize,
+            stmt->handle,CTX_ERR, (OraText *) dbstr, (ub4) dbsize,
             (ub4) OCI_NTV_SYNTAX, (ub4) OCI_DEFAULT
         );
     }
@@ -1540,8 +1528,7 @@ OCI_Boolean OcilibStatementPrepareInternal
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_STMT, OCI_ATTR_STMT_TYPE,
-        stmt->handle, &stmt->type, NULL,
-        stmt->con->err
+        stmt->handle, &stmt->type, NULL
     );
 
     /* update statement status */
@@ -1617,7 +1604,7 @@ OCI_Boolean OcilibStatementExecuteInternal
 
     sword ret;
 
-    OCI_CALL(ret, OCIStmtExecute, stmt->con->handle, stmt->handle, stmt->con->err,
+    OCI_CALL(ret, OCIStmtExecute, stmt->con->handle, stmt->handle, CTX_ERR,
              iters, (ub4)0, (OCISnapshot *)NULL,
              (OCISnapshot *)NULL, mode);
 
@@ -1637,7 +1624,7 @@ OCI_Boolean OcilibStatementExecuteInternal
 
     if (OCI_SUCCESS_WITH_INFO == ret)
     {
-        OcilibExceptionOCI(&ocilib_call_context, stmt->con->err, ret);
+        OcilibExceptionOCI(&ocilib_call_context, ret);
     }
 
     /* on batch mode, check if any error occurred */
@@ -1711,11 +1698,11 @@ OCI_Boolean OcilibStatementExecuteInternal
 
         OCI_CALL(ret2, OCIAttrGet, (dvoid *)stmt->handle, (ub4)OCI_HTYPE_STMT,
                  (dvoid *)&stmt->err_pos, (ub4 *)NULL,
-                 (ub4)OCI_ATTR_PARSE_ERROR_OFFSET, stmt->con->err);
+                 (ub4)OCI_ATTR_PARSE_ERROR_OFFSET, CTX_ERR);
 
         /* raise exception */
 
-        THROW(OcilibExceptionOCI, stmt->con->err, ret);
+        THROW(OcilibExceptionOCI, ret);
     }
 
     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("handle=[%p] type=[%d]"), stmt, (OCI_Int32) stmt->type);
@@ -4330,8 +4317,7 @@ OCI_Boolean OcilibStatementSetPrefetchSize
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_STMT, OCI_ATTR_PREFETCH_ROWS,
-            stmt->handle, &stmt->prefetch_size, sizeof(stmt->prefetch_size),
-            stmt->con->err
+            stmt->handle, &stmt->prefetch_size, sizeof(stmt->prefetch_size)
         );
     }
 
@@ -4382,8 +4368,7 @@ OCI_Boolean OcilibStatementSetPrefetchMemory
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_STMT, OCI_ATTR_PREFETCH_MEMORY,
-            stmt->handle, &stmt->prefetch_mem, sizeof(stmt->prefetch_mem),
-            stmt->con->err
+            stmt->handle, &stmt->prefetch_mem, sizeof(stmt->prefetch_mem)
         );
     }
 
@@ -4583,8 +4568,7 @@ OCI_UInt64 OcilibStatementGetAffectedRows
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_UB8_ROW_COUNT,
-            stmt->handle, &count64, NULL,
-            stmt->con->err
+            stmt->handle, &count64, NULL
         );
 
         count = (OCI_UInt64) count64;
@@ -4599,8 +4583,7 @@ OCI_UInt64 OcilibStatementGetAffectedRows
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_ROW_COUNT,
-            stmt->handle, &count32, NULL,
-            stmt->con->err
+            stmt->handle, &count32, NULL
         );
 
         count = (OCI_UInt64) count32;
@@ -4844,8 +4827,7 @@ OCI_SQLCommand OcilibStatementGetSqlCommand
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_STMT, OCI_ATTR_SQLFNCODE,
-        stmt->handle, &code, NULL,
-        stmt->con->err
+        stmt->handle, &code, NULL
     );
 
     if (code < sizeof(OcilibSqlFunctionCodeMap) / sizeof(OcilibSqlFunctionCodeMap[0]))

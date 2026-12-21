@@ -185,7 +185,7 @@ testlog.manifest
 *.recipe
 *.txt
 !doc/tutorials/requirements.txt
-!doxygen/CppLifetime.txt
+!doxygen/*.txt
 
 # misc. VS files
 *.lock

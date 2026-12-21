@@ -820,6 +820,8 @@ namespace ocilib
             Default  = OCI_ENV_DEFAULT,
             /** Enable support for multi-threading */
             Threaded = OCI_ENV_THREADED,
+            /** Advanced modifier of Threaded: externally serialized tier, no internal mutexes */
+            NoMutex = OCI_ENV_NO_MUTEX,
             /** Enable support for events related to subscriptions, HA and AQ notifications */
             Events = OCI_ENV_EVENTS
         };
@@ -1753,6 +1755,11 @@ namespace ocilib
          *   The user may request a session with the same tags in order to have a
          *   session with the same attributes"
          *
+         * @note
+         * In a threaded environment, distinct connections may be checked out and used
+         * concurrently by different threads; checkout/return is also the idiomatic
+         * cross-thread handoff mechanism. See @ref concurrency.
+         *
          */
         [[nodiscard]] Connection GetConnection(StringArg sessionTag = OCI_TEXT(""));
 
@@ -2402,6 +2409,11 @@ namespace ocilib
          *
          * @note
          * The current call will abort and will raise an exception
+         *
+         * @note
+         * In a shared threaded environment, this is the only operation designed to be
+         * called from another thread while a thread is blocked inside the connection
+         * domain. See @ref concurrency.
          *
          */
         void Break();

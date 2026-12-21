@@ -95,11 +95,9 @@ OCI_SYM_LOCAL OCI_Boolean OcilibMemoryFreeDescriptorArray
     ub4              nb_elem
 );
 
-OCI_SYM_LOCAL sword OcilibMemoryAllocateObject
+OCI_SYM_LOCAL OCI_Boolean OcilibMemoryAllocateObject
 (
     OCI_Environment *libenv,
-    OCIEnv          *env,
-    OCIError        *err,
     CONST OCISvcCtx *svc,
     OCITypeCode      typecode,
     OCIType         *tdo,
@@ -109,11 +107,9 @@ OCI_SYM_LOCAL sword OcilibMemoryAllocateObject
     dvoid          **instance
 );
 
-OCI_SYM_LOCAL sword OcilibMemoryFreeObject
+OCI_SYM_LOCAL OCI_Boolean OcilibMemoryFreeObject
 (
     OCI_Environment *libenv,
-    OCIEnv          *env,
-    OCIError        *err,
     dvoid           *instance,
     ub2              flags
 );

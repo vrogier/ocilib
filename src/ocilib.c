@@ -3176,6 +3176,14 @@ OCI_UInt32 OCI_API OCI_EnvironmentGetOCIRuntimeVersion
     CALL_IMPL_NO_ARGS_E(OcilibEnvironmentGetOCIRuntimeVersion, env);
 }
 
+OCI_UInt32 OCI_API OCI_EnvironmentGetMode
+(
+    OCI_Environment *env
+)
+{
+    CALL_IMPL_NO_ARGS_E(OcilibEnvironmentGetMode, env);
+}
+
 OCI_ImportMode OCI_API OCI_EnvironmentGetImportMode
 (
     OCI_Environment *env

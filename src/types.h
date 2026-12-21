@@ -59,6 +59,28 @@ struct OCI_MemoryBlock
 typedef struct OCI_MemoryBlock OCI_MemoryBlock;
 
 /*
+ * OCI_ErrorPool : Internal per-environment pool of reusable OCI error handles.
+ *
+ * Shared/asynchronous operations in threaded environments lease a private
+ * OCIError for the duration of one call instead of sharing object-owned
+ * handles. Methods are implemented in errorpool.c.
+ *
+ */
+
+struct OCI_ErrorPool
+{
+    OCI_Environment *env;
+    mtx_t            mutex;
+    OCIError       **items;       /* cached handles available for lease     */
+    ub4              count;       /* number of cached handles in items      */
+    ub4              capacity;    /* allocated capacity of items            */
+    ub4              outstanding; /* leased handles not yet returned        */
+    OCI_Boolean      mutex_initialized;
+};
+
+typedef struct OCI_ErrorPool OCI_ErrorPool;
+
+/*
  * OCI_Logger : Internal logging state.
  *
  */
@@ -294,6 +316,8 @@ struct OCI_Environment
     OCI_List        *subs;                          /* list of subscription objects */
     OCI_List        *arrs;                          /* list of arrays objects */
     OCIError        *err;                           /* OCI error handle */
+    OCI_ErrorPool   *err_pool;                      /* pool of leaseable OCI error handles */
+    OCI_ThreadingMode threading_mode;               /* threading topology computed at creation */
     OCI_HashTable  * sql_funcs;                     /* hash table handle for sql function names */
     mtx_t            mutex;                         /* per-environment recursive mutex (memory
                                                      * counters, locale cache) */
@@ -335,7 +359,6 @@ struct OCI_Pool
 {
     OCI_HANDLE(void);
     void                 *authp;    /* OCI authentication handle */
-    OCIError             *err;      /* OCI context handle */
     OCI_Char             *name;     /* pool name */
     OCI_Char             *db;       /* database */
     OCI_Char             *user;     /* user */
@@ -902,6 +925,7 @@ struct OCI_DirectPath
 
 struct OCI_Event
 {
+    OCI_HANDLE(void);
     OCI_Subscription *sub;             /* OCILIB subscription handle */
     OCI_Char         *objname;            /* altered object name */
     OCI_Char         *rowid;              /* altered row id */
@@ -922,7 +946,6 @@ struct OCI_Subscription
 {
     OCI_HANDLE(OCISubscription);
     OCI_Connection      *con;           /* OCILIB connection handle */
-    OCIError            *err;           /* OCI error handle  */
     OCI_Char            *name;          /* notification name */
     OCI_Char            *saved_db;      /* database for reconnection if needed */
     OCI_AuthInfo        *saved_auth;    /* authentication material copy for reconnection if needed
@@ -1136,7 +1159,7 @@ struct OCI_ShardingKey
 
 struct OCI_Array
 {
-    OCI_Environment *env;           /* owning environment */
+    OCI_HANDLE(void);
     OCI_Connection  *con;           /* Connection object for type dependent on connections */
     void           **tab_obj;       /* array of pointers to OCILIB objects */
     void            *mem_handle;    /* array OCI handles */
@@ -1186,6 +1209,8 @@ struct OCI_Context
     const char     * location;
     OCI_PointerType  source_type;
     OCI_Environment *env;
+    OCIError       * err;         /* error handle for this call, resolved at entry */
+    OCI_Boolean      err_leased;  /* TRUE when err is a pool lease to return at exit */
 };
 
 typedef struct OCI_Context OCI_Context;

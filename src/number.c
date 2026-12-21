@@ -49,7 +49,7 @@ static const MagicNumber MagicNumbers[] =
         CHECK(OcilibNumberTranslateValue(number->env, value, type,          \
                                          &src_num, OCI_NUM_NUMBER));        \
                                                                             \
-        CHECK_OCI(number->env->err, func, number->env->err, number->handle, \
+        CHECK_OCI(func, CTX_ERR, number->handle, \
                   &src_num, number->handle);                                \
                                                                             \
         SET_SUCCESS();                                                      \
@@ -128,8 +128,6 @@ OCI_Boolean OcilibNumberTranslateValue
     OCINumber tmp;
     memset(&tmp, 0, sizeof(tmp));
 
-    OCIError* err = env ? env->err : NULL;
-
     CHECK_PTR(OCI_IPC_VOID, in_value);
     CHECK_PTR(OCI_IPC_VOID, out_value);
 
@@ -148,9 +146,8 @@ OCI_Boolean OcilibNumberTranslateValue
 
             CHECK_OCI
             (
-                err,
                 OCINumberToReal,
-                err, in_value,
+                CTX_ERR, in_value,
                 out_size, out_value
             );
         }
@@ -160,9 +157,8 @@ OCI_Boolean OcilibNumberTranslateValue
 
             CHECK_OCI
             (
-                err,
                 OCINumberToInt,
-                err, in_value, out_size,
+                CTX_ERR, in_value, out_size,
                 out_sign, out_value
             );
         }
@@ -175,9 +171,8 @@ OCI_Boolean OcilibNumberTranslateValue
 
             CHECK_OCI
             (
-                err,
                 OCINumberFromReal,
-                err, in_value, in_size,
+                CTX_ERR, in_value, in_size,
                 (OCINumber *)out_value
             );
         }
@@ -208,17 +203,15 @@ OCI_Boolean OcilibNumberTranslateValue
 
             CHECK_OCI
             (
-                err,
                 OCINumberFromReal,
-                err, in_value, in_size,
+                CTX_ERR, in_value, in_size,
                 (OCINumber *)&tmp
             );
 
             CHECK_OCI
             (
-                err,
                 OCINumberToInt,
-                err, &tmp, out_size,
+                CTX_ERR, &tmp, out_size,
                 out_sign, out_value
             );
         }
@@ -227,8 +220,8 @@ OCI_Boolean OcilibNumberTranslateValue
     {
         CHECK_OCI
         (
-            err, OCINumberFromInt,
-            err, in_value, in_size,
+            OCINumberFromInt,
+            CTX_ERR, in_value, in_size,
             in_sign, (OCINumber *)&tmp
         );
 
@@ -244,8 +237,8 @@ OCI_Boolean OcilibNumberTranslateValue
 
             CHECK_OCI
             (
-                err, OCINumberToReal,
-                err, &tmp,
+                OCINumberToReal,
+                CTX_ERR, &tmp,
                 out_size, out_value
             );
         }
@@ -255,9 +248,8 @@ OCI_Boolean OcilibNumberTranslateValue
 
             CHECK_OCI
             (
-                err,
                 OCINumberToInt,
-                err, &tmp, out_size,
+                CTX_ERR, &tmp, out_size,
                 out_sign, out_value
             );
         }
@@ -293,8 +285,6 @@ OCI_Boolean OcilibNumberFromStringInternal
     );
 
     OCI_Boolean done = FALSE;
-
-    OCIError *err = env ? env->err : NULL;
 
     CHECK_PTR(OCI_IPC_VOID, in_value);
     CHECK_PTR(OCI_IPC_VOID, out_value);
@@ -373,9 +363,8 @@ OCI_Boolean OcilibNumberFromStringInternal
 
             CHECK_OCI
             (
-                err,
                 OCINumberFromText,
-                err, (oratext *) (in_value), (ub4) OcilibStringDBSize(in_value), (oratext *) (fmt),
+                CTX_ERR, (oratext *) (in_value), (ub4) OcilibStringDBSize(in_value), (oratext *) (fmt),
                 (ub4) OcilibStringDBSize(fmt), (oratext *) NULL,  (ub4) 0, (OCINumber *) &number
             );
 
@@ -419,8 +408,6 @@ OCI_Boolean OcilibNumberToStringInternal
 
     dbtext  * dbstr1  = NULL;
     OCI_Int32 dbsize1 = out_value_size * (OCI_Int32)sizeof(OCI_Char);
-
-    OCIError* err = env ? env->err : NULL;
 
     OCI_Boolean done = FALSE;
 
@@ -531,9 +518,8 @@ OCI_Boolean OcilibNumberToStringInternal
 
             CHECK_OCI
             (
-                err,
                 OCINumberToText,
-                err, (OCINumber *)number, (oratext *)(fmt),
+                CTX_ERR, (OCINumber *)number, (oratext *)(fmt),
                 (ub4)OcilibStringDBSize(fmt), (oratext *)NULL, (ub4)0,
                 (ub4 *)&dbsize1, (oratext *)dbstr1
             );
@@ -758,9 +744,8 @@ OCI_Boolean OcilibNumberCopy
 
     CHECK_OCI
     (
-        number->env->err,
         OCINumberAssign,
-        number->env->err, number_src->handle,
+        CTX_ERR, number_src->handle,
         number->handle
     );
 
@@ -1009,9 +994,8 @@ OCI_Int32 OcilibNumberCompare
 
     CHECK_OCI
     (
-        number1->env->err,
         OCINumberCmp,
-        number1->env->err, number1->handle,
+        CTX_ERR, number1->handle,
         number2->handle, &value
     );
 

@@ -224,9 +224,8 @@ OCI_Boolean OcilibDateAddDays
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateAddDays,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         (sb4)nb, date->handle
     );
 
@@ -255,9 +254,8 @@ OCI_Boolean OcilibDateAddMonths
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateAddMonths,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         (sb4) nb, date->handle
     );
 
@@ -304,9 +302,8 @@ OCI_Boolean OcilibDateCopy
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateAssign,
-        date->env->err, date_src->handle,
+        CTX_ERR, date_src->handle,
         date->handle
     );
 
@@ -336,9 +333,8 @@ OCI_Int32 OcilibDateCheck
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateCheck,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         &valid
     );
 
@@ -370,9 +366,8 @@ OCI_Int32 OcilibDateCompare
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateCompare,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         date2->handle, &value
     );
 
@@ -404,9 +399,8 @@ OCI_Int32 OcilibDateDaysBetween
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateDaysBetween,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         date2->handle, &diff
     );
 
@@ -443,9 +437,8 @@ OCI_Boolean OcilibDateFromString
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateFromText,
-        date->env->err,
+        CTX_ERR,
         (oratext *) (str), (ub4) OcilibStringDBSize(str),
         (oratext *) (fmt), (ub1) OcilibStringDBSize(fmt),
         (oratext *) NULL,  (ub4) 0,
@@ -495,9 +488,8 @@ OCI_Boolean OcilibDateToString
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateToText,
-        date->env->err, date->handle, (oratext *) (fmt),
+        CTX_ERR, date->handle, (oratext *) (fmt),
         (ub1) OcilibStringDBSize(fmt), (oratext *) NULL, (ub4) 0,
         (ub4*) &dbsize1, (oratext *) dbstr1
     );
@@ -624,9 +616,8 @@ OCI_Boolean OcilibDateLastDay
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateLastDay,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         date->handle
     );
 
@@ -656,9 +647,8 @@ OCI_Boolean OcilibDateNextDay
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateNextDay,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         (oratext *) (day), (ub4) OcilibStringDBSize(day),
         date->handle
     );
@@ -759,9 +749,8 @@ OCI_Boolean OcilibDateSysDate
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateSysDate,
-        date->env->err, date->handle
+        CTX_ERR, date->handle
     );
 
     SET_SUCCESS();
@@ -792,9 +781,8 @@ OCI_Boolean OcilibDateZoneToZone
 
     CHECK_OCI
     (
-        date->env->err,
         OCIDateZoneToZone,
-        date->env->err, date->handle,
+        CTX_ERR, date->handle,
         (oratext *) (zone1), (ub4) OcilibStringDBSize(zone1),
         (oratext *) (zone2), (ub4) OcilibStringDBSize(zone2),
         date->handle

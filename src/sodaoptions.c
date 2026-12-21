@@ -169,8 +169,7 @@ OCI_Boolean OcilibSodaOptionsSetKeyAttr
         OCI_ATTR_SODA_KEY,
         options->handle,
         (void*)(key),
-        (ub4)OcilibStringDBSize(key),
-        options->sdb->con->err
+        (ub4)OcilibStringDBSize(key)
     );
 
     SET_SUCCESS();
@@ -284,13 +283,12 @@ OCI_Boolean OcilibSodaOptionsSetKeys
 
     CHECK_OCI
     (
-        options->sdb->con->err,
         OCISodaOperKeysSet,
         options->handle,
         options->keys,
         options->key_lengths,
         (ub4)count,
-        options->sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -332,8 +330,7 @@ OCI_Boolean OcilibSodaOptionsSetVersion
         OCI_ATTR_SODA_VERSION,
         options->handle,
         (void*)(version),
-        (ub4)OcilibStringDBSize(version),
-        options->sdb->con->err
+        (ub4)OcilibStringDBSize(version)
     );
 
     SET_SUCCESS();
@@ -368,8 +365,7 @@ OCI_Boolean OcilibSodaOptionsSetFilter
         OCI_ATTR_SODA_FILTER,
         options->handle,
         (void*)(filterSpec),
-        (ub4)OcilibStringDBSize(filterSpec),
-        options->sdb->con->err
+        (ub4)OcilibStringDBSize(filterSpec)
     );
 
     SET_SUCCESS();
@@ -405,8 +401,7 @@ OCI_Boolean OcilibSodaOptionsSetSkip
         OCI_ATTR_SODA_SKIP,
         options->handle,
         &val,
-        sizeof(val),
-        options->sdb->con->err
+        sizeof(val)
     );
 
     SET_SUCCESS();
@@ -442,8 +437,7 @@ OCI_Boolean OcilibSodaOptionsSetLimit
         OCI_ATTR_SODA_LIMIT,
         options->handle,
         &val,
-        sizeof(val),
-        options->sdb->con->err
+        sizeof(val)
     );
 
     SET_SUCCESS();
@@ -479,8 +473,7 @@ OCI_Boolean OcilibSodaOptionsSetFetchArraySize
         OCI_ATTR_SODA_FETCH_ARRAY_SIZE,
         options->handle,
         &val,
-        sizeof(val),
-        options->sdb->con->err
+        sizeof(val)
     );
 
     SET_SUCCESS();
@@ -524,8 +517,7 @@ OCI_Boolean OcilibSodaOptionsSetHint
         OCI_ATTR_SODA_HINT,
         options->handle,
         (void*)(hint),
-        (ub4)OcilibStringDBSize(hint),
-        options->sdb->con->err
+        (ub4)OcilibStringDBSize(hint)
     );
 
     SET_SUCCESS();
@@ -561,8 +553,7 @@ OCI_Boolean OcilibSodaOptionsSetLock
         OCI_ATTR_SODA_LOCK,
         options->handle,
         &val,
-        sizeof(val),
-        options->sdb->con->err
+        sizeof(val)
     );
 
     SET_SUCCESS();

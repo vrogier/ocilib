@@ -160,6 +160,9 @@ OCI_EnvironmentFree(env);
 > - A failed create returns `NULL`. A failed free returns `FALSE` — typically because
 >   objects are still alive or it was called twice.
 > - Error-handler signatures gain a leading user context: `void (*)(void *ctx, OCI_Error *err)`; the typedef is now named `OCI_ErrorHandler` (`POCI_ERROR` is aliased in `compat.h`). Pass the context to `OCI_EnvironmentCreate` immediately after the handler (`NULL` when unused).
+> - `OCI_ENV_EVENTS` now implies `OCI_ENV_THREADED`: notification delivery is inherently concurrent, so an events environment is always threaded even if the threaded flag was not passed. No action needed — this normalizes what was already true at runtime.
+> - New mode modifier `OCI_ENV_NO_MUTEX` (advanced): combined with `OCI_ENV_THREADED` it selects the externally serialized tier — neither Oracle nor OCILIB engages any mutex, valid only when the application fully serializes the environment itself (typically one environment per worker thread). It requires `OCI_ENV_THREADED` and is incompatible with `OCI_ENV_EVENTS`; invalid combinations fail creation with `OCI_ERR_INVALID_COMBINATION`.
+> - New `OCI_EnvironmentGetMode(env)` returns the effective mode (after normalization). See the `concurrency` documentation page for the full threading-tier contract — sharing rules, connection domains, thread-local errors, callback threading.
 
 ---
 
@@ -657,6 +660,30 @@ index-returning functions are 0-based**, and lookups that can miss return
     the bridge into application logging systems. The call atomically replaces
     the whole configuration or fails without touching it.
 
+13. **Concurrent error diagnostics are now isolated per operation** — in threaded
+    environments, operations on intrinsically shared paths (pool checkout,
+    subscription processing, cross-thread break, environment-scoped scalar
+    operations, ...) previously shared embedded OCI error handles across threads
+    and could corrupt or misattribute each other's error state. Each operation
+    now leases a private error handle for the duration of the call, so
+    `OCI_GetLastError()` on a given thread always reflects that thread's own
+    failure even under concurrency. This is a correctness fix, not something to
+    migrate — but if you had workarounds for misattributed errors, they are no
+    longer needed.
+
+14. **Opt-in improved client multithreading mode (Oracle 21c+)** — setting the
+    `OCILIB_ENABLE_THREADED_V2` environment variable before
+    `OCI_EnvironmentCreate` selects the improved multithreading mode introduced
+    in the Oracle 21c client (measured ~60% throughput gain on concurrent pooled
+    workloads). The mode first appears in the 21.3 client release: it requires
+    compiling against a 21.3+ client SDK (it compiles out silently on older
+    SDKs) and a 21.3+ client at runtime. Restricted to applications that create their environment(s) once
+    and never recreate one after destruction: current clients corrupt
+    process-wide state when an environment using the new mode that owned a
+    connection is destroyed and another environment is created afterwards
+    (Oracle client defect — the recreation crashes inside the client). Default
+    remains the classic threading implementation.
+
 ---
 
 ## 7. Step 6 — Error model: type, category and code are now separate
@@ -1032,7 +1059,11 @@ Removed callback typedefs: `POCI_THREAD`, `POCI_THREADKEYDEST`.
 > direct equivalent — use a static `tss_t` per key instead.
 
 Note: OCILIB is still thread-safe internally (`OCI_ENV_THREADED`); this change only
-removes the *public* helper wrappers.
+removes the *public* helper wrappers. The threading tiers and object-sharing rules
+are now a documented contract — see the `concurrency` documentation page: default
+mode for single-threaded use, `OCI_ENV_THREADED` for shared environments, and the
+new advanced `OCI_ENV_NO_MUTEX` modifier for externally serialized environments
+(one per worker thread) with zero internal mutex overhead.
 
 ---
 

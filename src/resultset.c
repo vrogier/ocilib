@@ -159,8 +159,7 @@ OCI_Resultset * OcilibResultsetCreate
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_PARAM_COUNT,
-            stmt->handle, &nb, NULL,
-            rs->stmt->con->err
+            stmt->handle, &nb, NULL
         );
     }
     else
@@ -390,7 +389,7 @@ static OCI_Boolean OcilibResultsetClearFetchedObjectInstances(OCI_Resultset *rs)
                 {
                     sword ret;
 
-                    OCI_CALL(ret, OCIObjectFree, rs->stmt->con->env->handle, rs->stmt->con->err, def->buf.data[j], OCI_DEFAULT);
+                    OCI_CALL(ret, OCIObjectFree, rs->stmt->con->env->handle, CTX_ERR, def->buf.data[j], OCI_DEFAULT);
 
                     def->buf.data[j] = NULL;
                 }
@@ -440,7 +439,7 @@ static OCI_Boolean OcilibResultsetFetchData
 
     if (rs->stmt->con->env->use_scrollable_cursors)
     {
-        rs->fetch_status = rs->stmt->env->api->OCIStmtFetch2(rs->stmt->handle, rs->stmt->con->err,
+        rs->fetch_status = rs->stmt->env->api->OCIStmtFetch2(rs->stmt->handle, CTX_ERR,
                                                              rs->fetch_size, (ub2) direction, (sb4) offset,
                                                              (ub4) OCI_DEFAULT);
     }
@@ -449,7 +448,7 @@ static OCI_Boolean OcilibResultsetFetchData
 #endif
 
     {
-        OCI_CALL(rs->fetch_status, OCIStmtFetch, rs->stmt->handle, rs->stmt->con->err,
+        OCI_CALL(rs->fetch_status, OCIStmtFetch, rs->stmt->handle, CTX_ERR,
                  rs->fetch_size, (ub2) OCI_FETCH_NEXT,
                  (ub4) OCI_DEFAULT);
     }
@@ -457,11 +456,11 @@ static OCI_Boolean OcilibResultsetFetchData
     if (OCI_ERROR == rs->fetch_status)
     {
         /* failure */
-        THROW(OcilibExceptionOCI, rs->stmt->con->err, rs->fetch_status);
+        THROW(OcilibExceptionOCI, rs->fetch_status);
     }
     else if (OCI_SUCCESS_WITH_INFO == rs->fetch_status)
     {
-        OcilibExceptionOCI(&ocilib_call_context, rs->stmt->con->err, rs->fetch_status);
+        OcilibExceptionOCI(&ocilib_call_context, rs->fetch_status);
     }
 
     /* finalize dynamic fetch */
@@ -481,8 +480,7 @@ static OCI_Boolean OcilibResultsetFetchData
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_CURRENT_POSITION,
-            rs->stmt->handle, &position, NULL,
-            rs->stmt->con->err
+            rs->stmt->handle, &position, NULL
         );
 
         row_count = (OCI_UInt64) position;
@@ -490,8 +488,7 @@ static OCI_Boolean OcilibResultsetFetchData
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_STMT, OCI_ATTR_ROWS_FETCHED,
-            rs->stmt->handle, &row_fetched, NULL,
-            rs->stmt->con->err
+            rs->stmt->handle, &row_fetched, NULL
         );
     }
     else
@@ -1669,7 +1666,7 @@ const OCI_Char * OcilibResultsetGetString
 
                 sword ret;
 
-                OCI_CALL(ret, OCIRowidToChar, rowid, NULL, &rowid_length, def->rs->stmt->con->err);
+                OCI_CALL(ret, OCIRowidToChar, rowid, NULL, &rowid_length, CTX_ERR);
 
                 if (rowid_length > 0)
                 {
@@ -1684,9 +1681,8 @@ const OCI_Char * OcilibResultsetGetString
 
                     CHECK_OCI
                     (
-                        rs->stmt->con->err,
                         OCIRowidToChar,
-                        rowid, (OraText*) def->buf.tmpbuf, &rowid_length, rs->stmt->con->err
+                        rowid, (OraText*) def->buf.tmpbuf, &rowid_length, CTX_ERR
                     );
 
                     if (IS_WIDE_ENV())

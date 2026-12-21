@@ -675,7 +675,6 @@ OCI_Char* OcilibStringDuplicateFromDBString
 OCI_Char* OcilibStringFromStringPtr
 (
     OCI_Environment* libenv,
-    OCIEnv         * envh,
     OCIString      * str,
     OCI_Char      ** buffer,
     OCI_UInt32     * buffer_size
@@ -685,11 +684,11 @@ OCI_Char* OcilibStringFromStringPtr
 
     if (NULL == buffer) return (NULL);
 
-    tmp = (dbtext*)libenv->api->OCIStringPtr(envh, str);
+    tmp = (dbtext*)libenv->api->OCIStringPtr(libenv->handle, str);
 
     if (tmp)
     {
-        const OCI_Size length = libenv->api->OCIStringSize(envh, str) / sizeof(dbtext);
+        const OCI_Size length = libenv->api->OCIStringSize(libenv->handle, str) / sizeof(dbtext);
 
         if (NULL == *buffer)
         {
@@ -720,9 +719,7 @@ OCI_Char* OcilibStringFromStringPtr
 OCI_Boolean OcilibStringToStringPtr
 (
     OCI_Environment* libenv,
-    OCIEnv         * envh,
     OCIString     ** str,
-    OCIError       * err,
     const OCI_Char * value
 )
 {
@@ -736,9 +733,8 @@ OCI_Boolean OcilibStringToStringPtr
 
     CHECK_OCI
     (
-        err,
         OCIStringAssignText,
-        envh, err, (oratext*)(value), (ub4)OcilibStringDBSize(value), str
+        libenv->handle, CTX_ERR, (oratext*)(value), (ub4)OcilibStringDBSize(value), str
     );
 
     SET_SUCCESS();
@@ -753,9 +749,7 @@ OCI_Boolean OcilibStringToStringPtr
 OCI_Boolean OcilibStringFreeStringPtr
 (
     OCI_Environment* libenv,
-    OCIEnv         * envh,
-    OCIString     ** str,
-    OCIError       * err
+    OCIString     ** str
 )
 {
     ENTER_FUNC
@@ -768,9 +762,8 @@ OCI_Boolean OcilibStringFreeStringPtr
 
     CHECK_OCI
     (
-        err,
         OCIStringResize,
-        envh, err, (ub4)0, str
+        libenv->handle, CTX_ERR, (ub4)0, str
     );
 
     SET_SUCCESS();
@@ -808,7 +801,7 @@ OCI_Boolean OcilibStringGetAttribute
 
     CHECK_ATTRIB_GET
     (
-        type, attr, handle, &dbstr, &dbsize, con->err
+        type, attr, handle, &dbstr, &dbsize
     );
 
     if (NULL != dbstr)
@@ -902,7 +895,7 @@ OCI_Boolean OcilibStringSetAttribute
 
     CHECK_ATTRIB_SET
     (
-        type, attr, handle, dbstr, dbsize, con->err
+        type, attr, handle, dbstr, dbsize
     );
 
     if (NULL != str)

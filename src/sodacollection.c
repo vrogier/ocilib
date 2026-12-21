@@ -60,8 +60,7 @@ static OCI_Char* OcilibSodaCollectionGetStringAttribute
             (ub4)attr,
             coll->handle,
             &dbval,
-            &dbsize,
-            coll->sdb->con->err
+            &dbsize
         );
 
         value = OcilibStringDuplicateFromDBString(coll->sdb->env, dbval, dbcharcount(dbsize));
@@ -102,8 +101,7 @@ static OCI_Boolean OcilibSodaCollectionRefreshContentInfo
         OCI_ATTR_SODA_CTNT_SQL_TYPE,
         coll->handle,
         &sql_type,
-        NULL,
-        coll->sdb->con->err
+        NULL
     );
 
     CHECK_ATTRIB_GET
@@ -112,8 +110,7 @@ static OCI_Boolean OcilibSodaCollectionRefreshContentInfo
         OCI_ATTR_SODA_CTNT_FORMAT,
         coll->handle,
         &fmt,
-        NULL,
-        coll->sdb->con->err
+        NULL
     );
 
     coll->content_sql_type = sql_type;
@@ -307,12 +304,11 @@ OCI_Boolean OcilibSodaCollectionDrop
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaCollDrop,
         coll->sdb->con->handle,
         coll->handle,
         &dropped,
-        coll->sdb->con->err,
+        CTX_ERR,
         (ub4)OCI_DEFAULT
     );
 
@@ -349,11 +345,10 @@ OCI_Boolean OcilibSodaCollectionTruncate
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaCollTruncate,
         coll->sdb->con->handle,
         coll->handle,
-        coll->sdb->con->err,
+        CTX_ERR,
         (ub4)OCI_DEFAULT
     );
 
@@ -389,12 +384,11 @@ OCI_Boolean OcilibSodaCollectionInsertDocument
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaInsertAndGet,
         coll->sdb->con->handle,
         coll->handle,
         &reshandle,
-        coll->sdb->con->err,
+        CTX_ERR,
         (ub4)OCI_DEFAULT
     );
 
@@ -449,14 +443,13 @@ OCI_SodaDocumentCursor* OcilibSodaCollectionFind
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaFind,
         coll->sdb->con->handle,
         coll->handle,
         opthandle,
         (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
         &cursor->handle,
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -526,7 +519,7 @@ OCI_SodaDocument* OcilibSodaCollectionFindOne
              opthandle,
              (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
              &doc->handle,
-             coll->sdb->con->err,
+             CTX_ERR,
              OCI_DEFAULT
              );
 
@@ -539,7 +532,7 @@ OCI_SodaDocument* OcilibSodaCollectionFindOne
 
     if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
     {
-        THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
+        THROW(OcilibExceptionOCI, oci_ret);
     }
 
     CHECK(NULL != doc->handle);
@@ -593,7 +586,7 @@ OCI_SodaDocument* OcilibSodaCollectionFindOneByKey
              (ub4)OcilibStringDBSize(key),
              (ub4)OCILIB_SODA_DOC_FLAGS(coll->sdb),
              &handle,
-             coll->sdb->con->err,
+             CTX_ERR,
              OCI_DEFAULT
              );
 
@@ -604,7 +597,7 @@ OCI_SodaDocument* OcilibSodaCollectionFindOneByKey
 
     if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
     {
-        THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
+        THROW(OcilibExceptionOCI, oci_ret);
     }
 
     CHECK(NULL != handle);
@@ -664,13 +657,12 @@ OCI_UInt64 OcilibSodaCollectionDocumentCount
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaDocCount,
         coll->sdb->con->handle,
         coll->handle,
         opthandle,
         &numdocs,
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -710,14 +702,13 @@ OCI_UInt64 OcilibSodaCollectionDocumentCountWithFilter
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaDocCountWithFilter,
         coll->sdb->con->handle,
         coll->handle,
         (const OraText*)(filterSpec),
         (ub4)OcilibStringDBSize(filterSpec),
         &numdocs,
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -774,14 +765,13 @@ OCI_Boolean OcilibSodaCollectionReplaceOne
 
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaReplOneAndGet,
             coll->sdb->con->handle,
             coll->handle,
             opthandle,
             &reshandle,
             &replaced,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
 
@@ -794,14 +784,13 @@ OCI_Boolean OcilibSodaCollectionReplaceOne
     {
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaReplOne,
             coll->sdb->con->handle,
             coll->handle,
             opthandle,
             doc->handle,
             &replaced,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
     }
@@ -854,7 +843,6 @@ OCI_Boolean OcilibSodaCollectionReplaceOneByKey
 
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaReplOneAndGetWithKey,
             coll->sdb->con->handle,
             coll->handle,
@@ -862,7 +850,7 @@ OCI_Boolean OcilibSodaCollectionReplaceOneByKey
             (ub4)dbkeylen,
             &reshandle,
             &replaced,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
 
@@ -875,7 +863,6 @@ OCI_Boolean OcilibSodaCollectionReplaceOneByKey
     {
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaReplOneWithKey,
             coll->sdb->con->handle,
             coll->handle,
@@ -883,7 +870,7 @@ OCI_Boolean OcilibSodaCollectionReplaceOneByKey
             (ub4)dbkeylen,
             doc->handle,
             &replaced,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
     }
@@ -935,13 +922,12 @@ OCI_Boolean OcilibSodaCollectionRemove
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaRemove,
         coll->sdb->con->handle,
         coll->handle,
         opthandle,
         &numdocs,
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -986,14 +972,13 @@ OCI_Boolean OcilibSodaCollectionRemoveOneByKey
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaRemoveOneWithKey,
         coll->sdb->con->handle,
         coll->handle,
         (const OraText*)(key),
         (ub4)OcilibStringDBSize(key),
         &removed,
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -1055,14 +1040,13 @@ OCI_Boolean OcilibSodaCollectionInsertMany
     {
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaBulkInsertAndGet,
             coll->sdb->con->handle,
             coll->handle,
             handles,
             (ub4)count,
             outopts,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
     }
@@ -1070,14 +1054,13 @@ OCI_Boolean OcilibSodaCollectionInsertMany
     {
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaBulkInsert,
             coll->sdb->con->handle,
             coll->handle,
             handles,
             (ub4)count,
             outopts,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
     }
@@ -1128,13 +1111,12 @@ OCI_Boolean OcilibSodaCollectionCreateIndex
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaIndexCreate,
         coll->sdb->con->handle,
         coll->handle,
         (const OraText*)(indexSpec),
         (ub4)OcilibStringDBSize(indexSpec),
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_SODA_ATOMIC_COMMIT
     );
 
@@ -1168,13 +1150,12 @@ OCI_Boolean OcilibSodaCollectionDropIndex
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaIndexDrop,
         coll->sdb->con->handle,
         (OraText*)(name),
         (ub4)OcilibStringDBSize(name),
         &dropped,
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_SODA_ATOMIC_COMMIT
     );
 
@@ -1210,7 +1191,7 @@ OCI_SodaDocument * OcilibSodaCollectionGetDataGuide
              coll->handle,
              0,
              &handle,
-             coll->sdb->con->err,
+             CTX_ERR,
              OCI_DEFAULT
              );
 
@@ -1221,7 +1202,7 @@ OCI_SodaDocument * OcilibSodaCollectionGetDataGuide
     }
     else if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
     {
-        THROW(OcilibExceptionOCI, coll->sdb->con->err, oci_ret);
+        THROW(OcilibExceptionOCI, oci_ret);
     }
     else
     {
@@ -1267,12 +1248,11 @@ OCI_Boolean OcilibSodaCollectionSave
 
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaSave,
             coll->sdb->con->handle,
             coll->handle,
             doc->handle,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
 
@@ -1297,12 +1277,11 @@ OCI_Boolean OcilibSodaCollectionSave
 
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaSaveAndGet,
             coll->sdb->con->handle,
             coll->handle,
             &reshandle,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
 
@@ -1314,12 +1293,11 @@ OCI_Boolean OcilibSodaCollectionSave
     {
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCISodaSave,
             coll->sdb->con->handle,
             coll->handle,
             doc->handle,
-            coll->sdb->con->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
     }
@@ -1356,22 +1334,19 @@ OCI_StringList* OcilibSodaCollectionListIndexes
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCISodaIndexList,
         coll->sdb->con->handle,
         coll->handle,
         (ub4)0,
         &list,
-        coll->sdb->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
     CHECK_OCI
     (
-        coll->sdb->con->err,
         OCICollSize,
-        coll->sdb->env->handle,
-        coll->sdb->con->err,
+        coll->sdb->env->handle, CTX_ERR,
         list,
         &size
     );
@@ -1390,10 +1365,8 @@ OCI_StringList* OcilibSodaCollectionListIndexes
 
         CHECK_OCI
         (
-            coll->sdb->con->err,
             OCICollGetElem,
-            coll->sdb->env->handle,
-            coll->sdb->con->err,
+            coll->sdb->env->handle, CTX_ERR,
             list,
             i,
             &exists,
@@ -1406,7 +1379,6 @@ OCI_StringList* OcilibSodaCollectionListIndexes
             /* elem is the element address — for this collection the elements
                are OCIString*, so *elem is the OCIString handle itself */
             names[found] = OcilibStringFromStringPtr(coll->sdb->env,
-                                                     coll->sdb->env->handle,
                                                      *(OCIString **)elem,
                                                      &names[found],
                                                      &bufsize);
@@ -1426,8 +1398,7 @@ OCI_StringList* OcilibSodaCollectionListIndexes
         {
             sword ret;
 
-            OCI_CALL(ret, OCIObjectFree, coll->sdb->env->handle,
-                     coll->sdb->con->err,
+            OCI_CALL(ret, OCIObjectFree, coll->sdb->env->handle, CTX_ERR,
                      (dvoid *)list, (ub2)0);
         }
         if (NULL != names)

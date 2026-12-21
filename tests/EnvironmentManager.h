@@ -112,6 +112,10 @@ public:
         auto delta_statsc = GetStatisticsDiff(new_statsc, _statsc);
         auto delta_statcpp = GetStatisticsDiff(new_statcpp, _statcpp);
 
+        if (delta_statsc.Bytes || delta_statsc.Handles || delta_statsc.Descriptors || delta_statsc.Objects)
+            printf("[LEAKSRC] C env leaked in %s\n", info.name());
+        if (delta_statcpp.Bytes || delta_statcpp.Handles || delta_statcpp.Descriptors || delta_statcpp.Objects)
+            printf("[LEAKSRC] CPP env leaked in %s\n", info.name());
         CheckStatsDelta(info, delta_statsc);
         CheckStatsDelta(info, delta_statcpp);
 

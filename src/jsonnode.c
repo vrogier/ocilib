@@ -1245,9 +1245,8 @@ OCI_Number * OcilibJsonNodeGetNumber
 
         CHECK_OCI
         (
-            node->json->env->err,
             OCINumberFromText,
-            node->json->env->err, (oratext *) dbstr, (ub4) dbsize,
+            CTX_ERR, (oratext *) dbstr, (ub4) dbsize,
             (oratext *) dbfmt, (ub4) fmtsize, (oratext *) NULL, (ub4) 0, value->handle
         );
     }
@@ -1532,10 +1531,9 @@ OCI_Timestamp * OcilibJsonNodeGetTimestamp
 
     CHECK_OCI
     (
-        node->json->con->env->err,
         OCIDateTimeConstruct,
         node->json->con->env->handle,
-        node->json->con->env->err,
+        CTX_ERR,
         value->handle,
         (sb2) aux.dt_JsonOCIVal.year_JsonDateTime,
         (ub1) aux.dt_JsonOCIVal.month_JsonDateTime,
@@ -1621,10 +1619,9 @@ OCI_Interval * OcilibJsonNodeGetInterval
     {
         CHECK_OCI
         (
-            node->json->con->env->err,
             OCIIntervalSetYearMonth,
             node->json->con->env->handle,
-            node->json->con->env->err,
+            CTX_ERR,
             (sb4) aux.yrInv_JsonOCIVal.years_JsonYearInterval,
             (sb4) aux.yrInv_JsonOCIVal.months_JsonYearInterval,
             value->handle
@@ -1634,10 +1631,9 @@ OCI_Interval * OcilibJsonNodeGetInterval
     {
         CHECK_OCI
         (
-            node->json->con->env->err,
             OCIIntervalSetDaySecond,
             node->json->con->env->handle,
-            node->json->con->env->err,
+            CTX_ERR,
             (sb4) aux.dayInv_JsonOCIVal.days_JsonDayInterval,
             (sb4) aux.dayInv_JsonOCIVal.hours_JsonDayInterval,
             (sb4) aux.dayInv_JsonOCIVal.minutes_JsonDayInterval,

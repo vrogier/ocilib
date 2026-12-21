@@ -357,8 +357,7 @@ OCI_Boolean OcilibDefineAlloc
                     CHECK_ATTRIB_SET
                     (
                         def->col.handletype, OCI_ATTR_LOBEMPTY,
-                        def->buf.data[i], &empty, sizeof(empty),
-                        def->rs->stmt->con->err
+                        def->buf.data[i], &empty, sizeof(empty)
                     );
                 }
             }
@@ -401,11 +400,10 @@ OCI_Boolean OcilibDefineDef
 
     CHECK_OCI
     (
-        def->rs->stmt->con->err,
         OCIDefineByPos,
         def->rs->stmt->handle,
         (OCIDefine **) &def->buf.handle,
-        def->rs->stmt->con->err,
+        CTX_ERR,
         position,
         (void *) def->buf.data,
         (sb4   ) def->col.bufsize,
@@ -420,10 +418,9 @@ OCI_Boolean OcilibDefineDef
     {
         CHECK_OCI
         (
-            def->rs->stmt->con->err,
             OCIDefineDynamic,
             (OCIDefine*)def->buf.handle,
-            def->rs->stmt->con->err,
+            CTX_ERR,
             def,
             OcilibCallbackDynamicDefine
         );
@@ -433,10 +430,9 @@ OCI_Boolean OcilibDefineDef
     {
         CHECK_OCI
         (
-            def->rs->stmt->con->err,
             OCIDefineObject,
             (OCIDefine *)def->buf.handle,
-            def->rs->stmt->con->err,
+            CTX_ERR,
             def->col.typinf->handle,
             (void **) def->buf.data,
             (ub4   *) NULL,
@@ -458,8 +454,7 @@ OCI_Boolean OcilibDefineDef
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_DEFINE, OCI_ATTR_CHARSET_FORM,
-                def->buf.handle, &csfrm, sizeof(csfrm),
-                def->rs->stmt->con->err
+                def->buf.handle, &csfrm, sizeof(csfrm)
             );
         }
     }
@@ -475,8 +470,7 @@ OCI_Boolean OcilibDefineDef
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_DEFINE, OCI_ATTR_LOBPREFETCH_LENGTH,
-                def->buf.handle, &value, sizeof(value),
-                def->rs->stmt->con->err
+                def->buf.handle, &value, sizeof(value)
             );
         }
     }

@@ -192,7 +192,7 @@ OCI_Boolean OcilibEnqueuePut
     {
         void* name = attempt_count == 1 ? (void*)dbstr : (void*) mbcs_queue_name;
 
-        OCI_CALL(ret, OCIAQEnq, enqueue->typinf->con->handle, enqueue->typinf->con->err,
+        OCI_CALL(ret, OCIAQEnq, enqueue->typinf->con->handle, CTX_ERR,
                  (OraText*)name, enqueue->handle, msg->handle,
                  enqueue->typinf->handle, &payload, &ind, &msg->id, OCI_DEFAULT);
 
@@ -202,7 +202,7 @@ OCI_Boolean OcilibEnqueuePut
         {
             sb4 code = 0;
 
-            OCI_ERROR_GET(enqueue->typinf->con->err, &code, NULL, 0);
+            OCI_ERROR_GET(CTX_ERR, &code, NULL, 0);
 
 #ifdef OCI_CHARSET_WIDE
 
@@ -223,7 +223,7 @@ OCI_Boolean OcilibEnqueuePut
             /* raise error only if the call has not been timed out */
 
             {
-                THROW(OcilibExceptionOCI, enqueue->typinf->con->err, ret);
+                THROW(OcilibExceptionOCI, ret);
             }
         }
     }
@@ -259,8 +259,7 @@ OCI_QueueVisibility OcilibEnqueueGetVisibility
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQENQ_OPTIONS, OCI_ATTR_VISIBILITY,
-        enqueue->handle, &ret, NULL,
-        enqueue->typinf->con->err
+        enqueue->handle, &ret, NULL
     );
 
     SET_RETVAL(ret);
@@ -292,8 +291,7 @@ OCI_Boolean OcilibEnqueueSetVisibility
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQENQ_OPTIONS, OCI_ATTR_VISIBILITY,
-        enqueue->handle, &value, 0,
-        enqueue->typinf->con->err
+        enqueue->handle, &value, 0
     );
 
     SET_SUCCESS();
@@ -323,7 +321,7 @@ OCI_QueueSeqDeviation OcilibEnqueueGetSequenceDeviation
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQENQ_OPTIONS, OCI_ATTR_SEQUENCE_DEVIATION,
-        enqueue->handle, &ret, NULL, enqueue->typinf->con->err
+        enqueue->handle, &ret, NULL
     );
 
     SET_RETVAL((OCI_UInt32) ret);
@@ -355,7 +353,7 @@ OCI_Boolean OcilibEnqueueSetSequenceDeviation
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQENQ_OPTIONS, OCI_ATTR_SEQUENCE_DEVIATION,
-        enqueue->handle, &value, 0, enqueue->typinf->con->err
+        enqueue->handle, &value, 0
     );
 
     SET_SUCCESS();
@@ -389,8 +387,7 @@ OCI_Boolean OcilibEnqueueGetRelativeMsgID
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQENQ_OPTIONS, OCI_ATTR_RELATIVE_MSGID,
-        enqueue->handle, &value, NULL,
-        enqueue->typinf->con->err
+        enqueue->handle, &value, NULL
     );
 
     if (NULL != value)
@@ -445,17 +442,15 @@ OCI_Boolean OcilibEnqueueSetRelativeMsgID
 
     CHECK_OCI
     (
-        enqueue->typinf->con->err,
         OCIRawAssignBytes,
-        enqueue->typinf->con->env->handle, enqueue->typinf->con->err,
+        enqueue->typinf->con->env->handle, CTX_ERR,
         (ub1*) id, (ub4) len, (OCIRaw **) &value
     );
 
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQENQ_OPTIONS, OCI_ATTR_RELATIVE_MSGID,
-        enqueue->handle, &value, 0,
-        enqueue->typinf->con->err
+        enqueue->handle, &value, 0
     );
 
     SET_SUCCESS();

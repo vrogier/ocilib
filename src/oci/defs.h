@@ -643,6 +643,10 @@
 #define OCI_THREADED        0x00000001      /* appl. in threaded environment */
 #define OCI_OBJECT          0x00000002  /* application in object environment */
 #define OCI_EVENTS          0x00000004  /* application is enabled for events */
+#define OCI_NO_MUTEX        0x00000080  /* environment handle not protected by
+                                           a mutex internally - valid for the
+                                           OCIEnvCreate/OCIEnvNlsCreate family */
+#define OCI_THREADED_V2     0x00000800  /* application in threaded v2 environment */
 #define OCI_UTF16           0x00004000        /* mode for all UTF16 metadata */
 #define OCI_NCHAR_LITERAL_REPLACE_ON  0x00400000 /* nchar literal replace on */
 #define OCI_NCHAR_LITERAL_REPLACE_OFF 0x00800000 /* nchar literal replace off*/

@@ -137,7 +137,6 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStringCharsToBytes
 OCI_SYM_LOCAL OCI_Char * OcilibStringFromStringPtr
 (
     OCI_Environment *libenv,
-    OCIEnv          *envh,
     OCIString       *str,
     OCI_Char       **buffer,
     OCI_UInt32      *buffer_size
@@ -146,18 +145,14 @@ OCI_SYM_LOCAL OCI_Char * OcilibStringFromStringPtr
 OCI_SYM_LOCAL OCI_Boolean OcilibStringToStringPtr
 (
     OCI_Environment *libenv,
-    OCIEnv          *envh,
     OCIString      **str,
-    OCIError        *err,
     const OCI_Char  *value
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibStringFreeStringPtr
 (
     OCI_Environment *libenv,
-    OCIEnv          *envh,
-    OCIString      **str,
-    OCIError        *err
+    OCIString      **str
 );
 
 OCI_SYM_LOCAL OCI_UInt32 OcilibStringGetFromType

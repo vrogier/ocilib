@@ -128,7 +128,7 @@ OCI_SodaCollection * OcilibSodaCollectionCursorGetNext
                   cursor->sdb->con->handle,
                   cursor->handle,
                   &coll->handle,
-                  cursor->sdb->con->err,
+                  CTX_ERR,
                   OCI_DEFAULT
               );
 
@@ -141,7 +141,7 @@ OCI_SodaCollection * OcilibSodaCollectionCursorGetNext
 
     if (OCI_SUCCESS != oci_ret && OCI_SUCCESS_WITH_INFO != oci_ret)
     {
-        THROW(OcilibExceptionOCI, cursor->sdb->con->err, oci_ret);
+        THROW(OcilibExceptionOCI, oci_ret);
     }
 
     CHECK(NULL != coll->handle);

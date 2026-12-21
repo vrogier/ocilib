@@ -140,7 +140,7 @@ namespace ocilib
             auto& shard = GetShard(handle);
 
             {
-                std::shared_lock<std::shared_mutex> lock(shard.mutex);
+                auto lock = ConditionalLock<StoreReadLock>(shard.mutex, _synchronized);
 
                 auto it = shard.map.find(handle);
 
@@ -156,7 +156,7 @@ namespace ocilib
                 }
             }
 
-            std::unique_lock<std::shared_mutex> lock(shard.mutex);
+            auto lock = ConditionalLock<StoreWriteLock>(shard.mutex, _synchronized);
 
             auto it = shard.map.find(handle);
 
@@ -188,7 +188,7 @@ namespace ocilib
         inline std::shared_ptr<HandleControl<T> > HandleStore::RegisterAllocated(AnyPointer handle, Factory&& factory)
         {
             auto& shard = GetShard(handle);
-            std::unique_lock<std::shared_mutex> lock(shard.mutex);
+            auto lock = ConditionalLock<StoreWriteLock>(shard.mutex, _synchronized);
 
             auto emplaced = shard.map.try_emplace(handle);
 
@@ -213,7 +213,7 @@ namespace ocilib
             auto& shard = GetShard(handle);
 
             {
-                std::shared_lock<std::shared_mutex> lock(shard.mutex);
+                auto lock = ConditionalLock<StoreReadLock>(shard.mutex, _synchronized);
 
                 auto it = shard.map.find(handle);
 
@@ -233,7 +233,7 @@ namespace ocilib
             /* expired entry: purge it under exclusive lock (re-checked as another
                thread may have registered a new control for the same handle) */
 
-            std::unique_lock<std::shared_mutex> lock(shard.mutex);
+            auto lock = ConditionalLock<StoreWriteLock>(shard.mutex, _synchronized);
 
             auto it = shard.map.find(handle);
 

@@ -165,6 +165,20 @@ typedef OCI_UInt16 dbtext;
 #endif
 
 /* --------------------------------------------------------------------------------------------- *
+ * Environment threading topology
+ *
+ * Computed once at environment creation. Integer typedef plus defines,
+ * never a C enum. OCI_ETM_DEFAULT is 0 so zero-initialized memory reads
+ * correctly.
+ * --------------------------------------------------------------------------------------------- */
+
+typedef OCI_UInt32 OCI_ThreadingMode;  /* OCI_ETM_* */
+
+#define OCI_ETM_DEFAULT    ((OCI_ThreadingMode) 0)  /* not threaded : single thread at a time      */
+#define OCI_ETM_SHARED     ((OCI_ThreadingMode) 1)  /* threaded : Oracle mutexes its handles       */
+#define OCI_ETM_SERIALIZED ((OCI_ThreadingMode) 2)  /* threaded without Oracle mutexes, externally serialized */
+
+/* --------------------------------------------------------------------------------------------- *
  * Oracle conditional features
  * --------------------------------------------------------------------------------------------- */
 
@@ -362,11 +376,12 @@ typedef OCI_UInt16 dbtext;
 
 #define SCALE_FLOAT     (-127)
 
-#define OCI_VARS_COUNT 1
+#define OCI_VARS_COUNT 2
 
 #define OCI_VARS_TRUE_VALUE "TRUE"
 
 #define OCI_VARS_WORKAROUND_UTF16_COLUMN_NAME  0
+#define OCI_VARS_ENABLE_THREADED_V2            1
 
 #ifndef min
 #define min(a, b) (((a) < (b)) ? (a) : (b))
@@ -389,7 +404,14 @@ typedef OCI_UInt16 dbtext;
 
 #define NB_ARG_VERSION                  3
 
-#define LIB_THREADED(env)               ((env) && ((env)->env_mode & OCI_ENV_THREADED) && ((env)->version_runtime > OCI_8_0))
+/* infrastructure synchronization (memory accounting, internal lists, locale
+   lazy fill) is only needed in the shared threaded tier: externally serialized
+   environments engage no mutexes at all, and non-threaded ones are single
+   threaded by contract. Keyed on threading_mode rather than the mode bits:
+   bootstrap entries before tier assignment resolve as default and never lock,
+   which is sound because creation is single threaded. */
+
+#define LIB_THREADED(env)               ((env) && (OCI_ETM_SHARED == (env)->threading_mode))
 
 #define IS_PLSQL_STMT(type)             \
                                         \

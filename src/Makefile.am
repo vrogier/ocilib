@@ -31,6 +31,7 @@ libocilib_la_SOURCES=       \
     enqueue.c               \
     environment.c           \
     error.c                 \
+    errorpool.c             \
     event.c                 \
     exception.c             \
     file.c                  \
@@ -116,6 +117,7 @@ noinst_HEADERS=             \
     enqueue.h               \
     environment.h           \
     error.h                 \
+    errorpool.h             \
     event.h                 \
     exception.h             \
     file.h                  \

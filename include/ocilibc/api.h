@@ -92,6 +92,16 @@
      * - OCI_ENV_DEFAULT  : Default mode
      * - OCI_ENV_THREADED : Enable multi-threading support
      * - OCI_ENV_EVENTS   : Enable events for subscriptions, HA events, and AQ notifications
+     *                      (implies OCI_ENV_THREADED: notification delivery is inherently concurrent)
+     * - OCI_ENV_NO_MUTEX : Advanced modifier of OCI_ENV_THREADED selecting the externally
+     *                      serialized tier: Oracle and OCILIB engage no mutexes; valid only
+     *                      when the application fully serializes the environment itself.
+     *                      Requires OCI_ENV_THREADED, incompatible with OCI_ENV_EVENTS.
+     *
+     * @note
+     * The mode flags select the threading tier of the environment for its whole
+     * lifetime - what may be shared, what may run concurrently, and what events
+     * imply. See @ref concurrency for the threading tiers and sharing rules.
      *
      * @warning
      * OCI_ENV_EVENTS must be decided when the environment is created. It cannot
@@ -325,6 +335,27 @@ OCI_SYM_PUBLIC OCI_ImportMode OCI_API OCI_EnvironmentGetImportMode
 );
 
 /**
+ * @brief Retrieve the effective mode of the given environment
+ *
+ * @param env - Environment handle
+ *
+ * @note The returned mode is the effective one: it reflects any normalization
+ * applied at creation (events imply threaded mode) and the OCI_ENV_NO_MUTEX
+ * modifier. See @ref concurrency for the threading tiers.
+ *
+ * @return The environment mode as a combination of OCI_ENV_xxx flags, or
+ * OCI_UNKNOWN on error. Note OCI_UNKNOWN is 0, which is also the valid
+ * OCI_ENV_DEFAULT mode: failure is reported through the error state, check
+ * OCI_GetLastError() to disambiguate.
+ *
+ */
+
+OCI_SYM_PUBLIC OCI_UInt32 OCI_API OCI_EnvironmentGetMode
+(
+    OCI_Environment *env
+);
+
+/**
  * @brief
  * Return the character set type used by OCILIB
  *
@@ -540,7 +571,7 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
   * @note
   * Thread-contextual error handling is also available in single-threaded applications.
   *
-  * @important
+  * @warning
   * Every operational OCILIB call, including cleanup and free calls, resets the calling thread's
   * last-error slot on entry; OCI_GetLastError() and the OCI_ErrorGet*() accessors do not. After a
   * failing call, inspect or copy the error before invoking any other operational OCILIB function.
@@ -583,6 +614,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_EnvironmentSetSubscriptionAddress
    *
    * @note
    * Use this function to change or remove the error handler callback initially installed by OCI_EnvironmentCreate().
+   *
+   * @note
+   * The error handler runs synchronously on the thread that raised the error.
+   * See @ref concurrency.
    *
    * @return
    * TRUE on success, otherwise FALSE.
@@ -638,6 +673,10 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_EnvironmentGetLocaleString
  * @par Returned object lifetime
  * Ownership: borrowed — the returned handle belongs to the calling thread's error slot
  * and remains valid until the next OCILIB call on that thread, or the thread exits. Do not free it.
+ *
+ * @note
+ * Error reporting is thread-local: this function never reports an error raised
+ * on another thread. See @ref concurrency.
  *
  */
 
@@ -2295,6 +2334,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_PoolFree
  * as soon as this function returns.
  * Sharding keys referenced by the handle must remain valid until this
  * function returns.
+ *
+ * @note
+ * In a threaded environment, distinct connections may be checked out and used
+ * concurrently by different threads; checkout/return is also the idiomatic
+ * cross-thread handoff mechanism. See @ref concurrency.
  *
  * @return
  * Connection handle on success, or NULL on failure.
@@ -15843,6 +15887,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_VectorSetSparseValues
    *
    * @note
    * The current call will abort and generate an error.
+   *
+   * @note
+   * In a shared threaded environment, this is the only operation designed to be
+   * called from another thread while a thread is blocked inside the connection
+   * domain. See @ref concurrency.
    *
    * @return
    * TRUE on success, or FALSE if the connection handle is NULL.

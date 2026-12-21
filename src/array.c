@@ -65,7 +65,7 @@ OCI_Boolean OcilibArrayInitialize
     OCI_TypeInfo *typinf
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ARRAY, arr
@@ -174,7 +174,7 @@ OCI_Boolean OcilibArrayDispose
     OCI_Array *arr
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, arr ? arr->env : NULL
@@ -231,7 +231,7 @@ OCI_Array * OcilibArrayCreate
     OCI_TypeInfo    *typinf
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Array*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, env
@@ -247,6 +247,7 @@ OCI_Array * OcilibArrayCreate
 
     arr->con          = con;
     arr->env          = env;
+    arr->htype        = OCI_IPC_ARRAY;
     arr->elem_type    = elem_type;
     arr->elem_subtype = elem_subtype;
     arr->elem_size    = elem_size;
@@ -307,7 +308,7 @@ OCI_Boolean OcilibArrayFreeFromHandles
     void           **handles
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, env

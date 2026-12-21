@@ -28,8 +28,7 @@
 
 namespace ocilib
 {
-    inline Environment::Environment(EnvironmentFlags mode, StringArg libpath) : _mode(mode), _charMaxSize(0), _initialized(false),
-        _store(std::make_shared<core::HandleStore>())
+    inline Environment::Environment(EnvironmentFlags mode, StringArg libpath) : _mode(mode), _charMaxSize(0), _initialized(false)
     {
         OCI_Environment* env = OCI_EnvironmentCreate(nullptr, nullptr, libpath.c_str(), _mode.GetValues());
 
@@ -38,6 +37,17 @@ namespace ocilib
             core::Check(TRUE);
             throw std::runtime_error("OCILIB environment creation failed (check Oracle client library availability and version)");
         }
+
+        /* mode-aware lock elision: in non-shared threading tiers the concurrency
+           contract guarantees no concurrent access inside the environment domain,
+           making store/child-list mutex acquisition pure overhead. The effective
+           mode is read back from the C layer so that creation-time normalization
+           (events imply threaded mode) is reflected in the decision */
+
+        const unsigned int effectiveMode = OCI_EnvironmentGetMode(env);
+        const bool synchronized = ((effectiveMode & OCI_ENV_THREADED) != 0) && ((effectiveMode & OCI_ENV_NO_MUTEX) == 0);
+
+        _store = std::make_shared<core::HandleStore>(synchronized);
 
         _handle.Acquire(env, true, nullptr, _store.get());
 
@@ -84,7 +94,10 @@ namespace ocilib
 
     inline Environment::EnvironmentFlags Environment::GetMode() const
     {
-        return _mode;
+        /* delegate to the C layer: reports the effective mode, including
+           creation-time normalization (events imply threaded mode) and the
+           NoMutex modifier */
+        return EnvironmentFlags(static_cast<EnvironmentFlagsValues>(core::Check(OCI_EnvironmentGetMode(GetHandle()))));
     }
 
     inline Environment::ImportMode Environment::GetImportMode() const

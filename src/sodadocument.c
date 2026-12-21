@@ -57,8 +57,7 @@ static OCI_Char* OcilibSodaDocumentGetStringAttribute
             (ub4)attr,
             doc->handle,
             &dbval,
-            &dbsize,
-            doc->sdb->con->err
+            &dbsize
         );
 
         value = OcilibStringDuplicateFromDBString(doc->sdb->env, dbval, dbcharcount(dbsize));
@@ -105,7 +104,7 @@ static OCI_Boolean OcilibSodaDocumentRefreshContent
                                 (dvoid*)&flag,
                                 (ub4*)&flag_size,
                                 (ub4)OCI_ATTR_SODA_JSON_DESC,
-                                (OCIError*)doc->sdb->con->err
+                                CTX_ERR
                             );
 
         if (OCI_SUCCESS == res)
@@ -120,8 +119,7 @@ static OCI_Boolean OcilibSodaDocumentRefreshContent
         OCI_ATTR_SODA_CONTENT,
         doc->handle,
         &data,
-        &size,
-        doc->sdb->con->err
+        &size
     );
 
     doc->content_is_json = is_json;
@@ -196,7 +194,6 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
         {
             CHECK_OCI
             (
-                sdb->con->err,
                 OCISodaDocCreateWithKey,
                 sdb->env->handle,
                 newContent,
@@ -205,7 +202,7 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
                 (ub4)dbkeylen,
                 (ub4)docFlags,
                 &newHandle,
-                sdb->con->err,
+                CTX_ERR,
                 OCI_DEFAULT
             );
         }
@@ -213,14 +210,13 @@ OCI_SodaDocument* OcilibSodaDocumentInitialize
         {
             CHECK_OCI
             (
-                sdb->con->err,
                 OCISodaDocCreate,
                 sdb->env->handle,
                 newContent,
                 (ub4)newContentSize,
                 (ub4)docFlags,
                 &newHandle,
-                sdb->con->err,
+                CTX_ERR,
                 OCI_DEFAULT
             );
         }

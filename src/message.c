@@ -159,9 +159,8 @@ OCI_Boolean OcilibMessageFree
     {
         CHECK_OCI
         (
-            msg->typinf->con->err,
             OCIRawResize,
-            msg->typinf->con->env->handle, msg->typinf->con->err, 0,
+            msg->typinf->con->env->handle, CTX_ERR, 0,
             (OCIRaw **) &msg->payload
         );
     }
@@ -179,9 +178,8 @@ OCI_Boolean OcilibMessageFree
     {
         CHECK_OCI
         (
-            msg->typinf->con->err,
             OCIRawResize,
-            msg->typinf->con->env->handle, msg->typinf->con->err,
+            msg->typinf->con->env->handle, CTX_ERR,
             0, (OCIRaw **) &msg->id
         );
 
@@ -445,9 +443,8 @@ OCI_Boolean OcilibMessageSetRaw
 
     CHECK_OCI
     (
-        msg->typinf->con->err,
         OCIRawAssignBytes,
-        msg->typinf->con->env->handle, msg->typinf->con->err,
+        msg->typinf->con->env->handle, CTX_ERR,
         (ub1*) raw, (ub4) size, (OCIRaw **) &msg->payload
     );
 
@@ -487,8 +484,7 @@ OCI_Int32 OcilibMessageGetAttemptCount
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_ATTEMPTS,
-        msg->handle, &value, NULL,
-        msg->typinf->con->err
+        msg->handle, &value, NULL
     );
 
     SET_RETVAL(value);
@@ -518,8 +514,7 @@ OCI_Int32 OcilibMessageGetEnqueueDelay
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_DELAY,
-        msg->handle, &value, NULL,
-        msg->typinf->con->err
+        msg->handle, &value, NULL
     );
 
     SET_RETVAL(value);
@@ -550,8 +545,7 @@ OCI_Boolean OcilibMessageSetEnqueueDelay
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_DELAY,
-        msg->handle, &sval, sizeof(sval),
-        msg->typinf->con->err
+        msg->handle, &sval, sizeof(sval)
     );
 
     SET_SUCCESS();
@@ -582,8 +576,7 @@ OCI_Date * OcilibMessageGetEnqueueTime
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_ENQ_TIME,
-        msg->handle, msg->date->handle, NULL,
-        msg->typinf->con->err
+        msg->handle, msg->date->handle, NULL
     );
 
     SET_RETVAL(msg->date);
@@ -613,8 +606,7 @@ OCI_Int32 OcilibMessageGetExpiration
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_EXPIRATION,
-        msg->handle, &value, NULL,
-        msg->typinf->con->err
+        msg->handle, &value, NULL
     );
 
     SET_RETVAL(value);
@@ -645,8 +637,7 @@ OCI_Boolean OcilibMessageSetExpiration
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_EXPIRATION,
-        msg->handle, &sval, sizeof(sval),
-        msg->typinf->con->err
+        msg->handle, &sval, sizeof(sval)
     );
 
     SET_SUCCESS();
@@ -676,8 +667,7 @@ OCI_MsgState OcilibMessageGetState
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_MSG_STATE,
-        msg->handle, &value, NULL,
-        msg->typinf->con->err
+        msg->handle, &value, NULL
     );
 
     /* increment value to handle return code OCI_UNKNOWN on failure */
@@ -709,8 +699,7 @@ OCI_Int32 OcilibMessageGetPriority
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_PRIORITY,
-        msg->handle, &value, NULL,
-        msg->typinf->con->err
+        msg->handle, &value, NULL
     );
 
     SET_RETVAL(value);
@@ -741,8 +730,7 @@ OCI_Boolean OcilibMessageSetPriority
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_PRIORITY,
-        msg->handle, &sval, sizeof(sval),
-        msg->typinf->con->err
+        msg->handle, &sval, sizeof(sval)
     );
 
     SET_SUCCESS();
@@ -826,8 +814,7 @@ OCI_Boolean OcilibMessageGetOriginalID
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_ORIGINAL_MSGID,
-        msg->handle, &value, NULL,
-        msg->typinf->con->err
+        msg->handle, &value, NULL
     );
 
     if (NULL != value)
@@ -875,17 +862,15 @@ OCI_Boolean OcilibMessageSetOriginalID
 
     CHECK_OCI
     (
-        msg->typinf->con->err,
         OCIRawAssignBytes,
-        msg->typinf->con->env->handle, msg->typinf->con->err,
+        msg->typinf->con->env->handle, CTX_ERR,
         (ub1*) id, (ub4) len, (OCIRaw **) &value
     );
 
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_ORIGINAL_MSGID,
-        msg->handle, value, 0,
-        msg->typinf->con->err
+        msg->handle, value, 0
     );
 
     SET_SUCCESS();
@@ -1043,8 +1028,7 @@ OCI_Agent * OcilibMessageGetSender
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_SENDER_ID,
-        msg->handle, &handle, NULL,
-        msg->typinf->con->err
+        msg->handle, &handle, NULL
     );
 
     if (NULL != handle)
@@ -1080,8 +1064,7 @@ OCI_Boolean OcilibMessageSetSender
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_SENDER_ID,
-        msg->handle, (sender ? sender->handle : NULL), 0,
-        msg->typinf->con->err
+        msg->handle, (sender ? sender->handle : NULL), 0
     );
 
     SET_SUCCESS();
@@ -1129,8 +1112,7 @@ OCI_Boolean OcilibMessageSetConsumers
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQMSG_PROPERTIES, OCI_ATTR_RECIPIENT_LIST,
-        msg->handle, handles, count,
-        msg->typinf->con->err
+        msg->handle, handles, count
     );
 
     /* free local array of OCIAQAgent handles if needed */

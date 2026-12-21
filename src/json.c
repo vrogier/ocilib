@@ -245,7 +245,7 @@ OCI_Boolean OcilibJsonArrayFree
     ENTER_FUNC
     (
         /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_VOID, jsons
+        /* context */ OCI_IPC_VOID, NULL
     );
 
     CHECK_PTR(OCI_IPC_VOID, jsons);
@@ -313,7 +313,6 @@ OCI_Boolean OcilibJsonLoadText
 
     CHECK_OCI
     (
-        json->con->env->err,
         OCIJsonTextBufferParse,
         json->con->env->handle,
         json->handle,
@@ -321,7 +320,7 @@ OCI_Boolean OcilibJsonLoadText
         (oraub8) dbsize,
         (ub4) validation,
         (ub2) (OCI_CHAR_WIDE == json->con->env->charset ? OCI_JTE_UTF8 : encoding),
-        json->con->env->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -375,13 +374,12 @@ OCI_Boolean OcilibJsonLoadBinary
 
     CHECK_OCI
     (
-        json->con->env->err,
         OCIJsonBinaryBufferLoad,
         json->con->env->handle,
         json->handle,
         (ub1 *) data,
         (oraub8) length,
-        json->con->env->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 
@@ -458,7 +456,7 @@ OCI_Boolean OcilibJsonWriteText
                   (OraText *) dbstr,
                   &bytes,
                   (ub4) print,
-                  json->con->env->err,
+                  CTX_ERR,
                   OCI_DEFAULT
               );
 
@@ -466,7 +464,7 @@ OCI_Boolean OcilibJsonWriteText
         {
             sb4 err_code = 0;
 
-            OCI_ERROR_GET(json->con->env->err, &err_code, NULL, 0);
+            OCI_ERROR_GET(CTX_ERR, &err_code, NULL, 0);
 
             if ((OCI_ORA_JSON_BUFFER_UNDERFLOW == err_code) && (attempt < max_attempts))
             {
@@ -486,7 +484,7 @@ OCI_Boolean OcilibJsonWriteText
                 continue;
             }
 
-            OcilibExceptionOCI(&ocilib_call_context, json->con->env->err, res);
+            OcilibExceptionOCI(&ocilib_call_context, res);
             CHECK(res >= 0);
         }
     }
@@ -612,12 +610,11 @@ OCI_Boolean OcilibJsonToBinary
     {
         CHECK_OCI
         (
-            json->con->env->err,
             OCIJsonBinaryLengthGet,
             json->con->handle,
             json->handle,
             &bytes,
-            json->con->env->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
 
@@ -631,13 +628,12 @@ OCI_Boolean OcilibJsonToBinary
 
         CHECK_OCI
         (
-            json->con->env->err,
             OCIJsonToBinaryBuffer,
             json->con->handle,
             json->handle,
             (ub1 *) buffer,
             &bytes,
-            json->con->env->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
 
@@ -805,8 +801,7 @@ OCI_Boolean OcilibJsonSetMutable
         CHECK_ATTRIB_SET
         (
             OCI_DTYPE_JSON, OCI_ATTR_JSON_DOM_MUTABLE,
-            json->handle, &flag, sizeof(flag),
-            json->con->env->err
+            json->handle, &flag, sizeof(flag)
         );
     }
 
@@ -849,8 +844,7 @@ OCI_Boolean OcilibJsonIsMutable
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_JSON, OCI_ATTR_JSON_DOM_MUTABLE,
-            json->handle, &flag, &size,
-            json->con->env->err
+            json->handle, &flag, &size
         );
 
         SET_RETVAL((OCI_Boolean) flag);
@@ -890,12 +884,11 @@ OCI_Boolean OcilibJsonEnsureDoc
     {
         CHECK_OCI
         (
-            json->con->env->err,
             OCIJsonDomDocGet,
             json->con->handle,
             json->handle,
             (JsonDomDoc**) &json->jdoc,
-            json->con->env->err,
+            CTX_ERR,
             OCI_DEFAULT
         );
     }
@@ -1034,7 +1027,6 @@ OCI_Boolean OcilibJsonValidate
 
     CHECK_OCI
     (
-        json->con->env->err,
         OCIJsonSchemaValidate,
         json->con->handle,
         json->handle,
@@ -1042,7 +1034,7 @@ OCI_Boolean OcilibJsonValidate
         0,
         errdoc->handle,
         OCI_JSON_SCHEMA_ERROR_BASIC,
-        json->con->err,
+        CTX_ERR,
         OCI_DEFAULT
     );
 

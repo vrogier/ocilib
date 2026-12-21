@@ -598,11 +598,10 @@ static OCI_Boolean OcilibBindPerformBinding
     {
         CHECK_OCI
         (
-            bnd->stmt->con->err,
             OCIBindByPos,
             bnd->stmt->handle,
             (OCIBind **)&bnd->buffer.handle,
-            bnd->stmt->con->err,
+            CTX_ERR,
             (ub4)index,
             (void *)bnd->buffer.data,
             bnd->size,
@@ -620,11 +619,10 @@ static OCI_Boolean OcilibBindPerformBinding
 
         CHECK_OCI
         (
-            bnd->stmt->con->err,
             OCIBindByName,
             bnd->stmt->handle,
             (OCIBind **)&bnd->buffer.handle,
-            bnd->stmt->con->err,
+            CTX_ERR,
             (OraText *)(bnd->name),
             (sb4)OcilibStringDBSize(bnd->name),
             (void *)bnd->buffer.data,
@@ -643,10 +641,9 @@ static OCI_Boolean OcilibBindPerformBinding
     {
         CHECK_OCI
         (
-            bnd->stmt->con->err,
             OCIBindObject,
             (OCIBind *)bnd->buffer.handle,
-            bnd->stmt->con->err,
+            CTX_ERR,
             (OCIType *)bnd->typinf->handle,
             (void **)bnd->buffer.data,
             (ub4 *)NULL,
@@ -661,10 +658,9 @@ static OCI_Boolean OcilibBindPerformBinding
 
         CHECK_OCI
         (
-            bnd->stmt->con->err,
             OCIBindDynamic,
             (OCIBind *)bnd->buffer.handle,
-            bnd->stmt->con->err,
+            CTX_ERR,
             (dvoid *)bnd,
             OcilibCallbackInBind,
             (dvoid *)bnd,
@@ -904,8 +900,7 @@ OCI_Bind* OcilibBindCreate
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_BIND, OCI_ATTR_CHARSET_FORM,
-            bnd->buffer.handle, &csfrm, sizeof(csfrm),
-            bnd->stmt->con->err
+            bnd->buffer.handle, &csfrm, sizeof(csfrm)
         );
     }
 
@@ -1467,8 +1462,7 @@ OCI_Boolean OcilibBindSetCharsetForm
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_BIND, OCI_ATTR_CHARSET_FORM,
-            bnd->buffer.handle, &bnd->csfrm, sizeof(bnd->csfrm),
-            bnd->stmt->con->err
+            bnd->buffer.handle, &bnd->csfrm, sizeof(bnd->csfrm)
         );
     }
 

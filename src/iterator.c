@@ -56,10 +56,9 @@ OCI_Iterator * OcilibIteratorCreate
 
     CHECK_OCI
     (
-        iter->coll->con->err,
         OCIIterCreate,
         iter->coll->con->env->handle,
-        iter->coll->con->err,
+        CTX_ERR,
         iter->coll->handle,
         &iter->handle
     );
@@ -104,10 +103,9 @@ OCI_Boolean OcilibIteratorFree
     {
         CHECK_OCI
         (
-            iter->coll->con->err,
             OCIIterDelete,
             iter->coll->con->env->handle,
-            iter->coll->con->err,
+            CTX_ERR,
             &iter->handle
         );
     }
@@ -159,10 +157,9 @@ OCI_Element * OcilibIteratorGetNext
 
     CHECK_OCI
     (
-        iter->coll->con->err,
         OCIIterNext,
         iter->coll->con->env->handle,
-        iter->coll->con->err,
+        CTX_ERR,
         iter->handle, &data,
         (dvoid **) &p_ind,
         (boolean*) &iter->eoc
@@ -204,10 +201,9 @@ OCI_Element * OcilibIteratorGetPrev
 
     CHECK_OCI
     (
-        iter->coll->con->err,
         OCIIterPrev,
         iter->coll->con->env->handle,
-        iter->coll->con->err,
+        CTX_ERR,
         iter->handle, &data,
         (dvoid **) &p_ind,
         (boolean*) &iter->boc
@@ -276,10 +272,9 @@ const OCI_Char * OcilibIteratorGetCurrentKey
 
     CHECK_OCI
     (
-        iter->coll->con->err,
         OCIIterKeyGetCurrent,
         iter->coll->con->env->handle,
-        iter->coll->con->err,
+        CTX_ERR,
         iter->handle, (const dvoid**) &key, &keylen
     );
 

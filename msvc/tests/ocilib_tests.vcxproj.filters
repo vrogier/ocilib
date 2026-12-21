@@ -52,6 +52,9 @@
     <ClCompile Include="..\..\src\error.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\errorpool.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\event.c">
       <Filter>Sources</Filter>
     </ClCompile>
@@ -146,6 +149,9 @@
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\statement.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\stringlist.c">
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\stringutils.c">
@@ -811,6 +817,9 @@
     <ClInclude Include="..\..\src\error.h">
       <Filter>Sources</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\errorpool.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\event.h">
       <Filter>Sources</Filter>
     </ClInclude>
@@ -923,6 +932,9 @@
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\statement.h">
+      <Filter>Sources</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\stringlist.h">
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\stringutils.h">

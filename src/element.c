@@ -143,8 +143,7 @@ static OCI_Boolean OcilibElementFreeAllocatedData
         switch (elem->typinf->cols[0].datatype)
         {
             case OCI_CDT_TEXT:
-                OcilibStringFreeStringPtr(elem->typinf->con->env, elem->typinf->con->env->handle, (OCIString**)&elem->handle,
-                                          elem->typinf->con->err);
+                OcilibStringFreeStringPtr(elem->typinf->con->env, (OCIString**)&elem->handle);
                 break;
             default:
                 FREE(elem->handle);
@@ -609,9 +608,7 @@ const OCI_Char * OcilibElementGetString
 
     CHECK_NULL(elem->handle);
 
-    SET_RETVAL(OcilibStringFromStringPtr(elem->typinf->con->env,
-                                         elem->typinf->con->env->handle,
-                                         (OCIString*)elem->handle,
+    SET_RETVAL(OcilibStringFromStringPtr(elem->typinf->con->env,                                         (OCIString*)elem->handle,
                                          &elem->tmpbuf, &elem->tmpsize));
 
     EXIT_FUNC();
@@ -1053,10 +1050,7 @@ OCI_Boolean OcilibElementSetString
     {
         elem->alloc = (elem->alloc || elem->handle == NULL);
 
-        CHECK(OcilibStringToStringPtr(elem->typinf->con->env,
-                                      elem->typinf->con->env->handle,
-                                      (OCIString **) &elem->handle,
-                                      elem->typinf->con->err, value));
+        CHECK(OcilibStringToStringPtr(elem->typinf->con->env,                                      (OCIString **) &elem->handle, value));
 
         CHECK(OcilibElementSetNullIndicator(elem, OCI_IND_NOTNULL));
     }
@@ -1094,9 +1088,8 @@ OCI_Boolean OcilibElementSetRaw
     {
         CHECK_OCI
         (
-            elem->typinf->con->err,
             OCIRawAssignBytes,
-            elem->typinf->con->env->handle, elem->typinf->con->err,
+            elem->typinf->con->env->handle, CTX_ERR,
             (ub1*) value, len, (OCIRaw **) &elem->handle
         );
 

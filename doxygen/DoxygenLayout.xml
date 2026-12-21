@@ -1,8 +1,9 @@
 <doxygenlayout version="1.0">
   <!-- Navigation index tabs for HTML output -->
   <navindex>
-    <tab type="mainpage" visible="yes" title="About"/>
-    <tab type="pages" visible="yes" title=""/>
+    <tab type="mainpage" visible="yes" title="README"/>
+    <tab type="user" url="changelog.html" title="Change Log"/>
+    <tab type="pages" visible="no" title=""/>
     <tab type="modules" visible="yes" title="Documentation"/>
     <tab type="namespaces" visible="yes" title="">
       <tab type="namespaces" visible="yes" title=""/>

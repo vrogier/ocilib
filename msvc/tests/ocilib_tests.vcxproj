@@ -112,6 +112,9 @@
     <ClCompile Include="..\..\src\error.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\..\src\errorpool.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\..\src\event.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -157,7 +160,7 @@
     <ClCompile Include="..\..\src\long.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="..\..\src\memory.c">
+<ClCompile Include="..\..\src\memory.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\..\src\message.c">
@@ -474,6 +477,7 @@
     <ClInclude Include="..\..\src\long.h" />
     <ClInclude Include="..\..\src\macros.h" />
     <ClInclude Include="..\..\src\memory.h" />
+    <ClInclude Include="..\..\src\errorpool.h" />
     <ClInclude Include="..\..\src\message.h" />
     <ClInclude Include="..\..\src\number.h" />
     <ClInclude Include="..\..\src\object.h" />

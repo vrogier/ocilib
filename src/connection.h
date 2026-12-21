@@ -58,8 +58,7 @@ OCI_SYM_LOCAL OCI_Boolean OcilibConnectionSetDriverName
 (
     OCI_Environment *env,
     void            *handle,
-    ub4              htype,
-    OCIError        *err
+    ub4              htype
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibConnectionDispose

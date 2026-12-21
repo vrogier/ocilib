@@ -155,8 +155,7 @@ OCI_Boolean OcilibDatabaseStartup
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_ADMIN, OCI_ATTR_ADMIN_PFILE,
-                adm, (dbtext *) (spfile), OcilibStringDBSize(spfile),
-                env->err
+                adm, (dbtext *) (spfile), OcilibStringDBSize(spfile)
             );
         }
 
@@ -164,9 +163,8 @@ OCI_Boolean OcilibDatabaseStartup
 
         CHECK_OCI
         (
-            con->err,
             OCIDBStartup,
-            con->handle, con->err,
+            con->handle, CTX_ERR,
             (OCIAdmin *) adm, OCI_DEFAULT,
             start_flag
         );
@@ -316,9 +314,8 @@ OCI_Boolean OcilibDatabaseShutdown
 
         CHECK_OCI
         (
-            con->err,
             OCIDBShutdown,
-            con->handle, con->err,
+            con->handle, CTX_ERR,
             (OCIAdmin *) NULL,
             shut_flag
         );
@@ -360,9 +357,8 @@ OCI_Boolean OcilibDatabaseShutdown
 
         CHECK_OCI
         (
-            con->err,
             OCIDBShutdown,
-            con->handle, con->err,
+            con->handle, CTX_ERR,
             (OCIAdmin *) 0,
             OCI_DBSHUTDOWN_FINAL
         );

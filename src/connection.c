@@ -216,18 +216,29 @@ OCI_Connection * OcilibConnectionAllocate
     con->env->handle = env->handle;
     con->env         = env;
 
-    /*  allocate error handle */
+    /* error handle: private in shared threaded mode (connection domains run
+       concurrently on distinct connections), aliased to the single
+       environment handle in non-shared tiers where the contract guarantees
+       synchronous consumption - ownership stays with the environment and
+       teardown must not free it */
 
-    CHECK
-    (
-        OcilibMemoryAllocHandle
+    if (OCI_ETM_SHARED == env->threading_mode)
+    {
+        CHECK
         (
-            env,
-            con->env->handle,
-            (dvoid **)(void *)&con->err,
-            OCI_HTYPE_ERROR
-        )
-    );
+            OcilibMemoryAllocHandle
+            (
+                env,
+                con->env->handle,
+                (dvoid **)(void *)&con->err,
+                OCI_HTYPE_ERROR
+            )
+        );
+    }
+    else
+    {
+        con->err = env->err;
+    }
 
     /* update internal status */
 
@@ -300,7 +311,7 @@ static OCI_Boolean OcilibConnectionDeallocate
 
         sword rel_ret;
 
-        OCI_CALL(rel_ret, OCISessionRelease, con->handle, con->err, NULL, 0, (ub4) OCI_DEFAULT);
+        OCI_CALL(rel_ret, OCISessionRelease, con->handle, CTX_ERR, NULL, 0, (ub4) OCI_DEFAULT);
 
         con->handle = NULL;
         con->ses    = NULL;
@@ -309,11 +320,11 @@ static OCI_Boolean OcilibConnectionDeallocate
 
 #endif
 
-    if (NULL != con->err)
+    if (NULL != con->err && con->err != con->env->err)
     {
         OcilibMemoryFreeHandle(con->env, (dvoid*)con->err, OCI_HTYPE_ERROR);
-        con->err = NULL;
     }
+    con->err = NULL;
 
     /* retained copy of the creation authentication material */
 
@@ -380,9 +391,8 @@ OCI_Boolean OcilibConnectionAttach
 
         CHECK_OCI
         (
-            con->err,
             OCIServerAttach,
-            con->svr, con->err,
+            con->svr, CTX_ERR,
             (OraText *)dbstr, (sb4)dbsize, cmode
         );
     }
@@ -426,9 +436,8 @@ static OCI_Boolean OcilibConnectionDetach
 
         CHECK_OCI
         (
-            con->err,
             OCIServerDetach,
-            con->svr, con->err, OCI_DEFAULT
+            con->svr, CTX_ERR, OCI_DEFAULT
         );
 
         /* close server handle */
@@ -505,8 +514,7 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
             CHECK_ATTRIB_SET
             (
                 htype, client_attr,
-                handle, auth->proxy_client_name, OcilibStringDBSize(auth->proxy_client_name),
-                con->err
+                handle, auth->proxy_client_name, OcilibStringDBSize(auth->proxy_client_name)
             );
         }
 
@@ -515,8 +523,7 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
             CHECK_ATTRIB_SET
             (
                 htype, OCI_ATTR_DISTINGUISHED_NAME,
-                handle, auth->proxy_distinguished_name, OcilibStringDBSize(auth->proxy_distinguished_name),
-                con->err
+                handle, auth->proxy_distinguished_name, OcilibStringDBSize(auth->proxy_distinguished_name)
             );
         }
 
@@ -525,8 +532,7 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
             CHECK_ATTRIB_SET
             (
                 htype, OCI_ATTR_CERTIFICATE,
-                handle, (void *) auth->proxy_certificate, auth->proxy_certificate_size,
-                con->err
+                handle, (void *) auth->proxy_certificate, auth->proxy_certificate_size
             );
         }
 
@@ -537,8 +543,7 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
             CHECK_ATTRIB_SET
             (
                 htype, OCI_ATTR_TOKEN,
-                handle, auth->token, OcilibStringDBSize(auth->token),
-                con->err
+                handle, auth->token, OcilibStringDBSize(auth->token)
             );
         }
 
@@ -549,8 +554,7 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
             CHECK_ATTRIB_SET
             (
                 htype, OCI_ATTR_TOKEN_ISBEARER,
-                handle, &is_bearer, sizeof(is_bearer),
-                con->err
+                handle, &is_bearer, sizeof(is_bearer)
             );
         }
 
@@ -559,8 +563,7 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
             CHECK_ATTRIB_SET
             (
                 htype, OCI_ATTR_IAM_PRIVKEY,
-                handle, auth->token_iam_private_key, OcilibStringDBSize(auth->token_iam_private_key),
-                con->err
+                handle, auth->token_iam_private_key, OcilibStringDBSize(auth->token_iam_private_key)
             );
         }
 
@@ -590,14 +593,14 @@ static OCI_Boolean OcilibConnectionApplyClientIdentity
                 ret, OCIAttrSet,
                 (void *) handle, (ub4) htype,
                 (void *) roles, (ub4) auth->proxy_initial_role_count,
-                (ub4) OCI_ATTR_INITIAL_CLIENT_ROLES, con->err
+                (ub4) OCI_ATTR_INITIAL_CLIENT_ROLES, CTX_ERR
             );
 
             OcilibMemoryFree(con->env, roles);
 
             if (OCI_FAILURE(ret))
             {
-                OcilibExceptionOCI(&ocilib_call_context, con->err, ret);
+                OcilibExceptionOCI(&ocilib_call_context, ret);
                 CHECK(OCI_SUCCESS_WITH_INFO == ret);
             }
         }
@@ -621,8 +624,7 @@ OCI_Boolean OcilibConnectionSetDriverName
 (
     OCI_Environment *env,
     void            *handle,
-    ub4              htype,
-    OCIError        *err
+    ub4              htype
 )
 {
     ENTER_FUNC
@@ -638,8 +640,7 @@ OCI_Boolean OcilibConnectionSetDriverName
         CHECK_ATTRIB_SET
         (
             htype, OCI_ATTR_DRIVER_NAME,
-            handle, (dbtext *) (env->driver_version), OcilibStringDBSize(env->driver_version),
-            err
+            handle, (dbtext *) (env->driver_version), OcilibStringDBSize(env->driver_version)
         );
     }
 
@@ -692,8 +693,7 @@ static OCI_Boolean OcilibConnectionLogonLegacy
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_SVCCTX, OCI_ATTR_SERVER,
-        con->handle, con->svr, sizeof(con->svr),
-        con->err
+        con->handle, con->svr, sizeof(con->svr)
     );
 
     /* modify user password if needed */
@@ -711,15 +711,13 @@ static OCI_Boolean OcilibConnectionLogonLegacy
         (
             OCI_HTYPE_SVCCTX, OCI_ATTR_SESSION,
             con->handle, con->ses,
-            sizeof(con->ses),
-            con->err
+            sizeof(con->ses)
         );
 
         CHECK_OCI
         (
-            con->err,
             OCIPasswordChange,
-            con->handle, con->err,
+            con->handle, CTX_ERR,
             (OraText *)dbstr1, (ub4)dbsize1,
             (OraText *)dbstr2, (ub4)dbsize2,
             (OraText *)dbstr3, (ub4)dbsize3,
@@ -752,8 +750,7 @@ static OCI_Boolean OcilibConnectionLogonLegacy
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SESSION, OCI_ATTR_USERNAME,
-                con->ses, dbstr1, dbsize1,
-                con->err
+                con->ses, dbstr1, dbsize1
             );
         }
 
@@ -767,14 +764,13 @@ static OCI_Boolean OcilibConnectionLogonLegacy
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SESSION, OCI_ATTR_PASSWORD,
-                con->ses, dbstr2, dbsize2,
-                con->err
+                con->ses, dbstr2, dbsize2
             );
         }
 
         /* set OCILIB driver layer name attribute */
 
-        CHECK(OcilibConnectionSetDriverName(con->env, con->ses, OCI_HTYPE_SESSION, con->err));
+        CHECK(OcilibConnectionSetDriverName(con->env, con->ses, OCI_HTYPE_SESSION));
 
         /* start session */
 
@@ -807,8 +803,7 @@ static OCI_Boolean OcilibConnectionLogonLegacy
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SESSION, OCI_ATTR_PROXY_CREDENTIALS,
-                con->ses, auth->proxy_connection->ses, 0,
-                con->err
+                con->ses, auth->proxy_connection->ses, 0
             );
 
             /* the client session user is the proxy client */
@@ -825,8 +820,7 @@ static OCI_Boolean OcilibConnectionLogonLegacy
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SESSION, OCI_ATTR_USERNAME,
-                con->ses, proxy_usr, OcilibStringDBSize(proxy_usr),
-                con->err
+                con->ses, proxy_usr, OcilibStringDBSize(proxy_usr)
             );
 
             CHECK(OcilibConnectionApplyClientIdentity(con, con->ses, OCI_HTYPE_SESSION, 0, auth));
@@ -842,17 +836,15 @@ static OCI_Boolean OcilibConnectionLogonLegacy
 
         CHECK_OCI
         (
-            con->err,
             OCISessionBegin,
-            con->handle, con->err, con->ses,
+            con->handle, CTX_ERR, con->ses,
             credt, mode
         );
 
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SVCCTX, OCI_ATTR_SESSION,
-            con->handle, con->ses, sizeof(con->ses),
-            con->err
+            con->handle, con->ses, sizeof(con->ses)
         );
 
         if (!(con->mode & OCI_PRELIM_AUTH))
@@ -1057,8 +1049,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_SHARDING_KEY,
-            authp, skey->handle, 0,
-            con->err
+            authp, skey->handle, 0
         );
     }
 
@@ -1067,8 +1058,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_SUPER_SHARDING_KEY,
-            authp, sskey->handle, 0,
-            con->err
+            authp, sskey->handle, 0
         );
     }
 
@@ -1086,8 +1076,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_AUTHINFO, OCI_ATTR_USERNAME,
-                authp, proxy_usr, OcilibStringDBSize(proxy_usr),
-                con->err
+                authp, proxy_usr, OcilibStringDBSize(proxy_usr)
             );
         }
         else if (IS_STRING_VALID(con->user))
@@ -1095,8 +1084,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_AUTHINFO, OCI_ATTR_USERNAME,
-                authp, (con->user), OcilibStringDBSize(con->user),
-                con->err
+                authp, (con->user), OcilibStringDBSize(con->user)
             );
         }
 
@@ -1105,8 +1093,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_AUTHINFO, OCI_ATTR_PASSWORD,
-                authp, (con->pwd), OcilibStringDBSize(con->pwd),
-                con->err
+                authp, (con->pwd), OcilibStringDBSize(con->pwd)
             );
         }
 
@@ -1119,7 +1106,7 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 
         if (!(NULL != con->pool && OCI_HTYPE_SPOOL == con->pool->kind))
         {
-            CHECK(OcilibConnectionSetDriverName(con->env, authp, OCI_HTYPE_AUTHINFO, con->err));
+            CHECK(OcilibConnectionSetDriverName(con->env, authp, OCI_HTYPE_AUTHINFO));
         }
     }
 
@@ -1184,9 +1171,8 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
 
     CHECK_OCI
     (
-        con->err,
         OCISessionGet,
-        con->env->handle, con->err, &con->handle,
+        con->env->handle, CTX_ERR, &con->handle,
         authp,
         (OraText  *)dbstr, (ub4)dbsize,
         (OraText  *)dbtag, (ub4)dbtagsize,
@@ -1197,15 +1183,13 @@ static OCI_Boolean OcilibConnectionLogonSessionGet
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_SVCCTX, OCI_ATTR_SERVER,
-        con->handle, &con->svr, NULL,
-        con->err
+        con->handle, &con->svr, NULL
     );
 
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_SVCCTX, OCI_ATTR_SESSION,
-        con->handle, &con->ses, NULL,
-        con->err
+        con->handle, &con->ses, NULL
     );
 
     /* capture the tag of the returned session in the connection bookkeeping:
@@ -1353,9 +1337,8 @@ static OCI_Boolean OcilibConnectionLogoffLegacy
     {
         CHECK_OCI
         (
-            con->err,
             OCISessionEnd,
-            con->handle, con->err, con->ses,
+            con->handle, CTX_ERR, con->ses,
             (ub4)OCI_DEFAULT
         );
 
@@ -1435,9 +1418,8 @@ static OCI_Boolean OcilibConnectionLogoffSessionGet
 
         CHECK_OCI
         (
-            con->err,
             OCISessionRelease,
-            con->handle, con->err,
+            con->handle, CTX_ERR,
             (OraText*)dbstr, (ub4)dbsize,
             mode
         );
@@ -1480,7 +1462,7 @@ static OCI_Boolean OcilibConnectionLogOff
     {
         sword ret;
 
-        OCI_CALL(ret, OCILobFileCloseAll, con->handle, con->err);
+        OCI_CALL(ret, OCILobFileCloseAll, con->handle, CTX_ERR);
     }
 
     /* dissociate connection from existing subscriptions */
@@ -1797,9 +1779,8 @@ OCI_Boolean OcilibConnectionCommit
 
     CHECK_OCI
     (
-        con->err,
         OCITransCommit,
-        con->handle, con->err, (ub4)OCI_DEFAULT
+        con->handle, CTX_ERR, (ub4)OCI_DEFAULT
     );
 
     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("handle=[%p] Commit"), con);
@@ -1828,9 +1809,8 @@ OCI_Boolean OcilibConnectionRollback
 
     CHECK_OCI
     (
-        con->err,
         OCITransRollback,
-        con->handle, con->err, (ub4)OCI_DEFAULT
+        con->handle, CTX_ERR, (ub4)OCI_DEFAULT
     );
 
     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_DEBUG, OCI_TEXT("handle=[%p] Rollback"), con);
@@ -1898,8 +1878,7 @@ OCI_Boolean OcilibConnectionIsAlive
     CHECK_ATTRIB_GET
     (
         OCI_HTYPE_SERVER, OCI_ATTR_SERVER_STATUS,
-        con->svr, &status, &size,
-        con->err
+        con->svr, &status, &size
     );
 
     SET_RETVAL(status == OCI_SERVER_NORMAL);
@@ -2024,9 +2003,8 @@ OCI_Boolean OcilibConnectionChangePassword
     {
         CHECK_OCI
         (
-            con->err,
             OCIPasswordChange,
-            con->handle, con->err,
+            con->handle, CTX_ERR,
             (OraText *) (con->user), (ub4) OcilibStringDBSize(con->user),
             (OraText *) (con->pwd), (ub4) OcilibStringDBSize(con->pwd),
             (OraText *) (password), (ub4) OcilibStringDBSize(password),
@@ -2107,9 +2085,8 @@ const OCI_Char * OcilibConnectionGetServerVersionString
         {
             CHECK_OCI
             (
-                con->err,
                 OCIServerRelease2,
-                (dvoid *)con->handle, con->err, (OraText *)dbstr, (ub4)dbsize,
+                (dvoid *)con->handle, CTX_ERR, (OraText *)dbstr, (ub4)dbsize,
                 (ub1)OCI_HTYPE_SVCCTX, &version, OCI_DEFAULT
             );
         }
@@ -2120,9 +2097,8 @@ const OCI_Char * OcilibConnectionGetServerVersionString
         {
             CHECK_OCI
             (
-                con->err,
                 OCIServerVersion,
-                (dvoid *)con->handle, con->err,
+                (dvoid *)con->handle, CTX_ERR,
                 (OraText *)dbstr, (ub4)dbsize,
                 (ub1)OCI_HTYPE_SVCCTX
             );
@@ -2307,8 +2283,7 @@ OCI_Boolean OcilibConnectionSetTransaction
     CHECK_ATTRIB_SET
     (
         OCI_HTYPE_SVCCTX, OCI_ATTR_TRANS,
-        con->handle, trans->handle, sizeof(trans->handle),
-        con->err
+        con->handle, trans->handle, sizeof(trans->handle)
     );
 
     con->trs = trans;
@@ -2359,11 +2334,30 @@ OCI_Boolean OcilibConnectionBreak
 
     CHECK_PTR(OCI_IPC_CONNECTION, con);
 
+    /* break is the deliberate cross-thread operation: another thread may be
+       blocked inside an OCI call on this same connection, holding con->err.
+       The entry classifier cannot tell break apart from other connection
+       functions, so promote the context handle to a private lease explicitly —
+       the blocked operation keeps the embedded handle for itself. */
+
+    if (OCI_ETM_SHARED == ocilib_call_context.env->threading_mode)
+    {
+        /* acquisition failure leaves err NULL rather than the embedded
+           con->err: sharing it with the blocked operation would reintroduce
+           the cross-thread race this promotion exists to kill. OCI tolerates
+           a NULL error handle - break diagnostics are lost, the break itself
+           still executes. */
+
+        OCIError *lease = OcilibErrorPoolAcquire(ocilib_call_context.env->err_pool);
+
+        ocilib_call_context.err        = lease;
+        ocilib_call_context.err_leased = (NULL != lease);
+    }
+
     CHECK_OCI
     (
-        con->err,
         OCIBreak,
-        (dvoid*)con->handle, con->err
+        (dvoid*)con->handle, CTX_ERR
     );
 
     SET_SUCCESS();
@@ -2648,8 +2642,7 @@ OCI_Boolean OcilibConnectionSetTrace
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SESSION, attrib,
-            con->ses, dbstr, dbsize,
-            con->err
+            con->ses, dbstr, dbsize
         );
     }
 
@@ -2741,8 +2734,7 @@ OCI_Boolean OcilibConnectionPing
     {
         CHECK_OCI
         (
-            con->err,
-            OCIPing, con->handle, con->err,
+            OCIPing, con->handle, CTX_ERR,
             (ub4)OCI_DEFAULT
         );
     }
@@ -2789,8 +2781,7 @@ OCI_Boolean OcilibConnectionSetTimeout
                 CHECK_ATTRIB_SET
                 (
                     OCI_HTYPE_SERVER, OCI_ATTR_SEND_TIMEOUT,
-                    con->svr, &timeout, sizeof(timeout),
-                    con->err
+                    con->svr, &timeout, sizeof(timeout)
                 );
                 success = TRUE;
                 break;
@@ -2800,8 +2791,7 @@ OCI_Boolean OcilibConnectionSetTimeout
                 CHECK_ATTRIB_SET
                 (
                     OCI_HTYPE_SERVER, OCI_ATTR_RECEIVE_TIMEOUT,
-                    con->svr, &timeout, sizeof(timeout),
-                    con->err
+                    con->svr, &timeout, sizeof(timeout)
                 );
                 success = TRUE;
                 break;
@@ -2816,8 +2806,7 @@ OCI_Boolean OcilibConnectionSetTimeout
                     CHECK_ATTRIB_SET
                     (
                         OCI_HTYPE_SVCCTX, OCI_ATTR_CALL_TIMEOUT,
-                        con->handle, &timeout, sizeof(timeout),
-                        con->err
+                        con->handle, &timeout, sizeof(timeout)
                     );
                     success = TRUE;
                 }
@@ -2868,8 +2857,7 @@ OCI_UInt32 OcilibConnectionGetTimeout
                 CHECK_ATTRIB_GET
                 (
                     OCI_HTYPE_SERVER, OCI_ATTR_SEND_TIMEOUT,
-                    con->svr, &timeout, NULL,
-                    con->err
+                    con->svr, &timeout, NULL
                 );
                 break;
             }
@@ -2878,8 +2866,7 @@ OCI_UInt32 OcilibConnectionGetTimeout
                 CHECK_ATTRIB_GET
                 (
                     OCI_HTYPE_SERVER, OCI_ATTR_RECEIVE_TIMEOUT,
-                    con->svr, &timeout, NULL,
-                    con->err
+                    con->svr, &timeout, NULL
                 );
                 break;
             }
@@ -2893,8 +2880,7 @@ OCI_UInt32 OcilibConnectionGetTimeout
                     CHECK_ATTRIB_GET
                     (
                         OCI_HTYPE_SVCCTX, OCI_ATTR_CALL_TIMEOUT,
-                        con->handle, &timeout, NULL,
-                        con->err
+                        con->handle, &timeout, NULL
                     );
                 }
                 break;
@@ -3105,8 +3091,7 @@ OCI_Timestamp * OcilibConnectionGetInstanceStartTime
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_SERVER, OCI_ATTR_INSTSTARTTIME,
-            con->svr, &handle, NULL,
-            con->err
+            con->svr, &handle, NULL
         );
 
         con->inst_startup = OcilibTimestampInitialize(con->env, con, NULL, handle, OCI_TIMESTAMP);
@@ -3146,8 +3131,7 @@ OCI_Boolean OcilibConnectionIsTAFCapable
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_SERVER, OCI_ATTR_TAF_ENABLED,
-            con->svr, &value, NULL,
-            con->err
+            con->svr, &value, NULL
         );
     }
 
@@ -3199,8 +3183,7 @@ OCI_Boolean OcilibConnectionSetTAFHandler
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SERVER, OCI_ATTR_FOCBK,
-            con->svr, &fo_struct, 0,
-            con->err
+            con->svr, &fo_struct, 0
         );
     }
 
@@ -3237,8 +3220,7 @@ OCI_UInt32 OcilibConnectionGetStatementCacheSize
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_SVCCTX, OCI_ATTR_STMTCACHESIZE,
-            con->handle, &cache_size, NULL,
-            con->err
+            con->handle, &cache_size, NULL
         );
     }
 
@@ -3276,8 +3258,7 @@ OCI_Boolean OcilibConnectionSetStatementCacheSize
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SVCCTX, OCI_ATTR_STMTCACHESIZE,
-            con->handle, &cache_size, sizeof(cache_size),
-            con->err
+            con->handle, &cache_size, sizeof(cache_size)
         );
     }
 
@@ -3318,8 +3299,7 @@ OCI_UInt32 OcilibConnectionGetDefaultLobPrefetchSize
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_SESSION, OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE,
-            con->ses, &prefetch_size, NULL,
-            con->err
+            con->ses, &prefetch_size, NULL
         );
     }
 
@@ -3359,8 +3339,7 @@ OCI_Boolean OcilibConnectionSetDefaultLobPrefetchSize
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SESSION, OCI_ATTR_DEFAULT_LOBPREFETCH_SIZE,
-            con->ses, &prefetch_size, sizeof(prefetch_size),
-            con->err
+            con->ses, &prefetch_size, sizeof(prefetch_size)
         );
 
         success = TRUE;
@@ -3403,8 +3382,7 @@ OCI_UInt32 OcilibConnectionGetMaxCursors
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_SESSION, OCI_ATTR_MAX_OPEN_CURSORS,
-            con->ses, &max_cursors, NULL,
-            con->err
+            con->ses, &max_cursors, NULL
         );
     }
 

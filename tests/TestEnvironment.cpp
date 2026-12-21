@@ -91,6 +91,211 @@ namespace TestCApi
         ASSERT_TRUE(OCI_DateFree(date));
     }
 
+    TEST(TestEnvironment, EventsImpliesThreadedMode)
+    {
+        /* events imply threaded mode at creation: the effective mode reported
+           by OCI_EnvironmentGetMode carries the threaded bit even when the
+           application only asked for events */
+
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_EVENTS);
+        ASSERT_NE(nullptr, env);
+
+        const auto mode = OCI_EnvironmentGetMode(env);
+        EXPECT_NE(0u, mode & OCI_ENV_EVENTS);
+        EXPECT_NE(0u, mode & OCI_ENV_THREADED);
+
+        ASSERT_TRUE(OCI_EnvironmentFree(env));
+    }
+
+    TEST(TestEnvironment, NoMutexWithoutThreaded_Rejected)
+    {
+        /* the serialized tier modifier is meaningless without threading:
+           creation must fail */
+
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_NO_MUTEX);
+        ASSERT_EQ(nullptr, env);
+    }
+
+    TEST(TestEnvironment, NoMutexWithEvents_Rejected)
+    {
+        /* events delivery is inherently concurrent: the serialized tier cannot
+           honor it, creation must fail */
+
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_EVENTS | OCI_ENV_THREADED | OCI_ENV_NO_MUTEX);
+        ASSERT_EQ(nullptr, env);
+    }
+
+    TEST(TestEnvironment, SerializedTierCreateGetMode_Accepted)
+    {
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_THREADED | OCI_ENV_NO_MUTEX);
+        ASSERT_NE(nullptr, env);
+
+        const auto mode = OCI_EnvironmentGetMode(env);
+        EXPECT_NE(0u, mode & OCI_ENV_THREADED);
+        EXPECT_NE(0u, mode & OCI_ENV_NO_MUTEX);
+
+        ASSERT_TRUE(OCI_EnvironmentFree(env));
+    }
+
+    TEST(TestEnvironment, SerializedTierTopologies_ConcurrentWorkers)
+    {
+        /* one serialized environment per worker thread: externally serialized
+           domains must be able to operate concurrently without interfering -
+           scalar work exercises environment-scoped paths on each topology */
+
+        constexpr int WorkerCount  = 4;
+        constexpr int IterationCount = 200;
+
+        std::atomic<int> failures{ 0 };
+        std::vector<std::thread> workers;
+
+        for (int w = 0; w < WorkerCount; w++)
+        {
+            workers.emplace_back([&failures, IterationCount]
+            {
+                const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_THREADED | OCI_ENV_NO_MUTEX);
+
+                if (!env)
+                {
+                    failures++;
+                    return;
+                }
+
+                for (int i = 0; i < IterationCount; i++)
+                {
+                    const auto date = OCI_DateCreate(env);
+
+                    if (!date)
+                    {
+                        failures++;
+                        break;
+                    }
+
+                    if (!OCI_DateSysDate(date) || !OCI_DateAddDays(date, 1))
+                    {
+                        failures++;
+                    }
+
+                    if (!OCI_DateFree(date))
+                    {
+                        failures++;
+                    }
+                }
+
+                if (!OCI_EnvironmentFree(env))
+                {
+                    failures++;
+                }
+            });
+        }
+
+        for (auto& worker : workers)
+        {
+            worker.join();
+        }
+
+        ASSERT_EQ(0, failures.load());
+    }
+
+    TEST(TestEnvironment, ConcurrentScalarFailureIsolation_ErrorsStayThreadLocal)
+    {
+        /* cross-thread error isolation: workers concurrently mix failing
+           conversions with successful scalar operations on the shared threaded
+           environment. Every deliberately failing call must produce a
+           retrievable error ON THAT THREAD and the failure of one thread must
+           never surface as a phantom error state on another: after each
+           successful operation sequence the thread either keeps its own last
+           error or none at all - what matters is that error retrieval never
+           fails structurally and failure counts stay exact, which cross-thread
+           error-handle contamination would break (lost or duplicated
+           diagnostics) */
+
+        const auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+
+        constexpr int WorkerCount    = 4;
+        constexpr int IterationCount = 200;
+
+        std::atomic<int> failures{ 0 };
+        std::vector<std::thread> workers;
+
+        for (int w = 0; w < WorkerCount; w++)
+        {
+            workers.emplace_back([env, &failures, IterationCount]
+            {
+                int expectedErrors = 0;
+                int observedErrors = 0;
+
+                for (int i = 0; i < IterationCount; i++)
+                {
+                    /* successful scalar operation first: error machinery must
+                       stay quiet on the success path */
+
+                    const auto good = OCI_DateCreate(env);
+
+                    if (!good)
+                    {
+                        failures++;
+                        break;
+                    }
+
+                    if (!OCI_DateSysDate(good))
+                    {
+                        failures++;
+                    }
+
+                    /* deliberate failure: garbage text never matches the format */
+
+                    const auto bad = OCI_DateCreate(env);
+
+                    if (!bad)
+                    {
+                        failures++;
+                        OCI_DateFree(good);
+                        break;
+                    }
+
+                    expectedErrors++;
+
+                    if (!OCI_DateFromText(bad, OCI_TEXT("not-a-date"), OCI_TEXT("YYYY-MM-DD")))
+                    {
+                        if (OCI_GetLastError())
+                        {
+                            observedErrors++;
+                        }
+                        else
+                        {
+                            /* a failed conversion MUST leave diagnostics on
+                               this thread */
+                            failures++;
+                        }
+                    }
+                    else
+                    {
+                        /* the conversion is designed to fail - succeeding means
+                           the test itself is broken */
+                        failures++;
+                    }
+
+                    OCI_DateFree(bad);
+                    OCI_DateFree(good);
+                }
+
+                if (observedErrors != expectedErrors)
+                {
+                    failures++;
+                }
+            });
+        }
+
+        for (auto& worker : workers)
+        {
+            worker.join();
+        }
+
+        ASSERT_EQ(0, failures.load());
+    }
+
     class TestEnvironmentNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestEnvironmentNullArgs, CalledWithNullHandle_ReturnsFailure)
@@ -109,6 +314,7 @@ namespace TestCApi
             { "GetCharset", [] { return OCI_UNKNOWN == OCI_EnvironmentGetCharset(nullptr); } },
             { "GetFormat", [] { return nullptr == OCI_EnvironmentGetFormat(nullptr, 1); } },
             { "GetImportMode", [] { return OCI_UNKNOWN == OCI_EnvironmentGetImportMode(nullptr); } },
+            { "GetMode", [] { return OCI_UNKNOWN == OCI_EnvironmentGetMode(nullptr); } },
             { "GetLocaleString", [] { return nullptr == OCI_EnvironmentGetLocaleString(nullptr, 1); } },
             { "GetOCICompileVersion", [] { return OCI_UNKNOWN == OCI_EnvironmentGetOCICompileVersion(nullptr); } },
             { "GetOCIRuntimeVersion", [] { return OCI_UNKNOWN == OCI_EnvironmentGetOCIRuntimeVersion(nullptr); } },

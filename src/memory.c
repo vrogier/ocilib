@@ -108,7 +108,7 @@ void * OcilibMemoryAlloc
     OCI_Boolean      zero_fill
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ void*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, env
@@ -170,7 +170,7 @@ void * OcilibMemoryRealloc
     OCI_Boolean      zero_fill
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ void*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, env
@@ -284,7 +284,7 @@ OCI_Boolean OcilibMemoryAllocHandle
     ub4              type
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, env
@@ -531,8 +531,6 @@ OCI_Boolean OcilibMemoryFreeDescriptorArray
 OCI_Boolean OcilibMemoryAllocateObject
 (
     OCI_Environment *libenv,
-    OCIEnv          *envh,
-    OCIError        *err,
     CONST OCISvcCtx *svc,
     OCITypeCode      typecode,
     OCIType         *tdo,
@@ -550,9 +548,8 @@ OCI_Boolean OcilibMemoryAllocateObject
 
     CHECK_OCI
     (
-        err,
         OCIObjectNew,
-        envh, err, svc, typecode, tdo, table,
+        libenv->handle, CTX_ERR, svc, typecode, tdo, table,
         duration, (boolean) value, instance
     );
 
@@ -570,8 +567,6 @@ OCI_Boolean OcilibMemoryAllocateObject
 OCI_Boolean OcilibMemoryFreeObject
 (
     OCI_Environment *libenv,
-    OCIEnv          *envh,
-    OCIError        *err,
     dvoid           *instance,
     ub2              flags
 )
@@ -586,9 +581,8 @@ OCI_Boolean OcilibMemoryFreeObject
 
     CHECK_OCI
     (
-        err,
         OCIObjectFree,
-        envh, err, instance, flags
+        libenv->handle, CTX_ERR, instance, flags
     );
 
     SET_SUCCESS();

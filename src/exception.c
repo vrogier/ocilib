@@ -408,7 +408,6 @@ void OcilibExceptionJson
 void OcilibExceptionOCI
 (
     OCI_Context *ctx,
-    OCIError   * oci_err,
     sword        call_ret
 )
 {
@@ -426,8 +425,16 @@ void OcilibExceptionOCI
 
         buffer[0] = 0;
 
-        ctx->env->api->OCIErrorGet((dvoid *)oci_err, (ub4)1, (OraText *)NULL, &err_code,
-                                   (OraText *)err_msg, (ub4)err_size, (ub4)OCI_HTYPE_ERROR);
+        /* the failing OCI call wrote its diagnostics into the context error
+           handle resolved at entry. It can only be NULL when the pool was
+           exhausted (out of memory), in which case the fallback messages below
+           still apply. */
+
+        if (NULL != ctx->err)
+        {
+            ctx->env->api->OCIErrorGet((dvoid *)ctx->err, (ub4)1, (OraText *)NULL, &err_code,
+                                       (OraText *)err_msg, (ub4)err_size, (ub4)OCI_HTYPE_ERROR);
+        }
 
         if (err_code == 0 && err_msg[0] == 0)
         {

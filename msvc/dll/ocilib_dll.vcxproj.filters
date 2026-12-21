@@ -68,6 +68,9 @@
     <ClCompile Include="..\..\src\error.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\errorpool.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\event.c">
       <Filter>Sources</Filter>
     </ClCompile>
@@ -164,6 +167,9 @@
     <ClCompile Include="..\..\src\date.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\stringlist.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\stringutils.c">
       <Filter>Sources</Filter>
     </ClCompile>
@@ -229,6 +235,9 @@
     </ClInclude>
     <ClInclude Include="..\..\src\error.h">
       <Filter>Headers %28Private%29</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\errorpool.h">
+      <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\event.h">
       <Filter>Headers %28Private%29</Filter>
@@ -361,6 +370,9 @@
     </ClInclude>
     <ClInclude Include="..\..\include\ocilibc\platform.h">
       <Filter>Headers %28Public%29</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\stringlist.h">
+      <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\stringutils.h">
       <Filter>Headers %28Private%29</Filter>

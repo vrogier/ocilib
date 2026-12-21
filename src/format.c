@@ -42,7 +42,7 @@ OCI_Int32 OcilibFormatParseSql
     va_list        *pargs
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Int32, 0,
         /* context */ OCI_IPC_STATEMENT, stmt

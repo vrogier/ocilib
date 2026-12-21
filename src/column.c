@@ -188,7 +188,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
     (
         ret, OCIAttrGet,
         (void*) param, (ub4) OCI_DTYPE_PARAM, (void*) &tdo_ref,
-        (ub4*) NULL, (ub4) OCI_ATTR_REF_TDO, con->err
+        (ub4*) NULL, (ub4) OCI_ATTR_REF_TDO, CTX_ERR
     );
 
     CHECK(OCI_SUCCESSFUL(ret) && NULL != tdo_ref);
@@ -196,7 +196,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
     OCI_CALL
     (
         ret, OCITypeByRef,
-        con->env->handle, con->err, tdo_ref,
+        con->env->handle, CTX_ERR, tdo_ref,
         OCI_DURATION_SESSION, OCI_TYPEGET_ALL, &tdo
     );
 
@@ -208,7 +208,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
     OCI_CALL
     (
         ret, OCIDescribeAny,
-        con->handle, con->err, tdo,
+        con->handle, CTX_ERR, tdo,
         (ub4) 0, OCI_OTYPE_PTR,
         OCI_DEFAULT, OCI_PTYPE_UNK, dschp
     );
@@ -219,7 +219,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
     (
         ret, OCIAttrGet,
         (void*) dschp, (ub4) OCI_HTYPE_DESCRIBE, (void*) &tdo_param,
-        (ub4*) NULL, (ub4) OCI_ATTR_PARAM, con->err
+        (ub4*) NULL, (ub4) OCI_ATTR_PARAM, CTX_ERR
     );
 
     CHECK(OCI_SUCCESSFUL(ret) && NULL != tdo_param);
@@ -228,7 +228,7 @@ static OCI_Boolean OcilibColumnGetAttrPackageName
     (
         ret, OCIAttrGet,
         (void*) tdo_param, (ub4) OCI_DTYPE_PARAM, (void*) &dbstr,
-        (ub4*) &dbsize, (ub4) OCI_ATTR_PACKAGE_NAME, con->err
+        (ub4*) &dbsize, (ub4) OCI_ATTR_PACKAGE_NAME, CTX_ERR
     );
 
     CHECK(OCI_SUCCESSFUL(ret) && NULL != dbstr && dbsize > 0);
@@ -283,8 +283,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_COLLECTION_ELEMENT,
-            handle, &param, NULL,
-            con->err
+            handle, &param, NULL
         );
     }
     else
@@ -293,9 +292,8 @@ OCI_Boolean OcilibColumnRetrieveInfo
 
         CHECK_OCI
         (
-            con->err,
             OCIParamGet,
-            (dvoid *) handle, htype,  con->err,
+            (dvoid *) handle, htype,  CTX_ERR,
             (void**) &param, (ub4) index
         );
     }
@@ -304,8 +302,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_PARAM, OCI_ATTR_DATA_TYPE,
-        param, &col->sqlcode, NULL,
-        con->err
+        param, &col->sqlcode, NULL
     );
 
     /* when the column is a record from a PL/SQL table, OCI returns an undocumented SQLT code */
@@ -324,8 +321,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_PARAM, OCI_ATTR_DATA_SIZE,
-        param, &col->size, NULL,
-        con->err
+        param, &col->size, NULL
     );
 
     /* scale */
@@ -333,8 +329,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_PARAM, OCI_ATTR_SCALE,
-        param, &col->scale, NULL,
-        con->err
+        param, &col->scale, NULL
     );
 
     /* precision */
@@ -346,8 +341,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_PRECISION,
-            param, &prec, NULL,
-            con->err
+            param, &prec, NULL
         );
 
         col->prec = (sb2) prec;
@@ -359,8 +353,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_PRECISION,
-            param, &prec, NULL,
-            con->err
+            param, &prec, NULL
         );
 
         col->prec = (sb2) prec;
@@ -371,8 +364,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_PARAM, OCI_ATTR_CHARSET_FORM,
-        param, &col->csfrm, NULL,
-        con->err
+        param, &col->csfrm, NULL
     );
 
     /* type of column length for string based column */
@@ -384,8 +376,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_CHAR_USED,
-            param, &col->charused, NULL,
-            con->err
+            param, &col->charused, NULL
         );
     }
 
@@ -396,8 +387,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_CHAR_SIZE,
-            param, &col->charsize, NULL,
-            con->err
+            param, &col->charsize, NULL
         );
     }
 
@@ -414,8 +404,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_FSPRECISION,
-                param, &col->prec, NULL,
-                con->err
+                param, &col->prec, NULL
             );
         }
 
@@ -426,15 +415,13 @@ OCI_Boolean OcilibColumnRetrieveInfo
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_LFPRECISION,
-                param, &col->prec, NULL,
-                con->err
+                param, &col->prec, NULL
             );
 
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_FSPRECISION,
-                param, &col->prec2, NULL,
-                con->err
+                param, &col->prec2, NULL
             );
         }
     }
@@ -448,8 +435,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_COLLATION_ID,
-                param, &col->collation_id, NULL,
-                con->err
+                param, &col->collation_id, NULL
             );
         }
     }
@@ -467,8 +453,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_COL_PROPERTIES,
-                param, &value, NULL,
-                con->err
+                param, &value, NULL
             );
 
             if (value & OCI_ATTR_COL_PROPERTY_IS_IDENTITY)
@@ -516,8 +501,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_VECTOR_DATA_FORMAT,
-                param, &vec_fmt, NULL,
-                con->err
+                param, &vec_fmt, NULL
             );
 
             col->subtype = vec_fmt;
@@ -525,8 +509,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_VECTOR_DIMENSION,
-                param, &vec_dim, NULL,
-                con->err
+                param, &vec_dim, NULL
             );
 
             col->dimension = vec_dim;
@@ -534,8 +517,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
             CHECK_ATTRIB_GET
             (
                 OCI_DTYPE_PARAM, OCI_ATTR_HAS_JSON_SCHEMA,
-                param, &col->json_schema, NULL,
-                con->err
+                param, &col->json_schema, NULL
             );
 
             if (SQLT_VEC == col->sqlcode)
@@ -543,8 +525,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, OCI_ATTR_VECTOR_PROPERTY,
-                    param, &col->vec_props, NULL,
-                    con->err
+                    param, &col->vec_props, NULL
                 );
             }
         }
@@ -559,8 +540,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_IS_NULL,
-            param, &col->nullable, NULL,
-            con->err
+            param, &col->nullable, NULL
         );
     }
     else
@@ -604,8 +584,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, attrname,
-            param, &dbstr, &dbsize,
-            con->err
+            param, &dbstr, &dbsize
         );
 
         if (dbstr)
@@ -642,14 +621,12 @@ OCI_Boolean OcilibColumnRetrieveInfo
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_TYPE_NAME,
-            param, &dbstr_name, &dbsize_name,
-            con->err
+            param, &dbstr_name, &dbsize_name
         );
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_SCHEMA_NAME,
-            param, &dbstr_schema, &dbsize_schema,
-            con->err
+            param, &dbstr_schema, &dbsize_schema
         );
 
 #if OCI_VERSION_COMPILE >= OCI_12_1
@@ -664,8 +641,7 @@ OCI_Boolean OcilibColumnRetrieveInfo
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, OCI_ATTR_PACKAGE_NAME,
-                    handle, &dbstr_package, &dbsize_package,
-                    con->err
+                    handle, &dbstr_package, &dbsize_package
                 );
             }
         }

@@ -68,7 +68,7 @@ static OCI_Boolean OcilibHashTableAdd
     OCI_HashType    type
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -142,7 +142,7 @@ OCI_HashTable * OcilibHashTableCreate
     OCI_HashType     type
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_HashTable*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, env
@@ -196,7 +196,7 @@ OCI_Boolean OcilibHashTableFree
     OCI_HashTable *table
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -285,7 +285,7 @@ OCI_HashType OcilibHashTableGetType
     OCI_HashTable *table
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_HashType, OCI_UNKNOWN,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -308,7 +308,7 @@ OCI_HashValue * OcilibHashTableGetValue
     const OCI_Char *key
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_HashValue*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -334,7 +334,7 @@ OCI_HashEntry * OcilibHashTableGetEntry
     OCI_UInt32     index
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_HashEntry*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -359,7 +359,7 @@ const OCI_Char * OcilibHashTableGetString
     const OCI_Char *key
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ const OCI_Char*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -386,7 +386,7 @@ OCI_Int32 OcilibHashTableGetInt32
     const OCI_Char *key
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Int32, 0,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -413,7 +413,7 @@ void * OcilibHashTableGetPointer
     const OCI_Char *key
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ void*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -441,7 +441,7 @@ OCI_Boolean OcilibHashTableAddString
     const OCI_Char *value
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -472,7 +472,7 @@ OCI_Boolean OcilibHashTableAddInt32
     OCI_Int32       value
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -503,7 +503,7 @@ OCI_Boolean OcilibHashTableAddPointer
     void           *value
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_Boolean, FALSE,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)
@@ -534,7 +534,7 @@ OCI_HashEntry * OcilibHashTableLookup
     OCI_Boolean     create
 )
 {
-    ENTER_FUNC
+    ENTER_FUNC_NO_OCI
     (
         /* returns */ OCI_HashEntry*, NULL,
         /* context */ OCI_IPC_ENVIRONMENT, (table ? table->env : NULL)

@@ -66,7 +66,7 @@ OCI_Boolean OcilibTransactionDispose
             unbind_ret, OCIAttrSet,
             trans->con->handle, (ub4) OCI_HTYPE_SVCCTX,
             (void *) NULL, (ub4) 0,
-            (ub4) OCI_ATTR_TRANS, trans->con->err
+            (ub4) OCI_ATTR_TRANS, CTX_ERR
         );
 
         if (OCI_FAILURE(unbind_ret))
@@ -145,8 +145,7 @@ OCI_Transaction * OcilibTransactionCreate
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_TRANS, OCI_ATTR_XID,
-            trans->handle, &trans->xid, sizeof(trans->xid),
-            trans->con->err
+            trans->handle, &trans->xid, sizeof(trans->xid)
         );
     }
 
@@ -215,16 +214,14 @@ OCI_Boolean OcilibTransactionStart
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SVCCTX, OCI_ATTR_TRANS,
-            trans->con->handle, trans->handle, 0,
-            trans->con->err
+            trans->con->handle, trans->handle, 0
         );
     }
 
     CHECK_OCI
     (
-        trans->con->err,
         OCITransStart,
-        trans->con->handle, trans->con->err,
+        trans->con->handle, CTX_ERR,
         (uword) trans->timeout,  (ub4) trans->mode
     );
 
@@ -274,9 +271,8 @@ OCI_Boolean OcilibTransactionStop
 
         CHECK_OCI
         (
-            trans->con->err,
             OCITransDetach,
-            trans->con->handle, trans->con->err,
+            trans->con->handle, CTX_ERR,
             (ub4) OCI_DEFAULT
         );
     }
@@ -313,16 +309,14 @@ OCI_Boolean OcilibTransactionResume
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SVCCTX, OCI_ATTR_TRANS,
-            trans->con->handle, trans->handle, 0,
-            trans->con->err
+            trans->con->handle, trans->handle, 0
         );
     }
 
     CHECK_OCI
     (
-        trans->con->err,
         OCITransStart,
-        trans->con->handle, trans->con->err,
+        trans->con->handle, CTX_ERR,
         (uword) trans->timeout, (ub4) OCI_TRANS_RESUME
     );
 
@@ -352,9 +346,8 @@ OCI_Boolean OcilibTransactionPrepare
 
     CHECK_OCI
     (
-        trans->con->err,
         OCITransPrepare,
-        trans->con->handle, trans->con->err,
+        trans->con->handle, CTX_ERR,
         (ub4) OCI_DEFAULT
     );
 
@@ -382,9 +375,8 @@ OCI_Boolean OcilibTransactionForget
 
     CHECK_OCI
     (
-        trans->con->err,
         OCITransForget,
-        trans->con->handle, trans->con->err,
+        trans->con->handle, CTX_ERR,
         (ub4) OCI_DEFAULT
     );
 

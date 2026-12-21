@@ -281,8 +281,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_DESCRIBE, OCI_ATTR_DESC_PUBLIC,
-            dschp, &pbsp, sizeof(pbsp),
-            con->err
+            dschp, &pbsp, sizeof(pbsp)
         );
 
         /* describe call */
@@ -307,7 +306,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
             (
                 ret,
                 OCITypeByName,
-                con->env->handle, con->err, con->handle,
+                con->env->handle, CTX_ERR, con->handle,
                 (CONST text*) (typinf->schema), (ub4) OcilibStringDBSize(typinf->schema),
                 (CONST text*) (typinf->name), (ub4) OcilibStringDBSize(typinf->name),
                 (text*)0, 0,
@@ -325,9 +324,8 @@ OCI_TypeInfo * OcilibTypeInfoGet
 
         CHECK_OCI
         (
-            con->err,
             OCIDescribeAny,
-            con->handle, con->err, describe_obj,
+            con->handle, CTX_ERR, describe_obj,
             describe_size, describe_type,
             OCI_DEFAULT, OCI_PTYPE_UNK, dschp
         );
@@ -337,8 +335,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
         CHECK_ATTRIB_GET
         (
             OCI_HTYPE_DESCRIBE, OCI_ATTR_PARAM,
-            dschp, &param_root, NULL,
-            con->err
+            dschp, &param_root, NULL
         );
 
         /* get describe type */
@@ -346,8 +343,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
         CHECK_ATTRIB_GET
         (
             OCI_DTYPE_PARAM, OCI_ATTR_PTYPE,
-            param_root, &desc_type, NULL,
-            con->err
+            param_root, &desc_type, NULL
         );
 
         /* on successful describe call, retrieve all information about the object
@@ -373,10 +369,9 @@ OCI_TypeInfo * OcilibTypeInfoGet
                 {
                     CHECK_OCI
                     (
-                        con->err,
                         OCIParamGet,
                         (dvoid*)param_root, OCI_DTYPE_PARAM,
-                        con->err, (void**)&param_type, (ub4) 0
+                        CTX_ERR, (void**)&param_type, (ub4) 0
                     );
                 }
                 else
@@ -389,15 +384,13 @@ OCI_TypeInfo * OcilibTypeInfoGet
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, OCI_ATTR_REF_TDO,
-                    param_type, &ref, NULL,
-                    con->err
+                    param_type, &ref, NULL
                 );
 
                 CHECK_OCI
                 (
-                    con->err,
                     OCITypeByRef,
-                    typinf->con->env->handle, con->err, ref,
+                    typinf->con->env->handle, CTX_ERR, ref,
                     OCI_DURATION_SESSION, OCI_TYPEGET_ALL,
                     &typinf->handle
                 );
@@ -407,8 +400,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, OCI_ATTR_IS_FINAL_TYPE,
-                    param_type, &typinf->is_final, NULL,
-                    con->err
+                    param_type, &typinf->is_final, NULL
                 );
 
                 /* check if it's system predefined type if order to avoid the next call that
@@ -417,7 +409,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, OCI_ATTR_IS_PREDEFINED_TYPE,
-                    param_type, &pdt, NULL, con->err
+                    param_type, &pdt, NULL
                 );
 
                 if (!pdt)
@@ -425,8 +417,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
                     CHECK_ATTRIB_GET
                     (
                         OCI_DTYPE_PARAM, OCI_ATTR_TYPECODE,
-                        param_type, &typinf->typecode, NULL,
-                        con->err
+                        param_type, &typinf->typecode, NULL
                     );
                 }
 
@@ -435,8 +426,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, OCI_ATTR_IS_SUBTYPE,
-                    param_type, &ist, NULL,
-                    con->err
+                    param_type, &ist, NULL
                 );
 
                 if (ist)
@@ -497,8 +487,7 @@ OCI_TypeInfo * OcilibTypeInfoGet
                         CHECK_ATTRIB_GET
                         (
                             OCI_DTYPE_PARAM, OCI_ATTR_COLLECTION_TYPECODE,
-                            param_type, &typinf->colcode, NULL,
-                            con->err
+                            param_type, &typinf->colcode, NULL
                         );
                         break;
                     }
@@ -586,15 +575,13 @@ OCI_TypeInfo * OcilibTypeInfoGet
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, attr_type,
-                    param_list, &param_cols, NULL,
-                    con->err
+                    param_list, &param_cols, NULL
                 );
 
                 CHECK_ATTRIB_GET
                 (
                     OCI_DTYPE_PARAM, num_type,
-                    param_list, &typinf->nb_cols, NULL,
-                    con->err
+                    param_list, &typinf->nb_cols, NULL
                 );
             }
 

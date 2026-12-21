@@ -37,7 +37,6 @@ OCI_SYM_LOCAL void OcilibExceptionJson
 OCI_SYM_LOCAL void OcilibExceptionOCI
 (
     OCI_Context* ctx,
-    OCIError    *oci_err,
     sword        call_ret
 );
 

@@ -28,7 +28,7 @@ namespace ocilib
     {
         inline HandleControlBase::HandleControlBase(HandleStore* store, FreeNotifyFunc freeNotify, AnyPointer extraInfo,
                                                     std::shared_ptr<void> lifetime)
-            : _store(store)
+            : _store(store), _syncLocking(store == nullptr || store->IsSynchronized())
         {
             if (freeNotify || extraInfo || lifetime)
             {
@@ -119,7 +119,7 @@ namespace ocilib
             child->_shardInParent = state->shards ? GetCurrentThreadShard() : 0;
 
             auto& list = GetChildList(*state, child->_shardInParent);
-            std::lock_guard<std::mutex> lock(list.mutex);
+            auto lock = ConditionalLock<std::unique_lock>(list.mutex, _syncLocking);
 
             assert(child->_indexInParent == InvalidChildIndex);
             child->_indexInParent = static_cast<std::uint32_t>(list.children.size());
@@ -151,7 +151,7 @@ namespace ocilib
 
             {
                 auto& list = GetChildList(*state, child->_shardInParent);
-                std::lock_guard<std::mutex> lock(list.mutex);
+                auto lock = ConditionalLock<std::unique_lock>(list.mutex, _syncLocking);
 
                 /* invariant: any entry still present belongs to a child that has
                    not yet completed RemoveChild. Its object is alive, because a
@@ -204,7 +204,7 @@ namespace ocilib
                 return {};
             }
 
-            std::lock_guard<std::mutex> lock(state->mutex);
+            auto lock = ConditionalLock<std::unique_lock>(state->mutex, _syncLocking);
 
             const auto it = std::find_if(state->pinned.begin(), state->pinned.end(),
                                          [handle, kind](const auto& entry)
@@ -221,7 +221,7 @@ namespace ocilib
 
             assert(!state->shards && "child sharding and child pinning are exclusive");
 
-            std::lock_guard<std::mutex> lock(state->mutex);
+            auto lock = ConditionalLock<std::unique_lock>(state->mutex, _syncLocking);
 
             for (auto& entry : state->pinned)
             {
@@ -274,13 +274,13 @@ namespace ocilib
             {
                 for (std::size_t i = 0; i < ChildShardCount; ++i)
                 {
-                    std::lock_guard<std::mutex> lock(state->shards[i].mutex);
+                    auto lock = ConditionalLock<std::unique_lock>(state->shards[i].mutex, _syncLocking);
                     collect(state->shards[i]);
                 }
             }
 
             {
-                std::lock_guard<std::mutex> lock(state->mutex);
+                auto lock = ConditionalLock<std::unique_lock>(state->mutex, _syncLocking);
 
                 collect(*state);
                 pinned.swap(state->pinned);
@@ -342,13 +342,13 @@ namespace ocilib
             {
                 for (std::size_t i = 0; i < ChildShardCount; ++i)
                 {
-                    std::lock_guard<std::mutex> lock(state->shards[i].mutex);
+                    auto lock = ConditionalLock<std::unique_lock>(state->shards[i].mutex, _syncLocking);
                     collect(state->shards[i]);
                 }
             }
 
             {
-                std::lock_guard<std::mutex> lock(state->mutex);
+                auto lock = ConditionalLock<std::unique_lock>(state->mutex, _syncLocking);
 
                 collect(*state);
 

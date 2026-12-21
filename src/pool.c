@@ -75,7 +75,7 @@ OCI_Boolean OcilibPoolDispose
                         destroy_ret,
                         OCIConnectionPoolDestroy,
                         (OCICPool *) pool->handle,
-                        pool->err, (ub4) OCI_DEFAULT
+                        CTX_ERR, (ub4) OCI_DEFAULT
                     );
                 }
 
@@ -88,7 +88,7 @@ OCI_Boolean OcilibPoolDispose
                         destroy_ret,
                         OCISessionPoolDestroy,
                         (OCISPool*)pool->handle,
-                        pool->err, (ub4)OCI_SPD_FORCE
+                        CTX_ERR, (ub4)OCI_SPD_FORCE
                     );
                 }
 
@@ -98,7 +98,7 @@ OCI_Boolean OcilibPoolDispose
                 {
                     res = FALSE;
 
-                    OcilibExceptionOCI(&ocilib_call_context, pool->err, destroy_ret);
+                    OcilibExceptionOCI(&ocilib_call_context, destroy_ret);
 
                     OCILIB_LOG(OCI_LOG_CAT_LIB, OCI_LOG_LEVEL_WARN,
                                OCI_TEXT("OCI_Pool %p: pool destruction failed"), (void *) pool);
@@ -118,18 +118,10 @@ OCI_Boolean OcilibPoolDispose
         }
 
   #endif
-
-        /* close error handle */
-
-        if (NULL != pool->err)
-        {
-            OcilibMemoryFreeHandle(pool->env, (void *) pool->err, OCI_HTYPE_ERROR);
-        }
     }
 
 #endif
 
-    pool->err    = NULL;
     pool->handle = NULL;
     pool->authp  = NULL;
 
@@ -179,8 +171,7 @@ static OCI_Boolean OcilibPoolSetTokenAuth
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN,
-            pool->authp, auth->token, OcilibStringDBSize(auth->token),
-            pool->err
+            pool->authp, auth->token, OcilibStringDBSize(auth->token)
         );
     }
 
@@ -191,8 +182,7 @@ static OCI_Boolean OcilibPoolSetTokenAuth
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_ISBEARER,
-            pool->authp, &is_bearer, sizeof(is_bearer),
-            pool->err
+            pool->authp, &is_bearer, sizeof(is_bearer)
         );
     }
 
@@ -201,8 +191,7 @@ static OCI_Boolean OcilibPoolSetTokenAuth
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_IAM_PRIVKEY,
-            pool->authp, auth->token_iam_private_key, OcilibStringDBSize(auth->token_iam_private_key),
-            pool->err
+            pool->authp, auth->token_iam_private_key, OcilibStringDBSize(auth->token_iam_private_key)
         );
     }
 
@@ -214,15 +203,13 @@ static OCI_Boolean OcilibPoolSetTokenAuth
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_CBK,
-            pool->authp, (void *) OcilibCallbackTokenRenewal, 0,
-            pool->err
+            pool->authp, (void *) OcilibCallbackTokenRenewal, 0
         );
 
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_AUTHINFO, OCI_ATTR_TOKEN_CBKCTX,
-            pool->authp, pool, 0,
-            pool->err
+            pool->authp, pool, 0
         );
     }
 
@@ -366,12 +353,6 @@ OCI_Pool * OcilibPoolCreate
 
     if (env->version_runtime >= OCI_9_0)
     {
-        /* allocate error handle */
-
-        CHECK(OcilibMemoryAllocHandle(env, env->handle,
-                                      (dvoid **)(void *)&pool->err,
-                                      OCI_HTYPE_ERROR));
-
         /* allocate pool handle */
 
         CHECK(OcilibMemoryAllocHandle(env, env->handle,
@@ -394,7 +375,7 @@ OCI_Pool * OcilibPoolCreate
                 For standalone connections and connection pool this attribute is set
                 in OCI_ConnectionLogon() */
 
-            CHECK(OcilibConnectionSetDriverName(env, pool->authp, OCI_HTYPE_AUTHINFO, pool->err));
+            CHECK(OcilibConnectionSetDriverName(env, pool->authp, OCI_HTYPE_AUTHINFO));
 
             /* set authentication handle on the session pool.
 
@@ -410,8 +391,7 @@ OCI_Pool * OcilibPoolCreate
             (
                 OCI_HTYPE_SPOOL, OCI_ATTR_SPOOL_AUTH,
                 pool->handle, pool->authp,
-                sizeof(pool->authp),
-                pool->err
+                sizeof(pool->authp)
             );
 
             if (pool->token_auth)
@@ -435,9 +415,8 @@ OCI_Pool * OcilibPoolCreate
         {
             CHECK_OCI
             (
-                pool->err,
                 OCIConnectionPoolCreate,
-                pool->env->handle, pool->err, (OCICPool *)pool->handle,
+                pool->env->handle, CTX_ERR, (OCICPool *)pool->handle,
                 (OraText **) (dvoid *) &dbstr_name,
                 (sb4*) &dbsize_name,
                 (OraText *) dbstr_db, (sb4) dbsize_db,
@@ -465,9 +444,8 @@ OCI_Pool * OcilibPoolCreate
 
             CHECK_OCI
             (
-                pool->err,
                 OCISessionPoolCreate,
-                pool->env->handle, pool->err, (OCISPool *)pool->handle,
+                pool->env->handle, CTX_ERR, (OCISPool *)pool->handle,
                 (OraText **) (dvoid *) &dbstr_name,
                 (ub4*) &dbsize_name,
                 (OraText *) dbstr_db, (ub4) dbsize_db,
@@ -763,8 +741,7 @@ OCI_UInt32 OcilibPoolGetTimeout
         CHECK_ATTRIB_GET
         (
             pool->kind, attr,
-            pool->handle, &value, NULL,
-            pool->err
+            pool->handle, &value, NULL
         );
     }
 
@@ -817,8 +794,7 @@ OCI_Boolean OcilibPoolSetTimeout
         CHECK_ATTRIB_SET
         (
             pool->kind, attr, pool->handle,
-            &timeout, sizeof(timeout),
-            pool->err
+            &timeout, sizeof(timeout)
         );
     }
 
@@ -872,8 +848,7 @@ OCI_Boolean OcilibPoolGetNoWait
         CHECK_ATTRIB_GET
         (
             pool->kind, attr,
-            pool->handle, &value, NULL,
-            pool->err
+            pool->handle, &value, NULL
         );
     }
 
@@ -929,8 +904,7 @@ OCI_Boolean OcilibPoolSetNoWait
         CHECK_ATTRIB_SET
         (
             pool->kind, attr,
-            pool->handle, &nowait, sizeof(nowait),
-            pool->err
+            pool->handle, &nowait, sizeof(nowait)
         );
     }
 
@@ -983,8 +957,7 @@ OCI_UInt32 OcilibPoolGetBusyCount
         CHECK_ATTRIB_GET
         (
             pool->kind, attr,
-            pool->handle, &value, NULL,
-            pool->err
+            pool->handle, &value, NULL
         );
     }
 
@@ -1037,8 +1010,7 @@ OCI_UInt32 OcilibPoolGetOpenedCount
         CHECK_ATTRIB_GET
         (
             pool->kind, attr,
-            pool->handle, &value, NULL,
-            pool->err
+            pool->handle, &value, NULL
         );
     }
 
@@ -1129,8 +1101,7 @@ OCI_Boolean OcilibPoolSetStatementCacheSize
             CHECK_ATTRIB_SET
             (
                 pool->kind, OCI_ATTR_SPOOL_STMTCACHESIZE,
-                pool->handle, &cache_size, sizeof(cache_size),
-                pool->err
+                pool->handle, &cache_size, sizeof(cache_size)
             );
         }
     }
@@ -1171,8 +1142,7 @@ OCI_UInt32 OcilibPoolGetStatementCacheSize
             CHECK_ATTRIB_GET
             (
                 pool->kind, OCI_ATTR_SPOOL_STMTCACHESIZE,
-                pool->handle, &cache_size, NULL,
-                pool->err
+                pool->handle, &cache_size, NULL
             );
         }
         else

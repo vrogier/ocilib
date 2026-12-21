@@ -122,8 +122,15 @@ int main()
 | `Environment::Initialized()` | no longer needed — a constructed `Environment` is always initialized |
 | `Environment::GetInstance()` | `Environment::GetInstance(OCI_Environment* env)` — internal-ish; wraps an existing C handle |
 
-The flag enum is unchanged: `Environment::Default`, `Environment::Threaded`,
-`Environment::Events`.
+The flag enum gains one value in v5: `Environment::Default`, `Environment::Threaded`,
+`Environment::Events` are unchanged, and the new advanced `Environment::NoMutex`
+modifier (combined with `Threaded`) selects the externally serialized tier — neither
+Oracle nor OCILIB engages any mutex, valid only when the application fully serializes
+the environment itself (typically one environment per worker thread). It requires
+`Threaded` and is incompatible with `Events`; invalid combinations throw at
+construction. Note also that `Events` now implies `Threaded` — an events environment
+is always created threaded, since notification delivery is inherently concurrent.
+See the `concurrency` documentation page for the full threading-tier contract.
 
 > **Note:** v5 supports multiple `Environment` instances (each owns its OCI symbol
 > table and handle store). The singleton/global-state assumption is gone — keep a
@@ -158,7 +165,7 @@ Every former `static` accessor is now called on your `env` object. Mechanical re
 
 ```cpp
 /* v4 */                              /* v5 */
-Environment::GetMode();          →    env.GetMode();
+Environment::GetMode();          →    env.GetMode();  (see semantic note below)
 Environment::GetImportMode();    →    env.GetImportMode();
 Environment::GetCharset();       →    env.GetCharset();
 Environment::GetCharMaxSize();   →    env.GetCharMaxSize();
@@ -176,6 +183,13 @@ Environment::SetHAHandler(h);    →    env.SetHAHandler(h);
 
 `GetCompileMajorVersion`/`GetCompileMinorVersion`/`GetCompileRevisionVersion` and the
 runtime equivalents follow the same rule.
+
+> **`GetMode()` semantic change.** In v4 it returned the flag value passed at
+> initialization. In v5 it returns the *effective* mode read back from the C layer:
+> an environment constructed with `Environment::Events` alone reports `Threaded` as
+> well (events imply threaded mode), and the `NoMutex` modifier is reflected when
+> used. Code comparing the mode against the exact constructor flags should compare
+> with bitwise tests instead.
 
 > **Warning delivery migration note.** `env.EnableWarnings(false)` now suppresses
 > Oracle warnings at emission time. In v4 a disabled warning was still recorded
@@ -1046,7 +1060,12 @@ C++ facilities:
 > equivalent — most uses translate to `thread_local`.
 
 The library itself is still thread-safe — pass `Environment::Threaded` to the
-`Environment` constructor as before.
+`Environment` constructor as before. The threading tiers and object-sharing rules
+are now a documented contract (see the `concurrency` documentation page): default
+mode for single-threaded use, `Threaded` for shared environments, and the new
+advanced `NoMutex` modifier for externally serialized environments. In non-shared
+tiers the C++ object-lifetime bookkeeping skips its internal locking entirely,
+reducing per-operation overhead.
 
 ---
 

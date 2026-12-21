@@ -189,7 +189,7 @@ OCI_Agent * OcilibDequeueListen
 
     OCIAQAgent *handle = NULL;
 
-    OCI_CALL(ret, OCIAQListen, dequeue->typinf->con->handle, dequeue->typinf->con->err,
+    OCI_CALL(ret, OCIAQListen, dequeue->typinf->con->handle, CTX_ERR,
              dequeue->agent_list, (ub4) dequeue->agent_count,
              (sb4) timeout, &handle, OCI_DEFAULT);
 
@@ -197,13 +197,13 @@ OCI_Agent * OcilibDequeueListen
 
     if (OCI_ERROR == ret)
     {
-        OCI_ERROR_GET(dequeue->typinf->con->err, &code, NULL, 0);
+        OCI_ERROR_GET(CTX_ERR, &code, NULL, 0);
 
         /* raise error only if the call has not been timed out */
 
         if (OCI_ERR_AQ_LISTEN_TIMEOUT != code)
         {
-            THROW(OcilibExceptionOCI, dequeue->typinf->con->err, ret);
+            THROW(OcilibExceptionOCI, ret);
         }
     }
 
@@ -294,7 +294,7 @@ OCI_Message * OcilibDequeueGetMessage
     {
         void* name = attempt_count == 1 ? (void*)dbstr : (void*) mbcs_queue_name;
 
-        OCI_CALL(ret, OCIAQDeq, dequeue->typinf->con->handle, dequeue->typinf->con->err,
+        OCI_CALL(ret, OCIAQDeq, dequeue->typinf->con->handle, CTX_ERR,
                  (OraText *)name, dequeue->handle, dequeue->msg->handle,
                  dequeue->typinf->handle, &dequeue->msg->payload,
                  (void **) &p_ind, &dequeue->msg->id, OCI_DEFAULT);
@@ -305,7 +305,7 @@ OCI_Message * OcilibDequeueGetMessage
         {
             sb4 code = 0;
 
-            OCI_ERROR_GET(dequeue->typinf->con->err, &code, NULL, 0);
+            OCI_ERROR_GET(CTX_ERR, &code, NULL, 0);
 
 #ifdef OCI_CHARSET_WIDE
 
@@ -327,7 +327,7 @@ OCI_Message * OcilibDequeueGetMessage
 
             if (OCI_ERR_AQ_DEQUEUE_TIMEOUT != code)
             {
-                THROW(OcilibExceptionOCI, dequeue->typinf->con->err, ret);
+                THROW(OcilibExceptionOCI, ret);
             }
         }
     }
@@ -536,8 +536,7 @@ OCI_Boolean OcilibDequeueGetRelativeMsgID
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_DEQ_MSGID,
-        dequeue->handle, &value, NULL,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, NULL
     );
 
     if (NULL != value)
@@ -592,17 +591,15 @@ OCI_Boolean OcilibDequeueSetRelativeMsgID
 
     CHECK_OCI
     (
-        dequeue->typinf->con->err,
         OCIRawAssignBytes,
-        dequeue->typinf->con->env->handle, dequeue->typinf->con->err,
+        dequeue->typinf->con->env->handle, CTX_ERR,
         (ub1*) id, (ub4) len, (OCIRaw **) &value
     );
 
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_DEQ_MSGID,
-        dequeue->handle, &value, 0,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, 0
     );
 
     SET_SUCCESS();
@@ -632,8 +629,7 @@ OCI_QueueVisibility OcilibDequeueGetVisibility
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_VISIBILITY,
-        dequeue->handle, &value, NULL,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, NULL
     );
 
     SET_RETVAL((OCI_UInt32)value);
@@ -665,8 +661,7 @@ OCI_Boolean OcilibDequeueSetVisibility
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_VISIBILITY,
-        dequeue->handle, &value, 0,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, 0
     );
 
     SET_SUCCESS();
@@ -696,8 +691,7 @@ OCI_DequeueMode OcilibDequeueGetMode
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_DEQ_MODE,
-        dequeue->handle, &value, NULL,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, NULL
     );
 
     SET_RETVAL((OCI_DequeueMode) value);
@@ -729,8 +723,7 @@ OCI_Boolean OcilibDequeueSetMode
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_DEQ_MODE,
-        dequeue->handle, &value, 0,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, 0
     );
 
     SET_SUCCESS();
@@ -760,8 +753,7 @@ OCI_DequeueNav OcilibDequeueGetNavigation
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_NAVIGATION,
-        dequeue->handle, &value, NULL,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, NULL
     );
 
     SET_RETVAL((OCI_DequeueNav) value);
@@ -793,8 +785,7 @@ OCI_Boolean OcilibDequeueSetNavigation
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_NAVIGATION,
-        dequeue->handle, &value, 0,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, 0
     );
 
     SET_SUCCESS();
@@ -824,8 +815,7 @@ OCI_Int32 OcilibDequeueGetWaitTime
     CHECK_ATTRIB_GET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_WAIT,
-        dequeue->handle, &value, NULL,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, NULL
     );
 
     SET_RETVAL((OCI_Int32) value);
@@ -856,8 +846,7 @@ OCI_Boolean OcilibDequeueSetWaitTime
     CHECK_ATTRIB_SET
     (
         OCI_DTYPE_AQDEQ_OPTIONS, OCI_ATTR_WAIT,
-        dequeue->handle, &value, 0,
-        dequeue->typinf->con->err
+        dequeue->handle, &value, 0
     );
 
     SET_SUCCESS();
@@ -991,8 +980,7 @@ OCI_Boolean OcilibDequeueSubscribe
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_TIMEOUT,
-                subs[i], &oci_timeout, sizeof(oci_timeout),
-                con->err
+                subs[i], &oci_timeout, sizeof(oci_timeout)
             );
         }
 
@@ -1001,8 +989,7 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_RECPTPROTO,
-            subs[i], &oci_protocol, sizeof(oci_protocol),
-            con->err
+            subs[i], &oci_protocol, sizeof(oci_protocol)
         );
 
         /* set presentation  */
@@ -1010,8 +997,7 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_RECPTPRES,
-            subs[i], &oci_msgpres, sizeof(oci_msgpres),
-            con->err
+            subs[i], &oci_msgpres, sizeof(oci_msgpres)
         );
 
 #else
@@ -1056,8 +1042,7 @@ OCI_Boolean OcilibDequeueSubscribe
             CHECK_ATTRIB_SET
             (
                 OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_NAME,
-                subs[i], dbstr, dbsize,
-                con->err
+                subs[i], dbstr, dbsize
             );
 
             dbstr = NULL;
@@ -1068,8 +1053,7 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_NAMESPACE,
-            subs[i], &oci_namespace, sizeof(oci_namespace),
-            con->err
+            subs[i], &oci_namespace, sizeof(oci_namespace)
         );
 
         /* set context pointer to dequeue structure */
@@ -1077,8 +1061,7 @@ OCI_Boolean OcilibDequeueSubscribe
         CHECK_ATTRIB_SET
         (
             OCI_HTYPE_SUBSCRIPTION, OCI_ATTR_SUBSCR_CTX,
-            subs[i], dequeue, 0,
-            con->err
+            subs[i], dequeue, 0
         );
 
         /* On MSVC, casting a function pointer to a data pointer generates a warning.
@@ -1096,8 +1079,7 @@ OCI_Boolean OcilibDequeueSubscribe
             OCI_ATTR_SUBSCR_CALLBACK,
             subs[i],
             OcilibCallbackNotifyMessages,
-            0,
-            con->err
+            0
         );
 
         WARNING_RESTORE_CAST_FUNC_TYPE
@@ -1108,10 +1090,9 @@ OCI_Boolean OcilibDequeueSubscribe
 
     CHECK_OCI
     (
-        con->err,
         OCISubscriptionRegister,
         con->handle, subs, (ub2) count,
-        con->err,(ub4) OCI_DEFAULT
+        CTX_ERR,(ub4) OCI_DEFAULT
     );
 
     /* registration succeeded: the configured handles become owned by their
@@ -1145,7 +1126,7 @@ OCI_Boolean OcilibDequeueSubscribe
 
                         if (registration_attempted)
                         {
-                            con->env->api->OCISubscriptionUnRegister(con->handle, subs[i], con->err, (ub4) OCI_DEFAULT);
+                            con->env->api->OCISubscriptionUnRegister(con->handle, subs[i], CTX_ERR, (ub4) OCI_DEFAULT);
                         }
 
                         OcilibMemoryFreeHandle(con->env, (dvoid *) subs[i], OCI_HTYPE_SUBSCRIPTION);
@@ -1183,10 +1164,9 @@ OCI_Boolean OcilibDequeueUnsubscribe
 
         CHECK_OCI
         (
-            dequeue->typinf->con->err,
             OCISubscriptionUnRegister,
             dequeue->typinf->con->handle, dequeue->subhp,
-            dequeue->typinf->con->err,(ub4) OCI_DEFAULT
+            CTX_ERR,(ub4) OCI_DEFAULT
         );
 
         /* free OCI handle */

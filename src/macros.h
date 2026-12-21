@@ -21,8 +21,13 @@
 #ifndef OCILIB_MACROS_H_INCLUDED
 #define OCILIB_MACROS_H_INCLUDED
 
+#ifndef NDEBUG
+  #include <assert.h>
+#endif
+
 #include "environment.h"
 #include "error.h"
+#include "errorpool.h"
 #include "exception.h"
 #include "log.h"
 #include "memory.h"
@@ -75,15 +80,76 @@
  * variable or macro can never collide with them.
  */
 
-#define CONTEXT(src_type, src_ptr)                                      \
-                                                                        \
-        OCI_Context ocilib_call_context;                                \
-        ocilib_call_context.source_ptr  = src_ptr;                      \
-        ocilib_call_context.source_type = src_type;                     \
-        ocilib_call_context.location    = __func__;                     \
-        ocilib_call_context.env         = (src_ptr)                     \
-                                      ? ((OCI_Handle *) (src_ptr))->env \
-                                      : NULL;
+#define CONTEXT(src_type, src_ptr)                                                              \
+                                                                                                \
+        OCI_Context ocilib_call_context;                                                        \
+        ocilib_call_context.source_ptr  = src_ptr;                                              \
+        ocilib_call_context.source_type = src_type;                                             \
+        ocilib_call_context.location    = __func__;                                             \
+        ocilib_call_context.env         = (src_ptr) ? ((OCI_Handle *) (src_ptr))->env : NULL;   \
+        OcilibErrorResolveContext(&ocilib_call_context);
+
+/* shorthand for the context error handle - read-only at call sites.
+   Writes stay confined to entry resolution and the ConnectionBreak lease
+   promotion, which use the full field expression. */
+
+/* in assert-enabled builds the read asserts non-NULL: consumption means the
+   handle is passed to an OCI invocation or extracted after a failure, and a
+   NULL handle there is always a machinery defect - typically an OCI call
+   added later to an ENTER_FUNC_NO_OCI function. Debug-only tripwire, not a
+   contractual invariant. Writes bypass the macro through the full field
+   expression, so the assertion applies to consumption only. */
+
+#ifdef NDEBUG
+  #define CTX_ERR (ocilib_call_context.err)
+#else
+  #define CTX_ERR (assert(NULL != ocilib_call_context.err), ocilib_call_context.err)
+#endif
+
+/* drop the context lease, switching the context back to the embedded
+   environment handle. Environment creation failure teardown and environment
+   destruction release the pool inside the very function that holds the lease:
+   they must return it first or the exit hook would release into freed memory.
+   Both paths are single-threaded by contract, so the embedded handle is safe. */
+
+#define CTX_UNLEASE()                                          \
+                                                               \
+        do                                                     \
+        {                                                      \
+            if (ocilib_call_context.err_leased)                \
+            {                                                  \
+                OcilibErrorPoolRelease                         \
+                (                                              \
+                    ocilib_call_context.env->err_pool,         \
+                    ocilib_call_context.err                    \
+                );                                             \
+                ocilib_call_context.err_leased = FALSE;        \
+                ocilib_call_context.err        =               \
+                    ocilib_call_context.env->err;              \
+            }                                                  \
+        }                                                      \
+        while (0)
+
+/* CONTEXT_NO_OCI: context for functions that NEVER consume the context error
+   handle. ctx->err has exactly two consumers library-wide: OCI calls receiving
+   it as their error-handle argument, and OcilibExceptionOCI extracting what a
+   failed call wrote into it. OCILIB library exceptions never touch it. A
+   function that makes no OCI calls at all - or only calls whose Oracle
+   signature has no error-handle parameter (OCIHandleAlloc, OCIDescriptorAlloc,
+   OCIHandleFree, ...) - therefore needs no error handle: resolution is
+   replaced by explicit NULL writes, skipping the pool lease round-trip in
+   shared threaded mode. This is what allows infrastructure below the entry
+   machinery (the error pool) to use these routines without recursion. */
+
+#define CONTEXT_NO_OCI(src_type, src_ptr)                                                    \
+                                                                                             \
+        OCI_Context ocilib_call_context;                                                     \
+        ocilib_call_context.source_ptr  = src_ptr;                                           \
+        ocilib_call_context.source_type = src_type;                                          \
+        ocilib_call_context.location    = __func__;                                          \
+        ocilib_call_context.env         = (src_ptr) ? ((OCI_Handle *) (src_ptr))->env : NULL;\
+        ocilib_call_context.err         = NULL;                                              \
+        ocilib_call_context.err_leased  = FALSE;
 
 /* enter in a call */
 
@@ -93,6 +159,31 @@
         OCI_Boolean ocilib_call_status = TRUE;             \
         CONTEXT(src_type, src_ptr)                         \
         OCILIB_LOG_API_ENTRY();                            \
+
+/* enter in a call performing no OCI invocation - see CONTEXT_NO_OCI.
+   Restricted to leaf infrastructure routines (memory byte allocation, pure
+   string/data-structure utilities). Never use in object modules: adding an
+   OCI call to such a function later compiles fine but passes a NULL error
+   handle to Oracle. */
+
+#define ENTER_FUNC_NO_OCI(ret_type, ret_value, src_type, src_ptr) \
+                                                                  \
+        ret_type ocilib_call_retval = ret_value;                  \
+        OCI_Boolean ocilib_call_status = TRUE;                    \
+        CONTEXT_NO_OCI(src_type, src_ptr)                         \
+        OCILIB_LOG_API_ENTRY();
+
+/* no-log entries: no entry/exit logging. For entry-machinery infrastructure
+   invoked BY the resolution or teardown of another call (the error pool):
+   logging them would multiply the trace volume of every library call with
+   nested infrastructure noise. Must pair with EXIT_FUNC_NOLOG
+   so no orphan LEAVE lines are emitted. */
+
+#define ENTER_FUNC_NO_OCI_NOLOG(ret_type, ret_value, src_type, src_ptr) \
+                                                                        \
+        ret_type ocilib_call_retval = ret_value;                        \
+        OCI_Boolean ocilib_call_status = TRUE;                          \
+        CONTEXT_NO_OCI(src_type, src_ptr)
 
 #define ENTER_VOID(src_type, src_ptr)          \
                                                \
@@ -134,16 +225,48 @@ ocilib_cleanup_label:                               \
 
 /* return to the caller */
 
-#define LABEL_EXIT_VOID()           \
-                                    \
-ocilib_exit_label:                  \
-        OCILIB_LOG_API_EXIT_VOID(); \
+#define LABEL_EXIT_VOID()                              \
+                                                       \
+ocilib_exit_label:                                     \
+        if (ocilib_call_context.err_leased)            \
+        {                                              \
+            OcilibErrorPoolRelease                     \
+            (                                          \
+                ocilib_call_context.env->err_pool,     \
+                ocilib_call_context.err                \
+            );                                         \
+            ocilib_call_context.err_leased = FALSE;    \
+        }                                              \
+        OCILIB_LOG_API_EXIT_VOID();                    \
         return;
 
-#define LABEL_EXIT_FUNC()           \
-                                    \
-ocilib_exit_label:                  \
-        OCILIB_LOG_API_EXIT_FUNC(); \
+#define LABEL_EXIT_FUNC()                              \
+                                                       \
+ocilib_exit_label:                                     \
+        if (ocilib_call_context.err_leased)            \
+        {                                              \
+            OcilibErrorPoolRelease                     \
+            (                                          \
+                ocilib_call_context.env->err_pool,     \
+                ocilib_call_context.err                \
+            );                                         \
+            ocilib_call_context.err_leased = FALSE;    \
+        }                                              \
+        OCILIB_LOG_API_EXIT_FUNC();                    \
+        return ocilib_call_retval;
+
+#define LABEL_EXIT_FUNC_NOLOG()                        \
+                                                       \
+ocilib_exit_label:                                     \
+        if (ocilib_call_context.err_leased)            \
+        {                                              \
+            OcilibErrorPoolRelease                     \
+            (                                          \
+                ocilib_call_context.env->err_pool,     \
+                ocilib_call_context.err                \
+            );                                         \
+            ocilib_call_context.err_leased = FALSE;    \
+        }                                              \
         return ocilib_call_retval;
 
 /* status management */
@@ -196,6 +319,11 @@ ocilib_exit_label:                  \
                           \
         LABEL_CLEANUP(; ) \
         LABEL_EXIT_VOID() \
+
+#define EXIT_FUNC_NOLOG()       \
+                                \
+        LABEL_CLEANUP(; )       \
+        LABEL_EXIT_FUNC_NOLOG()
 
 
 /* logging helpers */
@@ -696,35 +824,35 @@ ocilib_exit_label:                  \
                                                    (OraText *) NULL, (sb4 *) (code), (OraText *) (buf), (ub4) (buflen), \
                                                    (ub4) OCI_HTYPE_ERROR))
 
-#define CHECK_OCI(oci_err, func, ...)                                           \
-                                                                                \
-        do                                                                      \
-        {                                                                       \
-            sword oci_retcall;                                                  \
-            OCI_CALL(oci_retcall, func, __VA_ARGS__);                           \
-            if (OCI_FAILURE(oci_retcall))                                       \
-            {                                                                   \
-                OcilibExceptionOCI(&ocilib_call_context, oci_err, oci_retcall); \
-                CHECK(OCI_SUCCESS_WITH_INFO == oci_retcall);                    \
-            }                                                                   \
-        }                                                                       \
+#define CHECK_OCI(func, ...)                                              \
+                                                                          \
+        do                                                                \
+        {                                                                 \
+            sword oci_retcall;                                            \
+            OCI_CALL(oci_retcall, func, __VA_ARGS__);                     \
+            if (OCI_FAILURE(oci_retcall))                                 \
+            {                                                             \
+                OcilibExceptionOCI(&ocilib_call_context, oci_retcall);    \
+                CHECK(OCI_SUCCESS_WITH_INFO == oci_retcall);              \
+            }                                                             \
+        }                                                                 \
         while (0)
 
-#define CHECK_ATTRIB_GET(htype, atype, handle, value, size, err)       \
+#define CHECK_ATTRIB_GET(htype, atype, handle, value, size)            \
                                                                        \
         CHECK_OCI                                                      \
         (                                                              \
-    err, OCIAttrGet, (void*) (handle), (ub4) (htype), (void*) (value), \
-    (ub4*) (size), (ub4) (atype), err                                  \
-        )                                                              \
+    OCIAttrGet, (void*) (handle), (ub4) (htype), (void*) (value),      \
+    (ub4*) (size), (ub4) (atype), CTX_ERR                              \
+        )
 
-#define CHECK_ATTRIB_SET(htype, atype, handle, value, size, err)       \
+#define CHECK_ATTRIB_SET(htype, atype, handle, value, size)            \
                                                                        \
         CHECK_OCI                                                      \
         (                                                              \
-    err, OCIAttrSet, (void*) (handle), (ub4) (htype), (void*) (value), \
-    (ub4) (size), (ub4) (atype), err                                   \
-        )                                                              \
+    OCIAttrSet, (void*) (handle), (ub4) (htype), (void*) (value),      \
+    (ub4) (size), (ub4) (atype), CTX_ERR                               \
+        )
 
 #define CHECK_JSON(jdoc, expr)                                   \
                                                                  \

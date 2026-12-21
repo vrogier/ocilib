@@ -19,6 +19,7 @@
  */
 
 #include "error.h"
+#include "handle.h"
 
 #include "macros.h"
 #include "stringutils.h"
@@ -622,86 +623,12 @@ OCI_Connection* OcilibErrorGetConnection
     OCI_Error* err
 )
 {
-    if (NULL == err) return (NULL);
-
-    if (NULL == err->source_ptr)
+    if (NULL == err)
     {
         return NULL;
     }
 
-    switch (err->source_type)
-    {
-        case OCI_IPC_TYPE_INFO:
-            return ((OCI_TypeInfo*)err->source_ptr)->con;
-        case OCI_IPC_CONNECTION:
-            return (OCI_Connection*)err->source_ptr;
-        case OCI_IPC_TRANSACTION:
-            return ((OCI_Transaction*)err->source_ptr)->con;
-        case OCI_IPC_STATEMENT:
-            return ((OCI_Statement*)err->source_ptr)->con;
-        case OCI_IPC_RESULTSET:
-            return ((OCI_Resultset*)err->source_ptr)->stmt->con;
-        case OCI_IPC_DATE:
-            return NULL;
-        case OCI_IPC_TIMESTAMP:
-            return NULL;
-        case OCI_IPC_INTERVAL:
-            return NULL;
-        case OCI_IPC_LOB:
-            return ((OCI_Lob*)err->source_ptr)->con;
-        case OCI_IPC_FILE:
-            return ((OCI_File*)err->source_ptr)->con;
-        case OCI_IPC_LONG:
-            return ((OCI_Long*)err->source_ptr)->handle->con;
-        case OCI_IPC_OBJECT:
-            return ((OCI_Object*)err->source_ptr)->con;
-        case OCI_IPC_COLLECTION:
-            return ((OCI_Collection*)err->source_ptr)->con;
-        case OCI_IPC_ITERATOR:
-            return ((OCI_Iterator*)err->source_ptr)->coll->con;
-        case OCI_IPC_ELEMENT:
-            return ((OCI_Element*)err->source_ptr)->typinf->con;
-        case OCI_IPC_NUMBER:
-            return NULL;
-        case OCI_IPC_BIND:
-            return ((OCI_Bind*)err->source_ptr)->stmt->con;
-        case OCI_IPC_REF:
-            return ((OCI_Reference*)err->source_ptr)->con;
-        case OCI_IPC_DIRPATH:
-            return ((OCI_DirectPath*)err->source_ptr)->con;
-        case OCI_IPC_MSG:
-            return ((OCI_Message*)err->source_ptr)->typinf->con;
-        case OCI_IPC_ENQUEUE:
-            return ((OCI_Enqueue*)err->source_ptr)->typinf->con;
-        case OCI_IPC_DEQUEUE:
-            return ((OCI_Dequeue*)err->source_ptr)->typinf->con;
-        case OCI_IPC_AGENT:
-            return ((OCI_Agent*)err->source_ptr)->con;
-        case OCI_IPC_XMLTYPE:
-            return ((OCI_XmlType*)err->source_ptr)->con;
-        case OCI_IPC_VECTOR:
-            return NULL;
-        case OCI_IPC_EVENT:
-            return ((OCI_Event*)err->source_ptr)->sub->con;
-        case OCI_IPC_SODA_DB:
-            return ((OCI_SodaDatabase*)err->source_ptr)->con;
-        case OCI_IPC_SODA_COLL:
-            return ((OCI_SodaCollection*)err->source_ptr)->sdb->con;
-        case OCI_IPC_SODA_DOC:
-            return ((OCI_SodaDocument*)err->source_ptr)->sdb->con;
-        case OCI_IPC_SODA_OPTIONS:
-            return ((OCI_SodaOptions*)err->source_ptr)->sdb->con;
-        case OCI_IPC_SODA_COLL_CURSOR:
-            return ((OCI_SodaCollectionCursor*)err->source_ptr)->sdb->con;
-        case OCI_IPC_SODA_DOC_CURSOR:
-            return ((OCI_SodaDocumentCursor*)err->source_ptr)->coll->sdb->con;
-        case OCI_IPC_JSON:
-            return ((OCI_Json*)err->source_ptr)->con;
-        case OCI_IPC_JSON_NODE:
-            return ((OCI_JsonNode*)err->source_ptr)->json->con;
-    }
-
-    return NULL;
+    return OcilibHandleGetConnection(err->source_ptr);
 }
 
 /* --------------------------------------------------------------------------------------------- *

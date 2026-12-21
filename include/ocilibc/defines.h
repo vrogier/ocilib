@@ -424,6 +424,7 @@
 
 #define OCI_ENV_DEFAULT                     0
 #define OCI_ENV_THREADED                    1
+#define OCI_ENV_NO_MUTEX                    2
 #define OCI_ENV_EVENTS                      4
 
 /* sessions modes */
@@ -1229,6 +1230,7 @@
 */
 
 #define VAR_OCILIB_WORKAROUND_UTF16_COLUMN_NAME "OCILIB_WORKAROUND_UTF16_COLUMN_NAME"
+#define VAR_OCILIB_ENABLE_THREADED_V2           "OCILIB_ENABLE_THREADED_V2"
 
 /**
 * @} OcilibCApiEnvironmentVariables
