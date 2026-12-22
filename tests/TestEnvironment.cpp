@@ -331,7 +331,7 @@ namespace TestCApi
            its environment link must have been detached rather than left as a
            dangling pointer */
 
-        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_THREADED);
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, HOME, OCI_ENV_THREADED);
         ASSERT_NE(nullptr, env);
 
         std::atomic<bool> error_ready{ false };
@@ -530,10 +530,11 @@ namespace TestCApi
             {
                 failures++;
             }
-            else
-            {
-                error_ready.store(true, std::memory_order_release);
 
+            error_ready.store(true, std::memory_order_release);
+
+            if (nullptr != err)
+            {
                 while (!free_done.load(std::memory_order_acquire))
                 {
                     std::this_thread::yield();
