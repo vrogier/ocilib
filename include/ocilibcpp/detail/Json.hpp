@@ -154,6 +154,11 @@ namespace ocilib
         return JsonNode(core::Check(OCI_JsonNodeCreate(*this, type)), GetHandle());
     }
 
+    inline JsonNode Json::CloneNode(const JsonNode& src)
+    {
+        return JsonNode(core::Check(OCI_JsonNodeClone(*this, src)), GetHandle());
+    }
+
     inline JsonNode Json::CreateObject()
     {
         return JsonNode(core::Check(OCI_JsonNodeCreateObject(*this)), GetHandle());

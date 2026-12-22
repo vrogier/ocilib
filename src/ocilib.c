@@ -8428,6 +8428,15 @@ OCI_Boolean OCI_API OCI_JsonNodeCopy
 {
     CALL_IMPL(OcilibJsonNodeCopy, node, src);
 }
+
+OCI_JsonNode * OCI_API OCI_JsonNodeClone
+(
+    OCI_Json     * json,
+    OCI_JsonNode * src
+)
+{
+    CALL_IMPL(OcilibJsonNodeClone, json, src);
+}
 OCI_Boolean OCI_API OCI_JsonNodeRemoveField
 (
     OCI_JsonNode   *node,

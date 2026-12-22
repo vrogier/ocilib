@@ -596,4 +596,66 @@ namespace TestCppApi
         EXPECT_FALSE(target.ToBinary().empty());
     }
 
+    TEST(TestJsonDomCpp, AliasOutlivingMutation_DestructorIsSafe)
+    {
+        /* the original crash scenario: a stale alias must be safely destructible -
+           wrappers never query the DOM on destruction */
+
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto json = MakeJson(con, OCI_TEXT("{\"a\":1,\"b\":2}"));
+        json.SetMutable(true);
+
+        {
+            auto root = json.GetRoot();
+            auto alias = root.GetField(OCI_TEXT("a"));
+
+            /* the replacement destroys the aliased DOM subtree; alias still in scope */
+
+            root.SetField(OCI_TEXT("a"), json.CreateString(OCI_TEXT("new")));
+        }
+
+        /* both wrappers destructed here - nothing further to assert */
+
+        auto verify = json.GetRoot();
+        ASSERT_EQ(String(OCI_TEXT("new")), verify.GetField(OCI_TEXT("a")).GetString());
+    }
+
+    TEST(TestJsonDomCpp, AttachAlias_ThrowsAndCloneNodeAttaches)
+    {
+        Environment& env = GetEnvironmentCpp();
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        SKIP_IF_FEATURE_UNAVAILABLE(env, &con, OCI_FEATURE_JSON);
+
+        auto jsonA = MakeJson(con, OCI_TEXT("{\"x\":{\"n\":42}}"));
+        jsonA.SetMutable(true);
+
+        auto jsonB = MakeJson(con, OCI_TEXT("null"));
+        jsonB.SetMutable(true);
+
+        auto rootA = jsonA.GetRoot();
+        auto xA = rootA.GetField(OCI_TEXT("x"));
+
+        /* same document, so ownership is what rejects the attach */
+
+        auto dest = jsonA.CreateObject();
+        ASSERT_THROW(dest.SetField(OCI_TEXT("k"), xA), Exception);
+
+        /* the prescribed pattern: CloneNode + attach */
+
+        auto clone = jsonB.CloneNode(xA);
+        jsonB.SetRoot(clone);
+
+        auto rootB = jsonB.GetRoot();
+        ASSERT_TRUE(rootB.Equals(xA));
+
+        /* independence: mutating the original leaves the clone unchanged */
+
+        xA.SetField(OCI_TEXT("added"), jsonA.CreateNull());
+        ASSERT_FALSE(rootB.HasField(OCI_TEXT("added")));
+        ASSERT_TRUE(xA.HasField(OCI_TEXT("added")));
+    }
+
 }

@@ -114,6 +114,7 @@
 #define OCI_ERR_NOT_INITIALIZED             1
 #define OCI_ERR_LOADING_SHARED_LIB          2
 #define OCI_ERR_LOADING_SYMBOLS             3
+#define OCI_ERR_MUTEX                       4
 #define OCI_ERR_MEMORY                      5
 #define OCI_ERR_NOT_AVAILABLE               6
 #define OCI_ERR_NULL_POINTER                7
@@ -139,12 +140,13 @@
 #define OCI_ERR_ARG_INVALID_VALUE           27
 #define OCI_ERR_BIND_EXTERNAL_NOT_ALLOWED   28
 #define OCI_ERR_UNFREED_BYTES               29
-#define OCI_ERR_MUTEX                       30
-#define OCI_ERR_INVALID_COMBINATION         31
-#define OCI_ERR_BUFFER_TOO_SMALL            32
-#define OCI_ERR_FILE_OPEN                   33
+#define OCI_ERR_INVALID_COMBINATION         30
+#define OCI_ERR_BUFFER_TOO_SMALL            31
+#define OCI_ERR_FILE_OPEN                   32
+#define OCI_ERR_JSON_NODE_NOT_OWNED         33
+#define OCI_ERR_JSON_NODE_CYCLE             34
 
-#define OCI_ERR_COUNT                       34
+#define OCI_ERR_COUNT                       35
 
 /* internal pointer/allocation type codes (OCI_PointerType): single numeric namespace -
    scalars first, internal-only allocation types next, public handle types last so new

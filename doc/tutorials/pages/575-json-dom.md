@@ -100,17 +100,22 @@ The inserted node must belong to the same document and must be detached. After
 a successful insertion you may release the wrapper immediately: the receiving
 tree keeps the DOM node. If the receiving container is itself detached, the
 inserted node remains part of that detached subtree until the container is
-attached to the document. If you need the same value in two places, copy it explicitly —
-copy into a created node with `OCI_JsonNodeCopy` in C or `CopyFrom` in C++ —
-and insert the copy.
+attached to the document. Detachment is enforced: attaching a node obtained by
+navigation fails with `OCI_ERR_JSON_NODE_NOT_OWNED`, and attaching a node into
+itself or its own subtree fails with `OCI_ERR_JSON_NODE_CYCLE`. If you need the
+same value in two places, copy it explicitly — clone it with
+`OCI_JsonNodeClone` in C or `Json::CloneNode` in C++ and insert the clone,
+or copy into an existing node with `OCI_JsonNodeCopy` / `CopyFrom`.
 
 Replacement and removal are destructive at the DOM level. Replacing the root,
 replacing an existing field or array item, removing fields/items, clearing a
 container, calling a scalar setter, or copying into a node with
 `OCI_JsonNodeCopy` destroys the previous underlying DOM node. Any *other*
 wrapper referring to that node or one of its descendants becomes invalid — it
-must not be used, and it cannot even be safely freed after the mutation. Keep
-wrappers short-lived and release aliases **before** the mutation:
+must not be **used** after the mutation (undefined behavior), but it can always
+be safely **freed**: wrapper destruction never queries the DOM, so a stale
+wrapper going out of scope after the mutation is harmless. Releasing aliases
+before the mutation remains good hygiene:
 
 :::sample
 ```c
@@ -133,9 +138,9 @@ root.RemoveField("child");
 
 The same rule applies to aliases of a scalar node: a scalar setter replaces
 the scalar DOM node and repoints only the wrapper on which it was called.
-Within a detached subtree, release descendant wrappers before releasing the
-wrapper that owns the detached root: destroying that root wrapper destroys the
-whole subtree and invalidates the descendant wrappers.
+Within a detached subtree, destroying the wrapper that owns the detached root
+destroys the whole subtree and invalidates the descendant wrappers: they must
+not be used afterwards, though freeing them remains safe in any order.
 
 ## Scalars — get & set
 

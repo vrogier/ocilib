@@ -6309,6 +6309,27 @@ namespace ocilib
 
         /**
         * @brief
+        * Deep-copy a JSON node into a new detached node of this document
+        *
+        * The copy is detached: its wrapper owns it and it can be attached with
+        * SetRoot(), SetField(), SetItem(), AppendItem() or InsertItem(). The
+        * source node is only read and is left unchanged. This is the prescribed
+        * way to place a copy of an existing node at a new position; use
+        * JsonNode::CopyFrom() instead when the target node is already held.
+        *
+        * @param src - Node to copy (may belong to a different Json)
+        *
+        * @return The new detached JsonNode owning the copy.
+        *
+        * Ownership: shared — copies share the wrapper handle. While detached,
+        * the wrapper owns the underlying DOM node; once attached, the document
+        * owns the DOM node.
+        *
+        */
+        JsonNode CloneNode(const JsonNode& src);
+
+        /**
+        * @brief
         * Create a new empty JSON object node
         *
         * @return The new detached JsonNode.
@@ -6534,9 +6555,10 @@ namespace ocilib
     * Destroying the wrapper of a detached node also destroys its whole
     * detached subtree. Scalar setters also replace the underlying scalar DOM
     * node. JsonNode objects referring to a destroyed node or subtree become
-    * invalid and cannot be safely used or destroyed after the mutation. Keep
-    * node objects short-lived and scope aliases so they are destroyed before
-    * a mutation that can remove or replace their DOM node.
+    * invalid and must not be used after the mutation, but they can always be
+    * safely destroyed: wrapper destruction never queries the DOM. Keep node
+    * objects short-lived regardless: using a stale object is undefined
+    * behavior.
     *
     */
     class JsonNode : public core::HandleHolder<OCI_JsonNode*>

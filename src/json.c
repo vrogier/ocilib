@@ -927,7 +927,7 @@ OCI_JsonNode * OcilibJsonGetRoot
     jznDomNode *root = JsonDomGetRoot(json->jdoc);
     CHECK_JSON(json->jdoc, NULL != root);
 
-    node = OcilibJsonNodeInitialize(json, root, OCI_JNT_NULL);
+    node = OcilibJsonNodeInitialize(json, root, OCI_JNT_NULL, FALSE);
     CHECK_NULL(node);
 
     SET_RETVAL(node);
@@ -970,11 +970,19 @@ OCI_Boolean OcilibJsonSetRoot
 
     CHECK_JSON_DOC(json);
 
+    if (!node->owned) { THROW_NO_ARGS(OcilibExceptionJsonNodeNotOwned); }
+
+    /* no cycle check: an owned node is detached, hence disjoint from the tree */
+
     /* Oracle 21 implements jznDomSetRootNode as void: verify the root instead of the return value */
 
     JsonDomSetRoot(json->jdoc, node->handle);
 
     CHECK_JSON(json->jdoc, JsonDomGetRoot(json->jdoc) == node->handle);
+
+    /* attach transfers ownership to the document - only after the mutation succeeded */
+
+    node->owned = FALSE;
 
     SET_SUCCESS();
 

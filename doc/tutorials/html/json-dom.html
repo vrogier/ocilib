@@ -152,16 +152,21 @@ The inserted node must belong to the same document and must be detached. After
 a successful insertion you may release the wrapper immediately: the receiving
 tree keeps the DOM node. If the receiving container is itself detached, the
 inserted node remains part of that detached subtree until the container is
-attached to the document. If you need the same value in two places, copy it explicitly —
-copy into a created node with <code>OCI_JsonNodeCopy</code> in C or <code>CopyFrom</code> in C++ —
-and insert the copy.</p>
+attached to the document. Detachment is enforced: attaching a node obtained by
+navigation fails with <code>OCI_ERR_JSON_NODE_NOT_OWNED</code>, and attaching a node into
+itself or its own subtree fails with <code>OCI_ERR_JSON_NODE_CYCLE</code>. If you need the
+same value in two places, copy it explicitly — clone it with
+<code>OCI_JsonNodeClone</code> in C or <code>Json::CloneNode</code> in C++ and insert the clone,
+or copy into an existing node with <code>OCI_JsonNodeCopy</code> / <code>CopyFrom</code>.</p>
 <p>Replacement and removal are destructive at the DOM level. Replacing the root,
 replacing an existing field or array item, removing fields/items, clearing a
 container, calling a scalar setter, or copying into a node with
 <code>OCI_JsonNodeCopy</code> destroys the previous underlying DOM node. Any <em>other</em>
 wrapper referring to that node or one of its descendants becomes invalid — it
-must not be used, and it cannot even be safely freed after the mutation. Keep
-wrappers short-lived and release aliases <strong>before</strong> the mutation:</p>
+must not be <strong>used</strong> after the mutation (undefined behavior), but it can always
+be safely <strong>freed</strong>: wrapper destruction never queries the DOM, so a stale
+wrapper going out of scope after the mutation is harmless. Releasing aliases
+before the mutation remains good hygiene:</p>
 <div class="code-sample" data-langs="c cpp"><div class="code-tabs"><button type="button" class="code-tab active" data-lang="c">C</button><button type="button" class="code-tab" data-lang="cpp">C++</button><button type="button" class="code-copy" title="Copy code">Copy</button></div><div class="code-pane active" data-lang="c"><div class="highlight"><pre><span></span><span class="n">OCI_JsonNode</span><span class="w"> </span><span class="o">*</span><span class="n">child</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OCI_JsonNodeGetFieldByName</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_TEXT</span><span class="p">(</span><span class="s">"child"</span><span class="p">));</span>
 <span class="cm">/* inspect or update child here */</span>
 <span class="n">OCI_JsonNodeFree</span><span class="p">(</span><span class="n">child</span><span class="p">);</span><span class="w">                 </span><span class="cm">/* released while still attached   */</span>
@@ -178,9 +183,9 @@ wrappers short-lived and release aliases <strong>before</strong> the mutation:</
 </div></div>
 <p>The same rule applies to aliases of a scalar node: a scalar setter replaces
 the scalar DOM node and repoints only the wrapper on which it was called.
-Within a detached subtree, release descendant wrappers before releasing the
-wrapper that owns the detached root: destroying that root wrapper destroys the
-whole subtree and invalidates the descendant wrappers.</p>
+Within a detached subtree, destroying the wrapper that owns the detached root
+destroys the whole subtree and invalidates the descendant wrappers: they must
+not be used afterwards, though freeing them remains safe in any order.</p>
 <h2 id="scalars-get-set">Scalars — get &amp; set</h2>
 <table>
 <thead>

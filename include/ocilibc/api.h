@@ -21490,8 +21490,15 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionSave
  * freeing the wrapper releases only the wrapper. If the receiving container
  * is itself detached, the inserted node remains part of that detached subtree.
  * Inserted nodes must belong to the same document and must be detached when
- * inserted. The document must outlive all node wrappers: OCI_JsonFree()
- * destroys the DOM and invalidates every wrapper obtained from it.
+ * inserted: only a node created with an OCI_JsonNodeCreate*() function (or
+ * OCI_JsonNodeClone()) and not yet attached can be attached. Attaching a
+ * node obtained by navigation (a document-owned node) fails with
+ * OCI_ERR_JSON_NODE_NOT_OWNED; attaching a node into itself or its own
+ * subtree fails with OCI_ERR_JSON_NODE_CYCLE. To place a copy of an existing
+ * node at a new position, use OCI_JsonNodeClone() and attach the clone, or
+ * OCI_JsonNodeCopy() when the target node handle is already held. The
+ * document must outlive all node wrappers: OCI_JsonFree() destroys the DOM
+ * and invalidates every wrapper obtained from it.
  *
  * Structural replacement and removal destroy the replaced or removed DOM
  * subtree. This includes replacing the root or an existing field/item,
@@ -21499,9 +21506,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionSave
  * OCI_JsonNodeCopy() replacing the node they mutate. Freeing the wrapper of a
  * detached node likewise destroys its whole detached subtree. Every other
  * wrapper referring to the destroyed node or one of its descendants becomes
- * invalid and cannot be safely used or freed afterwards. Keep node wrappers short-lived:
- * release aliases before performing a mutation that can destroy their DOM
- * node.
+ * invalid and must not be used afterwards; unlike in earlier versions, such a
+ * stale wrapper can always be safely freed with OCI_JsonNodeFree() - wrapper
+ * destruction never queries the DOM. Keep node wrappers short-lived
+ * regardless: using a stale wrapper is undefined behavior.
  *
  * @par Example
  * The OCILIB JSON/DOM usage example in demo/json.c
@@ -22681,6 +22689,34 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_JsonNodeCopy
 (
     OCI_JsonNode* node,
     OCI_JsonNode* src
+);
+
+/**
+ * @brief
+ * Deep-copy a JSON node into a new detached node owned by the caller
+ *
+ * @param json - Target JSON document handle (receives the copy)
+ * @param src  - Source JSON node handle (may belong to a different document)
+ *
+ * @note
+ * The copy is detached: its wrapper owns it and it can be attached with
+ * OCI_JsonSetRoot(), OCI_JsonNodeSetField(), OCI_JsonNodeSetItem(),
+ * OCI_JsonNodeAppendItem() or OCI_JsonNodeInsertItem(). The source node is
+ * only read and is left unchanged. This is the prescribed way to place a copy
+ * of an existing node at a new position; use OCI_JsonNodeCopy() instead when
+ * the target node handle is already held.
+ *
+ * @return New JSON node, or NULL on error
+ *
+ * Ownership: owned — the returned wrapper refers to a detached DOM node.
+ * Until the node is attached, release the wrapper with OCI_JsonNodeFree(); doing so
+ * destroys the DOM node and its descendants.
+ */
+
+OCI_SYM_PUBLIC OCI_JsonNode * OCI_API OCI_JsonNodeClone
+(
+    OCI_Json    *json,
+    OCI_JsonNode *src
 );
 
 /**

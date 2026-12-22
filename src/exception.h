@@ -156,6 +156,16 @@ OCI_SYM_LOCAL void OcilibExceptionTypeNotCompatible
     OCI_Context* ctx
 );
 
+OCI_SYM_LOCAL void OcilibExceptionJsonNodeNotOwned
+(
+    OCI_Context* ctx
+);
+
+OCI_SYM_LOCAL void OcilibExceptionJsonNodeCycle
+(
+    OCI_Context* ctx
+);
+
 OCI_SYM_LOCAL void OcilibExceptionStatementState
 (
     OCI_Context* ctx,

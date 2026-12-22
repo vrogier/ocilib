@@ -27,7 +27,8 @@ OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeInitialize
 (
     OCI_Json    *json,
     JsonDomNode *handle,
-    OCI_JsonType type
+    OCI_JsonType type,
+    OCI_Boolean  owned
 );
 
 OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeCreate
@@ -284,6 +285,12 @@ OCI_SYM_LOCAL OCI_Json * OcilibJsonNodeGetJson
 OCI_SYM_LOCAL OCI_Boolean OcilibJsonNodeCopy
 (
     OCI_JsonNode * node,
+    OCI_JsonNode * src
+);
+
+OCI_SYM_LOCAL OCI_JsonNode * OcilibJsonNodeClone
+(
+    OCI_Json     * json,
     OCI_JsonNode * src
 );
 

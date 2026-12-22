@@ -137,6 +137,36 @@ static void JsonNodeDrainDomError
     }
 }
 
+/* cycle check for attach: walk up from the target itself. An owned value is detached,
+   so a cycle means the target sits inside the value's own subtree. Drain after the
+   walk: orphan/root parent lookups can leave a DOM error behind */
+
+static OCI_Boolean JsonNodeReachesNode
+(
+    jznDomDoc  *jdoc,
+    jznDomNode *from,
+    jznDomNode *target
+)
+{
+    jznDomNode  *cur   = from;
+    OCI_Boolean  found = FALSE;
+
+    while (NULL != cur)
+    {
+        if (cur == target)
+        {
+            found = TRUE;
+            break;
+        }
+
+        cur = (jznDomNode *) JsonDomGetParent(jdoc, cur);
+    }
+
+    JsonNodeDrainDomError(jdoc);
+
+    return found;
+}
+
 #endif
 
 static void JsonNodeCacheStr
@@ -408,7 +438,8 @@ OCI_JsonNode * OcilibJsonNodeInitialize
 (
     OCI_Json    *json,
     JsonDomNode *handle,
-    OCI_JsonType type
+    OCI_JsonType type,
+    OCI_Boolean  owned
 )
 {
     ENTER_FUNC
@@ -427,6 +458,7 @@ OCI_JsonNode * OcilibJsonNodeInitialize
     node->handle = handle;
     node->type   = type;
     node->str    = NULL;
+    node->owned  = owned;
 
     if (NULL != json->jdoc && NULL != handle)
     {
@@ -492,28 +524,12 @@ OCI_Boolean OcilibJsonNodeFree
 
 #if OCI_VERSION_COMPILE >= OCI_21_1
 
-    /* attached nodes are DOM-owned; orphans are only reachable through this wrapper
-       and would accumulate in the document arena */
+    /* no DOM query here: owned nodes are reachable only through this wrapper and are
+       freed outright, so destroying a stale alias is always safe */
 
-    if (NULL != node->handle && NULL != node->json && NULL != node->json->jdoc)
+    if (node->owned && NULL != node->handle && NULL != node->json && NULL != node->json->jdoc)
     {
-        jznDomDoc *jdoc = node->json->jdoc;
-
-        /* root check first: querying the parent of the root leaves a DOM error behind that
-           makes later calls fail spuriously. Drain first so the lookups start clean */
-
-        JsonNodeDrainDomError(jdoc);
-
-        if (node->handle != JsonDomGetRoot(jdoc) &&
-            NULL == JsonDomGetParent(jdoc, (jznDomNode *) node->handle))
-        {
-            /* orphan lookups are legitimate NULL results that can still leave
-               a DOM error behind */
-
-            JsonNodeDrainDomError(jdoc);
-
-            JsonDomFreeNode(jdoc, (jznDomNode *) node->handle);
-        }
+        JsonDomFreeNode(node->json->jdoc, (jznDomNode *) node->handle);
     }
 
 #endif
@@ -885,7 +901,7 @@ OCI_JsonNode * OcilibJsonNodeGetFieldByName
     }
     else
     {
-        field = OcilibJsonNodeInitialize(node->json, hnd, OCI_JNT_NULL);
+        field = OcilibJsonNodeInitialize(node->json, hnd, OCI_JNT_NULL, FALSE);
 
         CHECK_NULL(field);
     }
@@ -951,7 +967,7 @@ OCI_JsonNode * OcilibJsonNodeGetFieldByIndex
     CHECK_JSON(node->json->jdoc, count > 0);
     CHECK(nvp.node_jznDomNameValuePair != NULL);
 
-    field = OcilibJsonNodeInitialize(node->json, nvp.node_jznDomNameValuePair, OCI_JNT_NULL);
+    field = OcilibJsonNodeInitialize(node->json, nvp.node_jznDomNameValuePair, OCI_JNT_NULL, FALSE);
 
     CHECK_NULL(field);
 
@@ -1046,7 +1062,7 @@ OCI_JsonNode * OcilibJsonNodeGetItem
 
     CHECK_JSON(node->json->jdoc, NULL != hnd);
 
-    item = OcilibJsonNodeInitialize(node->json, hnd, OCI_JNT_NULL);
+    item = OcilibJsonNodeInitialize(node->json, hnd, OCI_JNT_NULL, FALSE);
 
     CHECK_NULL(item);
 
@@ -1674,7 +1690,7 @@ OCI_JsonNode * OcilibJsonNodeCreateObject
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_OBJECT);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_OBJECT, TRUE);
 
     CHECK_NULL(node);
 
@@ -1724,7 +1740,7 @@ OCI_JsonNode * OcilibJsonNodeCreateArray
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_ARRAY);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_ARRAY, TRUE);
 
     CHECK_NULL(node);
 
@@ -1778,7 +1794,7 @@ OCI_JsonNode * OcilibJsonNodeCreateNull
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_NULL);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_NULL, TRUE);
 
     CHECK_NULL(node);
 
@@ -1843,7 +1859,7 @@ OCI_JsonNode * OcilibJsonNodeCreateString
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_STRING);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_STRING, TRUE);
 
     CHECK_NULL(node);
 
@@ -1901,7 +1917,7 @@ OCI_JsonNode * OcilibJsonNodeCreateNumber
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_NUMBER);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_NUMBER, TRUE);
 
     CHECK_NULL(node);
 
@@ -1957,7 +1973,7 @@ OCI_JsonNode * OcilibJsonNodeCreateBoolean
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_BOOLEAN);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_BOOLEAN, TRUE);
 
     CHECK_NULL(node);
 
@@ -2017,7 +2033,7 @@ OCI_JsonNode * OcilibJsonNodeCreateBinary
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_BINARY);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_BINARY, TRUE);
 
     CHECK_NULL(node);
 
@@ -2331,6 +2347,8 @@ OCI_Boolean OcilibJsonNodeSetField
     CHECK_JSON_DOC(obj->json);
     if (obj->type != OCI_JNT_OBJECT) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
     CHECK_COMPAT(value->json == obj->json);
+    if (!value->owned) { THROW_NO_ARGS(OcilibExceptionJsonNodeNotOwned); }
+    if (JsonNodeReachesNode(obj->json->jdoc, (jznDomNode *) obj->handle, (jznDomNode *) value->handle)) { THROW_NO_ARGS(OcilibExceptionJsonNodeCycle); }
 
     orakey = JsonNodeGetMbcsString(obj->json->env, name, 0, &ora_len);
 
@@ -2339,6 +2357,8 @@ OCI_Boolean OcilibJsonNodeSetField
     CHECK_JSON(obj->json->jdoc,
                JsonDomPutFieldValue(obj->json->jdoc, (jznDomObject *)obj->handle,
                                     orakey, (ub2) ora_len, value->handle) == 0);
+
+    value->owned = FALSE;
 
     SET_SUCCESS();
 
@@ -2384,10 +2404,14 @@ OCI_Boolean OcilibJsonNodeSetItem
     if (arr->type != OCI_JNT_ARRAY) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
     CHECK_COMPAT(value->json == arr->json);
     if (index >= JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle)) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
+    if (!value->owned) { THROW_NO_ARGS(OcilibExceptionJsonNodeNotOwned); }
+    if (JsonNodeReachesNode(arr->json->jdoc, (jznDomNode *) arr->handle, (jznDomNode *) value->handle)) { THROW_NO_ARGS(OcilibExceptionJsonNodeCycle); }
 
     CHECK_JSON(arr->json->jdoc,
                JsonDomReplaceItem(arr->json->jdoc, (jznDomArray *)arr->handle,
                                   value->handle, (ub4)index) != 0);
+
+    value->owned = FALSE;
 
     SET_SUCCESS();
 
@@ -2428,8 +2452,13 @@ OCI_Boolean OcilibJsonNodeAppendItem
     if (arr->type != OCI_JNT_ARRAY) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
     CHECK_COMPAT(value->json == arr->json);
 
+    if (!value->owned) { THROW_NO_ARGS(OcilibExceptionJsonNodeNotOwned); }
+    if (JsonNodeReachesNode(arr->json->jdoc, (jznDomNode *) arr->handle, (jznDomNode *) value->handle)) { THROW_NO_ARGS(OcilibExceptionJsonNodeCycle); }
+
     CHECK_JSON(arr->json->jdoc,
                JsonDomAppendItem(arr->json->jdoc, (jznDomArray *)arr->handle, value->handle) != 0);
+
+    value->owned = FALSE;
 
     SET_SUCCESS();
 
@@ -2473,7 +2502,7 @@ OCI_JsonNode * OcilibJsonNodeCreateDate
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_DATE);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_DATE, TRUE);
 
     CHECK_NULL(node);
 
@@ -2526,7 +2555,7 @@ OCI_JsonNode * OcilibJsonNodeCreateTimestamp
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_TIMESTAMP);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_TIMESTAMP, TRUE);
 
     CHECK_NULL(node);
 
@@ -2579,7 +2608,7 @@ OCI_JsonNode * OcilibJsonNodeCreateInterval
 
     CHECK_JSON(json->jdoc, NULL != hnd);
 
-    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_INTERVAL);
+    node = OcilibJsonNodeInitialize(json, hnd, OCI_JNT_INTERVAL, TRUE);
 
     CHECK_NULL(node);
 
@@ -2751,11 +2780,16 @@ OCI_Boolean OcilibJsonNodeInsertItem
     CHECK_COMPAT(value->json == arr->json);
     if (index > JsonDomGetArraySize(arr->json->jdoc, (jznDomArray *)arr->handle)) { THROW(OcilibExceptionOutOfBounds, (OCI_Int32) index); }
 
+    if (!value->owned) { THROW_NO_ARGS(OcilibExceptionJsonNodeNotOwned); }
+    if (JsonNodeReachesNode(arr->json->jdoc, (jznDomNode *) arr->handle, (jznDomNode *) value->handle)) { THROW_NO_ARGS(OcilibExceptionJsonNodeCycle); }
+
     hnd = value->handle;
 
     CHECK_JSON(arr->json->jdoc,
                JsonDomInsertElements(arr->json->jdoc, (jznDomArray *)arr->handle,
                                      (ub4) index, hnd) != 0);
+
+    value->owned = FALSE;
 
     SET_SUCCESS();
 #else
@@ -3019,7 +3053,7 @@ OCI_JsonNode * OcilibJsonNodeGetParent
 
     if (NULL != hnd)
     {
-        parent = OcilibJsonNodeInitialize(node->json, hnd, OCI_JNT_NULL);
+        parent = OcilibJsonNodeInitialize(node->json, hnd, OCI_JNT_NULL, FALSE);
 
         CHECK_NULL(parent);
     }
@@ -3283,7 +3317,7 @@ OCI_JsonNode * OcilibJsonNodeGetByPath
     else if (0 == *p)
     {
         /* path resolved to the node itself ("$" or empty path) */
-        cur = OcilibJsonNodeInitialize(node->json, (JsonDomNode *) node->handle, node->type);
+        cur = OcilibJsonNodeInitialize(node->json, (JsonDomNode *) node->handle, node->type, FALSE);
 
         CHECK_NULL(cur);
 
@@ -3793,6 +3827,63 @@ OCI_Boolean OcilibJsonNodeEquals
 #else
     OCI_NOT_USED(node1);
     OCI_NOT_USED(node2);
+    CHECK(FALSE);
+#endif
+
+    EXIT_FUNC();
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibJsonNodeClone
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_JsonNode * OcilibJsonNodeClone
+(
+    OCI_Json     *json,
+    OCI_JsonNode *src
+)
+{
+    ENTER_FUNC
+    (
+        /* returns */ OCI_JsonNode*, NULL,
+        /* context */ OCI_IPC_JSON, json
+    );
+
+#if OCI_VERSION_COMPILE >= OCI_21_1
+
+    OCI_JsonNode *node   = NULL;
+    jznDomNode   *copied = NULL;
+
+    CHECK_PTR(OCI_IPC_JSON, json);
+    CHECK_PTR(OCI_IPC_JSON_NODE, src);
+    CHECK_PTR(OCI_IPC_JSON, src->json);
+    CHECK_PTR(OCI_IPC_CONNECTION, json->con);
+    CHECK_FEATURE(json->con, OCI_FEATURE_JSON, OCI_21_1);
+    CHECK_JSON_DOC(json);
+    CHECK_JSON_DOC(src->json);
+
+    /* the copy is born detached; its wrapper owns it */
+
+    copied = JsonDomCopy(src->json->jdoc, (jznDomNode *) src->handle, json->jdoc);
+
+    CHECK_JSON(json->jdoc, NULL != copied);
+
+    node = OcilibJsonNodeInitialize(json, copied, OCI_JNT_NULL, TRUE);
+
+    if (NULL == node)
+    {
+        /* ownership never established: reclaim the copy */
+
+        JsonDomFreeNode(json->jdoc, copied);
+    }
+
+    CHECK_NULL(node);
+
+    SET_RETVAL(node);
+
+#else
+    OCI_NOT_USED(json);
+    OCI_NOT_USED(src);
     CHECK(FALSE);
 #endif
 

@@ -791,6 +791,8 @@ struct OCI_JsonNode
     OCI_Json    *json;       /* parent document; keeps the DOM alive */
     OCI_JsonType type;        /* cached node type */
     OCI_Char    *str;            /* cached OCI_Char conversion of DOM string/field name */
+    OCI_Boolean  owned;         /* creators TRUE, navigation FALSE - invariant: owned <=> detached,
+                                   holds only while destruction is the sole removal semantics */
 };
 
 /*

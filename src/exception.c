@@ -115,7 +115,7 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("OCILIB has not been initialized"),
     OCI_TEXT("Cannot load OCI shared library (%s)"),
     OCI_TEXT("Cannot load OCI symbols from shared library"),
-    OCI_TEXT("OCILIB has not been initialized in multi threaded mode"),
+    OCI_TEXT("Mutex failure"),
     OCI_TEXT("Memory allocation failure (type %s, size : %zu)"),
     OCI_TEXT("Feature not available (%s) "),
     OCI_TEXT("A null %s has been provided"),
@@ -141,10 +141,11 @@ static const OCI_Char * ErrorMessages[OCI_ERR_COUNT] =
     OCI_TEXT("Argument '%s' : Invalid value %d"),
     OCI_TEXT("Binding '%s': Passing non NULL host variable is not allowed when bind allocation mode is internal"),
     OCI_TEXT("Found %d non freed allocated bytes"),
-    OCI_TEXT("Mutex failure"),
     OCI_TEXT("Invalid combination: %s"),
     OCI_TEXT("Output buffer too small: %llu characters required (terminating NUL excluded)"),
-    OCI_TEXT("Cannot open file '%s'")
+    OCI_TEXT("Cannot open file '%s'"),
+    OCI_TEXT("JSON node is not owned by this wrapper (navigation alias): use OCI_JsonNodeClone() or OCI_JsonNodeCopy()"),
+    OCI_TEXT("Cannot attach a JSON node into itself or its own subtree")
 };
 
 static const OCI_Char * OracleFeatures[OCI_FEATURE_COUNT] =
@@ -750,6 +751,30 @@ void OcilibExceptionTypeNotCompatible
 )
 {
     EXCEPTION_IMPL_NO_ARGS(OCI_ERR_NOT_COMPATIBLE);
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionJsonNodeNotOwned
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibExceptionJsonNodeNotOwned
+(
+    OCI_Context* ctx
+)
+{
+    EXCEPTION_IMPL_NO_ARGS(OCI_ERR_JSON_NODE_NOT_OWNED);
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibExceptionJsonNodeCycle
+ * --------------------------------------------------------------------------------------------- */
+
+void OcilibExceptionJsonNodeCycle
+(
+    OCI_Context* ctx
+)
+{
+    EXCEPTION_IMPL_NO_ARGS(OCI_ERR_JSON_NODE_CYCLE);
 }
 
 /* --------------------------------------------------------------------------------------------- *
