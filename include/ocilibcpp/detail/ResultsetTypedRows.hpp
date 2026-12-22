@@ -34,6 +34,11 @@ namespace ocilib
     template<class ... T>
     inline typename ResultsetTypedRows<T...>::Iterator::value_type ResultsetTypedRows<T...>::Iterator::operator * () const
     {
+        if (_snapshot.has_value())
+        {
+            return *_snapshot;
+        }
+
         return _it.operator*().As<T...>();
     }
 
@@ -41,6 +46,7 @@ namespace ocilib
     inline typename ResultsetTypedRows<T...>::Iterator& ResultsetTypedRows<T...>::Iterator::operator ++ ()
     {
         ++_it;
+        _snapshot.reset();
         return *this;
     }
 
@@ -48,6 +54,7 @@ namespace ocilib
     inline typename ResultsetTypedRows<T...>::Iterator ResultsetTypedRows<T...>::Iterator::operator ++ (int)
     {
         Iterator tmp(*this);
+        tmp._snapshot.emplace(this->operator*());
         ++*this;
         return tmp;
     }

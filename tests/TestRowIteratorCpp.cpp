@@ -270,6 +270,23 @@ namespace TestCppApi
         ASSERT_EQ(4u, count);
     }
 
+    TEST(TestRowIterator, PostfixDereferenceOnTypedRows_ReturnsCurrentTuple)
+    {
+        auto& env = GetEnvironmentCpp();
+
+        auto con = Connection(AuthInfo(env, USR, PWD), DBS);
+        auto st = Statement(con);
+        auto rs = GetRowsResultset(st, 3);
+
+        auto rows = rs.Rows().As<int, String>();
+        auto it = rows.begin();
+        const auto tuple = *it++;
+
+        EXPECT_EQ(1, std::get<0>(tuple));
+        EXPECT_EQ(String(OCI_TEXT("Row 1")), std::get<1>(tuple));
+        EXPECT_EQ(2, std::get<0>(*it));
+    }
+
     TEST(TestRowIterator, RowAs_OptionalMapsNull)
     {
         auto& env = GetEnvironmentCpp();

@@ -10314,6 +10314,7 @@ namespace ocilib
 
             explicit Iterator(const RowIterator& it);
             RowIterator _it;
+            std::optional<value_type> _snapshot;
             friend class ResultsetTypedRows;
         };
 
