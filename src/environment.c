@@ -29,6 +29,7 @@
 #include "list.h"
 #include "log.h"
 #include "macros.h"
+#include "mutex.h"
 #include "pool.h"
 #include "stringutils.h"
 #include "subscription.h"
@@ -1473,10 +1474,7 @@ static void OcilibEnvironmentReleaseCreateFailure
 
 #endif
 
-    if (env->mutex_initialized)
-    {
-        mtx_destroy(&env->mutex);
-    }
+    OcilibMutexFree(env->mutex);
 
     free(env->api);
 
@@ -1575,9 +1573,9 @@ OCI_Environment * OcilibEnvironmentCreate
 
     if ((mode & OCI_ENV_THREADED) && !(mode & OCI_ENV_NO_MUTEX))
     {
-        CHECK(mtx_init(&env->mutex, mtx_recursive) == thrd_success);
+        env->mutex = OcilibMutexCreate(TRUE);
 
-        env->mutex_initialized = TRUE;
+        CHECK(NULL != env->mutex);
     }
 
     env->error_handler     = err_handler;
@@ -2044,10 +2042,7 @@ OCI_Boolean OcilibEnvironmentFree
 
     /* destroy the mutex only after all memory and handle accounting has stopped */
 
-    if (env->mutex_initialized)
-    {
-        mtx_destroy(&env->mutex);
-    }
+    OcilibMutexFree(env->mutex);
 
     /* reset environment object */
 
@@ -2177,7 +2172,7 @@ OCI_UInt64 OcilibEnvironmentGetStats
 
     if (LIB_THREADED(env))
     {
-        mtx_lock(&env->mutex);
+        OcilibMutexLock(env->mutex);
     }
 
     switch (stat)
@@ -2210,7 +2205,7 @@ OCI_UInt64 OcilibEnvironmentGetStats
 
     if (LIB_THREADED(env))
     {
-        mtx_unlock(&env->mutex);
+        OcilibMutexUnlock(env->mutex);
     }
 
     SET_RETVAL(value);
@@ -2469,7 +2464,7 @@ const OCI_Char* OcilibEnvironmentGetLocaleString
     OCI_Int32 dbsize = OCI_SIZE_BUFFER_LSI;
 
     OCI_Char   *lsi_str    = NULL;
-    OCI_Boolean mtx_locked = FALSE;
+    OCI_Boolean mutex_locked = FALSE;
 
     CHECK_PTR(OCI_IPC_ENVIRONMENT, env);
 
@@ -2494,8 +2489,8 @@ const OCI_Char* OcilibEnvironmentGetLocaleString
 
     if (LIB_THREADED(env))
     {
-        mtx_lock(&env->mutex);
-        mtx_locked = TRUE;
+        OcilibMutexLock(env->mutex);
+        mutex_locked = TRUE;
     }
 
     if (env->locale_strings[i].str == NULL)
@@ -2534,9 +2529,9 @@ const OCI_Char* OcilibEnvironmentGetLocaleString
 
     CLEANUP_AND_EXIT_FUNC
     (
-        if (mtx_locked)
+        if (mutex_locked)
         {
-            mtx_unlock(&env->mutex);
+            OcilibMutexUnlock(env->mutex);
         }
 
         FREE(lsi_str);

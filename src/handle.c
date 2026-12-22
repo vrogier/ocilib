@@ -20,6 +20,7 @@
 
 #include "handle.h"
 
+#include "error.h"
 #include "macros.h"
 
 /* --------------------------------------------------------------------------------------------- *
@@ -31,7 +32,21 @@ OCI_Environment * OcilibHandleGetEnvironment
     void *handle
 )
 {
-    return (NULL != handle) ? ((OCI_Handle *) handle)->env : NULL;
+    OCI_Environment* env = NULL;
+
+    if (handle != NULL)
+    {
+        if (OCI_IPC_ERROR == ((OCI_Handle *) handle)->htype)
+        {
+            env = OcilibErrorGetEnvironment((OCI_Error *) handle);
+        }
+        else
+        {
+            env = ((OCI_Handle *) handle)->env;
+        }
+    }
+
+    return env;
 }
 
 /* --------------------------------------------------------------------------------------------- *

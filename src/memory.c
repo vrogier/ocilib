@@ -23,21 +23,22 @@
 #include "defs.h"
 #include "exception.h"
 #include "macros.h"
+#include "mutex.h"
 
 #include <stdint.h>
 
-#define MUTEXED_CALL(env, exp)         \
-                                       \
-        if (LIB_THREADED(env))         \
-        {                              \
-            mtx_lock(&(env)->mutex);   \
-        }                              \
-                                       \
-        exp;                           \
-                                       \
-        if (LIB_THREADED(env))         \
-        {                              \
-            mtx_unlock(&(env)->mutex); \
+#define MUTEXED_CALL(env, exp)                 \
+                                               \
+        if (LIB_THREADED(env))                 \
+        {                                      \
+            OcilibMutexLock((env)->mutex);     \
+        }                                      \
+                                               \
+        exp;                                   \
+                                               \
+        if (LIB_THREADED(env))                 \
+        {                                      \
+            OcilibMutexUnlock((env)->mutex);   \
         }
 
 /* --------------------------------------------------------------------------------------------- *

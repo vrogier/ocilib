@@ -19,6 +19,7 @@
  */
 
 #include "statement.h"
+#include "atomic.h"
 
 #include "bind.h"
 #include "collection.h"
@@ -1384,7 +1385,10 @@ static OCI_Boolean OcilibStatementBatchErrorInit
 
             OCI_Error *err = &stmt->batch->errs[i];
 
-            err->env   = stmt->con->env;
+            err->source_ptr = NULL;
+
+            OcilibAtomicStore((void**) &err->env, stmt->con->env);
+
             err->htype = OCI_IPC_ERROR;
 
             sword ret;

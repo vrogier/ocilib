@@ -19,23 +19,29 @@
  */
 
 #include "error.h"
+#include "atomic.h"
 #include "handle.h"
 
 #include "macros.h"
+#include "mutex.h"
+#include "once.h"
 #include "stringutils.h"
-#include "threading.h"
+#include "threadkey.h"
 
 /* upper bound preventing overflow of the length arithmetic and cached capacities */
 
 #define OCI_ERR_TEXT_MAX_LEN ((OCI_Size) 65536)
 
-static tss_t     error_tss;
-static once_flag error_tss_once   = ONCE_FLAG_INIT;
-static OCI_Int32 error_tss_status = thrd_error;
+static OCI_ThreadKey *error_tss;
+static OCI_Once      error_tss_once         = OCI_ONCE_INIT;
+static OCI_Boolean   error_tss_status       = FALSE;
+static OCI_Mutex    *error_registry_mutex   = NULL;
+static OCI_Boolean   error_registry_status  = FALSE;
+static OCI_Error *error_registry_head       = NULL;
 
 #ifdef OCILIB_THREAD_LOCAL
 
-/* per-thread cache of the tss value, avoids call_once() + tss_get() on every call */
+/* per-thread cache of the key value, avoids OcilibOnceRun() + OcilibThreadKeyGet() on every call */
 OCILIB_THREAD_LOCAL OCI_Error *OcilibErrorTls = NULL;
 
 #endif
@@ -73,7 +79,10 @@ static void OcilibErrorTssCreate
     void
 )
 {
-    error_tss_status = tss_create(&error_tss, OcilibErrorTssDtor);
+    error_registry_mutex   = OcilibMutexCreate(FALSE);
+    error_registry_status  = (NULL != error_registry_mutex);
+    error_tss              = OcilibThreadKeyCreate(OcilibErrorTssDtor);
+    error_tss_status       = (NULL != error_tss);
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -85,9 +94,61 @@ OCI_Boolean OcilibErrorInitialize
     void
 )
 {
-    call_once(&error_tss_once, OcilibErrorTssCreate);
+    OcilibOnceRun(&error_tss_once, OcilibErrorTssCreate);
 
-    return error_tss_status == thrd_success;
+    return error_tss_status && error_registry_status;
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorRegistryAdd
+ * --------------------------------------------------------------------------------------------- */
+
+static void OcilibErrorRegistryAdd
+(
+    OCI_Error* err
+)
+{
+    if (error_registry_status)
+    {
+        OcilibMutexLock(error_registry_mutex);
+
+        err->registry_next = error_registry_head;
+        error_registry_head = err;
+
+        OcilibMutexUnlock(error_registry_mutex);
+    }
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorRegistryRemove
+ * --------------------------------------------------------------------------------------------- */
+
+static void OcilibErrorRegistryRemove
+(
+    OCI_Error* err
+)
+{
+    if (error_registry_status)
+    {
+        OcilibMutexLock(error_registry_mutex);
+
+        OCI_Error** current = &error_registry_head;
+
+        while (*current != NULL)
+        {
+            if (*current == err)
+            {
+                *current = err->registry_next;
+                break;
+            }
+
+            current = &(*current)->registry_next;
+        }
+
+        err->registry_next = NULL;
+
+        OcilibMutexUnlock(error_registry_mutex);
+    }
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -103,8 +164,21 @@ OCI_Error* OcilibErrorCreate
 
     if (err != NULL)
     {
-        err->env   = env;
-        err->htype = OCI_IPC_ERROR;
+        if (error_tss_status && error_registry_status)
+        {
+            err->source_ptr = NULL;
+
+            OcilibAtomicStore((void**) &err->env, env);
+
+            err->htype = OCI_IPC_ERROR;
+
+            OcilibErrorRegistryAdd(err);
+        }
+        else
+        {
+            free(err);
+            err = NULL;
+        }
     }
 
     return err;
@@ -146,6 +220,7 @@ void OcilibErrorFree
 {
     if (NULL != err)
     {
+        OcilibErrorRegistryRemove(err);
         OcilibErrorFreeBuffers(err);
 
         free(err);
@@ -307,6 +382,12 @@ void OcilibErrorSet
     OCI_UInt32        row
 )
 {
+    /* the env gate depends on this invariant: a sourced error always has an environment */
+
+#ifndef NDEBUG
+    assert(NULL == source_ptr || NULL != OcilibAtomicLoad((void**) &err->env));
+#endif
+
     err->type        = type;
     err->category    = category;
     err->code        = code;
@@ -408,12 +489,43 @@ void OcilibErrorResetEnvironment
     OCI_Environment* env
 )
 {
-    OCI_Error* err = OcilibErrorGet(NULL, FALSE, FALSE);
-
-    if (err != NULL && err->env == env)
+    if (error_registry_status)
     {
-        err->env = NULL;
+        OcilibMutexLock(error_registry_mutex);
+
+        /* single cross-thread word: null the environment link only. Source pointers are
+           never touched here - they become unreachable because every accessor gates on
+           the environment first. CAS, not a blind write: an error re-stamped for another
+           environment must be left undisturbed */
+
+        for (OCI_Error* err = error_registry_head; err != NULL; err = err->registry_next)
+        {
+            void* expected = env;
+
+            OcilibAtomicCompareExchange((void**) &err->env, &expected, NULL);
+        }
+
+        OcilibMutexUnlock(error_registry_mutex);
     }
+}
+
+/* --------------------------------------------------------------------------------------------- *
+ * OcilibErrorGetEnvironment
+ * --------------------------------------------------------------------------------------------- */
+
+OCI_Environment* OcilibErrorGetEnvironment
+(
+    OCI_Error* err
+)
+{
+    OCI_Environment* env = NULL;
+
+    if (err != NULL)
+    {
+        env = (OCI_Environment*)OcilibAtomicLoad((void**) &err->env);
+    }
+
+    return env;
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -438,27 +550,28 @@ OCI_Error* OcilibErrorGet
 #endif
 
     {
-        call_once(&error_tss_once, OcilibErrorTssCreate);
+        OcilibOnceRun(&error_tss_once, OcilibErrorTssCreate);
 
-        if (error_tss_status == thrd_success)
+        if (error_tss_status)
         {
-            err = (OCI_Error*)tss_get(error_tss);
+            err = (OCI_Error*)OcilibThreadKeyGet(error_tss);
         }
 
-        if (err == NULL)
+        if (err == NULL && error_tss_status && error_registry_status)
         {
             err = OcilibErrorCreate(env);
 
-            if (err != NULL)
+            if (err != NULL && !OcilibThreadKeySet(error_tss, err))
             {
-                tss_set(error_tss, err);
+                OcilibErrorFree(err);
+                err = NULL;
             }
         }
 
 #ifdef OCILIB_THREAD_LOCAL
 
         /* cache only values owned by the tss destructor */
-        if (err != NULL && error_tss_status == thrd_success && tss_get(error_tss) == err)
+        if (err != NULL && error_tss_status && OcilibThreadKeyGet(error_tss) == err)
         {
             OcilibErrorTls = err;
         }
@@ -474,7 +587,11 @@ OCI_Error* OcilibErrorGet
     if (err != NULL && reset_err)
     {
         OcilibErrorReset(err);
-        err->env = env;
+
+        if ((OCI_Environment*)OcilibAtomicLoad((void**) &err->env) != env)
+        {
+            OcilibAtomicStore((void**) &err->env, env);
+        }
     }
 
     return err;
@@ -585,6 +702,10 @@ void* OcilibErrorGetSource
 {
     if (NULL == err) return (NULL);
 
+    /* env gate: a null environment means the world this error describes is gone */
+
+    if (NULL == OcilibErrorGetEnvironment(err)) return (NULL);
+
     return err->source_ptr;
 
 }
@@ -599,6 +720,10 @@ OCI_PointerType OcilibErrorGetSourceType
 )
 {
     if (NULL == err) return (OCI_UNKNOWN);
+
+    if (NULL == OcilibErrorGetEnvironment(err)) return (OCI_UNKNOWN);
+
+    if (NULL == err->source_ptr) return (OCI_UNKNOWN);
 
     return err->source_type;
 }
@@ -632,6 +757,11 @@ OCI_Connection* OcilibErrorGetConnection
         return NULL;
     }
 
+    if (NULL == OcilibErrorGetEnvironment(err))
+    {
+        return NULL;
+    }
+
     return OcilibHandleGetConnection(err->source_ptr);
 }
 
@@ -646,7 +776,11 @@ OCI_Statement* OcilibErrorGetStatement
 {
     if (NULL == err) return (NULL);
 
-    if (NULL == err->source_ptr)
+    if (NULL == OcilibErrorGetEnvironment(err)) return (NULL);
+
+    void* source_ptr = err->source_ptr;
+
+    if (NULL == source_ptr)
     {
         return NULL;
     }
@@ -654,11 +788,11 @@ OCI_Statement* OcilibErrorGetStatement
     switch (err->source_type)
     {
         case OCI_IPC_STATEMENT:
-            return (OCI_Statement*)err->source_ptr;
+            return (OCI_Statement*)source_ptr;
         case OCI_IPC_RESULTSET:
-            return ((OCI_Resultset*)err->source_ptr)->stmt;
+            return ((OCI_Resultset*)source_ptr)->stmt;
         case OCI_IPC_BIND:
-            return ((OCI_Bind*)err->source_ptr)->stmt;
+            return ((OCI_Bind*)source_ptr)->stmt;
     }
 
     return NULL;

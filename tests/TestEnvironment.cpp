@@ -322,6 +322,242 @@ namespace TestCApi
         ASSERT_EQ(0, failures.load());
     }
 
+    TEST(TestEnvironment, FreeSharedEnvironment_DetachesWorkerErrorEnvironment)
+    {
+        /* regression: diagnostics are thread-local but their lifetime is not
+           tied to the thread that destroys the environment. Keep a worker
+           thread alive after it records an error, destroy the shared
+           environment from this thread, then inspect the worker diagnostic:
+           its environment link must have been detached rather than left as a
+           dangling pointer */
+
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_THREADED);
+        ASSERT_NE(nullptr, env);
+
+        std::atomic<bool> error_ready{ false };
+        std::atomic<bool> free_done{ false };
+        std::atomic<int> failures{ 0 };
+        std::atomic<OCI_Environment*> diagnostic_env{ nullptr };
+
+        std::thread worker([env, &error_ready, &free_done, &failures, &diagnostic_env]
+        {
+            OCI_Error* err = nullptr;
+
+            if (nullptr != OCI_EnvironmentGetFormat(env, static_cast<OCI_FormatType>(999)))
+            {
+                failures++;
+            }
+            else
+            {
+                err = OCI_GetLastError();
+
+                if (nullptr == err)
+                {
+                    failures++;
+                }
+            }
+
+            error_ready.store(true, std::memory_order_release);
+
+            if (nullptr != err)
+            {
+                while (!free_done.load(std::memory_order_acquire))
+                {
+                    std::this_thread::yield();
+                }
+
+                diagnostic_env.store(OCI_HandleGetEnvironment(err), std::memory_order_release);
+                (void)OCI_ErrorGetConnection(err);
+            }
+        });
+
+        while (!error_ready.load(std::memory_order_acquire))
+        {
+            std::this_thread::yield();
+        }
+
+        const auto freed = OCI_EnvironmentFree(env);
+        free_done.store(true, std::memory_order_release);
+        worker.join();
+
+        ASSERT_TRUE(freed);
+        ASSERT_EQ(0, failures.load());
+        EXPECT_EQ(nullptr, diagnostic_env.load());
+    }
+
+    TEST(TestEnvironment, ErrorCrossThread_StatementSourcedError_AccessorsGatedAfterEnvironmentFree)
+    {
+        /* regression: a worker thread records a statement-sourced error and goes idle.
+           The environment is destroyed from another thread. Post-teardown, the object
+           link accessors (environment, connection, statement) must return NULL while
+           the diagnostic content (code, message) survives intact. Pre-free baselines
+           are captured to prove the accessors were non-null before teardown - otherwise
+           the post-free assertions would be vacuous */
+
+        const auto env = OCI_EnvironmentCreate(nullptr, nullptr, HOME, OCI_ENV_THREADED);
+        ASSERT_NE(nullptr, env);
+
+        std::atomic<bool> error_ready{ false };
+        std::atomic<bool> free_done{ false };
+        std::atomic<int> failures{ 0 };
+
+        std::atomic<bool> pre_env_ok{ false };
+        std::atomic<bool> pre_conn_ok{ false };
+        std::atomic<bool> pre_stmt_ok{ false };
+
+        std::atomic<bool> post_env_null{ false };
+        std::atomic<bool> post_conn_null{ false };
+        std::atomic<bool> post_stmt_null{ false };
+        std::atomic<bool> post_content_intact{ false };
+
+        std::thread worker([&]
+        {
+            auto* auth = CreateAuthInfo(env);
+            auto* conn = (nullptr != auth) ? OCI_ConnectionCreate(auth, DBS) : nullptr;
+
+            if (nullptr != auth)
+            {
+                OCI_AuthInfoFree(auth);
+            }
+
+            OCI_Statement* stmt = (nullptr != conn) ? OCI_StatementCreate(conn) : nullptr;
+            OCI_Error* err     = nullptr;
+
+            if (nullptr == stmt)
+            {
+                failures++;
+            }
+            else if (OCI_StatementExecute(stmt, OCI_TEXT("this is not valid sql at all")))
+            {
+                /* the invalid statement must fail */
+                failures++;
+            }
+            else
+            {
+                err = OCI_GetLastError();
+
+                if (nullptr == err)
+                {
+                    failures++;
+                }
+            }
+
+            if (nullptr != err)
+            {
+                const auto code = OCI_ErrorGetCode(err);
+
+                pre_env_ok.store(nullptr != OCI_HandleGetEnvironment(err), std::memory_order_release);
+                pre_conn_ok.store(nullptr != OCI_ErrorGetConnection(err), std::memory_order_release);
+                pre_stmt_ok.store(nullptr != OCI_ErrorGetStatement(err), std::memory_order_release);
+
+                error_ready.store(true, std::memory_order_release);
+
+                while (!free_done.load(std::memory_order_acquire))
+                {
+                    std::this_thread::yield();
+                }
+
+                /* accessors do not reset the error slot: inspection is safe here */
+
+                post_env_null.store(nullptr == OCI_HandleGetEnvironment(err), std::memory_order_release);
+                post_conn_null.store(nullptr == OCI_ErrorGetConnection(err), std::memory_order_release);
+                post_stmt_null.store(nullptr == OCI_ErrorGetStatement(err), std::memory_order_release);
+
+                const auto post_message = OCI_ErrorGetMessage(err);
+
+                post_content_intact.store(nullptr != post_message && 0 != post_message[0] &&
+                                          code == OCI_ErrorGetCode(err),
+                                          std::memory_order_release);
+            }
+            else
+            {
+                error_ready.store(true, std::memory_order_release);
+            }
+        });
+
+        while (!error_ready.load(std::memory_order_acquire))
+        {
+            std::this_thread::yield();
+        }
+
+        const auto freed = OCI_EnvironmentFree(env);
+        free_done.store(true, std::memory_order_release);
+        worker.join();
+
+        ASSERT_TRUE(freed);
+        ASSERT_EQ(0, failures.load());
+
+        /* pre-free baselines: the error WAS fully linked - makes post-free assertions non-vacuous */
+
+        EXPECT_TRUE(pre_env_ok.load());
+        EXPECT_TRUE(pre_conn_ok.load());
+        EXPECT_TRUE(pre_stmt_ok.load());
+
+        /* post-free: object links severed, diagnostic content preserved */
+
+        EXPECT_TRUE(post_env_null.load());
+        EXPECT_TRUE(post_conn_null.load());
+        EXPECT_TRUE(post_stmt_null.load());
+        EXPECT_TRUE(post_content_intact.load());
+    }
+
+    TEST(TestEnvironment, ErrorCrossThread_OtherEnvironmentErrorLink_Undisturbed)
+    {
+        /* regression: the teardown pass must null only the errors of the dying
+           environment. An error recorded against env2 on a worker thread must keep
+           its environment link when env1 is destroyed */
+
+        const auto env1 = OCI_EnvironmentCreate(nullptr, nullptr, HOME, OCI_ENV_THREADED);
+        const auto env2 = OCI_EnvironmentCreate(nullptr, nullptr, HOME, OCI_ENV_THREADED);
+        ASSERT_NE(nullptr, env1);
+        ASSERT_NE(nullptr, env2);
+
+        std::atomic<bool> error_ready{ false };
+        std::atomic<bool> free_done{ false };
+        std::atomic<bool> link_intact{ false };
+        std::atomic<int> failures{ 0 };
+
+        std::thread worker([&]
+        {
+            OCI_Error* err = nullptr;
+
+            if (nullptr == OCI_EnvironmentGetFormat(env2, static_cast<OCI_FormatType>(999)))
+            {
+                err = OCI_GetLastError();
+            }
+
+            if (nullptr == err)
+            {
+                failures++;
+            }
+            else
+            {
+                error_ready.store(true, std::memory_order_release);
+
+                while (!free_done.load(std::memory_order_acquire))
+                {
+                    std::this_thread::yield();
+                }
+
+                link_intact.store(env2 == OCI_HandleGetEnvironment(err), std::memory_order_release);
+            }
+        });
+
+        while (!error_ready.load(std::memory_order_acquire))
+        {
+            std::this_thread::yield();
+        }
+
+        ASSERT_TRUE(OCI_EnvironmentFree(env1));
+        free_done.store(true, std::memory_order_release);
+        worker.join();
+
+        ASSERT_EQ(0, failures.load());
+        EXPECT_TRUE(link_intact.load());
+
+        ASSERT_TRUE(OCI_EnvironmentFree(env2));
+    }
+
     class TestEnvironmentNullArgs : public ::testing::TestWithParam<NullArgCase> {};
 
     TEST_P(TestEnvironmentNullArgs, CalledWithNullHandle_ReturnsFailure)

@@ -32,6 +32,9 @@
     <ClCompile Include="..\..\src\array.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\atomic.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\authinfo.c">
       <Filter>Sources</Filter>
     </ClCompile>
@@ -116,6 +119,9 @@
     <ClCompile Include="..\..\src\memory.c">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\mutex.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\number.c">
       <Filter>Sources</Filter>
     </ClCompile>
@@ -138,6 +144,12 @@
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\subscription.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\once.c">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\threadkey.c">
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\timestamp.c">
@@ -195,6 +207,9 @@
       <Filter>Headers %28Private%29</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\array.h">
+      <Filter>Headers %28Private%29</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\atomic.h">
       <Filter>Headers %28Private%29</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\authinfo.h">
@@ -284,6 +299,9 @@
     <ClInclude Include="..\..\src\memory.h">
       <Filter>Headers %28Private%29</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\mutex.h">
+      <Filter>Headers %28Private%29</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\number.h">
       <Filter>Headers %28Private%29</Filter>
     </ClInclude>
@@ -303,6 +321,9 @@
       <Filter>Headers %28Private%29</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\subscription.h">
+      <Filter>Headers %28Private%29</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\threadkey.h">
       <Filter>Headers %28Private%29</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\timestamp.h">

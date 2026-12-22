@@ -806,6 +806,14 @@ OCI_SYM_PUBLIC OCI_ErrorCode OCI_API OCI_ErrorGetCode
  *
  * @return
  * The connection handle, or NULL if the error did not occur within a connection context.
+ * Also NULL once the environment the error belongs to has been destroyed: the object
+ * links of an error are severed at environment teardown, while its diagnostic content
+ * (code, message, row) remains available.
+ *
+ * @note
+ * A non-NULL result certifies the object was alive when the accessor ran; it can still
+ * be destroyed concurrently afterwards. Using the returned handle beyond the lifetime
+ * of the source object remains forbidden.
  *
  * Ownership: borrowed — the returned source handle is non-owning; do not free it. It remains valid only while the source object itself is alive.
  */
@@ -823,6 +831,14 @@ OCI_SYM_PUBLIC OCI_Connection* OCI_API OCI_ErrorGetConnection
  *
  * @return
  * The statement handle, or NULL if the error did not occur within a statement context.
+ * Also NULL once the environment the error belongs to has been destroyed: the object
+ * links of an error are severed at environment teardown, while its diagnostic content
+ * (code, message, row) remains available.
+ *
+ * @note
+ * A non-NULL result certifies the object was alive when the accessor ran; it can still
+ * be destroyed concurrently afterwards. Using the returned handle beyond the lifetime
+ * of the source object remains forbidden.
  *
  * Ownership: borrowed — the returned source handle is non-owning; do not free it. It remains valid only while the source object itself is alive.
  */
@@ -20220,7 +20236,11 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_DatabaseChangePassword
    * @param handle - Handle to any OCILIB object
    *
    * @return
-   * The OCILIB Environment handle, or NULL on failure.
+   * The OCILIB Environment handle, or NULL on failure. For error handles, also NULL
+   * once the environment the error belongs to has been destroyed: the environment
+   * link of an error is severed at environment teardown, while its diagnostic
+   * content (code, message, row) remains available through the OCI_ErrorGet*()
+   * accessors.
    *
    * Ownership: borrowed — the returned environment handle is the owning root environment; do not free it through the child handle.
     */

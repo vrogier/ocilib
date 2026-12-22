@@ -67,6 +67,9 @@
     <ClCompile Include="..\..\src\array.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\..\src\atomic.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\..\src\authinfo.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -166,6 +169,9 @@
     <ClCompile Include="..\..\src\message.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\..\src\mutex.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\..\src\number.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -223,7 +229,10 @@
     <ClCompile Include="..\..\src\subscription.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="..\..\src\threading.c">
+    <ClCompile Include="..\..\src\once.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\src\threadkey.c">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\..\src\timestamp.c">
@@ -501,7 +510,9 @@
     <ClInclude Include="..\..\src\stringutils.h" />
     <ClInclude Include="..\..\src\stringwriter.h" />
     <ClInclude Include="..\..\src\subscription.h" />
-    <ClInclude Include="..\..\src\threading.h" />
+    <ClInclude Include="..\..\src\atomic.h" />
+    <ClInclude Include="..\..\src\mutex.h" />
+    <ClInclude Include="..\..\src\threadkey.h" />
     <ClInclude Include="..\..\src\timestamp.h" />
     <ClInclude Include="..\..\src\transaction.h" />
     <ClInclude Include="..\..\src\typeinfo.h" />

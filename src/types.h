@@ -25,11 +25,49 @@
 
 #include "defs.h"
 
-#include "threading.h"
+/* destructor callback type for thread-specific keys (mirrors tss_dtor_t) */
+
+typedef void (*OCI_ThreadKeyDestructor)
+(
+    void *
+);
 
 /* ********************************************************************************************* *
  *                             PRIVATE TYPES
  * ********************************************************************************************* */
+
+/*
+ * OCI_Mutex : internal mutex object.
+ *
+ * Wraps the platform mutex (C11 or pthread) in an OCILIB type: heap allocated
+ * by OcilibMutexCreate() and released by OcilibMutexFree() like any other
+ * library object. Methods are implemented in mutex.c.
+ *
+ */
+
+struct OCI_Mutex
+{
+    OCI_MutexHandle handle;
+};
+
+typedef struct OCI_Mutex OCI_Mutex;
+
+/*
+ * OCI_ThreadKey : internal thread-specific storage key.
+ *
+ * Wraps the platform key (C11 or pthread) in an OCILIB type: heap allocated
+ * by OcilibThreadKeyCreate() and released by OcilibThreadKeyFree() like any
+ * other library object. Methods are implemented in threadkey.c.
+ *
+ */
+
+struct OCI_ThreadKey
+{
+    OCI_ThreadKeyHandle handle;
+};
+
+typedef struct OCI_ThreadKey OCI_ThreadKey;
+
 
 /*
  * OCI_TextWriter : bounded/counting writer used by text rendering.
@@ -70,12 +108,11 @@ typedef struct OCI_MemoryBlock OCI_MemoryBlock;
 struct OCI_ErrorPool
 {
     OCI_Environment *env;
-    mtx_t            mutex;
+    OCI_Mutex       *mutex;
     OCIError       **items;       /* cached handles available for lease     */
     ub4              count;       /* number of cached handles in items      */
     ub4              capacity;    /* allocated capacity of items            */
     ub4              outstanding; /* leased handles not yet returned        */
-    OCI_Boolean      mutex_initialized;
 };
 
 typedef struct OCI_ErrorPool OCI_ErrorPool;
@@ -151,7 +188,7 @@ struct OCI_List
 {
     OCI_HANDLE(void);
     OCI_Item       *head;      /* pointer to first item */
-    mtx_t           mutex;     /* mutex handle */
+    OCI_Mutex      *mutex;     /* mutex handle */
     OCI_PointerType type;      /* type of list item */
     ub4             count;     /* number of elements in list */
 };
@@ -268,9 +305,9 @@ struct OCI_Error
 {
     OCI_HANDLE(void);
     void             *source_ptr;   /* pointer to source ptr */
-    OCI_Char         *location;        /* location (method) */
-    OCI_Char         *message;         /* composed error message */
-    OCI_Char         *source;          /* source error message */
+    OCI_Char         *location;     /* location (method) */
+    OCI_Char         *message;      /* composed error message */
+    OCI_Char         *source;       /* source error message */
     OCI_ErrorType     type;         /* OCI_ERR_TYPE_ERROR / OCI_ERR_TYPE_WARNING */
     OCI_ErrorCategory category;     /* OCI_ERR_CAT_LIB / OCI_ERR_CAT_OCI / OCI_ERR_CAT_JZN */
     OCI_PointerType   source_type;  /* source type */
@@ -280,6 +317,7 @@ struct OCI_Error
     OCI_UInt32        source_len;   /* capacity of source error message */
     ub4               row;          /* Error row offset (array DML) */
     OCI_Boolean       active;       /* to avoid recursive exceptions */
+    struct OCI_Error *registry_next; /* intrusive link in the thread-error registry */
 };
 
 /*
@@ -317,10 +355,8 @@ struct OCI_Environment
     OCI_ErrorPool   *err_pool;                      /* pool of leaseable OCI error handles */
     OCI_ThreadingMode threading_mode;               /* threading topology computed at creation */
     OCI_HashTable  * sql_funcs;                     /* hash table handle for sql function names */
-    mtx_t            mutex;                         /* per-environment recursive mutex (memory
+    OCI_Mutex       *mutex;                         /* per-environment recursive mutex (memory
                                                      * counters, locale cache) */
-    OCI_Boolean      mutex_initialized;             /* mutex successfully initialized - gates
-                                                     * mtx_destroy in creation failure teardown */
     OCI_Char        *formats[OCI_FMT_COUNT];        /* string conversion default formats */
     OCI_LocaleInfo   locale_strings[OCI_LSI_COUNT]; /* per-environment locale string cache */
     OCI_ErrorHandler error_handler;                 /* user defined error handler */

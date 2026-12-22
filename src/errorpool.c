@@ -24,6 +24,7 @@
 #include "log.h"
 #include "macros.h"
 #include "memory.h"
+#include "mutex.h"
 #include "handle.h"
 
 /* -----------------------------------------------------------------------------------------------
@@ -112,10 +113,10 @@ OCI_ErrorPool * OcilibErrorPoolCreate
         {
             pool->capacity = OCI_ERRORPOOL_INITIAL_CAPACITY;
 
-            if (thrd_success == mtx_init(&pool->mutex, mtx_plain))
-            {
-                pool->mutex_initialized = TRUE;
+            pool->mutex = OcilibMutexCreate(FALSE);
 
+            if (NULL != pool->mutex)
+            {
                 SET_RETVAL(pool);
             }
             else
@@ -169,10 +170,7 @@ OCI_Boolean OcilibErrorPoolFree
 
     free(pool->items);
 
-    if (pool->mutex_initialized)
-    {
-        mtx_destroy(&pool->mutex);
-    }
+    OcilibMutexFree(pool->mutex);
 
     free(pool);
 
@@ -200,7 +198,7 @@ OCIError * OcilibErrorPoolAcquire
 
     OCIError *err = NULL;
 
-    mtx_lock(&pool->mutex);
+    OcilibMutexLock(pool->mutex);
 
     if (pool->count > 0)
     {
@@ -209,7 +207,7 @@ OCIError * OcilibErrorPoolAcquire
         pool->outstanding++;
     }
 
-    mtx_unlock(&pool->mutex);
+    OcilibMutexUnlock(pool->mutex);
 
     if (NULL == err)
     {
@@ -219,9 +217,9 @@ OCIError * OcilibErrorPoolAcquire
 
         if (NULL != err)
         {
-            mtx_lock(&pool->mutex);
+            OcilibMutexLock(pool->mutex);
             pool->outstanding++;
-            mtx_unlock(&pool->mutex);
+            OcilibMutexUnlock(pool->mutex);
         }
     }
 
@@ -251,7 +249,7 @@ OCI_Boolean OcilibErrorPoolRelease
 
     /* realloc failure leaves the array intact: growth is safe inside the mutex */
 
-    mtx_lock(&pool->mutex);
+    OcilibMutexLock(pool->mutex);
 
     if (pool->count == pool->capacity)
     {
@@ -278,7 +276,7 @@ OCI_Boolean OcilibErrorPoolRelease
         pool->outstanding--;
     }
 
-    mtx_unlock(&pool->mutex);
+    OcilibMutexUnlock(pool->mutex);
 
     if (!cached)
     {

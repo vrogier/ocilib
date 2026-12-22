@@ -315,9 +315,11 @@ static void OcilibExceptionCallHandler
 
         err->active = TRUE;
 
-        if (err->env != NULL && err->env->error_handler != NULL)
+        OCI_Environment* err_env = OcilibErrorGetEnvironment(err);
+
+        if (err_env != NULL && err_env->error_handler != NULL)
         {
-            err->env->error_handler(err->env->error_handler_ctx, err);
+            err_env->error_handler(err_env->error_handler_ctx, err);
         }
 
         err->active = FALSE;

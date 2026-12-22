@@ -23,8 +23,9 @@
 #include "exception.h"
 
 #include "stringutils.h"
+#include "mutex.h"
 
-#include "threading.h"
+#include "once.h"
 
 #include <ctype.h>
 #include <limits.h>
@@ -257,13 +258,13 @@ static FILE * OcilibLogOpenFile
 #endif
 }
 
-/* The logger lock is process-global: created once via call_once() and never
+/* The logger lock is process-global: created once via OcilibOnceRun() and never
  * destroyed - destroying it would leave a concurrent OcilibLogWrite() locking
  * freed memory. The same lock guards the sink and the logger state.
  */
 
-static mtx_t     logger_mutex;
-static once_flag logger_mutex_once = ONCE_FLAG_INIT;
+static OCI_Mutex *logger_mutex;
+static OCI_Once  logger_mutex_once = OCI_ONCE_INIT;
 
 /* --------------------------------------------------------------------------------------------- *
  * OcilibLogMutexCreate
@@ -271,7 +272,7 @@ static once_flag logger_mutex_once = ONCE_FLAG_INIT;
 
 static void OcilibLogMutexCreate(void)
 {
-    mtx_init(&logger_mutex, mtx_plain);
+    logger_mutex = OcilibMutexCreate(FALSE);
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -280,9 +281,16 @@ static void OcilibLogMutexCreate(void)
 
 static void OcilibLogLock(void)
 {
-    call_once(&logger_mutex_once, OcilibLogMutexCreate);
+    OcilibOnceRun(&logger_mutex_once, OcilibLogMutexCreate);
 
-    mtx_lock(&logger_mutex);
+    /* allocation failure leaves the mutex NULL permanently (the once flag is
+       consumed regardless): fall back to unsynchronized output rather than
+       crashing the diagnostic path - interleaved lines beat no lines */
+
+    if (NULL != logger_mutex)
+    {
+        OcilibMutexLock(logger_mutex);
+    }
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -291,7 +299,10 @@ static void OcilibLogLock(void)
 
 static void OcilibLogUnlock(void)
 {
-    mtx_unlock(&logger_mutex);
+    if (NULL != logger_mutex)
+    {
+        OcilibMutexUnlock(logger_mutex);
+    }
 }
 
 /* --------------------------------------------------------------------------------------------- *

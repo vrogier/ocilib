@@ -16,6 +16,7 @@ libocilib_la_LIBADD= @ORACLE_LIBADD@
 libocilib_la_SOURCES=       \
     agent.c                 \
     array.c                 \
+    atomic.c                \
     authinfo.c              \
     bind.c                  \
     callback.c              \
@@ -48,6 +49,7 @@ libocilib_la_SOURCES=       \
     lob.c                   \
     long.c                  \
     memory.c                \
+    mutex.c                 \
     message.c               \
     number.c                \
     object.c                \
@@ -68,7 +70,8 @@ libocilib_la_SOURCES=       \
     stringutils.c           \
     stringwriter.c          \
     subscription.c          \
-    threading.c             \
+    once.c                  \
+    threadkey.c             \
     timestamp.c             \
     transaction.c           \
     typeinfo.c              \
@@ -101,6 +104,7 @@ include_HEADERS=                      	    \
 noinst_HEADERS=             \
     agent.h                 \
     array.h                 \
+    atomic.h                \
     authinfo.h              \
     bind.h                  \
     callback.h              \
@@ -137,8 +141,10 @@ noinst_HEADERS=             \
     long.h                  \
     macros.h                \
     memory.h                \
+    mutex.h                 \
     message.h               \
     number.h                \
+    once.h                  \
     object.h                \
     pool.h                  \
     queue.h                 \
@@ -156,7 +162,7 @@ noinst_HEADERS=             \
     stringutils.h           \
     stringwriter.h          \
     subscription.h          \
-    threading.h             \
+    threadkey.h             \
     timestamp.h             \
     transaction.h           \
     typeinfo.h              \

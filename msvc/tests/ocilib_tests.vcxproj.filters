@@ -163,7 +163,7 @@
     <ClCompile Include="..\..\src\subscription.c">
       <Filter>Sources</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\threading.c">
+    <ClCompile Include="..\..\src\once.c">
       <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\timestamp.c">
@@ -944,9 +944,6 @@
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\subscription.h">
-      <Filter>Sources</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\threading.h">
       <Filter>Sources</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\timestamp.h">

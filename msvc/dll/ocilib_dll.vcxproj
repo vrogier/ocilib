@@ -96,6 +96,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
   <ItemGroup>
     <ClCompile Include="..\..\src\agent.c" />
     <ClCompile Include="..\..\src\array.c" />
+    <ClCompile Include="..\..\src\atomic.c" />
     <ClCompile Include="..\..\src\authinfo.c" />
     <ClCompile Include="..\..\src\bind.c" />
     <ClCompile Include="..\..\src\callback.c" />
@@ -129,6 +130,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClCompile Include="..\..\src\memory.c" />
     <ClCompile Include="..\..\src\errorpool.c" />
     <ClCompile Include="..\..\src\message.c" />
+    <ClCompile Include="..\..\src\mutex.c" />
     <ClCompile Include="..\..\src\number.c" />
     <ClCompile Include="..\..\src\object.c" />
     <ClCompile Include="..\..\src\ocilib.c" />
@@ -148,7 +150,8 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClCompile Include="..\..\src\stringutils.c" />
     <ClCompile Include="..\..\src\stringwriter.c" />
     <ClCompile Include="..\..\src\subscription.c" />
-    <ClCompile Include="..\..\src\threading.c" />
+    <ClCompile Include="..\..\src\once.c" />
+    <ClCompile Include="..\..\src\threadkey.c" />
     <ClCompile Include="..\..\src\timestamp.c" />
     <ClCompile Include="..\..\src\transaction.c" />
     <ClCompile Include="..\..\src\typeinfo.c" />
@@ -164,6 +167,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClInclude Include="..\..\include\ocilibc\types.h" />
     <ClInclude Include="..\..\src\agent.h" />
     <ClInclude Include="..\..\src\array.h" />
+    <ClInclude Include="..\..\src\atomic.h" />
     <ClInclude Include="..\..\src\authinfo.h" />
     <ClInclude Include="..\..\src\bind.h" />
     <ClInclude Include="..\..\src\callback.h" />
@@ -201,6 +205,7 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClInclude Include="..\..\src\memory.h" />
     <ClInclude Include="..\..\src\errorpool.h" />
     <ClInclude Include="..\..\src\message.h" />
+    <ClInclude Include="..\..\src\mutex.h" />
     <ClInclude Include="..\..\src\number.h" />
     <ClInclude Include="..\..\src\object.h" />
     <ClInclude Include="..\..\src\oci\api.h" />
@@ -222,7 +227,8 @@ copy /y "$(TargetDir)$(TargetName).lib" "$(MSBuildProjectDirectory)\..\..\$(LibD
     <ClInclude Include="..\..\src\stringutils.h" />
     <ClInclude Include="..\..\src\stringwriter.h" />
     <ClInclude Include="..\..\src\subscription.h" />
-    <ClInclude Include="..\..\src\threading.h" />
+    <ClInclude Include="..\..\src\once.h" />
+    <ClInclude Include="..\..\src\threadkey.h" />
     <ClInclude Include="..\..\src\timestamp.h" />
     <ClInclude Include="..\..\src\transaction.h" />
     <ClInclude Include="..\..\src\typeinfo.h" />

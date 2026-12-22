@@ -24,6 +24,7 @@
 
 #include "macros.h"
 #include "memory.h"
+#include "mutex.h"
 
 #define LIST_FOR_EACH(exp)         \
                                    \
@@ -125,7 +126,9 @@ OCI_List* OcilibListCreate
 
     if (LIB_THREADED(env))
     {
-        if (mtx_init(&list->mutex, mtx_plain) != thrd_success)
+        list->mutex = OcilibMutexCreate(FALSE);
+
+        if (NULL == list->mutex)
         {
             THROW(OcilibExceptionMemory, OCI_IPC_LIST, 0);
         }
@@ -163,7 +166,7 @@ OCI_Boolean OcilibListFree
 
     if (LIB_THREADED(list->env))
     {
-        mtx_destroy(&list->mutex);
+        OcilibMutexFree(list->mutex);
     }
 
     OcilibErrorResetSource(NULL, list);
@@ -534,7 +537,7 @@ OCI_Boolean OcilibListLock
 
     if (LIB_THREADED(list->env))
     {
-        if (mtx_lock(&list->mutex) != thrd_success)
+        if (!OcilibMutexLock(list->mutex))
         {
             THROW_NO_ARGS(OcilibExceptionMutex);
         }
@@ -564,7 +567,7 @@ OCI_Boolean OcilibListUnlock
 
     if (LIB_THREADED(list->env))
     {
-        if (mtx_unlock(&list->mutex) != thrd_success)
+        if (!OcilibMutexUnlock(list->mutex))
         {
             THROW_NO_ARGS(OcilibExceptionMutex);
         }

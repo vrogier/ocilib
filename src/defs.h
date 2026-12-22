@@ -147,6 +147,87 @@ typedef OCI_UInt16 dbtext;
 #endif
 
 /* ********************************************************************************************* *
+                            CONCURRENCY AND THREADING
+ * ********************************************************************************************* */
+
+
+#if defined(_WIN32) || defined(_WIN64)
+
+#  if defined(_MSC_VER)
+
+/* C11 threads.h requires MSVC 17.8+: hard error rather than a shim */
+
+#    if _MSC_VER < 1938
+#      error "OCILIB requires MSVC 17.8+ (Visual Studio 2022) for C11 <threads.h> on Windows"
+#    endif
+
+#    include <threads.h>
+
+#    define OCILIB_C11_THREADS 1
+
+#  endif
+
+/* non-MSVC Windows toolchains fall through to the feature detection below */
+
+#endif
+
+#if !defined(OCILIB_C11_THREADS)
+
+#  if !defined(OCILIB_NO_C11_THREADS) && \
+    defined(__has_include) && __has_include(<threads.h>)
+
+#    include <threads.h>
+
+#    define OCILIB_C11_THREADS 1
+
+#  else
+
+#    define OCILIB_POSIX_THREADS 1
+
+#    include <pthread.h>
+
+#  endif
+
+#endif
+
+/* once-init static initializer, mirroring ONCE_FLAG_INIT / PTHREAD_ONCE_INIT */
+
+#if defined(OCILIB_C11_THREADS)
+#  define OCI_ONCE_INIT ONCE_FLAG_INIT
+#else
+#  define OCI_ONCE_INIT PTHREAD_ONCE_INIT
+#endif
+
+/* fast-path TLS keyword in front of thread-key get(); undefined when no keyword is known */
+
+#if !defined(OCILIB_THREAD_LOCAL) && !defined(OCILIB_NO_THREAD_LOCAL)
+#  if defined(_MSC_VER)
+#    define OCILIB_THREAD_LOCAL __declspec(thread)
+#  elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
+#    define OCILIB_THREAD_LOCAL _Thread_local
+#  elif defined(__GNUC__) || defined(__clang__) || defined(__SUNPRO_C) || \
+    defined(__IBMC__) || defined(__xlc__) || defined(__HP_cc)
+#    define OCILIB_THREAD_LOCAL __thread
+#  endif
+#endif
+
+/* platform threading primitives hidden behind OCILIB types */
+
+#if defined(OCILIB_C11_THREADS)
+
+typedef mtx_t           OCI_MutexHandle;
+typedef tss_t           OCI_ThreadKeyHandle;
+typedef once_flag       OCI_Once;
+
+#else
+
+typedef pthread_mutex_t OCI_MutexHandle;
+typedef pthread_key_t   OCI_ThreadKeyHandle;
+typedef pthread_once_t  OCI_Once;
+
+#endif
+
+/* ********************************************************************************************* *
                             INTERNAL  CONSTANTS
  * ********************************************************************************************* */
 
