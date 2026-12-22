@@ -54,8 +54,11 @@ int main(void)
 
     OCI_DequeueSetConsumer(deq1, "C1");
     OCI_DequeueSetNavigation(deq1, OCI_ADN_FIRST_MSG);
+    OCI_DequeueSetVisibility(deq1, OCI_AMV_IMMEDIATE);
+
     OCI_DequeueSetConsumer(deq2, "C2");
     OCI_DequeueSetNavigation(deq2, OCI_ADN_FIRST_MSG);
+    OCI_DequeueSetVisibility(deq2, OCI_AMV_IMMEDIATE);
 
     OCI_EnvironmentSetSubscriptionPort(env, 9998);
 

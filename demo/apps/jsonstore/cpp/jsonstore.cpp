@@ -389,7 +389,7 @@ int main(int argc, char* argv[])
             }
 
             SodaCollection coll = open_collection(sdb, pos[0]);
-            uint64_t removed = 0;
+            UInt64 removed = 0;
 
             if (!key.empty())
             {

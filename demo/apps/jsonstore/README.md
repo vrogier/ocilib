@@ -29,8 +29,8 @@ jsonstore user[/pwd]@db count   <collection> [--filter qbe|@file]
 ```
 jsonstore usr/pwd@//localhost:1522/freepdb1 create employees
 jsonstore usr/pwd@//localhost:1522/freepdb1 insert employees @fred.json @jane.json
-jsonstore usr/pwd@//localhost:1522/freepdb1 find employees --filter "{"dept":"IT"}"
-jsonstore usr/pwd@//localhost:1522/freepdb1 count employees --filter "{"age":{"$gt":40}}"
+jsonstore usr/pwd@//localhost:1522/freepdb1 find employees --filter '{"dept":"IT"}'
+jsonstore usr/pwd@//localhost:1522/freepdb1 count employees --filter '{"age":{"$gt":40}}'
 ```
 
 ## Flavors

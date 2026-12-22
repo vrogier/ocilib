@@ -54,8 +54,11 @@
 
 <span class="w">    </span><span class="n">OCI_DequeueSetConsumer</span><span class="p">(</span><span class="n">deq1</span><span class="p">,</span><span class="w"> </span><span class="s">"C1"</span><span class="p">);</span>
 <span class="w">    </span><span class="n">OCI_DequeueSetNavigation</span><span class="p">(</span><span class="n">deq1</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ADN_FIRST_MSG</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_DequeueSetVisibility</span><span class="p">(</span><span class="n">deq1</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_AMV_IMMEDIATE</span><span class="p">);</span>
+
 <span class="w">    </span><span class="n">OCI_DequeueSetConsumer</span><span class="p">(</span><span class="n">deq2</span><span class="p">,</span><span class="w"> </span><span class="s">"C2"</span><span class="p">);</span>
 <span class="w">    </span><span class="n">OCI_DequeueSetNavigation</span><span class="p">(</span><span class="n">deq2</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_ADN_FIRST_MSG</span><span class="p">);</span>
+<span class="w">    </span><span class="n">OCI_DequeueSetVisibility</span><span class="p">(</span><span class="n">deq2</span><span class="p">,</span><span class="w"> </span><span class="n">OCI_AMV_IMMEDIATE</span><span class="p">);</span>
 
 <span class="w">    </span><span class="n">OCI_EnvironmentSetSubscriptionPort</span><span class="p">(</span><span class="n">env</span><span class="p">,</span><span class="w"> </span><span class="mi">9998</span><span class="p">);</span>
 

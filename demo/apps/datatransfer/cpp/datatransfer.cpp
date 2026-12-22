@@ -503,12 +503,12 @@ int do_import(Environment& env, const Connection& con, const std::string& table,
                 /* object array elements must be allocated handles: default-constructed
                    wrappers are empty, so fill the vector with per-slot instances */
                 c.numbers.reserve(arraysize);
-                for (int k = 0; k < arraysize; ++k) c.numbers.emplace_back(env, true);
+                for (int k = 0; k < arraysize; ++k) c.numbers.emplace_back(env);
                 c.bind.reset(new BindInfo(st.Bind(bname, c.numbers, BindInfo::In)));
                 break;
             case BindKind::date:
                 c.dates.reserve(arraysize);
-                for (int k = 0; k < arraysize; ++k) c.dates.emplace_back(env, true);
+                for (int k = 0; k < arraysize; ++k) c.dates.emplace_back(env);
                 c.bind.reset(new BindInfo(st.Bind(bname, c.dates, BindInfo::In)));
                 break;
             case BindKind::timestamp:

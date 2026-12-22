@@ -208,6 +208,7 @@ int main(int argc, char* argv[])
 
     const char* cmd = argv[2];
     char* filter_buf = NULL;
+    char* meta_buf = NULL;
 
     /* ---- options parsing ---- */
 
@@ -236,10 +237,29 @@ int main(int argc, char* argv[])
         }
     }
 
+    /* unreadable @file inputs must fail, not degrade to unfiltered queries or default metadata */
+
     if (filter && filter[0] == '@')
     {
         filter_buf = read_json_arg(filter);
         filter = filter_buf;
+
+        if (!filter_buf)
+        {
+            return EXIT_FAILURE;
+        }
+    }
+
+    if (meta && meta[0] == '@')
+    {
+        meta_buf = read_json_arg(meta);
+        meta = meta_buf;
+
+        if (!meta_buf)
+        {
+            free(filter_buf);
+            return EXIT_FAILURE;
+        }
     }
 
     /* ---- connect ---- */
@@ -273,8 +293,7 @@ int main(int argc, char* argv[])
         }
         else
         {
-            char* metaj = meta ? read_json_arg(meta) : NULL;
-            OCI_SodaCollection* coll = OCI_SodaDatabaseCreateCollection(sdb, pos[0], metaj);
+            OCI_SodaCollection* coll = OCI_SodaDatabaseCreateCollection(sdb, pos[0], meta);
 
             if (coll)
             {
@@ -286,8 +305,6 @@ int main(int argc, char* argv[])
             {
                 rc = EXIT_FAILURE;
             }
-
-            free(metaj);
         }
     }
     else if (equals_ci(cmd, "drop"))
@@ -324,16 +341,24 @@ int main(int argc, char* argv[])
     }
     else if (equals_ci(cmd, "list"))
     {
-        unsigned int count = 0;
-        char** names = OCI_SodaDatabaseGetCollectionNames(sdb, &count);
+        OCI_StringList* names = OCI_SodaDatabaseGetCollectionNames(sdb);
 
-        printf("%u collection(s):\n", count);
-        for (unsigned int i = 0; i < count; ++i)
+        if (!names)
         {
-            printf("  %s\n", names[i]);
+            rc = EXIT_FAILURE;
         }
+        else
+        {
+            const unsigned int count = OCI_StringListGetCount(names);
 
-        OCI_SodaDatabaseFreeCollectionNames(sdb, names, count);
+            printf("%u collection(s):\n", count);
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                printf("  %s\n", OCI_StringListGetItem(names, i));
+            }
+
+            OCI_StringListFree(names);
+        }
     }
     else if (equals_ci(cmd, "insert"))
     {
@@ -641,6 +666,7 @@ int main(int argc, char* argv[])
     }
 
     free(filter_buf);
+    free(meta_buf);
 
     OCI_SodaDatabaseFree(sdb);
     OCI_ConnectionFree(cn);
