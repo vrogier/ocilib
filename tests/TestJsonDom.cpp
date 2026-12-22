@@ -1308,6 +1308,116 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
+    TEST(TestJsonDom, ScalarMutationThroughDetachedSelfAlias_RejectedNotOwned)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        /* replacing a detached node destroys and rebinds it: through a non-owned
+           alias the owner would be left pointing at freed memory */
+
+        const auto env = GetEnvironment(nullptr);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+        const auto json = OCI_JsonCreate(conn);
+        ASSERT_NE(nullptr, json);
+        ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+
+        const auto val = OCI_JsonNodeCreateString(json, OCI_TEXT("one"), 0);
+        ASSERT_NE(nullptr, val);
+
+        /* "$" resolves to the node itself: a non-owned alias sharing the handle */
+
+        const auto alias = OCI_JsonNodeGetByPath(val, OCI_TEXT("$"));
+        ASSERT_NE(nullptr, alias);
+
+        ASSERT_FALSE(OCI_JsonNodeSetString(alias, OCI_TEXT("two"), 0));
+        const auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        EXPECT_EQ(OCI_ERR_JSON_NODE_NOT_OWNED, OCI_ErrorGetCode(err));
+
+        /* the owner still holds a valid node: mutation through it keeps working */
+
+        ASSERT_TRUE(OCI_JsonNodeSetString(val, OCI_TEXT("two"), 0));
+
+        ASSERT_TRUE(OCI_JsonNodeFree(alias));
+        ASSERT_TRUE(OCI_JsonNodeFree(val));
+        ASSERT_TRUE(OCI_JsonFree(json));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
+    TEST(TestJsonDom, CopyThroughDetachedParentAlias_RejectedNotOwned)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        /* same defect through GetParent: the alias of a detached tree root must
+           not be able to replace it */
+
+        const auto env = GetEnvironment(nullptr);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+        const auto json = OCI_JsonCreate(conn);
+        ASSERT_NE(nullptr, json);
+        ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("null"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+
+        const auto obj = OCI_JsonNodeCreateObject(json);
+        ASSERT_NE(nullptr, obj);
+        const auto child = OCI_JsonNodeCreateString(json, OCI_TEXT("c"), 0);
+        ASSERT_NE(nullptr, child);
+        ASSERT_TRUE(OCI_JsonNodeSetField(obj, OCI_TEXT("a"), child));
+
+        const auto child_alias = OCI_JsonNodeGetFieldByName(obj, OCI_TEXT("a"));
+        ASSERT_NE(nullptr, child_alias);
+        const auto parent_alias = OCI_JsonNodeGetParent(child_alias);
+        ASSERT_NE(nullptr, parent_alias);
+
+        const auto src = OCI_JsonNodeCreateString(json, OCI_TEXT("x"), 0);
+        ASSERT_NE(nullptr, src);
+
+        ASSERT_FALSE(OCI_JsonNodeCopy(parent_alias, src));
+        const auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        EXPECT_EQ(OCI_ERR_JSON_NODE_NOT_OWNED, OCI_ErrorGetCode(err));
+
+        /* the tree is intact and the owner can still copy into it */
+
+        ASSERT_TRUE(OCI_JsonNodeHasField(obj, OCI_TEXT("a")));
+
+        ASSERT_TRUE(OCI_JsonNodeFree(child));
+        ASSERT_TRUE(OCI_JsonNodeFree(src));
+        ASSERT_TRUE(OCI_JsonNodeFree(parent_alias));
+        ASSERT_TRUE(OCI_JsonNodeFree(child_alias));
+        ASSERT_TRUE(OCI_JsonNodeFree(obj));
+        ASSERT_TRUE(OCI_JsonFree(json));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
+    TEST(TestJsonDom, ScalarMutationThroughAttachedAlias_StillAllowed)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);
+        /* positive control: attached nodes mutate in place through aliases -
+           only detached replacement requires ownership */
+
+        const auto env = GetEnvironment(nullptr);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+        const auto json = OCI_JsonCreate(conn);
+        ASSERT_NE(nullptr, json);
+        ASSERT_TRUE(OCI_JsonSetMutable(json, TRUE));
+        ASSERT_TRUE(OCI_JsonLoadText(json, OCI_TEXT("{ \"a\": \"one\" }"), 0, OCI_JTV_ALLOW_ALL, OCI_JTE_DETECT));
+
+        const auto root = OCI_JsonGetRoot(json);
+        ASSERT_NE(nullptr, root);
+        const auto alias = OCI_JsonNodeGetFieldByName(root, OCI_TEXT("a"));
+        ASSERT_NE(nullptr, alias);
+
+        ASSERT_TRUE(OCI_JsonNodeSetString(alias, OCI_TEXT("two"), 0));
+
+        ASSERT_TRUE(OCI_JsonNodeFree(alias));
+        ASSERT_TRUE(OCI_JsonNodeFree(root));
+        ASSERT_TRUE(OCI_JsonFree(json));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+    }
+
     TEST(TestJsonDom, AttachIntoOwnSubtree_RejectedCycle)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_JSON);

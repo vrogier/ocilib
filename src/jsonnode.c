@@ -291,7 +291,7 @@ static OCI_Boolean OcilibJsonNodeSpliceInArray
  * OcilibJsonNodeSplice
  * --------------------------------------------------------------------------------------------- */
 
-static OCI_Boolean OcilibJsonNodeSplice
+static int OcilibJsonNodeSplice
 (
     OCI_JsonNode *node,
     jznDomNode   *hnd
@@ -299,7 +299,8 @@ static OCI_Boolean OcilibJsonNodeSplice
 {
 /* repoint an attached node at new content: update the parent reference. Positions resolved
    at mutation time - sibling inserts/removes invalidate cached positions. Orphans must be
-   returned to the DOM allocator explicitly */
+   returned to the DOM allocator explicitly.
+   returns 1 on success, 0 on DOM failure, -1 when a non-owned detached node is rejected */
 
     jznDomDoc  *jdoc   = node->json ? node->json->jdoc : NULL;
     jznDomNode *parent = NULL;
@@ -307,7 +308,7 @@ static OCI_Boolean OcilibJsonNodeSplice
 
     if (NULL == jdoc || NULL == node->handle || NULL == hnd)
     {
-        return FALSE;
+        return 0;
     }
 
     parent = JsonDomGetParent(jdoc, (jznDomNode *) node->handle);
@@ -354,23 +355,32 @@ static OCI_Boolean OcilibJsonNodeSplice
 
         JsonNodeDrainDomError(jdoc);
 
+        if (!node->owned)
+        {
+            /* replacement destroys a detached node: through an alias the owner would
+               be left pointing at freed memory, and the rebound node would leak */
+
+            JsonDomFreeNode(jdoc, hnd);
+            return -1;
+        }
+
         ok = (0 != JsonDomFreeNode(jdoc, (jznDomNode *) node->handle));
     }
 
     if (!ok)
     {
         JsonDomFreeNode(jdoc, hnd);
-        return FALSE;
+        return 0;
     }
 
     JsonNodeDropCachedStr(node);
 
-    return TRUE;
+    return 1;
 }
 
 #else
 
-static OCI_Boolean OcilibJsonNodeSplice
+static int OcilibJsonNodeSplice
 (
     OCI_JsonNode *node,
     jznDomNode   *hnd
@@ -378,12 +388,12 @@ static OCI_Boolean OcilibJsonNodeSplice
 {
     OCI_NOT_USED(node);
     OCI_NOT_USED(hnd);
-    return FALSE;
+    return 0;
 }
 
 #endif
 
-static OCI_Boolean OcilibJsonNodeSetTemporal
+static int OcilibJsonNodeSetTemporal
 (
     OCI_JsonNode *node,
     jznvaltype    vtype,
@@ -396,31 +406,33 @@ static OCI_Boolean OcilibJsonNodeSetTemporal
 
     if (NULL == node || NULL == node->json || NULL == node->json->jdoc || NULL == hnd)
     {
-        return FALSE;
+        return 0;
     }
 
     tmp = JsonDomNewScalarVal(node->json->jdoc, vtype, hnd);
 
     if (NULL == tmp)
     {
-        return FALSE;
+        return 0;
     }
 
-    if (!OcilibJsonNodeSplice(node, (jznDomNode *) tmp))
+    const int rc = OcilibJsonNodeSplice(node, (jznDomNode *) tmp);
+
+    if (1 != rc)
     {
-        return FALSE;
+        return rc;
     }
 
     node->handle = (jznDomNode *) tmp;
 
-    return TRUE;
+    return 1;
 
 #else
 
     OCI_NOT_USED(node);
     OCI_NOT_USED(vtype);
     OCI_NOT_USED(hnd);
-    return FALSE;
+    return 0;
 
 #endif
 }
@@ -2100,7 +2112,7 @@ OCI_Boolean OcilibJsonNodeSetString
     hnd = (jznDomNode *) JsonDomNewScalar(node->json->jdoc, &sval);
     CHECK_JSON(node->json->jdoc, NULL != hnd);
 
-    CHECK_JSON(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
+    CHECK_SPLICE(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
 
     node->handle = hnd;
 
@@ -2152,7 +2164,7 @@ OCI_Boolean OcilibJsonNodeSetNumber
                                              value->handle);
     CHECK_JSON(node->json->jdoc, NULL != hnd);
 
-    CHECK_JSON(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
+    CHECK_SPLICE(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
 
     node->handle = hnd;
 
@@ -2201,7 +2213,7 @@ OCI_Boolean OcilibJsonNodeSetBoolean
     hnd = (jznDomNode *) JsonDomNewScalar(node->json->jdoc, &sval);
     CHECK_JSON(node->json->jdoc, NULL != hnd);
 
-    CHECK_JSON(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
+    CHECK_SPLICE(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
 
     node->handle = hnd;
 
@@ -2254,7 +2266,7 @@ OCI_Boolean OcilibJsonNodeSetBinary
     hnd = (jznDomNode *) JsonDomNewScalar(node->json->jdoc, &sval);
     CHECK_JSON(node->json->jdoc, NULL != hnd);
 
-    CHECK_JSON(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
+    CHECK_SPLICE(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
 
     node->handle = hnd;
 
@@ -2302,7 +2314,7 @@ OCI_Boolean OcilibJsonNodeSetNull
     hnd = (jznDomNode *) JsonDomNewScalar(node->json->jdoc, &sval);
     CHECK_JSON(node->json->jdoc, NULL != hnd);
 
-    CHECK_JSON(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
+    CHECK_SPLICE(node->json->jdoc, OcilibJsonNodeSplice(node, hnd));
 
     node->handle = hnd;
     node->type   = OCI_JNT_NULL;
@@ -2655,7 +2667,7 @@ OCI_Boolean OcilibJsonNodeSetDate
     CHECK_JSON_DOC(node->json);
     if (node->type != OCI_JNT_DATE) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
 
-    CHECK_JSON(node->json->jdoc,
+    CHECK_SPLICE(node->json->jdoc,
                OcilibJsonNodeSetTemporal(node, JZNVAL_OCI_DATE, value->handle));
 
     SET_SUCCESS();
@@ -2695,7 +2707,7 @@ OCI_Boolean OcilibJsonNodeSetTimestamp
     CHECK_JSON_DOC(node->json);
     if (node->type != OCI_JNT_TIMESTAMP) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
 
-    CHECK_JSON(node->json->jdoc,
+    CHECK_SPLICE(node->json->jdoc,
                OcilibJsonNodeSetTemporal(node, JZNVAL_OCI_DATETIME, value->handle));
 
     SET_SUCCESS();
@@ -2735,7 +2747,7 @@ OCI_Boolean OcilibJsonNodeSetInterval
     CHECK_JSON_DOC(node->json);
     if (node->type != OCI_JNT_INTERVAL) { THROW_NO_ARGS(OcilibExceptionTypeNotCompatible); }
 
-    CHECK_JSON(node->json->jdoc,
+    CHECK_SPLICE(node->json->jdoc,
                OcilibJsonNodeSetTemporal(node, JZNVAL_OCI_INTERVAL, value->handle));
 
     SET_SUCCESS();
@@ -3925,7 +3937,7 @@ OCI_Boolean OcilibJsonNodeCopy
 
     CHECK_JSON(node->json->jdoc, NULL != copied);
 
-    CHECK_JSON(node->json->jdoc, OcilibJsonNodeSplice(node, (jznDomNode *) copied));
+    CHECK_SPLICE(node->json->jdoc, OcilibJsonNodeSplice(node, (jznDomNode *) copied));
 
     node->handle = (void *) copied;
     node->type   = src->type;

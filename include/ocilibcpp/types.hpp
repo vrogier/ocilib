@@ -6554,7 +6554,9 @@ namespace ocilib
     * Removal and replacement operations destroy the affected DOM subtree.
     * Destroying the wrapper of a detached node also destroys its whole
     * detached subtree. Scalar setters also replace the underlying scalar DOM
-    * node. JsonNode objects referring to a destroyed node or subtree become
+    * node; because replacing a detached node destroys it, replacement of a
+    * detached node is rejected unless performed through the object that owns
+    * it. JsonNode objects referring to a destroyed node or subtree become
     * invalid and must not be used after the mutation, but they can always be
     * safely destroyed: wrapper destruction never queries the DOM. Keep node
     * objects short-lived regardless: using a stale object is undefined

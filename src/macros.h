@@ -833,6 +833,26 @@ ocilib_exit_label:                                     \
             }                                                    \
         } while (0)
 
+/* splice tri-state: -1 rejects a non-owned detached replacement with the ownership
+   error rather than a DOM error; 0 falls through to the regular JSON error extraction */
+
+#define CHECK_SPLICE(jdoc, expr)                                \
+                                                                \
+        do                                                      \
+        {                                                       \
+            const int ocilib_splice_rc = (int) (expr);          \
+            if (0 > ocilib_splice_rc)                           \
+            {                                                   \
+                THROW_NO_ARGS(OcilibExceptionJsonNodeNotOwned); \
+            }                                                   \
+            ocilib_call_status = (0 < ocilib_splice_rc);        \
+            if (!ocilib_call_status)                            \
+            {                                                   \
+                OcilibExceptionJson(&ocilib_call_context, jdoc);\
+                JUMP_CLEANUP();                                 \
+            }                                                   \
+        } while (0)
+
 /* lazily materialize the cached DOM document (json->jdoc) on first access */
 
 #define CHECK_JSON_DOC(json) \

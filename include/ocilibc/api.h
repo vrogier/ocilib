@@ -21503,7 +21503,10 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionSave
  * Structural replacement and removal destroy the replaced or removed DOM
  * subtree. This includes replacing the root or an existing field/item,
  * removing fields/items, clearing a container, and scalar setters or
- * OCI_JsonNodeCopy() replacing the node they mutate. Freeing the wrapper of a
+ * OCI_JsonNodeCopy() replacing the node they mutate. Because replacing a
+ * detached node destroys it, such a replacement is only accepted through the
+ * wrapper that owns it; the same call through a navigation alias fails with
+ * OCI_ERR_JSON_NODE_NOT_OWNED. Freeing the wrapper of a
  * detached node likewise destroys its whole detached subtree. Every other
  * wrapper referring to the destroyed node or one of its descendants becomes
  * invalid and must not be used afterwards; unlike in earlier versions, such a
