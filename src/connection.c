@@ -2787,29 +2787,22 @@ const OCI_Char * OcilibConnectionGetDatabaseName
     OCI_Connection *con
 )
 {
-    ENTER_FUNC
-    (
-        /* returns */ const OCI_Char *, NULL,
-        /* context */ OCI_IPC_CONNECTION, con
-    );
-
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
-
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
-    if (NULL == con->db_name)
-    {
-        OCI_UInt32 size = 0;
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_CONNECTION, con, db_name,
+        con,
+        con->svr,
+        OCI_HTYPE_SERVER,
+        OCI_ATTR_DBNAME
+    );
 
-        CHECK(OcilibStringGetAttribute(con, con->svr, OCI_HTYPE_SERVER,
-                                       OCI_ATTR_DBNAME, &con->db_name, &size));
-    }
+#else
+
+    GET_PROP(const OCI_Char*, NULL, OCI_IPC_CONNECTION, con, db_name);
 
 #endif
-
-    SET_RETVAL((const OCI_Char *) con->db_name);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -2821,28 +2814,22 @@ const OCI_Char * OcilibConnectionGetInstanceName
     OCI_Connection *con
 )
 {
-    ENTER_FUNC
-    (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_CONNECTION, con
-    );
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
-
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
-    if (NULL == con->inst_name)
-    {
-        OCI_UInt32 size = 0;
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_CONNECTION, con, inst_name,
+        con,
+        con->svr,
+        OCI_HTYPE_SERVER,
+        OCI_ATTR_INSTNAME
+    );
 
-        CHECK(OcilibStringGetAttribute(con, con->svr, OCI_HTYPE_SERVER,
-                                       OCI_ATTR_INSTNAME, &con->inst_name, &size));
-    }
+#else
+
+    GET_PROP(const OCI_Char*, NULL, OCI_IPC_CONNECTION, con, inst_name);
 
 #endif
-
-    SET_RETVAL((const OCI_Char *)con->inst_name);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -2854,28 +2841,22 @@ const OCI_Char * OcilibConnectionGetServiceName
     OCI_Connection *con
 )
 {
-    ENTER_FUNC
-    (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_CONNECTION, con
-    );
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
-
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
-    if (NULL == con->service_name)
-    {
-        OCI_UInt32 size = 0;
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_CONNECTION, con, service_name,
+        con,
+        con->svr,
+        OCI_HTYPE_SERVER,
+        OCI_ATTR_SERVICENAME
+    );
 
-        CHECK(OcilibStringGetAttribute(con, con->svr, OCI_HTYPE_SERVER,
-                                       OCI_ATTR_SERVICENAME, &con->service_name, &size));
-    }
+#else
+
+    GET_PROP(const OCI_Char*, NULL, OCI_IPC_CONNECTION, con, service_name);
 
 #endif
-
-    SET_RETVAL((const OCI_Char *)con->service_name);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -2887,29 +2868,22 @@ const OCI_Char * OcilibConnectionGetServerName
     OCI_Connection *con
 )
 {
-    ENTER_FUNC
-    (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_CONNECTION, con
-    );
-
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
-
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
-    if (NULL == con->server_name)
-    {
-        OCI_UInt32 size = 0;
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_CONNECTION, con, server_name,
+        con,
+        con->svr,
+        OCI_HTYPE_SERVER,
+        OCI_ATTR_HOSTNAME
+    );
 
-        CHECK(OcilibStringGetAttribute(con, con->svr, OCI_HTYPE_SERVER,
-                                       OCI_ATTR_HOSTNAME, &con->server_name, &size));
-    }
+#else
+
+    GET_PROP(const OCI_Char*, NULL, OCI_IPC_CONNECTION, con, server_name);
 
 #endif
-
-    SET_RETVAL((const OCI_Char *)con->server_name);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -2921,28 +2895,22 @@ const OCI_Char * OcilibConnectionGetDomainName
     OCI_Connection *con
 )
 {
-    ENTER_FUNC
-    (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_CONNECTION, con
-    );
-    CHECK_PTR(OCI_IPC_CONNECTION, con);
-
 #if OCI_VERSION_COMPILE >= OCI_10_2
 
-    if (NULL == con->domain_name)
-    {
-        OCI_UInt32 size = 0;
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_CONNECTION, con, domain_name,
+        con,
+        con->svr,
+        OCI_HTYPE_SERVER,
+        OCI_ATTR_DBDOMAIN
+    );
 
-        CHECK(OcilibStringGetAttribute(con, con->svr, OCI_HTYPE_SERVER,
-                                       OCI_ATTR_DBDOMAIN, &con->domain_name, &size));
-    }
+#else
+
+    GET_PROP(const OCI_Char*, NULL, OCI_IPC_CONNECTION, con, domain_name);
 
 #endif
-
-    SET_RETVAL((const OCI_Char *)con->domain_name);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *

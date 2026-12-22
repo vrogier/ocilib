@@ -885,29 +885,14 @@ const OCI_Char * OcilibMessageGetCorrelation
     OCI_Message *msg
 )
 {
-    ENTER_FUNC
+    GET_PROP_STRING_CACHED
     (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_MSG, msg
+        OCI_IPC_MSG, msg, correlation,
+        msg->typinf->con,
+        msg->handle,
+        OCI_DTYPE_AQMSG_PROPERTIES,
+        OCI_ATTR_CORRELATION
     );
-
-    CHECK_PTR(OCI_IPC_MSG, msg);
-
-    if (!msg->correlation)
-    {
-        OCI_UInt32 size = 0;
-
-        CHECK(OcilibStringGetAttribute(msg->typinf->con,
-                                       msg->handle,
-                                       OCI_DTYPE_AQMSG_PROPERTIES,
-                                       OCI_ATTR_CORRELATION,
-                                       &msg->correlation,
-                                       &size));
-    }
-
-    SET_RETVAL(msg->correlation);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -920,24 +905,15 @@ OCI_Boolean OcilibMessageSetCorrelation
     const OCI_Char *correlation
 )
 {
-    ENTER_FUNC
+    SET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_MSG, msg
+        OCI_IPC_MSG, msg, correlation,
+        msg->typinf->con,
+        msg->handle,
+        OCI_DTYPE_AQMSG_PROPERTIES,
+        OCI_ATTR_CORRELATION,
+        correlation
     );
-
-    CHECK_PTR(OCI_IPC_MSG, msg);
-
-    CHECK(OcilibStringSetAttribute(msg->typinf->con,
-                                   msg->handle,
-                                   OCI_DTYPE_AQMSG_PROPERTIES,
-                                   OCI_ATTR_CORRELATION,
-                                   &msg->correlation,
-                                   correlation));
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -949,29 +925,14 @@ const OCI_Char * OcilibMessageGetExceptionQueue
     OCI_Message *msg
 )
 {
-    ENTER_FUNC
+    GET_PROP_STRING_CACHED
     (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_MSG, msg
+        OCI_IPC_MSG, msg, except_queue,
+        msg->typinf->con,
+        msg->handle,
+        OCI_DTYPE_AQMSG_PROPERTIES,
+        OCI_ATTR_EXCEPTION_QUEUE
     );
-
-    CHECK_PTR(OCI_IPC_MSG, msg);
-
-    if (!msg->except_queue)
-    {
-        OCI_UInt32 size = 0;
-
-        CHECK(OcilibStringGetAttribute(msg->typinf->con,
-                                       msg->handle,
-                                       OCI_DTYPE_AQMSG_PROPERTIES,
-                                       OCI_ATTR_EXCEPTION_QUEUE,
-                                       &msg->except_queue,
-                                       &size));
-    }
-
-    SET_RETVAL(msg->except_queue);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -984,24 +945,15 @@ OCI_Boolean OcilibMessageSetExceptionQueue
     const OCI_Char *queue
 )
 {
-    ENTER_FUNC
+    SET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_MSG, msg
+        OCI_IPC_MSG, msg, except_queue,
+        msg->typinf->con,
+        msg->handle,
+        OCI_DTYPE_AQMSG_PROPERTIES,
+        OCI_ATTR_EXCEPTION_QUEUE,
+        queue
     );
-
-    CHECK_PTR(OCI_IPC_MSG, msg);
-
-    CHECK(OcilibStringSetAttribute(msg->typinf->con,
-                                   msg->handle,
-                                   OCI_DTYPE_AQMSG_PROPERTIES,
-                                   OCI_ATTR_EXCEPTION_QUEUE,
-                                   &msg->except_queue,
-                                   queue));
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *

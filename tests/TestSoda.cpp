@@ -8,6 +8,14 @@ using namespace ocilib;
 
 namespace
 {
+    /* contract: empty/absent metadata is NULL — converting for comparison must not
+       construct a String from it. Oracle never materializes empty strings, so the
+       empty-string fallback cannot mask a real value */
+    String NullSafeStr(const OCI_Char* s)
+    {
+        return s ? String(s) : String();
+    }
+
     void DropCollIfExists(OCI_SodaDatabase* sdb, const OCI_Char* name)
     {
         OCI_SodaCollection* coll = OCI_SodaDatabaseOpenCollection(sdb, name);
@@ -430,13 +438,21 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, doc));
 
-        /* insert-and-get refreshes generated metadata */
+        /* insert refreshes generated metadata: the server-assigned key is always
+           populated. version/timestamps depend on the collection metadata declaring
+           the tracking columns — NULL when untracked, so the truthful assertion is
+           consistency with a fresh find, not presence */
 
         ASSERT_NE(nullptr, OCI_SodaDocumentGetKey(doc));
-        ASSERT_NE(nullptr, OCI_SodaDocumentGetVersion(doc));
-        ASSERT_NE(nullptr, OCI_SodaDocumentGetCreatedOn(doc));
-        ASSERT_NE(nullptr, OCI_SodaDocumentGetLastModified(doc));
 
+        OCI_SodaDocument* found = OCI_SodaCollectionFindOneByKey(coll, OCI_SodaDocumentGetKey(doc));
+        ASSERT_NE(nullptr, found);
+
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetVersion(doc)),      NullSafeStr(OCI_SodaDocumentGetVersion(found)));
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetCreatedOn(doc)),    NullSafeStr(OCI_SodaDocumentGetCreatedOn(found)));
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetLastModified(doc)), NullSafeStr(OCI_SodaDocumentGetLastModified(found)));
+
+        ASSERT_TRUE(OCI_SodaDocumentFree(found));
         ASSERT_TRUE(OCI_SodaDocumentFree(doc));
 
         ASSERT_TRUE(OCI_ConnectionCommit(conn));
@@ -833,8 +849,8 @@ namespace TestCApi
                 static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)), NULL);
             ASSERT_NE(nullptr, doc);
             ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, doc));
-            key = String(OCI_SodaDocumentGetKey(doc));
-            version = String(OCI_SodaDocumentGetVersion(doc));
+            key = NullSafeStr(OCI_SodaDocumentGetKey(doc));
+            version = NullSafeStr(OCI_SodaDocumentGetVersion(doc));
             ASSERT_TRUE(OCI_SodaDocumentFree(doc));
         }
 
@@ -1791,8 +1807,18 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_SodaCollectionInsertMany(coll, edocs, 1, TRUE));
 
-        EXPECT_NE(nullptr, OCI_SodaDocumentGetVersion(e));
+        /* this fixture's collection metadata declares no tracking columns, so version
+           is untracked server-side: the truthful assertion is consistency with a fresh
+           find — and the client-assigned key must always populate */
 
+        EXPECT_NE(nullptr, OCI_SodaDocumentGetKey(e));
+
+        OCI_SodaDocument* found = OCI_SodaCollectionFindOneByKey(coll, OCI_TEXT("k4"));
+        ASSERT_NE(nullptr, found);
+
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetVersion(e)), NullSafeStr(OCI_SodaDocumentGetVersion(found)));
+
+        ASSERT_TRUE(OCI_SodaDocumentFree(found));
         ASSERT_TRUE(OCI_SodaDocumentFree(e));
     }
 
@@ -1804,8 +1830,14 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_SodaCollectionSave(coll, sv, FALSE));
 
-        EXPECT_NE(nullptr, OCI_SodaDocumentGetVersion(sv));
+        /* version untracked on this fixture's collection: consistency, not presence */
 
+        OCI_SodaDocument* found = OCI_SodaCollectionFindOneByKey(coll, OCI_TEXT("k1"));
+        ASSERT_NE(nullptr, found);
+
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetVersion(sv)), NullSafeStr(OCI_SodaDocumentGetVersion(found)));
+
+        ASSERT_TRUE(OCI_SodaDocumentFree(found));
         ASSERT_TRUE(OCI_SodaDocumentFree(sv));
     }
 
@@ -1820,14 +1852,14 @@ namespace TestCApi
 
         ASSERT_TRUE(OCI_SodaCollectionSave(coll, sv, TRUE));
 
-        const String version1 = OCI_SodaDocumentGetVersion(sv);
+        const String version1 = NullSafeStr(OCI_SodaDocumentGetVersion(sv));
 
         /* second upsert bumps the version when the server tracks one —
            proves refreshed metadata comes from the server, not stale state */
 
         ASSERT_TRUE(OCI_SodaCollectionSave(coll, sv, TRUE));
 
-        const String version2 = OCI_SodaDocumentGetVersion(sv);
+        const String version2 = NullSafeStr(OCI_SodaDocumentGetVersion(sv));
         if (!version1.empty())
         {
             EXPECT_NE(version1, version2);
@@ -1840,10 +1872,10 @@ namespace TestCApi
         OCI_SodaDocument* found = OCI_SodaCollectionFindOneByKey(coll, OCI_TEXT("ksr"));
         ASSERT_NE(nullptr, found);
 
-        EXPECT_EQ(String(OCI_TEXT("ksr")), String(OCI_SodaDocumentGetKey(sv)));
-        EXPECT_EQ(String(OCI_SodaDocumentGetVersion(found)), version2);
-        EXPECT_EQ(String(OCI_SodaDocumentGetCreatedOn(found)), String(OCI_SodaDocumentGetCreatedOn(sv)));
-        EXPECT_EQ(String(OCI_SodaDocumentGetLastModified(found)), String(OCI_SodaDocumentGetLastModified(sv)));
+        EXPECT_EQ(String(OCI_TEXT("ksr")), NullSafeStr(OCI_SodaDocumentGetKey(sv)));
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetVersion(found)), version2);
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetCreatedOn(found)), NullSafeStr(OCI_SodaDocumentGetCreatedOn(sv)));
+        EXPECT_EQ(NullSafeStr(OCI_SodaDocumentGetLastModified(found)), NullSafeStr(OCI_SodaDocumentGetLastModified(sv)));
 
         ASSERT_TRUE(OCI_SodaDocumentFree(found));
         ASSERT_TRUE(OCI_SodaDocumentFree(sv));

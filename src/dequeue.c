@@ -397,27 +397,14 @@ const OCI_Char * OcilibDequeueGetConsumer
     OCI_Dequeue *dequeue
 )
 {
-    ENTER_FUNC
+    GET_PROP_STRING_CACHED
     (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_DEQUEUE, dequeue
+        OCI_IPC_DEQUEUE, dequeue, consumer,
+        dequeue->typinf->con,
+        dequeue->handle,
+        OCI_DTYPE_AQDEQ_OPTIONS,
+        OCI_ATTR_CONSUMER_NAME
     );
-
-    CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
-
-    if (NULL == dequeue->consumer)
-    {
-        OCI_UInt32 size = 0;
-
-        CHECK(OcilibStringGetAttribute(dequeue->typinf->con, dequeue->handle,
-                                       OCI_DTYPE_AQDEQ_OPTIONS,
-                                       OCI_ATTR_CONSUMER_NAME,
-                                       &dequeue->consumer, &size));
-    }
-
-    SET_RETVAL(dequeue->consumer);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -430,22 +417,15 @@ OCI_Boolean OcilibDequeueSetConsumer
     const OCI_Char *consumer
 )
 {
-    ENTER_FUNC
+    SET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_DEQUEUE, dequeue
+        OCI_IPC_DEQUEUE, dequeue, consumer,
+        dequeue->typinf->con,
+        dequeue->handle,
+        OCI_DTYPE_AQDEQ_OPTIONS,
+        OCI_ATTR_CONSUMER_NAME,
+        consumer
     );
-
-    CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
-
-    CHECK(OcilibStringSetAttribute(dequeue->typinf->con, dequeue->handle,
-                                   OCI_DTYPE_AQDEQ_OPTIONS,
-                                   OCI_ATTR_CONSUMER_NAME,
-                                   &dequeue->consumer, consumer));
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -457,27 +437,14 @@ const OCI_Char * OcilibDequeueGetCorrelation
     OCI_Dequeue *dequeue
 )
 {
-    ENTER_FUNC
+    GET_PROP_STRING_CACHED
     (
-        /* returns */ const OCI_Char*, NULL,
-        /* context */ OCI_IPC_DEQUEUE, dequeue
+        OCI_IPC_DEQUEUE, dequeue, pattern,
+        dequeue->typinf->con,
+        dequeue->handle,
+        OCI_DTYPE_AQDEQ_OPTIONS,
+        OCI_ATTR_CORRELATION
     );
-
-    CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
-
-    if (NULL == dequeue->pattern)
-    {
-        OCI_UInt32 size = 0;
-
-        CHECK(OcilibStringGetAttribute(dequeue->typinf->con, dequeue->handle,
-                                       OCI_DTYPE_AQDEQ_OPTIONS,
-                                       OCI_ATTR_CORRELATION,
-                                       &dequeue->pattern, &size));
-    }
-
-    SET_RETVAL(dequeue->pattern);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -490,22 +457,15 @@ OCI_Boolean OcilibDequeueSetCorrelation
     const OCI_Char *pattern
 )
 {
-    ENTER_FUNC
+    SET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_DEQUEUE, dequeue
+        OCI_IPC_DEQUEUE, dequeue, pattern,
+        dequeue->typinf->con,
+        dequeue->handle,
+        OCI_DTYPE_AQDEQ_OPTIONS,
+        OCI_ATTR_CORRELATION,
+        pattern
     );
-
-    CHECK_PTR(OCI_IPC_DEQUEUE, dequeue);
-
-    CHECK(OcilibStringSetAttribute(dequeue->typinf->con, dequeue->handle,
-                                   OCI_DTYPE_AQDEQ_OPTIONS,
-                                   OCI_ATTR_CORRELATION,
-                                   &dequeue->pattern, pattern));
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *

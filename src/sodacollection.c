@@ -30,52 +30,6 @@
 #include "stringutils.h"
 
 /* --------------------------------------------------------------------------------------------- *
-  * OcilibSodaCollectionGetStringAttribute
-  * --------------------------------------------------------------------------------------------- */
-
-static OCI_Char* OcilibSodaCollectionGetStringAttribute
-(
-    OCI_SodaCollection* coll,
-    OCI_Int32           attr,
-    OCI_Char         ** str
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Char*, NULL,
-        /* context */ OCI_IPC_SODA_COLL, coll
-    );
-
-    dbtext   * dbval  = NULL;
-    ub4        dbsize = 0;
-    OCI_Char * value  = NULL;
-
-    CHECK_PTR(OCI_IPC_SODA_COLL, coll);
-
-    if (NULL == *str)
-    {
-        CHECK_ATTRIB_GET
-        (
-            OCI_HTYPE_SODA_COLLECTION,
-            (ub4)attr,
-            coll->handle,
-            &dbval,
-            &dbsize
-        );
-
-        value = OcilibStringDuplicateFromDBString(coll->sdb->env, dbval, dbcharcount(dbsize));
-
-        CHECK(NULL != value);
-
-        *str = value;
-    }
-
-    SET_RETVAL(*str);
-
-    EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
  * OcilibSodaCollectionRefreshContentInfo
  * --------------------------------------------------------------------------------------------- */
 
@@ -207,7 +161,14 @@ const OCI_Char* OcilibSodaCollectionGetName
     OCI_SodaCollection* coll
 )
 {
-    return OcilibSodaCollectionGetStringAttribute(coll, OCI_ATTR_SODA_COLL_NAME, &coll->name);
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_SODA_COLL, coll, name,
+        coll->sdb->con,
+        coll->handle,
+        OCI_HTYPE_SODA_COLLECTION,
+        OCI_ATTR_SODA_COLL_NAME
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -219,7 +180,14 @@ const OCI_Char* OcilibSodaCollectionGetMetadata
     OCI_SodaCollection* coll
 )
 {
-    return OcilibSodaCollectionGetStringAttribute(coll, OCI_ATTR_SODA_DESCRIPTOR, &coll->descriptor);
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_SODA_COLL, coll, descriptor,
+        coll->sdb->con,
+        coll->handle,
+        OCI_HTYPE_SODA_COLLECTION,
+        OCI_ATTR_SODA_DESCRIPTOR
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -268,7 +236,10 @@ OCI_Boolean OcilibSodaCollectionIsMapped
 
     if (coll->sdb->env->version_runtime >= OCI_23_4)
     {
-        (void)OcilibSodaCollectionGetStringAttribute(coll, OCI_ATTR_SODA_VIEW_NAME, &view);
+        OCI_UInt32 size = 0;
+
+        (void)OcilibStringGetAttribute(coll->sdb->con, coll->handle, OCI_HTYPE_SODA_COLLECTION,
+                                       OCI_ATTR_SODA_VIEW_NAME, &view, &size);
 
         mapped = IS_STRING_VALID(view);
     }

@@ -27,52 +27,6 @@
 #include "json.h"
 
 /* --------------------------------------------------------------------------------------------- *
-  * OcilibSodaDocumentGetStringAttribute
-  * --------------------------------------------------------------------------------------------- */
-
-static OCI_Char* OcilibSodaDocumentGetStringAttribute
-(
-    OCI_SodaDocument* doc,
-    OCI_Int32         attr,
-    OCI_Char       ** str
-)
-{
-    ENTER_FUNC
-    (
-        /* returns */ OCI_Char*, NULL,
-        /* context */ OCI_IPC_SODA_DOC, doc
-    );
-
-    dbtext   * dbval  = NULL;
-    ub4        dbsize = 0;
-    OCI_Char * value  = NULL;
-
-    CHECK_PTR(OCI_IPC_SODA_DOC, doc);
-
-    if (NULL == *str)
-    {
-        CHECK_ATTRIB_GET
-        (
-            OCI_HTYPE_SODA_DOCUMENT,
-            (ub4)attr,
-            doc->handle,
-            &dbval,
-            &dbsize
-        );
-
-        value = OcilibStringDuplicateFromDBString(doc->sdb->env, dbval, dbcharcount(dbsize));
-
-        CHECK(NULL != value);
-
-        *str = value;
-    }
-
-    SET_RETVAL(*str);
-
-    EXIT_FUNC();
-}
-
-/* --------------------------------------------------------------------------------------------- *
  * OcilibSodaDocumentRefreshContent
  * --------------------------------------------------------------------------------------------- */
 
@@ -394,7 +348,14 @@ const OCI_Char* OcilibSodaDocumentGetKey
     OCI_SodaDocument* doc
 )
 {
-    return OcilibSodaDocumentGetStringAttribute(doc, OCI_ATTR_SODA_KEY, &doc->key);
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_SODA_DOC, doc, key,
+        doc->sdb->con,
+        doc->handle,
+        OCI_HTYPE_SODA_DOCUMENT,
+        OCI_ATTR_SODA_KEY
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -406,7 +367,14 @@ const OCI_Char* OcilibSodaDocumentGetVersion
     OCI_SodaDocument* doc
 )
 {
-    return OcilibSodaDocumentGetStringAttribute(doc, OCI_ATTR_SODA_VERSION, &doc->version);
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_SODA_DOC, doc, version,
+        doc->sdb->con,
+        doc->handle,
+        OCI_HTYPE_SODA_DOCUMENT,
+        OCI_ATTR_SODA_VERSION
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -418,7 +386,14 @@ const OCI_Char* OcilibSodaDocumentGetCreatedOn
     OCI_SodaDocument* doc
 )
 {
-    return OcilibSodaDocumentGetStringAttribute(doc, OCI_ATTR_SODA_CREATE_TIMESTAMP, &doc->created_on);
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_SODA_DOC, doc, created_on,
+        doc->sdb->con,
+        doc->handle,
+        OCI_HTYPE_SODA_DOCUMENT,
+        OCI_ATTR_SODA_CREATE_TIMESTAMP
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -430,7 +405,14 @@ const OCI_Char* OcilibSodaDocumentGetLastModified
     OCI_SodaDocument* doc
 )
 {
-    return OcilibSodaDocumentGetStringAttribute(doc, OCI_ATTR_SODA_LASTMOD_TIMESTAMP, &doc->last_modified);
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_SODA_DOC, doc, last_modified,
+        doc->sdb->con,
+        doc->handle,
+        OCI_HTYPE_SODA_DOCUMENT,
+        OCI_ATTR_SODA_LASTMOD_TIMESTAMP
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -442,7 +424,14 @@ const OCI_Char* OcilibSodaDocumentGetMediaType
     OCI_SodaDocument* doc
 )
 {
-    return OcilibSodaDocumentGetStringAttribute(doc, OCI_ATTR_SODA_MEDIA_TYPE, &doc->media_type);
+    GET_PROP_STRING_CACHED
+    (
+        OCI_IPC_SODA_DOC, doc, media_type,
+        doc->sdb->con,
+        doc->handle,
+        OCI_HTYPE_SODA_DOCUMENT,
+        OCI_ATTR_SODA_MEDIA_TYPE
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -482,14 +471,23 @@ OCI_Boolean OcilibSodaDocumentRefreshMetadata
         FREE(doc->last_modified);
         FREE(doc->media_type);
 
-        /* duplication allocates even for empty attributes: a NULL result is
-           always a read/allocation failure, never legitimate absence */
+        /* failure propagation keys on the boolean populate, never on nullness:
+           version/timestamps are legitimately empty server-side on json collections,
+           so a NULL cache after a successful read is absence, not failure.
+           the cache fields are always NULL here, so the scratch size needs no reset */
 
-        CHECK(NULL != OcilibSodaDocumentGetKey(doc));
-        CHECK(NULL != OcilibSodaDocumentGetVersion(doc));
-        CHECK(NULL != OcilibSodaDocumentGetCreatedOn(doc));
-        CHECK(NULL != OcilibSodaDocumentGetLastModified(doc));
-        CHECK(NULL != OcilibSodaDocumentGetMediaType(doc));
+        OCI_UInt32 size = 0;
+
+        CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
+                                       OCI_ATTR_SODA_KEY, &doc->key, &size));
+        CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
+                                       OCI_ATTR_SODA_VERSION, &doc->version, &size));
+        CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
+                                       OCI_ATTR_SODA_CREATE_TIMESTAMP, &doc->created_on, &size));
+        CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
+                                       OCI_ATTR_SODA_LASTMOD_TIMESTAMP, &doc->last_modified, &size));
+        CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
+                                       OCI_ATTR_SODA_MEDIA_TYPE, &doc->media_type, &size));
     }
 
     SET_SUCCESS();

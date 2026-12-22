@@ -158,29 +158,14 @@ const OCI_Char * OcilibAgentGetName
     OCI_Agent *agent
 )
 {
-    ENTER_FUNC
+    GET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Char*, NULL,
-        /* context */ OCI_IPC_AGENT, agent
+        OCI_IPC_AGENT, agent, name,
+        agent->con,
+        agent->handle,
+        OCI_DTYPE_AQAGENT,
+        OCI_ATTR_AGENT_NAME
     );
-
-    CHECK_PTR(OCI_IPC_AGENT, agent);
-
-    if (NULL == agent->name)
-    {
-        OCI_UInt32 size = 0;
-
-        CHECK(OcilibStringGetAttribute(agent->con,
-                                       agent->handle,
-                                       OCI_DTYPE_AQAGENT,
-                                       OCI_ATTR_AGENT_NAME,
-                                       &agent->name,
-                                       &size));
-    }
-
-    SET_RETVAL(agent->name);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -193,24 +178,15 @@ OCI_Boolean OcilibAgentSetName
     const OCI_Char *name
 )
 {
-    ENTER_FUNC
+    SET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_AGENT, agent
+        OCI_IPC_AGENT, agent, name,
+        agent->con,
+        agent->handle,
+        OCI_DTYPE_AQAGENT,
+        OCI_ATTR_AGENT_NAME,
+        name
     );
-
-    CHECK_PTR(OCI_IPC_AGENT, agent);
-
-    CHECK(OcilibStringSetAttribute(agent->con,
-                                   agent->handle,
-                                   OCI_DTYPE_AQAGENT,
-                                   OCI_ATTR_AGENT_NAME,
-                                   &agent->name,
-                                   name));
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -222,29 +198,14 @@ const OCI_Char * OcilibAgentGetAddress
     OCI_Agent *agent
 )
 {
-    ENTER_FUNC
+    GET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Char*, NULL,
-        /* context */ OCI_IPC_AGENT, agent
+        OCI_IPC_AGENT, agent, address,
+        agent->con,
+        agent->handle,
+        OCI_DTYPE_AQAGENT,
+        OCI_ATTR_AGENT_ADDRESS
     );
-
-    CHECK_PTR(OCI_IPC_AGENT, agent);
-
-    if (NULL == agent->address)
-    {
-        OCI_UInt32 size = 0;
-
-        CHECK(OcilibStringGetAttribute(agent->con,
-                                       agent->handle,
-                                       OCI_DTYPE_AQAGENT,
-                                       OCI_ATTR_AGENT_ADDRESS,
-                                       &agent->address,
-                                       &size));
-    }
-
-    SET_RETVAL(agent->address);
-
-    EXIT_FUNC();
 }
 
 /* --------------------------------------------------------------------------------------------- *
@@ -257,22 +218,13 @@ OCI_Boolean OcilibAgentSetAddress
     const OCI_Char *address
 )
 {
-    ENTER_FUNC
+    SET_PROP_STRING_CACHED
     (
-        /* returns */ OCI_Boolean, FALSE,
-        /* context */ OCI_IPC_AGENT, agent
+        OCI_IPC_AGENT, agent, address,
+        agent->con,
+        agent->handle,
+        OCI_DTYPE_AQAGENT,
+        OCI_ATTR_AGENT_ADDRESS,
+        address
     );
-
-    CHECK_PTR(OCI_IPC_AGENT, agent);
-
-    CHECK(OcilibStringSetAttribute(agent->con,
-                                   agent->handle,
-                                   OCI_DTYPE_AQAGENT,
-                                   OCI_ATTR_AGENT_ADDRESS,
-                                   &agent->address,
-                                   address));
-
-    SET_SUCCESS();
-
-    EXIT_FUNC();
 }

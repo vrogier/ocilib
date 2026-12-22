@@ -668,6 +668,37 @@ ocilib_exit_label:                                     \
                                                     \
         EXIT_FUNC()
 
+#define GET_PROP_STRING_CACHED(stype, sptr, prop, conexp, hndexp, htype, attr) \
+                                                                                    \
+        ENTER_FUNC(const OCI_Char*, NULL, stype, sptr)                              \
+                                                                                    \
+        CHECK_PTR(stype, sptr);                                                     \
+                                                                                    \
+        if (NULL == (sptr)->prop)                                                   \
+        {                                                                           \
+            OCI_UInt32 size = 0;                                                    \
+                                                                                    \
+            CHECK(OcilibStringGetAttribute((conexp), (hndexp), (htype),             \
+                                          (attr), &(sptr)->prop, &size));           \
+        }                                                                           \
+                                                                                    \
+        SET_RETVAL((const OCI_Char*) ((sptr)->prop));                               \
+                                                                                    \
+        EXIT_FUNC()
+
+#define SET_PROP_STRING_CACHED(stype, sptr, prop, conexp, hndexp, htype, attr, val) \
+                                                                                    \
+        ENTER_FUNC(OCI_Boolean, FALSE, stype, sptr)                                 \
+                                                                                    \
+        CHECK_PTR(stype, sptr);                                                     \
+                                                                                    \
+        CHECK(OcilibStringSetAttribute((conexp), (hndexp), (htype), (attr),         \
+                                       &(sptr)->prop, (val)));                      \
+                                                                                    \
+        SET_SUCCESS();                                                              \
+                                                                                    \
+        EXIT_FUNC()
+
 #define SET_PROP_ENUM(stype, sptr, prop, ptype, val, enms, msg) \
                                                                 \
         ENTER_FUNC(OCI_Boolean, FALSE, stype, sptr)             \
