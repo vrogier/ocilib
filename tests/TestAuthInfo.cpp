@@ -270,6 +270,66 @@ namespace TestCApi
         ASSERT_TRUE(OCI_PoolFree(pool));
     }
 
+    TEST(TestAuthInfo, ProxyConnectionFromForeignEnvironment_FailsValidation)
+    {
+        /* connection creation transplants the proxy server handle into sessions
+           of the auth environment: a foreign proxy must be rejected, not transplanted */
+
+        const auto env  = GetEnvironment(nullptr);
+        const auto env2 = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
+        ASSERT_NE(nullptr, env2);
+
+        OCI_AuthInfo* auth2 = OCI_AuthInfoCreate(env2);
+        ASSERT_NE(nullptr, auth2);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth2, USR, PWD));
+        OCI_Connection* proxy = OCI_ConnectionCreate(auth2, DBS);
+        ASSERT_NE(nullptr, proxy);
+
+        OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetProxyConnection(auth, proxy));
+        ASSERT_TRUE(OCI_AuthInfoSetProxyClientName(auth, OCI_TEXT("enduser")));
+
+        ASSERT_EQ(nullptr, OCI_ConnectionCreate(auth, DBS));
+        const auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        ASSERT_EQ(OCI_ERR_INVALID_COMBINATION, OCI_ErrorGetCode(err));
+
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
+        ASSERT_TRUE(OCI_ConnectionFree(proxy));
+        ASSERT_TRUE(OCI_AuthInfoFree(auth2));
+        ASSERT_TRUE(OCI_EnvironmentFree(env2));
+    }
+
+    TEST(TestAuthInfo, ShardingKeyFromForeignEnvironment_FailsValidation)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SHARDING);
+
+        const auto env  = GetEnvironment(nullptr);
+        const auto env2 = OCI_EnvironmentCreate(nullptr, nullptr, nullptr, OCI_ENV_DEFAULT);
+        ASSERT_NE(nullptr, env2);
+
+        OCI_ShardingKey* skey  = OCI_ShardingKeyCreate(env2);
+        OCI_ShardingKey* sskey = OCI_ShardingKeyCreate(env2);
+        ASSERT_NE(nullptr, skey);
+        ASSERT_NE(nullptr, sskey);
+
+        OCI_AuthInfo* auth = OCI_AuthInfoCreate(env);
+        ASSERT_NE(nullptr, auth);
+        ASSERT_TRUE(OCI_AuthInfoSetCredentials(auth, USR, PWD));
+        ASSERT_TRUE(OCI_AuthInfoSetShardingKeys(auth, skey, sskey));
+
+        ASSERT_EQ(nullptr, OCI_ConnectionCreate(auth, DBS));
+        const auto err = OCI_GetLastError();
+        ASSERT_NE(nullptr, err);
+        ASSERT_EQ(OCI_ERR_INVALID_COMBINATION, OCI_ErrorGetCode(err));
+
+        ASSERT_TRUE(OCI_AuthInfoFree(auth));
+        ASSERT_TRUE(OCI_ShardingKeyFree(sskey));
+        ASSERT_TRUE(OCI_ShardingKeyFree(skey));
+        ASSERT_TRUE(OCI_EnvironmentFree(env2));
+    }
+
     TEST(TestAuthInfo, TokenPoolInvalidCombinations_FailsValidation)
     {
         /* token pools are homogeneous session pools without user/password */

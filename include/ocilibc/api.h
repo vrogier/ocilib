@@ -49,6 +49,15 @@
    *
    * JSON DOM documentation additionally uses <b>attached</b> and <b>detached</b> for structural node state. Those terms describe where a DOM node is linked, independently from ownership of its wrapper.
    *
+   * @par Object compatibility across environments and connections
+   * Objects combined in one operation must belong to the same OCI_Environment: copying, assigning,
+   * or otherwise passing handles across environments is a caller contract violation with undefined
+   * behavior, and is not validated at most call sites. Where Oracle requires it (LOBs, collections,
+   * and similar connection-scoped objects), combined objects must also belong to the same connection.
+   * Handles that the library itself transports across calls — the borrowed references carried by
+   * OCI_AuthInfo (proxy connection, sharding keys) — are validated against the authentication
+   * handle's environment and rejected with OCI_ERR_INVALID_COMBINATION when foreign.
+   *
    */
 
 /**

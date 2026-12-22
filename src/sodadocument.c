@@ -461,13 +461,19 @@ OCI_Boolean OcilibSodaDocumentRefreshMetadata
         /* context */ OCI_IPC_SODA_DOC, doc
     );
 
+    /* initialized before any validation failure can jump to the cleanup section,
+       which references them */
+
+    OCISodaDoc* dochandle = NULL;
+    OCISodaDoc* swapped   = NULL;
+
     CHECK_PTR(OCI_IPC_SODA_DOC, doc);
     CHECK_PTR(OCI_IPC_SODA_DB, doc->sdb);
 
     if (NULL != reshandle)
     {
-        OCISodaDoc* dochandle = doc->handle;
-
+        dochandle   = doc->handle;
+        swapped     = reshandle;
         doc->handle = reshandle;
 
         FREE(doc->key);
@@ -476,20 +482,27 @@ OCI_Boolean OcilibSodaDocumentRefreshMetadata
         FREE(doc->last_modified);
         FREE(doc->media_type);
 
-        OcilibSodaDocumentGetKey(doc);
-        OcilibSodaDocumentGetVersion(doc);
-        OcilibSodaDocumentGetCreatedOn(doc);
-        OcilibSodaDocumentGetLastModified(doc);
-        OcilibSodaDocumentGetMediaType(doc);
+        /* duplication allocates even for empty attributes: a NULL result is
+           always a read/allocation failure, never legitimate absence */
 
-        doc->handle = dochandle;
-
-        OcilibMemoryFreeHandle(doc->sdb->env, (dvoid*)reshandle, OCI_HTYPE_SODA_DOCUMENT);
+        CHECK(NULL != OcilibSodaDocumentGetKey(doc));
+        CHECK(NULL != OcilibSodaDocumentGetVersion(doc));
+        CHECK(NULL != OcilibSodaDocumentGetCreatedOn(doc));
+        CHECK(NULL != OcilibSodaDocumentGetLastModified(doc));
+        CHECK(NULL != OcilibSodaDocumentGetMediaType(doc));
     }
 
     SET_SUCCESS();
 
-    EXIT_FUNC();
+    CLEANUP_AND_EXIT_FUNC
+    (
+        if (NULL != swapped)
+        {
+            doc->handle = dochandle;
+
+            OcilibMemoryFreeHandle(doc->sdb->env, (dvoid*)swapped, OCI_HTYPE_SODA_DOCUMENT);
+        }
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *

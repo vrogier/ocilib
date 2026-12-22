@@ -690,6 +690,27 @@ OCI_Boolean OcilibAuthInfoValidate
 
     if (NULL != auth)
     {
+        /* borrowed handles are transplanted into sessions of the auth environment:
+           a foreign handle must be rejected here rather than reach OCI miscontextualized */
+
+        if (NULL != auth->proxy_connection && auth->proxy_connection->env != auth->env)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("the proxy connection belongs to another environment"));
+        }
+
+        if (NULL != auth->sharding_key && auth->sharding_key->env != auth->env)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("the sharding key belongs to another environment"));
+        }
+
+        if (NULL != auth->sharding_super_key && auth->sharding_super_key->env != auth->env)
+        {
+            THROW(OcilibExceptionInvalidCombination,
+                  OCI_TEXT("the sharding super key belongs to another environment"));
+        }
+
         /* token based authentication rules */
 
         if (OcilibAuthInfoHasTokenMaterial(auth))
