@@ -1005,9 +1005,10 @@ OCI_Boolean OcilibSodaCollectionInsertMany
         /* context */ OCI_IPC_SODA_COLL, coll
     );
 
-    OCISodaDoc          **handles = NULL;
-    OCISodaOutputOptions *outopts = NULL;
-    OCI_UInt32            i       = 0;
+    OCISodaDoc          **handles        = NULL;
+    OCISodaOutputOptions *outopts        = NULL;
+    OCI_UInt32            i              = 0;
+    OCI_Boolean           result_handles = FALSE;
 
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
     CHECK(NULL != docs);
@@ -1067,9 +1068,17 @@ OCI_Boolean OcilibSodaCollectionInsertMany
 
     if (refresh)
     {
+        /* the array entries are consumable result handles once insert-and-get succeeds */
+
+        result_handles = TRUE;
+
         for (i = 0; i < count; i++)
         {
-            CHECK(OcilibSodaDocumentRefreshMetadata(docs[i], handles[i]));
+            OCISodaDoc *resh = handles[i];
+
+            handles[i] = NULL;   /* the refresh releases it on every path */
+
+            CHECK(OcilibSodaDocumentRefreshMetadata(docs[i], resh));
         }
     }
 
@@ -1077,6 +1086,19 @@ OCI_Boolean OcilibSodaCollectionInsertMany
 
     CLEANUP_AND_EXIT_FUNC
     (
+        if (result_handles && NULL != handles)
+        {
+            /* unconsumed result handles: entries before the failure point are NULLed
+               as consumed; the array itself is released below either way */
+
+            for (i = 0; i < count; i++)
+            {
+                if (NULL != handles[i])
+                {
+                    OcilibMemoryFreeHandle(coll->sdb->env, (dvoid *)handles[i], OCI_HTYPE_SODA_DOCUMENT);
+                }
+            }
+        }
         if (NULL != outopts)
         {
             OcilibMemoryFreeHandle(coll->sdb->env, (dvoid *)outopts, OCI_HTYPE_SODA_OUTPUT_OPTIONS);
@@ -1233,6 +1255,11 @@ OCI_Boolean OcilibSodaCollectionSave
         /* context */ OCI_IPC_SODA_COLL, coll
     );
 
+    /* NULL unless the wide charset save emulation performs its lookup:
+       released in the cleanup section on every path */
+
+    OCI_SodaDocument *found = NULL;
+
     CHECK_PTR(OCI_IPC_SODA_COLL, coll);
     CHECK_PTR(OCI_IPC_SODA_DOC, doc);
     CHECK_PTR(OCI_IPC_SODA_DB, coll->sdb);
@@ -1255,8 +1282,7 @@ OCI_Boolean OcilibSodaCollectionSave
             OCI_DEFAULT
         );
 
-        const OCI_Char   *key   = OcilibSodaDocumentGetKey(doc);
-        OCI_SodaDocument *found = NULL;
+        const OCI_Char *key = OcilibSodaDocumentGetKey(doc);
 
         CHECK(NULL != key);
 
@@ -1267,8 +1293,6 @@ OCI_Boolean OcilibSodaCollectionSave
         found->handle = NULL;    /* consumed by RefreshMetadata */
 
         CHECK(OcilibSodaDocumentRefreshMetadata(doc, fresh));
-
-        OcilibSodaDocumentFree(found);
 
 #else
 
@@ -1303,7 +1327,13 @@ OCI_Boolean OcilibSodaCollectionSave
 
     SET_SUCCESS();
 
-    EXIT_FUNC();
+    CLEANUP_AND_EXIT_FUNC
+    (
+        if (NULL != found)
+        {
+            OcilibSodaDocumentFree(found);
+        }
+    );
 }
 
 /* --------------------------------------------------------------------------------------------- *
