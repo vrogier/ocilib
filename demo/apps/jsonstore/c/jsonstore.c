@@ -432,54 +432,67 @@ int main(int argc, char* argv[])
             {
                 OCI_SodaOptions* opt = OCI_SodaOptionsCreate(sdb);
                 int have_opt = 0;
+                int opt_failed = !opt;
 
-                char* filterj = filter ? read_json_arg(filter) : NULL;
+                /* an explicitly requested option that fails to apply aborts the command:
+                   running unfiltered or unpaginated would violate the user intent */
 
-                if (filterj) { OCI_SodaOptionsSetFilter(opt, filterj); have_opt = 1; }
-                if (key)    { OCI_SodaOptionsSetKey(opt, key);       have_opt = 1; }
-                if (limit >= 0) { OCI_SodaOptionsSetLimit(opt, (unsigned int)limit); have_opt = 1; }
-                if (skip >= 0)  { OCI_SodaOptionsSetSkip(opt, (unsigned int)skip);   have_opt = 1; }
-
-                OCI_SodaDocumentCursor* cur = OCI_SodaCollectionFind(coll, have_opt ? opt : NULL);
-                unsigned long long n = 0;
-
-                if (cur)
+                if (opt)
                 {
-                    OCI_SodaDocument* doc;
+                    if (filter)    { if (OCI_SodaOptionsSetFilter(opt, filter))                    have_opt = 1; else opt_failed = 1; }
+                    if (key)       { if (OCI_SodaOptionsSetKey(opt, key))                          have_opt = 1; else opt_failed = 1; }
+                    if (limit >= 0) { if (OCI_SodaOptionsSetLimit(opt, (unsigned int)limit))       have_opt = 1; else opt_failed = 1; }
+                    if (skip  >= 0) { if (OCI_SodaOptionsSetSkip(opt, (unsigned int)skip))         have_opt = 1; else opt_failed = 1; }
+                }
 
-                    while ((doc = OCI_SodaDocumentCursorGetNext(cur)) != NULL)
+                if (opt_failed) rc = EXIT_FAILURE;
+
+                if (!opt_failed)
+                {
+                    OCI_SodaDocumentCursor* cur = OCI_SodaCollectionFind(coll, have_opt ? opt : NULL);
+                    unsigned long long n = 0;
+
+                    if (cur)
                     {
+                        OCI_SodaDocument* doc;
+
+                        while ((doc = OCI_SodaDocumentCursorGetNext(cur)) != NULL)
+                        {
+                            if (keys_only)
+                            {
+                                printf("%s\n", OCI_SodaDocumentGetKey(doc));
+                            }
+                            else
+                            {
+                                printf("key='%s' version='%s'\n  %s\n",
+                                       OCI_SodaDocumentGetKey(doc),
+                                       OCI_SodaDocumentGetVersion(doc),
+                                       OCI_SodaDocumentGetText(doc));
+                            }
+
+                            n++;
+                            OCI_SodaDocumentFree(doc);
+                        }
+
+                        OCI_SodaDocumentCursorFree(cur);
+
+                        /* summary suppressed on stdout for keys-only */
                         if (keys_only)
                         {
-                            printf("%s\n", OCI_SodaDocumentGetKey(doc));
+                            fprintf(stderr, "%llu document(s) found\n", n);
                         }
                         else
                         {
-                            printf("key='%s' version='%s'\n  %s\n",
-                                   OCI_SodaDocumentGetKey(doc),
-                                   OCI_SodaDocumentGetVersion(doc),
-                                   OCI_SodaDocumentGetText(doc));
+                            printf("%llu document(s) found\n", n);
                         }
-
-                        n++;
-                        OCI_SodaDocumentFree(doc);
                     }
-
-                    OCI_SodaDocumentCursorFree(cur);
+                    else
+                    {
+                        rc = EXIT_FAILURE;
+                    }
                 }
 
-                if (keys_only)
-                {
-                    fprintf(stderr, "%llu document(s) found\n", n);
-                }
-                else
-                {
-                    printf("%llu document(s) found\n", n);
-                }
-
-                /* summary suppressed on stdout for keys-only */
-                free(filterj);
-                OCI_SodaOptionsFree(opt);
+                if (opt) OCI_SodaOptionsFree(opt);
                 OCI_SodaCollectionFree(coll);
             }
         }
@@ -601,13 +614,21 @@ int main(int argc, char* argv[])
                 }
                 else
                 {
+                    /* NULL or filterless options mean remove-all: never degrade into them */
+
                     OCI_SodaOptions* opt = OCI_SodaOptionsCreate(sdb);
-                    OCI_SodaOptionsSetFilter(opt, filter);
 
                     OCI_UInt64 n = 0;
-                    if (OCI_SodaCollectionRemove(coll, opt, &n)) removed = (int)n;
+                    if (opt && OCI_SodaOptionsSetFilter(opt, filter))
+                    {
+                        if (OCI_SodaCollectionRemove(coll, opt, &n)) removed = (int)n;
+                    }
+                    else
+                    {
+                        rc = EXIT_FAILURE;
+                    }
 
-                    OCI_SodaOptionsFree(opt);
+                    if (opt) OCI_SodaOptionsFree(opt);
                 }
 
                 printf("%d document(s) removed\n", removed);
@@ -635,21 +656,36 @@ int main(int argc, char* argv[])
             }
             else
             {
-                unsigned long long n;
+                unsigned long long n = 0;
+                int counted = 0;
 
                 if (filter)
                 {
                     OCI_SodaOptions* opt = OCI_SodaOptionsCreate(sdb);
-                    OCI_SodaOptionsSetFilter(opt, filter);
-                    n = OCI_SodaCollectionDocumentCount(coll, opt);
-                    OCI_SodaOptionsFree(opt);
+
+                    if (opt && OCI_SodaOptionsSetFilter(opt, filter))
+                    {
+                        n = OCI_SodaCollectionDocumentCount(coll, opt);
+                        counted = 1;
+                    }
+
+                    if (opt) OCI_SodaOptionsFree(opt);
                 }
                 else
                 {
                     n = OCI_SodaCollectionDocumentCount(coll, NULL);
+                    counted = 1;
                 }
 
-                printf("%llu document(s)\n", n);
+                if (counted)
+                {
+                    printf("%llu document(s)\n", n);
+                }
+                else
+                {
+                    rc = EXIT_FAILURE;
+                }
+
                 OCI_SodaCollectionFree(coll);
             }
         }
