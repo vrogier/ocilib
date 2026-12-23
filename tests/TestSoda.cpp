@@ -153,6 +153,66 @@ namespace TestCApi
         ASSERT_TRUE(OCI_ConnectionFree(conn));
     }
 
+    TEST(TestSoda, UnicodeClientKey_SurvivesInsertAndFindRoundTrip)
+    {
+        SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
+
+#ifndef OCI_CHARSET_WIDE
+        /* regression is wide-mode specific: the misdetection only exists in UTF16
+           environments, and MBCS builds cannot represent U+4E2D in the client ANSI
+           codepage at all (Oracle lossy-substitutes unmappable characters) */
+        SkipTest("wide-mode regression");
+        return;
+#else
+        auto env = GetEnvironment(nullptr);
+        ASSERT_NE(nullptr, env);
+        const auto conn = OCI_ConnectionCreate(GetAuthInfo(), DBS);
+        ASSERT_NE(nullptr, conn);
+        const auto sdb = OCI_SodaDatabaseCreate(conn);
+        ASSERT_NE(nullptr, sdb);
+        const String metadata = OCI_TEXT("{\"keyColumn\":{\"name\":\"ID\",\"assignmentMethod\":\"CLIENT\",\"sqlType\":\"VARCHAR2\",\"maxLength\":255}}");
+        DropCollIfExists(sdb, OCI_TEXT("OCILIB_SODA_UKEY_COLL"));
+        const auto coll = OCI_SodaDatabaseCreateCollection(sdb, OCI_TEXT("OCILIB_SODA_UKEY_COLL"), metadata.c_str());
+        ASSERT_NE(nullptr, coll);
+
+        /* key starting with U+4E2D: in wide builds both bytes of the first UTF16
+           code unit are nonzero — the legacy encoding sniffing misdetected such
+           strings as MBCS and corrupted them on read-back */
+
+        const String key = String(1, (OCI_Char)0x4E2D) + OCI_TEXT("42");
+
+        const String content = OCI_TEXT("{\"value\":1}");
+        const auto doc = OCI_SodaDocumentCreateFromText
+        (
+            sdb,
+            content.c_str(),
+            static_cast<OCI_UInt32>(content.size() * sizeof(OCI_Char)),
+            key.c_str()
+        );
+        ASSERT_NE(nullptr, doc);
+        ASSERT_TRUE(OCI_SodaCollectionInsertDocument(coll, doc));
+
+        /* insert refreshes attributes server-side: the read-back key must be intact */
+
+        ASSERT_NE(nullptr, OCI_SodaDocumentGetKey(doc));
+        ASSERT_EQ(key, NullSafeStr(OCI_SodaDocumentGetKey(doc)));
+
+        /* the key must be usable in a lookup, and a fresh find must read it back intact */
+
+        const auto found = OCI_SodaCollectionFindOneByKey(coll, key.c_str());
+        ASSERT_NE(nullptr, found);
+        ASSERT_EQ(key, NullSafeStr(OCI_SodaDocumentGetKey(found)));
+
+        ASSERT_TRUE(OCI_SodaDocumentFree(found));
+        ASSERT_TRUE(OCI_SodaDocumentFree(doc));
+        ASSERT_TRUE(OCI_ConnectionCommit(conn));
+        ASSERT_TRUE(OCI_SodaCollectionDrop(coll));
+        ASSERT_TRUE(OCI_SodaCollectionFree(coll));
+        ASSERT_TRUE(OCI_SodaDatabaseFree(sdb));
+        ASSERT_TRUE(OCI_ConnectionFree(conn));
+#endif
+    }
+
     TEST(TestSoda, FindDocThenGetJson_ReturnsJsonHandle)
     {
         SKIP_IF_FEATURE_UNSUPPORTED(OCI_FEATURE_SODA);
