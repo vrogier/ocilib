@@ -163,11 +163,14 @@ const OCI_Char* OcilibSodaCollectionGetName
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_SODA_COLL, coll, name,
+        OCI_IPC_SODA_COLL,
+        coll,
+        name,
         coll->sdb->con,
         coll->handle,
         OCI_HTYPE_SODA_COLLECTION,
-        OCI_ATTR_SODA_COLL_NAME
+        OCI_ATTR_SODA_COLL_NAME,
+        FALSE
     );
 }
 
@@ -182,11 +185,14 @@ const OCI_Char* OcilibSodaCollectionGetMetadata
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_SODA_COLL, coll, descriptor,
+        OCI_IPC_SODA_COLL,
+        coll,
+        descriptor,
         coll->sdb->con,
         coll->handle,
         OCI_HTYPE_SODA_COLLECTION,
-        OCI_ATTR_SODA_DESCRIPTOR
+        OCI_ATTR_SODA_DESCRIPTOR,
+        FALSE
     );
 }
 
@@ -239,7 +245,7 @@ OCI_Boolean OcilibSodaCollectionIsMapped
         OCI_UInt32 size = 0;
 
         (void)OcilibStringGetAttribute(coll->sdb->con, coll->handle, OCI_HTYPE_SODA_COLLECTION,
-                                       OCI_ATTR_SODA_VIEW_NAME, &view, &size);
+                                       OCI_ATTR_SODA_VIEW_NAME, &view, &size, FALSE);
 
         mapped = IS_STRING_VALID(view);
     }

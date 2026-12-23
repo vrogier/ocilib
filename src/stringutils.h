@@ -196,7 +196,8 @@ OCI_SYM_LOCAL OCI_Boolean OcilibStringGetAttribute
     OCI_UInt32      type,
     OCI_UInt32      attr,
     OCI_Char     ** str,
-    OCI_UInt32    * size
+    OCI_UInt32    * size,
+    OCI_Boolean     detect_wrong_encoding
 );
 
 OCI_SYM_LOCAL OCI_Boolean OcilibStringSetAttribute

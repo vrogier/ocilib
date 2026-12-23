@@ -9,6 +9,14 @@ void err_handler(void *ctx, OCI_Error *err)
     printf("%s\n", OCI_ErrorGetString(err));
 }
 
+/* document metadata is NULL when absent (e.g. untracked version/timestamps)
+   or when its read failed — never pass it unchecked to printf %s */
+
+const char *str_safe(const char *s)
+{
+    return s ? s : "(n/a)";
+}
+
 int main(void)
 {
     OCI_Environment *env = OCI_EnvironmentCreate(err_handler, NULL, NULL, OCI_ENV_DEFAULT);
@@ -32,8 +40,8 @@ int main(void)
 
     OCI_SodaCollection *coll = OCI_SodaDatabaseCreateCollection(sdb, "soda_employees", NULL);
 
-    printf("collection '%s' created\n", OCI_SodaCollectionGetName(coll));
-    printf("metadata: %s\n", OCI_SodaCollectionGetMetadata(coll));
+    printf("collection '%s' created\n", str_safe(OCI_SodaCollectionGetName(coll)));
+    printf("metadata: %s\n", str_safe(OCI_SodaCollectionGetMetadata(coll)));
 
     /* insert documents - keys are server-assigned (UUID) by default */
 
@@ -41,7 +49,8 @@ int main(void)
     OCI_SodaCollectionInsertDocument(coll, doc);
 
     printf("inserted doc key='%s' version='%s' created='%s'\n",
-           OCI_SodaDocumentGetKey(doc), OCI_SodaDocumentGetVersion(doc), OCI_SodaDocumentGetCreatedOn(doc));
+           str_safe(OCI_SodaDocumentGetKey(doc)), str_safe(OCI_SodaDocumentGetVersion(doc)),
+           str_safe(OCI_SodaDocumentGetCreatedOn(doc)));
 
     OCI_SodaDocumentFree(doc);
 
@@ -55,7 +64,7 @@ int main(void)
 
     while ((doc = OCI_SodaDocumentCursorGetNext(cur)) != NULL)
     {
-        printf("doc key='%s' content=%s\n", OCI_SodaDocumentGetKey(doc), OCI_SodaDocumentGetText(doc));
+        printf("doc key='%s' content=%s\n", str_safe(OCI_SodaDocumentGetKey(doc)), str_safe(OCI_SodaDocumentGetText(doc)));
         OCI_SodaDocumentFree(doc);
     }
 

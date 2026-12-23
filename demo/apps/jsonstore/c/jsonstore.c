@@ -55,6 +55,14 @@ static int equals_ci(const char* a, const char* b)
     return *a == *b;
 }
 
+/* document/collection metadata is NULL when absent (e.g. untracked version or
+   timestamps) or when its read failed — never pass it unchecked to printf %s */
+
+static const char* str_safe(const char* s)
+{
+    return s ? s : "(n/a)";
+}
+
 static void read_password(const char* prompt, char* buf, size_t size)
 {
     size_t len = 0;
@@ -297,7 +305,7 @@ int main(int argc, char* argv[])
 
             if (coll)
             {
-                printf("collection '%s' created\n", OCI_SodaCollectionGetName(coll));
+                printf("collection '%s' created\n", str_safe(OCI_SodaCollectionGetName(coll)));
                 OCI_SodaCollectionFree(coll);
                 need_commit = 1;
             }
@@ -393,7 +401,7 @@ int main(int argc, char* argv[])
 
                     if (doc && OCI_SodaCollectionInsertDocument(coll, doc))
                     {
-                        printf("inserted key='%s'\n", OCI_SodaDocumentGetKey(doc));
+                        printf("inserted key='%s'\n", str_safe(OCI_SodaDocumentGetKey(doc)));
                         inserted++;
                     }
                     else
@@ -460,14 +468,14 @@ int main(int argc, char* argv[])
                         {
                             if (keys_only)
                             {
-                                printf("%s\n", OCI_SodaDocumentGetKey(doc));
+                                printf("%s\n", str_safe(OCI_SodaDocumentGetKey(doc)));
                             }
                             else
                             {
                                 printf("key='%s' version='%s'\n  %s\n",
-                                       OCI_SodaDocumentGetKey(doc),
-                                       OCI_SodaDocumentGetVersion(doc),
-                                       OCI_SodaDocumentGetText(doc));
+                                       str_safe(OCI_SodaDocumentGetKey(doc)),
+                                       str_safe(OCI_SodaDocumentGetVersion(doc)),
+                                       str_safe(OCI_SodaDocumentGetText(doc)));
                             }
 
                             n++;
@@ -520,11 +528,11 @@ int main(int argc, char* argv[])
                 if (doc)
                 {
                     printf("key='%s' version='%s' created='%s' modified='%s'\n  %s\n",
-                           OCI_SodaDocumentGetKey(doc),
-                           OCI_SodaDocumentGetVersion(doc),
-                           OCI_SodaDocumentGetCreatedOn(doc),
-                           OCI_SodaDocumentGetLastModified(doc),
-                           OCI_SodaDocumentGetText(doc));
+                           str_safe(OCI_SodaDocumentGetKey(doc)),
+                           str_safe(OCI_SodaDocumentGetVersion(doc)),
+                           str_safe(OCI_SodaDocumentGetCreatedOn(doc)),
+                           str_safe(OCI_SodaDocumentGetLastModified(doc)),
+                           str_safe(OCI_SodaDocumentGetText(doc)));
                     OCI_SodaDocumentFree(doc);
                 }
                 else
@@ -567,7 +575,7 @@ int main(int argc, char* argv[])
                     if (doc && OCI_SodaCollectionReplaceOneByKey(coll, pos[1], doc, TRUE))
                     {
                         printf("document '%s' replaced, new version='%s'\n",
-                               pos[1], OCI_SodaDocumentGetVersion(doc));
+                               pos[1], str_safe(OCI_SodaDocumentGetVersion(doc)));
                         need_commit = 1;
                     }
                     else

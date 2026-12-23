@@ -20659,6 +20659,13 @@ OCI_SYM_PUBLIC OCI_Boolean OCI_API OCI_SodaCollectionFree
  * @return
  * The document key on success, or NULL on failure.
  *
+ * @note
+ * NULL means either that the read failed or that no key is assigned — a document
+ * created without an explicit key has none until it is inserted (or otherwise
+ * written) into a collection. Use OCI_GetLastError() to disambiguate: a failed
+ * read records an error, an absent key does not. Do not pass the result unchecked
+ * to APIs that require non-NULL strings (e.g. printf with %s).
+ *
  * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
 
@@ -20675,6 +20682,14 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetKey
  *
  * @return
  * The document version on success, or NULL on failure.
+ *
+ * @note
+ * NULL means either that the read failed or that the metadata is absent: versions
+ * are only maintained when the collection metadata declares a versionColumn, and
+ * are not populated at all before the document is written. Use OCI_GetLastError()
+ * to disambiguate: a failed read records an error, an absent value does not.
+ * Do not pass the result unchecked to APIs that require non-NULL strings
+ * (e.g. printf with %s).
  *
  * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
@@ -20693,7 +20708,15 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetVersion
  * @return
  * The creation timestamp on success, or NULL on failure.
  *
- * Ownership: owned — release the returned handle with the matching OCI_*Free() function when no longer needed.
+ * @note
+ * NULL means either that the read failed or that the metadata is absent: creation
+ * timestamps are only maintained when the collection metadata declares a
+ * creationTimeColumn, and are not populated at all before the document is written.
+ * Use OCI_GetLastError() to disambiguate: a failed read records an error, an
+ * absent value does not. Do not pass the result unchecked to APIs that require
+ * non-NULL strings (e.g. printf with %s).
+ *
+ * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
 
 OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetCreatedOn
@@ -20709,6 +20732,14 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetCreatedOn
  *
  * @return
  * The last modification timestamp on success, or NULL on failure.
+ *
+ * @note
+ * NULL means either that the read failed or that the metadata is absent: last
+ * modification timestamps are only maintained when the collection metadata
+ * declares a lastModifiedColumn, and are not populated at all before the document
+ * is written. Use OCI_GetLastError() to disambiguate: a failed read records an
+ * error, an absent value does not. Do not pass the result unchecked to APIs that
+ * require non-NULL strings (e.g. printf with %s).
  *
  * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */
@@ -20726,6 +20757,13 @@ OCI_SYM_PUBLIC const OCI_Char* OCI_API OCI_SodaDocumentGetLastModified
  *
  * @return
  * The media type on success, or NULL on failure.
+ *
+ * @note
+ * NULL means either that the read failed or that the document carries no explicit
+ * media type (such documents are JSON documents — see OCI_SodaDocumentIsJson()).
+ * Use OCI_GetLastError() to disambiguate: a failed read records an error, an
+ * absent value does not. Do not pass the result unchecked to APIs that require
+ * non-NULL strings (e.g. printf with %s).
  *
  * Ownership: borrowed — the returned string belongs to the document; do not free or modify it. It remains valid until the document is freed or its metadata/content is refreshed.
  */

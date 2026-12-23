@@ -2791,11 +2791,14 @@ const OCI_Char * OcilibConnectionGetDatabaseName
 
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_CONNECTION, con, db_name,
+        OCI_IPC_CONNECTION,
+        con,
+        db_name,
         con,
         con->svr,
         OCI_HTYPE_SERVER,
-        OCI_ATTR_DBNAME
+        OCI_ATTR_DBNAME,
+        TRUE
     );
 
 #else
@@ -2818,11 +2821,14 @@ const OCI_Char * OcilibConnectionGetInstanceName
 
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_CONNECTION, con, inst_name,
+        OCI_IPC_CONNECTION,
+        con,
+        inst_name,
         con,
         con->svr,
         OCI_HTYPE_SERVER,
-        OCI_ATTR_INSTNAME
+        OCI_ATTR_INSTNAME,
+        TRUE
     );
 
 #else
@@ -2845,11 +2851,14 @@ const OCI_Char * OcilibConnectionGetServiceName
 
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_CONNECTION, con, service_name,
+        OCI_IPC_CONNECTION,
+        con,
+        service_name,
         con,
         con->svr,
         OCI_HTYPE_SERVER,
-        OCI_ATTR_SERVICENAME
+        OCI_ATTR_SERVICENAME,
+        TRUE
     );
 
 #else
@@ -2872,11 +2881,14 @@ const OCI_Char * OcilibConnectionGetServerName
 
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_CONNECTION, con, server_name,
+        OCI_IPC_CONNECTION,
+        con,
+        server_name,
         con,
         con->svr,
         OCI_HTYPE_SERVER,
-        OCI_ATTR_HOSTNAME
+        OCI_ATTR_HOSTNAME,
+        TRUE
     );
 
 #else
@@ -2899,11 +2911,14 @@ const OCI_Char * OcilibConnectionGetDomainName
 
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_CONNECTION, con, domain_name,
+        OCI_IPC_CONNECTION,
+        con,
+        domain_name,
         con,
         con->svr,
         OCI_HTYPE_SERVER,
-        OCI_ATTR_DBDOMAIN
+        OCI_ATTR_DBDOMAIN,
+        TRUE
     );
 
 #else

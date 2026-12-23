@@ -160,11 +160,14 @@ const OCI_Char * OcilibAgentGetName
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_AGENT, agent, name,
+        OCI_IPC_AGENT,
+        agent,
+        name,
         agent->con,
         agent->handle,
         OCI_DTYPE_AQAGENT,
-        OCI_ATTR_AGENT_NAME
+        OCI_ATTR_AGENT_NAME,
+        FALSE
     );
 }
 
@@ -180,7 +183,9 @@ OCI_Boolean OcilibAgentSetName
 {
     SET_PROP_STRING_CACHED
     (
-        OCI_IPC_AGENT, agent, name,
+        OCI_IPC_AGENT,
+        agent,
+        name,
         agent->con,
         agent->handle,
         OCI_DTYPE_AQAGENT,
@@ -200,11 +205,14 @@ const OCI_Char * OcilibAgentGetAddress
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_AGENT, agent, address,
+        OCI_IPC_AGENT,
+        agent,
+        address,
         agent->con,
         agent->handle,
         OCI_DTYPE_AQAGENT,
-        OCI_ATTR_AGENT_ADDRESS
+        OCI_ATTR_AGENT_ADDRESS,
+        FALSE
     );
 }
 
@@ -220,7 +228,9 @@ OCI_Boolean OcilibAgentSetAddress
 {
     SET_PROP_STRING_CACHED
     (
-        OCI_IPC_AGENT, agent, address,
+        OCI_IPC_AGENT,
+        agent,
+        address,
         agent->con,
         agent->handle,
         OCI_DTYPE_AQAGENT,

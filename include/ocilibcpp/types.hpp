@@ -12438,12 +12438,21 @@ namespace ocilib
          * @brief
          * Document key
          *
+         * @note
+         * Empty when no key is assigned — a document created without an explicit
+         * key has none until it is written into a collection. Throws on read failure.
+         *
          */
         [[nodiscard]] String GetKey() const;
 
         /**
          * @brief
          * Document version
+         *
+         * @note
+         * Empty when the metadata is absent: versions are only maintained when the
+         * collection metadata declares a versionColumn, and never before the document
+         * is written. Throws on read failure.
          *
          */
         [[nodiscard]] String GetVersion() const;
@@ -12452,6 +12461,11 @@ namespace ocilib
          * @brief
          * Document creation timestamp
          *
+         * @note
+         * Empty when the metadata is absent: creation timestamps are only maintained
+         * when the collection metadata declares a creationTimeColumn, and never before
+         * the document is written. Throws on read failure.
+         *
          */
         [[nodiscard]] String GetCreatedOn() const;
 
@@ -12459,12 +12473,21 @@ namespace ocilib
          * @brief
          * Document last modification timestamp
          *
+         * @note
+         * Empty when the metadata is absent: last modification timestamps are only
+         * maintained when the collection metadata declares a lastModifiedColumn, and
+         * never before the document is written. Throws on read failure.
+         *
          */
         [[nodiscard]] String GetLastModified() const;
 
         /**
          * @brief
          * Document media type
+         *
+         * @note
+         * Empty when the document carries no explicit media type (such documents are
+         * JSON documents — see IsJson()). Throws on read failure.
          *
          */
         [[nodiscard]] String GetMediaType() const;

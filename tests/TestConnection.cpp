@@ -156,6 +156,20 @@ namespace TestCApi
         ASSERT_NE(nullptr, OCI_ConnectionGetServerName(con));
         (void) OCI_ConnectionGetDomainName(con);
 
+        /* server-handle attributes are returned as MBCS buffers even in wide
+           mode (Oracle client defect, verified live on client 23.x): misdecoded
+           content would surface as non-ASCII garbage — every character of these
+           values must be printable ASCII */
+
+        for (const OCI_Char* v : { OCI_ConnectionGetDatabaseName(con), OCI_ConnectionGetInstanceName(con),
+                                   OCI_ConnectionGetServiceName(con), OCI_ConnectionGetServerName(con) })
+        {
+            for (; *v; v++)
+            {
+                ASSERT_TRUE(*v >= 32 && *v < 127);
+            }
+        }
+
         ASSERT_TRUE(OCI_ConnectionSetAutoCommit(con, FALSE));
         ASSERT_FALSE(OCI_ConnectionGetAutoCommit(con));
 

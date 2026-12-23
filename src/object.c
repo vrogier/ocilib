@@ -252,10 +252,10 @@ static OCI_TypeInfo * ObjectGetRealTypeInfo(OCI_TypeInfo *typinf, void *object)
     );
 
     CHECK(OcilibStringGetAttribute(typinf->con, param, OCI_DTYPE_PARAM,
-                                   OCI_ATTR_SCHEMA_NAME, &schema_name, &size_schema));
+                                   OCI_ATTR_SCHEMA_NAME, &schema_name, &size_schema, FALSE));
 
     CHECK(OcilibStringGetAttribute(typinf->con, param, OCI_DTYPE_PARAM,
-                                   OCI_ATTR_NAME, &object_name, &size_object));
+                                   OCI_ATTR_NAME, &object_name, &size_object, FALSE));
 
     /* compute link full name */
 

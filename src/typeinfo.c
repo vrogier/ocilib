@@ -435,11 +435,11 @@ OCI_TypeInfo * OcilibTypeInfoGet
 
                     CHECK(OcilibStringGetAttribute(con, param_root, OCI_DTYPE_PARAM,
                                                    OCI_ATTR_SUPERTYPE_SCHEMA_NAME,
-                                                   &sp_schema_name, &sp_size_schema));
+                                                   &sp_schema_name, &sp_size_schema, FALSE));
 
                     CHECK(OcilibStringGetAttribute(con, param_root, OCI_DTYPE_PARAM,
                                                    OCI_ATTR_SUPERTYPE_NAME,
-                                                   &sp_object_name, &sp_size_object));
+                                                   &sp_object_name, &sp_size_object, FALSE));
 
                     /* compute super type full name */
 
@@ -528,19 +528,19 @@ OCI_TypeInfo * OcilibTypeInfoGet
                                                OCI_DTYPE_PARAM,
                                                OCI_ATTR_SCHEMA_NAME,
                                                &syn_schema_name,
-                                               &size_schema));
+                                               &size_schema, FALSE));
 
                 CHECK(OcilibStringGetAttribute(con, param_root,
                                                OCI_DTYPE_PARAM,
                                                OCI_ATTR_NAME,
                                                &syn_object_name,
-                                               &size_object));
+                                               &size_object, FALSE));
 
                 CHECK(OcilibStringGetAttribute(con, param_root,
                                                OCI_DTYPE_PARAM,
                                                OCI_ATTR_LINK,
                                                &syn_link_name,
-                                               &size_link));
+                                               &size_link, FALSE));
 
                 /* compute link full name */
 

@@ -668,7 +668,7 @@ ocilib_exit_label:                                     \
                                                     \
         EXIT_FUNC()
 
-#define GET_PROP_STRING_CACHED(stype, sptr, prop, conexp, hndexp, htype, attr) \
+#define GET_PROP_STRING_CACHED(stype, sptr, prop, conexp, hndexp, htype, attr, sniff) \
                                                                                     \
         ENTER_FUNC(const OCI_Char*, NULL, stype, sptr)                              \
                                                                                     \
@@ -679,7 +679,7 @@ ocilib_exit_label:                                     \
             OCI_UInt32 size = 0;                                                    \
                                                                                     \
             CHECK(OcilibStringGetAttribute((conexp), (hndexp), (htype),             \
-                                          (attr), &(sptr)->prop, &size));           \
+                                          (attr), &(sptr)->prop, &size, (sniff)));  \
         }                                                                           \
                                                                                     \
         SET_RETVAL((const OCI_Char*) ((sptr)->prop));                               \

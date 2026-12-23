@@ -1660,7 +1660,7 @@ OCI_Boolean OcilibStatementExecuteInternal
                 OCI_UInt32 size_id = 0;
 
                 OcilibStringGetAttribute(stmt->con, stmt->handle, OCI_HTYPE_STMT,
-                                         OCI_ATTR_SQL_ID, &stmt->sql_id, &size_id);
+                                         OCI_ATTR_SQL_ID, &stmt->sql_id, &size_id, FALSE);
             }
 
 #endif

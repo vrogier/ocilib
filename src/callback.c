@@ -293,7 +293,7 @@ ub4 OcilibCallbackNotifyChanges
     /* get database that generated the notification */
 
     CHECK(OcilibStringGetAttribute(sub->con, desc, OCI_DTYPE_CHDES, OCI_ATTR_CHDES_DBNAME,
-                                   &sub->event.dbname, &sub->event.dbname_size));
+                                   &sub->event.dbname, &sub->event.dbname_size, TRUE));
 
     /* get notification type */
 
@@ -389,7 +389,7 @@ ub4 OcilibCallbackNotifyChanges
 
                 CHECK(OcilibStringGetAttribute(sub->con, *tbl_elem, OCI_DTYPE_TABLE_CHDES,
                                                OCI_ATTR_CHDES_TABLE_NAME, &sub->event.objname,
-                                               &sub->event.objname_size));
+                                               &sub->event.objname_size, TRUE));
 
                 /* get table modification type */
 
@@ -453,7 +453,7 @@ ub4 OcilibCallbackNotifyChanges
 
                             CHECK(OcilibStringGetAttribute(sub->con, *row_elem, OCI_DTYPE_ROW_CHDES,
                                                            OCI_ATTR_CHDES_ROW_ROWID, &sub->event.rowid,
-                                                           &sub->event.rowid_size));
+                                                           &sub->event.rowid_size, TRUE));
 
                             /* get opcode  */
 

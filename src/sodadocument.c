@@ -350,11 +350,14 @@ const OCI_Char* OcilibSodaDocumentGetKey
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_SODA_DOC, doc, key,
+        OCI_IPC_SODA_DOC,
+        doc,
+        key,
         doc->sdb->con,
         doc->handle,
         OCI_HTYPE_SODA_DOCUMENT,
-        OCI_ATTR_SODA_KEY
+        OCI_ATTR_SODA_KEY,
+        FALSE
     );
 }
 
@@ -369,11 +372,14 @@ const OCI_Char* OcilibSodaDocumentGetVersion
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_SODA_DOC, doc, version,
+        OCI_IPC_SODA_DOC,
+        doc,
+        version,
         doc->sdb->con,
         doc->handle,
         OCI_HTYPE_SODA_DOCUMENT,
-        OCI_ATTR_SODA_VERSION
+        OCI_ATTR_SODA_VERSION,
+        FALSE
     );
 }
 
@@ -388,11 +394,14 @@ const OCI_Char* OcilibSodaDocumentGetCreatedOn
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_SODA_DOC, doc, created_on,
+        OCI_IPC_SODA_DOC,
+        doc,
+        created_on,
         doc->sdb->con,
         doc->handle,
         OCI_HTYPE_SODA_DOCUMENT,
-        OCI_ATTR_SODA_CREATE_TIMESTAMP
+        OCI_ATTR_SODA_CREATE_TIMESTAMP,
+        FALSE
     );
 }
 
@@ -407,11 +416,14 @@ const OCI_Char* OcilibSodaDocumentGetLastModified
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_SODA_DOC, doc, last_modified,
+        OCI_IPC_SODA_DOC,
+        doc,
+        last_modified,
         doc->sdb->con,
         doc->handle,
         OCI_HTYPE_SODA_DOCUMENT,
-        OCI_ATTR_SODA_LASTMOD_TIMESTAMP
+        OCI_ATTR_SODA_LASTMOD_TIMESTAMP,
+        FALSE
     );
 }
 
@@ -426,11 +438,14 @@ const OCI_Char* OcilibSodaDocumentGetMediaType
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_SODA_DOC, doc, media_type,
+        OCI_IPC_SODA_DOC,
+        doc,
+        media_type,
         doc->sdb->con,
         doc->handle,
         OCI_HTYPE_SODA_DOCUMENT,
-        OCI_ATTR_SODA_MEDIA_TYPE
+        OCI_ATTR_SODA_MEDIA_TYPE,
+        FALSE
     );
 }
 
@@ -479,15 +494,15 @@ OCI_Boolean OcilibSodaDocumentRefreshMetadata
         OCI_UInt32 size = 0;
 
         CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
-                                       OCI_ATTR_SODA_KEY, &doc->key, &size));
+                                       OCI_ATTR_SODA_KEY, &doc->key, &size, FALSE));
         CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
-                                       OCI_ATTR_SODA_VERSION, &doc->version, &size));
+                                       OCI_ATTR_SODA_VERSION, &doc->version, &size, FALSE));
         CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
-                                       OCI_ATTR_SODA_CREATE_TIMESTAMP, &doc->created_on, &size));
+                                       OCI_ATTR_SODA_CREATE_TIMESTAMP, &doc->created_on, &size, FALSE));
         CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
-                                       OCI_ATTR_SODA_LASTMOD_TIMESTAMP, &doc->last_modified, &size));
+                                       OCI_ATTR_SODA_LASTMOD_TIMESTAMP, &doc->last_modified, &size, FALSE));
         CHECK(OcilibStringGetAttribute(doc->sdb->con, doc->handle, OCI_HTYPE_SODA_DOCUMENT,
-                                       OCI_ATTR_SODA_MEDIA_TYPE, &doc->media_type, &size));
+                                       OCI_ATTR_SODA_MEDIA_TYPE, &doc->media_type, &size, FALSE));
     }
 
     SET_SUCCESS();

@@ -751,6 +751,11 @@ OCI_Boolean OcilibStringFreeStringPtr
  * OcilibStringGetAttribute
  * --------------------------------------------------------------------------------------------- */
 
+/* detect_wrong_encoding: pass TRUE only for attribute reads with unreliable encoding
+   in UTF16 mode — currently server handle attributes (connection.c) and DCN change
+   descriptors (callback.c), see commits 46199502 and de5d9e43. Sniffing misdetects
+   genuine UTF16 strings starting with a character >= U+0100 */
+
 OCI_Boolean OcilibStringGetAttribute
 (
     OCI_Connection* con,
@@ -758,7 +763,8 @@ OCI_Boolean OcilibStringGetAttribute
     OCI_UInt32      type,
     OCI_UInt32      attr,
     OCI_Char     ** str,
-    OCI_UInt32    * size
+    OCI_UInt32    * size,
+    OCI_Boolean     detect_wrong_encoding
 )
 {
     ENTER_FUNC
@@ -784,12 +790,7 @@ OCI_Boolean OcilibStringGetAttribute
     {
         OCI_Boolean is_ansi = FALSE;
 
-        /*  Oracle BUG using OCI in Unicode mode (once again...)
-            Some attributes are returned as MBCS buffer even when OCI is initialized in UTF16 mode
-            Some we check if the first character slot has any zero bytes set
-            to detect this defect ! */
-
-        if (IS_WIDE_ENV() && dbsize > 1)
+        if (detect_wrong_encoding && IS_WIDE_ENV() && dbsize > 1)
         {
             char* ptr = (char*)dbstr;
 

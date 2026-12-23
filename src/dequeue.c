@@ -399,11 +399,14 @@ const OCI_Char * OcilibDequeueGetConsumer
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_DEQUEUE, dequeue, consumer,
+        OCI_IPC_DEQUEUE,
+        dequeue,
+        consumer,
         dequeue->typinf->con,
         dequeue->handle,
         OCI_DTYPE_AQDEQ_OPTIONS,
-        OCI_ATTR_CONSUMER_NAME
+        OCI_ATTR_CONSUMER_NAME,
+        FALSE
     );
 }
 
@@ -419,7 +422,9 @@ OCI_Boolean OcilibDequeueSetConsumer
 {
     SET_PROP_STRING_CACHED
     (
-        OCI_IPC_DEQUEUE, dequeue, consumer,
+        OCI_IPC_DEQUEUE,
+        dequeue,
+        consumer,
         dequeue->typinf->con,
         dequeue->handle,
         OCI_DTYPE_AQDEQ_OPTIONS,
@@ -439,11 +444,14 @@ const OCI_Char * OcilibDequeueGetCorrelation
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_DEQUEUE, dequeue, pattern,
+        OCI_IPC_DEQUEUE,
+        dequeue,
+        pattern,
         dequeue->typinf->con,
         dequeue->handle,
         OCI_DTYPE_AQDEQ_OPTIONS,
-        OCI_ATTR_CORRELATION
+        OCI_ATTR_CORRELATION,
+        FALSE
     );
 }
 
@@ -459,7 +467,9 @@ OCI_Boolean OcilibDequeueSetCorrelation
 {
     SET_PROP_STRING_CACHED
     (
-        OCI_IPC_DEQUEUE, dequeue, pattern,
+        OCI_IPC_DEQUEUE,
+        dequeue,
+        pattern,
         dequeue->typinf->con,
         dequeue->handle,
         OCI_DTYPE_AQDEQ_OPTIONS,

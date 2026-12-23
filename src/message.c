@@ -887,11 +887,14 @@ const OCI_Char * OcilibMessageGetCorrelation
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_MSG, msg, correlation,
+        OCI_IPC_MSG,
+        msg,
+        correlation,
         msg->typinf->con,
         msg->handle,
         OCI_DTYPE_AQMSG_PROPERTIES,
-        OCI_ATTR_CORRELATION
+        OCI_ATTR_CORRELATION,
+        FALSE
     );
 }
 
@@ -907,7 +910,9 @@ OCI_Boolean OcilibMessageSetCorrelation
 {
     SET_PROP_STRING_CACHED
     (
-        OCI_IPC_MSG, msg, correlation,
+        OCI_IPC_MSG,
+        msg,
+        correlation,
         msg->typinf->con,
         msg->handle,
         OCI_DTYPE_AQMSG_PROPERTIES,
@@ -927,11 +932,14 @@ const OCI_Char * OcilibMessageGetExceptionQueue
 {
     GET_PROP_STRING_CACHED
     (
-        OCI_IPC_MSG, msg, except_queue,
+        OCI_IPC_MSG,
+        msg,
+        except_queue,
         msg->typinf->con,
         msg->handle,
         OCI_DTYPE_AQMSG_PROPERTIES,
-        OCI_ATTR_EXCEPTION_QUEUE
+        OCI_ATTR_EXCEPTION_QUEUE,
+        FALSE
     );
 }
 
@@ -947,7 +955,9 @@ OCI_Boolean OcilibMessageSetExceptionQueue
 {
     SET_PROP_STRING_CACHED
     (
-        OCI_IPC_MSG, msg, except_queue,
+        OCI_IPC_MSG,
+        msg,
+        except_queue,
         msg->typinf->con,
         msg->handle,
         OCI_DTYPE_AQMSG_PROPERTIES,
