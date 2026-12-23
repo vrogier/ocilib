@@ -2890,6 +2890,88 @@ namespace ocilib
 
     /**
      * @brief
+     * Global transaction identifier (XID)
+     *
+     * Value type identifying a global transaction branch. GTRID and BQUAL are opaque
+     * byte sequences (not text): identical byte sequences are required across processes
+     * and build modes to designate the same transaction branch.
+     *
+     */
+    class Xid
+    {
+        friend class Transaction;
+
+    public:
+
+        /**
+         * @brief
+         * Construct a null XID (formatID == -1)
+         *
+         * A null XID passed to the Transaction constructor produces a local transaction,
+         * identically to the constructor overload without an Xid parameter.
+         *
+         */
+        Xid();
+
+        /**
+         * @brief
+         * Construct a global transaction identifier
+         *
+         * @param formatId - XA format identifier, per the X/Open XA spec: -1 is a null
+         *                   XID (produces a local transaction, see Xid::IsNull()), 0 is
+         *                   reserved for OSI CCR, positive values are vendor/application
+         *                   defined. Oracle stores it opaquely and does not interpret it
+         * @param gtrid    - global transaction identifier bytes (max 64 bytes per XA spec)
+         * @param bqual    - branch qualifier bytes (max 64 bytes per XA spec)
+         *
+         * @note
+         * Throws std::length_error if gtrid and bqual sizes cannot be represented
+         * in the underlying 128-byte XA data buffer. XA-spec content validation is
+         * otherwise deferred to Oracle at transaction creation.
+         *
+         */
+        Xid(long formatId, const Raw& gtrid, const Raw& bqual);
+
+        /**
+         * @brief
+         * XA format identifier
+         *
+         */
+        [[nodiscard]] long FormatID() const;
+
+        /**
+         * @brief
+         * Global transaction identifier bytes
+         *
+         */
+        [[nodiscard]] Raw Gtrid() const;
+
+        /**
+         * @brief
+         * Branch qualifier bytes
+         *
+         */
+        [[nodiscard]] Raw Bqual() const;
+
+        /**
+         * @brief
+         * Whether this is a null XID
+         *
+         * Per the XA spec, a formatID of -1 defines a null XID regardless of any
+         * populated content - such an Xid is passed as no identifier at all.
+         *
+         */
+        [[nodiscard]] bool IsNull() const;
+
+    private:
+
+        const OCI_XID* Native() const;
+
+        OCI_XID _value;
+    };
+
+    /**
+     * @brief
      * Oracle Transaction object
      *
      * This class wraps the OCILIB object handle OCI_Transaction and its related methods
@@ -2934,7 +3016,7 @@ namespace ocilib
 
         /**
          * @brief
-         * Create a new global transaction or a serializable/read-only local transaction
+         * Create a new local transaction (serializable/read-only)
          *
          * @param connection - Connection
          * @param timeout    - Time that a transaction stays inactive after being stopped
@@ -2942,6 +3024,23 @@ namespace ocilib
          *
          */
         Transaction(const Connection& connection, UInt32 timeout, TransactionFlags flags);
+
+        /**
+         * @brief
+         * Create a new global transaction branch identified by an XID
+         *
+         * @param connection - Connection
+         * @param timeout    - Time that a transaction stays inactive after being stopped
+         * @param flags      - Transaction flags
+         * @param xid        - Global transaction identifier; a null Xid (see Xid::IsNull())
+         *                     produces a local transaction, as the overload without Xid
+         *
+         * @note
+         * The identifier is copied at construction time: no reference to the Xid
+         * is retained, and it may safely be a temporary.
+         *
+         */
+        Transaction(const Connection& connection, UInt32 timeout, TransactionFlags flags, const Xid& xid);
 
         /**
           * @brief

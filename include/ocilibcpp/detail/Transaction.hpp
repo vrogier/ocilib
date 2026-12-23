@@ -34,6 +34,15 @@ namespace ocilib
         );
     }
 
+    inline Transaction::Transaction(const Connection &connection, UInt32 timeout, TransactionFlags flags, const Xid& xid)
+    {
+        AcquireAllocated
+        (
+            core::Check(OCI_TransactionCreate(connection, timeout, flags.GetValues(), const_cast<OCI_XID*>(xid.Native()))),
+            connection.GetHandle()
+        );
+    }
+
     inline Transaction::Transaction(OCI_Transaction *trans, const Connection& connection)
     {
         AcquireTransient(trans, connection.GetHandle());

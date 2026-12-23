@@ -935,16 +935,26 @@ typedef void (*OCI_HAHandler)
  * @typedef OCI_XID
  *
  * @brief
- * Global transaction identifier
+ * Global transaction identifier, as defined by the X/Open XA specification.
+ *
+ * Identifies one branch of a global transaction and is passed to
+ * OCI_TransactionCreate() to create global transactions. GTRID and BQUAL are
+ * opaque byte sequences (not text): the same transaction branch must be
+ * designated by identical byte sequences across processes and platforms.
+ * Oracle stores the structure without interpreting it.
  *
  */
 
 typedef struct OCI_XID
 {
-    long formatID;
-    long gtrid_length;
-    long bqual_length;
-    char data[128];
+    long formatID;       /**< XA format identifier: -1 is a null XID, 0 is reserved
+                              for OSI CCR, positive values are vendor/application
+                              defined */
+    long gtrid_length;   /**< number of global transaction identifier bytes in data
+                              (max 64 per XA spec) */
+    long bqual_length;   /**< number of branch qualifier bytes in data, stored right
+                              after the gtrid bytes (max 64 per XA spec) */
+    char data[128];      /**< gtrid bytes followed by bqual bytes */
 } OCI_XID;
 
 /**

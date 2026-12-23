@@ -196,6 +196,7 @@ namespace ocilib
 #include "ocilibcpp/detail/AuthInfo.hpp"
 #include "ocilibcpp/detail/Pool.hpp"
 #include "ocilibcpp/detail/Connection.hpp"
+#include "ocilibcpp/detail/Xid.hpp"
 #include "ocilibcpp/detail/Transaction.hpp"
 #include "ocilibcpp/detail/Number.hpp"
 #include "ocilibcpp/detail/Date.hpp"
